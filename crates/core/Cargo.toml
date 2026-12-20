@@ -34,6 +34,7 @@ thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+regex.workspace = true
 
 # Loads Windows' own libarchive (archiveint.dll) for RAR and compressed tars; see archive/libarchive.rs.
 # Folder watching and the folder size walk call the file system directly; see winfs.rs
