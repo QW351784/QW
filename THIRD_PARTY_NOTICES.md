@@ -137,7 +137,14 @@ SOFTWARE.
 No code was copied. They were only read to understand list virtualization and file watching;
 Arke's implementation is independent.
 
-## RustyFiles (MIT): disk-usage core ported
+## RustyFiles (MIT): core modules ported
+
+All modules listed in `PORTING.md` as ports of RustyFiles `crates/rf-core/src/*` (treemap, disk
+usage, duplicates, file diff, media duration, pane compare, tree compare, address commands, sort
+keys, open rules, shortcut hotkeys, sync, organize, rename, checksums, name filter, text loading,
+touched folders, thumbnail cache budget and others) are derived from RustyFiles
+(https://github.com/gelenmedya/rustyfiles) under the MIT License below, adapted to run on this
+workspace's `arke-core`.
 
 `crates/core/src/treemap.rs` (squarified treemap layout) and `crates/core/src/disk_usage.rs`
 (background folder walk kept as a compact tree) are ports of RustyFiles' `crates/rf-core/src/treemap.rs`
