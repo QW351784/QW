@@ -32,6 +32,10 @@ Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 | `sortkeys.rs` | RustyFiles `rf-core/sortkeys.rs` | Ranked sort columns beyond the built-in ones: tag rank (lowest position in the user's list, untagged last both ways), folder path ranks (component natural order, folder identity ignores case), cloud sync rank (online-only / available / always here / none), self-contained `RankedSpec` comparator and index sort with folders-first rules, binary-search `patch_ranked` for watcher updates, layout storage as base Name column plus an extra name |
 | `openrules.rs` | RustyFiles `rf-core/openrules.rs` | Per-extension Open With lists: extension cleaning and parsing, first matching rule, default and offered programs, extension ownership across lists, program path cleaning and label, self-running types start with the double click left to Windows, reorder, quoted file argument, JSON round-trip |
 | `hotkey.rs` | RustyFiles `rf-core/hotkey.rs` | Shortcut key (`.lnk` hotkey) rules: virtual key + HOTKEYF modifier word, key press decisions (clear, complete to Ctrl+Alt, refuse modifier-only / Win / disallowed / Windows-reserved), GPUI key names to virtual keys, text <-> word round-trip including Num keys and hex key names |
+| `namefilter.rs` | RustyFiles `rf-core/namefilter.rs` | Search text name filter: `ext:` / `-ext:` words (comma, semicolon, `*`/`.` prefixes, NFC + lower case), multiple words add up, exclusion list wins, name part left trimmed, `has_ext_word` fast check, extension check without allocation for ASCII |
+| `textload.rs` | RustyFiles `rf-core/textload.rs` | Text file loading: BOM / BOM-less UTF-16 / UTF-8 / legacy code page detection (chardetng with locale hint), large-file line index built in 4 MiB chunks with position reads, indexed line count and per-line decode with small LRU-ish read cache, UTF-16 newline alignment |
+| `touched.rs` | RustyFiles `rf-core/touched.rs` (plus `navtree.rs` `norm`) | Which folders a transfer / delete / in-folder work may have changed: normalized case- and separator-insensitive path keys, WSL `\\wsl$` / `\\wsl.localhost` and `\\?\UNC` unified, mapped drive letters resolved to shares both ways, `changed` / `inside` / `all_dirs` / `remote_dirs` queries, remote check asked once per folder |
+| `thumbcache.rs` | RustyFiles `rf-core/thumbcache.rs` | In-memory thumbnail cache budget rule: 64 MB default clamped 16..2048 (choices list), settings value omitted at default, per-picture minimum charge of 16 KiB, LRU eviction down to 90 % of the budget, separate disk-cache limit rule (512 MB default, 64..8192) |
 
 ## Already in Arke (no port needed)
 
@@ -56,6 +60,10 @@ palette, session restore, recycle bin fast path.
 - App-side wiring for `addrcmd.rs` (address bar uses `decide`/`is_plain_place`/`tidy_typed_path`/`expand_home`/`expand_vars`; launcher executes `split_command` + `candidate_names`/`app_paths_name`; shortcut hotkey field uses `hotkey::decide`/`text`/`parse`).
 - App-side wiring for `sortkeys.rs` (tag, folder-path and sync sort columns in the column menu; rank vectors built off the UI thread, layout file stores `ExtraColumn::stored`).
 - App-side wiring for `openrules.rs` (settings page lists rules, Open With menu uses `programs_for`, double click uses `default_program`).
+- App-side wiring for `namefilter.rs` (folder filter, search box and index queries all parse through `namefilter::parse`; `ext_ok` applied to each candidate name).
+- App-side wiring for `textload.rs` (quick text preview / editor uses `TextFile` with a background `index_chunk` loop; `set_locale_hint` called from the UI language at startup).
+- App-side wiring for `touched.rs` (copy/move/delete/archive jobs build `Touched` with the system's `Mapped` drives and a remote-path test; panes and folder sizes re-read from `changed`/`inside`/`all_dirs`/`remote_dirs`).
+- App-side wiring for `thumbcache.rs` (thumbnail settings page offers `CHOICES_MB` / `DISK_CHOICES_MB`, decoded-image cache evicts by `eviction_victims` with `setting_for`/`disk_setting_for` persistence).
 - App-side wiring for `ferry.rs` (transfer dialog drives `announce`/`PeerBook`/`send`) and `directlook.rs` (preview switch drives `plan_for`/`PreviewState`).
 
 See `THIRD_PARTY_NOTICES.md` for the MIT attribution of the RustyFiles ports.

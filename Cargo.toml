@@ -34,6 +34,9 @@ publish = false
 libc = "0.2"
 # Linux: text in the locale's legacy character set (Big5, EUC-JP, ...); already in the build
 encoding_rs = "0.8"
+# Text file encoding detection and Unicode normalisation for search name filters
+chardetng = "0.1"
+unicode-normalization = "0.1"
 # Linux: the session bus (the XDG desktop portal), the same zbus GPUI's Linux platform uses
 zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
 # Linux: the notification area icon (StatusNotifierItem and its dbusmenu) on that same zbus, with

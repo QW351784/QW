@@ -383,7 +383,9 @@ version = "0.0.0"
 dependencies = [
  "aho-corasick",
  "arke-formats",
+ "chardetng",
  "crc32fast",
+ "encoding_rs",
  "flate2",
  "flume",
  "hashbrown 0.16.1",
@@ -412,6 +414,7 @@ dependencies = [
  "tar",
  "tempfile",
  "thiserror 2.0.21",
+ "unicode-normalization",
  "windows 0.62.2",
  "zip",
 ]
@@ -1301,6 +1304,17 @@ dependencies = [
  "cpufeatures 0.3.1",
  "rand_core 0.10.1",
  "zeroize",
+]
+
+[[package]]
+name = "chardetng"
+version = "0.1.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "14b8f0b65b7b08ae3c8187e8d77174de20cb6777864c6b832d8ad365999cf1ea"
+dependencies = [
+ "cfg-if",
+ "encoding_rs",
+ "memchr",
 ]
 
 [[package]]
@@ -7862,7 +7876,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
