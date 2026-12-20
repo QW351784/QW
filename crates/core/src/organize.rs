@@ -5,7 +5,11 @@
 pub mod plan;
 pub mod rule;
 pub mod safety;
+pub mod store;
+pub mod summary;
 
 pub use plan::{Dest, Plan, PlanContext, Step, plan, preview_dest};
 pub use rule::{Action, Condition, FileFact, FileKind, Rule};
 pub use safety::ProtectedPaths;
+pub use store::{LoadOutcome, RulesFile};
+pub use summary::{action_words, show_path, size_text};

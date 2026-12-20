@@ -382,6 +382,7 @@ name = "arke-core"
 version = "0.0.0"
 dependencies = [
  "aho-corasick",
+ "anyhow",
  "arke-formats",
  "chardetng",
  "crc32fast",

@@ -157,11 +157,13 @@ pub mod pdf_text;
 pub mod photo_meta;
 mod pinyin;
 pub mod rank;
+pub mod recycle_bin;
 pub mod remote;
 pub mod scrub;
 pub mod search;
 pub mod selection;
 pub mod service;
+pub mod shelf;
 pub mod site;
 pub mod sort;
 pub mod sortkeys;
@@ -188,6 +190,7 @@ pub mod watches;
 #[cfg(windows)]
 mod wide;
 pub mod wildcard;
+pub mod wintags;
 #[cfg(windows)]
 mod winfs;
 
