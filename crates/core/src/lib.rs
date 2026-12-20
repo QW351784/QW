@@ -106,6 +106,7 @@ pub mod compare;
 pub mod content;
 pub mod dirsize;
 pub mod disk_usage;
+pub mod duplicates;
 pub mod entry;
 pub mod failure;
 #[cfg(any(test, feature = "test-support"))]
@@ -145,6 +146,7 @@ pub mod selection;
 pub mod service;
 pub mod site;
 pub mod sort;
+pub mod tags;
 pub mod takeover;
 pub mod thumb_cache;
 pub mod thumbs;

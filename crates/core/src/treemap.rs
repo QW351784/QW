@@ -55,13 +55,13 @@ pub fn squarify(weights: &[u64], bounds: Rect) -> Vec<Rect> {
     if total <= 0.0 || bounds.w <= 0.0 || bounds.h <= 0.0 {
         return out;
     }
-    let scale = bounds.area() as f64 / total;
+    let scale = f64::from(bounds.area()) / total;
     // work in f64 so long lists of tiny items do not drift
     let (mut x, mut y, mut w, mut h) = (
-        bounds.x as f64,
-        bounds.y as f64,
-        bounds.w as f64,
-        bounds.h as f64,
+        f64::from(bounds.x),
+        f64::from(bounds.y),
+        f64::from(bounds.w),
+        f64::from(bounds.h),
     );
     let areas: Vec<f64> = weights.iter().map(|&v| v as f64 * scale).collect();
     let n = areas.iter().position(|&a| a <= 0.0).unwrap_or(areas.len());
@@ -164,9 +164,9 @@ mod tests {
         let r = squarify(&[10, 0, 0], Rect::new(0.0, 0.0, 100.0, 100.0));
         assert_eq!(r.len(), 3);
         assert!((r[0].area() - 10_000.0).abs() < 0.5);
-        assert!(r[1].area() == 0.0);
-        assert!(r[2].area() == 0.0);
+        assert!(r[1].area().abs() < f32::EPSILON);
+        assert!(r[2].area().abs() < f32::EPSILON);
         let zero = squarify(&[0, 0], Rect::new(0.0, 0.0, 100.0, 100.0));
-        assert!(zero.iter().all(|rc| rc.area() == 0.0));
+        assert!(zero.iter().all(|rc| rc.area().abs() < f32::EPSILON));
     }
 }

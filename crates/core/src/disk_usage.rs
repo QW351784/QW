@@ -116,14 +116,11 @@ impl DiskTree {
                 tree.cancelled = true;
                 break;
             }
-            let rd = match std::fs::read_dir(&dir_path) {
-                Ok(rd) => rd,
-                Err(_) => {
-                    if dir_id != 0 {
-                        tree.skipped = tree.skipped.saturating_add(1);
-                    }
-                    continue;
+            let Ok(rd) = std::fs::read_dir(&dir_path) else {
+                if dir_id != 0 {
+                    tree.skipped = tree.skipped.saturating_add(1);
                 }
+                continue;
             };
             for entry in rd {
                 if cancel.load(Ordering::Relaxed) {
@@ -307,9 +304,7 @@ impl DiskTree {
         let rel = path.strip_prefix(&self.root).ok()?;
         let mut cur = 0usize;
         for comp in rel.components() {
-            let Some(want) = comp.as_os_str().to_str() else {
-                return None;
-            };
+            let want = comp.as_os_str().to_str()?;
             let mut it = self.children(cur);
             if let Some(c) = it.find(|&c| self.names[c as usize] == want) {
                 cur = c as usize;

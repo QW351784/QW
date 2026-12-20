@@ -142,7 +142,9 @@ Arke's implementation is independent.
 `crates/core/src/treemap.rs` (squarified treemap layout) and `crates/core/src/disk_usage.rs`
 (background folder walk kept as a compact tree) are ports of RustyFiles' `crates/rf-core/src/treemap.rs`
 and `crates/rf-win/src/diskusage.rs` (https://github.com/gelenmedya/rustyfiles), rewritten on `std`
-only for `arke-core`. Licensed under the MIT License:
+only for `arke-core`. `crates/core/src/duplicates.rs` is a port of RustyFiles'
+`crates/rf-win/src/duplicates.rs` on `std` + `sha2` (hard links are told apart by device/inode on
+Unix, by path elsewhere). Licensed under the MIT License:
 
 ```text
 MIT License
