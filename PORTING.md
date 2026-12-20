@@ -3,7 +3,7 @@
 QW is Arke plus panels and features ported from RustyFiles and Files. Everything here is pure
 Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 
-## Ported into `arke-core` (pure Rust, tested on Linux and Windows)
+## Ported into `arke-core` (pure Rust, Windows-only app; unit tests also run on the Linux build box)
 
 | Module | From | What it does |
 |---|---|---|
