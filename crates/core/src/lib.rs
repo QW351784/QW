@@ -147,6 +147,7 @@ pub mod name_words;
 pub mod net;
 pub mod once;
 pub mod organize;
+pub mod panecompare;
 pub mod path;
 pub mod pdf_text;
 pub mod photo_meta;
@@ -168,6 +169,7 @@ pub mod time;
 pub mod timeline;
 pub mod transfer_record;
 pub mod tree;
+pub mod treecompare;
 #[cfg(target_os = "linux")]
 mod tree_watch;
 pub mod treemap;
