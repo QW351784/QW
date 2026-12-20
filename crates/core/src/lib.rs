@@ -106,6 +106,7 @@ pub mod compare;
 pub mod content;
 pub mod dirsize;
 pub mod disk_usage;
+pub mod disk_usage_view;
 pub mod duplicates;
 pub mod entry;
 pub mod failure;
@@ -153,9 +154,9 @@ pub mod thumbs;
 pub mod time;
 pub mod timeline;
 pub mod tree;
-pub mod treemap;
 #[cfg(target_os = "linux")]
 mod tree_watch;
+pub mod treemap;
 pub mod typeahead;
 pub mod url_shortcut;
 pub mod verify;

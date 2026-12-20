@@ -226,6 +226,21 @@ impl TagStore {
         self.files.len()
     }
 
+    /// Every tag with the number of paths carrying it, in display order.
+    pub fn tag_counts(&self) -> Vec<(&Tag, usize)> {
+        self.tags
+            .iter()
+            .map(|t| {
+                let n = self
+                    .files
+                    .values()
+                    .filter(|names| names.contains(&t.name))
+                    .count();
+                (t, n)
+            })
+            .collect()
+    }
+
     /// The path and everything below it changed name (`from` -> `to`), or moved between folders.
     pub fn rename_path(&mut self, from: &Path, to: &Path) {
         let from_key = key(from);
@@ -378,6 +393,23 @@ mod tests {
         assert_eq!(store.tagged_count(), 1);
         assert!(store.tags_of(&child).is_empty());
         assert!(store.has_tag(sibling, "Blue"));
+    }
+
+    #[test]
+    fn tag_counts_lists_every_tag_in_order() {
+        let mut store = TagStore::with_defaults();
+        store.assign(Path::new("/a"), "Red").expect("assign");
+        store.assign(Path::new("/b"), "Red").expect("assign");
+        store.assign(Path::new("/a"), "Blue").expect("assign");
+        let counts: Vec<(&str, usize)> = store
+            .tag_counts()
+            .into_iter()
+            .map(|(t, n)| (t.name.as_str(), n))
+            .collect();
+        assert_eq!(counts[0], ("Red", 2));
+        assert_eq!(counts[1], ("Orange", 0));
+        assert_eq!(counts[4], ("Blue", 1));
+        assert_eq!(counts.len(), DEFAULT_TAGS.len());
     }
 
     #[test]

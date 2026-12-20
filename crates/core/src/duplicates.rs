@@ -128,6 +128,54 @@ pub struct Outcome {
     pub cancelled: bool,
 }
 
+/// What ticking (to remove) all but the newest file of each group would free, as the
+/// duplicates tab starts: per group, per file (same order as [`Group::files`]), `true` = ticked.
+/// The newest copy is kept; copies that are just another name of the same file (hard links) are
+/// never ticked, as removing one frees nothing. Ties on the timestamp keep the first path.
+pub fn default_ticks(outcome: &Outcome) -> Vec<Vec<bool>> {
+    outcome
+        .groups
+        .iter()
+        .map(|g| {
+            let keep = g
+                .files
+                .iter()
+                .enumerate()
+                .max_by_key(|(i, f)| (f.modified, std::cmp::Reverse(*i)))
+                .map_or(0, |(i, _)| i);
+            g.files
+                .iter()
+                .enumerate()
+                .map(|(i, f)| i != keep && f.links.is_empty())
+                .collect()
+        })
+        .collect()
+}
+
+/// What removing the ticked files would free: each ticked copy counts once its size, except in
+/// a group where everything is ticked, which leaves one copy (nothing to compare it to). Ticked
+/// hard links free nothing; they are not counted.
+pub fn ticked_waste(outcome: &Outcome, ticks: &[Vec<bool>]) -> u64 {
+    let mut sum = 0u64;
+    for (g, t) in outcome.groups.iter().zip(ticks) {
+        if g.files.is_empty() {
+            continue;
+        }
+        let all = g.files.iter().zip(t).all(|(_, &b)| b);
+        let n = if all {
+            (g.files.len() - 1) as u64
+        } else {
+            g.files
+                .iter()
+                .zip(t)
+                .filter(|(f, b)| **b && f.links.is_empty())
+                .count() as u64
+        };
+        sum = sum.saturating_add(g.size.saturating_mul(n));
+    }
+    sum
+}
+
 /// A file the tree lists, as the search starts with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Candidate {
@@ -690,6 +738,36 @@ mod tests {
         assert!(!unchanged(&p, 4, stamp));
         fs::write(&p, b"three").expect("write");
         assert!(!unchanged(&p, 3, stamp));
+    }
+
+    #[test]
+    fn default_ticks_keep_the_newest_and_total_waste() {
+        let g = |size: u64, files: Vec<Dup>| Group { size, files };
+        let d = |p: &str, modified: u128, links: Vec<PathBuf>| Dup {
+            path: p.into(),
+            modified,
+            links,
+        };
+        let out = Outcome {
+            groups: vec![
+                g(
+                    100,
+                    vec![d("a", 1, vec![]), d("b", 3, vec![]), d("c", 2, vec![])],
+                ),
+                g(10, vec![d("x", 5, vec!["y2".into()]), d("y", 3, vec![])]),
+            ],
+            skipped: 0,
+            cancelled: false,
+        };
+        let ticks = default_ticks(&out);
+        assert_eq!(ticks[0], [true, false, true]); // newest "b" kept
+        assert_eq!(ticks[1], [false, true]); // newest (linked) kept; the plain copy goes
+        assert_eq!(out.groups[0].wasted(), 200);
+        assert_eq!(out.groups[1].wasted(), 10);
+        assert_eq!(ticked_waste(&out, &ticks), 210);
+        // ticking everything leaves one copy per group
+        let all = vec![vec![true; 3], vec![true; 2]];
+        assert_eq!(ticked_waste(&out, &all), 100 * 2 + 10);
     }
 
     #[cfg(unix)]
