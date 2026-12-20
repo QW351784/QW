@@ -97,6 +97,29 @@ pub fn breadcrumb(tree: &DiskTree, node: usize) -> Vec<usize> {
     path
 }
 
+/// Human-readable size of node `node` in `metric`, in the app's size units (`KB`/`MB`/...).
+pub fn size_text(tree: &DiskTree, node: usize, metric: Metric) -> String {
+    crate::format::format_size(tree.weight(node, metric))
+}
+
+/// Share as the list shows it: one decimal and a percent sign (`12.3%`).
+pub fn share_text(share: f32) -> String {
+    format!("{:.1}%", share * 100.0)
+}
+
+/// The tile under the point (`x`, `y`) in the bounds the tiles were laid out in, if any. Used for
+/// clicks, hover and tooltips.
+pub fn tile_at(tiles: &[Tile], x: f32, y: f32) -> Option<usize> {
+    tiles
+        .iter()
+        .find(|t| point_in(&t.rect, x, y))
+        .map(|t| t.node)
+}
+
+fn point_in(r: &Rect, x: f32, y: f32) -> bool {
+    x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -182,6 +205,25 @@ mod tests {
         assert_eq!(crumbs.first().copied(), Some(tree.name(0)));
         assert_eq!(breadcrumb(&tree, 0).len(), 1);
         assert!(breadcrumb(&tree, 9999).is_empty());
+    }
+
+    #[test]
+    fn hit_testing_and_texts() {
+        let (_tmp, tree) = sample();
+        let bounds = Rect::new(10.0, 20.0, 300.0, 150.0);
+        let tiles = treemap(&tree, 0, Metric::Logical, bounds);
+        assert_eq!(tiles.len(), 2);
+        for t in &tiles {
+            let cx = t.rect.x + t.rect.w / 2.0;
+            let cy = t.rect.y + t.rect.h / 2.0;
+            assert_eq!(tile_at(&tiles, cx, cy), Some(t.node));
+        }
+        assert_eq!(tile_at(&tiles, 0.0, 0.0), None);
+        assert_eq!(
+            size_text(&tree, 0, Metric::Logical),
+            crate::format::format_size(950)
+        );
+        assert_eq!(share_text(0.125), "12.5%");
     }
 
     #[test]

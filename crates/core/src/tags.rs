@@ -186,6 +186,47 @@ impl TagStore {
         changed
     }
 
+    /// Puts `tag` on every path in `paths`; returns how many paths didn't have it yet.
+    pub fn assign_many(&mut self, paths: &[PathBuf], tag: &str) -> Result<usize, TagError> {
+        let name = self
+            .tag(tag)
+            .ok_or_else(|| TagError::NotFound(tag.to_string()))?
+            .name
+            .clone();
+        let mut added = 0;
+        for path in paths {
+            if self
+                .files
+                .entry(key(path))
+                .or_default()
+                .insert(name.clone())
+            {
+                added += 1;
+            }
+        }
+        Ok(added)
+    }
+
+    /// Takes `tag` off every path in `paths`; returns how many paths had it.
+    pub fn unassign_many(&mut self, paths: &[PathBuf], tag: &str) -> usize {
+        let mut removed = 0;
+        for path in paths {
+            if self.unassign(path, tag) {
+                removed += 1;
+            }
+        }
+        removed
+    }
+
+    /// The paths of `paths` that carry `tag`, in the order given.
+    pub fn filter_by_tag(&self, paths: &[PathBuf], tag: &str) -> Vec<PathBuf> {
+        paths
+            .iter()
+            .filter(|p| self.has_tag(p, tag))
+            .cloned()
+            .collect()
+    }
+
     /// Tags on `path`, sorted by name.
     pub fn tags_of(&self, path: &Path) -> Vec<&str> {
         self.files
@@ -410,6 +451,24 @@ mod tests {
         assert_eq!(counts[1], ("Orange", 0));
         assert_eq!(counts[4], ("Blue", 1));
         assert_eq!(counts.len(), DEFAULT_TAGS.len());
+    }
+
+    #[test]
+    fn batch_assignment_and_filtering() {
+        let mut store = TagStore::with_defaults();
+        let paths = vec![
+            PathBuf::from("/a"),
+            PathBuf::from("/b"),
+            PathBuf::from("/c"),
+        ];
+        assert!(store.assign_many(&paths, "Nope").is_err());
+        assert_eq!(store.assign_many(&paths, "Red").expect("assign"), 3);
+        assert_eq!(store.assign_many(&paths, "red").expect("again"), 0);
+        assert_eq!(store.unassign_many(&paths[..2], "Red"), 2);
+        assert_eq!(store.filter_by_tag(&paths, "Red"), [PathBuf::from("/c")]);
+        assert_eq!(store.unassign_many(&paths, "Red"), 1);
+        assert!(store.filter_by_tag(&paths, "Red").is_empty());
+        assert_eq!(store.tagged_count(), 0);
     }
 
     #[test]

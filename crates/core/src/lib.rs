@@ -108,6 +108,7 @@ pub mod dirsize;
 pub mod disk_usage;
 pub mod disk_usage_view;
 pub mod duplicates;
+pub mod duplicates_view;
 pub mod entry;
 pub mod failure;
 #[cfg(any(test, feature = "test-support"))]

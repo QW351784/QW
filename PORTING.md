@@ -9,9 +9,10 @@ Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 |---|---|---|
 | `disk_usage.rs` | RustyFiles `rf-win/diskusage.rs` | Background folder walk kept as a compact tree (names/parents/sizes in flat arrays), `Logical` and `Allocated` metrics, live progress, cancel, skipped counter |
 | `treemap.rs` | RustyFiles `rf-core/treemap.rs` | Squarified treemap layout (Bruls et al.) for the disk-usage view |
-| `disk_usage_view.rs` | own | Pure layout data for the disk-usage page: treemap tiles for a node and bounds, depth-first size-ordered list rows, breadcrumb |
+| `disk_usage_view.rs` | own | Pure layout data for the disk-usage page: treemap tiles for a node and bounds, depth-first size-ordered list rows, breadcrumb, tile hit-testing (`tile_at`), size and share texts |
+| `duplicates_view.rs` | own | State of the duplicates tab: flattened rows (heading + files), three-state group checkbox, per-file ticks, `freed()` total, and `remove_ticked()` which re-checks each file (`unchanged`) before handing it to the caller's remover (Recycle Bin) |
 | `duplicates.rs` | RustyFiles `rf-win/duplicates.rs` | Duplicate finder: size -> first 64 KiB SHA-256 -> whole-file SHA-256, hard links folded into one entry, background `DupScan` with progress and cancel, `unchanged()` check before removal, `default_ticks()` (keep newest, never tick hard links) and `ticked_waste()` |
-| `tags.rs` | Files app concept, own design | Colored tag store (default palette, add/rename/recolor/remove, per-tag counts), path assignments that follow renames/moves, `tag:name` query parsing, JSON load/save written atomically |
+| `tags.rs` | Files app concept, own design | Colored tag store (default palette, add/rename/recolor/remove, per-tag counts), path assignments that follow renames/moves, batch assign/unassign and `filter_by_tag`, `tag:name` query parsing, JSON load/save written atomically |
 
 ## Already in Arke (no port needed)
 
