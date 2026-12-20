@@ -97,6 +97,7 @@ pub use arke_formats::{
     design, epub, exif, highlight, markdown, office, photo_header, raw, text, text_lines,
 };
 
+pub mod addrcmd;
 pub mod archive;
 pub mod archive_fs;
 pub mod archive_path;
@@ -134,6 +135,7 @@ pub mod gzip;
 pub mod hash;
 pub mod hash_verify;
 pub mod history;
+pub mod hotkey;
 pub mod index;
 pub mod index_query;
 pub mod index_service;
@@ -146,6 +148,7 @@ pub mod model;
 pub mod name_words;
 pub mod net;
 pub mod once;
+pub mod openrules;
 pub mod organize;
 pub mod panecompare;
 pub mod path;
@@ -160,6 +163,7 @@ pub mod selection;
 pub mod service;
 pub mod site;
 pub mod sort;
+pub mod sortkeys;
 pub mod sync;
 pub mod tags;
 pub mod takeover;
