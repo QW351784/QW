@@ -105,6 +105,7 @@ pub mod collate;
 pub mod compare;
 pub mod content;
 pub mod dirsize;
+pub mod disk_usage;
 pub mod entry;
 pub mod failure;
 #[cfg(any(test, feature = "test-support"))]
@@ -150,6 +151,7 @@ pub mod thumbs;
 pub mod time;
 pub mod timeline;
 pub mod tree;
+pub mod treemap;
 #[cfg(target_os = "linux")]
 mod tree_watch;
 pub mod typeahead;
