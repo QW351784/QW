@@ -34,6 +34,8 @@ thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+md-5.workspace = true
+sha1.workspace = true
 regex.workspace = true
 
 # Loads Windows' own libarchive (archiveint.dll) for RAR and compressed tars; see archive/libarchive.rs.

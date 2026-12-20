@@ -19,6 +19,8 @@ Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 | `tags.rs` | Files app concept, own design | Colored tag store (default palette, add/rename/recolor/remove, per-tag counts), path assignments that follow renames/moves, batch assign/unassign and `filter_by_tag`, `tag:name` query parsing, JSON load/save written atomically |
 | `bulk_rename.rs` | RustyFiles `rf-core/rename.rs` | Bulk rename name computation (no I/O): find/replace (literal or regex), `{n}`/`{name}`/`{ext}`/`{date}`/`{created}`/`{today}` templates, case, prefix/suffix; Windows name validation per item; duplicate and sibling collision checks; File Explorer `name (1)` numbering; swap-safe rename `plan()` through temp names; `tidy_name()` repair; in-place multi-name `Edit` replay |
 | `organize/` | RustyFiles `rf-core/organize/` | Folder organizer rules: conditions (name contains/starts/ends/wildcard, extension list, kind, size, age, All/Any join), actions (move to folder, move to template folder, rename template, Recycle Bin); JSON `Rule` with validation; protected places (Windows, Program Files, AppData, profile root, app's own) refused as source and destination; ignores hidden, partial downloads, app files and shortcuts to the destination; loop detection; collision-free `name (n)` numbering; dry-run `preview_dest` |
+| `hash_verify.rs` | own design | Batch checksum panel: MD5 / SHA-1 / SHA-256 / SHA-512 hashed in one pass per file, `Computed` digests with length-aware `matches`, GNU / BSD / bare checksum text parsing (`parse_checksums`, `requests_from_text`), background `HashJob` with progress, cancel and one-shot `take()` |
+| `batch_attr.rs` | own design | Batch timestamp / attribute edits: preview plan (no I/O) for fixed, copied or file-name-parsed times (`IMG_20240102_123456`, `2024-01-02 12.34.56`, Unix seconds), Windows attribute bits (`AttrFlags::to_bits` / `from_bits` for FILE_ATTRIBUTE_*), set / clear / toggle actions, extension filter, `apply_read_only` via std permissions |
 | `ferry.rs` | RustyFiles LAN transfer concept, own design | Pure-std LAN transfer: UDP multicast announcement + `PeerBook` with timeout, length-prefixed JSON frames over TCP, token handshake, per-file SHA-256 check, `.qwpart` staging then atomic rename, path-escape rejection, cancel support |
 | `directlook.rs` | RustyFiles preview concept, own design | Preview decision for DirectLook: magic-byte sniffing first then extension (PNG/JPEG/GIF/BMP/WebP/AVIF/MP4/MKV/FLAC/OGG/WAV/AVI/PDF), refuses executables, archives, binaries and files over 128 MiB, detects UTF-8/BOM/UTF-16/legacy encoding, zoom/scroll state |
 
@@ -37,6 +39,8 @@ palette, session restore, recycle bin fast path.
   gstreamer development packages), so no unverified UI code is committed.
 - Vertical (top/bottom) split rendering in the app - state is ready in `dual_pane.rs`.
 - App-side wiring for `organize/` (rules editor drives `preview_dest`/`Rule::validate`, runner executes `Plan::steps` through the move engine and Recycle Bin).
+- Folder sync / mirror job (two-sided compare, copy plan, resume) - not implemented yet.
+- App-side wiring for `hash_verify.rs` (checksum panel) and `batch_attr.rs` (attribute dialog drives `plan()` then the Windows setter).
 - App-side wiring for `ferry.rs` (transfer dialog drives `announce`/`PeerBook`/`send`) and `directlook.rs` (preview switch drives `plan_for`/`PreviewState`).
 
 See `THIRD_PARTY_NOTICES.md` for the MIT attribution of the RustyFiles ports.
