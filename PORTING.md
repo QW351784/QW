@@ -17,6 +17,8 @@ Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 | `transfer_record.rs` | RustyFiles resume-copy concept, own design | Resumable copy records: source/destination, total and done bytes, source size + mtime fingerprint; `can_resume()`, `resume_offset()`, `resume()` continues at the recorded offset, stops on cancel to Paused, refuses a changed source; JSON `TransferJournal` with upsert / remove_done |
 | `file_meta.rs` | Files property columns concept, own design | Metadata for details / property columns: size, folder flag, read-only, created/modified/accessed times, permission text + hard links + owner on Unix, link count on Windows |
 | `tags.rs` | Files app concept, own design | Colored tag store (default palette, add/rename/recolor/remove, per-tag counts), path assignments that follow renames/moves, batch assign/unassign and `filter_by_tag`, `tag:name` query parsing, JSON load/save written atomically |
+| `ferry.rs` | RustyFiles LAN transfer concept, own design | Pure-std LAN transfer: UDP multicast announcement + `PeerBook` with timeout, length-prefixed JSON frames over TCP, token handshake, per-file SHA-256 check, `.qwpart` staging then atomic rename, path-escape rejection, cancel support |
+| `directlook.rs` | RustyFiles preview concept, own design | Preview decision for DirectLook: magic-byte sniffing first then extension (PNG/JPEG/GIF/BMP/WebP/AVIF/MP4/MKV/FLAC/OGG/WAV/AVI/PDF), refuses executables, archives, binaries and files over 128 MiB, detects UTF-8/BOM/UTF-16/legacy encoding, zoom/scroll state |
 
 ## Already in Arke (no port needed)
 
@@ -32,6 +34,6 @@ palette, session restore, recycle bin fast path.
   be compiled in the Linux build container used so far (missing wayland/xkbcommon/vulkan/
   gstreamer development packages), so no unverified UI code is committed.
 - Vertical (top/bottom) split rendering in the app - state is ready in `dual_pane.rs`.
-- Ferry-style LAN transfer and DirectLook preview switch.
+- App-side wiring for `ferry.rs` (transfer dialog drives `announce`/`PeerBook`/`send`) and `directlook.rs` (preview switch drives `plan_for`/`PreviewState`).
 
 See `THIRD_PARTY_NOTICES.md` for the MIT attribution of the RustyFiles ports.

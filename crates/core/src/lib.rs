@@ -104,6 +104,7 @@ pub mod archive_service;
 pub mod collate;
 pub mod compare;
 pub mod content;
+pub mod directlook;
 pub mod dirsize;
 pub mod disk_usage;
 pub mod disk_usage_view;
@@ -114,6 +115,7 @@ pub mod entry;
 pub mod failure;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake;
+pub mod ferry;
 pub mod file_look;
 pub mod file_meta;
 pub mod filetype;
