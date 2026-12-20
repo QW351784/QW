@@ -12,6 +12,10 @@ Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 | `disk_usage_view.rs` | own | Pure layout data for the disk-usage page: treemap tiles for a node and bounds, depth-first size-ordered list rows, breadcrumb, tile hit-testing (`tile_at`), size and share texts |
 | `duplicates_view.rs` | own | State of the duplicates tab: flattened rows (heading + files), three-state group checkbox, per-file ticks, `freed()` total, and `remove_ticked()` which re-checks each file (`unchanged`) before handing it to the caller's remover (Recycle Bin) |
 | `duplicates.rs` | RustyFiles `rf-win/duplicates.rs` | Duplicate finder: size -> first 64 KiB SHA-256 -> whole-file SHA-256, hard links folded into one entry, background `DupScan` with progress and cancel, `unchanged()` check before removal, `default_ticks()` (keep newest, never tick hard links) and `ticked_waste()` |
+| `dual_pane.rs` | own | Split-tab state: two panes with own folder, back/forward history, selection and sort; `SplitAxis::Horizontal/Vertical` (top/bottom split), clamped divider ratio, focus, swap, synced browsing; JSON round-trip |
+| `git_status.rs` | Files git panel concept, own design | Read-only Git status in plain Rust (no git library): discover repo (also `.git` pointer files), `HEAD` branch / detached commit via loose refs or `packed-refs`, parse `.git/index` v2/v3 and compare size + mtime for Modified/Missing, walk untracked files |
+| `transfer_record.rs` | RustyFiles resume-copy concept, own design | Resumable copy records: source/destination, total and done bytes, source size + mtime fingerprint; `can_resume()`, `resume_offset()`, `resume()` continues at the recorded offset, stops on cancel to Paused, refuses a changed source; JSON `TransferJournal` with upsert / remove_done |
+| `file_meta.rs` | Files property columns concept, own design | Metadata for details / property columns: size, folder flag, read-only, created/modified/accessed times, permission text + hard links + owner on Unix, link count on Windows |
 | `tags.rs` | Files app concept, own design | Colored tag store (default palette, add/rename/recolor/remove, per-tag counts), path assignments that follow renames/moves, batch assign/unassign and `filter_by_tag`, `tag:name` query parsing, JSON load/save written atomically |
 
 ## Already in Arke (no port needed)
@@ -23,10 +27,11 @@ palette, session restore, recycle bin fast path.
 ## Not started yet
 
 - App/UI wiring for the ported core modules (disk-usage page with treemap + duplicates tab,
-  tag sidebar/filter and badges, command palette entries, settings toggles for GPU-cheap
-  animations).
-- Vertical (top/bottom) split orientation - Arke's split is left/right only.
-- Shell property columns, Git side panel, resume copy, Ferry-style LAN transfer, DirectLook
-  preview switch.
+  tag sidebar/filter and badges, git details panel, dual-pane split bar, transfer dialog,
+  command palette entries, settings toggles for GPU-cheap animations). The GPUI crates cannot
+  be compiled in the Linux build container used so far (missing wayland/xkbcommon/vulkan/
+  gstreamer development packages), so no unverified UI code is committed.
+- Vertical (top/bottom) split rendering in the app - state is ready in `dual_pane.rs`.
+- Ferry-style LAN transfer and DirectLook preview switch.
 
 See `THIRD_PARTY_NOTICES.md` for the MIT attribution of the RustyFiles ports.
