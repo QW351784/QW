@@ -108,6 +108,8 @@ pub mod cliphist;
 pub mod collate;
 pub mod compare;
 pub mod content;
+pub mod dcjpeg;
+pub mod desktop;
 pub mod directlook;
 pub mod dirsize;
 pub mod disk_usage;
