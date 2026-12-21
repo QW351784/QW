@@ -5,7 +5,10 @@
 
 pub mod corners;
 pub mod geom;
+pub mod grid;
+pub mod placement;
 pub mod registry;
 pub mod virtuals;
+pub mod wallpaper;
 
 pub use geom::{Rect, Rgb, Size};
