@@ -299,11 +299,6 @@ impl Store {
     }
     /// The next value of the placement counter. It saturates: a file with a huge counter must not panic (debug) or wrap round and turn
     /// "the later placement wins" upside down (release).
-    /// Increment and return the placement counter (saturating).
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "layout placement uses the counter once ported")
-    )]
     pub(crate) fn tick(&mut self) -> u64 {
         self.clock = self.clock.saturating_add(1);
         self.dirty = true;
