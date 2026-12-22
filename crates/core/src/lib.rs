@@ -151,6 +151,7 @@ pub mod media_info;
 pub mod model;
 pub mod name_words;
 pub mod namefilter;
+pub mod navtree;
 pub mod net;
 pub mod once;
 pub mod openrules;
@@ -186,9 +187,9 @@ pub mod touched;
 pub mod transfer;
 pub mod transfer_record;
 pub mod tree;
-pub mod treecompare;
 #[cfg(target_os = "linux")]
 mod tree_watch;
+pub mod treecompare;
 pub mod treemap;
 pub mod typeahead;
 pub mod url_shortcut;
@@ -197,9 +198,9 @@ pub mod watches;
 #[cfg(windows)]
 mod wide;
 pub mod wildcard;
-pub mod wintags;
 #[cfg(windows)]
 mod winfs;
+pub mod wintags;
 
 pub use entry::{Entry, EntryKind};
 pub use fs::{Fs, RealFs};
