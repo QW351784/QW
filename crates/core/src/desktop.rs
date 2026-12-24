@@ -1,19 +1,25 @@
 //! The model of the desktop that QW draws itself: what is on the wallpaper and where each icon sits.
 //! Nothing here touches the system: the registry is read through [`registry::RegRead`], folders through
 //! the app layer, so every rule is tested on plain data.
-//! Ported so far from RustyFiles `rf-core/desktop/`: `geom`, `corners`, `registry`, `virtuals`, `grid`, `placement`, `wallpaper`, `store`, `cover`, `items`, `layout`, `arrival`, `import`, plus rf-app pure desktop helpers `tile`, `select`, `typeahead`, `size_keys`, `menupoint` (MIT).
+//! Ported so far from RustyFiles `rf-core/desktop/`: `geom`, `corners`, `registry`, `virtuals`, `grid`, `placement`, `wallpaper`, `store`, `cover`, `items`, `layout`, `arrival`, `import`, plus rf-app pure desktop helpers `tile`, `select`, `typeahead`, `size_keys`, `menupoint`, `label`, `geometry`, `drop`, `names`, `links`, `rename_check` (MIT).
 
 pub mod arrival;
 pub mod corners;
 pub mod cover;
+pub mod drop;
 pub mod geom;
+pub mod geometry;
 pub mod grid;
 pub mod import;
 pub mod items;
+pub mod label;
 pub mod layout;
+pub mod links;
 pub mod menupoint;
+pub mod names;
 pub mod placement;
 pub mod registry;
+pub mod rename_check;
 pub mod select;
 pub mod size_keys;
 pub mod store;
