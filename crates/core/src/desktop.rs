@@ -6,6 +6,7 @@
 pub mod arrival;
 pub mod corners;
 pub mod cover;
+pub mod cover_activation;
 pub mod drop;
 pub mod geom;
 pub mod geometry;
