@@ -227,6 +227,7 @@ pub mod shell_merge;
 pub mod sidebar_groups;
 pub mod site;
 pub mod smart_app_control;
+pub mod snip;
 pub mod snip_plan;
 pub mod sort;
 pub mod sort_ext;
