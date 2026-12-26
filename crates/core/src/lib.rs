@@ -98,6 +98,7 @@ pub use arke_formats::{
 };
 
 pub mod addrcmd;
+pub mod aliases;
 pub mod archive;
 pub mod archive_choice;
 pub mod archive_fs;
@@ -112,6 +113,7 @@ pub mod cliphist;
 pub mod collate;
 pub mod compare;
 pub mod content;
+pub mod convert_defaults;
 pub mod cut_marks;
 pub mod dcjpeg;
 pub mod desktop;
@@ -192,6 +194,7 @@ pub mod rank;
 pub mod recent_tabs;
 pub mod recycle_bin;
 pub mod recycle_groups;
+pub mod recycle_text;
 pub mod remote;
 pub mod run_mode;
 pub mod run_names;
@@ -237,6 +240,7 @@ pub mod undo;
 pub mod url_shortcut;
 pub mod verify;
 pub mod watches;
+pub mod weather;
 #[cfg(windows)]
 mod wide;
 pub mod wildcard;
