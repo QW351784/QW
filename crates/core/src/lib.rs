@@ -255,6 +255,7 @@ pub mod toolbar_layout;
 pub mod touched;
 pub mod transfer;
 pub mod transfer_record;
+pub mod tray_wire;
 pub mod tree;
 #[cfg(target_os = "linux")]
 mod tree_watch;
