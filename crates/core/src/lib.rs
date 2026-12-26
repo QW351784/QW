@@ -175,6 +175,7 @@ pub mod photos;
 mod pinyin;
 pub mod previewpane;
 pub mod propcols;
+pub mod quick_jump;
 pub mod rank;
 pub mod recycle_bin;
 pub mod recycle_groups;
