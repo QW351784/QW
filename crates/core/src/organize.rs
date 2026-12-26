@@ -2,6 +2,7 @@
 //! Ported from RustyFiles `rf-core/organize/` (MIT). Pure logic: planning never reads or writes
 //! a file; the caller collects [`rule::FileFact`]s, supplies `exists` and runs the steps.
 
+pub mod auto;
 pub mod plan;
 pub mod rule;
 pub mod safety;

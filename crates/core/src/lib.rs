@@ -122,6 +122,7 @@ pub mod duplicates;
 pub mod duplicates_view;
 pub mod emoji;
 pub mod emoji_panel;
+pub mod emoji_panel_query;
 pub mod entry;
 pub mod failure;
 #[cfg(any(test, feature = "test-support"))]
@@ -177,6 +178,7 @@ mod pinyin;
 pub mod previewpane;
 pub mod propcols;
 pub mod quick_jump;
+pub mod quick_search_bar_look;
 pub mod rank;
 pub mod recycle_bin;
 pub mod recycle_groups;
