@@ -117,6 +117,7 @@ pub mod directlook;
 pub mod dirsize;
 pub mod disk_usage;
 pub mod disk_usage_view;
+pub mod dock_reorder;
 pub mod dual_pane;
 pub mod duplicates;
 pub mod duplicates_view;
