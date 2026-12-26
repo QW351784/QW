@@ -105,6 +105,24 @@ pub fn mostly_media(entries: &[Entry]) -> bool {
     media >= MIN && media * 2 > seen
 }
 
+/// Every extension [`kind_for_extension`] classifies (lower case, without the dot), for the
+/// type filters and `kind:` search words that turn a kind into its extension list.
+pub const KNOWN_EXTS: &[&str] = &[
+    "png", "jpg", "jpeg", "jfif", "gif", "bmp", "webp", "tif", "tiff", "ico", "cur", "svg", "heic",
+    "heif", "avif", "jxl", "psd", "3fr", "arw", "cr2", "cr3", "dcr", "dng", "erf", "iiq", "kdc",
+    "mef", "mos", "nef", "nrw", "orf", "pef", "raf", "raw", "rw2", "rwl", "srw", "mp4", "mkv",
+    "mov", "avi", "wmv", "webm", "flv", "m4v", "mpg", "mpeg", "mp3", "wav", "flac", "aac", "ogg",
+    "m4a", "wma", "opus", "aiff", "zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst",
+    "cab", "rs", "c", "h", "cpp", "hpp", "cc", "cs", "java", "kt", "go", "py", "rb", "js", "mjs",
+    "cjs", "ts", "tsx", "jsx", "vue", "svelte", "html", "htm", "css", "scss", "less", "json",
+    "jsonc", "toml", "yaml", "yml", "xml", "sql", "sh", "bash", "ps1", "psm1", "bat", "cmd", "lua",
+    "php", "swift", "dart", "zig", "proto", "graphql", "ini", "cfg", "conf", "lock", "txt", "log",
+    "md", "markdown", "rst", "csv", "tsv", "rtf", "nfo", "pdf", "doc", "docx", "odt", "pages",
+    "xls", "xlsx", "xlsm", "ods", "numbers", "ppt", "pptx", "odp", "key", "exe", "msi", "dll",
+    "sys", "com", "appx", "msix", "lnk", "url", "ttf", "otf", "woff", "woff2", "ttc", "iso", "img",
+    "vhd", "vhdx", "dmg",
+];
+
 /// Category for a lowercase extension without the dot.
 pub fn kind_for_extension(ext: &str) -> FileKind {
     match ext {
