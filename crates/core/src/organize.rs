@@ -4,6 +4,7 @@
 
 pub mod auto;
 pub mod plan;
+pub mod preview;
 pub mod rule;
 pub mod safety;
 pub mod store;

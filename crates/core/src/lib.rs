@@ -123,6 +123,7 @@ pub mod duplicates_view;
 pub mod emoji;
 pub mod emoji_panel;
 pub mod emoji_panel_query;
+pub mod emoji_panel_tabs;
 pub mod entry;
 pub mod failure;
 #[cfg(any(test, feature = "test-support"))]
@@ -199,6 +200,7 @@ pub mod sort_ext;
 pub mod sortkeys;
 pub mod swipe;
 pub mod sync;
+pub mod sync_ext;
 pub mod syncstate;
 pub mod tags;
 pub mod takeover;
