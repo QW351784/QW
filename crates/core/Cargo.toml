@@ -44,6 +44,7 @@ encoding_rs.workspace = true
 chardetng.workspace = true
 unicode-normalization.workspace = true
 unicode-segmentation.workspace = true
+roxmltree = "0.21"
 
 # Loads Windows' own libarchive (archiveint.dll) for RAR and compressed tars; see archive/libarchive.rs.
 # Folder watching and the folder size walk call the file system directly; see winfs.rs

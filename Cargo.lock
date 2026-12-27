@@ -406,6 +406,7 @@ dependencies = [
  "percent-encoding",
  "rayon-core",
  "regex",
+ "roxmltree 0.21.2",
  "rust-i18n",
  "ruzstd",
  "serde",

@@ -10,9 +10,10 @@
 #![forbid(unsafe_code)]
 
 /// The screen edge the dock stands at.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum DockEdge {
     /// Bottom edge.
+    #[default]
     Bottom,
     /// Top edge.
     Top,
