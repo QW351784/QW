@@ -284,3 +284,14 @@ See `THIRD_PARTY_NOTICES.md` for the MIT attribution of the RustyFiles ports.
 | `dock_startuser.rs` | RustyFiles `rf-win/src/dock/startuser.rs` | 开始面板账户头像路径、顺序、裁剪与解码规则；平台查询与 Win32 调用留在应用层 |
 | `dock_toastpos.rs` | RustyFiles `rf-win/src/dock/toastpos.rs` | 通知横幅在停靠栏上方的几何与样式放置规则；平台查询与 Win32 调用留在应用层 |
 | `dock_winops.rs` | RustyFiles `rf-win/src/dock/winops.rs` | 窗口引用校验、关闭请求策略与结束任务进程选择；平台查询与 Win32 调用留在应用层 |
+| `dock_toolbar.rs` | RustyFiles `rf-win/src/dock/toolbar.rs` | 工具栏按钮协议模型、部分更新合并与图标回调类型；Win32 消息窗口留在应用层 |
+| `dock_winmove.rs` | RustyFiles `rf-win/src/dock/winmove.rs` | 跨屏窗口移动、显示器编号、目标筛选、工作区/屏幕坐标互转与最小化窗口迁移；平台查询与 Win32 调用留在应用层 |
+| `dock_launch.rs` | RustyFiles `rf-win/src/dock/launch.rs` | 启动等待、命令行引号、恢复计划、Delphi 类判断、托盘聊天程序解析与最小化回退规则；Win32 启动/激活/COM 留在应用层 |
+| `dock_band_backdrop.rs` | RustyFiles `rf-win/src/dock/band_backdrop.rs` | AppBar 带背景：玻璃规格、过渡缓动、擦除裁剪、模糊权重、形状变换、纯像素合成；DWM/Win32 留在应用层 |
+| `dock_iconload.rs` | RustyFiles `rf-win/src/dock/iconload.rs` | 图标加载优先级、程序图标差异比较、资源组解析与选取、帧排序规则；Win32/Shell 图标读取留在应用层 |
+| `dock_system.rs` | RustyFiles `rf-win/src/dock/system.rs` | 系统窗口纯规则：AppBar 丢失恢复与退避、次级带对账、重试延迟、直连消息降级、自动隐藏任务栏裁剪还原、全屏等待、显示电源唤醒与 ShellHook 过滤；Win32 AppBar/计时器/挂钩留在应用层 |
+| `dock_zoomwatch.rs` | RustyFiles `rf-win/src/dock/zoomwatch.rs` | 薄停靠栏最大化窗口集合（ZoomSet）种子、移动、销毁与换屏变更判定；Win32 窗口遍历/放置事件挂钩留在应用层 |
+| `dock_start_pinyin.rs` | RustyFiles `rf-win/src/dock/start_pinyin.rs` | 开始菜单中文拼音排序名资格与排序键校验；Windows ICU 动态转写留在应用层 |
+| `dock_startapps.rs` | RustyFiles `rf-win/src/dock/startapps.rs` | 开始菜单应用启动/查询超时、管理员启动目标选择与 UAC 取消码判断；STA/COM/ShellExecute 留在应用层 |
+| `dock_root.rs` | RustyFiles `rf-win/src/dock/mod.rs` | 前景窗口归属根窗口选择（根所有者、嵌入宿主、自有任务栏按钮）；Win32 查询留在应用层 |
+| `dock_hyperisland/pipe.rs` | RustyFiles `rf-win/src/dock/hyperisland/pipe.rs` | 附加组件通知管道准入：每应用/全局滚动秒限流、决定窗口过期与协议应答；Windows 命名管道/ACL/Tokio 留在应用层 |

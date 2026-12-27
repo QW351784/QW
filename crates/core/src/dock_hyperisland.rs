@@ -20,6 +20,7 @@
 )]
 
 pub mod notice;
+pub mod pipe;
 
 /// Something HyperIsland shows.
 #[derive(Debug, Clone, PartialEq)]
