@@ -5,8 +5,12 @@
 
 #![forbid(unsafe_code)]
 
+pub mod capture;
+pub mod clip;
 pub mod encode;
+pub mod escape;
 pub mod frame;
 pub mod geom;
 pub mod model;
+pub mod place;
 pub mod save;

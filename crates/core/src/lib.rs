@@ -123,6 +123,7 @@ pub mod dirsize;
 pub mod disk_usage;
 pub mod disk_usage_view;
 pub mod dock_reorder;
+pub mod dock_size;
 pub mod dock_tone;
 pub mod dual_pane;
 pub mod duplicates;
