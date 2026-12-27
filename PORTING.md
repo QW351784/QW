@@ -183,6 +183,8 @@ Rust; Files (C# / WinUI 3) contributes feature ideas only, never code.
 | `dock_band.rs` | RustyFiles `rf-win/src/dock/band.rs` | Dock AppBar band state machine with abstract AppBar calls: reservation lifecycle, workspace edge changes and retry rules |
 | `dock_magnify.rs` | RustyFiles `rf-win/src/dock/magnify.rs` | Dock icon magnification: spring-driven scale, neighbor falloff, aligned spans and animation constants |
 | `dock_iconpick.rs` | RustyFiles `rf-win/src/dock/iconpick.rs` | Dock icon picking: size tiers, asset selection, execution-alias matching and AppxManifest logo parsing via roxmltree |
+| `dock_thin.rs` | RustyFiles `rf-win/src/dock/thin.rs` | Thin dock rules: maximized-window follower, reserved band, near zone, squeeze geometry and docked-under window classification |
+| `dock_grow.rs` | RustyFiles `rf-win/src/dock/grow.rs` | Island-to-panel growth motion: anchored-corner rectangle/radius interpolation, 220/160 ms eased timeline, reversal, content fade and growth guards; Win32 frame/region calls stay in the app |
 
 ## Already in Arke (no port needed)
 
