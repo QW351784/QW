@@ -7,6 +7,8 @@
 
 pub mod chord;
 pub mod layout;
+pub mod mru;
+pub mod rules;
 pub mod select;
 pub mod session;
 
