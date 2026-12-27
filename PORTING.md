@@ -251,3 +251,36 @@ See `THIRD_PARTY_NOTICES.md` for the MIT attribution of the RustyFiles ports.
 - App-side wiring for `viewers_hex.rs`/`viewers_csv.rs` (preview switch selects hex/csv models and renders rows/tables), `sysstatus_netspeed.rs`/`sysstatus_radio.rs` (status area reads Win32/WinRT facts and feeds adapter rates/radio states), `press_activate.rs` (control click activation), `snip/finish.rs` (snip overlay runs the completion workflow with system clipboard and file saving), `dock_layout.rs`/`dock_corners.rs`/`dock_tray_order.rs`/`dock_tray_strip.rs`/`dock_size_live.rs` (dock host lays out islands, corners, tray strip/overflow, persists tray order, and follows live slider messages through GPUI/Win32 windows).
 
 - App-side wiring for `dock_hit.rs`/`dock_empty_spot.rs`/`dock_appmenu.rs`/`dock_tray_tip.rs`/`dock_hyperisland.rs`/`dock_band.rs`/`dock_magnify.rs`/`dock_iconpick.rs`: dock host routes pointer hits through hit parts/takes_pointer, checks empty spots before click-through, builds app/tray menus and tooltip timing from the models, feeds HyperIsland notices to the island renderer, drives the AppBar band through Win32 calls and magnifies icons around slot spans; iconpicker answers asset/Manifest lookups for the dock renderer.
+| `apps.rs` | RustyFiles `rf-win/src/dock/.rs` | 应用身份最小模型，供开始面板逻辑复用；平台查询与 Win32 调用留在应用层 |
+| `dock_covered.rs` | RustyFiles `rf-win/src/dock/covered.rs` | 窗口覆盖屏幕区域的纯几何判定与外壳窗口分类；平台查询与 Win32 调用留在应用层 |
+| `dock_fullscreen.rs` | RustyFiles `rf-win/src/dock/fullscreen.rs` | 全屏前台分类：截图覆盖层、外壳类、无边框游戏、最大化边框与显示模式变化；平台查询与 Win32 调用留在应用层 |
+| `dock_gaps.rs` | RustyFiles `rf-win/src/dock/gaps.rs` | 停靠栏岛间空隙几何与拖拽穿透状态机；平台查询与 Win32 调用留在应用层 |
+| `dock_ghost.rs` | RustyFiles `rf-win/src/dock/ghost.rs` | 拖拽图标预览的直通 alpha 预乘像素与放置规则；平台查询与 Win32 调用留在应用层 |
+| `dock_grow_panels.rs` | RustyFiles `rf-win/src/dock/grow_panels.rs` | 面板生长动画的停靠栏几何与过渡规则；平台查询与 Win32 调用留在应用层 |
+| `dock_icons.rs` | RustyFiles `rf-win/src/dock/icons.rs` | 图标尺寸阶梯、像素通道交换与适应方形区域的缩放；平台查询与 Win32 调用留在应用层 |
+| `dock_iconwatch.rs` | RustyFiles `rf-win/src/dock/iconwatch.rs` | 图标变化监听的状态与刷新间隔规则；平台查询与 Win32 调用留在应用层 |
+| `dock_identity.rs` | RustyFiles `rf-win/src/dock/identity.rs` | 运行窗口归属：任务栏固定项身份、AUMID、快捷方式与进程路径匹配；平台查询与 Win32 调用留在应用层 |
+| `dock_island.rs` | RustyFiles `rf-win/src/dock/island.rs` | 岛窗口扩展样式、消息应答、无边框应答与放置位置记忆；平台查询与 Win32 调用留在应用层 |
+| `dock_lang_hint.rs` | RustyFiles `rf-win/src/dock/lang_hint.rs` | 输入语言提示：切换检测、淡出计时、标牌布局、光标可信性与无障碍安全类判断；平台查询与 Win32 调用留在应用层 |
+| `dock_linkicon.rs` | RustyFiles `rf-win/src/dock/linkicon.rs` | 快捷方式图标链接与自有程序图标覆盖规则；平台查询与 Win32 调用留在应用层 |
+| `dock_model.rs` | RustyFiles `rf-win/src/dock/model.rs` | 停靠栏模型：任务分组、固定项匹配、自有图标覆盖与标签生成；平台查询与 Win32 调用留在应用层 |
+| `dock_monitors.rs` | RustyFiles `rf-win/src/dock/monitors.rs` | 多显示器停靠栏规则：排序、增删对账、内容降级、应用过滤与面板目标选择；平台查询与 Win32 调用留在应用层 |
+| `dock_ownpins.rs` | RustyFiles `rf-win/src/dock/ownpins.rs` | 停靠栏自有固定项的持久化与合并规则；平台查询与 Win32 调用留在应用层 |
+| `dock_panel.rs` | RustyFiles `rf-win/src/dock/panel.rs` | 面板模型：开关、切换、关闭与布局状态机；平台查询与 Win32 调用留在应用层 |
+| `dock_pinorder.rs` | RustyFiles `rf-win/src/dock/pinorder.rs` | 拖拽调整固定项顺序与重排规则；平台查询与 Win32 调用留在应用层 |
+| `dock_pins.rs` | RustyFiles `rf-win/src/dock/pins.rs` | 任务栏固定应用解析、快捷方式/URL 读取与失效项判定；平台查询与 Win32 调用留在应用层 |
+| `dock_power.rs` | RustyFiles `rf-win/src/dock/power.rs` | 电源菜单状态机、动作模型、休眠与切换用户规则；平台查询与 Win32 调用留在应用层 |
+| `dock_preview.rs` | RustyFiles `rf-win/src/dock/preview.rs` | 任务栏窗口预览模型、选中与关闭行为；平台查询与 Win32 调用留在应用层 |
+| `dock_recents.rs` | RustyFiles `rf-win/src/dock/recents.rs` | 最近使用应用列表的计算与排序；平台查询与 Win32 调用留在应用层 |
+| `dock_resample.rs` | RustyFiles `rf-win/src/dock/resample.rs` | 图标重采样的纯像素算法与尺寸适配；平台查询与 Win32 调用留在应用层 |
+| `dock_searchmark.rs` | RustyFiles `rf-win/src/dock/searchmark.rs` | 从前景窗口跟踪 HyperSearch 标记窗口的选择规则；平台查询与 Win32 调用留在应用层 |
+| `dock_startdrag.rs` | RustyFiles `rf-win/src/dock/startdrag.rs` | 开始面板拖放规则、网格几何、删除/固定/复制与文件夹移动；平台查询与 Win32 调用留在应用层 |
+| `dock_startkeys.rs` | RustyFiles `rf-win/src/dock/startkeys.rs` | 开始面板键盘导航与快捷键规则；平台查询与 Win32 调用留在应用层 |
+| `dock_startlist.rs` | RustyFiles `rf-win/src/dock/startlist.rs` | 开始面板应用列表模型与分组过滤；平台查询与 Win32 调用留在应用层 |
+| `dock_startpage.rs` | RustyFiles `rf-win/src/dock/startpage.rs` | 开始面板分页、布局与滚动模型；平台查询与 Win32 调用留在应用层 |
+| `dock_startpane.rs` | RustyFiles `rf-win/src/dock/startpane.rs` | 开始面板窗格状态与切换规则；平台查询与 Win32 调用留在应用层 |
+| `dock_startpins.rs` | RustyFiles `rf-win/src/dock/startpins.rs` | 开始面板固定应用 JSON 持久化、播种与排序写入；平台查询与 Win32 调用留在应用层 |
+| `dock_startrecent.rs` | RustyFiles `rf-win/src/dock/startrecent.rs` | 开始面板最近项目筛选、批次与路径有效性规则；平台查询与 Win32 调用留在应用层 |
+| `dock_startuser.rs` | RustyFiles `rf-win/src/dock/startuser.rs` | 开始面板账户头像路径、顺序、裁剪与解码规则；平台查询与 Win32 调用留在应用层 |
+| `dock_toastpos.rs` | RustyFiles `rf-win/src/dock/toastpos.rs` | 通知横幅在停靠栏上方的几何与样式放置规则；平台查询与 Win32 调用留在应用层 |
+| `dock_winops.rs` | RustyFiles `rf-win/src/dock/winops.rs` | 窗口引用校验、关闭请求策略与结束任务进程选择；平台查询与 Win32 调用留在应用层 |

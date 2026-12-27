@@ -37,9 +37,63 @@ pub struct Task {
     pub app_id: Option<String>,
     /// Whether the window is minimized.
     pub minimized: bool,
+    /// How the window asks to be started again, when it says so.
+    pub relaunch: Option<Relaunch>,
+}
+
+/// What a window tells the taskbar to start for it when its own program is not the one to start.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Relaunch {
+    /// Program path to start.
+    pub program: PathBuf,
+    /// Arguments to pass.
+    pub args: String,
+    /// Display name the window asks for, when plain.
+    pub name: Option<String>,
+    /// Icon resource the window asks for, when present.
+    pub icon: Option<(PathBuf, i32)>,
+}
+
+/// An icon resource as the shell writes it, `C:\x\app.ico` or `C:\x\app.dll,-101`: the file and the index (0 when none is given).
+#[must_use]
+pub fn icon_resource(text: &str) -> Option<(PathBuf, i32)> {
+    let t = text.trim().trim_start_matches('@');
+    let (file, index) = match t.rsplit_once(',') {
+        Some((f, i)) if i.trim().parse::<i32>().is_ok() => (f, i.trim().parse::<i32>().ok()?),
+        _ => (t, 0),
+    };
+    let file = file.trim().trim_matches('"');
+    (!file.is_empty()).then(|| (PathBuf::from(file), index))
+}
+
+/// A relaunch command line's program and arguments: the program ends with its `.exe` and may stand in quotes.
+#[must_use]
+pub fn relaunch_of(command: &str, name: Option<String>) -> Option<Relaunch> {
+    let line = command.trim();
+    let end = line.to_ascii_lowercase().find(".exe")? + 4;
+    let program = line[..end].trim().trim_matches('"');
+    if program.is_empty() {
+        return None;
+    }
+    let args = line[end..].trim_start_matches('"').trim().to_string();
+    let name = name
+        .map(|n| n.trim().to_string())
+        .filter(|n| !n.is_empty() && !n.starts_with('@'));
+    Some(Relaunch {
+        program: PathBuf::from(program),
+        args,
+        name,
+        icon: None,
+    })
 }
 
 impl Task {
+    /// What Explorer groups by: the app id, else the program path (case-insensitive).
+    #[must_use]
+    pub fn group(&self) -> String {
+        self.group_key()
+    }
+
     /// Group identity: explicit AppUserModelID (case-insensitive), else program path
     /// (case-insensitive), else the process id.
     #[must_use]
@@ -50,6 +104,24 @@ impl Task {
             (None, None) => format!("pid:{}", self.pid),
         }
     }
+}
+
+/// Fill missing task AppUserModelIDs from a process-id lookup, cached per process.
+#[must_use]
+pub fn with_process_ids(
+    tasks: Vec<Task>,
+    mut lookup: impl FnMut(u32) -> Option<String>,
+) -> Vec<Task> {
+    let mut seen: std::collections::HashMap<u32, Option<String>> = std::collections::HashMap::new();
+    tasks
+        .into_iter()
+        .map(|mut t| {
+            if t.app_id.is_none() {
+                t.app_id = seen.entry(t.pid).or_insert_with(|| lookup(t.pid)).clone();
+            }
+            t
+        })
+        .collect()
 }
 
 /// Tasks grouped like taskbar buttons: `(group key, its windows)` in order of first appearance,
@@ -134,6 +206,7 @@ mod tests {
             exe: exe.map(PathBuf::from),
             app_id: id.map(String::from),
             minimized: false,
+            relaunch: None,
         }
     }
 

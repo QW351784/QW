@@ -1,0 +1,1117 @@
+//! The apps pinned to the Windows taskbar, in the taskbar's order. Read-only: nothing is written, nothing is registered.
+//! Pure parsing and pin fate rules are kept here; registry/COM shortcut and Favorites value reads stay in the Windows app layer.
+
+#![forbid(unsafe_code)]
+#![expect(
+    missing_docs,
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    reason = "ported upstream pure dock helpers"
+)]
+
+use std::path::{Path, PathBuf};
+
+use crate::dock_model::{IconSource, Launch, PinnedApp, looks_packaged};
+
+/// What one record of the `Favorites` value says, as far as we need it: the runs of text found in it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Record {
+    pub texts: Vec<String>,
+}
+
+/// Splits the `Favorites` value into its records. A value that does not follow the layout gives what could be read before the
+/// first thing that did not fit (possibly nothing).
+pub fn parse_taskband(blob: &[u8]) -> Vec<Record> {
+    let mut out = Vec::new();
+    let mut pos = 0usize;
+    while pos < blob.len() {
+        match blob[pos] {
+            0x00 => {
+                let Some(len) = blob
+                    .get(pos + 1..pos + 5)
+                    .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)
+                else {
+                    break;
+                };
+                let Some(rec) = blob.get(pos + 5..pos + 5 + len) else {
+                    break;
+                };
+                out.push(Record {
+                    texts: utf16_runs(rec, 4),
+                });
+                pos += 5 + len;
+            }
+            _ => break, // 0xFF ends the list; anything else is not a layout we know
+        }
+    }
+    out
+}
+
+/// The UTF-16 text runs (of at least `min` characters) in some bytes, looked for at both byte alignments (the text inside an item ID
+/// list starts wherever the preceding fields end).
+fn utf16_runs(bytes: &[u8], min: usize) -> Vec<String> {
+    let mut runs = Vec::new();
+    for align in 0..2 {
+        let mut cur: Vec<u16> = Vec::new();
+        let mut flush = |cur: &mut Vec<u16>| {
+            if cur.len() >= min {
+                runs.push(String::from_utf16_lossy(cur));
+            }
+            cur.clear();
+        };
+        let mut i = align;
+        while i + 1 < bytes.len() {
+            let u = u16::from_le_bytes([bytes[i], bytes[i + 1]]);
+            // printable: not a control character, not a surrogate half, not a non-character
+            if u >= 0x20 && !(0xD800..0xE000).contains(&u) && u < 0xFFFE {
+                cur.push(u);
+            } else {
+                flush(&mut cur);
+            }
+            i += 2;
+        }
+        flush(&mut cur);
+    }
+    runs
+}
+
+/// A package's AppUserModelID found in some text (`Package.Name_publisherid!AppId`), with whatever precedes it cut off.
+pub fn find_aumid(text: &str) -> Option<String> {
+    let bang = text.find('!')?;
+    let (head, tail) = (&text[..bang], &text[bang + 1..]);
+    let app: String = tail
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        .collect();
+    if app.is_empty() {
+        return None;
+    }
+    // the publisher id: 13 characters of [a-z0-9]; before it an underscore and the package name
+    let head_chars: Vec<char> = head.chars().collect();
+    if head_chars.len() < 15 {
+        return None;
+    }
+    let publisher: String = head_chars[head_chars.len() - 13..].iter().collect();
+    if !publisher
+        .chars()
+        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        || head_chars[head_chars.len() - 14] != '_'
+    {
+        return None;
+    }
+    let mut start = head_chars.len() - 14;
+    while start > 0
+        && (head_chars[start - 1].is_ascii_alphanumeric()
+            || matches!(head_chars[start - 1], '.' | '-'))
+    {
+        start -= 1;
+    }
+    if start == head_chars.len() - 14 {
+        return None;
+    }
+    let id: String = head_chars[start..].iter().collect::<String>() + "!" + &app;
+    looks_packaged(&id).then_some(id)
+}
+
+/// One pin of the taskbar, in the order of the `Favorites` value.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Slot {
+    /// A shortcut of the pin folder, by its index in the list the caller gave.
+    Link(usize),
+    /// A packaged app with no shortcut.
+    Packaged(String),
+}
+
+/// Puts the pins in the taskbar's order: for every record the shortcut whose file name ends one of its texts (the longest name wins,
+/// so `Google Chrome.lnk` is not taken for `Chrome.lnk`), or else the AppUserModelID it holds; then, at the end and by name, the
+/// shortcuts no record named (a pin the shell has not written into the value yet). A shortcut is used once.
+pub fn order_pins(link_names: &[String], records: &[Record]) -> Vec<Slot> {
+    let lower: Vec<String> = link_names.iter().map(|n| n.to_lowercase()).collect();
+    let mut used = vec![false; link_names.len()];
+    let mut out = Vec::new();
+    for rec in records {
+        let texts: Vec<String> = rec.texts.iter().map(|t| t.to_lowercase()).collect();
+        let best = (0..lower.len())
+            .filter(|&i| !used[i] && texts.iter().any(|t| t.ends_with(&lower[i])))
+            .max_by_key(|&i| lower[i].len());
+        if let Some(i) = best {
+            used[i] = true;
+            out.push(Slot::Link(i));
+        } else if let Some(id) = rec.texts.iter().find_map(|t| find_aumid(t)) {
+            let again = out
+                .iter()
+                .any(|s| matches!(s, Slot::Packaged(p) if p.eq_ignore_ascii_case(&id)));
+            if !again {
+                out.push(Slot::Packaged(id));
+            }
+        }
+    }
+    let mut rest: Vec<usize> = (0..lower.len()).filter(|&i| !used[i]).collect();
+    rest.sort_by(|&a, &b| lower[a].cmp(&lower[b]));
+    out.extend(rest.into_iter().map(Slot::Link));
+    out
+}
+
+/// Fills in `%NAME%` variables from `lookup` (case-insensitive names are the lookup's business); an unknown one stays as written.
+pub fn expand_vars(s: &str, lookup: impl Fn(&str) -> Option<String>) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(i) = rest.find('%') {
+        out.push_str(&rest[..i]);
+        let after = &rest[i + 1..];
+        match after.find('%') {
+            Some(j) if j > 0 && !after[..j].contains(char::is_whitespace) => {
+                if let Some(v) = lookup(&after[..j]) {
+                    out.push_str(&v);
+                    rest = &after[j + 1..];
+                } else {
+                    out.push('%');
+                    rest = after;
+                }
+            }
+            _ => {
+                out.push('%');
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// What a shortcut says: its target, its AppUserModelID, its arguments and its icon location.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct LinkFacts {
+    pub target: PathBuf,
+    pub aumid: Option<String>,
+    pub args: String,
+    /// The icon location with `%variables%` expanded; empty when the shortcut names none.
+    pub icon_file: String,
+    pub icon_index: i32,
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Which pins are alive, which moved, which are dead
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/// The questions the pin rules ask of the machine, so the rules themselves are pure and tested with a made-up disk.
+pub trait Disk {
+    fn exists(&self, p: &Path) -> bool;
+    /// The names of the folders in `dir` (empty when it cannot be read).
+    fn folders(&self, dir: &Path) -> Vec<String>;
+    /// Where Windows registered a program of this file name (`App Paths`), if it did.
+    fn registered(&self, exe_name: &str) -> Option<PathBuf>;
+    /// The programs the Start menu's shortcuts point at, whose file name is `exe_name`.
+    fn start_menu(&self, exe_name: &str) -> Vec<PathBuf>;
+}
+
+/// Why a pin is left out of the dock.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dead {
+    /// The shortcut points at nothing at all and carries no AppUserModelID that could start something.
+    NoTarget,
+    /// The program is gone and nothing that looks like its newer version was found.
+    TargetGone,
+}
+
+/// What a shortcut of the taskbar amounts to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Fate {
+    /// As the shortcut says.
+    Alive,
+    /// The shortcut's program was replaced by a newer install: the pin stands for this one (Adobe's programs carry their year in the
+    /// folder name, and the shortcut keeps naming last year's).
+    Moved(PathBuf),
+    Dead(Dead),
+}
+
+/// `Adobe Photoshop 2026` -> `adobe photoshop #`: the name with every run of digits replaced, so two versions of a program have the
+/// same skeleton.
+fn skeleton(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    let mut in_digits = false;
+    for c in name.chars() {
+        if c.is_ascii_digit() {
+            if !in_digits {
+                out.push('#');
+            }
+            in_digits = true;
+        } else {
+            in_digits = false;
+            out.extend(c.to_lowercase());
+        }
+    }
+    out
+}
+
+/// The numbers in a name, in order (`Adobe Photoshop 2027` -> `[2027]`): what "newer" is measured with.
+fn version_key(name: &str) -> Vec<u64> {
+    let mut v = Vec::new();
+    let mut cur: Option<u64> = None;
+    for c in name.chars() {
+        match (c.to_digit(10), cur) {
+            (Some(d), c0) => {
+                cur = Some(
+                    c0.unwrap_or(0)
+                        .saturating_mul(10)
+                        .saturating_add(u64::from(d)),
+                );
+            }
+            (None, Some(n)) => {
+                v.push(n);
+                cur = None;
+            }
+            (None, None) => {}
+        }
+    }
+    v.extend(cur);
+    v
+}
+
+/// The same program in the newest sibling version folder: the deepest folder of the path that has digits in its name is looked for
+/// next to itself under names of the same shape (`Adobe Photoshop 2026` -> `Adobe Photoshop 2027`), the newest first, and the rest of
+/// the path must exist under it.
+fn win_parts(path: &str) -> Vec<String> {
+    path.replace('/', "\\")
+        .split('\\')
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn join_win(parts: &[String]) -> PathBuf {
+    if parts.len() >= 2 && parts[0].ends_with(':') {
+        PathBuf::from(format!("{}\\{}", parts[0], parts[1..].join("\\")))
+    } else {
+        PathBuf::from(parts.join("\\"))
+    }
+}
+
+pub fn newer_install(target: &Path, disk: &dyn Disk) -> Option<PathBuf> {
+    let comps = win_parts(&target.to_string_lossy());
+    for idx in (2..comps.len().saturating_sub(1)).rev() {
+        let name = &comps[idx];
+        if !name.chars().any(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let parent = join_win(&comps[..idx]);
+        let mut siblings: Vec<String> = disk
+            .folders(&parent)
+            .into_iter()
+            .filter(|s| !s.eq_ignore_ascii_case(name) && skeleton(s) == skeleton(name))
+            .collect();
+        siblings.sort_by_key(|s| std::cmp::Reverse(version_key(s)));
+        for s in siblings {
+            let mut cand = comps[idx + 1..].to_vec();
+            cand.insert(0, s);
+            let candidate = PathBuf::from(format!(
+                "{}\\{}",
+                parent.to_string_lossy().trim_end_matches(['\\', '/']),
+                join_win(&cand).to_string_lossy()
+            ));
+            if disk.exists(&candidate) {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
+/// How many leading components two paths share (the closer a replacement is to where the program used to be, the better).
+fn shared_prefix(a: &Path, b: &Path) -> usize {
+    let (pa, pb) = (
+        win_parts(&a.to_string_lossy()),
+        win_parts(&b.to_string_lossy()),
+    );
+    pa.iter()
+        .zip(pb.iter())
+        .take_while(|(x, y)| x.eq_ignore_ascii_case(y))
+        .count()
+}
+
+/// What happened to a program whose shortcut names a file that is not there any more, if anything can be found: the newer install
+/// next to it, the place Windows registered a program of that name at, a Start menu shortcut to a program of that name (the closest
+/// to the old place first).
+pub fn find_replacement(target: &Path, disk: &dyn Disk) -> Option<PathBuf> {
+    if let Some(p) = newer_install(target, disk) {
+        return Some(p);
+    }
+    let parts = win_parts(&target.to_string_lossy());
+    let name = parts.last()?.clone();
+    if let Some(p) = disk.registered(&name).filter(|p| disk.exists(p)) {
+        return Some(p);
+    }
+    // The Start menu holds shortcuts to many programs with the same generic file name (the `Update.exe` of every Squirrel app,
+    // `launcher.exe`, `setup.exe`): only one that stands in a folder of the same shape as the old one is taken for the same program,
+    // or a click on a pin would start somebody else's program.
+    let shape = |p: &Path| {
+        let parts = win_parts(&p.to_string_lossy());
+        (parts.len() >= 2).then(|| skeleton(&parts[parts.len() - 2]))
+    };
+    let old_shape = shape(target);
+    let mut starts: Vec<PathBuf> = disk
+        .start_menu(&name)
+        .into_iter()
+        .filter(|p| disk.exists(p) && shape(p) == old_shape)
+        .collect();
+    starts.sort_by_key(|p| std::cmp::Reverse(shared_prefix(p, target)));
+    starts.into_iter().next()
+}
+
+/// The rules for one shortcut that has a file-system target:
+/// 1. the program is there: alive. A pin the user made on the taskbar and that still starts is never taken out of the dock because
+///    the icon file its shortcut names is gone (an installer's cache that was cleaned): `pinned_from_link` then draws the program's own
+///    icon, and the taskbar shows the pin too;
+/// 2. the program is gone: moved when [`find_replacement`] knows where to, else dead.
+pub fn fate_of_target(f: &LinkFacts, disk: &dyn Disk) -> Fate {
+    if disk.exists(&f.target) {
+        return Fate::Alive;
+    }
+    match find_replacement(&f.target, disk) {
+        Some(p) => Fate::Moved(p),
+        None => Fate::Dead(Dead::TargetGone),
+    }
+}
+
+/// The rules for any shortcut: no target means an AppUserModelID is all there is (kept when there is one).
+pub fn fate_of(f: &LinkFacts, disk: &dyn Disk) -> Fate {
+    if f.target.as_os_str().is_empty() {
+        return if f.aumid.is_some() {
+            Fate::Alive
+        } else {
+            Fate::Dead(Dead::NoTarget)
+        };
+    }
+    fate_of_target(f, disk)
+}
+
+pub fn pinned_from_link(path: &Path, name: &str, f: &LinkFacts, fate: &Fate) -> PinnedApp {
+    let aumid = f.aumid.as_deref().map(str::to_lowercase);
+    let packaged_id = f
+        .aumid
+        .as_deref()
+        .filter(|id| looks_packaged(id) && f.target.as_os_str().is_empty());
+    // the program the pin starts: where the shortcut says, or where the program went
+    let target = match fate {
+        Fate::Moved(p) => p.clone(),
+        _ => f.target.clone(),
+    };
+    // an icon of its own: another file, or another icon of the same program than its first (a file the shortcut names that does
+    // not exist is not one: the program's own icon is the best left)
+    let icon_there = !f.icon_file.is_empty() && Path::new(&f.icon_file).exists();
+    let own_icon = icon_there
+        && (f.icon_index != 0
+            || !f
+                .icon_file
+                .eq_ignore_ascii_case(&f.target.to_string_lossy()));
+    let icon = if let Some(id) = packaged_id {
+        IconSource::Packaged(id.to_string())
+    } else if own_icon {
+        IconSource::Resource {
+            file: PathBuf::from(&f.icon_file),
+            index: f.icon_index,
+        }
+    } else if !target.as_os_str().is_empty() {
+        IconSource::File(target.clone())
+    } else {
+        IconSource::File(path.to_path_buf())
+    };
+    let exe = (!target.as_os_str().is_empty()).then(|| target.to_string_lossy().to_lowercase());
+    // a moved program cannot be started through the old shortcut: it is started where it is, with the shortcut's arguments
+    let launch = match fate {
+        Fate::Moved(p) => Launch::Exe {
+            path: p.clone(),
+            args: f.args.clone(),
+        },
+        _ => Launch::Link(path.to_path_buf()),
+    };
+    PinnedApp {
+        name: name.to_string(),
+        aumid,
+        exe,
+        launch,
+        icon,
+    }
+}
+
+/// Parses the `[InternetShortcut]` section of a `.url` file. Returns `(url, LinkFacts)` when a non-empty `URL` is present.
+/// Parses the `[InternetShortcut]` section of a `.url` file. Returns `(url, LinkFacts)` when a non-empty `URL` is present.
+fn parse_url_shortcut(text: &str) -> Option<(String, LinkFacts)> {
+    let mut in_section = false;
+    let mut url: Option<String> = None;
+    let mut icon_file = String::new();
+    let mut icon_index = 0i32;
+    for raw in text.lines() {
+        let line = raw.trim().trim_start_matches('\u{feff}');
+        if line.is_empty() || line.starts_with(';') || line.starts_with('#') {
+            continue;
+        }
+        if line.starts_with('[') && line.ends_with(']') {
+            in_section = line[1..line.len() - 1]
+                .trim()
+                .eq_ignore_ascii_case("InternetShortcut");
+            continue;
+        }
+        if !in_section {
+            continue;
+        }
+        let Some((k, v)) = line.split_once('=') else {
+            continue;
+        };
+        let key = k.trim();
+        let val = v.trim();
+        if key.eq_ignore_ascii_case("URL") {
+            if !val.is_empty() {
+                url = Some(val.to_string());
+            }
+        } else if key.eq_ignore_ascii_case("IconFile") {
+            icon_file = expand_vars(val, |n| std::env::var(n).ok());
+        } else if key.eq_ignore_ascii_case("IconIndex")
+            && let Ok(idx) = val.parse::<i32>()
+        {
+            icon_index = idx;
+        }
+    }
+    let url = url?;
+    let facts = LinkFacts {
+        target: PathBuf::new(),
+        aumid: Some(format!("rustyfiles:url:{}", url.to_lowercase())),
+        args: String::new(),
+        icon_file,
+        icon_index,
+    };
+    Some((url, facts))
+}
+
+fn decode_ini_bytes(bytes: &[u8]) -> String {
+    if bytes.starts_with(&[0xFF, 0xFE]) {
+        let words: Vec<u16> = bytes[2..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .collect();
+        String::from_utf16_lossy(&words)
+    } else if bytes.starts_with(&[0xFE, 0xFF]) {
+        let words: Vec<u16> = bytes[2..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_be_bytes([c[0], c[1]]))
+            .collect();
+        String::from_utf16_lossy(&words)
+    } else {
+        String::from_utf8_lossy(bytes).into_owned()
+    }
+}
+
+pub(crate) fn read_url_shortcut(path: &Path) -> Option<(String, LinkFacts)> {
+    let bytes = std::fs::read(path).ok()?;
+    parse_url_shortcut(&decode_ini_bytes(&bytes))
+}
+
+/// What the dock makes of a shortcut (`.lnk` or `.url`) that an app is dragged or pinned onto the dock with (`startdrag::dock_pin_of` or
+/// desktop pinning): the same reading a taskbar pin gets, without the fate rules (the app was listed a moment ago, so its program is
+/// there). `None` when the shortcut cannot be read or names neither a program, package, nor URL. Blocks (COM for `.lnk`): the shell thread.
+pub fn pinned_from_shortcut(path: &Path, name: &str) -> Option<PinnedApp> {
+    if path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("url"))
+    {
+        let (_, facts) = read_url_shortcut(path)?;
+        return Some(pinned_from_link(path, name, &facts, &Fate::Alive));
+    }
+    None
+}
+
+/// What the dock does with one pin, for the dock and for the probe.
+#[derive(Clone, Debug)]
+pub struct PinReport {
+    /// The shortcut's file name, or the package's AppUserModelID.
+    pub file: String,
+    pub facts: Option<LinkFacts>,
+    pub fate: Fate,
+    /// The app the dock shows for it, `None` when the pin is left out.
+    pub app: Option<PinnedApp>,
+}
+
+impl PinReport {
+    /// A shortcut of the pin folder that could not be read at all. A Store app's pin whose package is gone has no facts either, but it
+    /// was read: Windows' list names it and the package is not installed (`Dead::TargetGone`). Counting it as unreadable made the dock
+    /// refuse every pin for good on a PC whose only taskbar pin was such an app (Discord, 1.3.4-beta.3: "Pin to the dock does nothing",
+    /// the log saying "unreadable shortcuts: 1 ... TaskbarUnavailable" on every try).
+    pub fn unreadable(&self) -> bool {
+        self.facts.is_none() && self.fate == Fate::Dead(Dead::NoTarget)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A record as the shell writes it: some binary, the text as UTF-16, some more binary.
+    fn record_with(texts: &[&str]) -> Vec<u8> {
+        let mut body = vec![0x14, 0x00, 0x1F, 0x80, 0x9B, 0xD4, 0x34, 0x42, 0x45];
+        for t in texts {
+            body.extend_from_slice(&[0x31, 0x00, 0x00, 0x00]);
+            for u in t.encode_utf16() {
+                body.extend_from_slice(&u.to_le_bytes());
+            }
+            body.extend_from_slice(&[0, 0, 0x11, 0, 0, 0]);
+        }
+        let mut v = vec![0x00];
+        v.extend_from_slice(&(body.len() as u32).to_le_bytes());
+        v.extend(body);
+        v
+    }
+
+    fn blob(records: &[&[&str]]) -> Vec<u8> {
+        let mut v: Vec<u8> = records.iter().flat_map(|r| record_with(r)).collect();
+        v.push(0xFF);
+        v
+    }
+
+    #[test]
+    fn records_are_split_and_their_text_is_found() {
+        let b = blob(&[
+            &["rustyfiles.lnk"],
+            &["Microsoft.WindowsStore_8wekyb3d8bbwe!App"],
+            &["Google Chrome.lnk"],
+        ]);
+        let recs = parse_taskband(&b);
+        assert_eq!(recs.len(), 3);
+        assert!(recs[0].texts.iter().any(|t| t.ends_with("rustyfiles.lnk")));
+        assert!(
+            recs[1]
+                .texts
+                .iter()
+                .any(|t| t.contains("WindowsStore_8wekyb3d8bbwe!App"))
+        );
+        assert!(
+            recs[2]
+                .texts
+                .iter()
+                .any(|t| t.ends_with("Google Chrome.lnk"))
+        );
+    }
+
+    #[test]
+    fn a_damaged_value_gives_what_came_before_the_damage() {
+        let mut b = blob(&[&["a.lnk"], &["b.lnk"]]);
+        b.truncate(b.len() - 12); // the second record is cut off
+        assert_eq!(parse_taskband(&b).len(), 1);
+        assert!(parse_taskband(&[]).is_empty());
+        assert!(
+            parse_taskband(&[0x07, 1, 2, 3]).is_empty(),
+            "an unknown layout"
+        );
+        assert!(
+            parse_taskband(&[0x00, 0xFF, 0xFF, 0xFF, 0x7F]).is_empty(),
+            "a length beyond the value"
+        );
+    }
+
+    #[test]
+    fn aumids_are_cut_out_of_noisy_text() {
+        assert_eq!(
+            find_aumid("Microsoft.WindowsStore_8wekyb3d8bbwe!App").as_deref(),
+            Some("Microsoft.WindowsStore_8wekyb3d8bbwe!App")
+        );
+        assert_eq!(
+            find_aumid("%Microsoft.Windows.Photos_8wekyb3d8bbwe!App").as_deref(),
+            Some("Microsoft.Windows.Photos_8wekyb3d8bbwe!App")
+        );
+        assert_eq!(
+            find_aumid("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify").as_deref(),
+            Some("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify")
+        );
+        assert_eq!(
+            find_aumid(
+                "TelegramMessengerLLP.TelegramDesktop_t4vj0pshhgkwm!Telegram.TelegramDesktop.Store"
+            )
+            .as_deref(),
+            Some(
+                "TelegramMessengerLLP.TelegramDesktop_t4vj0pshhgkwm!Telegram.TelegramDesktop.Store"
+            )
+        );
+        assert_eq!(find_aumid("Chrome"), None);
+        assert_eq!(find_aumid("Hello! World"), None);
+        assert_eq!(
+            find_aumid("Pkg_short!App"),
+            None,
+            "the publisher id is 13 characters"
+        );
+        assert_eq!(find_aumid("!App"), None);
+    }
+
+    fn names(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn order_follows_the_records() {
+        let links = names(&[
+            "Firefox.lnk",
+            "Google Chrome.lnk",
+            "rustyfiles.lnk",
+            "Task Manager.lnk",
+        ]);
+        let b = blob(&[
+            &["rustyfiles.lnk"],
+            &["Microsoft.WindowsStore_8wekyb3d8bbwe!App"],
+            &["Google Chrome.lnk"],
+            &["Task Manager.lnk"],
+            &["Firefox.lnk"],
+        ]);
+        let slots = order_pins(&links, &parse_taskband(&b));
+        assert_eq!(
+            slots,
+            vec![
+                Slot::Link(2),
+                Slot::Packaged("Microsoft.WindowsStore_8wekyb3d8bbwe!App".into()),
+                Slot::Link(1),
+                Slot::Link(3),
+                Slot::Link(0)
+            ]
+        );
+    }
+
+    #[test]
+    fn the_longest_name_wins_and_a_shortcut_is_used_once() {
+        let links = names(&["Chrome.lnk", "Google Chrome.lnk"]);
+        let b = blob(&[&["Google Chrome.lnk"], &["Chrome.lnk"]]);
+        assert_eq!(
+            order_pins(&links, &parse_taskband(&b)),
+            vec![Slot::Link(1), Slot::Link(0)]
+        );
+        // the same record twice does not pin it twice
+        let b = blob(&[&["Chrome.lnk"], &["Chrome.lnk"]]);
+        assert_eq!(
+            order_pins(&links, &parse_taskband(&b)),
+            vec![Slot::Link(0), Slot::Link(1)],
+            "the second record has nothing left to name; the rest comes last by name"
+        );
+    }
+
+    #[test]
+    fn shortcuts_no_record_names_come_last_by_name_and_without_a_value_all_are_by_name() {
+        let links = names(&["b.lnk", "a.lnk", "c.lnk"]);
+        let b = blob(&[&["c.lnk"]]);
+        assert_eq!(
+            order_pins(&links, &parse_taskband(&b)),
+            vec![Slot::Link(2), Slot::Link(1), Slot::Link(0)]
+        );
+        assert_eq!(
+            order_pins(&links, &[]),
+            vec![Slot::Link(1), Slot::Link(0), Slot::Link(2)]
+        );
+    }
+
+    #[test]
+    fn matching_ignores_case_and_a_package_pinned_twice_counts_once() {
+        let links = names(&["Notepad++.lnk"]);
+        let b = blob(&[
+            &["notepad++.LNK"],
+            &["Pkg.Name_abcdefghijklm!App"],
+            &["Pkg.Name_abcdefghijklm!App"],
+        ]);
+        assert_eq!(
+            order_pins(&links, &parse_taskband(&b)),
+            vec![
+                Slot::Link(0),
+                Slot::Packaged("Pkg.Name_abcdefghijklm!App".into())
+            ]
+        );
+    }
+
+    #[test]
+    fn variables_in_an_icon_location_are_expanded() {
+        let look = |n: &str| match n.to_ascii_lowercase().as_str() {
+            "windir" => Some(r"C:\WINDOWS".to_string()),
+            _ => None,
+        };
+        assert_eq!(
+            expand_vars(r"%windir%\system32\Taskmgr.exe", look),
+            r"C:\WINDOWS\system32\Taskmgr.exe"
+        );
+        assert_eq!(
+            expand_vars(r"%nothing%\x.exe", look),
+            r"%nothing%\x.exe",
+            "unknown: as written"
+        );
+        assert_eq!(expand_vars("100% sure", look), "100% sure");
+        assert_eq!(expand_vars("a%%b", look), "a%%b");
+        assert_eq!(
+            expand_vars("%windir%%windir%", look),
+            r"C:\WINDOWSC:\WINDOWS"
+        );
+        assert_eq!(expand_vars("", look), "");
+    }
+
+    // ---- which pins are alive, moved or dead: the shapes found on this machine, run against a made-up disk ----
+
+    use std::collections::{BTreeMap, BTreeSet};
+
+    #[derive(Default)]
+    struct FakeDisk {
+        files: BTreeSet<String>,
+        registered: BTreeMap<String, String>,
+        start: Vec<String>,
+    }
+
+    impl FakeDisk {
+        fn with(files: &[&str]) -> FakeDisk {
+            FakeDisk {
+                files: files.iter().map(|f| f.to_string()).collect(),
+                ..Default::default()
+            }
+        }
+    }
+
+    impl Disk for FakeDisk {
+        fn exists(&self, p: &Path) -> bool {
+            let s = p.to_string_lossy().to_lowercase();
+            self.files.iter().any(|f| {
+                let f = f.to_lowercase();
+                f == s || f.starts_with(&format!("{s}\\"))
+            })
+        }
+
+        fn folders(&self, dir: &Path) -> Vec<String> {
+            let prefix =
+                format!("{}\\", dir.to_string_lossy().trim_end_matches('\\')).to_lowercase();
+            let mut v: Vec<String> = Vec::new();
+            for f in &self.files {
+                // the folder names keep their case; only the comparison ignores it
+                if f.to_lowercase().starts_with(&prefix)
+                    && let Some((first, _)) = f[prefix.len()..].split_once('\\')
+                    && !v.iter().any(|x: &String| x == first)
+                {
+                    v.push(first.to_string());
+                }
+            }
+            v
+        }
+
+        fn registered(&self, exe_name: &str) -> Option<PathBuf> {
+            self.registered
+                .get(&exe_name.to_lowercase())
+                .map(PathBuf::from)
+        }
+
+        fn start_menu(&self, exe_name: &str) -> Vec<PathBuf> {
+            self.start
+                .iter()
+                .filter(|s| {
+                    s.to_lowercase()
+                        .ends_with(&format!("\\{}", exe_name.to_lowercase()))
+                })
+                .map(PathBuf::from)
+                .collect()
+        }
+    }
+
+    fn facts(target: &str) -> LinkFacts {
+        LinkFacts {
+            target: PathBuf::from(target),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_removed_store_apps_pin_is_not_an_unreadable_shortcut() {
+        let report = |file: &str, facts: Option<LinkFacts>, fate: Fate| PinReport {
+            file: file.into(),
+            facts,
+            fate,
+            app: None,
+        };
+        assert!(
+            report("Broken.lnk", None, Fate::Dead(Dead::NoTarget)).unreadable(),
+            "a shortcut that could not be read"
+        );
+        assert!(
+            !report(
+                "Gone.App_8wekyb3d8bbwe!App",
+                None,
+                Fate::Dead(Dead::TargetGone)
+            )
+            .unreadable(),
+            "a Store app that was removed was read: it is gone"
+        );
+        assert!(
+            !report(
+                "Old.lnk",
+                Some(facts(r"C:\Gone\old.exe")),
+                Fate::Dead(Dead::TargetGone)
+            )
+            .unreadable(),
+            "a shortcut to a removed program was read"
+        );
+    }
+
+    const PS26: &str = r"C:\Program Files\Adobe\Adobe Photoshop 2026\Photoshop.exe";
+    const PS27: &str = r"C:\Program Files\Adobe\Adobe Photoshop 2027\Photoshop.exe";
+    const AI26: &str = r"C:\Program Files\Adobe\Adobe Illustrator 2026\Support Files\Contents\Windows\Illustrator.exe";
+    const AI27: &str = r"C:\Program Files\Adobe\Adobe Illustrator 2027\Support Files\Contents\Windows\Illustrator.exe";
+    const AE26: &str = r"C:\Program Files\Adobe\Adobe After Effects 2026\Support Files\AfterFX.exe";
+    const AE27: &str = r"C:\Program Files\Adobe\Adobe After Effects 2027\Support Files\AfterFX.exe";
+
+    #[test]
+    fn a_program_that_moved_to_the_next_years_folder_is_found_there() {
+        // Photoshop and Illustrator 2026 are gone, 2027 is installed; After Effects 2026 left its folder behind without the program
+        let disk = FakeDisk::with(&[
+            PS27,
+            AI27,
+            AE27,
+            r"C:\Program Files\Adobe\Adobe After Effects 2026\Support Files\readme.txt",
+            r"C:\Program Files\Adobe\Adobe Lightroom CC\lightroom.exe",
+        ]);
+        assert_eq!(
+            fate_of(&facts(PS26), &disk),
+            Fate::Moved(PathBuf::from(PS27))
+        );
+        assert_eq!(
+            fate_of(&facts(AI26), &disk),
+            Fate::Moved(PathBuf::from(AI27)),
+            "the folder that changes is above a deeper path"
+        );
+        assert_eq!(
+            fate_of(&facts(AE26), &disk),
+            Fate::Moved(PathBuf::from(AE27)),
+            "an old folder that is still there without the program does not hold the pin back"
+        );
+        // a program that has not moved stays as it is
+        assert_eq!(
+            fate_of(
+                &facts(r"C:\Program Files\Adobe\Adobe Lightroom CC\lightroom.exe"),
+                &disk
+            ),
+            Fate::Alive
+        );
+    }
+
+    #[test]
+    fn the_newest_version_wins_and_its_path_must_exist() {
+        let disk = FakeDisk::with(&[
+            PS27,
+            r"C:\Program Files\Adobe\Adobe Photoshop 2025\Photoshop.exe",
+            r"C:\Program Files\Adobe\Adobe Photoshop 2028\Other.exe",
+        ]);
+        assert_eq!(
+            newer_install(Path::new(PS26), &disk),
+            Some(PathBuf::from(PS27)),
+            "2028 has no Photoshop.exe, 2025 is older"
+        );
+        // nothing of that shape beside it
+        let none = FakeDisk::with(&[r"C:\Program Files\Adobe\Adobe Lightroom CC\lightroom.exe"]);
+        assert_eq!(newer_install(Path::new(PS26), &none), None);
+        // numbers in a folder name that are not the same shape are not versions of each other
+        assert_eq!(
+            newer_install(
+                Path::new(r"C:\Tools\x64\tool.exe"),
+                &FakeDisk::with(&[r"C:\Tools\tool32\tool.exe"])
+            ),
+            None
+        );
+        // numbers compare as numbers: 10 beats 9
+        let d = FakeDisk::with(&[r"C:\a\App 9\x.exe", r"C:\a\App 10\x.exe"]);
+        assert_eq!(
+            newer_install(Path::new(r"C:\a\App 8\x.exe"), &d),
+            Some(PathBuf::from(r"C:\a\App 10\x.exe"))
+        );
+    }
+
+    #[test]
+    fn a_program_registered_with_windows_or_in_the_start_menu_is_found_when_no_folder_has_it() {
+        let mut disk = FakeDisk::with(&[
+            r"D:\Apps\Photo Tool\ptool.exe",
+            r"E:\Other\Photo Tool\ptool.exe",
+        ]);
+        disk.registered
+            .insert("ptool.exe".into(), r"D:\Apps\Photo Tool\ptool.exe".into());
+        assert_eq!(
+            fate_of(&facts(r"C:\Old\Photo Tool\ptool.exe"), &disk),
+            Fate::Moved(PathBuf::from(r"D:\Apps\Photo Tool\ptool.exe")),
+            "App Paths first"
+        );
+        disk.registered.clear();
+        disk.start = vec![
+            r"D:\Apps\Photo Tool\ptool.exe".into(),
+            r"E:\Other\Photo Tool\ptool.exe".into(),
+            r"E:\Other\Photo Tool\another.exe".into(),
+        ];
+        assert_eq!(
+            fate_of(&facts(r"E:\Gone\Photo Tool\ptool.exe"), &disk),
+            Fate::Moved(PathBuf::from(r"E:\Other\Photo Tool\ptool.exe")),
+            "the Start menu entry closest to the old place"
+        );
+        // a registration that points at a file that is not there either is no help
+        disk.start.clear();
+        disk.registered
+            .insert("ptool.exe".into(), r"Z:\nowhere\ptool.exe".into());
+        assert_eq!(
+            fate_of(&facts(r"C:\Old\Photo Tool\ptool.exe"), &disk),
+            Fate::Dead(Dead::TargetGone)
+        );
+    }
+
+    #[test]
+    fn a_program_of_the_same_file_name_in_another_folder_is_another_program() {
+        // Squirrel apps all have an `Update.exe`; the Start menu has a shortcut to Slack's, the pin was Discord's
+        let mut disk = FakeDisk::with(&[r"C:\Users\x\AppData\Local\Slack\Update.exe"]);
+        disk.start = vec![r"C:\Users\x\AppData\Local\Slack\Update.exe".into()];
+        assert_eq!(
+            fate_of(
+                &facts(r"C:\Users\x\AppData\Local\Discord\Update.exe"),
+                &disk
+            ),
+            Fate::Dead(Dead::TargetGone)
+        );
+        // the same folder name on another drive is the same program
+        let mut disk = FakeDisk::with(&[r"D:\Apps\Discord\Update.exe"]);
+        disk.start = vec![r"D:\Apps\Discord\Update.exe".into()];
+        assert_eq!(
+            fate_of(
+                &facts(r"C:\Users\x\AppData\Local\Discord\Update.exe"),
+                &disk
+            ),
+            Fate::Moved(PathBuf::from(r"D:\Apps\Discord\Update.exe"))
+        );
+    }
+
+    #[test]
+    fn a_program_that_is_gone_without_a_trace_is_dead() {
+        assert_eq!(
+            fate_of(&facts(PS26), &FakeDisk::default()),
+            Fate::Dead(Dead::TargetGone)
+        );
+    }
+
+    #[test]
+    fn a_program_whose_icon_file_is_gone_stays_pinned_with_its_own_icon() {
+        // DaVinci Resolve's shortcut: the program is there and starts, the icon it names (in the installer's cache) is not. The taskbar
+        // still shows the pin, so the dock must not lose it; it draws the program's own icon.
+        let target = r"C:\Program Files\Blackmagic Design\DaVinci Resolve\Resolve.exe";
+        let icon = r"C:\WINDOWS\Installer\{B304CB42-340D-45FA-9769-2F229011B682}\ResolveIcon.exe";
+        let davinci = LinkFacts {
+            target: PathBuf::from(target),
+            icon_file: icon.into(),
+            ..Default::default()
+        };
+        assert_eq!(fate_of(&davinci, &FakeDisk::with(&[target])), Fate::Alive);
+        assert_eq!(
+            fate_of(&davinci, &FakeDisk::with(&[target, icon])),
+            Fate::Alive
+        );
+        // the icon file the shortcut names is not on this machine's disk, so the program's own icon is the one asked for
+        let p = pinned_from_link(
+            Path::new(r"C:\pins\DaVinci Resolve.lnk"),
+            "DaVinci Resolve",
+            &davinci,
+            &Fate::Alive,
+        );
+        assert_eq!(p.icon, IconSource::File(PathBuf::from(target)));
+        for loc in ["", r"%windir%\system32\Taskmgr.exe", "shell32.dll"] {
+            let f = LinkFacts {
+                icon_file: loc.into(),
+                ..davinci.clone()
+            };
+            assert_eq!(
+                fate_of(&f, &FakeDisk::with(&[target])),
+                Fate::Alive,
+                "{loc:?}"
+            );
+        }
+        // Task Manager's expanded location exists
+        let tm = LinkFacts {
+            target: PathBuf::from(r"C:\WINDOWS\system32\taskmgr.exe"),
+            icon_file: r"C:\WINDOWS\system32\Taskmgr.exe".into(),
+            icon_index: -30651,
+            ..Default::default()
+        };
+        assert_eq!(
+            fate_of(&tm, &FakeDisk::with(&[r"C:\WINDOWS\system32\taskmgr.exe"])),
+            Fate::Alive
+        );
+    }
+
+    #[test]
+    fn a_shortcut_without_a_target_lives_by_its_app_id() {
+        let packaged = LinkFacts {
+            aumid: Some("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify".into()),
+            ..Default::default()
+        };
+        assert_eq!(fate_of(&packaged, &FakeDisk::default()), Fate::Alive);
+        assert_eq!(
+            fate_of(&LinkFacts::default(), &FakeDisk::default()),
+            Fate::Dead(Dead::NoTarget)
+        );
+    }
+
+    #[test]
+    fn a_moved_pin_is_started_where_it_is_and_matches_the_running_program() {
+        let f = LinkFacts {
+            target: PathBuf::from(PS26),
+            args: "--safe".into(),
+            ..Default::default()
+        };
+        let fate = Fate::Moved(PathBuf::from(PS27));
+        let p = pinned_from_link(
+            Path::new(r"C:\pins\Adobe Photoshop 2026.lnk"),
+            "Adobe Photoshop 2026",
+            &f,
+            &fate,
+        );
+        assert_eq!(
+            p.exe.as_deref(),
+            Some(PS27.to_lowercase().as_str()),
+            "the running Photoshop 2027 is this pin's window"
+        );
+        assert_eq!(
+            p.launch,
+            Launch::Exe {
+                path: PathBuf::from(PS27),
+                args: "--safe".into()
+            }
+        );
+        assert_eq!(p.icon, IconSource::File(PathBuf::from(PS27)));
+        // an alive pin is started through its shortcut
+        let f = LinkFacts {
+            target: PathBuf::from(PS27),
+            ..Default::default()
+        };
+        let p = pinned_from_link(Path::new(r"C:\pins\p.lnk"), "P", &f, &Fate::Alive);
+        assert_eq!(p.launch, Launch::Link(PathBuf::from(r"C:\pins\p.lnk")));
+    }
+
+    #[test]
+    fn url_shortcut_is_parsed_with_identity_and_icon() {
+        let raw = "\u{feff}[Other]\r\nURL=https://ignored.example\r\n[InternetShortcut]\r\nURL=steam://rungameid/2694490\r\nIconFile=C:\\Steam\\poe2.ico\r\nIconIndex=2\r\n";
+        let (url, facts) = parse_url_shortcut(raw).unwrap();
+        assert_eq!(url, "steam://rungameid/2694490");
+        assert_eq!(
+            facts.aumid.as_deref(),
+            Some("rustyfiles:url:steam://rungameid/2694490")
+        );
+        assert_eq!(facts.icon_file, r"C:\Steam\poe2.ico");
+        assert_eq!(facts.icon_index, 2);
+        assert!(parse_url_shortcut("[InternetShortcut]\r\nIconIndex=0\r\n").is_none());
+        assert!(parse_url_shortcut("[Other]\r\nURL=steam://rungameid/1\r\n").is_none());
+    }
+
+    #[test]
+    fn versions_are_numbers_and_shapes_ignore_case() {
+        assert_eq!(
+            skeleton("Adobe Photoshop 2026"),
+            skeleton("adobe photoshop 2027")
+        );
+        assert_ne!(
+            skeleton("Adobe Photoshop 2026"),
+            skeleton("Adobe Illustrator 2026")
+        );
+        assert_eq!(version_key("Adobe Photoshop 2027"), vec![2027]);
+        assert_eq!(version_key("App 1.10.2"), vec![1, 10, 2]);
+        assert!(version_key("App 10") > version_key("App 9"));
+    }
+}
