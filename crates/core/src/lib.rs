@@ -297,6 +297,7 @@ pub use wide::wide;
 pub use winfs::check as listing_check;
 pub mod calendar;
 pub mod dock_attention;
+pub mod dock_badges;
 pub mod dock_clock;
 pub mod dock_hover;
 pub mod dock_taskmgr;
