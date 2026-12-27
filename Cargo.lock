@@ -416,6 +416,7 @@ dependencies = [
  "tar",
  "tempfile",
  "thiserror 2.0.21",
+ "toml 0.8.23",
  "unicode-normalization",
  "unicode-segmentation",
  "windows 0.62.2",

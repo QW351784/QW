@@ -295,3 +295,14 @@ pub use typeahead::TypeAhead;
 pub use wide::wide;
 #[cfg(windows)]
 pub use winfs::check as listing_check;
+pub mod calendar;
+pub mod dock_attention;
+pub mod dock_clock;
+pub mod dock_hover;
+pub mod dock_taskmgr;
+pub mod dock_triggers;
+pub mod nav_touch;
+pub mod psd_thumb_matrix;
+pub mod settings_transfer;
+pub mod sysstatus_inuse;
+pub mod toasts_restext;
