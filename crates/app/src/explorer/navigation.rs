@@ -222,6 +222,13 @@ impl Explorer {
         // A network location was opened, so the NAS is awake and global search can refresh its
         // index.
         crate::global_search::GlobalSearch::wake(&path, cx);
+        let leaving = kind != NavKind::Refresh
+            && self
+                .current_path()
+                .is_some_and(|here| !same_folder(here, &path));
+        if leaving {
+            self.remember_folded_groups();
+        }
         // Before the request: the listing is sorted the way the target folder is shown.
         let folder_view = self.folder_view_on_navigate(&path, kind, cx);
         let generation = self.dir_service.navigate(
@@ -249,6 +256,9 @@ impl Explorer {
             self.reset_filter(cx);
             self.compare = None;
             self.reset_collapsed_groups();
+            if leaving {
+                self.restore_folded_groups(&path);
+            }
 
             // So does Quick Look: left open, it would pop up again over the new folder.
             self.close_quick_look(cx);

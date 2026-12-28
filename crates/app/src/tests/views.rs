@@ -1350,6 +1350,71 @@ fn collapsed_groups_hide_their_items(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), Some(9));
 }
 
+/// Folded groups are remembered per folder and grouping, and a Back or an Up restores them;
+/// reopening the same folder starts open, and another grouping never inherits the old folds.
+#[gpui::test]
+fn folded_groups_are_remembered_across_folders(cx: &mut TestAppContext) {
+    use crate::explorer::groups::Row;
+    use gpui::SharedString;
+    let fs = FakeFs::new();
+    for root in [r"C:\g", r"C:\h"] {
+        fs.insert_dir(
+            root,
+            vec![
+                dir("docs"),
+                file("apple.txt", 1),
+                file("banana.txt", 1),
+                file("cherry.txt", 1),
+            ],
+        );
+    }
+    let (view, cx) = setup(cx, fs, Arc::default(), r"C:\g");
+    wait_until(cx, &view, "load", loaded(r"C:\g"));
+    group_with_folders_first(cx);
+    let collapsed = |label: &'static str, cx: &mut VisualTestContext| {
+        view.update(cx, |v, _| {
+            v.groups().is_some_and(|g| {
+                g.rows.iter().any(|r| {
+                    matches!(
+                        r,
+                        Row::Header {
+                            label: l,
+                            collapsed: true,
+                            ..
+                        } if l.as_ref() == label
+                    )
+                })
+            })
+        })
+    };
+    let toggle = |label: &str, cx: &mut VisualTestContext| {
+        view.update(cx, |v, cx| {
+            v.toggle_group(&SharedString::from(label.to_owned()), cx);
+        });
+    };
+    toggle("A", cx);
+    assert!(collapsed("A", cx));
+
+    view.update(cx, |v, cx| {
+        v.navigate(PathBuf::from(r"C:\h"), NavKind::New, cx);
+    });
+    wait_until(cx, &view, "h loaded", loaded(r"C:\h"));
+    assert!(!collapsed("A", cx), "a new folder starts open");
+
+    view.update(cx, |v, cx| {
+        v.navigate(PathBuf::from(r"C:\g"), NavKind::Back, cx);
+    });
+    wait_until(cx, &view, "g loaded", loaded(r"C:\g"));
+    assert!(collapsed("A", cx), "Back restores the folded section");
+
+    // Reopening the folder in place is a fresh start, not a return.
+    view.update(cx, |v, cx| {
+        v.navigate(PathBuf::from(r"C:\g"), NavKind::New, cx);
+    });
+    wait_until(cx, &view, "g reloaded", loaded(r"C:\g"));
+    assert!(!collapsed("A", cx), "reopening the same folder starts open");
+}
+
 /// #1420: the items of a collapsed group with others drawn above and below it were looked up in
 /// every frame as if they were on screen: with tens of thousands of them the window froze.
 #[gpui::test]

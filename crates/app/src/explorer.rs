@@ -1086,6 +1086,8 @@ pub(crate) struct Explorer {
     pub(crate) right_press: Option<dnd::RightPress>,
     /// The list's sections: which are collapsed, and their layouts (`groups.rs` keeps them).
     sections: groups::Sections,
+    /// Folded groups remembered per folder and grouping for Back/Up (`groups.rs` keeps them).
+    fold_memory: arke_core::fold_memory::FoldMemory<groups::Grouping>,
     /// What the list's order was made with and the sort running now (`ensure_sorted`).
     resort: Resort,
     hidden_count: usize,
@@ -1523,6 +1525,7 @@ impl Explorer {
             pending_drop: None,
             right_press: None,
             sections: groups::Sections::new(),
+            fold_memory: arke_core::fold_memory::FoldMemory::default(),
             resort: Resort::default(),
             hidden_count: 0,
             selection: Selection::default(),

@@ -24,6 +24,7 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::ops::Range;
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::SystemTime;
@@ -169,6 +170,14 @@ impl Sections {
     fn expand_all(&mut self) {
         if !self.collapsed.is_empty() {
             self.collapsed.clear();
+            self.cache.clear();
+        }
+    }
+
+    /// Replaces the collapsed labels with what a folder left folded (empty: all open).
+    fn set_collapsed(&mut self, folded: std::collections::HashSet<SharedString>) {
+        if self.collapsed != folded {
+            self.collapsed = folded;
             self.cache.clear();
         }
     }
@@ -823,6 +832,40 @@ impl Explorer {
     /// Expands every section again (a new folder starts with all sections open).
     pub(super) fn reset_collapsed_groups(&mut self) {
         self.sections.expand_all();
+    }
+
+    /// Saves the folded groups of the folder being left, keyed by its grouping, so a Back or an
+    /// Up can restore them with the same grouping (`arke_core::fold_memory::FoldMemory`).
+    pub(super) fn remember_folded_groups(&mut self) {
+        if self.search.mode {
+            return;
+        }
+        let Some(path) = self.current_path().map(Path::to_path_buf) else {
+            return;
+        };
+        let folded: HashSet<String> = self
+            .sections
+            .collapsed
+            .iter()
+            .map(|label| label.to_string())
+            .collect();
+        let grouping = self.group_choice();
+        self.fold_memory.keep(&path, grouping, &folded);
+    }
+
+    /// Restores the folded groups saved for `path` when its grouping is unchanged.
+    pub(super) fn restore_folded_groups(&mut self, path: &Path) {
+        if self.search.mode {
+            return;
+        }
+        let grouping = self.group_choice();
+        let folded = self
+            .fold_memory
+            .of(path)
+            .filter(|(saved, _)| *saved == grouping)
+            .map_or_default(|(_, labels)| labels);
+        let labels: HashSet<SharedString> = folded.into_iter().map(SharedString::from).collect();
+        self.sections.set_collapsed(labels);
     }
 
     /// The labels of the list's sections and whether each is collapsed; none when not grouped.
