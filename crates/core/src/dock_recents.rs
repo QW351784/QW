@@ -9,6 +9,10 @@
 //! WHAT IS SHOWN. At most [`SHOWN`] of them, and never an app the island shows already: a pinned app is in its own place, a running
 //! one in the running apps, on whichever monitor's dock it runs (`elsewhere` in [`idle`]).
 
+#![allow(
+    clippy::unnecessary_sort_by,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::io::Write;
 use std::path::Path;
 
@@ -539,7 +543,7 @@ mod tests {
         );
         // no apps (the places stand without a line): the recent apps first, then a line
         assert_eq!(
-            names(&place(vec![bin.clone()], recent(&["x"]))),
+            names(&place(vec![bin], recent(&["x"]))),
             ["x", "|", "place"]
         );
         // an empty island

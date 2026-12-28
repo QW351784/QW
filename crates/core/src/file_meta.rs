@@ -53,7 +53,7 @@ impl FileMeta {
             links: None,
             owner: None,
         };
-        fill_platform(meta, &mut out);
+        fill_platform(path, meta, &mut out);
         out
     }
 
@@ -69,7 +69,7 @@ impl FileMeta {
 }
 
 #[cfg(unix)]
-fn fill_platform(meta: &Metadata, out: &mut FileMeta) {
+fn fill_platform(_path: &Path, meta: &Metadata, out: &mut FileMeta) {
     use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
     out.mode_text = Some(mode_text(
         meta.file_type().is_dir(),
@@ -93,13 +93,53 @@ fn mode_text(is_dir: bool, mode: u32) -> String {
 }
 
 #[cfg(windows)]
-fn fill_platform(meta: &Metadata, out: &mut FileMeta) {
-    use std::os::windows::fs::MetadataExt as _;
-    out.links = Some(u64::from(meta.number_of_links()));
+fn fill_platform(path: &Path, _meta: &Metadata, out: &mut FileMeta) {
+    out.links = windows_link_count(path);
+}
+
+/// Number of hard links, from `GetFileInformationByHandle`. Opening with
+/// `FILE_FLAG_OPEN_REPARSE_POINT` reports the link itself rather than its target, matching
+/// `symlink_metadata`; `FILE_FLAG_BACKUP_SEMANTICS` lets the same call open folders.
+#[cfg(windows)]
+fn windows_link_count(path: &Path) -> Option<u64> {
+    use windows::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows::Win32::Storage::FileSystem::{
+        BY_HANDLE_FILE_INFORMATION, CreateFileW, FILE_FLAG_BACKUP_SEMANTICS,
+        FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE, FILE_SHARE_READ,
+        FILE_SHARE_WRITE, GetFileInformationByHandle, OPEN_EXISTING,
+    };
+    use windows::core::PCWSTR;
+
+    struct Owned(HANDLE);
+    impl Drop for Owned {
+        fn drop(&mut self) {
+            // SAFETY: this wrapper owns the handle and closes it exactly once.
+            let _ = unsafe { CloseHandle(self.0) };
+        }
+    }
+    let name = crate::wide::wide(crate::path::verbatim(path));
+    // SAFETY: `name` is NUL-terminated and outlives the call.
+    let handle = unsafe {
+        CreateFileW(
+            PCWSTR(name.as_ptr()),
+            FILE_READ_ATTRIBUTES.0,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+            None,
+        )
+    }
+    .ok()?;
+    let handle = Owned(handle);
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: `handle` is a valid open file handle and `info` is writable.
+    unsafe { GetFileInformationByHandle(handle.0, &raw mut info) }.ok()?;
+    Some(u64::from(info.nNumberOfLinks))
 }
 
 #[cfg(not(any(unix, windows)))]
-fn fill_platform(_: &Metadata, _: &mut FileMeta) {}
+fn fill_platform(_: &Path, _: &Metadata, _: &mut FileMeta) {}
 
 #[cfg(test)]
 mod tests {

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,

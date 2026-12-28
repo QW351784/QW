@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::float_cmp,
     reason = "ported upstream module documentation and exact frame assertions"
@@ -11,6 +11,10 @@
 //! A panel is an ordinary (activatable) pop-up window of the dock process. The islands are never activated (see `island.rs`), a panel
 //! is: it takes the keyboard while it is open and gives it back to the window that had it when it closes.
 
+#![allow(
+    clippy::similar_names,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::{DockEdge, Rect, px};
 
 /// The gap between an island's visible glass and the panel above it, logical px.

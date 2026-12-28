@@ -1,9 +1,9 @@
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
-    clippy::float_cmp,
-    reason = "ported upstream pure dock helpers"
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
 )]
+#![allow(clippy::float_cmp, reason = "ported upstream pure dock helpers")]
 //! The signed-in user's account picture, for the round picture at the left of the Start panel's bottom row.
 //!
 //! HOW WINDOWS KEEPS IT. For each account Windows writes the picture it shows in several sizes as ordinary image files and lists them

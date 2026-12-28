@@ -2,7 +2,7 @@
 //! See notes/design/2026-12-23-hyperisland-addon-notices.md.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]

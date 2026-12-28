@@ -2,7 +2,7 @@
 //! Pure parsing and pin fate rules are kept here; registry/COM shortcut and Favorites value reads stay in the Windows app layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::float_cmp,
     clippy::cast_possible_truncation,
@@ -645,7 +645,7 @@ mod tests {
     }
 
     fn names(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| s.to_string()).collect()
+        v.iter().map(std::string::ToString::to_string).collect()
     }
 
     #[test]
@@ -760,9 +760,9 @@ mod tests {
     }
 
     impl FakeDisk {
-        fn with(files: &[&str]) -> FakeDisk {
-            FakeDisk {
-                files: files.iter().map(|f| f.to_string()).collect(),
+        fn with(files: &[&str]) -> Self {
+            Self {
+                files: files.iter().map(std::string::ToString::to_string).collect(),
                 ..Default::default()
             }
         }

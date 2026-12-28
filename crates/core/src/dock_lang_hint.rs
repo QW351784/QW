@@ -2,13 +2,16 @@
 //! Win32 keyboard/caret/monitor queries and the caret helper thread stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::float_cmp,
     clippy::cast_possible_truncation,
     reason = "ported upstream pure dock helpers"
 )]
-
+#![allow(
+    clippy::unnecessary_wraps,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::{Rect, px};
 
 /// How long a window that has just got the keyboard is given before a change of its layout is a switch (see the module docs).

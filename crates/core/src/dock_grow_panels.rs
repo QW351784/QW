@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]
@@ -272,7 +272,6 @@ mod tests {
     use crate::dock_panel::{self as panel, GAP, Side};
     use crate::dock_size::{self as size, DockSize};
     use crate::dock_tray_strip as tray_strip;
-    use crate::dock_tray_strip;
 
     const CC: PanelId = PanelId::CONTROL_CENTRE;
     const CAL: PanelId = PanelId("calendar");
@@ -639,7 +638,7 @@ mod tests {
     /// A windowless read-only probe (run with `--ignored --nocapture`): the grown rectangle of each panel on a 2560 x 1440 monitor at
     /// 100, 125 and 150 % and every dock size, and the verdict. It opens nothing and touches nothing.
     #[test]
-    #[ignore]
+    #[ignore = "long-running ported geometry sweep"]
     fn probe_the_grown_rectangles_on_a_2560_by_1440_monitor() {
         for dpi in [1.0, 1.25, 1.5] {
             for (dname, f) in [

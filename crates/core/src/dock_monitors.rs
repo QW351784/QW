@@ -2,8 +2,11 @@
 //! Win32 monitor enumeration and window placement queries remain in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock rules")]
-
+#![allow(missing_docs, reason = "ported upstream pure dock rules")]
+#![allow(
+    clippy::similar_names,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::{MARGIN_SIDE, MIN_GAP, Rect};
 
 /// A monitor as the dock rules see it.

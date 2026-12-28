@@ -1,8 +1,4 @@
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
-    reason = "ported upstream module documentation stays at module level"
-)]
 //! Our own resampling for the dock's icons: a Lanczos-3 filter run on premultiplied colour, and a colour bleed into the transparent
 //! pixels afterwards. Pure: bitmaps in, bitmaps out.
 //!
@@ -13,6 +9,10 @@
 //! leaks into its neighbours when the sampler blends the two: black there makes a dark fringe around every icon, so the transparent
 //! pixels next to the picture are given the colour of the picture ([`bleed`]).
 
+#![allow(
+    clippy::needless_for_each,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 /// A BGRA bitmap handed to the dock resampler.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bgra {
@@ -341,19 +341,19 @@ mod tests {
                 let p = at(&f, x, y);
                 assert!(
                     p[3] == 255
-                        && (p[0] as i32 - 10).abs() <= 1
-                        && (p[1] as i32 - 200).abs() <= 1
-                        && (p[2] as i32 - 90).abs() <= 1,
+                        && (i32::from(p[0]) - 10).abs() <= 1
+                        && (i32::from(p[1]) - 200).abs() <= 1
+                        && (i32::from(p[2]) - 90).abs() <= 1,
                     "{from} -> {to} at {x},{y}: {p:?}"
                 );
             }
             let t = square(&solid(from, from, [40, 60, 80, 128]), to);
             let p = at(&t, to / 2, to / 2);
             assert!(
-                (p[3] as i32 - 128).abs() <= 1
-                    && (p[0] as i32 - 40).abs() <= 1
-                    && (p[1] as i32 - 60).abs() <= 1
-                    && (p[2] as i32 - 80).abs() <= 1,
+                (i32::from(p[3]) - 128).abs() <= 1
+                    && (i32::from(p[0]) - 40).abs() <= 1
+                    && (i32::from(p[1]) - 60).abs() <= 1
+                    && (i32::from(p[2]) - 80).abs() <= 1,
                 "{p:?}"
             );
         }
@@ -478,7 +478,7 @@ mod tests {
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .map(|p| p[2] as f32 * p[3] as f32 / 255.0)
+                .map(|p| f32::from(p[2]) * f32::from(p[3]) / 255.0)
                 .sum::<f32>()
                 / n
         };

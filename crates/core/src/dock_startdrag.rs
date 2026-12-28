@@ -14,7 +14,19 @@
 //! WHAT IS NOT BUILT: dropping at a CHOSEN PLACE among the dock's icons (a drop on the island appends to the end of the dock's pinned
 //! part), a drag from a result of the search, and moving a pin to another PAGE of the grid (the drop slots are the cells of the page on
 //! the screen).
-
+#![forbid(unsafe_code)]
+#![allow(
+    dead_code,
+    missing_docs,
+    reason = "ported pure Start-panel logic awaits application wiring"
+)]
+#![allow(
+    clippy::assigning_clones,
+    clippy::items_after_statements,
+    clippy::match_same_arms,
+    clippy::maybe_infinite_iter,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -424,7 +436,7 @@ pub fn tiles(pins: &[Pin], shown: &[usize]) -> Vec<Vec<usize>> {
         match pins.get(p).and_then(|pin| pin.folder.clone()) {
             Some(name) => {
                 if let Some(&(_, t)) = folder_tile.iter().find(|(n, _)| *n == name) {
-                    out[t].push(p)
+                    out[t].push(p);
                 } else {
                     folder_tile.push((name, out.len()));
                     out.push(vec![p]);
@@ -2220,7 +2232,7 @@ mod tests {
         assert!(already_on_dock(&file, &steam_start));
         assert!(on_dock_lists(
             &[steam_dock.clone(), pwa_dock.clone()],
-            &[left_tool.clone()],
+            std::slice::from_ref(&left_tool),
             &steam_start
         ));
 
@@ -2235,8 +2247,8 @@ mod tests {
         );
         assert!(!already_on_dock(&file, &chrome_start));
         assert!(!on_dock_lists(
-            &[steam_dock.clone(), pwa_dock.clone()],
-            &[left_tool.clone()],
+            &[steam_dock, pwa_dock],
+            std::slice::from_ref(&left_tool),
             &chrome_start
         ));
 
@@ -2296,7 +2308,7 @@ mod tests {
             "Paint",
             None,
             Some("c:\\w\\mspaint.exe"),
-            Launch::Link(from.clone()),
+            Launch::Link(from),
         );
         let kept = localized(link_pin.clone(), &own);
         assert_eq!(kept.launch, Launch::Link(own.join("Start Paint (4).lnk")));

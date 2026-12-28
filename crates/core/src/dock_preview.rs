@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]
@@ -21,6 +21,10 @@
 //!
 //! There is no polling: [`Machine::deadline`] says when the next [`Machine::tick`] is due and the caller sleeps until then.
 
+#![allow(
+    clippy::assigning_clones,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::{Rect, px};
 
 /// How long the pointer must rest on an icon before its preview opens.

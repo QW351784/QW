@@ -2,14 +2,17 @@
 //! Shell icon extraction, window icons and COM stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::cast_possible_truncation,
     clippy::float_cmp,
     clippy::too_many_lines,
     reason = "ported upstream pure dock helpers"
 )]
-
+#![allow(
+    clippy::cast_possible_wrap,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 /// Straight-alpha BGRA bitmap.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bgra {
@@ -204,9 +207,9 @@ mod tests {
             let p = at(&t, to / 2, to / 2);
             assert_eq!(p[3], 128);
             assert!(
-                (p[0] as i32 - 40).abs() <= 1
-                    && (p[1] as i32 - 60).abs() <= 1
-                    && (p[2] as i32 - 80).abs() <= 1,
+                (i32::from(p[0]) - 40).abs() <= 1
+                    && (i32::from(p[1]) - 60).abs() <= 1
+                    && (i32::from(p[2]) - 80).abs() <= 1,
                 "{p:?}"
             );
         }

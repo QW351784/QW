@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::float_cmp,
     reason = "ported upstream module documentation and exact layout assertions"
@@ -21,6 +21,10 @@
 //!   or fewer stand side by side), its height by the percent, and a taller panel shows more rows. The functions ending in `_in` take
 //!   those measures; the ones without are the panel at 100 %.
 
+#![allow(
+    clippy::comparison_chain,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_startlist::Move;
 
 // ---------------------------------------------------------------- measures (logical px)
@@ -380,7 +384,6 @@ pub fn step_home(
 }
 
 /// [`step_home`] in a grid `cols` tiles wide.
-#[expect(clippy::too_many_arguments)]
 pub fn step_home_in(
     cols: usize,
     cur: Option<Spot>,

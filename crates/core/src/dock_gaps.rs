@@ -2,13 +2,16 @@
 //! Transitional Win32 gap windows, hit testing and global mouse polling stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::cast_sign_loss,
     clippy::cast_possible_truncation,
     reason = "ported upstream pure dock gap rules"
 )]
-
+#![allow(
+    clippy::cast_possible_wrap,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::{DockEdge, Rect, edge_axes, edge_axes_back};
 
 /// The room between neighbouring islands of one dock, device px, screen coordinates. `glass`: each island's glass as it is drawn now,

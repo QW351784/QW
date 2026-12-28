@@ -2,7 +2,6 @@
 //! Windows named pipes, security descriptors, Tokio I/O and the four-instance server stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock rules")]
 
 use std::time::{Duration, Instant};
 

@@ -2,7 +2,7 @@
 //! WinEvent hooks and `SetWindowPos` stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::float_cmp,
     reason = "ported upstream pure dock helpers"

@@ -5,7 +5,18 @@
 //! An entry is the app's id in `shell:AppsFolder` (exactly what [`crate::apps::App::id`] holds), so a pin survives a rename or a
 //! re-install; the name is only a cache for showing something when the app is gone. An entry whose app is not installed is kept in
 //! the file (a package can come back) and not shown.
-
+#![forbid(unsafe_code)]
+#![allow(
+    dead_code,
+    missing_docs,
+    reason = "ported pure Start-panel logic awaits application wiring"
+)]
+#![allow(
+    clippy::clone_on_ref_ptr,
+    clippy::significant_drop_tightening,
+    clippy::similar_names,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::io::Write;
 use std::path::Path;
 
@@ -775,7 +786,7 @@ mod tests {
         assert_eq!(load(&path).unwrap().pins.len(), 2);
         let left: Vec<_> = std::fs::read_dir(&dir)
             .unwrap()
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .collect();
         assert_eq!(left, vec![FILE.to_string()]);
@@ -1395,7 +1406,9 @@ mod tests {
         programs.lock().insert(
             app.id.to_lowercase(),
             (
-                Instant::now() - Duration::from_secs(301),
+                Instant::now()
+                    .checked_sub(Duration::from_secs(301))
+                    .unwrap(),
                 ProgramState::Found(r"C:\Old\Tool\tool.exe".into()),
             ),
         );
@@ -1466,7 +1479,7 @@ mod tests {
             let entry = memo.get_mut(&key).unwrap();
             assert_eq!(entry.0, completed, "the backoff must not start more jobs");
             assert!(matches!(entry.1, ProgramState::Missing));
-            entry.0 = Instant::now() - Duration::from_secs(3);
+            entry.0 = Instant::now().checked_sub(Duration::from_secs(3)).unwrap();
         }
         let target = r"C:\VendorA\Tool\tool.exe";
         assert_eq!(
@@ -1491,7 +1504,9 @@ mod tests {
         let programs = Programs::default();
         let app = app("Tool", "VendorA.Tool");
         let key = app.id.to_lowercase();
-        let owner = Instant::now() - Duration::from_secs(301);
+        let owner = Instant::now()
+            .checked_sub(Duration::from_secs(301))
+            .unwrap();
         programs
             .lock()
             .insert(key.clone(), (owner, ProgramState::Pending));
@@ -1581,7 +1596,7 @@ mod tests {
         let now = Instant::now();
         for i in 0..256 {
             let at = if i == 0 {
-                now - Duration::from_secs(1)
+                now.checked_sub(Duration::from_secs(1)).unwrap()
             } else {
                 now
             };
@@ -1611,7 +1626,9 @@ mod tests {
     fn a_full_pending_cache_waits_for_a_completion_before_accepting_a_new_app() {
         use std::time::{Duration, Instant};
         let programs = Programs::default();
-        let owner = Instant::now() - Duration::from_secs(301);
+        let owner = Instant::now()
+            .checked_sub(Duration::from_secs(301))
+            .unwrap();
         for i in 0..256 {
             programs
                 .lock()

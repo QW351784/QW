@@ -10,11 +10,11 @@
 //! * THE TIMES (design, "My calls"): volume and brightness 1.5 s after the last change, the other phase-1 alerts 3 s.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     clippy::match_same_arms,
     reason = "port of upstream match table keeps distinct semantic arms"
 )]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]

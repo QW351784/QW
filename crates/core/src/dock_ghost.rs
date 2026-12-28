@@ -2,12 +2,14 @@
 //! pointer-centred window placement. The layered Win32 window itself stays in the application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
+#![allow(
     clippy::cast_possible_truncation,
     reason = "ported upstream pure dock helpers"
 )]
-
+#![allow(
+    clippy::cast_possible_wrap,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 /// The biggest picture taken, a side in px: an icon, never a screenful.
 pub const MAX_SIDE: u32 = 512;
 

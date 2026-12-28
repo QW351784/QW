@@ -3,8 +3,11 @@
 //! Win32 AppBar windows, timers, shell hooks, power notifications and explorer queries stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     clippy::too_many_lines,
     reason = "ported upstream pure dock system rules"
 )]

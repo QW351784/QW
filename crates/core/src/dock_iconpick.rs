@@ -8,7 +8,7 @@
 //! at any moment of the grow is never reduced by more than a small step ([`level_sizes`], [`pick_level`]).
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]

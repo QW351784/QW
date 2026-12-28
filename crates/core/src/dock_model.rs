@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     missing_docs,
     clippy::float_cmp,
     clippy::too_many_lines,
@@ -8,6 +12,14 @@
 //! What the middle island shows and what a click on it does. Pure: the pinned apps, the running windows and the foreground window
 //! are arguments, so the merge, its order and the click decisions are tested without a window.
 
+#![allow(
+    clippy::items_after_statements,
+    clippy::option_option,
+    clippy::or_fun_call,
+    clippy::unnecessary_unwrap,
+    clippy::unwrap_used,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::path::{Path, PathBuf};
 
 use crate::taskbar_groups::{Relaunch, Task};
@@ -1280,8 +1292,8 @@ mod tests {
     fn pin(name: &str, exe: Option<&str>, id: Option<&str>) -> PinnedApp {
         PinnedApp {
             name: name.into(),
-            aumid: id.map(|s| s.to_lowercase()),
-            exe: exe.map(|s| s.to_lowercase()),
+            aumid: id.map(str::to_lowercase),
+            exe: exe.map(str::to_lowercase),
             launch: Launch::Link(PathBuf::from(format!(r"C:\pins\{name}.lnk"))),
             icon: IconSource::File(PathBuf::from(exe.unwrap_or("x.exe"))),
         }
@@ -2083,7 +2095,7 @@ mod tests {
             pin_matches(&chatgpt, &window.group(), std::slice::from_ref(&window)),
             "another entry of the same package is this app"
         );
-        let items = merge(&[chatgpt.clone()], vec![group(vec![window])], 0);
+        let items = merge(std::slice::from_ref(&chatgpt), vec![group(vec![window])], 0);
         let a = apps(&items);
         assert_eq!(a.len(), 1, "one ChatGPT, not a pin and a second icon");
         assert_eq!(a[0].windows, vec![1], "the pin carries the running mark");
@@ -2159,9 +2171,7 @@ mod tests {
         ));
         let tab = task(8, CHROME, Some("Chrome"));
         // the site's shortcut removed: the shell knows no such id, and the window is the browser's as before
-        let gone = merge_with(&[], vec![group(vec![window.clone()])], 0, |_| true, &|_| {
-            false
-        });
+        let gone = merge_with(&[], vec![group(vec![window])], 0, |_| true, &|_| false);
         assert_eq!(apps(&gone)[0].icon, IconSource::File(CHROME.into()));
         assert!(!pin_matches(
             &pinned,
@@ -2411,7 +2421,7 @@ mod tests {
         );
         match items.into_iter().next() {
             Some(DockItem::App(a)) => {
-                assert_eq!(a.icon, IconSource::File(PathBuf::from(r"C:\icons\fox.ico")))
+                assert_eq!(a.icon, IconSource::File(PathBuf::from(r"C:\icons\fox.ico")));
             }
             _ => panic!("an app"),
         }

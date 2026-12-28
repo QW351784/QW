@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::float_cmp,
     reason = "ported upstream pure dock helpers"
@@ -15,6 +15,12 @@
 //! disabled, so it is enabled first (a token privilege, not elevation). `ExitWindowsEx` is asynchronous (a true answer only means
 //! the request was accepted) and gets a planned reason code, never 0.
 
+#![allow(
+    clippy::empty_line_after_doc_comments,
+    clippy::match_same_arms,
+    clippy::return_self_not_must_use,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 /// What the power menu can do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Action {

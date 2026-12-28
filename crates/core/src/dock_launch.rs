@@ -2,7 +2,10 @@
 //! Win32 shell launching, COM activation, window queries and DWM calls stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock launch rules")]
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
 
 use crate::dock_model::Launch;
 
@@ -105,7 +108,7 @@ pub(crate) enum RestorePlan {
 impl RestorePlan {
     pub(crate) fn target(self) -> isize {
         match self {
-            RestorePlan::ShowWindow(h) | RestorePlan::SysCommand(h) => h,
+            Self::ShowWindow(h) | Self::SysCommand(h) => h,
         }
     }
 }

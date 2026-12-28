@@ -2,11 +2,7 @@
 //! Window enumeration (`EnumWindows`, DWM frame bounds, cloaking) stays in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
-    clippy::float_cmp,
-    reason = "ported upstream pure dock helpers"
-)]
+#![allow(clippy::float_cmp, reason = "ported upstream pure dock helpers")]
 
 use crate::dock_layout::Rect;
 

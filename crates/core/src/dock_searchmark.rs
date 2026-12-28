@@ -2,7 +2,6 @@
 //! Window property marking and foreground queries stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock helpers")]
 
 /// The search window: the one in `front`, or the one found before (`seen`) while it is still open.
 pub fn pick(front: isize, seen: isize, open: impl Fn(isize) -> bool) -> isize {

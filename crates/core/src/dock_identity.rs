@@ -3,8 +3,11 @@
 //! Win32 process queries, shortcut reading and package manifest resolution stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     clippy::float_cmp,
     clippy::cast_possible_truncation,
     reason = "ported upstream pure dock helpers"

@@ -10,11 +10,11 @@
 //! ([`Menu::set_sections`]). A highlighted row stays highlighted when they do.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     clippy::cast_possible_wrap,
     reason = "ported upstream menu geometry casts"
 )]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]

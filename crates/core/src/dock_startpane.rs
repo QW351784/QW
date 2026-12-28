@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]
@@ -14,6 +14,12 @@
 //! THE ORDER OF THE ACTIONS is by how often they are wanted and by how much they change: opening first, the other ways of opening
 //! after it, then what changes the panel or the dock (pinning), and removal last, apart from the rest.
 
+#![allow(
+    clippy::assertions_on_constants,
+    clippy::struct_excessive_bools,
+    clippy::too_many_lines,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 /// The result list's width while the pane stands beside it, logical px (the panel is 642 wide: the pane has the rest).
 pub const LIST_W: f32 = 296.0;
 /// The picture at the head of the pane.

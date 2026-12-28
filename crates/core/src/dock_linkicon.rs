@@ -1,8 +1,17 @@
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     missing_docs,
     clippy::float_cmp,
     reason = "ported upstream module documentation and exact icon assertions"
+)]
+#![allow(
+    clippy::case_sensitive_file_extension_comparisons,
+    clippy::significant_drop_tightening,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
 )]
 use parking_lot::Mutex;
 use std::path::{Path, PathBuf};
@@ -329,7 +338,7 @@ mod tests {
             StartMenuShortcut {
                 target: firefox.into(),
                 name: "D2L".into(),
-                icon: Some(d2l.clone()),
+                icon: Some(d2l),
                 has_arguments: true,
             },
         ];

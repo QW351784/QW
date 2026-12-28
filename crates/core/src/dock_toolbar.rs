@@ -2,9 +2,16 @@
 //! Win32 window lookups and message posting stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream toolbar protocol model")]
-
-use std::collections::HashMap;
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(missing_docs, reason = "ported upstream toolbar protocol model")]
+#![allow(
+    clippy::cast_possible_wrap,
+    clippy::unwrap_used,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::sync::Arc;
 
 /// Opaque icon bitmap bytes; actual icon handles stay in the app.
@@ -59,7 +66,7 @@ fn merge(
         return None;
     }
     let mut out = if add { Vec::new() } else { old.to_vec() };
-    for b in data.get(4..4 + count * STRIDE)?.chunks_exact(STRIDE) {
+    for b in data.get(4..4 + count * STRIDE)?.as_chunks::<STRIDE>().0 {
         let mask = word(b, 0);
         let id = word(b, 4);
         if mask & !15 != 0 || id > 0xffff {
@@ -86,7 +93,9 @@ fn merge(
         }
         if mask & 4 != 0 {
             let units: Vec<_> = b[16..536]
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|p| u16::from_le_bytes([p[0], p[1]]))
                 .take_while(|u| *u != 0)
                 .collect();

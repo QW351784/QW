@@ -2,7 +2,6 @@
 //! Win32 window creation, subclassing, z-order queries and DWM attributes stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock island helpers")]
 
 use crate::dock_layout::Rect;
 use parking_lot::Mutex;

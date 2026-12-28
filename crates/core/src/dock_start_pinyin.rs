@@ -2,7 +2,6 @@
 //! Dynamic ICU transliteration (`icu.dll` / `icuin.dll`) stays in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock rules")]
 
 /// Whether a character is a Han ideograph (including compatibility and supplementary blocks).
 pub fn is_han(c: char) -> bool {

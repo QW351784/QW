@@ -12,7 +12,7 @@
 //! as plain indexes and flags.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
     reason = "ported upstream geometry casts are bounded by screen sizes"

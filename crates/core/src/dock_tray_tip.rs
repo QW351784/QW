@@ -14,7 +14,7 @@
 //! There is no polling: [`TipMachine::deadline`] says when the next [`TipMachine::tick`] is due.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]

@@ -1,8 +1,4 @@
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
-    reason = "ported upstream module documentation stays at module level"
-)]
 //! Windows that change their own icon while they are in the dock, and windows that were too busy to say which one they have.
 //!
 //! WHY. The dock asks a window for its icon (`WM_GETICON`) when the window comes, and kept that answer. A game that is still loading

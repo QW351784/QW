@@ -2,7 +2,6 @@
 //! Win32 window walks, placement hooks and coalescing thread stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock rules")]
 
 use std::collections::HashMap;
 

@@ -2,7 +2,6 @@
 //! Win32 `GetForegroundWindow` / `GetAncestor` / extended-style reads stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock rules")]
 
 /// A window handle as the rule sees it (0 means null).
 pub type WindowId = isize;

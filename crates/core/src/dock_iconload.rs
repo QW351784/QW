@@ -2,13 +2,20 @@
 //! Win32 resource/module/icon extraction, shell queries and package filesystem reads stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     missing_docs,
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
     reason = "ported upstream pure dock icon loading rules"
 )]
-
+#![allow(
+    clippy::chunks_exact_to_as_chunks,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::path::Path;
 
 use crate::dock_iconpick::FrameInfo;
@@ -60,7 +67,11 @@ pub fn rank(srcs: &[IconSource]) -> Vec<usize> {
 const COMPARE_PX: u32 = 32;
 
 fn visible(raw: &Bgra) -> bool {
-    raw.data.chunks_exact(4).any(|pixel| pixel[3] != 0)
+    raw.data
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|pixel| pixel[3] != 0)
 }
 
 fn is_office_host(path: &Path) -> bool {
@@ -151,7 +162,9 @@ fn replaced_logo(a: &Bgra, b: &Bgra) -> bool {
     );
     let differing = a
         .data
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .zip(b.data.chunks_exact(4))
         .filter(|(p, q)| p.iter().zip(q.iter()).any(|(x, y)| x.abs_diff(*y) > 24))
         .count();
@@ -169,7 +182,7 @@ fn same_picture(a: &Bgra, b: &Bgra) -> bool {
         crate::dock_resample::square(b, COMPARE_PX),
     );
     let mut differing = 0usize;
-    for (p, q) in a.data.chunks_exact(4).zip(b.data.chunks_exact(4)) {
+    for (p, q) in a.data.as_chunks::<4>().0.iter().zip(b.data.chunks_exact(4)) {
         if p.iter().zip(q).any(|(x, y)| x.abs_diff(*y) > 24) {
             differing += 1;
         }
@@ -189,8 +202,7 @@ fn is_program(p: &Path) -> bool {
 const SHELL_OK_PX: u32 = 48;
 fn ext_of(p: &Path) -> String {
     p.extension()
-        .map(|e| e.to_string_lossy().to_ascii_lowercase())
-        .unwrap_or_default()
+        .map_or_default(|e| e.to_string_lossy().to_ascii_lowercase())
 }
 
 /// What to ask the shell for when an icon needs `need` px: above 48 px the biggest it has (256), so that the only reduction the picture
@@ -224,8 +236,8 @@ fn parse_group(bytes: &[u8]) -> Vec<GroupEntry> {
             let e = bytes.get(6 + i * 14..6 + i * 14 + 14)?;
             Some(GroupEntry {
                 info: FrameInfo {
-                    width: e[0] as u32,
-                    height: e[1] as u32,
+                    width: u32::from(e[0]),
+                    height: u32::from(e[1]),
                     bpp: u16::from_le_bytes([e[6], e[7]]),
                 },
                 id: u16::from_le_bytes([e[12], e[13]]),
@@ -330,7 +342,12 @@ mod tests {
         };
         assert!(same_picture(&a, &b), "the same plain picture at two sizes");
         let mut colour = a.clone();
-        colour.data.chunks_exact_mut(4).for_each(|p| p[0] = 10);
+        colour
+            .data
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .for_each(|p| p[0] = 10);
         assert!(
             !same_picture(&a, &colour),
             "another colour is another picture"
@@ -338,7 +355,9 @@ mod tests {
         let mut edges = a.clone();
         edges
             .data
-            .chunks_exact_mut(4)
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
             .take(100)
             .for_each(|p| p[1] = 0);
         assert!(
@@ -348,7 +367,9 @@ mod tests {
         let mut other = a.clone();
         other
             .data
-            .chunks_exact_mut(4)
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
             .take(400)
             .for_each(|p| p[1] = 0);
         assert!(
@@ -391,7 +412,13 @@ mod tests {
         };
         let with = |share: usize| {
             let mut b = plain.clone();
-            for px in b.data.chunks_exact_mut(4).take(n * share / 100) {
+            for px in b
+                .data
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .take(n * share / 100)
+            {
                 px.copy_from_slice(&[240, 240, 20, 255]);
             }
             b

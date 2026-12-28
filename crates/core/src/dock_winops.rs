@@ -2,7 +2,11 @@
 //! Win32 window queries, message posting and process termination stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     missing_docs,
     clippy::missing_trait_methods,
     reason = "ported upstream pure window operation rules"

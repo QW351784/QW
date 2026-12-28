@@ -1,8 +1,4 @@
 #![forbid(unsafe_code)]
-#![expect(
-    missing_docs,
-    reason = "ported upstream module documentation stays at module level"
-)]
 //! Where the keys go in the Start panel when its search field is at the BOTTOM of the glass (the panel has grown out of the left
 //! island: the field stands in the island's row, under the content). Pure: the view (`rf-app`'s `dock/start.rs`) asks and obeys.
 //!
@@ -25,6 +21,10 @@
 //!   power button come first, then "Tümü" or "Geri" in the content, then the field; with the field on top, as it was: the field, "Tümü",
 //!   the gear, the power button.
 
+#![allow(
+    clippy::too_many_lines,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_startlist::{self as startlist, Cursor, Move};
 use crate::dock_startpage::{self as startpage, COLS, REC_COLS, Spot, TabStop};
 
@@ -81,7 +81,6 @@ pub fn home_step(
 }
 
 /// [`home_step`] in a grid `cols` tiles wide (the panel at another size than 100 %: `startpage::dims`).
-#[expect(clippy::too_many_arguments)]
 pub fn home_step_in(
     cols: usize,
     field: FieldAt,

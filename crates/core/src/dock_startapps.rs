@@ -2,7 +2,6 @@
 //! COM property lookup, `ShellExecuteExW(runas)` and the STA shell thread stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure dock rules")]
 
 use std::path::Path;
 use std::time::Duration;

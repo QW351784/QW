@@ -12,11 +12,11 @@
 //! presence is 1 and the sizes follow the pointer directly.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     clippy::float_cmp,
     reason = "ported upstream exact animation assertions"
 )]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]

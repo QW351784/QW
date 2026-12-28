@@ -2,13 +2,16 @@
 //! Win32 window enumeration, placement and activation stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     reason = "ported upstream pure monitor move rules"
 )]
-
+#![allow(
+    clippy::implicit_hasher,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 

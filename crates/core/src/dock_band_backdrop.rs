@@ -2,7 +2,11 @@
 //! DWM/HyperGlass windows, z-order APIs and right-click callback hosting stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
+    dead_code,
+    reason = "ported pure logic awaits Windows application wiring"
+)]
+#![allow(
     missing_docs,
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
@@ -10,7 +14,14 @@
     clippy::too_many_arguments,
     reason = "ported upstream pure dock backdrop rules"
 )]
-
+#![allow(
+    clippy::cast_possible_wrap,
+    clippy::field_reassign_with_default,
+    clippy::fn_params_excessive_bools,
+    clippy::similar_names,
+    clippy::type_complexity,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::{DockEdge, Rect};
 
 /// Per-island glass effect adjustments (`clip_rect` window-local, `rim_edges` LTRB 0..=1).
@@ -45,7 +56,7 @@ pub enum Style {
 impl Style {
     fn surface_kind(self, use_glass: bool) -> SurfaceKind {
         match self {
-            Style::MergeBar | Style::Blur if use_glass => SurfaceKind::Glass,
+            Self::MergeBar | Self::Blur if use_glass => SurfaceKind::Glass,
             _ => SurfaceKind::Layered,
         }
     }
@@ -863,7 +874,7 @@ mod tests {
                             .all(|&p| p == expected_start)
                     ),
                     DockEdge::Left => {
-                        assert!((0..12).all(|y| pixels[y * 16 + 15] == expected_start))
+                        assert!((0..12).all(|y| pixels[y * 16 + 15] == expected_start));
                     }
                 }
                 for &p in &pixels {

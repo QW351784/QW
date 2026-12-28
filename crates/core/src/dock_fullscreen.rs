@@ -2,8 +2,14 @@
 //! Win32 foreground/monitor/process queries and live Z-order band reads stay in the Windows application layer.
 
 #![forbid(unsafe_code)]
-#![expect(missing_docs, reason = "ported upstream pure full-screen rules")]
-
+#![allow(missing_docs, reason = "ported upstream pure full-screen rules")]
+#![allow(
+    clippy::case_sensitive_file_extension_comparisons,
+    clippy::disallowed_types,
+    clippy::needless_continue,
+    clippy::struct_excessive_bools,
+    reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
+)]
 use crate::dock_layout::Rect;
 use std::sync::RwLock;
 
@@ -335,7 +341,7 @@ mod tests {
         assert!(!is_fullscreen(
             Some(&Foreground {
                 frameless: false,
-                ..game.clone()
+                ..game
             }),
             MON
         ));

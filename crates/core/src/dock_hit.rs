@@ -27,7 +27,7 @@
 //! seen). A shadow drawn in a window of its own that takes no input would have both; it is not built.
 
 #![forbid(unsafe_code)]
-#![expect(
+#![allow(
     missing_docs,
     reason = "ported upstream module documentation stays at module level"
 )]
