@@ -48,6 +48,7 @@ use rust_i18n::t;
 use arke_core::filetype::{FileKind, kind_for_extension};
 use arke_core::filter::FieldMatch;
 use arke_core::format::{format_count, format_size};
+use arke_core::recycle_bin::{click_selection, command_targets};
 use arke_core::sort::{MAX_SORT_KEYS, SortColumn};
 use arke_core::{Entry, EntryKind};
 
@@ -974,25 +975,15 @@ impl RecycleBin {
 
     fn click_row(&mut self, ix: usize, event: &ClickEvent, cx: &mut Context<Self>) {
         let m = event.modifiers();
-        if m.shift {
-            // Over the rows shown: items filtered out between the two stay out.
-            let to = self.row_of(ix).unwrap_or(0);
-            let from = self.cursor.and_then(|c| self.row_of(c)).unwrap_or(to);
-            let (lo, hi) = (from.min(to), from.max(to));
-            if !m.control {
-                self.selected.clear();
-            }
-            let range: Vec<usize> = (lo..=hi).filter_map(|row| self.item_at(row)).collect();
-            self.selected.extend(range);
-        } else if m.control {
-            if !self.selected.remove(&ix) {
-                self.selected.insert(ix);
-            }
-            self.cursor = Some(ix);
-        } else {
-            self.selected = BTreeSet::from([ix]);
-            self.cursor = Some(ix);
-        }
+        // The same selection rules as a file list: plain click picks one row, Ctrl adds or takes
+        // one away, Shift extends over shown rows from the anchor. Hidden rows between the two
+        // stay out because only the shown items are passed in.
+        let shown: Vec<usize> = self.shown_items().collect();
+        let selected: std::collections::HashSet<usize> = self.selected.iter().copied().collect();
+        let (next, anchor) =
+            click_selection(&shown, &selected, self.cursor, ix, m.control, m.shift);
+        self.selected = next.into_iter().collect();
+        self.cursor = anchor;
         self.notice = None;
         cx.notify();
     }
@@ -1228,9 +1219,11 @@ impl RecycleBin {
     }
 
     fn chosen(&self) -> Vec<RecycledItem> {
-        self.selected
-            .iter()
-            .filter_map(|&ix| self.items.get(ix).cloned())
+        let shown: Vec<usize> = self.shown_items().collect();
+        let selected: std::collections::HashSet<usize> = self.selected.iter().copied().collect();
+        command_targets(&shown, &selected)
+            .into_iter()
+            .filter_map(|ix| self.items.get(ix).cloned())
             .collect()
     }
 
