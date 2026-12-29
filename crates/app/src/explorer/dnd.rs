@@ -2818,12 +2818,46 @@ impl Explorer {
         let shell = Arc::clone(&self.services.shell);
         let tx = self.events_tx.clone();
         spawn_thread("drop-on-program", move || {
-            if let Err(error) = shell.run_with_files(&program, &files) {
+            // A shell program reads more than its arguments: a file named `a&calc.txt` or
+            // `$(calc).txt` would be a command in cmd or PowerShell. Ask the guard; when the
+            // names are not safe after the program's arguments, open the files with their own
+            // programs instead of handing them to the shell.
+            let names: Vec<String> = files
+                .iter()
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect();
+            let safe = arke_core::launchguard::takes_as_names(
+                &program,
+                &[],
+                names.iter().map(String::as_str),
+            );
+            let failed = if safe {
+                shell
+                    .run_with_files(&program, &files)
+                    .err()
+                    .map(|e| (e, None))
+                    .into_iter()
+                    .collect::<Vec<_>>()
+            } else {
+                log::warn!(
+                    "not passing {} file names to the shell program {}; opening them with their own programs",
+                    names.len(),
+                    program.display()
+                );
+                shell
+                    .open_many(&files, None)
+                    .into_iter()
+                    .map(|(path, error)| (error, Some(path)))
+                    .collect()
+            };
+            for (error, path) in failed {
                 if error.is_cancelled() {
-                    return;
+                    continue;
                 }
-                log::warn!("starting {} with dropped files: {error}", program.display());
-                let name = program_name(&program);
+                let name = path
+                    .as_deref()
+                    .map_or_else(|| program_name(&program), program_name);
+                log::warn!("starting {name} with dropped files: {error}");
                 let _ = tx.send(super::AppEvent::Notice(Err(t!(
                     "error.open_failed",
                     name = name,

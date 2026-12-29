@@ -68,9 +68,30 @@ impl Explorer {
         self.with_copies(
             vec![path],
             false,
-            move |_, copies| match std::process::Command::new(&app).args(copies).spawn() {
-                Ok(_) => Ok(()),
-                Err(error) => Err(error.into()),
+            move |_, copies| {
+                let names: Vec<String> = copies
+                    .iter()
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .collect();
+                if !arke_core::launchguard::takes_as_names(
+                    &app,
+                    &[],
+                    names.iter().map(String::as_str),
+                ) {
+                    log::warn!(
+                        "refusing to pass extracted file names to the shell program {}",
+                        app.display()
+                    );
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidInput,
+                        "file names cannot be passed safely on this program's command line",
+                    )
+                    .into());
+                }
+                match std::process::Command::new(&app).args(copies).spawn() {
+                    Ok(_) => Ok(()),
+                    Err(error) => Err(error.into()),
+                }
             },
             cx,
         );
