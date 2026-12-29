@@ -10,8 +10,8 @@ use rust_i18n::t;
 use super::tooltips::note_menu_open;
 use super::{
     CompareFolders, DuplicateTab, GoHome, OpenPalette, OpenSetupGuide, OpenTerminal,
-    OpenWorkspaces, SelectDifferences, ToggleSyncBrowsing, Workspace, drag_area, sidebar,
-    strip_drag_area, tabmove, tabstrip, update_page,
+    OpenWorkspaces, SelectDifferences, ToggleBookmarksBar, ToggleSyncBrowsing, Workspace,
+    drag_area, sidebar, strip_drag_area, tabmove, tabstrip, update_page,
 };
 use crate::a11y::A11yExt as _;
 use crate::theme::{self, UiFont as _};
@@ -126,6 +126,11 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::new_tab))
             .on_action(cx.listener(|this, _: &DuplicateTab, window, cx| {
                 this.duplicate_tab(this.active, window, cx);
+            }))
+            .on_action(cx.listener(|_, _: &ToggleBookmarksBar, _, cx| {
+                crate::settings::SettingsStore::global(cx).update(cx, |settings, cx| {
+                    settings.update(|st| st.bookmarks_bar = !st.bookmarks_bar, cx);
+                });
             }))
             .on_action(cx.listener(|this, _: &OpenTerminal, _, cx| {
                 let view = this.active_view().clone();
@@ -411,6 +416,19 @@ impl Workspace {
                     }
                 },
             },
+        };
+        // The bookmarks bar sits under the tabs and above the panes, never over a page.
+        let content = match self.render_bookmarks_bar(cx) {
+            Some(bar) => div()
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_w_0()
+                .min_h_0()
+                .child(bar)
+                .child(div().flex().flex_1().min_h_0().min_w_0().child(content))
+                .into_any_element(),
+            None => content,
         };
         // Tabs in the title bar: the window's title row (tabs, window buttons) is over whatever
         // the tab shows, which then has no title row of its own (`title_bar.rs`).

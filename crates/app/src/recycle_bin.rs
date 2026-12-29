@@ -48,7 +48,7 @@ use rust_i18n::t;
 use arke_core::filetype::{FileKind, kind_for_extension};
 use arke_core::filter::FieldMatch;
 use arke_core::format::{format_count, format_size};
-use arke_core::recycle_bin::{click_selection, command_targets};
+use arke_core::recycle_bin::{click_selection, command_targets, inverted};
 use arke_core::sort::{MAX_SORT_KEYS, SortColumn};
 use arke_core::{Entry, EntryKind};
 
@@ -81,6 +81,8 @@ actions!(
     [
         RecycleClose,
         RecycleSelectAll,
+        /// Ctrl+I: select every shown item that is not selected, and clear the rest.
+        RecycleInvert,
         RecyclePurge,
         /// Ctrl+X: cut the selection, to paste it into a folder (restoring it there, #739).
         RecycleCut,
@@ -120,6 +122,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("escape", RecycleClose, Some(CONTEXT)),
         KeyBinding::new("ctrl-a", RecycleSelectAll, Some(CONTEXT)),
+        KeyBinding::new("ctrl-i", RecycleInvert, Some(CONTEXT)),
         KeyBinding::new("delete", RecyclePurge, Some(CONTEXT)),
         // As in a folder (#844): Shift+Delete deletes permanently, which Delete already does
         // here, with the same confirmation.
@@ -1428,7 +1431,18 @@ impl RecycleBin {
 
     /// Ctrl+A: every item shown.
     fn select_all(&mut self, cx: &mut Context<Self>) {
-        self.selected = self.shown_items().collect();
+        let shown: Vec<usize> = self.shown_items().collect();
+        let none = std::collections::HashSet::new();
+        self.selected = inverted(&shown, &none).into_iter().collect();
+        cx.notify();
+    }
+
+    /// Ctrl+I: every shown item that isn't selected, and none of those that are.
+    fn invert_selection(&mut self, cx: &mut Context<Self>) {
+        let shown: Vec<usize> = self.shown_items().collect();
+        let selected: std::collections::HashSet<usize> = self.selected.iter().copied().collect();
+        self.selected = inverted(&shown, &selected).into_iter().collect();
+        self.notice = None;
         cx.notify();
     }
 
@@ -1973,6 +1987,7 @@ impl RecycleBin {
     ) -> gpui::Stateful<gpui::Div> {
         page.on_action(cx.listener(|this, _: &RecycleClose, _, cx| this.close(cx)))
             .on_action(cx.listener(|this, _: &RecycleSelectAll, _, cx| this.select_all(cx)))
+            .on_action(cx.listener(|this, _: &RecycleInvert, _, cx| this.invert_selection(cx)))
             .on_action(cx.listener(|this, _: &RecyclePurge, _, cx| this.ask_purge_chosen(cx)))
             .on_action(cx.listener(|this, _: &RecycleCut, _, cx| this.cut_chosen(cx)))
             .on_action(cx.listener(|this, _: &RecycleReload, _, cx| this.reload(cx)))

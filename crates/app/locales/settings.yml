@@ -2789,6 +2789,38 @@ settings.preview_desc:
   it: Mostra a destra l’elemento selezionato
   pl: Pokazuje zaznaczony element po prawej
   uk: Показує вибраний елемент праворуч
+settings.bookmarks_bar:
+  en: Bookmarks bar
+  zh-TW: 書籤列
+  zh-CN: 书签栏
+  de: Lesezeichenleiste
+  es: Barra de marcadores
+  pt-BR: Barra de favoritos
+  ja: ブックマーク バー
+  ru: "Панель закладок"
+  fr: "Barre de favoris"
+  ko: "북마크 표시줄"
+  th: "แถบที่คั่นหน้า"
+  vi: Thanh dấu trang
+  it: Barra dei segnalibri
+  pl: Pasek zakładek
+  uk: Панель закладок
+settings.bookmarks_bar_desc:
+  en: "Shows saved folders and links under the tabs (Ctrl+Shift+B switches it)"
+  zh-TW: "在分頁下方顯示已儲存的資料夾與連結（Ctrl+Shift+B 切換）"
+  zh-CN: "在标签下方显示已保存的文件夹和链接（Ctrl+Shift+B 切换）"
+  de: "Zeigt gespeicherte Ordner und Links unter den Tabs an (Ctrl+Shift+B schaltet sie um)"
+  es: "Muestra carpetas y enlaces guardados bajo las pestañas (Ctrl+Mayús+B cambia)"
+  pt-BR: "Mostra pastas e links salvos sob as abas (Ctrl+Shift+B alterna)"
+  ja: "保存したフォルダーとリンクをタブの下に表示します（Ctrl+Shift+B で切り替え）"
+  ru: "Показывает сохранённые папки и ссылки под вкладками (Ctrl+Shift+B переключает)"
+  fr: "Affiche les dossiers et liens enregistrés sous les onglets (Ctrl+Maj+B bascule)"
+  ko: "저장한 폴더와 링크를 탭 아래에 표시합니다(Ctrl+Shift+B 전환)"
+  th: "แสดงโฟลเดอร์และลิงก์ที่บันทึกไว้ใต้แท็บ (Ctrl+Shift+B สลับ)"
+  vi: "Hiển thị thư mục và liên kết đã lưu dưới các thẻ (Ctrl+Shift+B để bật/tắt)"
+  it: "Mostra cartelle e collegamenti salvati sotto le schede (Ctrl+Maiusc+B alterna)"
+  pl: "Pokazuje zapisane foldery i linki pod kartami (Ctrl+Shift+B przełącza)"
+  uk: "Показує збережені папки та посилання під вкладками (Ctrl+Shift+B перемикає)"
 settings.external_preview:
   en: Preview program for Quick Look
   zh-TW: 快速預覽用的預覽程式

@@ -814,6 +814,13 @@ pub(super) static ROWS: &[Row] = &[
     )
     .holds(on_off!(preview_pane)),
     Row::new(
+        (P::Browsing, G::Clicking, 90),
+        "bookmarks-bar",
+        "settings.bookmarks_bar",
+        files::bookmarks_bar,
+    )
+    .holds(on_off!(bookmarks_bar)),
+    Row::new(
         (P::Browsing, G::ViewSort, 10),
         "default-view",
         "settings.default_view",

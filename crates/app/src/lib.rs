@@ -70,6 +70,7 @@ mod assets;
 mod bench;
 mod bench_index;
 mod bench_list;
+mod bookmarks;
 mod brand;
 mod build_info;
 mod caption;
@@ -568,6 +569,15 @@ fn app_main(mut args: Args) {
                 None
             } else {
                 search_history::default_path()
+            },
+            cx,
+        );
+        // The bookmarks bar's store, next to the settings file; benchmarks keep it in memory
+        bookmarks::BookmarkStore::init(
+            if bench.is_some() {
+                None
+            } else {
+                bookmarks::default_path()
             },
             cx,
         );

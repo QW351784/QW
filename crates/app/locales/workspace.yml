@@ -3907,3 +3907,69 @@ layout.shown_done:
   it: "Mostrato: %{name}"
   pl: "Pokazano: %{name}"
   uk: "Показано: %{name}"
+
+# ─── Bookmarks bar ───────────────────────────────────────────────────────────
+bookmarks.empty:
+  en: "No bookmarks yet — open a folder and press +"
+  zh-TW: "尚無書籤 — 開啟資料夾後按 +"
+  zh-CN: "还没有书签 — 打开文件夹后点击 +"
+  de: "Noch keine Lesezeichen — Ordner öffnen und + drücken"
+  es: "Aún no hay marcadores: abre una carpeta y pulsa +"
+  pt-BR: "Ainda sem favoritos — abra uma pasta e pressione +"
+  ja: "ブックマークはまだありません — フォルダーを開いて + を押します"
+  ru: "Закладок пока нет — откройте папку и нажмите +"
+  fr: "Aucun favori — ouvrez un dossier et appuyez sur +"
+  ko: "북마크가 없습니다 — 폴더를 연 뒤 +를 누르세요"
+  th: "ยังไม่มีที่คั่นหน้า — เปิดโฟลเดอร์แล้วกด +"
+  vi: "Chưa có dấu trang — mở thư mục rồi nhấn +"
+  it: "Ancora nessun segnalibro: apri una cartella e premi +"
+  pl: "Brak zakładek — otwórz folder i naciśnij +"
+  uk: "Закладок ще немає — відкрийте папку та натисніть +"
+bookmarks.add_current:
+  en: Bookmark this folder
+  zh-TW: 將此資料夾加入書籤
+  zh-CN: 收藏当前文件夹
+  de: Diesen Ordner als Lesezeichen speichern
+  es: Añadir esta carpeta a marcadores
+  pt-BR: Adicionar esta pasta aos favoritos
+  ja: このフォルダーをブックマーク
+  ru: Добавить эту папку в закладки
+  fr: Ajouter ce dossier aux favoris
+  ko: 이 폴더 북마크
+  th: คั่นหน้าโฟลเดอร์นี้
+  vi: Đánh dấu thư mục này
+  it: Aggiungi questa cartella ai segnalibri
+  pl: Dodaj ten folder do zakładek
+  uk: Додати цю папку до закладок
+bookmarks.remove:
+  en: Remove bookmark
+  zh-TW: 移除書籤
+  zh-CN: 移除书签
+  de: Lesezeichen entfernen
+  es: Quitar marcador
+  pt-BR: Remover favorito
+  ja: ブックマークを削除
+  ru: Удалить закладку
+  fr: Retirer le favori
+  ko: 북마크 제거
+  th: ลบที่คั่นหน้า
+  vi: Xóa dấu trang
+  it: Rimuovi segnalibro
+  pl: Usuń zakładkę
+  uk: Видалити закладку
+bookmarks.open:
+  en: Open bookmark
+  zh-TW: 開啟書籤
+  zh-CN: 打开书签
+  de: Lesezeichen öffnen
+  es: Abrir marcador
+  pt-BR: Abrir favorito
+  ja: ブックマークを開く
+  ru: Открыть закладку
+  fr: Ouvrir le favori
+  ko: 북마크 열기
+  th: เปิดที่คั่นหน้า
+  vi: Mở dấu trang
+  it: Apri segnalibro
+  pl: Otwórz zakładkę
+  uk: Відкрити закладку

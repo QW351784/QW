@@ -27,6 +27,7 @@ use crate::settings::{SettingsStore, TabLayout};
 use crate::theme::{self, UiFont as _};
 
 mod arrange;
+mod bookmarks_bar;
 mod dialogs;
 mod drag_watch;
 mod edit_layout;
@@ -127,7 +128,9 @@ actions!(
         /// The welcome page (`workspace/welcome.rs`), again, in a tab of its own.
         OpenSetupGuide,
         /// Shows Home in this tab (#878; no key by default, as in File Explorer).
-        GoHome
+        GoHome,
+        /// Shows or hides the bookmarks bar under the tabs (Ctrl+Shift+B).
+        ToggleBookmarksBar
     ]
 );
 
@@ -156,6 +159,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-shift-s", ToggleSyncBrowsing, ctx),
         KeyBinding::new("ctrl-shift-d", CompareFolders, ctx),
         KeyBinding::new("ctrl-b", ToggleSidebar, ctx),
+        KeyBinding::new("ctrl-shift-b", ToggleBookmarksBar, ctx),
         KeyBinding::new("f6", sidebar_keys::FocusNextRegion, ctx),
         KeyBinding::new("shift-f6", sidebar_keys::FocusPrevRegion, ctx),
     ]);
@@ -472,6 +476,10 @@ pub(crate) struct Workspace {
     strip: tabstrip::Strip,
     /// The layout editor while it is open (`edit_layout.rs`).
     edit: Option<edit_layout::Editor>,
+    /// The bookmarks bar's expanded folder row, by top-level index.
+    bookmarks_open: Option<usize>,
+    /// Redraws when the bookmarks store changes.
+    _bookmarks: Subscription,
     /// Redraws when the shared state the window draws from changes (any window may change it):
     /// the shelf, the saved workspaces (the sidebar and Ctrl+T), the preview's width, the update
     /// notice.
@@ -657,6 +665,8 @@ impl Workspace {
             this.check_pinned_leaves(cx);
             cx.notify();
         });
+        let bookmarks_store = crate::bookmarks::BookmarkStore::global(cx);
+        let bookmarks = cx.observe(&bookmarks_store, |_, _, cx| cx.notify());
         let redraw = crate::redraw::follow(
             Stores::SHELF
                 | Stores::WORKSPACES
@@ -707,6 +717,8 @@ impl Workspace {
             tab_layout: Rc::default(),
             strip: tabstrip::Strip::default(),
             edit: None,
+            bookmarks_open: None,
+            _bookmarks: bookmarks,
             _redraw: redraw,
             last_viewport_width: crate::theme::scaled_px(1200.),
             window_title: String::new(),

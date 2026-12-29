@@ -208,6 +208,13 @@ on_off_row!(
     "preview",
     preview_pane
 );
+on_off_line!(
+    bookmarks_bar,
+    t!("settings.bookmarks_bar"),
+    Some(t!("settings.bookmarks_bar_desc")),
+    "bookmarks-bar",
+    bookmarks_bar
+);
 
 // File operations › Copy and move.
 
