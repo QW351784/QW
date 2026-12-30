@@ -18,7 +18,9 @@
 //! - Settings › Browsing hides it and the list takes the room. Screen readers still find
 //!   the counts then, in a status line of no size.
 
+use arke_core::EntryKind;
 use arke_core::format::{format_count, format_size};
+use arke_core::sel_duration::{SelectionDuration, hms_text, is_media_ext, ticks_of};
 use gpui::{AnyElement, App, ClickEvent, Context, div, prelude::*};
 use rust_i18n::t;
 
@@ -42,6 +44,56 @@ impl Explorer {
         let info = parts.join(" · ");
         let selection = self.chip_selection_text();
         (!info.is_empty() || selection.is_some()).then_some((info, selection))
+    }
+
+    /// The combined play length of selected local audio/video files whose length is already known,
+    /// as `HH:MM:SS`; with a partial result, `(counted/total)` follows. `None` when no selected
+    /// media file has a length yet.
+    fn selection_media_duration(&self) -> Option<String> {
+        let entries = self.view()?;
+        let mut total_ticks = 0u64;
+        let mut counted = 0usize;
+        let mut total_media = 0usize;
+        for entry in entries.iter() {
+            if !matches!(entry.kind, EntryKind::File) || !self.selection.contains(&entry.name) {
+                continue;
+            }
+            let Some(ext) = std::path::Path::new(&*entry.name)
+                .extension()
+                .and_then(|e| e.to_str())
+            else {
+                continue;
+            };
+            if !is_media_ext(ext) {
+                continue;
+            }
+            total_media += 1;
+            if let Some(ms) = self
+                .reads
+                .of(entry)
+                .map(|seen| seen.millis)
+                .filter(|&ms| ms > 0)
+                && let Some(ticks) =
+                    ticks_of(i64::try_from(ms.saturating_mul(10_000)).unwrap_or(i64::MAX))
+            {
+                total_ticks = total_ticks.saturating_add(ticks);
+                counted += 1;
+            }
+        }
+        if total_media == 0 || counted == 0 {
+            return None;
+        }
+        let duration = SelectionDuration {
+            total_100ns: total_ticks,
+            counted,
+            total_media,
+            loading: counted < total_media,
+        };
+        let mut text = hms_text(duration.total_100ns).to_string();
+        if duration.loading {
+            text.push_str(&format!(" ({}/{})", duration.counted, duration.total_media));
+        }
+        Some(text)
     }
 
     /// "3 selected · 1.2 MB": the size as far as the selection's totals know it (folders count
@@ -81,6 +133,14 @@ impl Explorer {
         }
         // One file or folder: when it was changed and made, as File Explorer's details line has
         // them. Dates come from the totals already taken, formatted once a minute at most.
+        // Selected audio/video files: their combined length, from lengths already read for the
+        // Length column or preview (`sel_duration.rs`). Partial counts show how many contributed.
+        if !self.search.mode
+            && let Some(duration) = self.selection_media_duration()
+        {
+            text.push_str(" · ");
+            text.push_str(&duration);
+        }
         if count == 1
             && !self.search.mode
             && let Some(totals) = self.selection_totals()
@@ -90,6 +150,13 @@ impl Explorer {
                 let date = self.date_text(Some(modified), full);
                 text.push_str(" · ");
                 text.push_str(&t!("sel.modified", date = date.to_string()));
+                // How long ago that was, using the same units as the Age column (`file_age.rs`).
+                if let Ok(age) = std::time::SystemTime::now().duration_since(modified) {
+                    let minutes = age.as_secs() / 60;
+                    text.push_str(" (");
+                    text.push_str(&arke_core::file_age::label(minutes));
+                    text.push(')');
+                }
             }
             if let Some(created) = totals.created {
                 let date = self.date_text(Some(created), full);

@@ -117,17 +117,12 @@ pub(super) fn clamp_pan(
     content: gpui::Size<Pixels>,
     view: gpui::Size<Pixels>,
 ) -> Point<Pixels> {
-    let axis = |p: Pixels, c: Pixels, v: Pixels| {
-        if c > v {
-            p.max(v - c).min(px(0.))
-        } else {
-            (v - c) / 2.
-        }
-    };
-    point(
-        axis(pan.x, content.width, view.width),
-        axis(pan.y, content.height, view.height),
-    )
+    let (x, y) = arke_core::viewer_zoom::clamp_offset(
+        (f32::from(pan.x), f32::from(pan.y)),
+        (f32::from(content.width), f32::from(content.height)),
+        (f32::from(view.width), f32::from(view.height)),
+    );
+    point(px(x), px(y))
 }
 
 impl PreviewPane {
@@ -236,14 +231,14 @@ impl PreviewPane {
             return;
         }
         let pointer = at - view.origin;
-        let shown = gpui::size(actual.width * current, actual.height * current);
-        let fx = (pointer.x - pan.x) / shown.width;
-        let fy = (pointer.y - pan.y) / shown.height;
-        let content = gpui::size(actual.width * next, actual.height * next);
-        let pan = point(
-            pointer.x - content.width * fx,
-            pointer.y - content.height * fy,
+        let (pan_x, pan_y) = arke_core::viewer_zoom::zoom_offset(
+            (f32::from(pan.x), f32::from(pan.y)),
+            (f32::from(pointer.x), f32::from(pointer.y)),
+            current,
+            next,
         );
+        let content = gpui::size(actual.width * next, actual.height * next);
+        let pan = point(px(pan_x), px(pan_y));
         self.previewer.zoom.pan = clamp_pan(pan, content, view.size);
         self.previewer.zoom.scale = next;
         self.previewer.zoom.on = true;

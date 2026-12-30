@@ -14,7 +14,6 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt as _, AnyElement, App, Context, Entity, Focusable as _, SharedString,
@@ -27,11 +26,6 @@ use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme;
-
-/// How long a row picked from the search stays lit (it holds, then fades).
-const FLASH: Duration = Duration::from_millis(1600);
-/// Share of [`FLASH`] the light holds before it fades.
-const FLASH_HOLD: f32 = 0.35;
 
 /// A settings row as the pages built it: what the search matches and where it goes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -259,21 +253,25 @@ where
         )
         .with_animation(
             ("settings-search-flash", serial),
-            Animation::new(FLASH),
+            Animation::new(arke_core::settings_find::find_mark_for(
+                crate::motion::enabled(),
+            )),
             |el, t| el.bg(flash_color(t)),
         )
         .into_any_element()
 }
 
-/// The lit row's background at `t` (0 to 1) of [`FLASH`].
+/// The lit row's background at `t` (0 to 1) of the search mark (`settings_find.rs`).
 fn flash_color(t: f32) -> gpui::Rgba {
     let mut color = theme::signal_wash();
-    let left = if t < FLASH_HOLD {
-        1.
+    let mark = if crate::motion::enabled() {
+        arke_core::settings_find::pulse_opacity(t)
+    } else if t < 1. {
+        arke_core::settings_find::FIND_PEAK
     } else {
-        (1. - (t - FLASH_HOLD) / (1. - FLASH_HOLD)).max(0.)
+        0.
     };
-    color.a *= left;
+    color.a *= mark;
     color
 }
 
@@ -780,11 +778,18 @@ mod tests {
     }
 
     #[test]
-    fn the_light_holds_then_fades_out() {
+    fn the_light_pulses_and_ends_off() {
         let full = theme::signal_wash().a;
-        assert!((flash_color(0.).a - full).abs() < f32::EPSILON);
-        assert!((flash_color(FLASH_HOLD / 2.).a - full).abs() < f32::EPSILON);
-        assert!(flash_color(0.7).a < full);
+        let peak = full * arke_core::settings_find::FIND_PEAK;
+        assert!(flash_color(0.).a.abs() < f32::EPSILON);
         assert!(flash_color(1.).a.abs() < f32::EPSILON);
+        if crate::motion::enabled() {
+            for k in 0..arke_core::settings_find::FIND_PULSES {
+                let top = (k as f32 + 0.5) / arke_core::settings_find::FIND_PULSES as f32;
+                assert!((flash_color(top).a - peak).abs() < 1e-4);
+            }
+        } else {
+            assert!((flash_color(0.5).a - peak).abs() < f32::EPSILON);
+        }
     }
 }

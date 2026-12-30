@@ -67,8 +67,10 @@ impl Explorer {
         // Not in use but holding text: it shows from its start and ends in "…"; the tooltip has
         // all of it.
         let summary = !focused && !collapsed && !self.query.is_empty();
-        // The text after the tokens.
-        let typed = SharedString::from(self.filter_input.read(cx).text().to_owned());
+        // The text after the tokens, and a sum when that text is arithmetic (`calc.rs`).
+        let typed_text = self.filter_input.read(cx).text().to_owned();
+        let answer = arke_core::calc::answer(&typed_text);
+        let typed = SharedString::from(typed_text);
         let counted = !self.filter_terms.is_empty()
             && !self.tokens_fit(width, self.search_chrome_width(window), window, cx);
         let tokens = if collapsed {
@@ -160,6 +162,16 @@ impl Explorer {
                                 .child(typed)
                         })
                         .when(!summary, |d| d.child(self.filter_input.clone())),
+                )
+            })
+            // An arithmetic query shows its answer beside it, before the clear button.
+            .when_some(answer.filter(|_| !collapsed), |d, answer| {
+                d.child(
+                    div()
+                        .debug_selector(|| "filter-calc-answer".to_owned())
+                        .flex_none()
+                        .text_color(theme::text_muted())
+                        .child(SharedString::from(format!("= {answer}"))),
                 )
             })
             .when(!self.query.is_empty() && !collapsed && !in_path, |d| {
