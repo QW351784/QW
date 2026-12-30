@@ -593,8 +593,16 @@ fn load_archive(
     entry: &Entry,
     archive: arke_core::archive::ArchiveKind,
 ) -> PreviewData {
-    let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
     let remote = off_disk(path);
+    let guessed = (!remote)
+        .then(|| crate::archive_names::guess_zip(path))
+        .flatten();
+    let decode = |bytes: &[u8]| {
+        guessed
+            .as_ref()
+            .and_then(|d| d(bytes))
+            .unwrap_or_else(|| shell.decode_ansi(bytes))
+    };
     let by_path = |archive| {
         archive_preview(arke_core::archive::list_path(
             archive,

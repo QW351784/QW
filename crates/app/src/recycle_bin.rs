@@ -48,7 +48,7 @@ use rust_i18n::t;
 use arke_core::filetype::{FileKind, kind_for_extension};
 use arke_core::filter::FieldMatch;
 use arke_core::format::{format_count, format_size};
-use arke_core::recycle_bin::{click_selection, command_targets, inverted};
+use arke_core::recycle_bin::{band_selection, click_selection, command_targets, inverted};
 use arke_core::sort::{MAX_SORT_KEYS, SortColumn};
 use arke_core::{Entry, EntryKind};
 
@@ -1337,6 +1337,28 @@ impl RecycleBin {
         let (top, bottom) = (a.y.min(b.y) - theme::s_4(), a.y.max(b.y) - theme::s_4());
         let height = self.line_h();
         let across = self.per_line();
+        if self.view != ViewMode::Icons {
+            // Details rows fill the width: the core band rule selects every shown row the
+            // rectangle's vertical span meets, keeping what Ctrl held.
+            let shown: Vec<usize> = self.shown_items().collect();
+            let base: std::collections::HashSet<usize> = marquee.base.iter().copied().collect();
+            let selected = band_selection(
+                &shown,
+                &base,
+                f32::from(top),
+                f32::from(bottom),
+                f32::from(height),
+            );
+            let last = (bottom >= px(0.) && !shown.is_empty()).then(|| {
+                let end = ((bottom / height).floor() as usize).min(shown.len() - 1);
+                shown[end]
+            });
+            self.selected = selected.into_iter().collect();
+            if last.is_some() {
+                self.cursor = last;
+            }
+            return;
+        }
         let columns = self.columns_between(a.x.min(b.x), a.x.max(b.x));
         let mut selected = marquee.base.clone();
         let mut last = None;

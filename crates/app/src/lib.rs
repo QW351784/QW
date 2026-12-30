@@ -65,6 +65,7 @@ use arke_ui::{
 mod api;
 mod api_host;
 mod app_windows;
+mod archive_names;
 mod archive_password;
 mod assets;
 mod bench;

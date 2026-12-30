@@ -207,7 +207,13 @@ impl Explorer {
             },
             "extract",
             move |shell, progress, ops| {
-                let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
+                let guessed = crate::archive_names::guess_zip(&archive_path);
+                let decode = |bytes: &[u8]| {
+                    guessed
+                        .as_ref()
+                        .and_then(|d| d(bytes))
+                        .unwrap_or_else(|| shell.decode_ansi(bytes))
+                };
                 let local_time = |t: std::time::SystemTime| shell.local_parts(t);
                 // What is beside the archive wasn't listed: the name is picked now.
                 let (dest, folder) = match folder {
