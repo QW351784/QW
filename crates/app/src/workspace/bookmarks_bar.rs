@@ -8,7 +8,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use arke_core::bookmarks::Bookmark as Item;
-use gpui::{AnyElement, ClickEvent, Context, Window, div, prelude::*, px, svg};
+use gpui::{
+    AnyElement, ClickEvent, Context, Entity, Focusable as _, Subscription, Window, div, prelude::*,
+    px, svg,
+};
 use rust_i18n::t;
 
 use super::Workspace;
@@ -17,8 +20,25 @@ use crate::assets::Icon;
 use crate::bookmarks::BookmarkStore;
 use crate::settings::SettingsStore;
 use crate::shell::{KnownFolder, PickRequest, PlaceKind};
+use crate::text_input::{InputEvent, TextInput};
 use crate::theme;
 use crate::workspace::TooltipBelowExt as _;
+
+/// Which bookmark on the bar is being renamed in place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum BookmarkTarget {
+    /// A top-level bookmark by its index on the bar.
+    Top(usize),
+    /// A link in the expanded folder row.
+    Child(usize, usize),
+}
+
+/// The bookmark being renamed and the box it is typed in.
+pub(super) struct BookmarkRename {
+    pub(super) target: BookmarkTarget,
+    pub(super) input: Entity<TextInput>,
+    _subscriptions: [Subscription; 2],
+}
 
 impl Workspace {
     /// The bookmarks bar, when enabled and a folder pane is shown (not over a page).
@@ -28,6 +48,10 @@ impl Workspace {
         }
         let items = BookmarkStore::global(cx).read(cx).items().to_vec();
         let open = self.bookmarks_open.filter(|&ix| ix < items.len());
+        let renaming = self
+            .bookmark_rename
+            .as_ref()
+            .map(|r| (r.target, r.input.clone()));
         let mut bar = div()
             .id("bookmarks-bar")
             .debug_selector(|| "bookmarks-bar".to_owned())
@@ -63,6 +87,9 @@ impl Workspace {
                 })
                 .children(items.iter().enumerate().map(|(ix, item)| {
                     let name = item.name().to_owned();
+                    let renaming_here = renaming
+                        .as_ref()
+                        .is_some_and(|(target, _)| *target == BookmarkTarget::Top(ix));
                     let (icon, is_folder) = match item {
                         Item::Link { .. } => (Icon::Link, false),
                         Item::Folder { .. } => (Icon::Folder, true),
@@ -85,14 +112,17 @@ impl Workspace {
                                 .size(theme::icon_sm())
                                 .text_color(theme::text_muted()),
                         )
-                        .child(
+                        .child(if renaming_here {
+                            crate::place_names::rename_box(renaming.as_ref().unwrap().1.clone())
+                        } else {
                             div()
                                 .min_w_0()
                                 .overflow_hidden()
                                 .whitespace_nowrap()
                                 .text_ellipsis()
-                                .child(name),
-                        );
+                                .child(name)
+                                .into_any_element()
+                        });
                     if is_folder {
                         let expanded = open == Some(ix);
                         chip = chip
@@ -114,6 +144,30 @@ impl Workspace {
                             chip.on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 this.open_bookmark(&target, window, cx);
                             }));
+                    }
+                    if !renaming_here {
+                        chip = chip.child(
+                            div()
+                                .id(("bookmark-rename", ix))
+                                .a11y_button(t!("bookmarks.rename").to_string())
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .size(theme::icon_sm() + px(4.))
+                                .rounded(theme::r_4())
+                                .cursor_pointer()
+                                .hover(|s| s.bg(theme::wash_strong()))
+                                .child(
+                                    svg()
+                                        .path(Icon::Rename.path())
+                                        .size(theme::scaled_px(10.))
+                                        .text_color(theme::text_subtle()),
+                                )
+                                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                    cx.stop_propagation();
+                                    this.start_bookmark_rename(BookmarkTarget::Top(ix), window, cx);
+                                })),
+                        );
                     }
                     chip = chip.child(
                         div()
@@ -170,6 +224,35 @@ impl Workspace {
                     store.add_path(&path, cx);
                 });
             }));
+        let new_folder = div()
+            .id("bookmark-new-folder")
+            .a11y_button(t!("bookmarks.new_folder").to_string())
+            .flex()
+            .items_center()
+            .justify_center()
+            .flex_none()
+            .size(theme::h_ctl_sm())
+            .rounded(theme::r_8())
+            .cursor_pointer()
+            .hover(|s| s.bg(theme::wash_strong()))
+            .tooltip_below(t!("bookmarks.new_folder").to_string())
+            .child(
+                svg()
+                    .path(Icon::FolderPlus.path())
+                    .size(theme::icon_sm())
+                    .text_color(theme::text_muted()),
+            )
+            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                let name = t!("bookmarks.new_folder").to_string();
+                let inserted =
+                    BookmarkStore::global(cx).update(cx, |store, cx| store.add_folder(name, cx));
+                if let Some(ix) = inserted {
+                    this.bookmarks_open = None;
+                    this.start_bookmark_rename(BookmarkTarget::Top(ix), window, cx);
+                } else {
+                    cx.notify();
+                }
+            }));
         let import = div()
             .id("bookmark-import")
             .a11y_button(t!("bookmarks.import_html").to_string())
@@ -212,7 +295,7 @@ impl Workspace {
             .on_click(cx.listener(|this, _: &ClickEvent, _window, cx| {
                 this.export_bookmarks_html(cx);
             }));
-        row = row.child(add).child(import).child(export);
+        row = row.child(add).child(new_folder).child(import).child(export);
         bar = bar.child(row);
         // A folder's children in a second row, indented under the first.
         if let Some(ix) = open
@@ -237,6 +320,8 @@ impl Workspace {
                         };
                         let target = target.clone();
                         let name = name.clone();
+                        let target_id = BookmarkTarget::Child(ix, child_ix);
+                        let renaming_here = renaming.as_ref().is_some_and(|(t, _)| *t == target_id);
                         div()
                             .id(("bookmark-child", child_ix))
                             .a11y_button(name.clone())
@@ -255,14 +340,43 @@ impl Workspace {
                                     .size(theme::icon_sm())
                                     .text_color(theme::text_muted()),
                             )
-                            .child(
+                            .child(if renaming_here {
+                                crate::place_names::rename_box(renaming.as_ref().unwrap().1.clone())
+                            } else {
                                 div()
                                     .min_w_0()
                                     .overflow_hidden()
                                     .whitespace_nowrap()
                                     .text_ellipsis()
-                                    .child(name),
-                            )
+                                    .child(name)
+                                    .into_any_element()
+                            })
+                            .when(!renaming_here, |d| {
+                                d.child(
+                                    div()
+                                        .id(("bookmark-child-rename", child_ix))
+                                        .a11y_button(t!("bookmarks.rename").to_string())
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .size(theme::icon_sm() + px(4.))
+                                        .rounded(theme::r_4())
+                                        .cursor_pointer()
+                                        .hover(|s| s.bg(theme::wash_strong()))
+                                        .child(
+                                            svg()
+                                                .path(Icon::Rename.path())
+                                                .size(theme::scaled_px(10.))
+                                                .text_color(theme::text_subtle()),
+                                        )
+                                        .on_click(cx.listener(
+                                            move |this, _: &ClickEvent, window, cx| {
+                                                cx.stop_propagation();
+                                                this.start_bookmark_rename(target_id, window, cx);
+                                            },
+                                        )),
+                                )
+                            })
                             .child(
                                 div()
                                     .id(("bookmark-child-remove", child_ix))
@@ -303,6 +417,82 @@ impl Workspace {
             self.navigate_active(path, window, cx);
         } else {
             super::update_page::open_url(target, cx);
+        }
+    }
+
+    /// Reads the shown name of `target` from the bookmark store.
+    fn bookmark_name(&self, target: BookmarkTarget, cx: &mut Context<Self>) -> String {
+        let store = BookmarkStore::global(cx);
+        let store = store.read(cx);
+        let name = match target {
+            BookmarkTarget::Top(ix) => store.items().get(ix).map(Item::name),
+            BookmarkTarget::Child(ix, child_ix) => match store.items().get(ix) {
+                Some(Item::Folder { children, .. }) => children.get(child_ix).map(Item::name),
+                _ => None,
+            },
+        };
+        name.unwrap_or_default().to_owned()
+    }
+
+    /// Starts an in-place rename of `target`, like renaming a pinned tab.
+    fn start_bookmark_rename(
+        &mut self,
+        target: BookmarkTarget,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let current = self.bookmark_name(target, cx);
+        let input = cx.new(|cx| {
+            let mut input = TextInput::new("", cx);
+            input.set_text(current, cx);
+            input.select_all_text(cx);
+            input
+        });
+        let focus = input.read(cx).focus_handle(cx);
+        let subscriptions =
+            [
+                cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| {
+                    match event {
+                        InputEvent::Confirm => this.commit_bookmark_rename(window, cx),
+                        InputEvent::Cancel => this.cancel_bookmark_rename(window, cx),
+                        InputEvent::Changed => {}
+                    }
+                }),
+                cx.on_blur(&focus, window, |this, window, cx| {
+                    this.commit_bookmark_rename(window, cx);
+                }),
+            ];
+        self.bookmark_rename = Some(BookmarkRename {
+            target,
+            input,
+            _subscriptions: subscriptions,
+        });
+        window.focus(&focus, cx);
+        cx.notify();
+    }
+
+    fn commit_bookmark_rename(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(rename) = self.bookmark_rename.take() else {
+            return;
+        };
+        let typed = rename.input.read(cx).committed_text().trim().to_owned();
+        if !typed.is_empty() {
+            let at = match rename.target {
+                BookmarkTarget::Top(ix) => vec![ix],
+                BookmarkTarget::Child(ix, child_ix) => vec![ix, child_ix],
+            };
+            BookmarkStore::global(cx).update(cx, |store, cx| {
+                store.rename_at(&at, typed, cx);
+            });
+        }
+        self.focus_active(window, cx);
+        cx.notify();
+    }
+
+    fn cancel_bookmark_rename(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.bookmark_rename.take().is_some() {
+            self.focus_active(window, cx);
+            cx.notify();
         }
     }
 

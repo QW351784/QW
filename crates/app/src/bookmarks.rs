@@ -112,6 +112,46 @@ impl BookmarkStore {
         }
     }
 
+    /// Appends a new empty bookmark folder called `name`, returning its top-level index when the
+    /// store is already loaded (the bar can rename it in place). Before loading finishes the push
+    /// is queued and `None` is returned, since existing items will come before it.
+    pub(crate) fn add_folder(&mut self, name: String, cx: &mut Context<Self>) -> Option<usize> {
+        let index = self.loaded.then(|| self.bookmarks.items.len());
+        let folder = Bookmark::Folder {
+            name,
+            children: Vec::new(),
+        };
+        self.edit(move |items| items.push(folder), cx);
+        index
+    }
+
+    /// Sets the shown name of the bookmark at `at` (`[i]` or `[i, j]`).
+    pub(crate) fn rename_at(&mut self, at: &[usize], name: String, cx: &mut Context<Self>) {
+        let at = at.to_vec();
+        self.edit(
+            move |items| {
+                let mut list = items;
+                let Some((&last, parents)) = at.split_last() else {
+                    return;
+                };
+                for &ix in parents {
+                    let Some(Bookmark::Folder { children, .. }) = list.get_mut(ix) else {
+                        return;
+                    };
+                    list = children;
+                }
+                if let Some(item) = list.get_mut(last) {
+                    match item {
+                        Bookmark::Link { name: n, .. } | Bookmark::Folder { name: n, .. } => {
+                            *n = name;
+                        }
+                    }
+                }
+            },
+            cx,
+        );
+    }
+
     /// Adds a bookmark for a local path under its own name unless the same target is already
     /// bookmarked anywhere.
     pub(crate) fn add_path(&mut self, path: &Path, cx: &mut Context<Self>) {

@@ -4085,3 +4085,36 @@ bookmarks.export_no_folder:
   it: "Nessuna cartella Download o utente per esportare i segnalibri"
   pl: "Brak folderu Pobrane lub folderu użytkownika do eksportu zakładek"
   uk: "Немає папки «Завантаження» або папки користувача для експорту закладок"
+
+bookmarks.new_folder:
+  en: New bookmark folder
+  zh-TW: 新增書籤資料夾
+  zh-CN: 新建书签文件夹
+  de: Neuer Lesezeichenordner
+  es: Nueva carpeta de marcadores
+  pt-BR: Nova pasta de favoritos
+  ja: 新しいブックマークフォルダー
+  ru: Новая папка закладок
+  fr: Nouveau dossier de favoris
+  ko: 새 북마크 폴더
+  th: โฟลเดอร์ที่คั่นหน้าใหม่
+  vi: Thư mục dấu trang mới
+  it: Nuova cartella segnalibri
+  pl: Nowy folder zakładek
+  uk: Нова папка закладок
+bookmarks.rename:
+  en: Rename
+  zh-TW: 重新命名
+  zh-CN: 重命名
+  de: Umbenennen
+  es: Cambiar nombre
+  pt-BR: Renomear
+  ja: 名前を変更
+  ru: Переименовать
+  fr: Renommer
+  ko: 이름 바꾸기
+  th: เปลี่ยนชื่อ
+  vi: Đổi tên
+  it: Rinomina
+  pl: Zmień nazwę
+  uk: Перейменувати

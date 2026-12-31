@@ -478,6 +478,8 @@ pub(crate) struct Workspace {
     edit: Option<edit_layout::Editor>,
     /// The bookmarks bar's expanded folder row, by top-level index.
     bookmarks_open: Option<usize>,
+    /// The bookmark name being edited in place on the bar.
+    bookmark_rename: Option<bookmarks_bar::BookmarkRename>,
     /// Redraws when the bookmarks store changes.
     _bookmarks: Subscription,
     /// Redraws when the shared state the window draws from changes (any window may change it):
@@ -718,6 +720,7 @@ impl Workspace {
             strip: tabstrip::Strip::default(),
             edit: None,
             bookmarks_open: None,
+            bookmark_rename: None,
             _bookmarks: bookmarks,
             _redraw: redraw,
             last_viewport_width: crate::theme::scaled_px(1200.),
