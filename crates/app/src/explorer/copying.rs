@@ -54,6 +54,7 @@ impl Explorer {
             }
             *newest = copy;
             let started = Instant::now();
+            let paths = files.paths.clone();
             let result = shell.set_clipboard_files(&files);
             drop(newest);
             let (cut, count) = (files.cut, files.paths.len());
@@ -69,6 +70,7 @@ impl Explorer {
                 count,
                 parent,
                 names,
+                paths,
             });
             let _ = done.send(set);
         });

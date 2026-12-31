@@ -477,6 +477,8 @@ pub(crate) enum AppEvent {
         count: usize,
         parent: PathBuf,
         names: std::collections::HashSet<Arc<str>>,
+        /// Full paths put on the clipboard, for the core cut-mark model.
+        paths: Vec<PathBuf>,
     },
     OpFinished {
         verb: &'static str,

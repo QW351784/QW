@@ -185,7 +185,8 @@ impl Explorer {
                 count,
                 parent,
                 names,
-            } => self.handle_clipboard_set(result, cut, count, parent, names, cx),
+                paths,
+            } => self.handle_clipboard_set(result, cut, count, parent, names, paths, cx),
             AppEvent::OpFinished {
                 verb,
                 result,

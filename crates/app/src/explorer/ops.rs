@@ -301,11 +301,7 @@ impl RedoStack {
 
 /// Cut items, shared by all tabs. Invalid once the clipboard sequence number changes (something
 /// else was copied, or it was pasted).
-pub(crate) struct CutMarks {
-    seq: u32,
-    parent: PathBuf,
-    names: HashSet<Arc<str>>,
-}
+pub(crate) struct CutMarks(std::cell::RefCell<arke_core::cut_marks::CutMarks>);
 
 impl Global for CutMarks {}
 
@@ -1856,6 +1852,7 @@ impl Explorer {
         _count: usize,
         parent: PathBuf,
         names: HashSet<Arc<str>>,
+        paths: Vec<PathBuf>,
         cx: &mut Context<Self>,
     ) {
         match result {
@@ -1863,7 +1860,10 @@ impl Explorer {
                 // No toast: cut items are drawn faded until they are pasted, and copied ones
                 // flash once.
                 if cut {
-                    cx.set_global(CutMarks { seq, parent, names });
+                    let mut marks = arke_core::cut_marks::CutMarks::default();
+                    marks.cutting(Some(&paths));
+                    marks.written(&paths, seq);
+                    cx.set_global(CutMarks(std::cell::RefCell::new(marks)));
                 } else {
                     static NEXT_FLASH: std::sync::atomic::AtomicU64 =
                         std::sync::atomic::AtomicU64::new(1);
@@ -1897,12 +1897,16 @@ impl Explorer {
     /// the parent the column view lists beside it, so cut items stay faded there after going
     /// into a folder next to them.
     pub(crate) fn cut_flags_in(&self, dir: &Path, names: &[Arc<str>], cx: &App) -> Vec<bool> {
-        let marks = cx
-            .try_global::<CutMarks>()
-            .filter(|m| m.seq == self.services.shell.clipboard_seq() && m.parent.as_path() == dir);
+        let Some(marks) = cx.try_global::<CutMarks>() else {
+            return vec![false; names.len()];
+        };
+        let mut marks = marks.0.borrow_mut();
+        if !marks.any(self.services.shell.clipboard_seq()) {
+            return vec![false; names.len()];
+        }
         names
             .iter()
-            .map(|n| marks.is_some_and(|m| m.names.contains(n)))
+            .map(|n| marks.is_cut(&dir.join(&**n)))
             .collect()
     }
 
