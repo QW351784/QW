@@ -44,7 +44,9 @@ impl Explorer {
     /// The box's tokens or its text changed: the query follows, and the filter or search runs
     /// again when it changed.
     fn query_from_box(&mut self, cx: &mut Context<Self>) {
-        let query = self.box_query(cx);
+        // Explorer's `kind:video` & co. become the matching `ext:` lists before parsing, so the
+        // open-folder filter, the subfolder search and the name index all agree on them.
+        let query = arke_core::search_kinds::expand(&self.box_query(cx));
         if query != self.query {
             self.query = query;
             self.on_query_changed(cx);

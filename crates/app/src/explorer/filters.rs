@@ -388,7 +388,8 @@ impl Explorer {
             let at = caret.unwrap_or(rest.len());
             input.select_range(at..at, cx);
         });
-        self.query = iq::join_conditions(&self.filter_terms, &rest);
+        self.query =
+            arke_core::search_kinds::expand(&iq::join_conditions(&self.filter_terms, &rest));
         self.panel.strip_open = true;
         self.on_query_changed(cx);
         let focus = self.filter_input.read(cx).focus_handle(cx);

@@ -235,8 +235,11 @@ impl LocationPalette {
                 highlights: Vec::new(),
                 shortcut: None,
             });
-        } else if looks_like_path(query) {
-            let expanded = self.shell.expand_env(query);
+        } else if let Some(typed) = arke_core::quick_jump::as_typed_path(query)
+            .map(Some)
+            .unwrap_or_else(|| looks_like_path(query).then_some(query.to_string()))
+        {
+            let expanded = self.shell.expand_env(&typed);
             if let Some(path) = arke_core::path::resolve_input(&self.current, &expanded) {
                 rows.push(Row {
                     candidate: Candidate {

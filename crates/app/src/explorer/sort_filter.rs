@@ -417,7 +417,7 @@ impl Explorer {
         match event {
             InputEvent::Changed => {
                 self.take_typed_conditions(cx);
-                let query = self.box_query(cx);
+                let query = arke_core::search_kinds::expand(&self.box_query(cx));
                 if query != self.query {
                     self.query = query;
                     self.panel.strip_open = false;

@@ -647,7 +647,10 @@ impl Explorer {
             input.replace_text(typed.clone(), cx);
             input.select_range(end..end, cx);
         });
-        self.query = arke_core::index_query::join_conditions(&self.filter_terms, &typed);
+        self.query = arke_core::search_kinds::expand(&arke_core::index_query::join_conditions(
+            &self.filter_terms,
+            &typed,
+        ));
         self.panel.menu = None;
         self.panel.strip_open = false;
         self.on_query_changed(cx);
