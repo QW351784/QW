@@ -87,17 +87,22 @@ impl Workspace {
                 push(shown_text(path), None, Target::Tab(ix), Source::Tab);
             }
         }
-        // Bookmarks (folders included, flattened in display order): Ctrl+T finds them by name or
-        // path, and picks a web address as readily as a folder.
-        fn push_bookmark(
+        // Bookmarks (folders included, flattened in display order): Ctrl+T finds local folders
+        // through `quick_jump::local_bookmarks`, and web links by name as well.
+        let bookmarks = crate::bookmarks::BookmarkStore::global(cx)
+            .read(cx)
+            .items()
+            .to_vec();
+        for entry in arke_core::quick_jump::local_bookmarks(&bookmarks) {
+            push(entry.name, None, Target::Path(entry.path), Source::Place);
+        }
+        fn push_web(
             push: &mut impl FnMut(String, Option<crate::assets::Icon>, Target, Source),
             bookmark: &arke_core::bookmarks::Bookmark,
         ) {
             match bookmark {
                 arke_core::bookmarks::Bookmark::Link { name, target } => {
-                    if let Some(path) = arke_core::bookmarks::local_path(target) {
-                        push(name.clone(), None, Target::Path(path), Source::Place);
-                    } else {
+                    if arke_core::bookmarks::local_path(target).is_none() {
                         push(
                             name.clone(),
                             None,
@@ -108,17 +113,13 @@ impl Workspace {
                 }
                 arke_core::bookmarks::Bookmark::Folder { children, .. } => {
                     for child in children {
-                        push_bookmark(push, child);
+                        push_web(push, child);
                     }
                 }
             }
         }
-        let bookmarks = crate::bookmarks::BookmarkStore::global(cx)
-            .read(cx)
-            .items()
-            .to_vec();
         for bookmark in &bookmarks {
-            push_bookmark(&mut push, bookmark);
+            push_web(&mut push, bookmark);
         }
         // The current folder is already the first entry ("New tab here"); do not list it again.
         let recent = SettingsStore::global(cx).read(cx).settings.recent.clone();

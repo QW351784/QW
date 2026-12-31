@@ -63,10 +63,6 @@ pub(super) const PDF_ZOOM_SIDE: f32 = 4096.;
 
 /// Long side of the high-res image for "actual size" (4096² × 4 ≈ 64 MB)
 pub(super) const ZOOM_SIDE: u32 = 4096;
-/// Zoom change per wheel notch
-pub(super) const ZOOM_STEP: f32 = 1.2;
-/// Largest zoom (relative to actual size)
-pub(super) const ZOOM_MAX: f32 = 16.;
 
 /// Fit-to-window rect of the image within the image area (centered, aspect kept).
 pub(super) fn fit_rect(view: Bounds<Pixels>, width: u32, height: u32) -> Bounds<Pixels> {
@@ -225,7 +221,7 @@ impl PreviewPane {
         } else {
             (fit_scale, fit.origin)
         };
-        let next = (current * ZOOM_STEP.powf(notches)).min(ZOOM_MAX);
+        let next = arke_core::viewer_zoom::step(current, fit_scale, notches);
         if next <= fit_scale {
             self.previewer.zoom.on = false;
             cx.notify();

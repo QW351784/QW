@@ -897,7 +897,13 @@ impl PreviewPane {
             rows.push((t!("col.created").to_string(), shell.format_time_long(t)));
         }
         if let Some(t) = preview.entry.modified {
-            rows.push((t!("col.modified").to_string(), shell.format_time_long(t)));
+            let mut shown = shell.format_time_long(t);
+            if let Ok(age) = std::time::SystemTime::now().duration_since(t) {
+                shown.push_str(" (");
+                shown.push_str(&arke_core::file_age::label(age.as_secs() / 60));
+                shown.push(')');
+            }
+            rows.push((t!("col.modified").to_string(), shown));
         }
         if let PreviewBody::Pdf(view) = &preview.body {
             rows.push((
