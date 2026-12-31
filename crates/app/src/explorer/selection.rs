@@ -633,10 +633,24 @@ impl Explorer {
         if !self.query.is_empty() || self.search.mode {
             self.reset_filter(cx);
             self.resolve_cursor();
-        } else {
+        } else if !self.cancel_pending_cut(cx) {
             self.selection.clear();
         }
         cx.notify();
+    }
+
+    /// Esc with a pending Ctrl+X cut: asks the core model to cancel it and clears the clipboard
+    /// only while it still holds that cut. Returns whether a cut was cancelled.
+    fn cancel_pending_cut(&mut self, cx: &mut Context<Self>) -> bool {
+        let seq = self.services.shell.clipboard_seq();
+        let Some(marks) = cx.try_global::<super::ops::CutMarks>() else {
+            return false;
+        };
+        let cancelled = marks.cancel(seq).is_some();
+        if cancelled {
+            self.services.shell.clear_clipboard_if(seq);
+        }
+        cancelled
     }
 
     pub(super) fn open_selected(

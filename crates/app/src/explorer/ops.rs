@@ -303,6 +303,14 @@ impl RedoStack {
 /// else was copied, or it was pasted).
 pub(crate) struct CutMarks(std::cell::RefCell<arke_core::cut_marks::CutMarks>);
 
+impl CutMarks {
+    /// Cancels the pending cut for the clipboard sequence `seq`, returning its paths when a cut
+    /// was still current (the clipboard may then be emptied).
+    pub(crate) fn cancel(&self, seq: u32) -> Option<Vec<PathBuf>> {
+        self.0.borrow_mut().cancel(seq)
+    }
+}
+
 impl Global for CutMarks {}
 
 /// Items just copied to the clipboard, which flash once in the pane that copied them
