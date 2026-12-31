@@ -927,14 +927,19 @@ impl TextInput {
         }
     }
 
-    /// Whether `command` applies now (the menu's rows are greyed out otherwise).
+    /// Whether `command` applies now (the menu's rows are greyed out otherwise). Cut, Copy and
+    /// Paste follow the shared input-menu rules (`arke_core::text_menu::offers`): masked fields
+    /// never copy, read-only fields only copy, and an empty selection only pastes.
     fn can(&self, command: EditCommand) -> bool {
         let selected = !self.selected_range.is_empty();
+        let offered = arke_core::text_menu::offers(true, self.masked, selected);
         match command {
             EditCommand::Undo => !self.undo.is_empty(),
-            // Passwords stay off the clipboard.
-            EditCommand::Cut | EditCommand::Copy => selected && !self.masked,
-            EditCommand::Paste => self.menu.as_ref().is_some_and(|menu| menu.can_paste),
+            EditCommand::Cut => offered.cut,
+            EditCommand::Copy => offered.copy,
+            EditCommand::Paste => {
+                offered.paste && self.menu.as_ref().is_some_and(|menu| menu.can_paste)
+            }
             EditCommand::Delete => selected,
             EditCommand::SelectAll => !self.content.is_empty(),
         }

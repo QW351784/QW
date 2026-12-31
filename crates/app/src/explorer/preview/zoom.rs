@@ -97,17 +97,18 @@ pub(super) fn shown_rect(
     height: u32,
     scale: f32,
 ) -> Bounds<Pixels> {
-    let fit = fit_rect(view, width, height);
     let actual = actual_size(width, height, scale);
-    if fit.size.width <= actual.width {
-        return fit;
-    }
+    let zoom = arke_core::viewer_zoom::fit_zoom(
+        (f32::from(actual.width), f32::from(actual.height)),
+        (f32::from(view.size.width), f32::from(view.size.height)),
+    );
+    let shown = gpui::size(actual.width * zoom, actual.height * zoom);
     Bounds::new(
         point(
-            view.origin.x + (view.size.width - actual.width) / 2.,
-            view.origin.y + (view.size.height - actual.height) / 2.,
+            view.origin.x + (view.size.width - shown.width) / 2.,
+            view.origin.y + (view.size.height - shown.height) / 2.,
         ),
-        actual,
+        shown,
     )
 }
 

@@ -87,6 +87,39 @@ impl Workspace {
                 push(shown_text(path), None, Target::Tab(ix), Source::Tab);
             }
         }
+        // Bookmarks (folders included, flattened in display order): Ctrl+T finds them by name or
+        // path, and picks a web address as readily as a folder.
+        fn push_bookmark(
+            push: &mut impl FnMut(String, Option<crate::assets::Icon>, Target, Source),
+            bookmark: &arke_core::bookmarks::Bookmark,
+        ) {
+            match bookmark {
+                arke_core::bookmarks::Bookmark::Link { name, target } => {
+                    if let Some(path) = arke_core::bookmarks::local_path(target) {
+                        push(name.clone(), None, Target::Path(path), Source::Place);
+                    } else {
+                        push(
+                            name.clone(),
+                            None,
+                            Target::WebPage(target.clone()),
+                            Source::Place,
+                        );
+                    }
+                }
+                arke_core::bookmarks::Bookmark::Folder { children, .. } => {
+                    for child in children {
+                        push_bookmark(push, child);
+                    }
+                }
+            }
+        }
+        let bookmarks = crate::bookmarks::BookmarkStore::global(cx)
+            .read(cx)
+            .items()
+            .to_vec();
+        for bookmark in &bookmarks {
+            push_bookmark(&mut push, bookmark);
+        }
         // The current folder is already the first entry ("New tab here"); do not list it again.
         let recent = SettingsStore::global(cx).read(cx).settings.recent.clone();
         for path in recent.iter().filter(|p| **p != current) {
