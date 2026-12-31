@@ -731,6 +731,9 @@ pub(super) fn load(
     if entry.extension() == "gz" {
         return load_gzip(fs, shell, path, entry);
     }
+    if is_csv_preview(path) {
+        return load_csv_preview(fs, shell, path);
+    }
     // A design file: the thumbnail it carries (#365), as in the icons view. Not on a server,
     // where opening the file could fetch all of it.
     if let Some(design) = arke_core::filetype::design_file(entry.extension())
@@ -808,8 +811,101 @@ pub(super) fn load(
                 }),
             })
         }
-        _ => PreviewData::Nothing,
+        _ => load_hex_preview(fs, path, entry),
     }
+}
+
+/// Whether the file is one of the CSV/TSV table viewer's extensions.
+fn is_csv_preview(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        arke_core::viewers_csv::EXTENSIONS
+            .iter()
+            .any(|x| e.eq_ignore_ascii_case(x))
+    })
+}
+
+/// Formats a parsed CSV table as aligned monospace text for the existing virtualized text preview.
+fn csv_lines(table: &arke_core::viewers_csv::CsvTable) -> String {
+    let cols = table.widths.len();
+    let mut out = String::new();
+    for (ri, row) in table.rows.iter().enumerate() {
+        let mut line = String::new();
+        for ci in 0..cols {
+            if ci > 0 {
+                line.push_str("  ");
+            }
+            let cell = row.get(ci).map_or("", String::as_str);
+            line.push_str(cell);
+            let used = cell.chars().count();
+            let width = table.widths[ci].max(used);
+            for _ in used..width {
+                line.push(' ');
+            }
+        }
+        out.push_str(line.trim_end());
+        out.push('\n');
+        if ri == 0 && !table.rows.is_empty() {
+            let rule: Vec<String> = table.widths.iter().map(|&w| "-".repeat(w)).collect();
+            out.push_str(rule.join("  ").trim_end());
+            out.push('\n');
+        }
+    }
+    if table.more > 0 {
+        out.push_str(&format!("… (+{})\n", table.more));
+    }
+    out
+}
+
+/// Reads and parses a CSV/TSV/PSV file with the core table model, capped to the viewer's limits.
+fn load_csv_preview(fs: &dyn Fs, shell: &dyn Shell, path: &Path) -> PreviewData {
+    let Ok(bytes) = fs.read_head(path, arke_core::viewers_csv::READ_MAX) else {
+        return PreviewData::Nothing;
+    };
+    let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
+    let Some((text, encoding)) = decode_text(&bytes, &decode) else {
+        return PreviewData::Nothing;
+    };
+    let sep = arke_core::viewers_csv::detect(&text);
+    let table = arke_core::viewers_csv::table(&text, sep, arke_core::viewers_csv::ROWS_MAX);
+    let out = csv_lines(&table);
+    PreviewData::Text(TextHead {
+        lines: split_lines(&out, &[]),
+        encoding,
+        source: None,
+    })
+}
+
+/// Formats binary data with the core hex row model for the existing text preview.
+fn load_hex_preview(fs: &dyn Fs, path: &Path, entry: &Entry) -> PreviewData {
+    if entry.size == 0 || off_disk(path) {
+        return PreviewData::Nothing;
+    }
+    let ext = entry.extension();
+    let Ok(bytes) = fs.read_head(path, arke_core::viewers_hex::SHOW_MAX as u64) else {
+        return PreviewData::Nothing;
+    };
+    let ext_lower = ext.to_lowercase();
+    if !arke_core::viewers_hex::handles(true, &bytes, &ext_lower, false) {
+        return PreviewData::Nothing;
+    }
+    let rows = bytes.len().div_ceil(arke_core::viewers_hex::ROW);
+    let mut out = String::with_capacity(rows * 80);
+    for row in 0..rows {
+        let (offset, hex, ascii) = arke_core::viewers_hex::row_text(&bytes, row);
+        out.push_str(&format!("{offset}  {hex:<47}  {ascii}\n"));
+    }
+    if entry.size as usize > bytes.len() {
+        out.push_str(&format!(
+            "… (+{} / {} bytes)\n",
+            entry.size as usize - bytes.len(),
+            entry.size
+        ));
+    }
+    PreviewData::Text(TextHead {
+        lines: split_lines(&out, &[]),
+        encoding: arke_core::text::TextEncoding::Utf8,
+        source: None,
+    })
 }
 
 /// Cases of [`note_decoding`] already logged in this run.
