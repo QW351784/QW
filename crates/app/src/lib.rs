@@ -126,6 +126,7 @@ mod page_filter;
 mod palette;
 // Where Arke keeps its files; part of the platform layer (`platform/src/paths.rs`)
 use platform::paths;
+mod folder_history;
 mod place_names;
 mod platform;
 mod prefs;
@@ -570,6 +571,15 @@ fn app_main(mut args: Args) {
                 None
             } else {
                 search_history::default_path()
+            },
+            cx,
+        );
+        // Persistent folder visit history for Ctrl+T and future recent-folder lists.
+        folder_history::FolderHistoryStore::init(
+            if bench.is_some() {
+                None
+            } else {
+                folder_history::default_path()
             },
             cx,
         );

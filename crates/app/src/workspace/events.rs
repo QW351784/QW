@@ -115,6 +115,9 @@ impl Workspace {
         }
         self.history_landed(source.entity_id(), kind, cx);
         crate::search_history::SearchHistory::record(path, true, cx);
+        crate::folder_history::FolderHistoryStore::global(cx).update(cx, |history, cx| {
+            history.record(path, cx);
+        });
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(
                 |st| {

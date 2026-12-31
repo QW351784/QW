@@ -121,6 +121,15 @@ impl Workspace {
         for bookmark in &bookmarks {
             push_web(&mut push, bookmark);
         }
+        // Persistent folder history: up to 500 visited folders, merged across runs and ranked by
+        // the palette's own fuzzy path matcher. The current folder is already the first entry
+        // ("New tab here"); do not list it again.
+        let history = crate::folder_history::FolderHistoryStore::global(cx)
+            .read(cx)
+            .ranked("");
+        for path in history.into_iter().filter(|p| *p != current) {
+            push(shown_text(&path), None, Target::Path(path), Source::Recent);
+        }
         // The current folder is already the first entry ("New tab here"); do not list it again.
         let recent = SettingsStore::global(cx).read(cx).settings.recent.clone();
         for path in recent.iter().filter(|p| **p != current) {
