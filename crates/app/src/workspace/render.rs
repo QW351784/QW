@@ -147,6 +147,7 @@ impl Render for Workspace {
                 this.peek_pointer_moved(e, cx);
             }))
             .on_action(cx.listener(Self::open_palette))
+            .on_action(cx.listener(Self::open_quick_jump))
             .on_action(cx.listener(Self::open_command_palette))
             .on_action(cx.listener(Self::open_settings))
             .on_action(cx.listener(Self::close_active))

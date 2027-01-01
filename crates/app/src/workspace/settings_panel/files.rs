@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use gpui::{AnyElement, ClickEvent, Context, Entity, Focusable as _, Window, prelude::*};
+use gpui::{AnyElement, ClickEvent, Context, Entity, Focusable as _, Window, div, prelude::*};
 use rust_i18n::t;
 
 use super::rows::{
@@ -172,6 +172,88 @@ on_off_row!(
     "double-click-up",
     double_click_up
 );
+
+/// Folder aliases: one `@name=path` per Enter (an empty path removes the alias).
+pub(super) fn folder_aliases(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    let input = &p.panel.alias_input;
+    let focused = input.focus_handle(cx).is_focused(p.window);
+    let names =
+        p.s.folder_aliases
+            .iter()
+            .map(|a| format!("@{} = {}", a.name, a.path.display()))
+            .collect::<Vec<_>>()
+            .join("\n");
+    let control = div()
+        .flex()
+        .flex_col()
+        .gap(theme::s_4())
+        .child(command_field((input, focused)))
+        .when(!names.is_empty(), |d| {
+            d.child(
+                div()
+                    .text_size(theme::fs_12())
+                    .text_color(theme::text_muted())
+                    .child(names),
+            )
+        })
+        .into_any_element();
+    card(
+        Icon::Folder,
+        t!("settings.folder_aliases"),
+        Some(t!("settings.folder_aliases_desc")),
+        control,
+    )
+}
+
+impl SettingsPanel {
+    pub(super) fn on_alias_input(
+        &mut self,
+        input: &Entity<TextInput>,
+        event: &InputEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if matches!(event, InputEvent::Cancel) {
+            window.focus(&self.focus, cx);
+            return;
+        }
+        if !matches!(event, InputEvent::Confirm) {
+            return;
+        }
+        let text = input.read(cx).committed_text();
+        let Some((name, path)) = text.split_once('=') else {
+            return;
+        };
+        let mut book = arke_core::aliases::AliasBook::new();
+        book.set(
+            SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .folder_aliases
+                .iter()
+                .map(|a| (a.name.clone(), a.path.clone())),
+        );
+        let path = path.trim().trim_matches('"');
+        let ok = if path.is_empty() {
+            let name = name.trim().trim_start_matches('@');
+            book.remove(name);
+            true
+        } else {
+            book.apply_edit(std::path::Path::new(path), name).is_ok()
+        };
+        if ok {
+            let rows: Vec<crate::settings::FolderAlias> = book
+                .all()
+                .into_iter()
+                .map(|(name, path)| crate::settings::FolderAlias { name, path })
+                .collect();
+            set(cx, move |st| st.folder_aliases = rows);
+            input.update(cx, |input, cx| input.set_text("", cx));
+            window.focus(&self.focus, cx);
+        }
+        cx.notify();
+    }
+}
 
 /// What back and forward move through.
 pub(super) fn nav_scope_options() -> [(NavScope, Cow<'static, str>); 2] {

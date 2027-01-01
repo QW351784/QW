@@ -8,11 +8,85 @@ use arke_core::NavKind;
 use arke_core::path::shown_text;
 use gpui::{App, Context, Entity, Window, prelude::*};
 
-use super::{NewTab, OpenCommandPalette, OpenPalette, Workspace, home, sidebar};
+use super::{NewTab, OpenCommandPalette, OpenPalette, OpenQuickJump, Workspace, home, sidebar};
 use crate::palette::{Candidate, Command, LocationPalette, PaletteEvent, Source, Target};
 use crate::settings::{NewTabAction, SettingsStore};
 
 impl Workspace {
+    /// Ctrl+G: quick jump over open tabs, bookmarks, recent folders and the disk index; Enter
+    /// switches the active pane in place.
+    pub(super) fn open_quick_jump(
+        &mut self,
+        _: &OpenQuickJump,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.palette.open.is_some() {
+            return;
+        }
+        let current = self.current_dir(cx);
+        let mut candidates: Vec<Candidate> = Vec::new();
+        let mut push = |label: String, target: Target, source: Source| {
+            if !candidates.iter().any(|c| c.target == target) {
+                candidates.push(Candidate {
+                    label,
+                    icon: None,
+                    target,
+                    source,
+                });
+            }
+        };
+        for (ix, tab) in self.tabs.iter().enumerate() {
+            if ix == self.active {
+                continue;
+            }
+            if let Some(path) = tab.view().read(cx).display_path() {
+                push(
+                    shown_text(path),
+                    Target::Path(path.to_path_buf()),
+                    Source::Tab,
+                );
+            }
+        }
+        let bookmarks = crate::bookmarks::BookmarkStore::global(cx)
+            .read(cx)
+            .items()
+            .to_vec();
+        for entry in arke_core::quick_jump::local_bookmarks(&bookmarks) {
+            push(
+                shown_text(&entry.path),
+                Target::Path(entry.path),
+                Source::Place,
+            );
+        }
+        let history = crate::folder_history::FolderHistoryStore::global(cx)
+            .read(cx)
+            .ranked("");
+        for path in history.into_iter().filter(|p| *p != current) {
+            push(shown_text(&path), Target::Path(path), Source::Recent);
+        }
+        let recent = SettingsStore::global(cx).read(cx).settings.recent.clone();
+        for path in recent.iter().filter(|p| **p != current) {
+            push(shown_text(path), Target::Path(path.clone()), Source::Recent);
+        }
+        let settings = SettingsStore::global(cx).read(cx).settings.clone();
+        let command_rows = crate::commands::palette_order(&settings.recent_commands)
+            .into_iter()
+            .map(|c| Command {
+                id: c.id,
+                label: c.label(),
+                shortcut: crate::commands::shown_key(c, &settings.shortcuts, cx),
+            })
+            .collect();
+        let shell = Arc::clone(&self.services.shell);
+        let palette = cx.new(|cx| {
+            LocationPalette::new(current, candidates, command_rows, shell, true, window, cx)
+        });
+        let subscription = cx.subscribe_in(&palette, window, Self::on_palette_event);
+        self.palette.open = Some((palette, subscription));
+        cx.notify();
+    }
+
     /// Ctrl+T and the New tab buttons: the "Go to folder" box, or straight to a new tab with Home
     /// or on the current folder, as set in settings (#90).
     pub(super) fn open_palette(
@@ -176,7 +250,7 @@ impl Workspace {
             .collect();
         let palette = cx.new(|cx| {
             let mut palette =
-                LocationPalette::new(current, candidates, command_rows, shell, window, cx);
+                LocationPalette::new(current, candidates, command_rows, shell, false, window, cx);
             if commands {
                 palette.enter_commands(cx);
             }
@@ -234,6 +308,20 @@ impl Workspace {
             return;
         };
         self.close_palette(window, cx);
+        if let Target::QuickJump(path) = target {
+            if *split {
+                let tab_ix = self.active;
+                let from_pane = self.tabs[tab_ix].active_pane;
+                self.open_in_split(tab_ix, from_pane, path.clone(), window, cx);
+            } else {
+                let view = self.active_view().clone();
+                view.update(cx, |e, cx| {
+                    e.navigate(path.clone(), arke_core::NavKind::New, cx);
+                });
+                self.focus_active(window, cx);
+            }
+            return;
+        }
         let path = match target {
             Target::Tab(ix) if !split => {
                 self.activate(*ix, window, cx);
@@ -260,6 +348,7 @@ impl Workspace {
                 Self::run_command(id, window, cx);
                 return;
             }
+            Target::QuickJump(path) => path.clone(),
         };
 
         if *split {

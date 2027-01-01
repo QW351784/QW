@@ -163,6 +163,67 @@ impl BookmarkStore {
         self.edit(move |items| items.push(bookmark), cx);
     }
 
+    /// Moves a top-level bookmark to another position on the bar.
+    pub(crate) fn move_top(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
+        self.edit(
+            move |items| {
+                if from >= items.len() || from == to {
+                    return;
+                }
+                let item = items.remove(from);
+                let at = to.min(items.len());
+                items.insert(at, item);
+            },
+            cx,
+        );
+    }
+
+    /// Moves a link from one top-level place to another, used when it is dropped onto a folder.
+    pub(crate) fn move_into_folder(&mut self, from: usize, folder: usize, cx: &mut Context<Self>) {
+        self.edit(
+            move |items| {
+                if from >= items.len() || from == folder {
+                    return;
+                }
+                if !matches!(items[from], Bookmark::Link { .. })
+                    || !matches!(items.get(folder), Some(Bookmark::Folder { .. }))
+                {
+                    return;
+                }
+                let item = items.remove(from);
+                let target = if from < folder { folder - 1 } else { folder };
+                if let Some(Bookmark::Folder { children, .. }) = items.get_mut(target) {
+                    children.push(item);
+                }
+            },
+            cx,
+        );
+    }
+
+    /// Moves a link within an expanded folder.
+    pub(crate) fn move_child(
+        &mut self,
+        folder: usize,
+        from: usize,
+        to: usize,
+        cx: &mut Context<Self>,
+    ) {
+        self.edit(
+            move |items| {
+                let Some(Bookmark::Folder { children, .. }) = items.get_mut(folder) else {
+                    return;
+                };
+                if from >= children.len() || from == to {
+                    return;
+                }
+                let child = children.remove(from);
+                let at = to.min(children.len());
+                children.insert(at, child);
+            },
+            cx,
+        );
+    }
+
     /// Removes the bookmark at a top-level or nested index path (`[i]` or `[i, j, ...]`).
     pub(crate) fn remove_at(&mut self, at: Vec<usize>, cx: &mut Context<Self>) {
         if at.is_empty() {

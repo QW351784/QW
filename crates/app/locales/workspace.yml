@@ -4118,3 +4118,36 @@ bookmarks.rename:
   it: Rinomina
   pl: Zmień nazwę
   uk: Перейменувати
+
+palette.disk:
+  en: Disk
+  zh-TW: 磁碟
+  zh-CN: 磁盘
+  de: Datenträger
+  es: Disco
+  pt-BR: Disco
+  ja: ディスク
+  ru: Диск
+  fr: Disque
+  ko: 디스크
+  th: ดิสก์
+  vi: Đĩa
+  it: Disco
+  pl: Dysk
+  uk: Диск
+cmd.quick_jump:
+  en: Quick jump
+  zh-TW: 快速跳轉
+  zh-CN: 快速跳转
+  de: Schnellspringen
+  es: Salto rápido
+  pt-BR: Salto rápido
+  ja: クイックジャンプ
+  ru: Быстрый переход
+  fr: Saut rapide
+  ko: 빠른 이동
+  th: กระโดดด่วน
+  vi: Nhảy nhanh
+  it: Salto rapido
+  pl: Szybkie przejście
+  uk: Швидкий перехід

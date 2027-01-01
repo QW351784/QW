@@ -123,6 +123,12 @@ pub(crate) static COMMANDS: &[Command] = &[
         crate::workspace::OpenCommandPalette
     ),
     command!(
+        "quick_jump",
+        WORKSPACE,
+        ["ctrl-g"],
+        crate::workspace::OpenQuickJump
+    ),
+    command!(
         "go_to_folder",
         WORKSPACE,
         ["ctrl-t"],

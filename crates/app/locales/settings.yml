@@ -7392,3 +7392,52 @@ settings.auto_column_widths_desc:
   it: Le colonne che non hai ridimensionato si adattano al valore visibile più largo nella cartella corrente.
   pl: Kolumny, których nie zmieniano szerokości, dopasowują się do najdłuższej widocznej wartości w bieżącym folderze.
   uk: Стовпці, ширину яких ви не змінювали, підлаштовуються під найдовше видиме значення в поточній папці.
+
+settings.folder_aliases:
+  en: Folder aliases
+  zh-TW: 資料夾別名
+  zh-CN: 文件夹别名
+  de: Ordner-Aliase
+  es: Alias de carpetas
+  pt-BR: Apelidos de pastas
+  ja: フォルダーの別名
+  ru: Псевдонимы папок
+  fr: Alias de dossiers
+  ko: 폴더 별칭
+  th: ชื่อเล่นโฟลเดอร์
+  vi: Bí danh thư mục
+  it: Alias di cartelle
+  pl: Aliasy folderów
+  uk: Псевдоніми папок
+settings.folder_aliases_desc:
+  en: Type @name=path and press Enter to add an alias usable in the address bar; leave the path empty to remove it.
+  zh-TW: 輸入 @名稱=路徑 後按 Enter 新增可在網址列使用的別名；路徑留空則移除。
+  zh-CN: 输入 @名称=路径 后按 Enter 添加可在地址栏使用的别名；路径留空则删除。
+  de: "@name=Pfad eingeben und Enter drücken, um einen Alias für die Adressleiste anzulegen; Pfad leer lassen zum Entfernen."
+  es: Escribe @nombre=ruta y pulsa Enter para añadir un alias para la barra de direcciones; deja la ruta vacía para eliminarlo.
+  pt-BR: Digite @nome=caminho e pressione Enter para adicionar um apelido para a barra de endereço; deixe o caminho vazio para remover.
+  ja: '@名前=パス を入力して Enter を押すとアドレスバー用の別名を追加します。パスを空にすると削除します。'
+  ru: Введите @имя=путь и нажмите Enter, чтобы добавить псевдоним для адресной строки; пустой путь удаляет его.
+  fr: Saisissez @nom=chemin puis Entrée pour ajouter un alias utilisable dans la barre d'adresse ; laissez le chemin vide pour le supprimer.
+  ko: '@이름=경로 를 입력하고 Enter를 눌러 주소 표시줄용 별칭을 추가하세요. 경로를 비우면 삭제됩니다.'
+  th: พิมพ์ @ชื่อ=พาธ แล้วกด Enter เพื่อเพิ่มชื่อเล่นสำหรับแถบที่อยู่ เว้นพาธว่างเพื่อลบ
+  vi: Nhập @tên=đường-dẫn rồi nhấn Enter để thêm bí danh cho thanh địa chỉ; để trống đường dẫn để xóa.
+  it: Digita @nome=percorso e premi Invio per aggiungere un alias per la barra degli indirizzi; lascia il percorso vuoto per rimuoverlo.
+  pl: Wpisz @nazwa=ścieżka i naciśnij Enter, aby dodać alias do paska adresu; pozostaw ścieżkę pustą, aby go usunąć.
+  uk: Введіть @назва=шлях і натисніть Enter, щоб додати псевдонім для адресного рядка; порожній шлях видаляє його.
+settings.alias_placeholder:
+  en: '@name=C:\Folder'
+  zh-TW: '@名稱=C:\Folder'
+  zh-CN: '@名称=C:\Folder'
+  de: '@name=C:\Ordner'
+  es: '@nombre=C:\Carpeta'
+  pt-BR: '@nome=C:\Pasta'
+  ja: '@名前=C:\Folder'
+  ru: '@имя=C:\Folder'
+  fr: '@nom=C:\Folder'
+  ko: '@이름=C:\Folder'
+  th: '@ชื่อ=C:\Folder'
+  vi: '@ten=C:\Folder'
+  it: '@nome=C:\Folder'
+  pl: '@nazwa=C:\Folder'
+  uk: '@назва=C:\Folder'

@@ -854,6 +854,17 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["columns", "width", "details", "fit"])
     .holds(on_off!(auto_column_widths)),
     Row::new(
+        (P::Browsing, G::Clicking, 88),
+        "folder-aliases",
+        "settings.folder_aliases",
+        files::folder_aliases,
+    )
+    .words(&["alias", "@", "address"])
+    .holds(plain!(folder_aliases, |s| Cow::Owned(format!(
+        "{} aliases",
+        s.folder_aliases.len()
+    )))),
+    Row::new(
         (P::Browsing, G::Clicking, 90),
         "bookmarks-bar",
         "settings.bookmarks_bar",

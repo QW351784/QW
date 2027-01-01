@@ -33,6 +33,15 @@ pub(crate) const RECENT_MAX: usize = 50;
 /// Max favorite tiles; further pins go to the list below.
 pub(crate) const FAVORITES_MAX: usize = 12;
 
+/// A folder alias (`@name` typed in the address bar), stored in settings.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct FolderAlias {
+    /// Name without the leading `@`.
+    pub(crate) name: String,
+    /// Folder the alias points at.
+    pub(crate) path: PathBuf,
+}
+
 /// Where a pin ended up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PinPlace {
@@ -978,6 +987,8 @@ pub(crate) struct Settings {
     pub(crate) version: u32,
     /// Pinned folders that do not fit on the tiles: the list under the tiles, in user order.
     pub(crate) pinned: Vec<PathBuf>,
+    /// Folder aliases typed as `@name` in the address bar.
+    pub(crate) folder_aliases: Vec<FolderAlias>,
     /// Favorites that are files (#348, #375), in `pinned` with the folders: their rows open the
     /// file instead of listing a folder, and they stay in the list, off the tiles. Kept apart so
     /// the sidebar never asks the disk which favorite is a file.
@@ -1388,6 +1399,7 @@ impl Default for Settings {
         Self {
             version: SETTINGS_VERSION,
             pinned: Vec::new(),
+            folder_aliases: Vec::new(),
             favorites: None,
             quick_access_seen: None,
             recycle_pinned: true,

@@ -8,6 +8,7 @@ use std::sync::Arc;
 use gpui::{App, Context, Entity, FocusHandle, Focusable, Window};
 
 use super::{AppEvent, Explorer, FocusPathBar, TypingIn, spawn_thread};
+use crate::settings::SettingsStore;
 use crate::text_input::{InputEvent, TextInput};
 
 /// What File Explorer is to be given for `typed` when it names one of the shell's own places by
@@ -162,6 +163,16 @@ impl Explorer {
         // the user's folder, then `%NAME%` variables; the shell expander below keeps its own
         // platform handling for anything left.
         let text = arke_core::addrcmd::tidy_typed_path(&text);
+        let mut book = arke_core::aliases::AliasBook::new();
+        book.set(
+            SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .folder_aliases
+                .iter()
+                .map(|a| (a.name.clone(), a.path.clone())),
+        );
+        let text = book.resolve(&text).unwrap_or(text);
         let home = std::env::var("USERPROFILE").unwrap_or_default();
         let text = arke_core::addrcmd::expand_home(&text, &home).unwrap_or(text);
         let text = arke_core::addrcmd::expand_vars(&text, &|name| {

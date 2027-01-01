@@ -187,6 +187,8 @@ pub(crate) struct SettingsPanel {
     import_input: Entity<TextInput>,
     /// Path input for adding an "Open with" app.
     app_input: Entity<TextInput>,
+    /// Folder aliases (`@name=path`), entered in one line.
+    alias_input: Entity<TextInput>,
     /// The keyboard on the rows of the "Open with" programs (#836).
     menu_rows: super::menuprefs::RowKeys,
     /// Context menu › Customize menu order, while it is open: a page of its own over the Context
@@ -800,6 +802,9 @@ impl SettingsPanel {
         let app_input =
             cx.new(|cx| TextInput::new(t!("openwith.placeholder").to_string(), cx).key_stop());
         subscriptions.push(cx.subscribe_in(&app_input, window, Self::on_app_input));
+        let alias_input = cx
+            .new(|cx| TextInput::new(t!("settings.alias_placeholder").to_string(), cx).key_stop());
+        subscriptions.push(cx.subscribe_in(&alias_input, window, Self::on_alias_input));
         let route_input = cx.new(|cx| {
             let mut input =
                 TextInput::new(t!("update.route_placeholder").to_string(), cx).key_stop();
@@ -913,6 +918,7 @@ impl SettingsPanel {
             exclude_box: exclude_box::ExcludeBox::new(window, cx),
             import_input,
             app_input,
+            alias_input,
             menu_rows: super::menuprefs::RowKeys::default(),
             menu_editor: None,
             route_input,

@@ -19,9 +19,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use arke_core::filter::rank_paths;
+use arke_core::quick_jump::{Entry, JumpMode, Origin};
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, HighlightStyle,
-    KeyBinding, SharedString, StyledText, Subscription, Window, actions, div, prelude::*, svg,
+    KeyBinding, SharedString, StyledText, Subscription, Task, Window, actions, div, prelude::*,
+    svg,
 };
 
 use crate::a11y::A11yExt as _;
@@ -58,6 +60,8 @@ pub(crate) enum Target {
     Workspace(String),
     /// Run a command (`commands.rs` id)
     Command(&'static str),
+    /// Quick jump (Ctrl+G): switch the active pane in place.
+    QuickJump(PathBuf),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,6 +73,7 @@ pub(crate) enum Source {
     Place,
     Workspace,
     Command,
+    Indexed,
 }
 
 /// A command the palette can run, in the order to list them (recent first).
@@ -115,6 +120,12 @@ pub(crate) struct LocationPalette {
     shell: Arc<dyn Shell>,
     rows: Vec<Row>,
     pub(crate) highlighted: usize,
+    /// Ctrl+G quick jump: local entries and indexed disk hits merged through `quick_jump`.
+    quick_jump: bool,
+    quick_locals: Vec<Entry>,
+    indexed: Vec<Entry>,
+    search_seq: u64,
+    search_task: Option<Task<()>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -124,6 +135,7 @@ impl LocationPalette {
         candidates: Vec<Candidate>,
         commands: Vec<Command>,
         shell: Arc<dyn Shell>,
+        quick_jump: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -136,6 +148,24 @@ impl LocationPalette {
             });
         let focus = input.read(cx).focus_handle(cx);
         window.focus(&focus, cx);
+        let quick_locals: Vec<Entry> = if quick_jump {
+            candidates
+                .iter()
+                .filter_map(|c| match &c.target {
+                    Target::Path(path) => Some(Entry::folder(
+                        path.clone(),
+                        match c.source {
+                            Source::Tab => Origin::OpenRustyFiles,
+                            Source::Recent | Source::Place => Origin::Recent,
+                            _ => Origin::Bookmark,
+                        },
+                    )),
+                    _ => None,
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         let mut this = Self {
             input,
             current,
@@ -145,6 +175,11 @@ impl LocationPalette {
             shell,
             rows: Vec::new(),
             highlighted: 0,
+            quick_jump,
+            quick_locals,
+            indexed: Vec::new(),
+            search_seq: 0,
+            search_task: None,
             _subscriptions: vec![subscription],
         };
         this.refresh(cx);
@@ -176,6 +211,88 @@ impl LocationPalette {
         self.command_mode
     }
 
+    /// Rebuilds the quick-jump rows from local candidates and the latest indexed hits, then
+    /// starts a background disk-index query for the typed text.
+    fn refresh_quick(&mut self, query: &str, cx: &mut Context<Self>) {
+        self.rebuild_quick(query, cx);
+        self.search_seq = self.search_seq.wrapping_add(1);
+        let seq = self.search_seq;
+        let token = arke_core::quick_jump::index_search_token(query);
+        let task = token.and_then(|token| {
+            let global = crate::global_search::GlobalSearch::global(cx)?;
+            let global = global.read(cx);
+            if !global.enabled() {
+                return None;
+            }
+            global.search(token, arke_core::quick_jump::MAX_ROWS, false, cx)
+        });
+        self.search_task = task.map(|task| {
+            cx.spawn(async move |this, cx| {
+                let found = task.await;
+                let _ = this.update(cx, |this, cx| {
+                    if this.search_seq != seq {
+                        return;
+                    }
+                    this.indexed = found
+                        .exact
+                        .into_iter()
+                        .map(|hit| Entry::from_disk(hit.path, hit.is_dir))
+                        .collect();
+                    let query = this.input.read(cx).committed_text();
+                    this.rebuild_quick(query.trim(), cx);
+                });
+            })
+        });
+    }
+
+    fn rebuild_quick(&mut self, query: &str, cx: &mut Context<Self>) {
+        let (typed, entries) = arke_core::quick_jump::merge_rows(
+            JumpMode::Workspace,
+            Some(&self.current),
+            query,
+            &self.quick_locals,
+            &self.indexed,
+        );
+        let mut rows = Vec::new();
+        if let Some(typed) = typed {
+            let expanded = self.shell.expand_env(&typed);
+            if let Some(path) = arke_core::path::resolve_input(&self.current, &expanded) {
+                rows.push(Row {
+                    candidate: Candidate {
+                        label: arke_core::path::shown_text(&path),
+                        icon: None,
+                        target: Target::QuickJump(path),
+                        source: Source::Typed,
+                    },
+                    highlights: Vec::new(),
+                    shortcut: None,
+                });
+            }
+        }
+        for entry in entries {
+            let source = match entry.origin {
+                Origin::OpenRustyFiles => Source::Tab,
+                Origin::OpenExplorer => Source::Tab,
+                Origin::Bookmark => Source::Place,
+                Origin::Recent => Source::Recent,
+                Origin::Indexed => Source::Indexed,
+            };
+            rows.push(Row {
+                candidate: Candidate {
+                    label: arke_core::path::shown_text(&entry.path),
+                    icon: None,
+                    target: Target::QuickJump(entry.path),
+                    source,
+                },
+                highlights: Vec::new(),
+                shortcut: None,
+            });
+        }
+        self.rows = rows;
+        self.highlighted = 0;
+        cx.notify();
+    }
+
     /// Rows for the text after ">": commands matching it, the ones run lately first.
     fn refresh_commands(&mut self, query: &str, cx: &mut Context<Self>) {
         let labels: Vec<String> = self.commands.iter().map(|c| c.label.clone()).collect();
@@ -202,7 +319,12 @@ impl LocationPalette {
 
     fn refresh(&mut self, cx: &mut Context<Self>) {
         let query = self.input.read(cx).committed_text();
-        let query = query.trim();
+        let query = query.trim().to_string();
+        if self.quick_jump {
+            self.refresh_quick(&query, cx);
+            return;
+        }
+        let query = query.as_str();
         self.command_mode = query.starts_with('>');
         if let Some(rest) = query.strip_prefix('>') {
             self.refresh_commands(rest.trim(), cx);
@@ -302,6 +424,7 @@ impl LocationPalette {
             Source::Place => (Icon::Drive, t!("palette.place")),
             Source::Workspace => (Icon::Workspaces, t!("palette.workspace")),
             Source::Command => (Icon::Menu, std::borrow::Cow::Borrowed("")),
+            Source::Indexed => (Icon::Search, t!("palette.disk")),
         };
         // Commands show their key where the others show what kind of place they are.
         let tag = match &row.shortcut {

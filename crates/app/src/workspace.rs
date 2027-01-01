@@ -111,6 +111,8 @@ actions!(
         OpenPalette,
         /// Ctrl+Shift+P: the same box, searching commands.
         OpenCommandPalette,
+        /// Ctrl+G: quick jump to open tabs, bookmarks, recent folders and indexed files.
+        OpenQuickJump,
         CloseTab,
         NextTab,
         PrevTab,
@@ -148,6 +150,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("ctrl-t", OpenPalette, ctx),
         KeyBinding::new("ctrl-n", NewWindow, ctx),
+        KeyBinding::new("ctrl-g", OpenQuickJump, ctx),
         KeyBinding::new("ctrl-shift-p", OpenCommandPalette, ctx),
         KeyBinding::new("ctrl-w", CloseTab, ctx),
         KeyBinding::new("ctrl-shift-t", ReopenClosedTab, ctx),

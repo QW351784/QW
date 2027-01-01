@@ -9,8 +9,8 @@ use std::sync::Arc;
 
 use arke_core::bookmarks::Bookmark as Item;
 use gpui::{
-    AnyElement, ClickEvent, Context, Entity, Focusable as _, Subscription, Window, div, prelude::*,
-    px, svg,
+    AnyElement, ClickEvent, Context, Entity, Focusable as _, Render, SharedString, Subscription,
+    Window, div, prelude::*, px, svg,
 };
 use rust_i18n::t;
 
@@ -38,6 +38,31 @@ pub(super) struct BookmarkRename {
     pub(super) target: BookmarkTarget,
     pub(super) input: Entity<TextInput>,
     _subscriptions: [Subscription; 2],
+}
+
+/// A bookmark being dragged along the bar: its top-level index and label.
+#[derive(Clone)]
+struct DraggedBookmark {
+    from: usize,
+    folder: Option<usize>,
+    name: SharedString,
+}
+
+impl Render for DraggedBookmark {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .h(theme::h_ctl_sm())
+            .px(theme::s_8())
+            .flex()
+            .items_center()
+            .gap(theme::s_4())
+            .rounded(theme::r_8())
+            .bg(theme::overlay())
+            .shadow(theme::elev_float())
+            .text_size(theme::fs_12())
+            .child(svg().path(Icon::Link.path()).size(theme::icon_sm()))
+            .child(self.name.clone())
+    }
 }
 
 impl Workspace {
@@ -120,7 +145,7 @@ impl Workspace {
                                 .overflow_hidden()
                                 .whitespace_nowrap()
                                 .text_ellipsis()
-                                .child(name)
+                                .child(name.clone())
                                 .into_any_element()
                         });
                     if is_folder {
@@ -145,6 +170,31 @@ impl Workspace {
                                 this.open_bookmark(&target, window, cx);
                             }));
                     }
+                    let drag_name: SharedString = name.clone().into();
+                    chip = chip
+                        .on_drag(
+                            DraggedBookmark {
+                                from: ix,
+                                folder: None,
+                                name: drag_name.clone(),
+                            },
+                            move |dragged, _, _, cx| cx.new(|_| dragged.clone()),
+                        )
+                        .drag_over::<DraggedBookmark>(|s, _, _, _| s.bg(theme::signal_wash()))
+                        .on_drop(cx.listener(
+                            move |_this, dragged: &DraggedBookmark, _window, cx| {
+                                cx.stop_propagation();
+                                BookmarkStore::global(cx).update(cx, |store, cx| {
+                                    if let Some(folder) = dragged.folder {
+                                        store.move_child(folder, dragged.from, ix, cx);
+                                    } else if is_folder {
+                                        store.move_into_folder(dragged.from, ix, cx);
+                                    } else {
+                                        store.move_top(dragged.from, ix, cx);
+                                    }
+                                });
+                            },
+                        ));
                     if !renaming_here {
                         chip = chip.child(
                             div()
@@ -325,6 +375,25 @@ impl Workspace {
                         div()
                             .id(("bookmark-child", child_ix))
                             .a11y_button(name.clone())
+                            .on_drag(
+                                DraggedBookmark {
+                                    from: child_ix,
+                                    folder: Some(ix),
+                                    name: name.clone().into(),
+                                },
+                                move |dragged, _, _, cx| cx.new(|_| dragged.clone()),
+                            )
+                            .drag_over::<DraggedBookmark>(|s, _, _, _| s.bg(theme::signal_wash()))
+                            .on_drop(cx.listener(
+                                move |_this, dragged: &DraggedBookmark, _window, cx| {
+                                    cx.stop_propagation();
+                                    if dragged.folder == Some(ix) {
+                                        BookmarkStore::global(cx).update(cx, |store, cx| {
+                                            store.move_child(ix, dragged.from, child_ix, cx);
+                                        });
+                                    }
+                                },
+                            ))
                             .flex()
                             .items_center()
                             .gap(theme::s_2())
