@@ -59,6 +59,9 @@ pub(super) fn read_items(
         .filter(|r| r.entry.extension().eq_ignore_ascii_case("lnk"))
         .and_then(|r| shell.shortcut_target(&r.path))
         .map(|(target, _)| target);
+    let hotkey = single
+        .filter(|r| r.entry.extension().eq_ignore_ascii_case("lnk"))
+        .and_then(|r| shell.shortcut_hotkey(&r.path));
     // A symbolic link or junction: where it points (`Fs::read_link`, which never follows it).
     let link_target = single
         .filter(|r| r.entry.is_link())
@@ -102,6 +105,7 @@ pub(super) fn read_items(
         unreadable,
         details,
         target,
+        hotkey,
         link_target,
         app,
         drive,

@@ -120,6 +120,8 @@ struct Loaded {
     unreadable: usize,
     details: FileDetails,
     target: Option<PathBuf>,
+    /// A shortcut's hot key (`IShellLinkW::GetHotkey`), shown as text.
+    hotkey: Option<u16>,
     /// Where a symbolic link or junction points.
     link_target: Option<PathBuf>,
     app: Option<String>,

@@ -2409,6 +2409,23 @@ impl Shell for WinShell {
         debug_assert!(!arke_core::fs::is_ui_thread());
         read_shortcut_record(path)
     }
+    fn bin_settings(
+        &self,
+    ) -> Option<(
+        arke_core::recycle_bin::BinSettings,
+        std::sync::Arc<dyn arke_core::recycle_bin::BinSettingsStore>,
+    )> {
+        let store = WinBinStore;
+        use arke_core::recycle_bin::BinSettingsStore as _;
+        let now = store.read().ok()?;
+        Some((now, std::sync::Arc::new(store)))
+    }
+    fn shortcut_hotkey(&self, path: &Path) -> Option<u16> {
+        read_shortcut_hotkey(path)
+    }
+    fn set_shortcut_hotkey(&self, path: &Path, word: u16) -> Result<(), ShellError> {
+        write_shortcut_hotkey(path, word)
+    }
 
     fn file_details(&self, path: &Path) -> crate::shell::FileDetails {
         use std::os::windows::fs::MetadataExt;
@@ -4162,6 +4179,199 @@ fn shortcut_server(link: &windows::Win32::UI::Shell::IShellLinkW) -> Option<Path
     arke_core::net::share_server(&path)
         .is_some()
         .then_some(path)
+}
+
+/// The Recycle Bin's registry settings (`HKCU\...\Explorer\BitBucket`).
+struct WinBinStore;
+
+fn bin_volume_key(guid: &str) -> String {
+    format!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\{guid}")
+}
+
+fn set_reg_dword(key: &str, value: &str, data: u32) -> Result<(), String> {
+    use windows::Win32::System::Registry::{
+        HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_DWORD, REG_OPEN_CREATE_OPTIONS, RegCloseKey,
+        RegCreateKeyExW, RegSetValueExW,
+    };
+    let (key_w, value_w) = (wide(key), wide(value));
+    let mut handle = windows::Win32::System::Registry::HKEY::default();
+    // SAFETY: both names are NUL-terminated; handle is a valid out pointer.
+    let code = unsafe {
+        RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR(key_w.as_ptr()),
+            None,
+            PCWSTR::null(),
+            REG_OPEN_CREATE_OPTIONS(0),
+            KEY_READ | KEY_WRITE,
+            None,
+            &raw mut handle,
+            None,
+        )
+    };
+    if code != windows::Win32::Foundation::ERROR_SUCCESS {
+        return Err(format!("cannot open {key}: {}", code.0));
+    }
+    let bytes = data.to_ne_bytes();
+    // SAFETY: value_w is NUL-terminated and bytes holds a 4-byte REG_DWORD.
+    let set = unsafe {
+        RegSetValueExW(
+            handle,
+            PCWSTR(value_w.as_ptr()),
+            None,
+            REG_DWORD,
+            Some(&bytes),
+        )
+    };
+    // SAFETY: RegCreateKeyExW opened handle and it is no longer used.
+    unsafe {
+        let _ = RegCloseKey(handle);
+    }
+    if set == windows::Win32::Foundation::ERROR_SUCCESS {
+        Ok(())
+    } else {
+        Err(format!("cannot write {key}\\{value}: {}", set.0))
+    }
+}
+
+impl arke_core::recycle_bin::BinSettingsStore for WinBinStore {
+    fn read(&self) -> anyhow::Result<arke_core::recycle_bin::BinSettings> {
+        use arke_core::recycle_bin::{BinSettings, VolumeBin};
+        use windows::Win32::Storage::FileSystem::{
+            GetDiskFreeSpaceExW, GetVolumeNameForVolumeMountPointW,
+        };
+        use windows::Win32::System::Registry::HKEY_CURRENT_USER;
+        let mut volumes = Vec::new();
+        for root in fixed_drive_roots() {
+            let root_w = wide(root.as_os_str());
+            let mut name = vec![0u16; 64];
+            // SAFETY: root_w is NUL-terminated; name is a writable buffer.
+            let ok = unsafe {
+                GetVolumeNameForVolumeMountPointW(
+                    PCWSTR(root_w.as_ptr()),
+                    windows::Win32::core::PWSTR(name.as_mut_ptr()),
+                    name.len() as u32,
+                )
+            };
+            if !ok.as_bool() {
+                continue;
+            }
+            let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
+            let name = String::from_utf16_lossy(&name[..len]);
+            let Some(start) = name.find('{') else {
+                continue;
+            };
+            let Some(end) = name[start..].find('}').map(|i| start + i) else {
+                continue;
+            };
+            let guid = name[start..=end].to_owned();
+            let label = root
+                .display()
+                .to_string()
+                .chars()
+                .take(2)
+                .collect::<String>();
+            let key = bin_volume_key(&guid);
+            let (mut free, mut total) = (0u64, 0u64);
+            // SAFETY: plain query on an existing drive root; all out pointers are valid.
+            let _ = unsafe {
+                GetDiskFreeSpaceExW(
+                    PCWSTR(root_w.as_ptr()),
+                    Some(&raw mut free),
+                    Some(&raw mut total),
+                    None,
+                )
+            };
+            let capacity_mb = total / (1024 * 1024);
+            let max_mb = read_reg_dword(HKEY_CURRENT_USER, &key, "MaxCapacity").filter(|&v| v > 0);
+            let remove_immediately =
+                read_reg_dword(HKEY_CURRENT_USER, &key, "NukeOnDelete") == Some(1);
+            volumes.push(VolumeBin {
+                id: guid,
+                label,
+                capacity_mb,
+                max_mb,
+                remove_immediately,
+            });
+        }
+        let confirm_delete = read_reg_dword(
+            HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+            "ConfirmFileDelete",
+        ) != Some(0);
+        Ok(BinSettings {
+            volumes,
+            confirm_delete,
+            confirm_locked: false,
+        })
+    }
+
+    fn write(&self, changes: &arke_core::recycle_bin::Changes) -> anyhow::Result<()> {
+        for c in &changes.volumes {
+            let key = bin_volume_key(&c.id);
+            if let Some(flag) = c.remove_immediately {
+                set_reg_dword(&key, "NukeOnDelete", u32::from(flag))?;
+            }
+            if let Some(mb) = c.max_mb {
+                set_reg_dword(&key, "MaxCapacity", mb)?;
+            }
+        }
+        if let Some(confirm) = changes.confirm_delete {
+            set_reg_dword(
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                "ConfirmFileDelete",
+                u32::from(confirm),
+            )?;
+        }
+        Ok(())
+    }
+}
+
+/// The shortcut key stored in a `.lnk` file (`IShellLinkW::GetHotkey`).
+fn read_shortcut_hotkey(path: &Path) -> Option<u16> {
+    use windows::Win32::System::Com::{
+        CLSCTX_INPROC_SERVER, CoCreateInstance, IPersistFile, STGM_READ,
+    };
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+    use windows::core::Interface;
+    let _com = crate::platform::windows::fileops::Com::init().ok()?;
+    let path_w = wide(path.as_os_str());
+    // SAFETY: COM is initialized; ShellLink is built in.
+    let link: IShellLinkW =
+        unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }.ok()?;
+    let file: IPersistFile = link.cast().ok()?;
+    // SAFETY: a plain call on a valid object; path_w is NUL-terminated.
+    unsafe { file.Load(PCWSTR(path_w.as_ptr()), STGM_READ) }.ok()?;
+    // SAFETY: a plain call on a valid link.
+    unsafe { link.GetHotkey() }.ok()
+}
+
+/// Writes the shortcut key back to a `.lnk` file (`IShellLinkW::SetHotkey` + `IPersistFile::Save`).
+fn write_shortcut_hotkey(path: &Path, word: u16) -> Result<(), ShellError> {
+    use windows::Win32::System::Com::{
+        CLSCTX_INPROC_SERVER, CoCreateInstance, IPersistFile, STGM_READWRITE,
+    };
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+    use windows::core::Interface;
+    let _com = crate::platform::windows::fileops::Com::init()
+        .map_err(|e| ShellError::Io(std::io::Error::other(e.to_string())))?;
+    let path_w = wide(path.as_os_str());
+    // SAFETY: COM is initialized; ShellLink is built in.
+    let link: IShellLinkW = unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }
+        .map_err(|e| ShellError::Io(std::io::Error::other(e.to_string())))?;
+    let file: IPersistFile = link
+        .cast()
+        .map_err(|e| ShellError::Io(std::io::Error::other(e.to_string())))?;
+    // SAFETY: plain calls on valid COM objects with NUL-terminated path.
+    unsafe { file.Load(PCWSTR(path_w.as_ptr()), STGM_READWRITE) }
+        .map_err(|e| ShellError::Io(std::io::Error::other(e.to_string())))?;
+    // SAFETY: plain call on a valid link.
+    unsafe { link.SetHotkey(word) }
+        .map_err(|e| ShellError::Io(std::io::Error::other(e.to_string())))?;
+    // SAFETY: plain call on a valid object; path is the original .lnk.
+    unsafe { file.Save(PCWSTR(path_w.as_ptr()), true) }
+        .map_err(|e| ShellError::Io(std::io::Error::other(e.to_string())))?;
+    Ok(())
 }
 
 /// What the shortcut at `path` points to, and whether that is a folder. Reads the `.lnk` only.

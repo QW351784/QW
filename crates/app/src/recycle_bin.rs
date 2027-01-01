@@ -217,6 +217,8 @@ enum MenuPick {
     Origin,
     /// Windows' own Properties window for the selected bin items
     Properties,
+    /// The Recycle Bin settings dialog (per-drive size and confirmation).
+    BinSettings,
     Purge,
 }
 
@@ -305,6 +307,7 @@ impl MenuPick {
             Self::Cut => "recycle_cut",
             Self::Origin => "open_from",
             Self::Properties => "props",
+            Self::BinSettings => "bin_settings",
             Self::Purge => "purge",
         }
     }
@@ -351,6 +354,11 @@ pub(crate) struct RecycleBin {
     /// width then.
     col_drag: Option<(crate::prefs::Col, Pixels, Pixels)>,
     ask: Option<Ask>,
+    /// The Recycle Bin settings dialog and the subscription that closes it.
+    bin_settings: Option<(
+        Entity<crate::bin_settings_dialog::BinSettingsDialog>,
+        Subscription,
+    )>,
     /// Empty or Restore all asked for from outside the page (the sidebar's row menu, #679) before
     /// the whole bin was listed: asked once it is, as the page's own buttons do.
     queued_ask: Option<Job>,
@@ -627,6 +635,7 @@ impl RecycleBin {
             row_pressed: false,
             col_drag: None,
             ask: None,
+            bin_settings: None,
             queued_ask: None,
             only_asks: false,
             runner: None,
@@ -1055,6 +1064,10 @@ impl RecycleBin {
             MenuPick::Properties,
             t!("menu.properties").into_owned().into(),
         ));
+        picks.push((
+            MenuPick::BinSettings,
+            t!("recycle.bin_settings").into_owned().into(),
+        ));
         picks.push((MenuPick::Purge, t!("recycle.purge").into_owned().into()));
         picks
     }
@@ -1112,6 +1125,7 @@ impl RecycleBin {
             MenuPick::Cut => self.cut_chosen(cx),
             MenuPick::Origin => self.open_origin(cx),
             MenuPick::Properties => self.show_properties(cx),
+            MenuPick::BinSettings => self.open_bin_settings(cx),
             MenuPick::Purge => self.ask_purge_chosen(cx),
         }
     }
@@ -1983,7 +1997,44 @@ impl RecycleBin {
             .children(self.render_menu(window, cx))
             .children(self.render_menu_keys(cx))
             .children(self.render_ask(cx))
+            .children(self.render_bin_settings(cx))
             .into_any_element()
+    }
+
+    /// Opens the Recycle Bin's settings dialog when the shell can read them.
+    fn open_bin_settings(&mut self, cx: &mut Context<Self>) {
+        let Some((now, store)) = self.shell.bin_settings() else {
+            return;
+        };
+        let dialog =
+            cx.new(|cx| crate::bin_settings_dialog::BinSettingsDialog::new(now, store, cx));
+        let sub = cx.subscribe(&dialog, |this: &mut Self, _, event, cx| {
+            use crate::bin_settings_dialog::BinSettingsEvent;
+            match event {
+                BinSettingsEvent::Closed => {
+                    this.bin_settings = None;
+                    cx.notify();
+                }
+                BinSettingsEvent::Saved(_volumes, _confirm) => {
+                    this.bin_settings = None;
+                    this.notice = Some(t!("recycle.bin_saved").into_owned().into());
+                    cx.notify();
+                }
+            }
+        });
+        self.bin_settings = Some((dialog, sub));
+        cx.notify();
+    }
+
+    fn render_bin_settings(&self, _cx: &mut Context<Self>) -> Option<AnyElement> {
+        let (dialog, _) = self.bin_settings.as_ref()?;
+        Some(
+            div()
+                .absolute()
+                .inset_0()
+                .child(dialog.clone())
+                .into_any_element(),
+        )
     }
 
     /// The Icons view's grid across the list as it was laid out last (before the first layout,

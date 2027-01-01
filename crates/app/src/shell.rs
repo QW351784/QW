@@ -1778,6 +1778,27 @@ pub(crate) trait Shell: Send + Sync + 'static {
         self.shortcut_target(path)
             .map(|(target, folder)| (target, Some(folder)))
     }
+    /// The Recycle Bin's per-drive settings and the store they are written back to.
+    /// `None` when this platform has no such settings.
+    fn bin_settings(
+        &self,
+    ) -> Option<(
+        arke_core::recycle_bin::BinSettings,
+        Arc<dyn arke_core::recycle_bin::BinSettingsStore>,
+    )> {
+        None
+    }
+    /// The shortcut key stored in a `.lnk` file, as `IShellLinkW::GetHotkey` gives it.
+    fn shortcut_hotkey(&self, path: &Path) -> Option<u16> {
+        let _ = path;
+        None
+    }
+    /// Writes the shortcut key of a `.lnk` file back to disk.
+    #[allow(dead_code)]
+    fn set_shortcut_hotkey(&self, path: &Path, word: u16) -> Result<(), ShellError> {
+        let _ = (path, word);
+        Err(ShellError::Unsupported)
+    }
     /// Cloud files "Always keep on this device" / "Free up space", recursive for folders. The sync client does the
     /// actual download or eviction. Background thread.
     fn set_cloud_pin(&self, paths: &[PathBuf], pin: CloudPin) -> Result<(), ShellError> {

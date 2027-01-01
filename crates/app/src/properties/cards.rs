@@ -313,6 +313,19 @@ impl Properties {
                 rows.push(problem_text("props-app-error", e));
             }
         }
+        if let Some(hotkey) = self
+            .loaded
+            .as_ref()
+            .and_then(|l| l.hotkey)
+            .map(arke_core::hotkey::text)
+            .filter(|t| !t.is_empty())
+        {
+            rows.push(field(
+                t!("props.shortcut_hotkey").into_owned(),
+                div().child(hotkey).into_any_element(),
+                ROW_H,
+            ));
+        }
         if let Some(target) = self.loaded.as_ref().and_then(|l| l.target.clone()) {
             rows.push(Self::target_row(
                 "props-target",

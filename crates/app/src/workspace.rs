@@ -146,6 +146,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     crate::folders_from_list::bind_keys(cx);
     crate::file_diff::bind_keys(cx);
     crate::compare_list::bind_keys(cx);
+    crate::bin_settings_dialog::bind_keys(cx);
     crate::recycle_bin::bind_keys(cx);
     crate::home::bind_keys(cx);
     crate::page_filter::bind_keys(cx);

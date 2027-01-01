@@ -6384,3 +6384,19 @@ props.hash_invalid:
   it: Non è uno SHA-256 esadecimale di 64 caratteri.
   pl: To nie jest 64-znakowy szesnastkowy SHA-256.
   uk: Це не 64-символьна шістнадцяткова SHA-256.
+props.shortcut_hotkey:
+  en: "Shortcut key"
+  zh-TW: "快速鍵"
+  zh-CN: "快捷键"
+  de: "Tastenkombination"
+  es: "Tecla de método abreviado"
+  pt-BR: "Tecla de atalho"
+  ja: "ショートカット キー"
+  ru: "Сочетание клавиш"
+  fr: "Touche de raccourci"
+  ko: "바로 가기 키"
+  th: "แป้นลัด"
+  vi: "Phím tắt"
+  it: "Tasto di scelta rapida"
+  pl: "Klawisz skrótu"
+  uk: "Сполучення клавіш"
