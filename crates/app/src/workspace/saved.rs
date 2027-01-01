@@ -74,6 +74,67 @@ impl Saved {
     }
 }
 
+/// Disk-backed tree listings for `treecompare::walk` (one side each).
+struct FsTree {
+    left: PathBuf,
+    right: PathBuf,
+}
+
+impl FsTree {
+    fn path(root: &Path, rel: &str) -> PathBuf {
+        rel.split('\\')
+            .filter(|part| !part.is_empty())
+            .fold(root.to_path_buf(), |path, part| path.join(part))
+    }
+}
+
+fn tree_modified_ms(time: Option<std::time::SystemTime>) -> i64 {
+    time.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+}
+
+impl arke_core::treecompare::TreeSource for FsTree {
+    fn list(
+        &mut self,
+        side: arke_core::treecompare::Side,
+        rel: &str,
+    ) -> std::io::Result<Vec<arke_core::treecompare::TreeItem>> {
+        let root = match side {
+            arke_core::treecompare::Side::Left => &self.left,
+            arke_core::treecompare::Side::Right => &self.right,
+        };
+        let mut items = Vec::new();
+        for entry in std::fs::read_dir(Self::path(root, rel))? {
+            let entry = entry?;
+            let file_type = entry.file_type()?;
+            let metadata = entry.metadata()?;
+            let dir = file_type.is_dir();
+            items.push(arke_core::treecompare::TreeItem {
+                name: entry.file_name().to_string_lossy().into_owned(),
+                dir,
+                size: if dir { 0 } else { metadata.len() },
+                modified_ms: tree_modified_ms(metadata.modified().ok()),
+                link: file_type.is_symlink(),
+            });
+        }
+        Ok(items)
+    }
+
+    fn same_content(
+        &mut self,
+        left: &str,
+        right: &str,
+        _pair: &arke_core::panecompare::ContentPair,
+    ) -> std::io::Result<Option<bool>> {
+        arke_core::panecompare::same_content(
+            &Self::path(&self.left, left),
+            &Self::path(&self.right, right),
+            &mut |_| {},
+            &|| false,
+        )
+    }
+}
+
 /// A running folder comparison in a split tab.
 pub(super) struct CompareState {
     /// Listing (generation, version) of each pane the current marks belong to; when either
@@ -238,6 +299,10 @@ impl Workspace {
             .read(cx)
             .current_path()
             .map(Path::to_path_buf);
+        let subfolders = crate::settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .compare_subfolders;
         let work = cx.background_executor().spawn(async move {
             use arke_core::panecompare::{self, ContentChecks, Item, Mark};
             let left_items: Vec<Item> = left.iter().map(Item::of).collect();
@@ -254,7 +319,30 @@ impl Workspace {
                     }
                 }
             }
-            let comparison = panecompare::compare(&left_items, &right_items, &checks);
+            let mut inside = std::collections::HashSet::new();
+            if subfolders && let (Some(left_dir), Some(right_dir)) = (&left_dir, &right_dir) {
+                let mut source = FsTree {
+                    left: left_dir.clone(),
+                    right: right_dir.clone(),
+                };
+                let opts = arke_core::treecompare::Options::default();
+                arke_core::treecompare::walk(&mut source, &opts, &|| false, &mut |found| {
+                    if found.left_mark == Some(Mark::DiffersInside)
+                        || found.right_mark == Some(Mark::DiffersInside)
+                    {
+                        if let Some(root) = found.key.split('\\').next() {
+                            inside.insert(root.to_string());
+                        }
+                    }
+                });
+            }
+            let comparison = if inside.is_empty() {
+                panecompare::compare(&left_items, &right_items, &checks)
+            } else {
+                panecompare::compare_with_inside(&left_items, &right_items, &checks, &|key| {
+                    inside.contains(key)
+                })
+            };
             let side = |entries: &[arke_core::Entry], marks: &panecompare::Marks| {
                 entries
                     .iter()

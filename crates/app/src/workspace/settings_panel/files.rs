@@ -197,6 +197,13 @@ pub(super) fn nav_scope(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElem
 }
 
 on_off_line!(
+    compare_subfolders,
+    t!("settings.compare_subfolders"),
+    Some(t!("settings.compare_subfolders_desc")),
+    "compare-subfolders",
+    compare_subfolders
+);
+on_off_line!(
     swipe_nav,
     t!("settings.swipe_nav"),
     Some(t!("settings.swipe_nav_desc")),

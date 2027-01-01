@@ -837,6 +837,15 @@ pub(super) static ROWS: &[Row] = &[
         &s.preview_pos
     ))),
     Row::new(
+        (P::Browsing, G::Clicking, 84),
+        "compare-subfolders",
+        "settings.compare_subfolders",
+        files::compare_subfolders,
+    )
+    .sub()
+    .words(&["compare", "subfolder", "folder"])
+    .holds(on_off!(compare_subfolders)),
+    Row::new(
         (P::Browsing, G::Clicking, 90),
         "bookmarks-bar",
         "settings.bookmarks_bar",

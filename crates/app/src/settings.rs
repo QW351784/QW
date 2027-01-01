@@ -1011,6 +1011,8 @@ pub(crate) struct Settings {
     pub(crate) preview_pos: arke_core::previewpane::PreviewPos,
     /// Dragged height of the bottom preview pane, at 100% scale.
     pub(crate) preview_bottom_height: Option<u16>,
+    /// Compare folders also walks subfolders to mark parent folders that differ inside.
+    pub(crate) compare_subfolders: bool,
     /// The bookmarks bar under the tabs.
     pub(crate) bookmarks_bar: bool,
     /// External preview program: Space hands the item to this command line instead of opening
@@ -1398,6 +1400,7 @@ impl Default for Settings {
             preview_pane: false,
             preview_pos: arke_core::previewpane::PreviewPos::Right,
             preview_bottom_height: None,
+            compare_subfolders: false,
             bookmarks_bar: false,
             external_preview: String::new(),
             external_preview_switch: String::new(),
