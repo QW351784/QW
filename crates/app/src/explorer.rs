@@ -471,6 +471,10 @@ pub(crate) enum AppEvent {
         path: PathBuf,
         error: crate::shell::ShellError,
     },
+    /// A moving paste finished and the clipboard was cleared: tell the core cut marks.
+    CutPasted {
+        paths: Vec<PathBuf>,
+    },
     ClipboardSet {
         result: Result<u32, crate::shell::ShellError>,
         cut: bool,

@@ -556,26 +556,84 @@ pub(super) const MEDIA_DETAILS_MAX: usize = 512;
 /// thumbnail host), cached like the pictures. `None` for other files, files that aren't here
 /// (cloud placeholders, servers, archives) and files the system knows nothing about. Background
 /// thread.
+fn header_duration_ms(path: &Path, entry: &Entry) -> Option<u64> {
+    let fast_ext = matches!(
+        entry.extension().to_ascii_lowercase().as_str(),
+        "mp4" | "mov" | "m4v" | "m4a" | "3gp" | "3g2" | "mkv" | "webm" | "mka"
+    );
+    fast_ext
+        .then(|| arke_core::media_duration::duration_100ns(path))
+        .flatten()
+        .map(|ticks| ticks / 10_000)
+        .filter(|&ms| ms > 0)
+}
+
+fn duration_only(ms: u64) -> arke_core::media_info::MediaDetails {
+    arke_core::media_info::MediaDetails {
+        width: None,
+        height: None,
+        duration_ms: Some(ms),
+        bitrate: None,
+        frame_rate: None,
+    }
+}
+
 pub(in crate::explorer) fn media_details_of(
     shell: &dyn Shell,
     path: &Path,
     entry: &Entry,
 ) -> Option<arke_core::media_info::MediaDetails> {
     // After [`load`] on the same thread, so a `.ts` recording is known.
-    if !matches!(known_kind(path, entry), FileKind::Video | FileKind::Audio)
+    let kind = known_kind(path, entry);
+    if !matches!(kind, FileKind::Video | FileKind::Audio)
         || entry.is_cloud_placeholder()
         || entry.size == 0
         || off_disk(path)
     {
         return None;
     }
+    let fast_ms = header_duration_ms(path, entry);
     let key = (path.to_path_buf(), entry.modified, entry.size);
     let cached = MEDIA_DETAILS.lock().get(&key).copied();
     if let Some(known) = cached {
-        return known;
+        return known
+            .map(|mut details| {
+                if let Some(ms) = fast_ms {
+                    details.duration_ms = Some(ms);
+                }
+                details
+            })
+            .or_else(|| fast_ms.map(duration_only));
     }
-    // The host couldn't be asked: nothing is remembered, so the next look asks again.
-    let read = shell.media_details(path).ok()?;
+    // An audio file in a container the header reader knows (M4A/MKA) needs no picture size:
+    // the duration alone answers it without asking the shell property handler.
+    if kind == FileKind::Audio
+        && let Some(ms) = fast_ms
+    {
+        let details = duration_only(ms);
+        let mut known = MEDIA_DETAILS.lock();
+        if known.len() >= MEDIA_DETAILS_MAX {
+            known.clear();
+        }
+        known.insert(key, Some(details));
+        return Some(details);
+    }
+    // The host couldn't be asked: nothing is remembered, so the next look asks again, unless
+    // the header reader already knows the duration.
+    let read = shell
+        .media_details(path)
+        .ok()
+        .flatten()
+        .map(|mut details| {
+            if let Some(ms) = fast_ms {
+                details.duration_ms = Some(ms);
+            }
+            details
+        })
+        .or_else(|| fast_ms.map(duration_only));
+    if read.is_none() {
+        return None;
+    }
     let mut known = MEDIA_DETAILS.lock();
     if known.len() >= MEDIA_DETAILS_MAX {
         known.clear();

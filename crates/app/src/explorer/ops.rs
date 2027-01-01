@@ -309,6 +309,13 @@ impl CutMarks {
     pub(crate) fn cancel(&self, seq: u32) -> Option<Vec<PathBuf>> {
         self.0.borrow_mut().cancel(seq)
     }
+
+    /// A moving paste moved `paths`: forget the pending cut marks.
+    pub(crate) fn pasted_move(&self, paths: &[PathBuf]) {
+        self.0
+            .borrow_mut()
+            .pasted(arke_core::desktop::drop::Transfer::Move, paths);
+    }
 }
 
 impl Global for CutMarks {}
@@ -2023,6 +2030,7 @@ impl Explorer {
                 Ok(Some((files, seq))) => {
                     follow.pasting(&files.paths);
                     let cut = files.cut;
+                    let cut_paths = cut.then(|| files.paths.clone());
                     // Kept until they are copied.
                     let late = super::late_files::fetch(&files.paths, &progress.cancel);
                     let op = if cut {
@@ -2042,6 +2050,9 @@ impl Explorer {
                     // Like Explorer, cut items leave the clipboard once pasted.
                     if cut && matches!(result, Ok(OpOutcome::Done)) {
                         shell.clear_clipboard_if(seq);
+                        if let Some(paths) = cut_paths {
+                            let _ = tx.send(AppEvent::CutPasted { paths });
+                        }
                     }
                     result
                 }

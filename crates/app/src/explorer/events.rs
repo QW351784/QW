@@ -179,6 +179,12 @@ impl Explorer {
                 self.select_in_folder(&dir, names, cx);
             }
             AppEvent::Search(results) => self.handle_search(results, cx),
+            AppEvent::CutPasted { paths } => {
+                if let Some(marks) = cx.try_global::<super::ops::CutMarks>() {
+                    marks.pasted_move(&paths);
+                }
+                cx.notify();
+            }
             AppEvent::ClipboardSet {
                 result,
                 cut,
