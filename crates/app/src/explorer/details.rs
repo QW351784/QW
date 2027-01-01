@@ -613,6 +613,14 @@ impl Explorer {
                 widths[col as usize] = Some(col.clamp(width));
             }
         }
+        if widths.iter().all(Option::is_none)
+            && Col::ALL
+                .iter()
+                .any(|&col| col != Col::Name && self.col_shown(col))
+        {
+            // No row has been laid out yet (first frame): measure again after the next render.
+            return;
+        }
         self.details.auto_widths = widths;
         self.details.auto_key = Some(key);
     }
