@@ -377,6 +377,18 @@ pub(crate) static COMMANDS: &[Command] = &[
         crate::explorer::ops::NewFolder
     ),
     command!(
+        files "folders_from_list",
+        EXPLORER,
+        ["ctrl-alt-n"],
+        crate::explorer::ops::FoldersFromList
+    ),
+    command!(
+        "compare_files",
+        EXPLORER,
+        ["ctrl-alt-d"],
+        crate::explorer::ops::CompareSelectedFiles
+    ),
+    command!(
         files "undo",
         crate::explorer::ops::UNDO_CONTEXTS,
         ["ctrl-z"],

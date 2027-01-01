@@ -2340,6 +2340,8 @@ impl Shell for WinShell {
             "run_in must not run on the UI thread"
         );
         let (program, args) = split_command(command_line);
+        let program = resolve_app_path(program);
+        let program = program.as_str();
         // Start PowerShell and cmd through Windows Terminal: launched by a signed host, they avoid
         // antivirus rules that block unknown programs from starting a shell. Else run directly.
         if let Some(wt_args) = through_terminal(program, args, dir)
@@ -3723,6 +3725,38 @@ fn terminal_folder(dir: &Path) -> String {
     let dir = dir.to_string_lossy().replace(';', "\\;");
     let end = if dir.ends_with('\\') { "\\" } else { "" };
     format!("-d \"{dir}{end}\"")
+}
+
+/// A bare program name that is not on PATH is looked up in the registry's `App Paths` keys,
+/// using the same executable names Windows tries (`wt` -> `wt.exe`).
+fn resolve_app_path(program: &str) -> String {
+    use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
+    if arke_core::addrcmd::has_dir_part(program) {
+        return program.to_string();
+    }
+    let on_path = std::env::var_os("PATH").is_some_and(|path| {
+        std::env::split_paths(&path).any(|dir| {
+            arke_core::addrcmd::candidate_names(program)
+                .iter()
+                .any(|name| dir.join(name).is_file())
+        })
+    });
+    if on_path {
+        return program.to_string();
+    }
+    let key = format!(
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{}",
+        arke_core::addrcmd::app_paths_name(program)
+    );
+    for hive in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
+        if let Some(target) = read_reg_string(hive, &key, "") {
+            let target = target.trim().trim_matches('"');
+            if !target.is_empty() && Path::new(target).is_file() {
+                return target.to_string();
+            }
+        }
+    }
+    program.to_string()
 }
 
 /// Splits a command line into program and arguments. The program may be quoted to contain

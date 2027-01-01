@@ -268,6 +268,12 @@ impl Workspace {
                 window,
                 cx,
             ),
+            ExplorerEvent::FoldersFromList { parent } => {
+                self.open_folders_from_list(source.clone(), parent.clone(), window, cx);
+            }
+            ExplorerEvent::CompareFiles { left, right } => {
+                self.open_file_diff(left.clone(), right.clone(), window, cx);
+            }
             ExplorerEvent::ToggleSync => self.toggle_sync(tab_ix, cx),
             ExplorerEvent::RenamePlace(path) => self.rename_shown_place(path, window, cx),
             ExplorerEvent::FolderMenu { path, position } => {

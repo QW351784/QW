@@ -456,6 +456,8 @@ impl Explorer {
             .on_action(cx.listener(Self::unless_asking(Self::rename_next)))
             .on_action(cx.listener(Self::unless_asking(Self::rename_prev)))
             .on_action(cx.listener(Self::unless_asking(Self::new_folder)))
+            .on_action(cx.listener(Self::unless_asking(Self::folders_from_list)))
+            .on_action(cx.listener(Self::unless_asking(Self::compare_selected_files)))
             .map(|d| Self::view_actions(d, cx))
             .on_action(cx.listener(Self::unless_asking(Self::copy_to_peer)))
             .on_action(cx.listener(Self::unless_asking(Self::move_to_peer)))

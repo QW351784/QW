@@ -308,8 +308,9 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The path bar holds a command rather than a path: the first word doesn't look like a path (no
-    /// `\`, `/`, `:`, `%`, `~`, no leading `.`) and no subfolder here has that name.
+    /// The path bar holds a command rather than a path. Core
+    /// [`arke_core::addrcmd::decide`] tries the text as a place in this folder first (a file or
+    /// folder with that name always wins over a program), then reads it as a command line.
     fn command_in_path_bar(&self, text: &str) -> Option<String> {
         // A path pasted from "Copy as path" comes in quotes; it's still a path.
         let text = arke_core::path::unquote(text);
@@ -320,12 +321,20 @@ impl Explorer {
         if pathy {
             return None;
         }
-        let folder_named = self.model.as_ref().is_some_and(|m| {
-            m.entries
-                .iter()
-                .any(|e| e.is_dir_like() && e.name.eq_ignore_ascii_case(text))
-        });
-        (!folder_named).then(|| text.to_string())
+        let current = self.current_path().unwrap_or_else(|| Path::new("C:\\"));
+        let places = [PathBuf::from(text), current.join(text)];
+        let exists = |path: &Path| {
+            path.file_name().is_some_and(|name| {
+                let name = name.to_string_lossy();
+                self.model
+                    .as_ref()
+                    .is_some_and(|m| m.entries.iter().any(|e| e.name.eq_ignore_ascii_case(&name)))
+            })
+        };
+        match arke_core::addrcmd::decide(text, &places, &exists) {
+            arke_core::addrcmd::Intent::Command(_) => Some(text.to_string()),
+            arke_core::addrcmd::Intent::Place(_) | arke_core::addrcmd::Intent::Neither => None,
+        }
     }
 
     /// Asks the shell, off the UI thread, whether `typed` is one of its own places: File Explorer

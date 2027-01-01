@@ -130,6 +130,9 @@ pub(crate) enum TemplateError {
     /// The pipe form in the external copy program.
     #[error("a named pipe is only for the preview program")]
     PipeForCopy,
+    /// One of the file names would be read as a command by the chosen shell.
+    #[error("a file name cannot be passed safely to this program")]
+    UnsafeName,
 }
 
 impl From<TemplateError> for ShellError {
@@ -216,6 +219,7 @@ impl Command {
     /// Starts the program for a preview of `item`. Background thread.
     fn start_preview(&self, shell: &dyn Shell, item: &Path) -> Result<(), ShellError> {
         let args = self.preview_args(item)?;
+        guard_names(&self.program, &args, &[item])?;
         shell.run_program(&self.program, &args)
     }
 
@@ -290,8 +294,31 @@ impl Command {
         let args = self
             .copy_args(op, list.as_deref())
             .ok_or(ShellError::Unsupported)??;
+        if let FileOp::Copy { sources, dest } | FileOp::Move { sources, dest } = op {
+            let mut names: Vec<&Path> = sources.iter().map(PathBuf::as_path).collect();
+            names.push(dest.as_path());
+            guard_names(&self.program, &args, &names)?;
+        }
         shell.run_program(&self.program, &args)
     }
+}
+
+/// Refuses file names that the chosen shell could read as commands instead of arguments.
+fn guard_names(program: &Path, args: &OsStr, names: &[&Path]) -> Result<(), TemplateError> {
+    let words = arke_core::quick_commands::split_arguments(&args.to_string_lossy())
+        .map_err(|_| TemplateError::UnsafeName)?;
+    let files: Vec<String> = names
+        .iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    let words: Vec<String> = words
+        .into_iter()
+        .map(|w| w.to_string_lossy().into_owned())
+        .collect();
+    if !arke_core::launchguard::takes_as_names(program, &words, files.iter().map(String::as_str)) {
+        return Err(TemplateError::UnsafeName);
+    }
+    Ok(())
 }
 
 /// The pipe form starts with this (any letter case).

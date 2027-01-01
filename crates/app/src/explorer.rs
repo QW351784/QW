@@ -817,6 +817,15 @@ pub(crate) enum ExplorerEvent {
     WindowMenu(gpui::Point<gpui::Pixels>),
     /// "Import Arke settings" on a `.json` (the settings page is owned by Workspace).
     ImportSettings(PathBuf),
+    /// New › Folders from a list: the workspace asks for the names and comes back here.
+    FoldersFromList {
+        parent: PathBuf,
+    },
+    /// Compare two selected files side by side.
+    CompareFiles {
+        left: PathBuf,
+        right: PathBuf,
+    },
     /// Dual pane: turn synchronized browsing on or off for this tab.
     ToggleSync,
     /// Dual pane: compare the two folders, or stop comparing.

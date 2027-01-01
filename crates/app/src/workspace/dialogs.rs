@@ -13,6 +13,8 @@ use crate::archive_password::{
     ArchivePasswordDialog, ArchivePasswordEvent, PasswordAsk, PasswordQuestion,
 };
 use crate::explorer::Explorer;
+use crate::file_diff::{FileDiffDialog, FileDiffEvent};
+use crate::folders_from_list::{FoldersFromListDialog, FoldersFromListEvent};
 use crate::motion::Leaving;
 use crate::net_dialog::{NetDialog, NetDialogEvent, NetDialogKind};
 use crate::settings::SettingsStore;
@@ -33,9 +35,39 @@ pub(super) struct Dialogs {
     net_closing: Option<Leaving<Entity<NetDialog>>>,
     /// A cancelled archive password dialog fading out.
     password_closing: Option<Leaving<Entity<ArchivePasswordDialog>>>,
+    /// New › Folders from a list.
+    folders_from_list: Option<FoldersFromListSlot>,
+    /// Compare two selected files side by side.
+    file_diff: Option<FileDiffSlot>,
+}
+
+/// Folders-from-a-list prompt, and where the names are made.
+struct FoldersFromListSlot {
+    dialog: Entity<FoldersFromListDialog>,
+    explorer: Entity<Explorer>,
+    parent: PathBuf,
+    _events: Subscription,
+}
+
+/// Side-by-side file comparison dialog.
+struct FileDiffSlot {
+    dialog: Entity<FileDiffDialog>,
+    _events: Subscription,
 }
 
 impl Dialogs {
+    /// The file comparison dialog to draw.
+    pub(super) fn file_diff(&self) -> Option<Entity<FileDiffDialog>> {
+        self.file_diff.as_ref().map(|slot| slot.dialog.clone())
+    }
+
+    /// The folders-from-a-list prompt to draw.
+    pub(super) fn folders_from_list(&self) -> Option<Entity<FoldersFromListDialog>> {
+        self.folders_from_list
+            .as_ref()
+            .map(|slot| slot.dialog.clone())
+    }
+
     /// The network dialog to draw: the open one, or a cancelled one fading out.
     pub(super) fn net(&self) -> Option<Entity<NetDialog>> {
         self.net.as_ref().map_or_else(
@@ -338,5 +370,76 @@ impl Workspace {
     #[cfg(test)]
     pub(crate) fn net_dialog_for_test(&self) -> Option<Entity<NetDialog>> {
         self.dialogs.net.as_ref().map(|slot| slot.dialog.clone())
+    }
+}
+
+impl Workspace {
+    /// Opens New › Folders from a list; valid names are created in `parent` by the pane that asked.
+    pub(super) fn open_folders_from_list(
+        &mut self,
+        explorer: Entity<Explorer>,
+        parent: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let dialog = cx.new(|cx| FoldersFromListDialog::new(window, cx));
+        let events = cx.subscribe_in(&dialog, window, Self::on_folders_from_list);
+        self.dialogs.folders_from_list = Some(FoldersFromListSlot {
+            dialog,
+            explorer,
+            parent,
+            _events: events,
+        });
+        cx.notify();
+    }
+
+    fn on_folders_from_list(
+        &mut self,
+        _: &Entity<FoldersFromListDialog>,
+        event: &FoldersFromListEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(slot) = self.dialogs.folders_from_list.take() else {
+            return;
+        };
+        self.focus_active(window, cx);
+        if let FoldersFromListEvent::Submit(names) = event {
+            slot.explorer.update(cx, |view, cx| {
+                view.create_folders_from_list(slot.parent, names.clone(), cx);
+            });
+        }
+        cx.notify();
+    }
+}
+
+impl Workspace {
+    /// Opens the side-by-side comparison of two files.
+    pub(super) fn open_file_diff(
+        &mut self,
+        left: PathBuf,
+        right: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let dialog = cx.new(|cx| FileDiffDialog::new(left, right, window, cx));
+        let events = cx.subscribe_in(&dialog, window, Self::on_file_diff);
+        self.dialogs.file_diff = Some(FileDiffSlot {
+            dialog,
+            _events: events,
+        });
+        cx.notify();
+    }
+
+    fn on_file_diff(
+        &mut self,
+        _: &Entity<FileDiffDialog>,
+        _: &FileDiffEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.dialogs.file_diff = None;
+        self.focus_active(window, cx);
+        cx.notify();
     }
 }

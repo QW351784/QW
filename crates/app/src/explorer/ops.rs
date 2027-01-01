@@ -46,6 +46,10 @@ actions!(
         /// Shift+Tab in the rename box: commits and renames the previous item.
         RenamePrev,
         NewFolder,
+        /// New › Folders from a list.
+        FoldersFromList,
+        /// Compare two selected files side by side.
+        CompareSelectedFiles,
         UndoFileOp,
         RedoFileOp,
     ]
@@ -64,6 +68,8 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("shift-delete", DeletePermanently, root),
         KeyBinding::new("f2", RenameFile, root),
         KeyBinding::new("ctrl-shift-n", NewFolder, root),
+        KeyBinding::new("ctrl-alt-n", FoldersFromList, root),
+        KeyBinding::new("ctrl-alt-d", CompareSelectedFiles, root),
         // Ctrl+Z inside a text input undoes the typing (`text_input.rs`), not a file operation; Ctrl+Y
         // redoes nothing there either.
         KeyBinding::new("ctrl-y", gpui::NoAction, Some("TextInput")),
@@ -2994,6 +3000,67 @@ impl Explorer {
 
     pub(super) fn new_folder(&mut self, _: &NewFolder, _: &mut Window, cx: &mut Context<Self>) {
         self.create_new(NewItem::Folder, None, cx);
+    }
+
+    /// New › Folders from a list: asks the window for a list, then creates them here.
+    /// Compare two selected files side by side in the window.
+    pub(super) fn compare_selected_files(
+        &mut self,
+        _: &CompareSelectedFiles,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let picked = self.selected_targets();
+        if picked.len() != 2 {
+            return;
+        }
+        cx.emit(super::ExplorerEvent::CompareFiles {
+            left: picked[0].0.clone(),
+            right: picked[1].0.clone(),
+        });
+    }
+
+    pub(super) fn folders_from_list(
+        &mut self,
+        _: &FoldersFromList,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(parent) = self.current_path().map(Path::to_path_buf) else {
+            return;
+        };
+        if self.refused_in_archive(&parent, cx) {
+            return;
+        }
+        cx.emit(super::ExplorerEvent::FoldersFromList { parent });
+    }
+
+    /// Creates the valid folder names from the list prompt in `parent`, one operation each.
+    pub(crate) fn create_folders_from_list(
+        &mut self,
+        parent: PathBuf,
+        names: Vec<String>,
+        cx: &mut Context<Self>,
+    ) {
+        if self.refused_in_archive(&parent, cx) {
+            return;
+        }
+        let select = Some(parent.clone());
+        for name in names {
+            let follow = OpFollowUp {
+                dest: select.clone(),
+                select: vec![Arc::from(name.as_str())],
+                ..OpFollowUp::default()
+            };
+            self.run_op(
+                FileOp::NewFolder {
+                    parent: parent.clone(),
+                    name,
+                },
+                follow,
+                cx,
+            );
+        }
     }
 
     /// Creates a new folder or file in the folder shown (`row: None`) or in the expanded tree

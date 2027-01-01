@@ -4151,3 +4151,199 @@ cmd.quick_jump:
   it: Salto rapido
   pl: Szybkie przejście
   uk: Швидкий перехід
+
+# ─── Folders from a list
+folders_from_list.title:
+  en: Folders from a list
+  zh-CN: 从列表新建文件夹
+  zh-TW: 從清單新增資料夾
+  de: Ordner aus einer Liste
+  es: Carpetas desde una lista
+  pt-BR: Pastas de uma lista
+  ja: リストからフォルダーを作成
+  ru: Папки из списка
+  fr: Dossiers depuis une liste
+  ko: 목록에서 폴더 만들기
+  th: สร้างโฟลเดอร์จากรายการ
+folders_from_list.intro:
+  en: Enter one folder name per line, or separate them with |. Duplicate names are made once; one invalid name rejects the whole list.
+  zh-CN: 每行一个文件夹名，或用 | 分隔。重名只创建一次；只要有一个名称无效，整份列表都不会创建。
+  zh-TW: 每行一個資料夾名稱，或用 | 分隔。重複名稱只建立一次；只要有一個名稱無效，整份清單都不會建立。
+  de: Ein Ordnername pro Zeile oder mit | getrennt. Doppelte Namen werden einmal angelegt; ein ungültiger Name lehnt die ganze Liste ab.
+  es: Escribe un nombre de carpeta por línea o sepáralos con |. Los duplicados se crean una vez; un nombre no válido rechaza toda la lista.
+  pt-BR: Digite um nome de pasta por linha ou separe-os com |. Nomes repetidos são criados uma vez; um nome inválido rejeita toda a lista.
+  ja: 1 行に 1 つ、または | で区切ってフォルダー名を入力します。重複は 1 回だけ作成され、無効な名前が 1 つでもあると全体が作成されません。
+  ru: Введите по одному имени папки на строку или разделите их |. Повторы создаются один раз; одно недопустимое имя отменяет весь список.
+  fr: Saisissez un nom de dossier par ligne ou séparez-les par |. Les doublons ne sont créés qu’une fois ; un nom non valide rejette toute la liste.
+  ko: 한 줄에 폴더 이름 하나를 입력하거나 | 로 구분하세요. 중복 이름은 한 번만 생성되며, 잘못된 이름이 하나라도 있으면 전체 목록이 거부됩니다.
+  th: พิมพ์ชื่อโฟลเดอร์บรรทัดละหนึ่งชื่อ หรือคั่นด้วย | ชื่อซ้ำจะถูกสร้างเพียงครั้งเดียว และหากมีชื่อไม่ถูกต้องแม้เพียงชื่อเดียว รายการทั้งหมดจะถูกปฏิเสธ
+folders_from_list.names:
+  en: Folder names
+  zh-CN: 文件夹名称
+  zh-TW: 資料夾名稱
+  de: Ordnernamen
+  es: Nombres de carpeta
+  pt-BR: Nomes de pasta
+  ja: フォルダー名
+  ru: Имена папок
+  fr: Noms des dossiers
+  ko: 폴더 이름
+  th: ชื่อโฟลเดอร์
+folders_from_list.placeholder:
+  en: Documents | Pictures | Music
+  zh-CN: 文档 | 图片 | 音乐
+  zh-TW: 文件 | 圖片 | 音樂
+  de: Dokumente | Bilder | Musik
+  es: Documentos | Imágenes | Música
+  pt-BR: Documentos | Imagens | Música
+  ja: ドキュメント | ピクチャ | ミュージック
+  ru: Документы | Изображения | Музыка
+  fr: Documents | Images | Musique
+  ko: 문서 | 사진 | 음악
+  th: เอกสาร | รูปภาพ | เพลง
+folders_from_list.empty:
+  en: Enter at least one folder name.
+  zh-CN: 请至少输入一个文件夹名称。
+  zh-TW: 請至少輸入一個資料夾名稱。
+  de: Geben Sie mindestens einen Ordnernamen ein.
+  es: Escribe al menos un nombre de carpeta.
+  pt-BR: Digite pelo menos um nome de pasta.
+  ja: フォルダー名を 1 つ以上入力してください。
+  ru: Введите хотя бы одно имя папки.
+  fr: Saisissez au moins un nom de dossier.
+  ko: 폴더 이름을 하나 이상 입력하세요.
+  th: พิมพ์ชื่อโฟลเดอร์อย่างน้อยหนึ่งชื่อ
+folders_from_list.bad:
+  en: "%{name} cannot be used: %{why}"
+  zh-CN: "“%{name}”无法使用：%{why}"
+  zh-TW: "“%{name}”無法使用：%{why}"
+  de: "%{name} kann nicht verwendet werden: %{why}"
+  es: "No se puede usar %{name}: %{why}"
+  pt-BR: "Não é possível usar %{name}: %{why}"
+  ja: "%{name} は使用できません: %{why}"
+  ru: "Имя %{name} нельзя использовать: %{why}"
+  fr: "%{name} ne peut pas être utilisé : %{why}"
+  ko: "%{name} 이름을 사용할 수 없습니다: %{why}"
+  th: "ไม่สามารถใช้ %{name} ได้: %{why}"
+cmd.folders_from_list:
+  en: Folders from a List
+  zh-CN: 从列表新建文件夹
+  zh-TW: 從清單新增資料夾
+  de: Ordner aus einer Liste
+  es: Carpetas desde una lista
+  pt-BR: Pastas de uma lista
+  ja: リストからフォルダーを作成
+  ru: Папки из списка
+  fr: Dossiers depuis une liste
+  ko: 목록에서 폴더 만들기
+  th: สร้างโฟลเดอร์จากรายการ
+
+# ─── File comparison
+cmd.compare_files:
+  en: Compare Selected Files
+  zh-CN: 比较所选文件
+  zh-TW: 比較選取的檔案
+  de: Ausgewählte Dateien vergleichen
+  es: Comparar archivos seleccionados
+  pt-BR: Comparar arquivos selecionados
+  ja: 選択したファイルを比較
+  ru: Сравнить выбранные файлы
+  fr: Comparer les fichiers sélectionnés
+  ko: 선택한 파일 비교
+  th: เปรียบเทียบไฟล์ที่เลือก
+file_diff.title:
+  en: "%{left} ↔ %{right}"
+  zh-CN: "%{left} ↔ %{right}"
+  zh-TW: "%{left} ↔ %{right}"
+  de: "%{left} ↔ %{right}"
+  es: "%{left} ↔ %{right}"
+  pt-BR: "%{left} ↔ %{right}"
+  ja: "%{left} ↔ %{right}"
+  ru: "%{left} ↔ %{right}"
+  fr: "%{left} ↔ %{right}"
+  ko: "%{left} ↔ %{right}"
+  th: "%{left} ↔ %{right}"
+file_diff.summary:
+  en: "%{removed} removed, %{added} added"
+  zh-CN: "删除 %{removed} 行，新增 %{added} 行"
+  zh-TW: "刪除 %{removed} 行，新增 %{added} 行"
+  de: "%{removed} entfernt, %{added} hinzugefügt"
+  es: "%{removed} eliminadas, %{added} añadidas"
+  pt-BR: "%{removed} removidas, %{added} adicionadas"
+  ja: "%{removed} 行削除、%{added} 行追加"
+  ru: "Удалено строк: %{removed}, добавлено: %{added}"
+  fr: "%{removed} supprimées, %{added} ajoutées"
+  ko: "%{removed}줄 삭제, %{added}줄 추가"
+  th: "ลบ %{removed} บรรทัด เพิ่ม %{added} บรรทัด"
+file_diff.same:
+  en: The files have the same lines.
+  zh-CN: 两个文件的内容完全相同。
+  zh-TW: 兩個檔案的內容完全相同。
+  de: Die Dateien haben dieselben Zeilen.
+  es: Los archivos tienen las mismas líneas.
+  pt-BR: Os arquivos têm as mesmas linhas.
+  ja: 2 つのファイルの内容は同じです。
+  ru: Файлы содержат одинаковые строки.
+  fr: Les fichiers ont les mêmes lignes.
+  ko: 두 파일의 내용이 같습니다.
+  th: ไฟล์ทั้งสองมีบรรทัดเหมือนกัน
+file_diff.not_file:
+  en: This is not a file.
+  zh-CN: 这不是文件。
+  zh-TW: 這不是檔案。
+  de: Dies ist keine Datei.
+  es: Esto no es un archivo.
+  pt-BR: Isto não é um arquivo.
+  ja: これはファイルではありません。
+  ru: Это не файл.
+  fr: Ce n’est pas un fichier.
+  ko: 파일이 아닙니다.
+  th: นี่ไม่ใช่ไฟล์
+file_diff.too_large:
+  en: The file is too large to compare here.
+  zh-CN: 文件过大，无法在此比较。
+  zh-TW: 檔案過大，無法在此比較。
+  de: Die Datei ist zu groß für einen Vergleich hier.
+  es: El archivo es demasiado grande para compararlo aquí.
+  pt-BR: O arquivo é grande demais para comparar aqui.
+  ja: ファイルが大きすぎるため、ここでは比較できません。
+  ru: Файл слишком велик для сравнения здесь.
+  fr: Le fichier est trop volumineux pour être comparé ici.
+  ko: 파일이 너무 커서 여기서 비교할 수 없습니다.
+  th: ไฟล์มีขนาดใหญ่เกินกว่าจะเปรียบเทียบที่นี่
+file_diff.binary:
+  en: The file is binary, not text.
+  zh-CN: 文件是二进制文件，不是文本。
+  zh-TW: 檔案是二進位檔，不是文字。
+  de: Die Datei ist binär, kein Text.
+  es: El archivo es binario, no texto.
+  pt-BR: O arquivo é binário, não texto.
+  ja: ファイルはテキストではなくバイナリです。
+  ru: Файл двоичный, а не текстовый.
+  fr: Le fichier est binaire, pas du texte.
+  ko: 텍스트가 아닌 이진 파일입니다.
+  th: ไฟล์เป็นไบนารีไม่ใช่ข้อความ
+file_diff.not_utf8:
+  en: The file is not UTF-8 text.
+  zh-CN: 文件不是 UTF-8 文本。
+  zh-TW: 檔案不是 UTF-8 文字。
+  de: Die Datei ist kein UTF-8-Text.
+  es: El archivo no es texto UTF-8.
+  pt-BR: O arquivo não é texto UTF-8.
+  ja: ファイルは UTF-8 テキストではありません。
+  ru: Файл не является текстом UTF-8.
+  fr: Le fichier n’est pas du texte UTF-8.
+  ko: UTF-8 텍스트가 아닙니다.
+  th: ไฟล์ไม่ใช่ข้อความ UTF-8
+file_diff.truncated:
+  en: Only the first rows are shown.
+  zh-CN: 仅显示前面的部分行。
+  zh-TW: 僅顯示前面的部分列。
+  de: Nur die ersten Zeilen werden angezeigt.
+  es: Solo se muestran las primeras filas.
+  pt-BR: Apenas as primeiras linhas são mostradas.
+  ja: 先頭の行のみ表示しています。
+  ru: Показаны только первые строки.
+  fr: Seules les premières lignes sont affichées.
+  ko: 앞부분의 행만 표시됩니다.
+  th: แสดงเฉพาะบรรทัดแรกๆ เท่านั้น
