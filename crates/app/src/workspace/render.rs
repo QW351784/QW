@@ -315,6 +315,7 @@ impl Render for Workspace {
             .children(self.dialogs.archive_password())
             .children(self.dialogs.folders_from_list())
             .children(self.dialogs.file_diff())
+            .children(self.compare_list.as_ref().map(|(dialog, _)| dialog.clone()))
             .children(self.saved.panel())
             .children(self.palette.open.as_ref().map(|(palette, _)| {
                 // Ctrl+T: clicking the backdrop closes it.

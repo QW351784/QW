@@ -5429,6 +5429,30 @@ compare.differs:
   it: Diverso
   pl: Różni się
   uk: Відрізняється
+compare.list_title:
+  en: Deeper differences
+  zh-CN: 子文件夹差异
+  zh-TW: 子資料夾差異
+  de: Unterschiede in Unterordnern
+  es: Diferencias en subcarpetas
+  pt-BR: Diferenças em subpastas
+  ja: サブフォルダーの差異
+  ru: Различия во вложенных папках
+  fr: Différences dans les sous-dossiers
+  ko: 하위 폴더 차이
+  th: ความต่างในโฟลเดอร์ย่อย
+compare.list_count:
+  en: "%{count} differing items"
+  zh-CN: "共 %{count} 处差异项"
+  zh-TW: "共 %{count} 處差異項"
+  de: "%{count} unterschiedliche Elemente"
+  es: "%{count} elementos diferentes"
+  pt-BR: "%{count} itens diferentes"
+  ja: "%{count} 件の差異"
+  ru: "Различающихся элементов: %{count}"
+  fr: "%{count} éléments différents"
+  ko: "차이 항목 %{count}개"
+  th: "รายการที่ต่างกัน %{count} รายการ"
 # ─── PDF preview
 preview.pdf_unreadable:
   en: "This PDF can't be previewed (it may be protected or damaged)"

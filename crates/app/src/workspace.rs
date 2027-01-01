@@ -145,6 +145,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     crate::archive_password::bind_keys(cx);
     crate::folders_from_list::bind_keys(cx);
     crate::file_diff::bind_keys(cx);
+    crate::compare_list::bind_keys(cx);
     crate::recycle_bin::bind_keys(cx);
     crate::home::bind_keys(cx);
     crate::page_filter::bind_keys(cx);
@@ -450,6 +451,9 @@ pub(crate) struct Workspace {
     opener_run: Option<(u64, u64)>,
     /// The Ctrl+T palette, open or fading out.
     pub(crate) palette: PaletteOverlay,
+    /// Deeper differences found by the recursive comparison and the open list dialog.
+    compare_entries: Vec<crate::compare_list::CompareEntry>,
+    compare_list: Option<(Entity<crate::compare_list::CompareListDialog>, Subscription)>,
     /// The network sign-in dialog and the archive password dialog (`dialogs.rs` keeps them).
     dialogs: dialogs::Dialogs,
     /// The Workspaces panel and the saved workspace this window shows (`saved.rs` keeps it).
@@ -705,6 +709,8 @@ impl Workspace {
             tab_flash: None,
             opener_run: None,
             palette: PaletteOverlay::default(),
+            compare_entries: Vec::new(),
+            compare_list: None,
             dialogs: dialogs::Dialogs::default(),
             saved: saved::Saved::new(),
             pages: pages::Pages::default(),

@@ -281,6 +281,7 @@ impl Workspace {
             }
             ExplorerEvent::ToggleCompare => self.toggle_compare(tab_ix, cx),
             ExplorerEvent::SelectDifferences => self.select_differences(tab_ix, cx),
+            ExplorerEvent::ShowCompareList => self.open_compare_list(window, cx),
             ExplorerEvent::RemoteChanged(path) => self.reload_remote(path, Some(source), cx),
             ExplorerEvent::FoldersChanged { dir, gone, new } => {
                 self.tree_names_changed(dir, gone, new, cx);

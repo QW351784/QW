@@ -832,6 +832,8 @@ pub(crate) enum ExplorerEvent {
     ToggleCompare,
     /// Dual pane: select what the comparison marked, in both panes.
     SelectDifferences,
+    /// Open the list of deeper differences found by recursive comparison.
+    ShowCompareList,
     /// F2 with nothing to rename in the list while a drive or network place is open: the
     /// workspace renames that place if it can be renamed.
     RenamePlace(PathBuf),

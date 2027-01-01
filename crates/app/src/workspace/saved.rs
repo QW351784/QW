@@ -241,7 +241,11 @@ impl Workspace {
             return;
         };
         tab.compare = match tab.compare.take() {
-            Some(_) => None,
+            Some(_) => {
+                self.compare_entries.clear();
+                self.compare_list = None;
+                None
+            }
             None => Some(CompareState {
                 seen: None,
                 _task: None,
@@ -260,6 +264,25 @@ impl Workspace {
         for pane in &tab.panes {
             pane.view.update(cx, Explorer::select_compared);
         }
+    }
+
+    /// Opens the dialog listing every deeper difference found by the recursive comparison.
+    pub(super) fn open_compare_list(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let entries = self.compare_entries.clone();
+        let dialog = cx.new(|cx| crate::compare_list::CompareListDialog::new(entries, window, cx));
+        let events = cx.subscribe_in(
+            &dialog,
+            window,
+            |this: &mut Workspace, _, event: &crate::compare_list::CompareListEvent, window, cx| {
+                if matches!(event, crate::compare_list::CompareListEvent::Closed) {
+                    this.compare_list = None;
+                    this.focus_active(window, cx);
+                    cx.notify();
+                }
+            },
+        );
+        self.compare_list = Some((dialog, events));
+        cx.notify();
     }
 
     /// Before paint: (re)runs the active tab's comparison once both listings are complete and
@@ -320,6 +343,7 @@ impl Workspace {
                 }
             }
             let mut inside = std::collections::HashSet::new();
+            let mut found_entries: Vec<crate::compare_list::CompareEntry> = Vec::new();
             if subfolders && let (Some(left_dir), Some(right_dir)) = (&left_dir, &right_dir) {
                 let mut source = FsTree {
                     left: left_dir.clone(),
@@ -327,6 +351,11 @@ impl Workspace {
                 };
                 let opts = arke_core::treecompare::Options::default();
                 arke_core::treecompare::walk(&mut source, &opts, &|| false, &mut |found| {
+                    found_entries.push(crate::compare_list::CompareEntry {
+                        key: found.key.to_string(),
+                        left_mark: found.left_mark,
+                        right_mark: found.right_mark,
+                    });
                     if found.left_mark == Some(Mark::DiffersInside)
                         || found.right_mark == Some(Mark::DiffersInside)
                     {
@@ -356,10 +385,11 @@ impl Workspace {
             (
                 side(&left, &comparison.left),
                 side(&right, &comparison.right),
+                found_entries,
             )
         });
         let task = cx.spawn(async move |this, cx| {
-            let (left_marks, right_marks) = work.await;
+            let (left_marks, right_marks, compare_entries) = work.await;
             let _ = this.update(cx, |this, cx| {
                 // Still comparing the same listings?
                 let current = this
@@ -371,6 +401,7 @@ impl Workspace {
                 if !current {
                     return;
                 }
+                this.compare_entries = compare_entries;
                 let [left, right] = views;
                 left.update(cx, |e, cx| e.set_compare(Some(Arc::new(left_marks)), cx));
                 right.update(cx, |e, cx| e.set_compare(Some(Arc::new(right_marks)), cx));

@@ -86,7 +86,16 @@ impl Explorer {
                                 .flex_none()
                                 .text_color(theme::diff_changed()),
                         )
-                        .child(text),
+                        .child(
+                            div()
+                                .id("compare-list-open")
+                                .cursor_pointer()
+                                .hover(|s| s.text_color(theme::text()))
+                                .child(text)
+                                .on_click(cx.listener(|_, _: &ClickEvent, _, cx| {
+                                    cx.emit(ExplorerEvent::ShowCompareList);
+                                })),
+                        ),
                 )
                 .when(count > 0, |d| {
                     d.child(
