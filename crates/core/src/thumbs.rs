@@ -162,6 +162,33 @@ pub struct Photo {
 /// Thumbnail from file content (format sniffed from content, not extension). Phone photos are
 /// rotated upright per EXIF.
 pub fn decode_thumbnail(bytes: &[u8], max_side: u32) -> Result<Thumbnail, DecodeError> {
+    // A JPEG with no EXIF block has no orientation to apply, so its DC-only thumbnail can be
+    // decoded straight from the 8x8 block averages by the fast `dcjpeg` path. The decoder returns
+    // `None` for shapes it doesn't handle (too small, CMYK/RGB-coded, arithmetic, odd sampling),
+    // falling back to the full decoder below.
+    if max_side > 0 && !bytes.windows(6).any(|w| w == b"Exif\0\0") {
+        let prep = || {};
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
+        if let Some(decoded) = crate::dcjpeg::decode(bytes, max_side, threads, true, &prep) {
+            let (w, h, rgb) = crate::dcjpeg::to_rgb(&decoded);
+            let Some(px) = w.checked_mul(h).and_then(|n| n.checked_mul(4)) else {
+                return decode_photo(bytes, max_side).map(|p| p.image);
+            };
+            let mut rgba = Vec::with_capacity(px);
+            for p in rgb.chunks_exact(3) {
+                rgba.extend_from_slice(&[p[0], p[1], p[2], 255]);
+            }
+            if rgba.len() == px
+                && let (Ok(width), Ok(height)) = (u32::try_from(w), u32::try_from(h))
+            {
+                return Ok(Thumbnail {
+                    width,
+                    height,
+                    rgba,
+                });
+            }
+        }
+    }
     decode_photo(bytes, max_side).map(|p| p.image)
 }
 
