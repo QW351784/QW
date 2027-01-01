@@ -1,6 +1,7 @@
 //! Side-by-side line comparison of two selected files, through
 //! [`arke_core::filediff::diff_lines`]. Read-only: it shows what changed, line by line.
 
+use std::io;
 use std::path::{Path, PathBuf};
 
 use gpui::{
@@ -39,6 +40,7 @@ pub(crate) struct FileDiffDialog {
     right: Vec<String>,
     hunk: usize,
     diff: LineDiff,
+    byte_at: Option<u64>,
     problem: Option<String>,
     focus: FocusHandle,
 }
@@ -113,6 +115,7 @@ impl FileDiffDialog {
             right: right_lines,
             diff,
             hunk: 0,
+            byte_at: None,
             problem,
             focus: cx.focus_handle(),
         };
@@ -130,6 +133,73 @@ impl FileDiffDialog {
         self.diff = arke_core::filediff::diff_lines(&self.left, &self.right, &|| false)
             .unwrap_or_else(LineDiff::default);
         self.hunk = self.hunk.min(self.diff.hunks.len().saturating_sub(1));
+        self.byte_at = None;
+    }
+
+    /// Moves to the first byte where the two files differ, or to the next difference after the
+    /// one last shown, through `filediff::first_difference`/`next_difference`. The matching line
+    /// block is selected.
+    fn scan_bytes(&mut self, next: bool, cx: &mut Context<Self>) {
+        use arke_core::filediff::{first_difference, next_difference};
+        let run = || -> io::Result<Option<u64>> {
+            let mut left = std::fs::File::open(&self.left_path)?;
+            let mut right = std::fs::File::open(&self.right_path)?;
+            let never = || false;
+            match (next, self.byte_at) {
+                (true, Some(at)) => next_difference(&mut left, &mut right, at, &never),
+                _ => first_difference(&mut left, &mut right, &never),
+            }
+        };
+        match run() {
+            Ok(Some(offset)) => {
+                self.byte_at = Some(offset);
+                self.select_hunk_at_byte(offset);
+                self.problem = None;
+            }
+            Ok(None) => {
+                self.byte_at = None;
+                self.problem = Some(t!("file_diff.same_bytes").into_owned());
+            }
+            Err(error) => {
+                self.problem =
+                    Some(t!("file_diff.save_failed", error = error.to_string()).into_owned());
+            }
+        }
+        cx.notify();
+    }
+
+    /// Selects the changed block whose starting byte offset is nearest before `offset`.
+    fn select_hunk_at_byte(&mut self, offset: u64) {
+        let starts = |text: &str, line: u32| -> u64 {
+            text.split_inclusive('\n')
+                .take(line as usize)
+                .map(|l| l.len() as u64)
+                .sum()
+        };
+        let mut best: Option<(u64, usize)> = None;
+        for (ix, &row_ix) in self.diff.hunks.iter().enumerate() {
+            let Some(row) = self.diff.rows.get(row_ix) else {
+                continue;
+            };
+            let mut at: Option<u64> = None;
+            if let Some(line) = row.left {
+                let v = starts(&self.left_text, line);
+                at = Some(at.map_or(v, |a: u64| a.min(v)));
+            }
+            if let Some(line) = row.right {
+                let v = starts(&self.right_text, line);
+                at = Some(at.map_or(v, |a: u64| a.min(v)));
+            }
+            if let Some(at) = at
+                && at <= offset
+                && best.is_none_or(|(b, _)| at >= b)
+            {
+                best = Some((at, ix));
+            }
+        }
+        if let Some((_, ix)) = best {
+            self.hunk = ix;
+        }
     }
 
     fn copy_hunk(&mut self, from: arke_core::filediff::Side, cx: &mut Context<Self>) {
@@ -340,6 +410,28 @@ impl Render for FileDiffDialog {
                                     .on_click(cx.listener(
                                         |this, _: &ClickEvent, _, cx| {
                                             this.copy_hunk(arke_core::filediff::Side::Right, cx);
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    Button::new(
+                                        "diff-byte-first",
+                                        t!("file_diff.byte_first").into_owned(),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _: &ClickEvent, _, cx| {
+                                            this.scan_bytes(false, cx);
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    Button::new(
+                                        "diff-byte-next",
+                                        t!("file_diff.byte_next").into_owned(),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _: &ClickEvent, _, cx| {
+                                            this.scan_bytes(true, cx);
                                         },
                                     )),
                                 ),

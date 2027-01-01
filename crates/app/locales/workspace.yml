@@ -4383,3 +4383,39 @@ file_diff.save_failed:
   fr: "Échec de l’enregistrement : %{error}"
   ko: "저장할 수 없습니다: %{error}"
   th: "บันทึกไม่สำเร็จ: %{error}"
+file_diff.byte_first:
+  en: First byte difference
+  zh-CN: 首处字节差异
+  zh-TW: 首處位元組差異
+  de: Erster Byte-Unterschied
+  es: Primera diferencia de bytes
+  pt-BR: Primeira diferença de bytes
+  ja: 最初のバイト差異
+  ru: Первое байтовое различие
+  fr: Première différence d’octets
+  ko: 첫 바이트 차이
+  th: ความต่างไบต์แรก
+file_diff.byte_next:
+  en: Next byte difference
+  zh-CN: 下一处字节差异
+  zh-TW: 下一處位元組差異
+  de: Nächster Byte-Unterschied
+  es: Siguiente diferencia de bytes
+  pt-BR: Próxima diferença de bytes
+  ja: 次のバイト差異
+  ru: Следующее байтовое различие
+  fr: Différence d’octets suivante
+  ko: 다음 바이트 차이
+  th: ความต่างไบต์ถัดไป
+file_diff.same_bytes:
+  en: The files have no differing bytes.
+  zh-CN: 两个文件没有字节差异。
+  zh-TW: 兩個檔案沒有位元組差異。
+  de: Die Dateien haben keine unterschiedlichen Bytes.
+  es: Los archivos no tienen bytes diferentes.
+  pt-BR: Os arquivos não têm bytes diferentes.
+  ja: 2 つのファイルにバイト差異はありません。
+  ru: Файлы не различаются по байтам.
+  fr: Les fichiers n’ont aucune différence d’octets.
+  ko: 두 파일에 바이트 차이가 없습니다.
+  th: ไฟล์ทั้งสองไม่มีความต่างของไบต์

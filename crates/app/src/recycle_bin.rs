@@ -212,6 +212,8 @@ enum MenuPick {
     Cut,
     /// Open the original location (one item selected)
     Origin,
+    /// Windows' own Properties window for the selected bin items
+    Properties,
     Purge,
 }
 
@@ -299,6 +301,7 @@ impl MenuPick {
             Self::Restore => "restore",
             Self::Cut => "recycle_cut",
             Self::Origin => "open_from",
+            Self::Properties => "props",
             Self::Purge => "purge",
         }
     }
@@ -1045,6 +1048,10 @@ impl RecycleBin {
             ));
         }
         picks.push((MenuPick::Cut, t!("menu.cut").into_owned().into()));
+        picks.push((
+            MenuPick::Properties,
+            t!("menu.properties").into_owned().into(),
+        ));
         picks.push((MenuPick::Purge, t!("recycle.purge").into_owned().into()));
         picks
     }
@@ -1101,6 +1108,7 @@ impl RecycleBin {
             MenuPick::Restore => self.restore_chosen(cx),
             MenuPick::Cut => self.cut_chosen(cx),
             MenuPick::Origin => self.open_origin(cx),
+            MenuPick::Properties => self.show_properties(cx),
             MenuPick::Purge => self.ask_purge_chosen(cx),
         }
     }
@@ -1654,6 +1662,27 @@ impl RecycleBin {
         if let Some(item) = self.chosen().into_iter().next() {
             cx.emit(RecycleEvent::OpenFolder(item.from));
         }
+        cx.notify();
+    }
+
+    /// Opens Windows' Properties window for the selected bin items (their physical `$R` paths).
+    fn show_properties(&mut self, cx: &mut Context<Self>) {
+        self.menu = None;
+        let paths: Vec<PathBuf> = self
+            .chosen()
+            .into_iter()
+            .map(|item| PathBuf::from(item.now))
+            .collect();
+        if paths.is_empty() {
+            return;
+        }
+        let shell = Arc::clone(&self.shell);
+        let owner = self.owner;
+        spawn_thread("recycle-properties", move || {
+            if let Err(error) = shell.show_properties(&paths, owner) {
+                log::warn!("recycle properties: {error}");
+            }
+        });
         cx.notify();
     }
 
