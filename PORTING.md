@@ -202,7 +202,7 @@ palette, session restore, recycle bin fast path.
 - Vertical (top/bottom) split rendering in the app - state is ready in `dual_pane.rs`.
 - App-side wiring for `organize/` (rules editor drives `preview_dest`/`Rule::validate`, runner executes `Plan::steps` through the move engine and Recycle Bin).
 - App-side wiring for `filediff.rs` (side-by-side compare dialog: `diff_lines`, hunk arrows through `copy_block`, byte-level next difference).
-- App-side wiring for `media_duration.rs` (details / preview asks `duration_100ns` first for MP4/MOV/MKV/WebM and falls back to `media_info` when it returns `None`).
+- App-side wiring for `media_duration.rs` (wired in `explorer/reads.rs`: the Length/Dimensions background reader asks `duration_100ns` first for MP4/MOV/M4V/3GP/MKV/WebM/MKA, converts ticks to ms and skips the shell property call unless a video Dimensions value is wanted; falls back to `media_details_of` when the header has no usable duration; preview media-info path still uses the shell).
 - App-side wiring for `sync.rs` (sync dialog drives `build_plan`, shows the step list, starts `SyncJob` with a journal path and offers to resume a saved journal).
 - App-side wiring for `hash_verify.rs` (checksum panel) and `batch_attr.rs` (attribute dialog drives `plan()` then the Windows setter).
 - App-side wiring for `panecompare.rs` and `treecompare.rs` (taskbar "Compare panes" / expanded compare results drive `compare`/`content_pairs`/`same_content`, and the subfolder walk through `walk` with a disk-backed `TreeSource` on a worker thread, feeding the diff list and marks from `Found`).

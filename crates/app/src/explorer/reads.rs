@@ -272,12 +272,14 @@ impl Explorer {
             let fs = Arc::clone(&self.services.fs);
             let shell = Arc::clone(&self.services.shell);
             let tx = self.events_tx.clone();
+            let wants_size = shown.dimensions || sorted.dimensions;
             spawn_thread("media-reads", move || {
                 read_all(
                     &batch,
                     &dir,
                     fs.as_ref(),
                     shell.as_ref(),
+                    wants_size,
                     &cancel,
                     |found| tx.send(AppEvent::MediaReads { token, found }).is_ok(),
                 );
@@ -314,9 +316,20 @@ impl Explorer {
     }
 }
 
+/// Containers whose duration the core header reader understands without the shell property
+/// worker (`media_duration.rs`).
+fn has_header_duration(entry: &Entry) -> bool {
+    matches!(
+        entry.extension().to_ascii_lowercase().as_str(),
+        "mp4" | "mov" | "m4v" | "m4a" | "3gp" | "3g2" | "mkv" | "webm" | "mka"
+    )
+}
+
 /// What `entry` of `dir` gives: a picture's size from its header, a video's or audio file's
-/// details from the system. Background thread.
-fn read_one(fs: &dyn Fs, shell: &dyn Shell, dir: &Path, entry: &Entry) -> Seen {
+/// details from the system. MP4/MOV and MKV/WebM/MKA duration comes from the core header reader
+/// first; the shell is only asked when the video's Dimensions are wanted (or the header has no
+/// usable duration), and the fast duration wins over the shell's. Background thread.
+fn read_one(fs: &dyn Fs, shell: &dyn Shell, dir: &Path, entry: &Entry, wants_size: bool) -> Seen {
     let path = dir.join(&*entry.name);
     if can_read_photo_header(entry) {
         let cache = crate::media::thumb_cache();
@@ -326,14 +339,34 @@ fn read_one(fs: &dyn Fs, shell: &dyn Shell, dir: &Path, entry: &Entry) -> Seen {
             millis: 0,
         };
     }
-    super::preview::media_details_of(shell, &path, entry).map_or_default(|details| Seen {
+    let fast = has_header_duration(entry)
+        .then(|| arke_core::media_duration::duration_100ns(&path))
+        .flatten()
+        .map(|ticks| ticks / 10_000)
+        .filter(|&ms| ms > 0);
+    let needs_size = wants_size && is_readable_video(entry);
+    if let Some(millis) = fast
+        && !needs_size
+    {
+        return Seen {
+            size: (0, 0),
+            millis,
+        };
+    }
+    let Some(details) = super::preview::media_details_of(shell, &path, entry) else {
+        return Seen {
+            size: (0, 0),
+            millis: fast.unwrap_or_default(),
+        };
+    };
+    Seen {
         // A song with a cover picture can come with that picture's size.
         size: details
             .resolution()
             .filter(|_| is_readable_video(entry))
             .unwrap_or_default(),
-        millis: details.duration_ms.unwrap_or_default(),
-    })
+        millis: fast.unwrap_or_else(|| details.duration_ms.unwrap_or_default()),
+    }
 }
 
 /// Reads `items` of `dir` in order, until done or `cancel`; `send` gets each batch and says
@@ -343,6 +376,7 @@ fn read_all(
     dir: &Path,
     fs: &dyn Fs,
     shell: &dyn Shell,
+    wants_size: bool,
     cancel: &AtomicBool,
     mut send: impl FnMut(Vec<Found>) -> bool,
 ) {
@@ -356,7 +390,7 @@ fn read_all(
                 Arc::clone(&entry.name),
                 entry.modified,
                 entry.size,
-                read_one(fs, shell, dir, entry),
+                read_one(fs, shell, dir, entry, wants_size),
             ));
         }
         if !send(found) {
