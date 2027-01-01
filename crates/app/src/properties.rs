@@ -200,6 +200,9 @@ pub(crate) struct Properties {
     name_input: Entity<TextInput>,
     /// The name as it is on disk (what the box goes back to on Esc).
     name: String,
+    /// Expected checksum pasted by the user, for comparing with the computed SHA-256.
+    hash_expected_input: Entity<TextInput>,
+    hash_expected: String,
     /// A rename under way, and what is asked about it.
     rename: rename::Rename,
     space: Option<Space>,
@@ -281,6 +284,8 @@ impl Properties {
             input.set_text(name.clone(), cx);
             input
         });
+        let hash_expected_input =
+            cx.new(|cx| TextInput::new(t!("props.hash_expected_hint").to_string(), cx).key_stop());
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         let input_focus = name_input.read(cx).focus_handle(cx);
@@ -301,6 +306,20 @@ impl Properties {
                         if this.name_error.take().is_some() {
                             cx.notify();
                         }
+                    }
+                },
+            ),
+            cx.subscribe_in(
+                &hash_expected_input,
+                window,
+                |this, _, event: &InputEvent, _, cx| {
+                    if matches!(
+                        event,
+                        InputEvent::Confirm | InputEvent::Cancel | InputEvent::Changed
+                    ) {
+                        this.hash_expected =
+                            this.hash_expected_input.read(cx).text().trim().to_string();
+                        cx.notify();
                     }
                 },
             ),
@@ -336,6 +355,8 @@ impl Properties {
             loaded: None,
             name_input,
             name,
+            hash_expected_input,
+            hash_expected: String::new(),
             rename: rename::Rename::default(),
             space: None,
             counting: Counting::Running,

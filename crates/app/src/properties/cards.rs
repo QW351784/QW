@@ -535,6 +535,68 @@ impl Properties {
         Some(field("SHA-256".to_owned(), value, height))
     }
 
+    /// Expected-checksum field and verdict for the calculated SHA-256 (core `hash_verify`).
+    fn checksum_verify_row(&self) -> CardRow {
+        use arke_core::hash_verify::{clean_hex, looks_like_digest};
+        let expected = clean_hex(&self.hash_expected);
+        let (verdict, color) = if expected.is_empty() {
+            (String::new(), theme::text_muted())
+        } else if expected.len() != 64 || !looks_like_digest(&expected) {
+            (t!("props.hash_invalid").into_owned(), theme::danger())
+        } else if let HashState::Done(hex) = &self.hash {
+            if expected.eq_ignore_ascii_case(hex.trim()) {
+                (t!("props.hash_match").into_owned(), theme::signal())
+            } else {
+                (t!("props.hash_mismatch").into_owned(), theme::danger())
+            }
+        } else {
+            (t!("props.hash_waiting").into_owned(), theme::text_muted())
+        };
+        let input = div()
+            .id("props-hash-expected-box")
+            .debug_selector(|| "props-hash-expected-box".to_owned())
+            .w_full()
+            .min_w_0()
+            .h(theme::h_ctl())
+            .px(theme::s_8())
+            .flex()
+            .items_center()
+            .rounded(theme::r_8())
+            .bg(theme::surface())
+            .border_1()
+            .border_color(theme::line_strong())
+            .text_size(theme::fs_12())
+            .child(self.hash_expected_input.clone());
+        let value = div()
+            .flex()
+            .flex_col()
+            .gap(theme::s_4())
+            .flex_1()
+            .min_w_0()
+            .child(input)
+            .when(!verdict.is_empty(), |d| {
+                d.child(
+                    div()
+                        .id("props-hash-verdict")
+                        .debug_selector(|| "props-hash-verdict".to_owned())
+                        .a11y_row_text(verdict.clone().into())
+                        .text_size(theme::fs_12())
+                        .text_color(color)
+                        .child(verdict),
+                )
+            })
+            .into_any_element();
+        field(
+            t!("props.hash_verify").into_owned(),
+            value,
+            if color == theme::text_muted() {
+                ROW_H + 8.
+            } else {
+                ROW_H + 28.
+            },
+        )
+    }
+
     pub(super) fn security_card(&self, cx: &mut Context<Self>) -> (AnyElement, f32) {
         let mut rows = vec![
             self.attribute_row(
@@ -590,6 +652,12 @@ impl Properties {
             rows.push(problem_text("props-unblock-error", e));
         }
         rows.extend(self.checksum_row(cx));
+        if self
+            .single()
+            .is_some_and(|r| !r.entry.is_dir_like() && !r.entry.is_cloud_placeholder())
+        {
+            rows.push(self.checksum_verify_row());
+        }
         card(Icon::Settings, t!("props.attributes").into_owned(), rows)
     }
 

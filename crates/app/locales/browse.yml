@@ -6263,3 +6263,100 @@ tabs.all:
   it: Tutte le schede
   pl: Wszystkie karty
   uk: Усі вкладки
+
+props.hash_verify:
+  en: Verify SHA-256
+  zh-TW: 驗證 SHA-256
+  zh-CN: 校验 SHA-256
+  de: SHA-256 prüfen
+  es: Verificar SHA-256
+  pt-BR: Verificar SHA-256
+  ja: SHA-256 を検証
+  ru: Проверить SHA-256
+  fr: Vérifier SHA-256
+  ko: SHA-256 확인
+  th: ตรวจสอบ SHA-256
+  vi: Xác minh SHA-256
+  it: Verifica SHA-256
+  pl: Weryfikuj SHA-256
+  uk: Перевірити SHA-256
+props.hash_expected_hint:
+  en: Paste expected SHA-256
+  zh-TW: 貼上預期的 SHA-256
+  zh-CN: 粘贴预期的 SHA-256
+  de: Erwartetes SHA-256 einfügen
+  es: Pegar SHA-256 esperado
+  pt-BR: Cole o SHA-256 esperado
+  ja: 期待する SHA-256 を貼り付け
+  ru: Вставьте ожидаемый SHA-256
+  fr: Collez le SHA-256 attendu
+  ko: 예상 SHA-256 붙여넣기
+  th: วาง SHA-256 ที่คาดหวัง
+  vi: Dán SHA-256 mong đợi
+  it: Incolla SHA-256 atteso
+  pl: Wklej oczekiwany SHA-256
+  uk: Вставте очікуваний SHA-256
+props.hash_waiting:
+  en: Calculate the checksum to compare.
+  zh-TW: 計算校驗和後即可比對。
+  zh-CN: 计算校验和后即可比对。
+  de: Berechnen Sie die Prüfsumme zum Vergleichen.
+  es: Calcule la suma de verificación para comparar.
+  pt-BR: Calcule o checksum para comparar.
+  ja: 比較するにはチェックサムを計算してください。
+  ru: Вычислите контрольную сумму для сравнения.
+  fr: Calculez la somme de contrôle pour comparer.
+  ko: 비교하려면 체크섬을 계산하세요.
+  th: คำนวณเช็กซัมเพื่อเปรียบเทียบ
+  vi: Tính tổng kiểm tra để so sánh.
+  it: Calcola il checksum per confrontare.
+  pl: Oblicz sumę kontrolną do porównania.
+  uk: Обчисліть контрольну суму для порівняння.
+props.hash_match:
+  en: Matches the calculated SHA-256.
+  zh-TW: 與計算出的 SHA-256 一致。
+  zh-CN: 与计算出的 SHA-256 一致。
+  de: Stimmt mit dem berechneten SHA-256 überein.
+  es: Coincide con el SHA-256 calculado.
+  pt-BR: Corresponde ao SHA-256 calculado.
+  ja: 計算した SHA-256 と一致します。
+  ru: Совпадает с вычисленным SHA-256.
+  fr: Correspond au SHA-256 calculé.
+  ko: 계산된 SHA-256과 일치합니다.
+  th: ตรงกับ SHA-256 ที่คำนวณได้
+  vi: Khớp với SHA-256 đã tính.
+  it: Corrisponde allo SHA-256 calcolato.
+  pl: Zgadza się z obliczonym SHA-256.
+  uk: Збігається з обчисленим SHA-256.
+props.hash_mismatch:
+  en: Does not match the calculated SHA-256.
+  zh-TW: 與計算出的 SHA-256 不一致。
+  zh-CN: 与计算出的 SHA-256 不一致。
+  de: Stimmt nicht mit dem berechneten SHA-256 überein.
+  es: No coincide con el SHA-256 calculado.
+  pt-BR: Não corresponde ao SHA-256 calculado.
+  ja: 計算した SHA-256 と一致しません。
+  ru: Не совпадает с вычисленным SHA-256.
+  fr: Ne correspond pas au SHA-256 calculé.
+  ko: 계산된 SHA-256과 일치하지 않습니다.
+  th: ไม่ตรงกับ SHA-256 ที่คำนวณได้
+  vi: Không khớp với SHA-256 đã tính.
+  it: Non corrisponde allo SHA-256 calcolato.
+  pl: Nie zgadza się z obliczonym SHA-256.
+  uk: Не збігається з обчисленим SHA-256.
+props.hash_invalid:
+  en: This is not a 64-character hex SHA-256.
+  zh-TW: 這不是 64 位十六進位的 SHA-256。
+  zh-CN: 这不是 64 位十六进制的 SHA-256。
+  de: Dies ist kein 64-stelliger Hex-SHA-256.
+  es: No es un SHA-256 hexadecimal de 64 caracteres.
+  pt-BR: Não é um SHA-256 hexadecimal de 64 caracteres.
+  ja: 64 文字の16進数 SHA-256 ではありません。
+  ru: Это не 64-символьная шестнадцатеричная SHA-256.
+  fr: Ce n'est pas un SHA-256 hexadécimal de 64 caractères.
+  ko: 64자리 16진수 SHA-256이 아닙니다.
+  th: ไม่ใช่ SHA-256 แบบเลขฐานสิบหก 64 ตัวอักษร
+  vi: Đây không phải SHA-256 hex 64 ký tự.
+  it: Non è uno SHA-256 esadecimale di 64 caratteri.
+  pl: To nie jest 64-znakowy szesnastkowy SHA-256.
+  uk: Це не 64-символьна шістнадцяткова SHA-256.
