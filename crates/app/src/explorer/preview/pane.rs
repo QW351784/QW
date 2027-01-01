@@ -420,6 +420,11 @@ pub(super) struct PaneSplit {
     pub(super) unsaved: bool,
     /// Pressed on the boundary and not released yet: a drag is under way.
     pub(super) held: bool,
+    /// Wide bottom preview: horizontal position of the press, the preview width then, which line.
+    pub(super) wide_x: Pixels,
+    pub(super) wide_w: Pixels,
+    pub(super) wide_held: bool,
+    pub(super) wide_line: u8,
 }
 /// Pane frame for PDFs: height to width, a little squatter than A4 so details still fit
 pub(super) const PDF_FRAME_RATIO: f32 = 1.3;
@@ -1450,6 +1455,61 @@ impl PreviewPane {
         (column > px(0.)).then(|| (column * share).max(pane_frame_min_h()))
     }
 
+    /// The vertical line at the picture's right edge in the wide bottom preview.
+    fn preview_wide_handle(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
+        if f32::from(self.props.width) < arke_core::previewpane::ACTIONS_RIGHT_FROM_W {
+            return div().into_any_element();
+        }
+        let hit = div()
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .right(px(-6.))
+            .w(theme::s_12());
+        let line = div().absolute().top_0().bottom_0().right_0().w(px(2.));
+        Splitter::new("preview-wide-split", gpui::CursorStyle::ResizeColumn)
+            .dragging(self.previewer.split.get().wide_held)
+            .on_start(cx.listener(|this, e: &MouseDownEvent, _, cx| {
+                cx.emit(PreviewEvent::Pressed);
+                let mut split = this.previewer.split.get();
+                split.wide_x = e.position.x;
+                split.wide_w = this.pane_frame_w();
+                split.wide_held = true;
+                split.wide_line = 1;
+                this.previewer.split.set(split);
+            }))
+            .on_double_click(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                cx.emit(PreviewEvent::Pressed);
+                crate::prefs::set_preview_wide_split(None, cx);
+                let mut split = this.previewer.split.get();
+                split.wide_held = false;
+                this.previewer.split.set(split);
+                cx.notify();
+            }))
+            .on_drag(cx.listener(|this, e: &MouseMoveEvent, _, cx| {
+                let split = this.previewer.split.get();
+                if !split.wide_held {
+                    return;
+                }
+                let w = f32::from(this.props.width);
+                let next = f32::from(split.wide_w + e.position.x - split.wide_x);
+                let actions = crate::prefs::preview_actions_w();
+                crate::prefs::set_preview_wide_split(
+                    Some(arke_core::previewpane::split_from_drag(w, next, actions)),
+                    cx,
+                );
+            }))
+            .on_end(cx.listener(|this, _: &DragEnd, _, cx| {
+                let mut split = this.previewer.split.get();
+                if std::mem::take(&mut split.wide_held) {
+                    this.previewer.split.set(split);
+                    cx.notify();
+                }
+            }))
+            .render(hit, line)
+            .into_any_element()
+    }
+
     /// A strip along the bottom of the preview content: drag it to give the content more or less
     /// of the pane's height (kept as a share of it, app-wide), double click for the automatic
     /// height again.
@@ -1777,6 +1837,7 @@ impl PreviewPane {
                     }),
             )
             .children((!info_hidden).then(|| self.preview_split_handle(cx)))
+            .when(self.props.bottom, |d| d.child(self.preview_wide_handle(cx)))
             .child(div().flex_none().child(self.pane_title(preview, cx)))
             .child(self.pane_info_block(preview, cx))
             .into_any_element()
