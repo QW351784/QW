@@ -7,7 +7,7 @@ use gpui::Modifiers;
 use super::screen::Screen;
 use super::*;
 use crate::properties::{Properties, Tri};
-use crate::shell::{ATTR_HIDDEN, ATTR_READONLY};
+use arke_core::batch_attr::AttrFlag;
 
 pub(super) const PLACEHOLDER: u32 = 0x40_0000;
 
@@ -156,7 +156,7 @@ pub(super) fn file_fs() -> Arc<FakeFs> {
                 EntryKind::File,
                 100,
                 Some(at(1_600_000_000)),
-                ATTR_HIDDEN,
+                AttrFlag::Hidden.bit(),
             ),
             Entry::new("c.txt", EntryKind::File, 200, Some(at(1_600_000_000)), 0),
             dir("sub"),
@@ -264,7 +264,7 @@ fn the_attribute_check_boxes_work_from_the_keyboard(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("space");
     super::dialog_keys::release(cx, "space");
     wait_for(cx, &view, "the change", |v| {
-        v.attribute(ATTR_HIDDEN) == Tri::On && !shell.attribute_calls.lock().is_empty()
+        v.attribute(AttrFlag::Hidden.bit()) == Tri::On && !shell.attribute_calls.lock().is_empty()
     });
     let screen = read(cx);
     let node = screen.focused().expect("the keyboard stays on it");
@@ -299,13 +299,19 @@ fn several_items_share_attributes(cx: &mut TestAppContext) {
         "several items have no name to edit"
     );
     assert!(cx.debug_bounds("props-change-app").is_none());
-    assert_eq!(view.update(cx, |v, _| v.attribute(ATTR_HIDDEN)), Tri::Mixed);
-    assert_eq!(view.update(cx, |v, _| v.attribute(ATTR_READONLY)), Tri::Off);
+    assert_eq!(
+        view.update(cx, |v, _| v.attribute(AttrFlag::Hidden.bit())),
+        Tri::Mixed
+    );
+    assert_eq!(
+        view.update(cx, |v, _| v.attribute(AttrFlag::ReadOnly.bit())),
+        Tri::Off
+    );
 
     click(cx, "props-hidden");
     wait_for(cx, &view, "the change", |v| {
         // The change runs on its own thread: wait for it to reach the shell too.
-        v.attribute(ATTR_HIDDEN) == Tri::On && !shell.attribute_calls.lock().is_empty()
+        v.attribute(AttrFlag::Hidden.bit()) == Tri::On && !shell.attribute_calls.lock().is_empty()
     });
     assert_eq!(
         *shell.attribute_calls.lock(),
@@ -315,7 +321,7 @@ fn several_items_share_attributes(cx: &mut TestAppContext) {
                 PathBuf::from(r"C:\p\b.txt"),
                 PathBuf::from(r"C:\p\c.txt"),
             ],
-            ATTR_HIDDEN,
+            AttrFlag::Hidden.bit(),
             0
         )],
         "only the attribute that was clicked, on every item"
@@ -323,20 +329,23 @@ fn several_items_share_attributes(cx: &mut TestAppContext) {
 
     click(cx, "props-hidden");
     wait_for(cx, &view, "the change back", |v| {
-        v.attribute(ATTR_HIDDEN) == Tri::Off && shell.attribute_calls.lock().len() == 2
+        v.attribute(AttrFlag::Hidden.bit()) == Tri::Off && shell.attribute_calls.lock().len() == 2
     });
     assert_eq!(
         shell.attribute_calls.lock().last().map(|c| (c.1, c.2)),
-        Some((0, ATTR_HIDDEN))
+        Some((0, AttrFlag::Hidden.bit()))
     );
     click(cx, "props-readonly");
-    assert_eq!(view.update(cx, |v, _| v.attribute(ATTR_READONLY)), Tri::On);
+    assert_eq!(
+        view.update(cx, |v, _| v.attribute(AttrFlag::ReadOnly.bit())),
+        Tri::On
+    );
     wait_for(cx, &view, "the read-only change", |_| {
         shell.attribute_calls.lock().len() == 3
     });
     assert_eq!(
         shell.attribute_calls.lock().last().map(|c| (c.1, c.2)),
-        Some((ATTR_READONLY, 0))
+        Some((AttrFlag::ReadOnly.bit(), 0))
     );
     assert!(errors(cx).is_empty());
 }
@@ -352,7 +361,10 @@ fn a_refused_attribute_shows_the_error(cx: &mut TestAppContext) {
 
     click(cx, "props-readonly");
     wait_screen(cx, "the error", |cx| !errors(cx).is_empty());
-    assert_eq!(view.update(cx, |v, _| v.attribute(ATTR_READONLY)), Tri::Off);
+    assert_eq!(
+        view.update(cx, |v, _| v.attribute(AttrFlag::ReadOnly.bit())),
+        Tri::Off
+    );
     let shown = errors(cx);
     assert_eq!(shown.len(), 1);
     assert!(shown[0].contains("access denied"), "{shown:?}");

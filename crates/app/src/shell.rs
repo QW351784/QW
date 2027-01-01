@@ -999,11 +999,6 @@ pub(crate) enum AccessGrant {
     Protected,
 }
 
-/// `FILE_ATTRIBUTE_READONLY`.
-pub(crate) const ATTR_READONLY: u32 = 0x1;
-/// `FILE_ATTRIBUTE_HIDDEN`.
-pub(crate) const ATTR_HIDDEN: u32 = 0x2;
-
 /// The verbs of a Windows menu's items, submenus' too: what a log line says the menu held.
 fn menu_verbs(entries: &[ShellMenuEntry]) -> Vec<String> {
     entries

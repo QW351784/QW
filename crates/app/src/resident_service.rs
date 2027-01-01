@@ -3,6 +3,7 @@
 
 use std::time::Instant;
 
+use arke_core::last_window::{self, Next};
 use gpui::App;
 
 use crate::explorer::Services;
@@ -21,7 +22,8 @@ pub(crate) fn quit_with_last_window(resident: bool, cx: &mut App) {
                 .read(cx)
                 .settings
                 .keep_running;
-        if !keep && cx.windows().is_empty() {
+        let open = !cx.windows().is_empty();
+        if last_window::next(open, false, keep, false, false) == Next::Quit {
             log::info!("last window closed, not staying in the background: quitting");
             update_quiet::quit(update_quiet::QuitReason::User, cx);
         }

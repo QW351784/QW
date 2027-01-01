@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use sha2::{Digest, Sha256};
+use arke_core::hash_verify::{Algorithm, MultiHasher};
 
 /// How much of a file a checksum reads at a time.
 const HASH_BUFFER: usize = 1024 * 1024;
@@ -73,7 +73,7 @@ fn hash_reader<R: std::io::Read + Send>(
                 }
             }
         });
-        let mut hasher = Sha256::new();
+        let mut hasher = MultiHasher::new(&[Algorithm::Sha256]);
         let (mut read, mut shown) = (0u64, 0u8);
         // The reader hanging up (end of the file) ends the loop.
         while let Ok(filled) = full_rx.recv() {
@@ -94,7 +94,13 @@ fn hash_reader<R: std::io::Read + Send>(
         if cancel.load(Ordering::Relaxed) {
             return Ok(None);
         }
-        Ok(Some(arke_core::format::hex(&hasher.finalize())))
+        Ok(Some(
+            hasher
+                .finish()
+                .get(Algorithm::Sha256)
+                .unwrap_or_default()
+                .to_owned(),
+        ))
     })
 }
 
@@ -104,7 +110,12 @@ mod hash_tests {
     use std::io::{Cursor, Read};
 
     fn expected(data: &[u8]) -> String {
-        arke_core::format::hex(&Sha256::digest(data))
+        let mut h = MultiHasher::new(&[Algorithm::Sha256]);
+        h.update(data);
+        h.finish()
+            .get(Algorithm::Sha256)
+            .unwrap_or_default()
+            .to_owned()
     }
 
     fn hash(data: &[u8]) -> String {

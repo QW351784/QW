@@ -330,10 +330,7 @@ pub(crate) fn open_with_list(settings: &crate::settings::Settings) -> Vec<OpenWi
 
 /// Display name for a user-added app: the exe file stem.
 pub(crate) fn app_name(exe: &std::path::Path) -> String {
-    exe.file_stem().map_or_else(
-        || exe.display().to_string(),
-        |n| n.to_string_lossy().into_owned(),
-    )
+    arke_core::openrules::program_label(&exe.to_string_lossy())
 }
 
 /// Icons for Arke's own commands (every item has one, like the Windows 11 menu), in the menus

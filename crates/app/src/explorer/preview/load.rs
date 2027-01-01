@@ -11,7 +11,7 @@ use arke_core::archive_path::in_archive;
 use arke_core::filetype::{FileKind, file_kind, known_kind, sniffed_kind};
 use arke_core::format::format_size;
 use arke_core::site::off_disk;
-use arke_core::text::decode_text;
+use arke_core::text::{TextEncoding, decode_text as base_decode_text};
 use arke_core::{Entry, Fs};
 use gpui::{Context, Pixels, point, px};
 use rust_i18n::t;
@@ -26,6 +26,18 @@ use super::{
     markdown_lines, saved_since, split_lines, turned,
 };
 use crate::shell::Shell;
+
+/// Decodes preview text: the format crate handles BOM, UTF-16/UTF-8 and rejects binary heads;
+/// when it falls back to the system code page, the core `textload` detector (chardetng) tries
+/// the legacy encoding first so GBK/Big5/Shift-JIS files also read correctly on other locales.
+fn decode_text(bytes: &[u8], legacy: &dyn Fn(&[u8]) -> String) -> Option<(String, TextEncoding)> {
+    let (text, encoding) = base_decode_text(bytes, legacy)?;
+    if encoding != TextEncoding::Legacy {
+        return Some((text, encoding));
+    }
+    let (detected, _) = arke_core::textload::detect_and_decode(bytes);
+    Some((detected, encoding))
+}
 
 /// Recently rendered PDF pages (keyed by file identity, page and box), least recently used first.
 /// One cache for all tabs: kept per tab, 12 pages each, a few tabs on large pages could hold
@@ -1799,5 +1811,27 @@ mod svg_guard_tests {
         let many = "<g/>".repeat(super::SVG_MAX_TAGS + 1);
         assert!(!ok(format!("<svg>{many}</svg>").as_bytes()));
         assert!(ok(b"<svg><g/></svg>"));
+    }
+}
+
+#[cfg(test)]
+mod textload_decode_tests {
+    use super::decode_text;
+    use arke_core::text::TextEncoding;
+
+    #[test]
+    fn legacy_text_uses_the_detector() {
+        // GBK: "中文测试文本" (each character two bytes)
+        let bytes = [
+            0xD6, 0xD0, 0xCE, 0xC4, 0xB2, 0xE2, 0xCA, 0xD4, 0xCE, 0xC4, 0xB1, 0xBE,
+        ];
+        let (text, encoding) = decode_text(&bytes, &|_| "fallback".to_owned()).expect("text");
+        assert_eq!(encoding, TextEncoding::Legacy);
+        assert_eq!(text, "中文测试文本");
+    }
+
+    #[test]
+    fn binary_is_still_refused() {
+        assert!(decode_text(&[0, 1, 2, 3], &|_| String::new()).is_none());
     }
 }

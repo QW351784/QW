@@ -14,8 +14,8 @@ use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
 use crate::components::{CheckState, Checkbox};
 use crate::keynav::KeyStop as _;
-use crate::shell::{ATTR_HIDDEN, ATTR_READONLY};
 use crate::theme;
+use arke_core::batch_attr::AttrFlag;
 
 /// Width of the labels in the rows.
 const LABEL_W: gpui::Pixels = px(100.);
@@ -540,13 +540,13 @@ impl Properties {
             self.attribute_row(
                 "props-readonly",
                 t!("props.read_only").into_owned(),
-                ATTR_READONLY,
+                AttrFlag::ReadOnly.bit(),
                 cx,
             ),
             self.attribute_row(
                 "props-hidden",
                 t!("props.hidden").into_owned(),
-                ATTR_HIDDEN,
+                AttrFlag::Hidden.bit(),
                 cx,
             ),
         ];
