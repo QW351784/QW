@@ -429,6 +429,10 @@ pub(crate) struct PaneEdge {
     resized: bool,
     /// Pressed on the edge: where (x), and the pane's width then (until released).
     drag_start: Option<(Pixels, Pixels)>,
+    /// Bottom preview splitter: pressed at y and its height then.
+    bottom_start: Option<(Pixels, Pixels)>,
+    /// The bottom edge was dragged but the height is not saved yet.
+    bottom_resized: bool,
 }
 
 impl Explorer {
@@ -479,6 +483,9 @@ impl Explorer {
                 .map(|ghost| ghost.id("quick-look-leave")),
             screen: self.measured.screen,
             width: self.preview_w(),
+            bottom: self.measured.bottom_preview_h.is_some()
+                && self.display.preview_pane
+                && !self.display.preview_pos.is_right(),
             bordered: !self.hosts_shared_preview(),
             search_mode: self.search.mode,
             show_hidden: self.display.show_hidden,
@@ -910,6 +917,12 @@ impl Explorer {
 
     /// Width of the side preview this pane draws into: its own, or the split tab's shared one.
     fn preview_w(&self) -> Pixels {
+        if self.measured.bottom_preview_h.is_some()
+            && !self.display.preview_pos.is_right()
+            && !self.pane.split
+        {
+            return self.measured.paper_width;
+        }
         match self.pane.preview_host {
             Some(shared) if self.hosts_shared_preview() => shared.width,
             _ => self.measured.fit.preview_w,
@@ -1005,6 +1018,78 @@ impl Explorer {
             .render(hit, line)
     }
 
+    /// Splitter on the bottom preview's top edge: drag to change its height, double click to
+    /// return to the core default height.
+    pub(super) fn bottom_preview_resize_handle(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let hit = div().absolute().top(px(-3.)).left_0().right_0().h(px(6.));
+        let line = div()
+            .absolute()
+            .top(px(0.))
+            .left_0()
+            .right_0()
+            .h(px(1.))
+            .bg(theme::line());
+        Splitter::new("preview-bottom-resize", gpui::CursorStyle::ResizeRow)
+            .dragging(self.preview_edge.bottom_start.is_some())
+            .on_start(cx.listener(|this, e: &MouseDownEvent, window, cx| {
+                this.pressed_preview(window, cx);
+                let height = this
+                    .measured
+                    .bottom_preview_h
+                    .unwrap_or(theme::scaled_px(arke_core::previewpane::BOTTOM_DEFAULT_H));
+                this.preview_edge.bottom_start = Some((e.position.y, height));
+            }))
+            .on_double_click(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                this.pressed_preview(window, cx);
+                crate::prefs::set_preview_bottom_height(None, cx);
+                this.preview_edge.bottom_resized = true;
+                this.save_preview_bottom_height(cx);
+            }))
+            .on_drag(cx.listener(|this, e: &MouseMoveEvent, _, cx| {
+                this.drag_bottom_preview(e.position.y, cx);
+            }))
+            .on_end(cx.listener(|this, _: &DragEnd, _, cx| {
+                if this.preview_edge.bottom_start.take().is_some() {
+                    this.save_preview_bottom_height(cx);
+                    cx.notify();
+                }
+            }))
+            .render(hit, line)
+    }
+
+    /// The bottom preview's top edge moved to `y`: dragging up makes it taller.
+    fn drag_bottom_preview(&mut self, y: Pixels, cx: &mut Context<Self>) {
+        let Some((from, start)) = self.preview_edge.bottom_start else {
+            return;
+        };
+        let (area_w, area_h) = self.measured.bottom_area;
+        let want = start + (from - y);
+        let clamped = arke_core::previewpane::bottom_height(
+            f32::from(want.max(px(0.))),
+            f32::from(area_h),
+            f32::from(area_w),
+            false,
+        )
+        .unwrap_or(f32::from(theme::scaled_px(
+            arke_core::previewpane::BOTTOM_MIN_H,
+        )));
+        crate::prefs::set_preview_bottom_height(Some(px(clamped)), cx);
+        self.preview_edge.bottom_resized = true;
+        cx.notify();
+    }
+
+    /// Saves a dragged bottom preview height to the settings file.
+    pub(super) fn save_preview_bottom_height(&mut self, cx: &mut Context<Self>) {
+        if !std::mem::take(&mut self.preview_edge.bottom_resized) {
+            return;
+        }
+        let height = crate::prefs::stored_preview_bottom_height();
+        crate::settings::SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(|st| st.preview_bottom_height = height, cx);
+        });
+        cx.notify();
+    }
+
     /// A press on the preview's dividers, which go no further: what a press anywhere in the
     /// preview does (it leaves the path and filter boxes), and in split view the side becomes
     /// the active one.
@@ -1055,6 +1140,7 @@ impl Explorer {
         self.details.dragging()
             || self.column_view.drag.is_some()
             || self.preview_edge.drag_start.is_some()
+            || self.preview_edge.bottom_start.is_some()
             || self.preview.read(cx).split_held()
     }
 
@@ -1073,6 +1159,9 @@ impl Explorer {
     /// One switch (the Preview button's setting) controls both: in column view the preview
     /// column is the pane, and off leaves just the parent and current folder columns.
     pub(super) fn preview_shown(&self) -> bool {
+        if !self.display.preview_pos.is_right() && !self.pane.split {
+            return self.display.preview_pane && self.measured.bottom_preview_h.is_some();
+        }
         self.display.preview_pane && self.measured.fit.preview
     }
 
@@ -1089,10 +1178,17 @@ impl Explorer {
         if !self.preview_shown() {
             return None;
         }
+        let bottom = self.measured.bottom_preview_h.is_some()
+            && !self.display.preview_pos.is_right()
+            && !self.pane.split;
         let frame = || {
-            preview_frame(self.measured.fit.preview_w)
-                .border_l_1()
-                .border_color(theme::line())
+            if bottom {
+                div().relative().flex().flex_col().size_full()
+            } else {
+                preview_frame(self.measured.fit.preview_w)
+                    .border_l_1()
+                    .border_color(theme::line())
+            }
         };
         if self.quick_look.open {
             // Quick Look shows the item itself, but the pane keeps its room: the list behind it

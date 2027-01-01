@@ -825,6 +825,18 @@ pub(super) static ROWS: &[Row] = &[
     )
     .holds(on_off!(preview_pane)),
     Row::new(
+        (P::Browsing, G::Clicking, 82),
+        "preview-pos",
+        "settings.preview_pos",
+        files::preview_pos,
+    )
+    .sub()
+    .words(&["preview", "position", "bottom"])
+    .holds(plain!(preview_pos, |s| label_of(
+        &files::preview_pos_options(),
+        &s.preview_pos
+    ))),
+    Row::new(
         (P::Browsing, G::Clicking, 90),
         "bookmarks-bar",
         "settings.bookmarks_bar",

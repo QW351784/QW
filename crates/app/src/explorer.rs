@@ -1324,8 +1324,10 @@ pub(crate) struct DisplayPrefs {
     hidden_rules: u32,
     /// List density (settings, shared by all tabs).
     pub(crate) density: Density,
-    /// Preview pane on the right is open (settings).
+    /// Preview pane is open (settings).
     pub(crate) preview_pane: bool,
+    /// Preview pane sits at the right or bottom (settings).
+    pub(crate) preview_pos: arke_core::previewpane::PreviewPos,
     /// The tab strip is in the title bar (settings): the search is in the path box
     /// (`top_bar.rs`).
     pub(crate) search_in_path: bool,
@@ -1348,6 +1350,7 @@ impl DisplayPrefs {
             hidden_rules: arke_core::entry::hidden_rules_version(),
             density: settings.density,
             preview_pane: settings.preview_pane,
+            preview_pos: settings.preview_pos,
             search_in_path: top_bar::tabs_in_title_bar_of(settings),
             bar: crate::layout::Bar::of(settings),
         }
@@ -1716,6 +1719,7 @@ impl Explorer {
             self.preview_cue.fire();
         }
         self.display.preview_pane = settings.preview_pane;
+        self.display.preview_pos = settings.preview_pos;
         self.display.search_in_path = top_bar::tabs_in_title_bar_of(&settings);
         let bar = crate::layout::Bar::of(&settings);
         if self.display.bar != bar {

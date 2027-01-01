@@ -49,6 +49,8 @@ pub(crate) struct PreviewProps {
     pub(crate) screen: (gpui::Size<Pixels>, f32),
     /// Width of the side preview drawn into: the pane's own, or a split tab's shared one.
     pub(crate) width: Pixels,
+    /// The preview is the wide pane under the list, not the column at the right.
+    pub(crate) bottom: bool,
     /// The side preview is the pane's own, with a line along its left edge (a split tab's shared
     /// one sits on its own paper instead).
     pub(crate) bordered: bool,
@@ -1855,9 +1857,23 @@ pub(in crate::explorer) fn toggle_info(cx: &mut gpui::App) {
 impl Render for PreviewPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::redraw::drawing(cx.entity_id());
-        let frame = preview_frame(self.props.width).when(self.props.bordered, |frame| {
-            frame.border_l_1().border_color(theme::line())
-        });
+        let frame = if self.props.bottom {
+            div()
+                .w_full()
+                .h_full()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap(theme::s_12())
+                .p(theme::s_16())
+                .when(self.props.bordered, |frame| {
+                    frame.border_t_1().border_color(theme::line())
+                })
+        } else {
+            preview_frame(self.props.width).when(self.props.bordered, |frame| {
+                frame.border_l_1().border_color(theme::line())
+            })
+        };
         self.preview_column(frame, cx)
     }
 }

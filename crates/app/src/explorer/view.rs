@@ -102,6 +102,10 @@ pub(crate) struct Measured {
     bar_width: Pixels,
     /// Whether and how wide the preview pane fits at this width.
     pub(super) fit: layout::Fit,
+    /// Bottom preview pane height when it fits (`None`: hidden or at the right).
+    pub(super) bottom_preview_h: Option<Pixels>,
+    /// Area width and height the bottom preview is laid out in.
+    pub(super) bottom_area: (Pixels, Pixels),
     /// The list's width; decides whether columns and the filter box collapse.
     pub(super) pane_width: Pixels,
     /// Details (or search results) column geometry; `None` in the grid and the column view.
@@ -134,6 +138,8 @@ impl Measured {
             paper_width: theme::scaled_px(1000.),
             bar_width: theme::scaled_px(1000.),
             fit: layout::Fit::default(),
+            bottom_preview_h: None,
+            bottom_area: (px(0.), px(0.)),
             pane_width: theme::scaled_px(1000.),
             cols: None,
             header_x: Rc::default(),
@@ -251,6 +257,27 @@ impl Explorer {
             } else {
                 px(0.)
             };
+        // Bottom preview: laid out in the paper below the list, only for a single pane (a
+        // split tab keeps its shared side preview).
+        let want_bottom = self.display.preview_pane
+            && !self.display.preview_pos.is_right()
+            && !self.pane.split
+            && self.view_mode != ViewMode::Columns;
+        let area_w = self.measured.paper_width;
+        let area_h =
+            (window.viewport_size().height - theme::h_bar() - theme::paper_gap()).max(px(0.));
+        self.measured.bottom_area = (area_w, area_h);
+        self.measured.bottom_preview_h = if want_bottom {
+            let want = crate::prefs::preview_bottom_height().map_or_else(
+                || f32::from(theme::scaled_px(arke_core::previewpane::BOTTOM_DEFAULT_H)),
+                f32::from,
+            );
+            arke_core::previewpane::bottom_layout(f32::from(area_w), f32::from(area_h), want, false)
+                .pane_h
+                .map(px)
+        } else {
+            None
+        };
         // While a column divider is dragged, Name keeps its width: fitting it to the other
         // columns live would move the dragged column's left edge, which the drag measures from.
         // It fits again on release.
@@ -366,6 +393,7 @@ impl Render for Explorer {
                             )
                             .children(self.render_preview_appearing(window, cx)),
                     )
+                    .children(self.render_bottom_preview(window, cx))
                     .children((self.pane.split && self.pane.active).then(active_outline))
                     .children(searching.then(search_outline))
                     .children(self.render_toast_stack(cx)),
@@ -504,7 +532,9 @@ impl Explorer {
             columns_view: self.columns_active(),
             search: self.search.mode,
             // A split tab's preview pane is drawn once for the tab, not by each side.
-            wants_preview: self.display.preview_pane && (!self.pane.split || self.columns_active()),
+            wants_preview: self.display.preview_pane
+                && self.display.preview_pos.is_right()
+                && (!self.pane.split || self.columns_active()),
             preview_user: crate::prefs::preview_width(),
             parent_w: Self::parent_column_width(),
             current_w: crate::prefs::view_column_width(crate::prefs::ViewColumn::Current),
@@ -535,6 +565,9 @@ impl Explorer {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        if !self.display.preview_pos.is_right() {
+            return None;
+        }
         let pane = self.render_preview_pane()?;
         let description = crate::a11y::active()
             .then(|| self.preview_a11y_description(cx))
@@ -574,6 +607,46 @@ impl Explorer {
                     crate::motion::SLIDE_LG,
                     0.,
                 )
+                .into_any_element(),
+        )
+    }
+
+    /// Bottom preview pane: under the list, across the paper, with a splitter on its top edge.
+    fn render_bottom_preview(
+        &mut self,
+        _window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let height = self.measured.bottom_preview_h?;
+        let pane = self.render_preview_pane()?;
+        let description = crate::a11y::active()
+            .then(|| self.preview_a11y_description(cx))
+            .flatten();
+        Some(
+            div()
+                .id("preview-pane-bottom")
+                .debug_selector(|| "preview-pane-bottom".to_owned())
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                        this.cancel_path_edit(window, cx);
+                    }),
+                )
+                .a11y(gpui::Role::Region, t!("settings.preview"))
+                .when_some(
+                    description,
+                    gpui::StatefulInteractiveElement::aria_description,
+                )
+                .relative()
+                .flex()
+                .flex_none()
+                .w_full()
+                .h(height)
+                .child(pane)
+                .child(self.bottom_preview_resize_handle(cx))
+                .when_some(self.current_path().map(Path::to_path_buf), |d, here| {
+                    accept_drops_into(d, here, cx)
+                })
                 .into_any_element(),
         )
     }

@@ -32,6 +32,8 @@ static POINT_TO_SELECT: AtomicBool = AtomicBool::new(true);
 static WIDTHS: [AtomicU32; Col::ALL.len()] = [const { AtomicU32::new(0) }; Col::ALL.len()];
 /// Dragged preview pane width (px, 0 = automatic).
 static PREVIEW_W: AtomicU32 = AtomicU32::new(0);
+/// Dragged height of the bottom preview pane (px, 0 = the core default).
+static PREVIEW_BOTTOM_H: AtomicU32 = AtomicU32::new(0);
 /// Dragged share of the preview pane's height for its content (thousandths, 0 = automatic).
 static PREVIEW_SPLIT: AtomicU32 = AtomicU32::new(0);
 /// The preview pane's details are folded away, so the preview takes their room (#180).
@@ -455,6 +457,30 @@ pub(crate) fn set_preview_width(width: Option<Pixels>, cx: &mut App) {
     }
 }
 
+/// Height the bottom preview pane was dragged to (`None`: the core default).
+pub(crate) fn preview_bottom_height() -> Option<Pixels> {
+    match PREVIEW_BOTTOM_H.load(Ordering::Relaxed) {
+        0 => None,
+        h => Some(px(h as f32)),
+    }
+}
+
+/// Sets the bottom preview pane height while dragging (`None` goes back to the default);
+/// every window redraws it on change. The caller clamps it and saves it on release.
+pub(crate) fn set_preview_bottom_height(height: Option<Pixels>, cx: &mut App) {
+    let value = height.map_or(0, |h| f32::from(h).round().max(1.) as u32);
+    if PREVIEW_BOTTOM_H.swap(value, Ordering::Relaxed) != value {
+        note_change(cx);
+    }
+}
+
+/// Current bottom preview height for saving (`None` if the default).
+pub(crate) fn stored_preview_bottom_height() -> Option<u16> {
+    u16::try_from(PREVIEW_BOTTOM_H.load(Ordering::Relaxed))
+        .ok()
+        .filter(|&h| h != 0)
+}
+
 /// Smallest and largest share (thousandths) of the preview pane's height the content may take
 /// when dragged: the name and details below keep room, and the content stays big enough to drag
 /// back.
@@ -663,6 +689,8 @@ pub(crate) fn apply(settings: &Settings, cx: &mut App) {
     }
     let preview = settings.preview_width.map_or(0, u32::from);
     changed |= PREVIEW_W.swap(preview, Ordering::Relaxed) != preview;
+    let bottom_h = settings.preview_bottom_height.map_or(0, u32::from);
+    changed |= PREVIEW_BOTTOM_H.swap(bottom_h, Ordering::Relaxed) != bottom_h;
     // Clamped like a drag: a hand-edited value can't hide the name and details or the content.
     let split = settings.preview_split.map_or(0, |v| {
         u32::from(v).clamp(PREVIEW_SPLIT_RANGE.0, PREVIEW_SPLIT_RANGE.1)

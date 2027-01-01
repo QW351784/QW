@@ -2757,6 +2757,70 @@ settings.point_to_select:
   it: Seleziona un elemento quando il puntatore vi si ferma sopra
   pl: Zaznacz element, gdy wskaźnik na nim spoczywa
   uk: Вибирати елемент, коли на ньому зупиняється вказівник
+settings.preview_pos:
+  en: "Preview position"
+  zh-TW: "預覽位置"
+  zh-CN: "预览位置"
+  de: "Vorschauposition"
+  es: "Posición de la vista previa"
+  pt-BR: "Posição da visualização"
+  ja: "プレビューの位置"
+  ru: "Положение области предпросмотра"
+  fr: "Position de l’aperçu"
+  ko: "미리 보기 위치"
+  th: "ตำแหน่งแสดงตัวอย่าง"
+  vi: Vị trí xem trước
+  it: Posizione anteprima
+  pl: Położenie podglądu
+  uk: Положення області перегляду
+settings.preview_pos_desc:
+  en: "Show the preview pane beside the list or below it"
+  zh-TW: "在清單右側或下方顯示預覽窗格"
+  zh-CN: "在列表右侧或下方显示预览窗格"
+  de: "Vorschau rechts neben oder unter der Liste anzeigen"
+  es: "Mostrar la vista previa junto a la lista o debajo"
+  pt-BR: "Mostrar a visualização ao lado ou abaixo da lista"
+  ja: "一覧の右または下にプレビューを表示します"
+  ru: "Показывать предпросмотр справа от списка или под ним"
+  fr: "Afficher l’aperçu à côté de la liste ou en dessous"
+  ko: "목록 옆 또는 아래에 미리 보기 표시"
+  th: "แสดงบานหน้าต่างแสดงตัวอย่างข้างหรือใต้รายการ"
+  vi: Hiển thị khung xem trước bên cạnh hoặc bên dưới danh sách
+  it: Mostra l’anteprima accanto o sotto l’elenco
+  pl: Pokazuj podgląd obok lub poniżej listy
+  uk: Показувати область перегляду поруч зі списком або під ним
+settings.preview_pos_right:
+  en: "Right"
+  zh-TW: "右側"
+  zh-CN: "右侧"
+  de: "Rechts"
+  es: "Derecha"
+  pt-BR: Direita
+  ja: "右"
+  ru: "Справа"
+  fr: Droite
+  ko: "오른쪽"
+  th: "ขวา"
+  vi: Bên phải
+  it: Destra
+  pl: Prawo
+  uk: Праворуч
+settings.preview_pos_bottom:
+  en: "Bottom"
+  zh-TW: "下方"
+  zh-CN: "下方"
+  de: "Unten"
+  es: "Abajo"
+  pt-BR: Abaixo
+  ja: "下"
+  ru: "Снизу"
+  fr: Bas
+  ko: "아래"
+  th: "ด้านล่าง"
+  vi: Bên dưới
+  it: In basso
+  pl: Dół
+  uk: Знизу
 settings.preview:
   en: Preview pane
   zh-TW: 預覽窗格

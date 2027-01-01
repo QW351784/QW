@@ -1005,8 +1005,12 @@ pub(crate) struct Settings {
     /// What closing the last tab does (#253, #255).
     pub(crate) last_tab: LastTabAction,
     pub(crate) density: Density,
-    /// Preview pane on the right.
+    /// Preview pane is open.
     pub(crate) preview_pane: bool,
+    /// Preview pane sits at the right or below the list.
+    pub(crate) preview_pos: arke_core::previewpane::PreviewPos,
+    /// Dragged height of the bottom preview pane, at 100% scale.
+    pub(crate) preview_bottom_height: Option<u16>,
     /// The bookmarks bar under the tabs.
     pub(crate) bookmarks_bar: bool,
     /// External preview program: Space hands the item to this command line instead of opening
@@ -1392,6 +1396,8 @@ impl Default for Settings {
             last_tab: LastTabAction::default(),
             density: Density::default(),
             preview_pane: false,
+            preview_pos: arke_core::previewpane::PreviewPos::Right,
+            preview_bottom_height: None,
             bookmarks_bar: false,
             external_preview: String::new(),
             external_preview_switch: String::new(),

@@ -211,6 +211,7 @@ impl Workspace {
         let shared = if split
             && !home(tab.active_pane)
             && active.display.preview_pane
+            && active.display.preview_pos.is_right()
             && !active.columns_active()
         {
             let mins = [0, 1].map(|i| tab.panes[i].view.read(cx).bare_list_width());

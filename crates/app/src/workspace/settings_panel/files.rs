@@ -12,6 +12,7 @@ use super::rows::{
 };
 use super::{Page, SettingsPanel};
 use arke_core::nav_anim::FolderAnimPref;
+use arke_core::previewpane::PreviewPos;
 
 use crate::assets::Icon;
 use crate::explorer::drop_policy::DragDefault;
@@ -236,6 +237,29 @@ pub(super) fn folder_anim(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEl
             &folder_anim_options(),
             p.s.folder_anim,
             |st, v| st.folder_anim = v,
+            p.ui,
+        ),
+    )
+}
+
+/// Preview pane placement choices.
+pub(super) fn preview_pos_options() -> [(PreviewPos, Cow<'static, str>); 2] {
+    [
+        (PreviewPos::Right, t!("settings.preview_pos_right")),
+        (PreviewPos::Bottom, t!("settings.preview_pos_bottom")),
+    ]
+}
+
+pub(super) fn preview_pos(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Preview,
+        t!("settings.preview_pos"),
+        Some(t!("settings.preview_pos_desc")),
+        choice(
+            "preview-pos",
+            &preview_pos_options(),
+            p.s.preview_pos,
+            |st, v| st.preview_pos = v,
             p.ui,
         ),
     )
