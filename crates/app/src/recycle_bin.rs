@@ -48,7 +48,10 @@ use rust_i18n::t;
 use arke_core::filetype::{FileKind, kind_for_extension};
 use arke_core::filter::FieldMatch;
 use arke_core::format::{format_count, format_size};
-use arke_core::recycle_bin::{band_selection, click_selection, command_targets, inverted};
+use arke_core::recycle_bin::{
+    BinBackend, DeleteReport, band_selection, click_selection, command_targets, delete_through,
+    inverted, key_of,
+};
 use arke_core::sort::{MAX_SORT_KEYS, SortColumn};
 use arke_core::{Entry, EntryKind};
 
@@ -1729,7 +1732,20 @@ impl RecycleBin {
             let result = match (job, &to) {
                 (Job::Restore, Some(dest)) => shell.recycle_restore_to(&items, dest, owner),
                 (Job::Restore, None) => shell.recycle_restore(&items, owner),
-                (Job::Purge, _) => shell.recycle_purge(&items, &progress),
+                (Job::Purge, _) => {
+                    let outcome = std::sync::Mutex::new(None);
+                    let backend = ShellBin {
+                        shell: &*shell,
+                        items: &items,
+                        progress: &progress,
+                        outcome: &outcome,
+                    };
+                    let keys: Vec<String> = items.iter().map(|item| item.now.clone()).collect();
+                    let report = delete_through(&backend, &keys);
+                    let answer =
+                        std::mem::take(&mut *outcome.lock().unwrap_or_else(|e| e.into_inner()));
+                    answer.unwrap_or_else(|| outcome_from_report(&report))
+                }
             };
             let _ = tx.send((result, restoring.map(Restoring::over)));
         });
@@ -1801,6 +1817,61 @@ impl RecycleBin {
         })
         .detach();
     }
+}
+
+/// The Recycle Bin as [`delete_through`] sees it: lists the bin's physical `$R` paths through the
+/// shell and permanently deletes the chosen ones, keeping the shell's own result for the caller.
+struct ShellBin<'a> {
+    shell: &'a dyn Shell,
+    items: &'a [RecycledItem],
+    progress: &'a OpProgress,
+    outcome: &'a std::sync::Mutex<Option<Result<OpOutcome, ShellError>>>,
+}
+
+impl BinBackend for ShellBin<'_> {
+    fn list_keys(&self) -> anyhow::Result<Vec<String>> {
+        let mut keys = Vec::new();
+        self.shell
+            .recycle_bin(&mut |batch| {
+                keys.extend(batch.into_iter().map(|item| item.now));
+                true
+            })
+            .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+        Ok(keys)
+    }
+
+    fn delete_keys(&self, keys: &[String]) -> anyhow::Result<()> {
+        let picked: Vec<RecycledItem> = self
+            .items
+            .iter()
+            .filter(|item| keys.contains(&key_of(&item.now)))
+            .cloned()
+            .collect();
+        let result = self.shell.recycle_purge(&picked, self.progress);
+        let failed = result
+            .as_ref()
+            .err()
+            .map(ToString::to_string)
+            .unwrap_or_default();
+        *self.outcome.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
+        if failed.is_empty() {
+            Ok(())
+        } else {
+            Err(anyhow::anyhow!(failed))
+        }
+    }
+}
+
+/// The outcome when the shell's own answer was lost: only a clean verified report counts as done.
+fn outcome_from_report(report: &DeleteReport) -> Result<OpOutcome, ShellError> {
+    if report.all_done() {
+        return Ok(OpOutcome::Done);
+    }
+    let why = report
+        .error
+        .clone()
+        .unwrap_or_else(|| "recycle bin verification failed".into());
+    Err(ShellError::Io(std::io::Error::other(why)))
 }
 
 /// What the page says once a restore or permanent delete of `count` items ended with `result`:
