@@ -205,6 +205,9 @@ pub(crate) struct Properties {
     /// Expected checksum pasted by the user, for comparing with the computed SHA-256.
     hash_expected_input: Entity<TextInput>,
     hash_expected: String,
+    /// Edits the shortcut hot key shown for a `.lnk` file; Enter writes it back.
+    hotkey_input: Entity<TextInput>,
+    hotkey_error: Option<String>,
     /// A rename under way, and what is asked about it.
     rename: rename::Rename,
     space: Option<Space>,
@@ -235,6 +238,45 @@ pub(crate) struct Properties {
     /// The title last given to the window (`render`).
     shown_title: String,
     _subscriptions: Vec<Subscription>,
+}
+
+impl Properties {
+    /// Parses the hot-key box and writes it to the `.lnk` named by the loaded properties.
+    fn apply_hotkey(&mut self, cx: &mut Context<Self>) {
+        let Some((path, current)) = self
+            .loaded
+            .as_ref()
+            .and_then(|l| l.rows.first().map(|r| r.path.clone()))
+            .map(|p| (p, self.loaded.as_ref().and_then(|l| l.hotkey).unwrap_or(0)))
+        else {
+            return;
+        };
+        let text = self.hotkey_input.read(cx).text().trim().to_string();
+        let word = if text.is_empty() {
+            0
+        } else {
+            match arke_core::hotkey::parse(&text) {
+                Some(word) => word,
+                None => {
+                    self.hotkey_error = Some(t!("props.hotkey_invalid").into_owned());
+                    cx.notify();
+                    return;
+                }
+            }
+        };
+        if word != current {
+            if let Err(e) = self.services.shell.set_shortcut_hotkey(&path, word) {
+                self.hotkey_error = Some(e.to_string());
+                cx.notify();
+                return;
+            }
+            if let Some(loaded) = &mut self.loaded {
+                loaded.hotkey = (word != 0).then_some(word);
+            }
+        }
+        self.hotkey_error = None;
+        cx.notify();
+    }
 }
 
 impl Drop for Properties {
@@ -288,6 +330,8 @@ impl Properties {
         });
         let hash_expected_input =
             cx.new(|cx| TextInput::new(t!("props.hash_expected_hint").to_string(), cx).key_stop());
+        let hotkey_input =
+            cx.new(|cx| TextInput::new(t!("props.shortcut_hotkey").to_string(), cx).key_stop());
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         let input_focus = name_input.read(cx).focus_handle(cx);
@@ -308,6 +352,25 @@ impl Properties {
                         if this.name_error.take().is_some() {
                             cx.notify();
                         }
+                    }
+                },
+            ),
+            cx.subscribe_in(
+                &hotkey_input,
+                window,
+                |this, _, event: &InputEvent, _, cx| {
+                    if matches!(event, InputEvent::Confirm) {
+                        this.apply_hotkey(cx);
+                    } else if matches!(event, InputEvent::Cancel) {
+                        if let Some(loaded) = &this.loaded {
+                            let text = loaded
+                                .hotkey
+                                .map_or_else(String::new, arke_core::hotkey::text);
+                            this.hotkey_input
+                                .update(cx, |input, cx| input.set_text(text, cx));
+                        }
+                        this.hotkey_error = None;
+                        cx.notify();
                     }
                 },
             ),
@@ -359,6 +422,8 @@ impl Properties {
             name,
             hash_expected_input,
             hash_expected: String::new(),
+            hotkey_input,
+            hotkey_error: None,
             rename: rename::Rename::default(),
             space: None,
             counting: Counting::Running,
@@ -462,7 +527,12 @@ impl Properties {
     fn handle(&mut self, msg: Msg, cx: &mut Context<Self>) {
         match msg {
             Msg::Loaded(loaded) => {
+                let text = loaded
+                    .hotkey
+                    .map_or_else(String::new, arke_core::hotkey::text);
                 self.loaded = Some(*loaded);
+                self.hotkey_input
+                    .update(cx, |input, cx| input.set_text(text, cx));
             }
             Msg::TableTime(volume, time) => {
                 use crate::settings::TableTime;

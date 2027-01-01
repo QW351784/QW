@@ -313,17 +313,40 @@ impl Properties {
                 rows.push(problem_text("props-app-error", e));
             }
         }
-        if let Some(hotkey) = self
-            .loaded
-            .as_ref()
-            .and_then(|l| l.hotkey)
-            .map(arke_core::hotkey::text)
-            .filter(|t| !t.is_empty())
+        if self.loaded.as_ref().is_some_and(|l| l.hotkey.is_some())
+            || self.hotkey_input.read(cx).text().trim().is_empty() && self.hotkey_error.is_some()
         {
+            let input = div()
+                .id("props-hotkey-box")
+                .w_full()
+                .h(theme::h_ctl())
+                .px(theme::s_8())
+                .flex()
+                .items_center()
+                .rounded(theme::r_8())
+                .bg(theme::surface())
+                .border_1()
+                .border_color(theme::line_strong())
+                .text_size(theme::fs_12())
+                .child(self.hotkey_input.clone());
+            let value = div()
+                .flex()
+                .flex_col()
+                .gap(theme::s_4())
+                .child(input)
+                .when_some(self.hotkey_error.clone(), |d, error| {
+                    d.child(
+                        div()
+                            .text_size(theme::fs_12())
+                            .text_color(theme::danger())
+                            .child(error),
+                    )
+                })
+                .into_any_element();
             rows.push(field(
                 t!("props.shortcut_hotkey").into_owned(),
-                div().child(hotkey).into_any_element(),
-                ROW_H,
+                value,
+                ROW_H + 8.,
             ));
         }
         if let Some(target) = self.loaded.as_ref().and_then(|l| l.target.clone()) {
