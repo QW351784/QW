@@ -158,6 +158,15 @@ impl Explorer {
         if self.path_bar.on_home() && text.trim().is_empty() {
             return;
         }
+        // Explorer's address-field rules: tidy drive/UNC separators, expand a leading `~` against
+        // the user's folder, then `%NAME%` variables; the shell expander below keeps its own
+        // platform handling for anything left.
+        let text = arke_core::addrcmd::tidy_typed_path(&text);
+        let home = std::env::var("USERPROFILE").unwrap_or_default();
+        let text = arke_core::addrcmd::expand_home(&text, &home).unwrap_or(text);
+        let text = arke_core::addrcmd::expand_vars(&text, &|name| {
+            std::env::var(name).ok().filter(|value| !value.is_empty())
+        });
         if let Some(page) = self.typed_web_page(&text, cx) {
             crate::workspace::update_page::open_url(&page, cx);
             return;
@@ -241,6 +250,11 @@ impl Explorer {
     /// other routes, and never for a remote location or one in an archive.
     fn may_be_namespace_path(&self, typed: &str, target: &Path) -> bool {
         let typed = arke_core::path::unquote(typed);
+        // Places that can only be paths (drive roots, a trailing separator, shell: addresses,
+        // aliases and web addresses) never need the shell's namespace check.
+        if arke_core::addrcmd::is_plain_place(typed) {
+            return false;
+        }
         let rooted = typed.starts_with(['\\', '/', '.']) || typed.contains(':');
         if rooted
             || self.path_bar.on_home()
@@ -315,11 +329,10 @@ impl Explorer {
             if shell.is_namespace_path(&typed) {
                 hand_to_explorer(shell.as_ref(), &typed, &tx);
             } else if let Err(e) = shell.run_in(&typed, &dir) {
-                let program = typed
-                    .split_whitespace()
-                    .next()
-                    .unwrap_or_default()
-                    .to_string();
+                let program = arke_core::addrcmd::split_command(&typed)
+                    .first()
+                    .map(|reading| reading.program.clone())
+                    .unwrap_or_default();
                 let _ = tx.send(AppEvent::Notice(Err(t!(
                     "error.command_failed",
                     name = program,
@@ -339,11 +352,10 @@ impl Explorer {
         let tx = self.events_tx.clone();
         spawn_thread("run-command", move || {
             if let Err(e) = shell.run_in(&command, &dir) {
-                let program = command
-                    .split_whitespace()
-                    .next()
-                    .unwrap_or_default()
-                    .to_string();
+                let program = arke_core::addrcmd::split_command(&command)
+                    .first()
+                    .map(|reading| reading.program.clone())
+                    .unwrap_or_default();
                 let _ = tx.send(AppEvent::Notice(Err(t!(
                     "error.command_failed",
                     name = program,
