@@ -1837,7 +1837,21 @@ impl PreviewPane {
                     }),
             )
             .children((!info_hidden).then(|| self.preview_split_handle(cx)))
-            .when(self.props.bottom, |d| d.child(self.preview_wide_handle(cx)))
+            .when(self.props.bottom, |d| {
+                d.child(self.preview_wide_handle(cx)).when_some(
+                    (f32::from(self.props.width) >= arke_core::previewpane::ACTIONS_RIGHT_FROM_W)
+                        .then(|| Self::pane_actions(preview, cx)),
+                    |d, actions| {
+                        d.child(
+                            div()
+                                .absolute()
+                                .top(theme::s_12())
+                                .right(theme::s_12())
+                                .child(actions),
+                        )
+                    },
+                )
+            })
             .child(div().flex_none().child(self.pane_title(preview, cx)))
             .child(self.pane_info_block(preview, cx))
             .into_any_element()
