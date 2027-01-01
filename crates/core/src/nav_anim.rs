@@ -18,6 +18,8 @@
 
 use std::path::Path;
 
+use serde::{Deserialize, Serialize};
+
 use crate::history::Location;
 
 /// Slide direction for a folder content transition.
@@ -64,7 +66,8 @@ impl NavTransition {
 }
 
 /// The user's folder content-transition setting.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum FolderAnimPref {
     /// No content animation.
     Off,

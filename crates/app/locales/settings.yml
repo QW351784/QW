@@ -4231,6 +4231,134 @@ settings.swipe_nav_desc:
   it: Scorri a sinistra o a destra con due dita sul touchpad
   pl: Przesuń dwoma palcami w lewo lub w prawo na touchpadzie
   uk: Проведіть двома пальцями вліво або вправо по сенсорній панелі
+settings.folder_anim:
+  en: "Folder transition"
+  zh-TW: "資料夾轉場"
+  zh-CN: "文件夹切换动画"
+  de: "Ordnerübergang"
+  es: "Transición de carpeta"
+  pt-BR: "Transição de pasta"
+  ja: "フォルダーの切り替え"
+  ru: "Переход между папками"
+  fr: "Transition de dossier"
+  ko: "폴더 전환"
+  th: "การเปลี่ยนโฟลเดอร์"
+  vi: Hiệu ứng chuyển thư mục
+  it: Transizione cartella
+  pl: Przejście folderu
+  uk: Перехід між папками
+settings.folder_anim_desc:
+  en: "Slide animation when the folder content changes"
+  zh-TW: "資料夾內容變更時滑動顯示"
+  zh-CN: "打开其他文件夹时列表滑动切换"
+  de: "Schiebeanimation beim Wechsel des Ordnerinhalts"
+  es: "Animación al cambiar el contenido de la carpeta"
+  pt-BR: "Animação ao mudar o conteúdo da pasta"
+  ja: "フォルダーの内容が変わるときにスライド表示"
+  ru: "Слайд-анимация при смене содержимого папки"
+  fr: "Animation de glissement lors du changement de dossier"
+  ko: "폴더 내용이 바뀔 때 슬라이드 애니메이션"
+  th: "แอนิเมชันเลื่อนเมื่อเปลี่ยนเนื้อหาโฟลเดอร์"
+  vi: Hiệu ứng trượt khi nội dung thư mục thay đổi
+  it: Animazione di scorrimento al cambio di cartella
+  pl: Animacja przesuwania przy zmianie zawartości folderu
+  uk: Анімація ковзання під час зміни вмісту папки
+settings.folder_anim_off:
+  en: "Off"
+  zh-TW: "關閉"
+  zh-CN: "关闭"
+  de: "Aus"
+  es: "Desactivado"
+  pt-BR: Desligado
+  ja: "オフ"
+  ru: "Выкл."
+  fr: Désactivé
+  ko: "끔"
+  th: "ปิด"
+  vi: Tắt
+  it: Disattivato
+  pl: Wyłączone
+  uk: Вимкнено
+settings.folder_anim_auto:
+  en: "Automatic"
+  zh-TW: "自動"
+  zh-CN: "自动"
+  de: "Automatisch"
+  es: "Automático"
+  pt-BR: Automático
+  ja: "自動"
+  ru: "Автоматически"
+  fr: Automatique
+  ko: "자동"
+  th: "อัตโนมัติ"
+  vi: Tự động
+  it: Automatico
+  pl: Automatycznie
+  uk: Автоматично
+settings.folder_anim_bottom_to_top:
+  en: "Bottom to top"
+  zh-TW: "由下往上"
+  zh-CN: "从下到上"
+  de: "Unten nach oben"
+  es: "De abajo arriba"
+  pt-BR: De baixo para cima
+  ja: "下から上"
+  ru: "Снизу вверх"
+  fr: De bas en haut
+  ko: "아래에서 위로"
+  th: "ล่างขึ้นบน"
+  vi: Từ dưới lên
+  it: Dal basso verso l'alto
+  pl: Od dołu do góry
+  uk: Знизу вгору
+settings.folder_anim_top_to_bottom:
+  en: "Top to bottom"
+  zh-TW: "由上往下"
+  zh-CN: "从上到下"
+  de: "Oben nach unten"
+  es: "De arriba abajo"
+  pt-BR: De cima para baixo
+  ja: "上から下"
+  ru: "Сверху вниз"
+  fr: De haut en bas
+  ko: "위에서 아래로"
+  th: "บนลงล่าง"
+  vi: Từ trên xuống
+  it: Dall'alto verso il basso
+  pl: Od góry do dołu
+  uk: Зверху вниз
+settings.folder_anim_right_to_left:
+  en: "Right to left"
+  zh-TW: "由右往左"
+  zh-CN: "从右到左"
+  de: "Rechts nach links"
+  es: "De derecha a izquierda"
+  pt-BR: Da direita para a esquerda
+  ja: "右から左"
+  ru: "Справа налево"
+  fr: De droite à gauche
+  ko: "오른쪽에서 왼쪽으로"
+  th: "ขวาไปซ้าย"
+  vi: Từ phải sang trái
+  it: Da destra verso sinistra
+  pl: Od prawej do lewej
+  uk: Зправа наліво
+settings.folder_anim_left_to_right:
+  en: "Left to right"
+  zh-TW: "由左往右"
+  zh-CN: "从左到右"
+  de: "Links nach rechts"
+  es: "De izquierda a derecha"
+  pt-BR: Da esquerda para a direita
+  ja: "左から右"
+  ru: "Слева направо"
+  fr: De gauche à droite
+  ko: "왼쪽에서 오른쪽으로"
+  th: "ซ้ายไปขวา"
+  vi: Từ trái sang phải
+  it: Da sinistra verso destra
+  pl: Od lewej do prawej
+  uk: Зліва направо
 settings.fast_recycle:
   en: "Fast Recycle Bin"
   zh-TW: "快速丟回收筒"

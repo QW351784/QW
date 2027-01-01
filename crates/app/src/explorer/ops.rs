@@ -3866,6 +3866,15 @@ impl Explorer {
         if follow.elevated && follow.job.is_none() {
             self.admin_dialog_answered(false);
         }
+        // A renamed item on the shelf follows its new path.
+        if matches!(&result, Ok(OpOutcome::Done))
+            && let Some(FileOp::Rename { path, new_name }) = follow.op.as_deref()
+        {
+            let to = path.with_file_name(new_name);
+            crate::shelf::ShelfStore::global(cx).update(cx, |store, cx| {
+                store.relocate(path, &to, cx);
+            });
+        }
         // Delete, copy and move change free space, so refresh the sidebar capacity bars.
         self.refresh_disk_space();
         if verb == "recycle.restore" {

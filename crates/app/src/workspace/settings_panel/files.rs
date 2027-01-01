@@ -11,6 +11,8 @@ use super::rows::{
     card, choice, command_field, set, sub_row, sub_row_with, switch, text_button, two_controls,
 };
 use super::{Page, SettingsPanel};
+use arke_core::nav_anim::FolderAnimPref;
+
 use crate::assets::Icon;
 use crate::explorer::drop_policy::DragDefault;
 use crate::settings::{NavScope, Settings, SettingsStore};
@@ -200,6 +202,45 @@ on_off_line!(
     "swipe-nav",
     swipe_nav
 );
+/// Folder content slide transition choices.
+pub(super) fn folder_anim_options() -> [(FolderAnimPref, Cow<'static, str>); 6] {
+    [
+        (FolderAnimPref::Off, t!("settings.folder_anim_off")),
+        (FolderAnimPref::Auto, t!("settings.folder_anim_auto")),
+        (
+            FolderAnimPref::BottomToTop,
+            t!("settings.folder_anim_bottom_to_top"),
+        ),
+        (
+            FolderAnimPref::TopToBottom,
+            t!("settings.folder_anim_top_to_bottom"),
+        ),
+        (
+            FolderAnimPref::RightToLeft,
+            t!("settings.folder_anim_right_to_left"),
+        ),
+        (
+            FolderAnimPref::LeftToRight,
+            t!("settings.folder_anim_left_to_right"),
+        ),
+    ]
+}
+
+pub(super) fn folder_anim(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Refresh,
+        t!("settings.folder_anim"),
+        Some(t!("settings.folder_anim_desc")),
+        choice(
+            "folder-anim",
+            &folder_anim_options(),
+            p.s.folder_anim,
+            |st, v| st.folder_anim = v,
+            p.ui,
+        ),
+    )
+}
+
 on_off_row!(
     preview_pane,
     Icon::Preview,

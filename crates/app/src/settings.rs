@@ -1166,6 +1166,8 @@ pub(crate) struct Settings {
     pub(crate) nav_scope: NavScope,
     /// A two-finger swipe left or right on a precision touchpad goes back or forward (#70).
     pub(crate) swipe_nav: bool,
+    /// Folder content slide transition: off, context-aware, or one fixed direction.
+    pub(crate) folder_anim: arke_core::nav_anim::FolderAnimPref,
     /// Same-drive Recycle Bin moves done directly instead of through the Windows
     /// engine (`platform/src/windows/fast_recycle.rs`).
     pub(crate) fast_recycle: bool,
@@ -1455,6 +1457,7 @@ impl Default for Settings {
             single_window: true,
             nav_scope: NavScope::AcrossTabs,
             swipe_nav: true,
+            folder_anim: arke_core::nav_anim::FolderAnimPref::Off,
             fast_recycle: true,
             fast_copy: true,
             language: Language::default(),

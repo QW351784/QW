@@ -98,6 +98,21 @@ impl Shelf {
         self.items.clear();
     }
 
+    /// Replaces a renamed item's path, as `arke_core::shelf::Shelf::relocate` does. Returns
+    /// whether a shelf item was updated.
+    pub(crate) fn relocate(&mut self, from: &Path, to: &Path) -> bool {
+        let Some(ix) = self.position(from) else {
+            return false;
+        };
+        if folder_key(from) == folder_key(to) {
+            return false;
+        }
+        let item = &mut self.items[ix];
+        item.path = to.to_path_buf();
+        item.missing = false;
+        true
+    }
+
     /// Paths of the items that still exist, for copying or moving.
     pub(crate) fn present(&self) -> Vec<PathBuf> {
         self.items
@@ -361,6 +376,15 @@ impl ShelfStore {
         }
     }
 
+    /// Keeps a shelf item pointing at a file or folder renamed in a pane.
+    pub(crate) fn relocate(&mut self, from: &Path, to: &Path, cx: &mut Context<Self>) {
+        if self.shelf.relocate(from, to) {
+            self.edited = true;
+            self.schedule_save(cx);
+            cx.notify();
+        }
+    }
+
     /// These items are being moved somewhere; once the move is done (and they're gone from the
     /// old place) they leave the shelf.
     pub(crate) fn note_moving(&mut self, paths: &[PathBuf]) {
@@ -498,6 +522,16 @@ mod tests {
         shelf.add((0..MAX_ITEMS + 5).map(|n| (p(&format!(r"C:\f{n}")), false)));
         assert_eq!(shelf.len(), MAX_ITEMS);
         assert_eq!(shelf.items()[0].path, p(r"C:\f5"));
+    }
+
+    #[test]
+    fn a_renamed_item_keeps_its_shelf_place() {
+        let mut shelf = Shelf::default();
+        shelf.add([(p(r"C:\Work\old.txt"), false)]);
+        assert!(shelf.relocate(Path::new(r"c:\work\OLD.TXT"), Path::new(r"C:\Work\new.txt")));
+        assert_eq!(shelf.items()[0].path, p(r"C:\Work\new.txt"));
+        assert!(!shelf.items()[0].missing);
+        assert!(!shelf.relocate(Path::new(r"C:\Work\missing.txt"), Path::new(r"C:\Work\x")));
     }
 
     #[test]

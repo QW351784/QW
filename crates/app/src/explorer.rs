@@ -935,6 +935,12 @@ struct PendingNav {
     fresh: bool,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct NavAnim {
+    pub(crate) kind: arke_core::nav_anim::NavTransition,
+    pub(crate) started: std::time::Instant,
+}
+
 #[derive(Default, Clone, Copy, Debug)]
 pub(crate) struct Metrics {
     pub(crate) first_frame: Option<Duration>,
@@ -1189,7 +1195,8 @@ pub(crate) struct Explorer {
     pub(crate) pane: PaneInfo,
     /// Dual pane folder compare: how this pane's items differ from the other side's, by name.
     /// Dropped on navigation.
-    pub(crate) compare: Option<Arc<std::collections::HashMap<Arc<str>, arke_core::compare::Mark>>>,
+    pub(crate) compare:
+        Option<Arc<std::collections::HashMap<Arc<str>, arke_core::panecompare::Mark>>>,
     /// What the last presses and clicks on items left for the next one: a selection to narrow
     /// on release, a slow second click's rename, point to select's timer.
     press: Press,
@@ -1197,6 +1204,8 @@ pub(crate) struct Explorer {
     pub(crate) preview_cue: crate::motion::Cue,
     /// The user just picked another layout: the list brightens in.
     pub(crate) view_cue: crate::motion::Cue,
+    /// Slide transition of the list after opening another folder (`arke_core::nav_anim`).
+    pub(crate) nav_anim: Option<NavAnim>,
     /// Space-bar Quick Look, open or fading out (`preview.rs` keeps it).
     pub(crate) quick_look: preview::QuickLook,
     /// The external preview program's preview, as Arke believes it to be (`preview.rs` keeps it).
@@ -1587,6 +1596,7 @@ impl Explorer {
             press: Press::default(),
             preview_cue: crate::motion::Cue::default(),
             view_cue: crate::motion::Cue::default(),
+            nav_anim: None,
             quick_look: preview::QuickLook::default(),
             external_look: preview::ExternalLook::default(),
             #[cfg(test)]

@@ -3,9 +3,10 @@
 //!
 //! - **Synchronized browsing** (Ctrl+Shift+S): going into a subfolder or up in the active pane
 //!   repeats the same relative move in the other pane, when that folder exists there.
-//! - **Compare folders** (Ctrl+Shift+D): marks items that only one side has or that differ in size
-//!   or modified time (`arke_core::compare`, run off the UI thread). Stops when either pane goes
-//!   to another folder; refreshes when a listing changes.
+//! - **Compare folders** (Ctrl+Shift+D): marks items that only one side has or that differ in kind,
+//!   size or modified time; files of equal size and time are read in the background and marked
+//!   when their bytes differ (`arke_core::panecompare`, run off the UI thread). Stops when either
+//!   pane goes to another folder; refreshes when a listing changes.
 //! - **Saved workspaces**: the open tabs, with their splits, folders and the folders expanded in
 //!   their lists, saved under a name (`saved_workspaces.rs`). Opening one replaces the open tabs;
 //!   pinned tabs stay. One is changed only when asked ("Update with current tabs", #445).
@@ -227,11 +228,50 @@ impl Workspace {
         if tab.compare.as_ref().is_some_and(|c| c.seen == Some(key)) {
             return;
         }
-        let work = cx
-            .background_executor()
-            .spawn(async move { arke_core::compare::compare(&left, &right) });
+        let left_dir = tab.panes[0]
+            .view
+            .read(cx)
+            .current_path()
+            .map(Path::to_path_buf);
+        let right_dir = tab.panes[1]
+            .view
+            .read(cx)
+            .current_path()
+            .map(Path::to_path_buf);
+        let work = cx.background_executor().spawn(async move {
+            use arke_core::panecompare::{self, ContentChecks, Item, Mark};
+            let left_items: Vec<Item> = left.iter().map(Item::of).collect();
+            let right_items: Vec<Item> = right.iter().map(Item::of).collect();
+            let mut checks = ContentChecks::new();
+            if let (Some(left_dir), Some(right_dir)) = (&left_dir, &right_dir) {
+                for pair in panecompare::content_pairs(&left_items, &right_items, &checks) {
+                    let a = left_dir.join(&pair.left_name);
+                    let b = right_dir.join(&pair.right_name);
+                    if let Ok(Some(same)) =
+                        panecompare::same_content(&a, &b, &mut |_| {}, &|| false)
+                    {
+                        checks.insert(pair.key.clone(), pair.checked(same));
+                    }
+                }
+            }
+            let comparison = panecompare::compare(&left_items, &right_items, &checks);
+            let side = |entries: &[arke_core::Entry], marks: &panecompare::Marks| {
+                entries
+                    .iter()
+                    .filter_map(|entry| {
+                        marks
+                            .get(&entry.name)
+                            .map(|mark| (Arc::clone(&entry.name), mark))
+                    })
+                    .collect::<std::collections::HashMap<Arc<str>, Mark>>()
+            };
+            (
+                side(&left, &comparison.left),
+                side(&right, &comparison.right),
+            )
+        });
         let task = cx.spawn(async move |this, cx| {
-            let result = work.await;
+            let (left_marks, right_marks) = work.await;
             let _ = this.update(cx, |this, cx| {
                 // Still comparing the same listings?
                 let current = this
@@ -244,8 +284,8 @@ impl Workspace {
                     return;
                 }
                 let [left, right] = views;
-                left.update(cx, |e, cx| e.set_compare(Some(Arc::new(result.left)), cx));
-                right.update(cx, |e, cx| e.set_compare(Some(Arc::new(result.right)), cx));
+                left.update(cx, |e, cx| e.set_compare(Some(Arc::new(left_marks)), cx));
+                right.update(cx, |e, cx| e.set_compare(Some(Arc::new(right_marks)), cx));
             });
         });
         self.tabs[self.active].compare = Some(CompareState {

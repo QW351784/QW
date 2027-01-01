@@ -1,7 +1,7 @@
 //! GPUI tests for tabs and dual pane: tab cycling, pinned tabs, saved workspaces, synchronized
 //! browsing and folder compare (`workspace.rs`, `workspace/saved.rs`, `explorer/compare.rs`).
 
-use arke_core::compare::Mark;
+use arke_core::panecompare::Mark;
 use std::sync::Arc;
 
 use super::*;

@@ -14,8 +14,8 @@ use arke_core::{
 use gpui::{Context, ScrollStrategy};
 
 use super::{
-    AppEvent, DeltaMerge, ErrorAction, Explorer, ExplorerEvent, FailedNav, PendingNav, StartClock,
-    cloud, short_path, spawn_thread,
+    AppEvent, DeltaMerge, ErrorAction, Explorer, ExplorerEvent, FailedNav, NavAnim, PendingNav,
+    StartClock, cloud, short_path, spawn_thread,
 };
 use crate::shell::{Place, PlaceKind};
 
@@ -283,7 +283,7 @@ impl Explorer {
                 if let Some(pending) = self.pending.take_if(|p| p.generation == generation) {
                     let folder_view = pending.folder_view;
                     let kind = pending.kind;
-                    let stepped = self.commit_navigation(pending, &path, sorted_by);
+                    let stepped = self.commit_navigation(pending, &path, sorted_by, cx);
                     self.folder_view_on_commit(folder_view, cx);
                     cx.emit(ExplorerEvent::Navigated {
                         path: path.clone(),
@@ -874,7 +874,13 @@ impl Explorer {
     }
 
     /// Returns whether the history recorded a step (a new folder, not back, forward or refresh).
-    fn commit_navigation(&mut self, pending: PendingNav, path: &Path, sorted_by: SortSpec) -> bool {
+    fn commit_navigation(
+        &mut self,
+        pending: PendingNav,
+        path: &Path,
+        sorted_by: SortSpec,
+        cx: &mut Context<Self>,
+    ) -> bool {
         self.failed = None;
         let previous = self.model.as_ref().map(|m| m.path.clone());
         // A page over the pane (Home) is what is left, not the folder under it.
@@ -882,6 +888,25 @@ impl Explorer {
         // Where the pane was: the page over it, else the folder.
         let from = self.here();
         let to = Location::Folder(path.to_path_buf());
+        let anim = if pending.kind != NavKind::Refresh && !pending.fresh {
+            let pref = crate::settings::SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .folder_anim;
+            from.as_ref()
+                .and_then(|from| arke_core::nav_anim::classify_navigation(from, &to))
+                .and_then(|kind| kind.apply_pref(pref))
+                // Columns pans sideways already; horizontal slides would fight it.
+                .filter(|kind| {
+                    !(kind.is_horizontal() && self.view_mode == super::ViewMode::Columns)
+                })
+        } else {
+            None
+        };
+        self.nav_anim = anim.map(|kind| NavAnim {
+            kind,
+            started: std::time::Instant::now(),
+        });
         let stepped = pending.kind == NavKind::New
             && !pending.fresh
             && from.as_ref().is_some_and(|from| *from != to);

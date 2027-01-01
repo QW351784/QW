@@ -664,14 +664,40 @@ impl Explorer {
             .flex_1()
             .min_h_0()
             .child(self.render_list(window, cx));
-        // Styled in place from the cue's clock: the list is never wrapped, so a click made while
-        // it brightens still lands.
-        let Some(t) = self.view_cue.progress() else {
-            return list.into_any_element();
+        // Styled in place from the cues' clocks: the list is never wrapped, so a click made while
+        // it brightens or slides still lands.
+        let mut opacity = match self.view_cue.progress() {
+            Some(t) => {
+                window.request_animation_frame();
+                FLOOR + (1. - FLOOR) * crate::motion::ease_out(t)
+            }
+            None => 1.,
         };
-        window.request_animation_frame();
-        list.opacity(FLOOR + (1. - FLOOR) * crate::motion::ease_out(t))
-            .into_any_element()
+        let mut dx = 0.;
+        let mut dy = 0.;
+        if let Some(anim) = self.nav_anim {
+            let duration = anim.kind.duration_ms() as f32;
+            let t = anim.started.elapsed().as_secs_f32() * 1000. / duration;
+            if t >= 1. {
+                self.nav_anim = None;
+            } else {
+                window.request_animation_frame();
+                let frame = arke_core::nav_anim::frame(anim.kind, t);
+                dx = frame.dx;
+                dy = frame.dy;
+                opacity *= frame.opacity;
+            }
+        }
+        let list = if dx != 0. || dy != 0. {
+            list.relative().left(gpui::px(dx)).top(gpui::px(dy))
+        } else {
+            list
+        };
+        if (opacity - 1.).abs() > f32::EPSILON {
+            list.opacity(opacity).into_any_element()
+        } else {
+            list.into_any_element()
+        }
     }
 }
 

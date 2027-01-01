@@ -1,13 +1,13 @@
 //! Dual pane tools on each pane: the synchronized browsing and compare toggles next to the split
 //! button, the badges a folder comparison puts on items, and the "N differ · Select" chip.
 //!
-//! The comparison itself is `arke_core::compare`, run by `Workspace` (it sees both panes); a pane
+//! The comparison itself is `arke_core::panecompare`, run by `Workspace` (it sees both panes); a pane
 //! only shows the marks it was handed and drops them when it moves to another folder.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use arke_core::compare::Mark;
+use arke_core::panecompare::Mark;
 use gpui::{AnyElement, App, ClickEvent, Context, SharedString, Window, div, prelude::*, svg};
 use rust_i18n::t;
 
@@ -170,6 +170,9 @@ pub(super) fn compare_badge(mark: Option<Mark>) -> Option<impl IntoElement> {
         Mark::Newer => (t!("compare.newer"), theme::diff_changed()),
         Mark::Older => (t!("compare.older"), theme::diff_changed()),
         Mark::Differs => (t!("compare.differs"), theme::diff_changed()),
+        Mark::KindDiffers => (t!("compare.differs"), theme::diff_changed()),
+        Mark::ContentDiffers => (t!("compare.differs"), theme::diff_changed()),
+        Mark::DiffersInside => (t!("compare.differs"), theme::diff_changed()),
     };
     Some(
         div()

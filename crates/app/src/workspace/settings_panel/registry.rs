@@ -807,6 +807,17 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["touchpad", "gesture"])
     .holds(on_off!(swipe_nav)),
     Row::new(
+        (P::Browsing, G::Clicking, 75),
+        "folder-anim",
+        "settings.folder_anim",
+        files::folder_anim,
+    )
+    .words(&["animation", "transition", "slide"])
+    .holds(plain!(folder_anim, |s| label_of(
+        &files::folder_anim_options(),
+        &s.folder_anim
+    ))),
+    Row::new(
         (P::Browsing, G::Clicking, 80),
         "preview",
         "settings.preview",
