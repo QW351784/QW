@@ -7358,3 +7358,37 @@ settings.reset_undo:
   it: Annulla
   pl: Cofnij
   uk: Скасувати
+
+
+settings.auto_column_widths:
+  en: Auto-fit column widths
+  zh-TW: 自動調整欄寬
+  zh-CN: 自动调整列宽
+  de: Spaltenbreiten automatisch anpassen
+  es: Ajustar anchos de columna automáticamente
+  pt-BR: Ajustar larguras das colunas automaticamente
+  ja: 列幅を自動調整
+  ru: Автоподбор ширины столбцов
+  fr: Ajuster automatiquement la largeur des colonnes
+  ko: 열 너비 자동 맞춤
+  th: ปรับความกว้างคอลัมน์อัตโนมัติ
+  vi: Tự động điều chỉnh độ rộng cột
+  it: Adatta automaticamente la larghezza delle colonne
+  pl: Automatyczne dopasowanie szerokości kolumn
+  uk: Автоматичне підлаштування ширини стовпців
+settings.auto_column_widths_desc:
+  en: Columns you have not resized fit the widest visible value in the current folder.
+  zh-TW: 未手動調整的欄位會依目前資料夾可見內容自動調整寬度。
+  zh-CN: 未手动调整的列会按当前文件夹可见内容自动调整宽度。
+  de: Nicht manuell geänderte Spalten passen sich an den breitesten sichtbaren Wert im aktuellen Ordner an.
+  es: Las columnas que no hayas redimensionado se ajustan al valor visible más ancho de la carpeta actual.
+  pt-BR: As colunas que você não redimensionou se ajustam ao valor visível mais largo da pasta atual.
+  ja: 手動で変更していない列は、現在のフォルダで見える最も長い値に合わせて調整されます。
+  ru: Столбцы, ширину которых вы не меняли, подстраиваются под самое длинное видимое значение в текущей папке.
+  fr: Les colonnes que vous n'avez pas redimensionnées s'adaptent à la valeur visible la plus large du dossier actuel.
+  ko: 직접 너비를 조정하지 않은 열은 현재 폴더에서 보이는 가장 긴 값에 맞춰집니다.
+  th: คอลัมน์ที่คุณยังไม่ได้ปรับขนาดจะมีขนาดพอดีกับค่าที่มองเห็นได้ยาวที่สุดในโฟลเดอร์ปัจจุบัน
+  vi: Các cột bạn chưa đổi kích thước sẽ tự khớp với giá trị hiển thị dài nhất trong thư mục hiện tại.
+  it: Le colonne che non hai ridimensionato si adattano al valore visibile più largo nella cartella corrente.
+  pl: Kolumny, których nie zmieniano szerokości, dopasowują się do najdłuższej widocznej wartości w bieżącym folderze.
+  uk: Стовпці, ширину яких ви не змінювали, підлаштовуються під найдовше видиме значення в поточній папці.

@@ -66,6 +66,10 @@ pub(super) struct DetailsView {
     link_targets: LinkTargets,
     /// Dates as their columns show them (see [`DateTexts`]); drawing reads them through `&self`.
     dates: RefCell<DateTexts>,
+    /// Fitted widths of untouched Details columns for the listing they were measured on.
+    auto_widths: [Option<Pixels>; Col::ALL.len()],
+    /// Listing pointer, length, shown columns and display scale the widths belong to.
+    auto_key: Option<(usize, usize, [bool; Col::ALL.len()], u32)>,
 }
 
 impl DetailsView {
@@ -75,6 +79,8 @@ impl DetailsView {
             drag: None,
             link_targets: LinkTargets::default(),
             dates: RefCell::default(),
+            auto_widths: [None; Col::ALL.len()],
+            auto_key: None,
         }
     }
 
@@ -126,6 +132,11 @@ impl Explorer {
 
     /// `col`'s width here: the folder's own (#732), or the app-wide one.
     pub(super) fn col_width(&self, col: Col) -> Pixels {
+        if self.folder_columns().is_none() && self.col_user_width(col).is_none() {
+            if let Some(width) = self.details.auto_widths[col as usize] {
+                return width;
+            }
+        }
         self.folder_columns()
             .map_or_else(|| crate::prefs::width(col), |own| own.width(col))
     }
@@ -566,6 +577,44 @@ impl Explorer {
             Col::ALL.map(crate::prefs::stored_width)
         );
         crate::prefs::save_widths(cx);
+    }
+
+    /// Updates the fitted widths of untouched Details columns when "Auto-fit column widths" is
+    /// on (Settings › Files). Measured once per listing and shown-column set, bounded to the rows
+    /// on screen; a column the user dragged keeps its own width.
+    pub(crate) fn sync_auto_widths(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let on = crate::settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .auto_column_widths;
+        let applicable = on
+            && self.folder_columns().is_none()
+            && !self.search.mode
+            && self.view_mode == ViewMode::Details
+            && self.failed.is_none();
+        let Some(view) = applicable.then(|| self.view()).flatten() else {
+            if self.details.auto_key.take().is_some() {
+                self.details.auto_widths = [None; Col::ALL.len()];
+            }
+            return;
+        };
+        let shown = Col::ALL.map(|col| self.col_shown(col));
+        let scale = window.scale_factor().to_bits();
+        let key = (Arc::as_ptr(&view) as usize, view.len(), shown, scale);
+        if self.details.auto_key == Some(key) {
+            return;
+        }
+        let mut widths = [None; Col::ALL.len()];
+        for col in self.detail_columns() {
+            if col == Col::Name || self.col_user_width(col).is_some() {
+                continue;
+            }
+            if let Some(width) = self.content_width(col, window) {
+                widths[col as usize] = Some(col.clamp(width));
+            }
+        }
+        self.details.auto_widths = widths;
+        self.details.auto_key = Some(key);
     }
 
     /// A divider was double-clicked, or "Size column to fit" chosen on the header's menu (#1398):

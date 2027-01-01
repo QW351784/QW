@@ -286,6 +286,7 @@ impl Explorer {
             .holds_name()
             .then(|| self.measured.cols.map(|c| c.name))
             .flatten();
+        self.sync_auto_widths(window, cx);
         self.measured.cols = self.compute_columns(held_name);
         self.measured.header_x.set(None);
         self.poll_pending_create(cx);

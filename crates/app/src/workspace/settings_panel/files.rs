@@ -204,6 +204,13 @@ on_off_line!(
     compare_subfolders
 );
 on_off_line!(
+    auto_column_widths,
+    t!("settings.auto_column_widths"),
+    Some(t!("settings.auto_column_widths_desc")),
+    "auto-column-widths",
+    auto_column_widths
+);
+on_off_line!(
     swipe_nav,
     t!("settings.swipe_nav"),
     Some(t!("settings.swipe_nav_desc")),

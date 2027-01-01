@@ -846,6 +846,14 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["compare", "subfolder", "folder"])
     .holds(on_off!(compare_subfolders)),
     Row::new(
+        (P::Browsing, G::Clicking, 86),
+        "auto-column-widths",
+        "settings.auto_column_widths",
+        files::auto_column_widths,
+    )
+    .words(&["columns", "width", "details", "fit"])
+    .holds(on_off!(auto_column_widths)),
+    Row::new(
         (P::Browsing, G::Clicking, 90),
         "bookmarks-bar",
         "settings.bookmarks_bar",
