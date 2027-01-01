@@ -31,8 +31,13 @@ pub(crate) enum FileDiffEvent {
 pub(crate) struct FileDiffDialog {
     left_name: String,
     right_name: String,
+    left_path: PathBuf,
+    right_path: PathBuf,
+    left_text: String,
+    right_text: String,
     left: Vec<String>,
     right: Vec<String>,
+    hunk: usize,
     diff: LineDiff,
     problem: Option<String>,
     focus: FocusHandle,
@@ -78,12 +83,16 @@ impl FileDiffDialog {
         let left_name = name_of(&left);
         let right_name = name_of(&right);
         let mut problem = None;
+        let mut left_text = String::new();
+        let mut right_text = String::new();
         let mut left_lines = Vec::new();
         let mut right_lines = Vec::new();
         match (read_text(&left), read_text(&right)) {
             (Ok(a), Ok(b)) => {
                 left_lines = a.lines().map(str::to_owned).collect();
                 right_lines = b.lines().map(str::to_owned).collect();
+                left_text = a;
+                right_text = b;
             }
             (Err(e), _) | (_, Err(e)) => problem = Some(e),
         }
@@ -96,9 +105,14 @@ impl FileDiffDialog {
         let dialog = Self {
             left_name,
             right_name,
+            left_path: left,
+            right_path: right,
+            left_text,
+            right_text,
             left: left_lines,
             right: right_lines,
             diff,
+            hunk: 0,
             problem,
             focus: cx.focus_handle(),
         };
@@ -108,6 +122,47 @@ impl FileDiffDialog {
 
     fn close(&mut self, cx: &mut Context<Self>) {
         cx.emit(FileDiffEvent::Closed);
+    }
+
+    fn recompute(&mut self) {
+        self.left = self.left_text.lines().map(str::to_owned).collect();
+        self.right = self.right_text.lines().map(str::to_owned).collect();
+        self.diff = arke_core::filediff::diff_lines(&self.left, &self.right, &|| false)
+            .unwrap_or_else(LineDiff::default);
+        self.hunk = self.hunk.min(self.diff.hunks.len().saturating_sub(1));
+    }
+
+    fn copy_hunk(&mut self, from: arke_core::filediff::Side, cx: &mut Context<Self>) {
+        use arke_core::filediff::{Side, copy_block};
+        if self.hunk >= self.diff.hunks.len() {
+            return;
+        }
+        let Some(updated) = copy_block(
+            &self.left_text,
+            &self.right_text,
+            &self.diff,
+            self.hunk,
+            from,
+        ) else {
+            return;
+        };
+        let (path, text) = match from {
+            Side::Left => (&self.right_path, updated),
+            Side::Right => (&self.left_path, updated),
+        };
+        if let Err(error) = std::fs::write(path, &text) {
+            self.problem =
+                Some(t!("file_diff.save_failed", error = error.to_string()).into_owned());
+            cx.notify();
+            return;
+        }
+        match from {
+            Side::Left => self.right_text = text,
+            Side::Right => self.left_text = text,
+        }
+        self.problem = None;
+        self.recompute();
+        cx.notify();
     }
 
     fn line<'a>(lines: &'a [String], number: Option<u32>) -> &'a str {
@@ -223,14 +278,73 @@ impl Render for FileDiffDialog {
             .focus_scope(&self.focus)
             .on_action(cx.listener(|this, _: &FileDiffClose, _, cx| this.close(cx)))
             .child(
-                div().text_color(theme::text_muted()).child(
-                    t!(
-                        "file_diff.summary",
-                        removed = self.diff.removed,
-                        added = self.diff.added
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(theme::s_8())
+                    .child(
+                        div().flex_1().text_color(theme::text_muted()).child(
+                            t!(
+                                "file_diff.summary",
+                                removed = self.diff.removed,
+                                added = self.diff.added
+                            )
+                            .into_owned(),
+                        ),
                     )
-                    .into_owned(),
-                ),
+                    .when(!self.diff.hunks.is_empty(), |d| {
+                        let total = self.diff.hunks.len();
+                        let hunk = self.hunk;
+                        d.child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(theme::s_4())
+                                .child(Button::new("diff-prev", "‹").on_click(cx.listener(
+                                    move |this, _: &ClickEvent, _, cx| {
+                                        this.hunk = if this.hunk == 0 {
+                                            total.saturating_sub(1)
+                                        } else {
+                                            this.hunk - 1
+                                        };
+                                        cx.notify();
+                                    },
+                                )))
+                                .child(div().text_color(theme::text_muted()).child(format!(
+                                    "{}/{}",
+                                    hunk + 1,
+                                    total
+                                )))
+                                .child(Button::new("diff-next", "›").on_click(cx.listener(
+                                    move |this, _: &ClickEvent, _, cx| {
+                                        this.hunk = (this.hunk + 1) % total.max(1);
+                                        cx.notify();
+                                    },
+                                )))
+                                .child(
+                                    Button::new(
+                                        "diff-left-to-right",
+                                        t!("file_diff.copy_to_right").into_owned(),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _: &ClickEvent, _, cx| {
+                                            this.copy_hunk(arke_core::filediff::Side::Left, cx);
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    Button::new(
+                                        "diff-right-to-left",
+                                        t!("file_diff.copy_to_left").into_owned(),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _: &ClickEvent, _, cx| {
+                                            this.copy_hunk(arke_core::filediff::Side::Right, cx);
+                                        },
+                                    )),
+                                ),
+                        )
+                    }),
             )
             .child(body)
             .when(crate::a11y::active(), |d| {

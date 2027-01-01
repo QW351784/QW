@@ -4347,3 +4347,39 @@ file_diff.truncated:
   fr: Seules les premières lignes sont affichées.
   ko: 앞부분의 행만 표시됩니다.
   th: แสดงเฉพาะบรรทัดแรกๆ เท่านั้น
+file_diff.copy_to_right:
+  en: Copy to right
+  zh-CN: 复制到右侧
+  zh-TW: 複製到右側
+  de: Nach rechts kopieren
+  es: Copiar a la derecha
+  pt-BR: Copiar para a direita
+  ja: 右へコピー
+  ru: Копировать вправо
+  fr: Copier vers la droite
+  ko: 오른쪽으로 복사
+  th: คัดลอกไปทางขวา
+file_diff.copy_to_left:
+  en: Copy to left
+  zh-CN: 复制到左侧
+  zh-TW: 複製到左側
+  de: Nach links kopieren
+  es: Copiar a la izquierda
+  pt-BR: Copiar para a esquerda
+  ja: 左へコピー
+  ru: Копировать влево
+  fr: Copier vers la gauche
+  ko: 왼쪽으로 복사
+  th: คัดลอกไปทางซ้าย
+file_diff.save_failed:
+  en: "Could not save: %{error}"
+  zh-CN: "保存失败：%{error}"
+  zh-TW: "儲存失敗：%{error}"
+  de: "Speichern fehlgeschlagen: %{error}"
+  es: "No se pudo guardar: %{error}"
+  pt-BR: "Não foi possível salvar: %{error}"
+  ja: "保存できませんでした: %{error}"
+  ru: "Не удалось сохранить: %{error}"
+  fr: "Échec de l’enregistrement : %{error}"
+  ko: "저장할 수 없습니다: %{error}"
+  th: "บันทึกไม่สำเร็จ: %{error}"
