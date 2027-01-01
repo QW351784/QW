@@ -9,8 +9,8 @@ use std::sync::Arc;
 
 use arke_core::bookmarks::Bookmark as Item;
 use gpui::{
-    AnyElement, ClickEvent, Context, Entity, Focusable as _, Render, SharedString, Subscription,
-    Window, div, prelude::*, px, svg,
+    AnyElement, ClickEvent, Context, Entity, Focusable as _, MouseButton, MouseDownEvent, Render,
+    SharedString, Subscription, Window, div, prelude::*, px, svg,
 };
 use rust_i18n::t;
 
@@ -151,6 +151,23 @@ impl Workspace {
                     if is_folder {
                         let expanded = open == Some(ix);
                         chip = chip
+                            .on_mouse_down(
+                                MouseButton::Right,
+                                cx.listener(move |this, e: &MouseDownEvent, _, cx| {
+                                    cx.stop_propagation();
+                                    let items = vec![
+                                        (
+                                            t!("bookmarks.rename").to_string().into(),
+                                            super::sidebar::SidebarAction::BookmarkRename(ix, None),
+                                        ),
+                                        (
+                                            t!("bookmarks.remove").to_string().into(),
+                                            super::sidebar::SidebarAction::BookmarkRemove(ix, None),
+                                        ),
+                                    ];
+                                    this.open_sidebar_menu(e.position, items, cx);
+                                }),
+                            )
                             .when(expanded, |d| d.bg(theme::wash_strong()))
                             .child(
                                 svg()
@@ -374,6 +391,29 @@ impl Workspace {
                         let renaming_here = renaming.as_ref().is_some_and(|(t, _)| *t == target_id);
                         div()
                             .id(("bookmark-child", child_ix))
+                            .on_mouse_down(
+                                MouseButton::Right,
+                                cx.listener(move |this, e: &MouseDownEvent, _, cx| {
+                                    cx.stop_propagation();
+                                    let items = vec![
+                                        (
+                                            t!("bookmarks.rename").to_string().into(),
+                                            super::sidebar::SidebarAction::BookmarkRename(
+                                                ix,
+                                                Some(child_ix),
+                                            ),
+                                        ),
+                                        (
+                                            t!("bookmarks.remove").to_string().into(),
+                                            super::sidebar::SidebarAction::BookmarkRemove(
+                                                ix,
+                                                Some(child_ix),
+                                            ),
+                                        ),
+                                    ];
+                                    this.open_sidebar_menu(e.position, items, cx);
+                                }),
+                            )
                             .a11y_button(name.clone())
                             .on_drag(
                                 DraggedBookmark {
@@ -504,7 +544,7 @@ impl Workspace {
     }
 
     /// Starts an in-place rename of `target`, like renaming a pinned tab.
-    fn start_bookmark_rename(
+    pub(super) fn start_bookmark_rename(
         &mut self,
         target: BookmarkTarget,
         window: &mut Window,
@@ -566,7 +606,7 @@ impl Workspace {
     }
 
     /// Removes a bookmark, closing the expanded folder when its own row goes.
-    fn remove_bookmark(&mut self, at: Vec<usize>, cx: &mut Context<Self>) {
+    pub(super) fn remove_bookmark(&mut self, at: Vec<usize>, cx: &mut Context<Self>) {
         if let Some(&first) = at.first() {
             match self.bookmarks_open {
                 Some(open) if open == first && at.len() == 1 => self.bookmarks_open = None,

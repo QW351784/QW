@@ -101,7 +101,9 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::MoveToList(_) => Icon::ViewList,
         A::MoveToTiles(_) => Icon::ViewGrid,
         A::HidePlace(_) | A::HideHomePart(_) => Icon::EyeOff,
-        A::RenamePlace(_) | A::RenameFavorite(_) | A::RenameTab(_) => Icon::Rename,
+        A::RenamePlace(_) | A::RenameFavorite(_) | A::RenameTab(_) | A::BookmarkRename(..) => {
+            Icon::Rename
+        }
         A::ShelfToHere { is_move: false } => Icon::Copy,
         A::ShelfReveal(_) | A::HistoryJump { .. } | A::TimelineStep { .. } => Icon::Folder,
         A::EjectDrive(_) => Icon::ArrowUp,
@@ -114,6 +116,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         | A::ForgetRemote(_)
         | A::RemoveRecent(_)
         | A::ShelfRemove(_)
+        | A::BookmarkRemove(..)
         | A::ShelfClear
         | A::CloseTab(_)
         | A::CloseSide(_) => Icon::Close,
@@ -180,7 +183,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::RestoreAllRecycled => "restore_all",
         A::MoveToList(_) => "move_list",
         A::MoveToTiles(_) => "move_tiles",
-        A::RenamePlace(_) | A::RenameFavorite(_) => "rename",
+        A::RenamePlace(_) | A::RenameFavorite(_) | A::BookmarkRename(..) => "rename",
         A::DisconnectDrive(_) => "disconnect",
         A::EjectDrive(_) => "eject",
         A::FormatDrive(_) => "format",
@@ -235,6 +238,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         | A::HistoryJump { .. }
         | A::TimelineStep { .. }
         | A::SwitchToTab(_)
+        | A::BookmarkRemove(..)
         | A::NewTab
         | A::OpenWorkspaces
         | A::OpenWorkspace { .. }
@@ -279,8 +283,10 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::ShelfReveal(_) => 0,
         A::TogglePin(_)
         | A::TogglePinFile(_)
+        | A::BookmarkRemove(..)
         | A::MoveToList(_)
         | A::MoveToTiles(_)
+        | A::BookmarkRename(..)
         | A::RenamePlace(_)
         | A::RenameFavorite(_)
         | A::HidePlace(_)

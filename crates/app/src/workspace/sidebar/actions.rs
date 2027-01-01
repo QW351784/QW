@@ -97,6 +97,22 @@ impl Workspace {
         match action {
             // Its row opens a submenu (`submenu.rs`).
             SidebarAction::MoreOptions(_) => {}
+            SidebarAction::BookmarkRename(folder, child) => {
+                let target = match child {
+                    Some(child) => {
+                        crate::workspace::bookmarks_bar::BookmarkTarget::Child(folder, child)
+                    }
+                    None => crate::workspace::bookmarks_bar::BookmarkTarget::Top(folder),
+                };
+                self.start_bookmark_rename(target, window, cx);
+            }
+            SidebarAction::BookmarkRemove(folder, child) => {
+                let at = match child {
+                    Some(child) => vec![folder, child],
+                    None => vec![folder],
+                };
+                self.remove_bookmark(at, cx);
+            }
             SidebarAction::ShelfToHere { .. }
             | SidebarAction::ShelfClear
             | SidebarAction::ShelfRemove(_)

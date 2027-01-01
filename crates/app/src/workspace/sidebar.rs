@@ -149,6 +149,10 @@ pub(super) enum SidebarAction {
     RenamePlace(PathBuf),
     /// Give a favorite a name of its own, shown on its tile or row (#259).
     RenameFavorite(PathBuf),
+    /// Rename a bookmark on the bookmarks bar (`folder`, and its child link when nested).
+    BookmarkRename(usize, Option<usize>),
+    /// Remove a bookmark on the bookmarks bar (`folder`, and its child link when nested).
+    BookmarkRemove(usize, Option<usize>),
     /// Take a place (a drive, the user folder, a cloud folder, a WSL distribution, a Windows
     /// folder) off the sidebar on its own (#670, #688, #855, #947, #376); "Show hidden items" in
     /// the sidebar's menus puts it back.
