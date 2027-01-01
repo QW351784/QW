@@ -457,6 +457,9 @@ pub(crate) fn set_preview_width(width: Option<Pixels>, cx: &mut App) {
     }
 }
 
+static PREVIEW_WIDE_SPLIT: AtomicU32 = AtomicU32::new(0);
+static PREVIEW_ACTIONS_W: AtomicU32 = AtomicU32::new(0);
+
 /// Height the bottom preview pane was dragged to (`None`: the core default).
 pub(crate) fn preview_bottom_height() -> Option<Pixels> {
     match PREVIEW_BOTTOM_H.load(Ordering::Relaxed) {
@@ -475,6 +478,36 @@ pub(crate) fn set_preview_bottom_height(height: Option<Pixels>, cx: &mut App) {
 }
 
 /// Current bottom preview height for saving (`None` if the default).
+
+/// The share of the wide bottom preview's room kept by the picture, when the line was dragged.
+pub(crate) fn preview_wide_split() -> Option<f32> {
+    let bits = PREVIEW_WIDE_SPLIT.load(Ordering::Relaxed);
+    (bits != 0).then(|| f32::from_bits(bits))
+}
+
+/// The width of the wide bottom preview's actions column, when the line was dragged.
+pub(crate) fn preview_actions_w() -> Option<f32> {
+    let bits = PREVIEW_ACTIONS_W.load(Ordering::Relaxed);
+    (bits != 0).then(|| f32::from_bits(bits))
+}
+
+/// Remembers the share dragged in the wide bottom preview.
+#[allow(dead_code)]
+pub(crate) fn set_preview_wide_split(share: Option<f32>, cx: &mut App) {
+    let bits = share.map_or(0, f32::to_bits);
+    if PREVIEW_WIDE_SPLIT.swap(bits, Ordering::Relaxed) != bits {
+        note_change(cx);
+    }
+}
+
+/// Remembers the actions width dragged in the wide bottom preview.
+#[allow(dead_code)]
+pub(crate) fn set_preview_actions_w(width: Option<f32>, cx: &mut App) {
+    let bits = width.map_or(0, f32::to_bits);
+    if PREVIEW_ACTIONS_W.swap(bits, Ordering::Relaxed) != bits {
+        note_change(cx);
+    }
+}
 pub(crate) fn stored_preview_bottom_height() -> Option<u16> {
     u16::try_from(PREVIEW_BOTTOM_H.load(Ordering::Relaxed))
         .ok()

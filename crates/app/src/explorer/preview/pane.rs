@@ -464,6 +464,27 @@ pub(super) fn hugged_frame_h(
 impl PreviewPane {
     /// Width of the pane's preview frame (the pane minus its padding).
     pub(super) fn pane_frame_w(&self) -> Pixels {
+        if self.props.bottom
+            && let Some(preview) = &self.preview
+        {
+            use arke_core::previewpane::{VisualKind, inner_split_actions};
+            let kind = match known_kind(&preview.path, &preview.entry) {
+                FileKind::Audio => VisualKind::Audio,
+                FileKind::Video | FileKind::Pdf => VisualKind::Wide,
+                _ if Self::has_text(&preview.body) => VisualKind::Compact,
+                _ => VisualKind::Picture,
+            };
+            let h = crate::prefs::preview_bottom_height()
+                .map_or(arke_core::previewpane::BOTTOM_DEFAULT_H, f32::from);
+            let inner = inner_split_actions(
+                f32::from(self.props.width),
+                h,
+                kind,
+                crate::prefs::preview_wide_split(),
+                crate::prefs::preview_actions_w(),
+            );
+            return px(inner.visual_w);
+        }
         (self.props.width - theme::s_16() * 2.).max(px(1.))
     }
 
