@@ -1,6 +1,8 @@
 name: build-windows-x64
 
 on:
+  push:
+    branches: [port/disk-usage-panel, main]
   workflow_dispatch:
 
 permissions:
