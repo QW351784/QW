@@ -313,9 +313,7 @@ impl Properties {
                 rows.push(problem_text("props-app-error", e));
             }
         }
-        if self.loaded.as_ref().is_some_and(|l| l.hotkey.is_some())
-            || self.hotkey_input.read(cx).text().trim().is_empty() && self.hotkey_error.is_some()
-        {
+        if self.loaded.as_ref().is_some_and(|l| l.target.is_some()) {
             let input = div()
                 .id("props-hotkey-box")
                 .w_full()

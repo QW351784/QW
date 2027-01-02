@@ -50,15 +50,13 @@ impl BinSettingsDialog {
         store: Arc<dyn BinSettingsStore>,
         cx: &mut Context<Self>,
     ) -> Self {
-        let edit = initial_edit(&now);
-        let dialog = Self {
+        Self {
+            edit: initial_edit(&now),
             now,
-            edit,
             store,
             error: None,
             focus: cx.focus_handle(),
-        };
-        dialog
+        }
     }
 
     fn close(&mut self, cx: &mut Context<Self>) {

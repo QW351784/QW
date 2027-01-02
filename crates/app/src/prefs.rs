@@ -500,14 +500,6 @@ pub(crate) fn set_preview_wide_split(share: Option<f32>, cx: &mut App) {
     }
 }
 
-/// Remembers the actions width dragged in the wide bottom preview.
-#[allow(dead_code)]
-pub(crate) fn set_preview_actions_w(width: Option<f32>, cx: &mut App) {
-    let bits = width.map_or(0, f32::to_bits);
-    if PREVIEW_ACTIONS_W.swap(bits, Ordering::Relaxed) != bits {
-        note_change(cx);
-    }
-}
 pub(crate) fn stored_preview_bottom_height() -> Option<u16> {
     u16::try_from(PREVIEW_BOTTOM_H.load(Ordering::Relaxed))
         .ok()

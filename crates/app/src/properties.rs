@@ -243,30 +243,26 @@ pub(crate) struct Properties {
 impl Properties {
     /// Parses the hot-key box and writes it to the `.lnk` named by the loaded properties.
     fn apply_hotkey(&mut self, cx: &mut Context<Self>) {
-        let Some((path, current)) = self
-            .loaded
-            .as_ref()
-            .and_then(|l| l.rows.first().map(|r| r.path.clone()))
-            .map(|p| (p, self.loaded.as_ref().and_then(|l| l.hotkey).unwrap_or(0)))
-        else {
+        let Some(loaded) = self.loaded.as_ref() else {
             return;
         };
+        let Some(path) = loaded.rows.first().map(|r| r.path.clone()) else {
+            return;
+        };
+        let current = loaded.hotkey.unwrap_or(0);
         let text = self.hotkey_input.read(cx).text().trim().to_string();
         let word = if text.is_empty() {
             0
+        } else if let Some(word) = arke_core::hotkey::parse(&text) {
+            word
         } else {
-            match arke_core::hotkey::parse(&text) {
-                Some(word) => word,
-                None => {
-                    self.hotkey_error = Some(t!("props.hotkey_invalid").into_owned());
-                    cx.notify();
-                    return;
-                }
-            }
+            self.hotkey_error = Some(t!("props.hotkey_invalid").into_owned());
+            cx.notify();
+            return;
         };
         if word != current {
-            if let Err(e) = self.services.shell.set_shortcut_hotkey(&path, word) {
-                self.hotkey_error = Some(e.to_string());
+            if let Err(error) = self.services.shell.set_shortcut_hotkey(&path, word) {
+                self.hotkey_error = Some(error.to_string());
                 cx.notify();
                 return;
             }

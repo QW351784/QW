@@ -4246,9 +4246,8 @@ impl arke_core::recycle_bin::BinSettingsStore for WinBinStore {
             let root_w = wide(root.as_os_str());
             let mut name = vec![0u16; 64];
             // SAFETY: root_w is NUL-terminated; name is a writable buffer.
-            let ok = unsafe {
-                GetVolumeNameForVolumeMountPointW(PCWSTR(root_w.as_ptr()), &mut name)
-            };
+            let ok =
+                unsafe { GetVolumeNameForVolumeMountPointW(PCWSTR(root_w.as_ptr()), &mut name) };
             if ok.is_err() {
                 continue;
             }
@@ -4268,15 +4267,10 @@ impl arke_core::recycle_bin::BinSettingsStore for WinBinStore {
                 .take(2)
                 .collect::<String>();
             let key = bin_volume_key(&guid);
-            let (mut free, mut total) = (0u64, 0u64);
-            // SAFETY: plain query on an existing drive root; all out pointers are valid.
+            let mut total = 0u64;
+            // SAFETY: plain query on an existing drive root; total is valid for the call.
             let _ = unsafe {
-                GetDiskFreeSpaceExW(
-                    PCWSTR(root_w.as_ptr()),
-                    Some(&raw mut free),
-                    Some(&raw mut total),
-                    None,
-                )
+                GetDiskFreeSpaceExW(PCWSTR(root_w.as_ptr()), None, Some(&raw mut total), None)
             };
             let capacity_mb = total / (1024 * 1024);
             let max_mb = read_reg_dword(HKEY_CURRENT_USER, &key, "MaxCapacity").filter(|&v| v > 0);

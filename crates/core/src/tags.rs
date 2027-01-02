@@ -330,15 +330,8 @@ impl TagStore {
     /// Saves the store to `path` as JSON. Written beside the file and renamed into place, so a
     /// crash or a full disk never leaves half a store behind.
     pub fn save(&self, path: &Path) -> Result<(), StoreError> {
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
         let json = serde_json::to_vec_pretty(self)?;
-        let mut tmp = path.as_os_str().to_os_string();
-        tmp.push(".tmp");
-        let tmp = PathBuf::from(tmp);
-        fs::write(&tmp, json)?;
-        fs::rename(&tmp, path)?;
+        crate::atomic_file::write_atomic(path, &json)?;
         Ok(())
     }
 }

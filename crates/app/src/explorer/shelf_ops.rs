@@ -11,27 +11,13 @@ use super::{AddToShelf, Explorer};
 use crate::shelf::ShelfStore;
 
 impl Explorer {
-    /// Selected items (or search results) with whether each is a folder.
-    fn shelf_targets(&self) -> Vec<(PathBuf, bool)> {
-        if self.search.mode {
-            return self.selected_hit_items();
-        }
-        let (Some(model), Some(view)) = (self.model.as_ref(), self.view()) else {
-            return Vec::new();
-        };
-        view.iter()
-            .filter(|e| self.selection.contains(&e.name))
-            .map(|e| (model.path.join(&*e.name), e.is_dir_like()))
-            .collect()
-    }
-
     /// Ctrl+Shift+A and "Add to shelf": puts the selection on the shelf (paths only).
     pub(super) fn add_to_shelf(&mut self, _: &AddToShelf, _: &mut Window, cx: &mut Context<Self>) {
         self.add_selection_to_shelf(cx);
     }
 
     fn add_selection_to_shelf(&mut self, cx: &mut Context<Self>) {
-        let targets = self.shelf_targets();
+        let targets = self.menu_targets();
         self.add_paths_to_shelf(targets, cx);
     }
 

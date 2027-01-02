@@ -235,15 +235,8 @@ impl TransferJournal {
 
     /// Saves the journal at `path` as JSON (written beside the file and renamed into place).
     pub fn save(&self, path: &Path) -> Result<(), JournalError> {
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
         let json = serde_json::to_vec_pretty(self)?;
-        let mut tmp = path.as_os_str().to_os_string();
-        tmp.push(".tmp");
-        let tmp = PathBuf::from(tmp);
-        fs::write(&tmp, json)?;
-        fs::rename(&tmp, path)?;
+        crate::atomic_file::write_atomic(path, &json)?;
         Ok(())
     }
 }

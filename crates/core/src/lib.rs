@@ -29,7 +29,7 @@ rust_i18n::i18n!("locales", fallback = "en");
 /// is often freed on another thread than the one that allocated it (decoders hand rows to worker
 /// threads), so it is exact only with no other test running at the same time, as under nextest.
 #[cfg(test)]
-pub(crate) mod alloc_peak {
+mod alloc_peak {
     use std::alloc::{GlobalAlloc, Layout, System};
     use std::sync::atomic::{AtomicIsize, Ordering};
 
@@ -105,6 +105,7 @@ pub mod archive_choice;
 pub mod archive_fs;
 pub mod archive_path;
 pub mod archive_service;
+pub(crate) mod atomic_file;
 pub mod auto_cols;
 pub mod batch_attr;
 pub mod bookmarks;

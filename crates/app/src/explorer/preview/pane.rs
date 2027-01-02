@@ -1457,9 +1457,6 @@ impl PreviewPane {
 
     /// The vertical line at the picture's right edge in the wide bottom preview.
     fn preview_wide_handle(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        if f32::from(self.props.width) < arke_core::previewpane::ACTIONS_RIGHT_FROM_W {
-            return div().into_any_element();
-        }
         let hit = div()
             .absolute()
             .top_0()
@@ -1838,19 +1835,17 @@ impl PreviewPane {
             )
             .children((!info_hidden).then(|| self.preview_split_handle(cx)))
             .when(self.props.bottom, |d| {
-                d.child(self.preview_wide_handle(cx)).when_some(
-                    (f32::from(self.props.width) >= arke_core::previewpane::ACTIONS_RIGHT_FROM_W)
-                        .then(|| Self::pane_actions(preview, cx)),
-                    |d, actions| {
-                        d.child(
-                            div()
-                                .absolute()
-                                .top(theme::s_12())
-                                .right(theme::s_12())
-                                .child(actions),
-                        )
-                    },
-                )
+                let wide =
+                    f32::from(self.props.width) >= arke_core::previewpane::ACTIONS_RIGHT_FROM_W;
+                d.child(self.preview_wide_handle(cx)).when(wide, |d| {
+                    d.child(
+                        div()
+                            .absolute()
+                            .top(theme::s_12())
+                            .right(theme::s_12())
+                            .child(Self::pane_actions(preview, cx)),
+                    )
+                })
             })
             .child(div().flex_none().child(self.pane_title(preview, cx)))
             .child(self.pane_info_block(preview, cx))

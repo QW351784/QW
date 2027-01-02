@@ -339,13 +339,13 @@ impl WorkspaceStore {
     }
 
     fn schedule_save(&mut self, cx: &mut Context<Self>) {
-        if self.path.is_none() {
-            return;
-        }
-        self.save_task = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(SAVE_DELAY).await;
-            let _ = this.update(cx, |store, _| store.send_to_writer());
-        }));
+        crate::save_scheduler::schedule(
+            self.path.is_some(),
+            &mut self.save_task,
+            SAVE_DELAY,
+            cx,
+            |store| store.send_to_writer(),
+        );
     }
 
     fn send_to_writer(&mut self) {

@@ -57,6 +57,7 @@
 mod plural;
 mod bin_settings_dialog;
 mod compare_list;
+mod save_scheduler;
 
 // The design system and widgets live in arke-ui; they keep their paths here (`crate::theme`).
 use arke_ui::{
