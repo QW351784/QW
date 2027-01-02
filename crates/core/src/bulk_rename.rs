@@ -478,19 +478,22 @@ pub fn compute(items: &[RenameItem], spec: &RenameSpec) -> Vec<Result<String, Re
         })
         .collect();
 
-    let mut count: HashMap<String, usize> = HashMap::new();
-    for n in out.iter().flatten() {
-        *count.entry(n.to_lowercase()).or_default() += 1;
+    // Fold each name once; the duplicate/exists checks reuse these keys.
+    let keys: Vec<Option<String>> = out
+        .iter()
+        .map(|r| r.as_ref().ok().map(|n| n.to_lowercase()))
+        .collect();
+    let mut count: HashMap<&str, usize> = HashMap::with_capacity(keys.len());
+    for key in keys.iter().flatten() {
+        *count.entry(key.as_str()).or_default() += 1;
     }
     let existing: HashSet<String> = spec.existing.iter().map(|s| s.to_lowercase()).collect();
-    for r in &mut out {
-        if let Ok(n) = r {
-            let k = n.to_lowercase();
-            if count.get(&k).copied().unwrap_or(0) > 1 {
-                *r = Err(RenameError::Duplicate);
-            } else if existing.contains(&k) {
-                *r = Err(RenameError::Exists);
-            }
+    for (r, key) in out.iter_mut().zip(&keys) {
+        let Some(k) = key.as_deref() else { continue };
+        if count.get(k).copied().unwrap_or(0) > 1 {
+            *r = Err(RenameError::Duplicate);
+        } else if existing.contains(k) {
+            *r = Err(RenameError::Exists);
         }
     }
     out

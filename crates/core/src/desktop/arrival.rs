@@ -8,7 +8,7 @@
 //!
 //! With auto arrange on nothing is moved: the arrangement decides where everything goes, new items included.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use super::grid::{Cell, Grid};
 use super::items::ItemId;
@@ -42,7 +42,7 @@ pub fn place_near(
     );
     // The arrivals give up the cells `resolve` gave them first, so that they can take each other's (the cell under the pointer may be
     // the first free one, where another arrival stands now). One that cannot be moved gets its old cell back.
-    let old: Vec<(ItemId, Placement)> = ids
+    let mut old: HashMap<ItemId, Placement> = ids
         .iter()
         .filter_map(|i| resolved.placed.remove(i).map(|p| (i.clone(), p)))
         .collect();
@@ -71,8 +71,8 @@ pub fn place_near(
                 out.push((id.clone(), p));
             }
             None => {
-                if let Some((_, p)) = old.iter().find(|(k, _)| k == id) {
-                    resolved.placed.insert(id.clone(), *p);
+                if let Some(p) = old.remove(id) {
+                    resolved.placed.insert(id.clone(), p);
                 }
             }
         }
@@ -118,7 +118,7 @@ pub fn move_across(
     if store.auto_arrange || from == to {
         return Vec::new();
     }
-    let old: Vec<(ItemId, Placement)> = items
+    let mut old: HashMap<ItemId, Placement> = items
         .iter()
         .filter_map(|(i, _)| resolved.placed.remove(i).map(|p| (i.clone(), p)))
         .collect();
@@ -131,8 +131,8 @@ pub fn move_across(
         match store.drop_item(monitors, resolved, id, to, x, y) {
             Some(p) => out.push((id.clone(), p)),
             None => {
-                if let Some((_, p)) = old.iter().find(|(k, _)| k == id) {
-                    resolved.placed.insert(id.clone(), *p);
+                if let Some(p) = old.remove(id) {
+                    resolved.placed.insert(id.clone(), p);
                 }
             }
         }
