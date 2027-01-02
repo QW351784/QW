@@ -1,6 +1,5 @@
 //! Settings › About and updates: the version, the settings file, updates, What's New, the setup
-//! guide, reporting a problem, and removing Arke. The page's own state is the update route's box,
-//! the report's scrolling and the removal's confirmation.
+//! guide, reporting a problem, and removing Arke. The page's own state is the update route's box, the report's scrolling and the removal's confirmation.
 
 use std::borrow::Cow;
 
@@ -135,8 +134,7 @@ pub(super) fn report(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElemen
     )
 }
 
-/// "Remove Arke from this PC", only drawn on Windows and in a copy that isn't portable
-/// (`registry.rs`).
+/// "Remove Arke from this PC", only drawn on Windows and in a copy that isn't portable (`registry.rs`).
 pub(super) fn uninstall(_: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     #[cfg(windows)]
     {
@@ -197,8 +195,7 @@ fn about_header() -> AnyElement {
         .into_any_element()
 }
 
-/// "Star Arke on GitHub": only opens the repository in the browser. Nothing is recorded and
-/// nothing depends on it.
+/// "Star Arke on GitHub": only opens the repository in the browser. Nothing is recorded and nothing depends on it.
 fn about_star() -> AnyElement {
     // A row of its own so the button keeps its width instead of filling the column.
     div()

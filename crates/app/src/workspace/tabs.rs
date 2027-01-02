@@ -1,5 +1,4 @@
-//! Tabs: opening, switching, closing and reopening them (Ctrl+Shift+T), pinning and reordering
-//! them, and opening the folders clicked in the sidebar.
+//! Tabs: opening, switching, closing and reopening them (Ctrl+Shift+T), pinning and reordering them, and opening the folders clicked in the sidebar.
 
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -31,8 +30,7 @@ pub(super) struct ClosedTab {
     shown: bool,
 }
 
-/// Whether a closed tab comes back on its own. Opening a saved workspace replaces all tabs, which
-/// come back at once.
+/// Whether a closed tab comes back on its own. Opening a saved workspace replaces all tabs, which come back at once.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Together {
     /// On its own, or the last of those closed with it to come back.
@@ -134,8 +132,7 @@ impl Workspace {
     /// `folders` opens in a tab after the opener (in the order given, a folder some tab already
     /// shows comes forward instead, as with any new tab), with its names selected. The first
     /// folder's tab ends up in front. The folder the results were searched in (`source` shows it
-    /// under the results) leaves the search in place instead: a tab on it beside the search
-    /// would show nothing new.
+    /// under the results) leaves the search in place instead: a tab on it beside the search would show nothing new.
     pub(super) fn open_locations(
         &mut self,
         source: &Entity<Explorer>,
@@ -336,8 +333,7 @@ impl Workspace {
     }
 
     /// Focuses what the active tab shows: its page (Home, Settings, the Recycle Bin) when one
-    /// covers the list, otherwise the list. A hidden list can't take keys, so with the list focused
-    /// under a page, shortcuts such as Ctrl+W did nothing.
+    /// covers the list, otherwise the list. A hidden list can't take keys, so with the list focused under a page, shortcuts such as Ctrl+W did nothing.
     /// The active tab's content changed (Back or Forward between a folder and Home, a folder
     /// opened from the Recycle Bin) with the keyboard on what was there: the keyboard goes to
     /// what is shown now, or it would be left on something no longer drawn (#795).
@@ -362,8 +358,7 @@ impl Workspace {
     }
 
     /// A tab closed with the mouse (its close button, a middle click). On the horizontal strip
-    /// the tabs left keep their widths until the pointer leaves the strip (#488), so the next
-    /// tab's close button comes under the pointer.
+    /// the tabs left keep their widths until the pointer leaves the strip (#488), so the next tab's close button comes under the pointer.
     pub(crate) fn close_tab_with_mouse(
         &mut self,
         ix: usize,
@@ -383,8 +378,7 @@ impl Workspace {
         }
         if self.tabs.len() == 1 {
             // By default the last tab closes the window, like File Explorer and browsers (#98).
-            // The session keeps it, Home included, for the next start. The setting can keep the
-            // window and show Home instead (#253, #255).
+            // The session keeps it, Home included, for the next start. The setting can keep the window and show Home instead (#253, #255).
             if SettingsStore::global(cx).read(cx).settings.last_tab
                 == crate::settings::LastTabAction::Home
             {
@@ -445,8 +439,7 @@ impl Workspace {
         })
     }
 
-    /// Adds a closed tab as the newest, letting the oldest go past [`CLOSED_TABS_MAX`], with the
-    /// ones closed together with it.
+    /// Adds a closed tab as the newest, letting the oldest go past [`CLOSED_TABS_MAX`], with the ones closed together with it.
     fn push_closed(&mut self, closed: ClosedTab) {
         let last = |c: &ClosedTab| c.together == Together::Last;
         let sets = self.closed.iter().filter(|c| last(c)).count();
@@ -458,8 +451,7 @@ impl Workspace {
         self.closed.push(closed);
     }
 
-    /// Closes the tabs `ids`, replaced by others: one Ctrl+Shift+T brings them all back. The
-    /// caller says which tab is shown then.
+    /// Closes the tabs `ids`, replaced by others: one Ctrl+Shift+T brings them all back. The caller says which tab is shown then.
     pub(super) fn close_replaced(&mut self, ids: &[u64], cx: &App) {
         let mut together = Together::Last;
         // From the back, so indices stay valid; the first closed is restored last.
@@ -475,8 +467,7 @@ impl Workspace {
         }
     }
 
-    /// Ctrl+Shift+T: reopens the most recently closed tab, or the ones closed together with it,
-    /// with the one of them that was shown in front.
+    /// Ctrl+Shift+T: reopens the most recently closed tab, or the ones closed together with it, with the one of them that was shown in front.
     pub(super) fn reopen_closed_tab(
         &mut self,
         _: &ReopenClosedTab,
@@ -502,8 +493,7 @@ impl Workspace {
 
     /// Reopens `closed` at its old index, with both panes if it was split, and shows it.
     fn reopen(&mut self, closed: ClosedTab, window: &mut Window, cx: &mut Context<Self>) {
-        // Settings and the Recycle Bin exist once: when one is open in another tab, that tab
-        // comes forward instead of a second copy.
+        // Settings and the Recycle Bin exist once: when one is open in another tab, that tab comes forward instead of a second copy.
         let existing = match closed.page {
             Some(ClosedPage::Settings) => self.pages.settings.as_ref().map(|p| p.owner.clone()),
             Some(ClosedPage::Recycle) => self.pages.recycle.as_ref().map(|p| p.owner.clone()),
@@ -575,8 +565,7 @@ impl Workspace {
         self.close_unpinned_except(Some(id), window, cx);
     }
 
-    /// Tab context menu "Close all tabs": closes every tab that isn't pinned. With nothing
-    /// pinned, one tab on the home folder stays so the window doesn't close.
+    /// Tab context menu "Close all tabs": closes every tab that isn't pinned. With nothing pinned, one tab on the home folder stays so the window doesn't close.
     pub(crate) fn close_all_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.pinned_count() == 0 {
             let at = self.tabs.len();
@@ -612,8 +601,7 @@ impl Workspace {
     /// The tabs "Close duplicate tabs" closes (#440): those showing a folder another tab before
     /// them shows. Of the tabs on one folder the first stays; but a pinned one, and the active
     /// tab, always stay (and then the ones that are not either go). The same folder spelled
-    /// differently (`C:\Work`, `c:\work\`) counts as one. A split tab, and a tab with a page
-    /// over its folder, neither count nor close.
+    /// differently (`C:\Work`, `c:\work\`) counts as one. A split tab, and a tab with a page over its folder, neither count nor close.
     pub(crate) fn duplicate_tabs(&self, cx: &App) -> Vec<u64> {
         let keys: Vec<Option<String>> = self
             .tabs
@@ -677,8 +665,7 @@ impl Workspace {
     }
 
     /// Closes the unpinned tabs among `doomed` (ids). The active tab stays active if it's still
-    /// open, else the tab `fallback` is (or the first). Closed tabs can be restored with
-    /// Ctrl+Shift+T.
+    /// open, else the tab `fallback` is (or the first). Closed tabs can be restored with Ctrl+Shift+T.
     fn close_tabs_by_id(
         &mut self,
         doomed: &[u64],
@@ -717,8 +704,7 @@ impl Workspace {
         self.tabs.iter().take_while(|t| t.pinned).count()
     }
 
-    /// Pins or unpins a tab. Pinning moves it to the end of the pinned tabs, unpinning to just
-    /// after them.
+    /// Pins or unpins a tab. Pinning moves it to the end of the pinned tabs, unpinning to just after them.
     pub(crate) fn toggle_pin(&mut self, ix: usize, cx: &mut Context<Self>) {
         let Some(tab) = self.tabs.get_mut(ix) else {
             return;
@@ -758,8 +744,7 @@ impl Workspace {
         }
     }
 
-    /// Restores the rule that pinned tabs come first (after loading a session or a workspace
-    /// that broke it, e.g. a hand-edited file). Keeps the active tab active.
+    /// Restores the rule that pinned tabs come first (after loading a session or a workspace that broke it, e.g. a hand-edited file). Keeps the active tab active.
     pub(super) fn keep_pins_first(&mut self) {
         let active_id = self.tabs.get(self.active).map(|t| t.id);
         self.tabs.sort_by_key(|t| !t.pinned);
@@ -778,8 +763,7 @@ impl Workspace {
     }
 
     /// Ctrl+N: opens another window on this tab's folder. On a page (Home, Settings...) there is
-    /// no folder to show, and none on a server or in an archive (the menu offers no new window
-    /// for one there), so the new window starts where any new window does.
+    /// no folder to show, and none on a server or in an archive (the menu offers no new window for one there), so the new window starts where any new window does.
     pub(super) fn new_window(&mut self, _: &NewWindow, _: &mut Window, cx: &mut Context<Self>) {
         crate::instance::open_new_window(self.new_window_folder(cx));
     }
@@ -802,8 +786,7 @@ impl Workspace {
             .map_or_else(home, Path::to_path_buf)
     }
 
-    /// Ctrl+W: in split view closes only the active side, the other staying on as the tab's
-    /// one pane; otherwise closes the tab.
+    /// Ctrl+W: in split view closes only the active side, the other staying on as the tab's one pane; otherwise closes the tab.
     pub(super) fn close_active(
         &mut self,
         _: &CloseTab,
@@ -813,8 +796,7 @@ impl Workspace {
         self.close_side(self.active, window, cx);
     }
 
-    /// Closes the active side of a split tab (Ctrl+Shift+T brings it back as a tab of its own),
-    /// or the tab itself when it isn't split.
+    /// Closes the active side of a split tab (Ctrl+Shift+T brings it back as a tab of its own), or the tab itself when it isn't split.
     pub(crate) fn close_side(
         &mut self,
         tab_ix: usize,
@@ -926,16 +908,14 @@ impl Workspace {
             self.open_child_tab(self.active, path, true, window, cx);
             return;
         }
-        // A page over the tab gives way, even when the folder clicked is the one under it (#98);
-        // the tab stays.
+        // A page over the tab gives way, even when the folder clicked is the one under it (#98); the tab stays.
         self.drop_shown_page();
         let view = self.active_view().clone();
         view.update(cx, |e, cx| e.navigate(path, NavKind::New, cx));
         self.focus_active(window, cx);
     }
 
-    /// The active tab is pinned and `path` isn't its folder (a pinned tab whose folder failed to
-    /// open can go elsewhere in place, see
+    /// The active tab is pinned and `path` isn't its folder (a pinned tab whose folder failed to open can go elsewhere in place, see
     /// [`Explorer::keeps_folder`](crate::explorer::Explorer::keeps_folder)).
     pub(super) fn active_pinned_elsewhere(&self, path: &Path, cx: &App) -> bool {
         self.active_keeps_folder(cx)
@@ -946,8 +926,7 @@ impl Workspace {
                 .is_none_or(|here| !crate::explorer::same_folder(here, path))
     }
 
-    /// The active side of the active tab keeps its folder (a pinned tab): any other place,
-    /// Home too (#1558), opens in a new tab.
+    /// The active side of the active tab keeps its folder (a pinned tab): any other place, Home too (#1558), opens in a new tab.
     pub(super) fn active_keeps_folder(&self, cx: &App) -> bool {
         let view = self.active_view().read(cx);
         let released = view.locked && !view.keeps_folder();
@@ -955,8 +934,7 @@ impl Workspace {
         tab.keeps(tab.active_pane) && !released
     }
 
-    /// Middle click on a folder in the sidebar: a new tab in the background, in front with Ctrl
-    /// (#591).
+    /// Middle click on a folder in the sidebar: a new tab in the background, in front with Ctrl (#591).
     pub(super) fn open_middle_clicked(
         &mut self,
         path: PathBuf,
@@ -972,8 +950,7 @@ impl Workspace {
     }
 
     /// A favorite that is a file (#348): opened with its program, as a double-click in the list
-    /// opens it, from its row, the column of icons or the keyboard. Returns whether `path` was
-    /// one.
+    /// opens it, from its row, the column of icons or the keyboard. Returns whether `path` was one.
     pub(super) fn open_favorite_file(
         &self,
         path: &std::path::Path,
@@ -990,8 +967,7 @@ impl Workspace {
         true
     }
 
-    /// A click on a folder in the sidebar: opens it here, or with Ctrl in a new tab, in the
-    /// background or with Shift too in front, as a link in a browser (#291).
+    /// A click on a folder in the sidebar: opens it here, or with Ctrl in a new tab, in the background or with Shift too in front, as a link in a browser (#291).
     pub(super) fn open_clicked(
         &mut self,
         path: PathBuf,
@@ -1010,8 +986,7 @@ impl Workspace {
         }
     }
 
-    /// Where tab `from` may go when asked to move to `to`: pinned tabs stay among the pinned
-    /// ones and the others below them.
+    /// Where tab `from` may go when asked to move to `to`: pinned tabs stay among the pinned ones and the others below them.
     pub(super) fn clamp_move(&self, from: usize, to: usize) -> usize {
         let pinned = self.tabs.iter().filter(|t| t.pinned).count();
         let to = to.min(self.tabs.len().saturating_sub(1));
@@ -1023,8 +998,7 @@ impl Workspace {
     }
 
     /// Moves tab `from` to position `to` (after it when dragging down, before it when dragging up),
-    /// kept on its side of the pinned tabs. Returns where it went. The active tab stays the same
-    /// tab regardless of reordering.
+    /// kept on its side of the pinned tabs. Returns where it went. The active tab stays the same tab regardless of reordering.
     pub(super) fn move_tab(&mut self, from: usize, to: usize, cx: &mut Context<Self>) -> usize {
         if from >= self.tabs.len() {
             return from;

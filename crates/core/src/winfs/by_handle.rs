@@ -1,5 +1,4 @@
-//! Folder listings read through a handle to the folder (`GetFileInformationByHandleEx`), for
-//! folders on this PC's drives.
+//! Folder listings read through a handle to the folder (`GetFileInformationByHandleEx`), for folders on this PC's drives.
 //!
 //! The file system is asked the same as `FindFirstFileExW` asks it, with a buffer of the same size;
 //! what falls away is what `FindNextFileW` does for every item on top (a call, a lock, the record
@@ -28,8 +27,7 @@ use crate::entry::Entry;
 /// `FindFirstFileExW` asks for with large fetches, so nothing sees requests it didn't before.
 const BUFFER_BYTES: usize = 64 * 1024;
 
-/// From this read on, buffers are converted on threads of their own ([`Converters`]): about 2,000
-/// items in, so a folder of usual size starts none.
+/// From this read on, buffers are converted on threads of their own ([`Converters`]): about 2,000 items in, so a folder of usual size starts none.
 const CONVERTERS_FROM: usize = 4;
 /// How many threads: two, so that converting keeps up with the reads.
 const CONVERTERS: usize = 2;
@@ -39,8 +37,7 @@ const AHEAD: usize = 8;
 const SLOW_READ: Duration = Duration::from_millis(5);
 
 /// Offsets in a `FILE_FULL_DIR_INFO` record (NextEntryOffset at 0, FileIndex, CreationTime,
-/// LastAccessTime, LastWriteTime, ChangeTime, EndOfFile, AllocationSize, FileAttributes,
-/// FileNameLength, EaSize, FileName).
+/// LastAccessTime, LastWriteTime, ChangeTime, EndOfFile, AllocationSize, FileAttributes, FileNameLength, EaSize, FileName).
 mod full {
     pub(super) const NEXT: usize = 0;
     pub(super) const CREATED: usize = 8;
@@ -82,8 +79,7 @@ pub(super) fn open(dir: &Path, pattern: &[u16]) -> Option<io::Result<HandleEntri
         // SAFETY: CreateFileW returned a new handle that only this function holds.
         Ok(handle) => unsafe { Handle::new(handle) },
         Err(err) => {
-            // Not found, access denied and no folder are `find_dir`'s to tell: it needs fewer
-            // rights than CreateFileW asks for.
+            // Not found, access denied and no folder are `find_dir`'s to tell: it needs fewer rights than CreateFileW asks for.
             let code = win32_code(&err);
             let down = find_failure(code) == FindFailure::Error && !matches!(code, 3 | 5 | 267);
             return down.then(|| Err(err.into()));
@@ -125,8 +121,7 @@ fn on_a_drive(dir: &Path) -> bool {
         && !is_network(dir)
 }
 
-/// The entries of one listing, read a buffer at a time as they're asked for. Always in the order
-/// read, whichever thread converts them.
+/// The entries of one listing, read a buffer at a time as they're asked for. Always in the order read, whichever thread converts them.
 pub(super) struct HandleEntries {
     /// `None` once everything is read (or a read failed).
     dir: Option<Handle>,
@@ -153,8 +148,7 @@ impl HandleEntries {
     fn next_batch(&mut self) -> Option<io::Result<Vec<Entry>>> {
         loop {
             if let Some(first) = self.waiting.front() {
-                // Nothing is held back over a slow read: a folder on such a disk is shown as far
-                // as it is read (`service::SNAPSHOT_INTERVAL`).
+                // Nothing is held back over a slow read: a folder on such a disk is shown as far as it is read (`service::SNAPSHOT_INTERVAL`).
                 let wait = self.dir.is_none() || self.slow || self.waiting.len() >= AHEAD;
                 let converted = if wait {
                     first.recv().ok()
@@ -231,8 +225,7 @@ struct Converted {
 }
 
 impl Converters {
-    /// `None` where there are no cores to spare for them, or no threads to be had: the buffers
-    /// are then converted as they're read.
+    /// `None` where there are no cores to spare for them, or no threads to be had: the buffers are then converted as they're read.
     fn start() -> Option<Self> {
         let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
         if cores < CONVERTERS + 2 {
@@ -292,8 +285,7 @@ impl Buffer {
         Self(vec![0; BUFFER_BYTES / 8])
     }
 
-    /// Reads the next records of `dir` (its first ones with [`FileFullDirectoryRestartInfo`]).
-    /// Returns whether there were any.
+    /// Reads the next records of `dir` (its first ones with [`FileFullDirectoryRestartInfo`]). Returns whether there were any.
     fn fill(
         &mut self,
         dir: &Handle,
@@ -328,8 +320,7 @@ impl Buffer {
         unsafe { std::slice::from_raw_parts(self.0.as_ptr().cast(), self.0.len() * 4) }
     }
 
-    /// The entries of the records read, in order. `None` if they don't read as such (offsets that
-    /// don't fit); nothing is ever read past the buffer.
+    /// The entries of the records read, in order. `None` if they don't read as such (offsets that don't fit); nothing is ever read past the buffer.
     fn entries(&self, text: &mut Vec<u8>) -> Option<Vec<Entry>> {
         let (raw, units) = (self.bytes(), self.units());
         let mut entries = Vec::with_capacity(count(raw)?);
@@ -357,8 +348,7 @@ impl Buffer {
     }
 }
 
-/// How many records `raw` holds. `None` if one starts before the end of the one before it, at an
-/// odd place or past the end.
+/// How many records `raw` holds. `None` if one starts before the end of the one before it, at an odd place or past the end.
 fn count(raw: &[u8]) -> Option<usize> {
     let (mut at, mut count) = (0usize, 1usize);
     loop {
@@ -387,8 +377,7 @@ mod tests {
     const CREATED: u64 = 134_088_552_000_000_000;
     const MODIFIED: u64 = CREATED + 36_000_000_000;
 
-    /// A buffer as the kernel fills it: records on multiples of 8, what was there before after
-    /// the last one.
+    /// A buffer as the kernel fills it: records on multiples of 8, what was there before after the last one.
     fn filled(records: &[Record]) -> Buffer {
         let mut raw = vec![0xAAu8; BUFFER_BYTES];
         let mut at = 0;
@@ -558,8 +547,7 @@ mod tests {
         );
     }
 
-    /// Folders on this PC's drives are read by handle. The others, and what isn't a folder, are
-    /// left to `FindFirstFileExW`.
+    /// Folders on this PC's drives are read by handle. The others, and what isn't a folder, are left to `FindFirstFileExW`.
     #[test]
     fn only_folders_on_drives_are_read_by_handle() {
         let tmp_dir = tempfile::tempdir().unwrap();

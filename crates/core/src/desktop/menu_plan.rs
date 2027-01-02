@@ -304,8 +304,7 @@ pub enum BgCmd {
 /// Daha fazla seçenek göster >
 /// ```
 ///
-/// Nothing else is at the top level: size, arrangement and the icons' switch are in Görünüm, "open in QW" is the first entry of
-/// "more options".
+/// Nothing else is at the top level: size, arrangement and the icons' switch are in Görünüm, "open in QW" is the first entry of "more options".
 pub fn background_menu(ctx: &BgCtx) -> Vec<Row<BgCmd>> {
     use BgCmd::{
         DisplaySettings, New, NextBackground, OpenTerminal, Paste, PasteShortcut, Personalize,

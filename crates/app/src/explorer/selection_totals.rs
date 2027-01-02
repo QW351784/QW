@@ -2,8 +2,7 @@
 //! type, for the pane row, its tooltip and the preview pane's summary.
 //!
 //! Taken in one pass over the list on screen and kept until the list, the selection or the
-//! folder sizes change. Each of those used to scan the whole list on every frame, hashing every
-//! name against the selection, three to five times per frame.
+//! folder sizes change. Each of those used to scan the whole list on every frame, hashing every name against the selection, three to five times per frame.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -27,26 +26,21 @@ pub(crate) struct SelectionTotals {
     pub(crate) files: usize,
     /// Selected folders and links to folders.
     pub(crate) dirs: usize,
-    /// Size of the selected files plus the selected folders whose size is known; `None` when
-    /// none of them has a size (only folders not computed yet).
+    /// Size of the selected files plus the selected folders whose size is known; `None` when none of them has a size (only folders not computed yet).
     pub(crate) size: Option<u64>,
-    /// Selected folders `size` leaves out that the status row may offer to work out (#991):
-    /// where the list doesn't work out folder sizes.
+    /// Selected folders `size` leaves out that the status row may offer to work out (#991): where the list doesn't work out folder sizes.
     pub(crate) unsized_dirs: usize,
-    /// Selected folders whose size isn't in `size`, for whatever reason (being worked out,
-    /// unreadable, never asked for).
+    /// Selected folders whose size isn't in `size`, for whatever reason (being worked out, unreadable, never asked for).
     pub(crate) uncounted_dirs: usize,
     /// Selected folders whose size the status row was asked for and is being worked out.
     pub(crate) asked_dirs_computing: usize,
     /// Oldest and newest modified time among the selected items that have one.
     pub(crate) modified: Option<(SystemTime, SystemTime)>,
-    /// Creation time of the last selected item that has one: the item's own when one is selected
-    /// (the status row shows it then).
+    /// Creation time of the last selected item that has one: the item's own when one is selected (the status row shows it then).
     pub(crate) created: Option<SystemTime>,
 }
 
-/// Selected items per type: the Type column's label, the kind for the icon, and the count;
-/// largest first, ties by label.
+/// Selected items per type: the Type column's label, the kind for the icon, and the count; largest first, ties by label.
 pub(crate) type KindCounts = Rc<[(String, FileKind, usize)]>;
 
 /// What the totals were taken from. Anything else that changes them changes one of these.
@@ -65,13 +59,11 @@ struct Stamp {
 
 /// The cached totals.
 struct Cached {
-    /// The list on screen they were taken from: the folder, filter results or the expanded tree
-    /// (held weakly, so the same address means the same items).
+    /// The list on screen they were taken from: the folder, filter results or the expanded tree (held weakly, so the same address means the same items).
     list: ListOf,
     stamp: Stamp,
     totals: Rc<SelectionTotals>,
-    /// Counts by type, once asked for, with the type names' version and the language they were
-    /// made in (both change the labels).
+    /// Counts by type, once asked for, with the type names' version and the language they were made in (both change the labels).
     kinds: Option<(u32, String, KindCounts)>,
 }
 
@@ -81,8 +73,7 @@ impl Cached {
     }
 }
 
-/// The last selection totals computed, kept on the [`Explorer`]. Drawing reads it through
-/// `&self`, hence the `RefCell`.
+/// The last selection totals computed, kept on the [`Explorer`]. Drawing reads it through `&self`, hence the `RefCell`.
 #[derive(Default)]
 pub(crate) struct TotalsCache(RefCell<Option<Cached>>);
 
@@ -129,8 +120,7 @@ impl Explorer {
         Some(totals)
     }
 
-    /// The selection's counts by type (see [`KindCounts`]); `None` like
-    /// [`Self::selection_totals`].
+    /// The selection's counts by type (see [`KindCounts`]); `None` like [`Self::selection_totals`].
     pub(crate) fn selection_kinds(&self) -> Option<KindCounts> {
         // Brings the cache up to date with the list and the selection.
         self.selection_totals()?;

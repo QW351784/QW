@@ -5,8 +5,7 @@
 //! that reaches every edge of its monitor is taken for a full-screen program), and in that row Explorer's own desktop shows. Nobody
 //! sees it while the wallpaper is square, because the row under ours is the same picture. Under a rounded corner, which is black in
 //! our window, it shows as a short line of wallpaper (a 1-2 px shift of the wallpaper picture). The
-//! rows the window leaves out are covered there by small black windows of their own (`rf_win::desktop::cornerpatch`); this file says
-//! where they are. Pure.
+//! rows the window leaves out are covered there by small black windows of their own (`rf_win::desktop::cornerpatch`); this file says where they are. Pure.
 
 use super::geom::Rect;
 

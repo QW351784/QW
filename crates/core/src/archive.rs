@@ -8,8 +8,7 @@
 //! the rules are the same for all of them, the mark of the web included (`mark`).
 //!
 //! Looking through an archive like a folder (#515): [`read_tree`] lists everything in it once
-//! (`contents`), [`extract_items`] and [`read_item`] take single items out (`take`), and
-//! [`change_zip`] changes a zip (`edit`).
+//! (`contents`), [`extract_items`] and [`read_item`] take single items out (`take`), and [`change_zip`] changes a zip (`edit`).
 //!
 //! Safety rules:
 //! - Every entry path is rechecked: absolute paths, `..` and drive letters are rejected (zip slip).
@@ -184,8 +183,7 @@ pub enum ArchiveError {
     /// The archive (or an entry in it) is password-protected and no password was given.
     #[error("{}", t!("archive.encrypted"))]
     Encrypted,
-    /// The password given doesn't open the archive (or the encrypted data is damaged: the two
-    /// can't be told apart).
+    /// The password given doesn't open the archive (or the encrypted data is damaged: the two can't be told apart).
     #[error("{}", t!("archive.wrong_password"))]
     WrongPassword,
     /// The archive uses a compression method the reader doesn't implement.
@@ -226,8 +224,7 @@ pub enum ArchiveError {
         #[source]
         source: SystemReaderError,
     },
-    /// tar.exe crashed. Its front end converts names to the ANSI code page and crashes on names
-    /// that don't fit, so this is reported as a file name problem.
+    /// tar.exe crashed. Its front end converts names to the ANSI code page and crashes on names that don't fit, so this is reported as a file name problem.
     #[error("{}", t!("archive.system_names"))]
     TarNames {
         /// Exit code and what tar.exe printed.
@@ -250,8 +247,7 @@ pub enum ArchiveError {
         #[source]
         source: io::Error,
     },
-    /// [`list`] was given a stream for a kind that can only be read from a file
-    /// ([`ArchiveKind::needs_path`]); use [`list_path`].
+    /// [`list`] was given a stream for a kind that can only be read from a file ([`ArchiveKind::needs_path`]); use [`list_path`].
     #[error("{}", t!("archive.needs_file", format = .format))]
     NeedsFile {
         /// Format label.
@@ -293,8 +289,7 @@ pub enum ArchiveError {
         /// Why.
         reason: Unchangeable,
     },
-    /// The changed zip was written, but couldn't take the original's place (a program has that
-    /// open, say). The original is as it was.
+    /// The changed zip was written, but couldn't take the original's place (a program has that open, say). The original is as it was.
     #[error("{}", t!("archive.replace_failed", error = .source))]
     Replace {
         /// Underlying error.
@@ -370,15 +365,13 @@ pub enum ArchiveKind {
     TarZst,
     /// `.7z`, decoded in-process (sevenz-rust2).
     SevenZip,
-    /// `.rar` (RAR4 and RAR5, and the first volume of a `.partN.rar` set), read by Windows'
-    /// libarchive.
+    /// `.rar` (RAR4 and RAR5, and the first volume of a `.partN.rar` set), read by Windows' libarchive.
     Rar,
 }
 
 impl ArchiveKind {
     /// Whether the archive must be read from a file on disk (Windows' libarchive opens files by
-    /// path, and multi-volume sets need the sibling files), so [`list_path`] is needed instead of
-    /// [`list`].
+    /// path, and multi-volume sets need the sibling files), so [`list_path`] is needed instead of [`list`].
     pub const fn needs_path(self) -> bool {
         matches!(self, Self::TarXz | Self::TarBz2 | Self::TarZst | Self::Rar)
     }
@@ -433,15 +426,13 @@ fn suffix_len(name: &str) -> Option<(usize, ArchiveKind)> {
     if kind == ArchiveKind::Rar
         && let Some(part) = rar_part(&name[..name.len() - len])
     {
-        // libarchive can only read a set from its first volume, so later parts aren't offered;
-        // the folder name drops ".part1" too.
+        // libarchive can only read a set from its first volume, so later parts aren't offered; the folder name drops ".part1" too.
         return (part.number == 1).then_some((len + part.suffix_len, kind));
     }
     Some((len, kind))
 }
 
-/// The `.001` in `name.7z.001` or `name.zip.001`: 7-Zip's "split to volumes", one archive cut
-/// into pieces.
+/// The `.001` in `name.7z.001` or `name.zip.001`: 7-Zip's "split to volumes", one archive cut into pieces.
 #[derive(Debug, PartialEq, Eq)]
 struct ByteSplit {
     kind: ArchiveKind,
@@ -522,8 +513,7 @@ fn last_digit_run(stem: &str) -> Option<(usize, usize)> {
 }
 
 /// Every volume of the RAR set starting at `first` (`x.part1.rar`, `x.part2.rar`... or the older
-/// `x.rar`, `x.r00`, `x.r01`...), in order and stopping at the first missing one. Just `first` for a
-/// single-volume archive.
+/// `x.rar`, `x.r00`, `x.r01`...), in order and stopping at the first missing one. Just `first` for a single-volume archive.
 #[cfg_attr(
     all(not(windows), not(test)),
     expect(dead_code, reason = "RAR sets open through libarchive, Windows only")
@@ -574,8 +564,7 @@ fn rar_volumes(first: &Path) -> Vec<PathBuf> {
 /// Whether a file can be extracted, by name.
 ///
 /// Only the name: this is for deciding what a row in a listing is, where nothing opens the file.
-/// Whatever reads the archive's contents goes by its first bytes instead ([`kind_by_head`]) and
-/// takes this as the answer when they say nothing.
+/// Whatever reads the archive's contents goes by its first bytes instead ([`kind_by_head`]) and takes this as the answer when they say nothing.
 pub fn archive_kind(name: &str) -> Option<ArchiveKind> {
     suffix_len(name).map(|(_, kind)| kind)
 }
@@ -660,8 +649,7 @@ pub fn folder_name_for(archive_name: &str) -> String {
 /// Progress report passed to [`ExtractOptions::progress`] and [`CompressOptions::progress`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ExtractProgress {
-    /// Progress and total (uncompressed size for zip and 7z; compressed bytes read for tar and the
-    /// formats read by Windows' libarchive).
+    /// Progress and total (uncompressed size for zip and 7z; compressed bytes read for tar and the formats read by Windows' libarchive).
     pub done: u64,
     /// Final value of `done` (same unit).
     pub total: u64,
@@ -699,19 +687,16 @@ pub struct ExtractOptions<'a> {
     pub progress: &'a (dyn Fn(ExtractProgress) + Sync),
     /// Decoder for non-UTF-8 names.
     pub decode_legacy: &'a (dyn Fn(&[u8]) -> String + Sync),
-    /// Converts to local (year, month, day, hour, minute, second), as for [`CompressOptions`]: a
-    /// zip may have its dates in local time only.
+    /// Converts to local (year, month, day, hour, minute, second), as for [`CompressOptions`]: a zip may have its dates in local time only.
     pub local_time: &'a (dyn Fn(std::time::SystemTime) -> Option<[u16; 6]> + Sync),
     /// For a password-protected zip or 7z (#346); `None` until the user gives one.
     pub password: Option<&'a str>,
     /// Most threads a zip with many files is extracted on, this one included; 1 extracts entry
-    /// by entry on this thread. Other formats always use one. The caller passes more only where
-    /// writing in parallel pays (solid-state drives).
+    /// by entry on this thread. Other formats always use one. The caller passes more only where writing in parallel pays (solid-state drives).
     pub workers: usize,
 }
 
-/// Extracts into `dest`, creating it if needed. Files get the archive's mark of the web, if it has
-/// one (`mark`).
+/// Extracts into `dest`, creating it if needed. Files get the archive's mark of the web, if it has one (`mark`).
 pub fn extract(
     archive: &Path,
     dest: &Path,
@@ -800,8 +785,7 @@ fn take_out(
 /// with a single file, are left as they are. Returns whether anything moved. Only call it on a
 /// folder that was empty before the extraction, so nothing the user already had is touched.
 ///
-/// Renames only, on one volume, so it costs next to nothing. If it fails part way, everything is
-/// still under `dest` (some of it one level down).
+/// Renames only, on one volume, so it costs next to nothing. If it fails part way, everything is still under `dest` (some of it one level down).
 pub fn flatten_single_folder(dest: &Path) -> io::Result<bool> {
     let mut items = fs::read_dir(dest)?;
     let Some(only) = items.next().transpose()? else {
@@ -818,8 +802,7 @@ pub fn flatten_single_folder(dest: &Path) -> io::Result<bool> {
         children.push(child?.file_name());
     }
     // A child named like its folder (`a\a`) would be in the way of moving it up; the folder
-    // steps aside first. Otherwise the folder itself is never renamed, which a scanner holding
-    // a file inside could refuse.
+    // steps aside first. Otherwise the folder itself is never renamed, which a scanner holding a file inside could refuse.
     let inner_lower = inner_name.to_string_lossy().to_lowercase();
     let clash = children
         .iter()
@@ -857,8 +840,7 @@ pub struct CompressOptions<'a> {
     pub cancel: &'a AtomicBool,
     /// Progress in bytes compressed / total (same `ExtractProgress` type, shared by the toast).
     pub progress: &'a (dyn Fn(ExtractProgress) + Sync),
-    /// Converts a modified time to local (year, month, day, hour, minute, second); zip stores local
-    /// time.
+    /// Converts a modified time to local (year, month, day, hour, minute, second); zip stores local time.
     pub local_time: &'a (dyn Fn(std::time::SystemTime) -> Option<[u16; 6]> + Sync),
 }
 
@@ -958,8 +940,7 @@ fn total_size(entries: &[Entry]) -> u64 {
         .sum()
 }
 
-/// Lists items under `path` to compress (names `/`-separated, relative to the source's folder).
-/// `skipped`: the links and what can't be read.
+/// Lists items under `path` to compress (names `/`-separated, relative to the source's folder). `skipped`: the links and what can't be read.
 fn collect(
     path: &Path,
     name: &str,
@@ -1084,8 +1065,7 @@ fn compresses_well(sample: &[u8]) -> bool {
 }
 
 /// Reads the first [`SAMPLE_LEN`] bytes of `src` into `buf` and judges them with
-/// [`compresses_well`], then rewinds. Anything that goes wrong answers `true`, which is what
-/// happened to every file before.
+/// [`compresses_well`], then rewinds. Anything that goes wrong answers `true`, which is what happened to every file before.
 fn samples_well(src: &mut File, buf: &mut [u8]) -> bool {
     use std::io::{Seek, SeekFrom};
     let len = SAMPLE_LEN.min(buf.len());
@@ -1123,8 +1103,7 @@ enum Lock<'a> {
     ZipCrypto(&'a str),
 }
 
-/// Puts files and folders into a zip that is being written: a new one, or one that is changed
-/// ([`edit`]).
+/// Puts files and folders into a zip that is being written: a new one, or one that is changed ([`edit`]).
 struct Adding<'a> {
     opts: &'a CompressOptions<'a>,
     /// Folders are never encrypted.
@@ -1200,8 +1179,7 @@ impl<'a> Adding<'a> {
             .compression_method(zip::CompressionMethod::Deflated)
     }
 
-    /// Adds one file (its path, for messages, and the file itself) under a name; its size is what
-    /// it was when it was listed. `false`: cancelled before the end.
+    /// Adds one file (its path, for messages, and the file itself) under a name; its size is what it was when it was listed. `false`: cancelled before the end.
     fn add_file<W: Write + Seek>(
         &mut self,
         zip: &mut zip::ZipWriter<W>,
@@ -1273,8 +1251,7 @@ pub struct ArchiveListing {
     pub dirs: usize,
     /// Total uncompressed size.
     pub size: u64,
-    /// Whether the whole archive was read (tar needs a full read for totals; we stop when there are
-    /// too many).
+    /// Whether the whole archive was read (tar needs a full read for totals; we stop when there are too many).
     pub complete: bool,
 }
 
@@ -1389,8 +1366,7 @@ pub fn list_path(
         drop(file);
         return system::list(kind, path, max, decode_legacy);
     }
-    // Split sets are read as one file. The other kinds go through `Source` too, so the zip and 7z
-    // readers aren't compiled a second time for a plain file.
+    // Split sets are read as one file. The other kinds go through `Source` too, so the zip and 7z readers aren't compiled a second time for a plain file.
     let source = if matches!(kind, ArchiveKind::Zip | ArchiveKind::SevenZip) {
         Source::open(file, path, kind)?
     } else {
@@ -1400,8 +1376,7 @@ pub fn list_path(
 }
 
 /// Lists archive contents without extracting. zip and 7z read only their directory; tar
-/// stops at item `max`. Kinds that [need a path](ArchiveKind::needs_path) fail with
-/// [`ArchiveError::NeedsFile`]; use [`list_path`] for those.
+/// stops at item `max`. Kinds that [need a path](ArchiveKind::needs_path) fail with [`ArchiveError::NeedsFile`]; use [`list_path`] for those.
 pub fn list(
     kind: ArchiveKind,
     reader: impl Read + io::Seek + 'static,
@@ -1539,8 +1514,7 @@ pub fn safe_relative_path(raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -
         match part {
             "" | "." => {}
             ".." => return None,
-            // A drive letter or alternate data stream (`C:`, `a:stream`) would escape the
-            // destination on Windows.
+            // A drive letter or alternate data stream (`C:`, `a:stream`) would escape the destination on Windows.
             p if p.len() >= 2 && p.as_bytes()[1] == b':' && out.as_os_str().is_empty() => {
                 return None;
             }
@@ -1701,14 +1675,12 @@ enum Place {
     Unsafe,
 }
 
-/// Where entries go in a destination that may hold things already: never into or over a link that
-/// is there. The destination itself may be one.
+/// Where entries go in a destination that may hold things already: never into or over a link that is there. The destination itself may be one.
 struct Places<'a> {
     dest: Dest<'a>,
     /// The entries to take out, and where to; every one, by its own name, when `None`.
     wanted: Option<&'a Wanted<'a>>,
-    /// What the destination held at the start, ASCII lowercase: an entry under any other name
-    /// needs no look at the disk.
+    /// What the destination held at the start, ASCII lowercase: an entry under any other name needs no look at the disk.
     there: crate::fast::Set<String>,
     /// The last folder found to be no link, so its other entries only look at themselves.
     plain: std::cell::RefCell<Option<PathBuf>>,
@@ -1742,8 +1714,7 @@ impl<'a> Places<'a> {
         Self::new(Dest::Folder(dest, &mark::NO_MARK), None)
     }
 
-    /// Where entry `index` goes, whose name is `raw`: where it was asked to, or to its
-    /// [`safe_relative_path`].
+    /// Where entry `index` goes, whose name is `raw`: where it was asked to, or to its [`safe_relative_path`].
     fn place(&self, index: usize, raw: &[u8], decode_legacy: &dyn Fn(&[u8]) -> String) -> Place {
         let rel = match self.wanted {
             None => safe_relative_path(raw, decode_legacy),
@@ -1756,8 +1727,7 @@ impl<'a> Places<'a> {
             .map_or(Place::Unsafe, Place::At)
     }
 
-    /// One past the last entry that is asked for: an archive read from front to back isn't read
-    /// any further.
+    /// One past the last entry that is asked for: an archive read from front to back isn't read any further.
     fn end(&self) -> usize {
         self.wanted.map_or(usize::MAX, Wanted::end)
     }
@@ -1770,8 +1740,7 @@ impl<'a> Places<'a> {
         let Some(first) = rel.iter().next().map(|n| n.to_string_lossy()) else {
             return true;
         };
-        // Windows finds an item by its short name (`LONGNA~1`) too, and has case rules of its own
-        // for other letters: those are looked up.
+        // Windows finds an item by its short name (`LONGNA~1`) too, and has case rules of its own for other letters: those are looked up.
         let listed = first.is_ascii() && !first.contains('~');
         if listed && !self.there.contains(&first.to_ascii_lowercase()) {
             return true;
@@ -1794,8 +1763,7 @@ impl<'a> Places<'a> {
         !link(&dest.join(rel)).unwrap_or(false)
     }
 
-    /// Whether the folder `rel` is one the extraction makes: nothing was there by the name of the
-    /// topmost folder it is in (or it is itself).
+    /// Whether the folder `rel` is one the extraction makes: nothing was there by the name of the topmost folder it is in (or it is itself).
     fn makes(&self, rel: &Path) -> bool {
         rel.iter().next().is_some_and(|first| {
             let first = first.to_string_lossy().to_ascii_lowercase();
@@ -1803,8 +1771,7 @@ impl<'a> Places<'a> {
         })
     }
 
-    /// The folder `rel` gets this date at the end ([`Self::set_folder_dates`]), unless it was
-    /// there before.
+    /// The folder `rel` gets this date at the end ([`Self::set_folder_dates`]), unless it was there before.
     fn date_folder(&self, rel: PathBuf, modified: Option<std::time::SystemTime>) {
         if let Some(time) = modified.filter(|_| self.makes(&rel)) {
             self.folders.borrow_mut().push((rel, time));
@@ -1826,8 +1793,7 @@ pub fn set_free_space(free_space: fn(&Path) -> Option<u64>) {
     let _ = FREE_SPACE.set(free_space);
 }
 
-/// Room an extraction leaves on its drive: it stops rather than fill the drive, which would leave
-/// Windows and every other program without room.
+/// Room an extraction leaves on its drive: it stops rather than fill the drive, which would leave Windows and every other program without room.
 const SPACE_RESERVE: u64 = 256 * 1024 * 1024;
 /// How often the room left is asked about while writing: each thread after this many bytes,
 /// whichever entries they went to. Asking for every one of many small files would slow them down.
@@ -1838,8 +1804,7 @@ thread_local! {
     static SINCE_SPACE_CHECK: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
-/// Whether the drive holding `dir` has room for `more` bytes and [`SPACE_RESERVE`] besides;
-/// `true` when that isn't known.
+/// Whether the drive holding `dir` has room for `more` bytes and [`SPACE_RESERVE`] besides; `true` when that isn't known.
 fn has_room(dir: &Path, more: u64) -> bool {
     FREE_SPACE
         .get()
@@ -1847,8 +1812,7 @@ fn has_room(dir: &Path, more: u64) -> bool {
         .is_none_or(|free| free >= more.saturating_add(SPACE_RESERVE))
 }
 
-/// Call before writing `n` bytes more to the drive holding `dir`: fails once they would leave it
-/// without room. Asks only now and then ([`SPACE_CHECK_EVERY`]).
+/// Call before writing `n` bytes more to the drive holding `dir`: fails once they would leave it without room. Asks only now and then ([`SPACE_CHECK_EVERY`]).
 fn room_for(dir: &Path, n: u64) -> io::Result<()> {
     let since = SINCE_SPACE_CHECK.get() + n;
     if since < SPACE_CHECK_EVERY {
@@ -1873,8 +1837,7 @@ fn disk_full() -> io::Error {
 /// Writes a file, skipping it if the destination exists. `expected`: the entry's size, when the
 /// archive states it reliably; fewer bytes means it broke off, more that it isn't what it says.
 /// Stops when the drive would be left without room ([`has_room`]). `modified`: the entry's date.
-/// `mark`: the mark of the web it gets once it is complete, before its date is set; one that is
-/// cancelled or fails has none, and goes.
+/// `mark`: the mark of the web it gets once it is complete, before its date is set; one that is cancelled or fails has none, and goes.
 fn write_new_file(
     path: &Path,
     mut reader: impl Read,
@@ -1918,8 +1881,7 @@ fn write_new_file(
     match copied {
         Ok(true) => Ok(Written::Done),
         // Cancelled partway, or the archive broke off (an old tar.exe stops at a RAR entry it
-        // can't decode): the half-written file would look like the real one, so it goes (#229).
-        // `create_new` above made it, so it was never the user's.
+        // can't decode): the half-written file would look like the real one, so it goes (#229). `create_new` above made it, so it was never the user's.
         Ok(false) => {
             let _ = fs::remove_file(path);
             Ok(Written::Cancelled)
@@ -2112,8 +2074,7 @@ fn extract_zip(
     Ok(summary)
 }
 
-/// Extracts the entry of `zip` described by `info` under `dest`. The same for one thread and for
-/// several (`zip_parallel`).
+/// Extracts the entry of `zip` described by `info` under `dest`. The same for one thread and for several (`zip_parallel`).
 fn extract_zip_entry<R: Read + io::Seek>(
     zip: &mut zip::ZipArchive<R>,
     info: &ZipEntryInfo,
@@ -2122,8 +2083,7 @@ fn extract_zip_entry<R: Read + io::Seek>(
     on_bytes: &mut dyn FnMut(u64),
 ) -> Result<ZipOutcome, ArchiveError> {
     let (i, encrypted) = (info.index, info.encrypted);
-    // zstd is decoded here, from the raw bytes (`zstd.rs`); encrypted, it is left to the
-    // zip crate, which says it can't.
+    // zstd is decoded here, from the raw bytes (`zstd.rs`); encrypted, it is left to the zip crate, which says it can't.
     let zstd = info.method == zstd::ZIP_ZSTD && !encrypted;
     let entry = match opts.password.filter(|_| encrypted) {
         Some(password) => zip.by_index_decrypt(i, password.as_bytes()),
@@ -2155,8 +2115,7 @@ fn extract_zip_entry<R: Read + io::Seek>(
     } else {
         dest.write(rel, &mut entry, size, modified, on_bytes, opts)
     };
-    // ZipCrypto's check value is one byte: one wrong password in 256 passes it and decodes
-    // to garbage, which fails here (bad data or CRC).
+    // ZipCrypto's check value is one byte: one wrong password in 256 passes it and decodes to garbage, which fails here (bad data or CRC).
     let written = match written {
         // The zip crate says it can't decode a method only once it is read.
         Err(ArchiveError::Read { source, .. }) if source.kind() == io::ErrorKind::Unsupported => {
@@ -2170,15 +2129,13 @@ fn extract_zip_entry<R: Read + io::Seek>(
     Ok(ZipOutcome::File(written?))
 }
 
-/// Maps a zip error for an entry (`encrypted`: a password was needed for it; `method`: its
-/// compression method's id).
+/// Maps a zip error for an entry (`encrypted`: a password was needed for it; `method`: its compression method's id).
 fn zip_error(source: zip::result::ZipError, encrypted: bool, method: u16) -> ArchiveError {
     use zip::result::ZipError;
     match source {
         ZipError::UnsupportedArchive(ZipError::PASSWORD_REQUIRED) => ArchiveError::Encrypted,
         ZipError::InvalidPassword => ArchiveError::WrongPassword,
-        // A method Arke doesn't decode (old PKZIP ones, JPEG, WavPack...): said so by name, not
-        // called damage, so the app can offer another program (#341).
+        // A method Arke doesn't decode (old PKZIP ones, JPEG, WavPack...): said so by name, not called damage, so the app can offer another program (#341).
         ZipError::UnsupportedArchive(_) => ArchiveError::UnsupportedMethod {
             method: zip_method_name(method),
         },
@@ -2317,8 +2274,7 @@ fn extract_tar<R: Read>(
                 .count(&mut summary);
                 progress.files = summary.files;
             }
-            // pax / GNU long names are handled by the tar crate; links and device files are
-            // skipped.
+            // pax / GNU long names are handled by the tar crate; links and device files are skipped.
             tar::EntryType::XGlobalHeader | tar::EntryType::XHeader => {}
             _ => summary.skipped_unsafe += 1,
         }
@@ -2333,8 +2289,7 @@ fn extract_tar<R: Read>(
     Ok(summary)
 }
 
-/// How a reader is followed and stopped from inside its reads: what passes over a big entry
-/// doesn't come back to ask in between.
+/// How a reader is followed and stopped from inside its reads: what passes over a big entry doesn't come back to ask in between.
 #[derive(Clone, Copy)]
 struct Watch<'a> {
     /// Set: every read fails from now on.
@@ -2343,8 +2298,7 @@ struct Watch<'a> {
     tick: &'a dyn Fn(u64),
 }
 
-/// Counts bytes read (tar.gz uses the compressed read position as overall progress), where it
-/// seeks the position.
+/// Counts bytes read (tar.gz uses the compressed read position as overall progress), where it seeks the position.
 struct CountingReader<'a, R> {
     inner: R,
     read: Arc<AtomicU64>,
@@ -2403,8 +2357,7 @@ mod tests {
     mod take;
     mod tree;
 
-    /// Tests run only in their own folder under %TEMP%, deleted afterwards (also when a test
-    /// panics). The second field is what deletes it.
+    /// Tests run only in their own folder under %TEMP%, deleted afterwards (also when a test panics). The second field is what deletes it.
     struct Sandbox(
         PathBuf,
         #[expect(dead_code, reason = "held for its Drop, which deletes the folder")]
@@ -2462,8 +2415,7 @@ mod tests {
     }
 
     fn unsafe_name(name: &[u8]) -> PathBuf {
-        // The zip writer only takes strings; the non-UTF-8 case is tested separately in
-        // safe_relative_path.
+        // The zip writer only takes strings; the non-UTF-8 case is tested separately in safe_relative_path.
         PathBuf::from(String::from_utf8_lossy(name).into_owned())
     }
 
@@ -2807,8 +2759,7 @@ mod tests {
     }
 
     /// An archive that breaks off inside a file (an old tar.exe stops at a RAR entry it can't
-    /// decode) is an error, and the half-written file is not left behind looking like the real
-    /// one; the files before it stay (#229).
+    /// decode) is an error, and the half-written file is not left behind looking like the real one; the files before it stay (#229).
     #[test]
     fn a_file_cut_off_is_not_left_half_written() {
         let sb = Sandbox::new("cut");
@@ -2900,8 +2851,7 @@ mod tests {
 
     // ───────────────────────── 7z, RAR and compressed tars ─────────────────────────
 
-    /// Names outside every ANSI code page (Korean, Simplified Chinese, emoji next to Traditional
-    /// Chinese): they must come out exact, which tar.exe can't do.
+    /// Names outside every ANSI code page (Korean, Simplified Chinese, emoji next to Traditional Chinese): they must come out exact, which tar.exe can't do.
     const CJK_DIR: &str = "資料夾";
     const CJK_FILE: &str = "資料夾/報告.txt";
     const WIDE_FILE: &str = "한국어_简体_😀.txt";
@@ -3146,8 +3096,7 @@ mod tests {
         let sb = Sandbox::new("zip-password");
         let path = sb.0.join("secret.zip");
         write_zip(&path, &[(b"a.txt", b"hello")]);
-        // Set "encrypted" (general purpose flag bit 0) in the local and central headers, as an
-        // encrypting zip tool does.
+        // Set "encrypted" (general purpose flag bit 0) in the local and central headers, as an encrypting zip tool does.
         let mut bytes = fs::read(&path).unwrap();
         for (signature, flags_at) in [(0x0403_4b50_u32, 6), (0x0201_4b50, 8)] {
             let at = bytes
@@ -3509,8 +3458,7 @@ mod tests {
         let last = *seen.lock().last().unwrap();
         assert!(last.total > 0 && last.done <= last.total, "{last:?}");
 
-        // A name no ANSI code page has: tar.exe crashes (reported as a name problem), unless the
-        // system code page is UTF-8, in which case the name comes out exact.
+        // A name no ANSI code page has: tar.exe crashes (reported as a name problem), unless the system code page is UTF-8, in which case the name comes out exact.
         let wide = sb.0.join("wide.tar");
         write_pax_tar(&wide, &[Item::File(WIDE_FILE, b"wide")]);
         let dest = sb.0.join("wide-out");
@@ -3558,8 +3506,7 @@ mod tests {
     }
 
     /// The second try for a RAR whose pax stream breaks: tar.exe extracts itself into a folder
-    /// inside the destination, the result is moved into place, files already there stay and the
-    /// folder is gone again.
+    /// inside the destination, the result is moved into place, files already there stay and the folder is gone again.
     #[cfg(windows)]
     #[test]
     fn tar_exe_own_extraction_fills_in_what_the_stream_left() {

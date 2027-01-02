@@ -1,13 +1,10 @@
-//! Reads the USN journal on NTFS and ReFS (Dev Drive). Read-only: never creates or deletes a
-//! journal or changes anything on disk.
+//! Reads the USN journal on NTFS and ReFS (Dev Drive). Read-only: never creates or deletes a journal or changes anything on disk.
 //!
 //! NTFS records are version 2 (64-bit file IDs), ReFS records version 3 (128-bit). Reads accept
 //! both and IDs are always stored as `u128`. A journal that offers neither version (a future file
-//! system) is treated as no journal, so Arke falls back to a regular folder watcher instead of
-//! silently receiving nothing.
+//! system) is treated as no journal, so Arke falls back to a regular folder watcher instead of silently receiving nothing.
 //!
-//! Parsing ([`parse_records`]) is pure and tested with fake data; only [`Volume`] opens the
-//! volume, which needs admin.
+//! Parsing ([`parse_records`]) is pure and tested with fake data; only [`Volume`] opens the volume, which needs admin.
 
 use std::cell::Cell;
 use std::ffi::OsString;
@@ -45,8 +42,7 @@ pub(crate) const REASON_HARD_LINK_CHANGE: u32 = 0x10000;
 pub(crate) const REASON_REPARSE_POINT_CHANGE: u32 = 0x100000;
 pub(crate) const ATTRIBUTE_DIRECTORY: u32 = 0x10;
 
-/// Changes that affect the index (name, size, time, hidden); others (permissions, compression,
-/// encryption...) are ignored.
+/// Changes that affect the index (name, size, time, hidden); others (permissions, compression, encryption...) are ignored.
 pub(crate) const INTERESTING: u32 = REASON_DATA_OVERWRITE
     | REASON_DATA_EXTEND
     | REASON_DATA_TRUNCATION
@@ -83,8 +79,7 @@ const MIN_MAJOR: u16 = 2;
 const MAX_MAJOR: u16 = 3;
 
 /// Parses `FSCTL_READ_USN_JOURNAL` output: the first 8 bytes are the next USN, then records.
-/// Stops at anything malformed (length fields aren't trusted). Records other than v2 and v3 are
-/// skipped; they shouldn't arrive since reads only request those.
+/// Stops at anything malformed (length fields aren't trusted). Records other than v2 and v3 are skipped; they shouldn't arrive since reads only request those.
 pub(crate) fn parse_records(buf: &[u8]) -> Option<(i64, Vec<Record>)> {
     let next = i64::from_le_bytes(*buf.first_chunk::<8>()?);
     let mut records = Vec::new();
@@ -170,8 +165,7 @@ pub(crate) struct Volume {
     handle: Owned<HANDLE>,
 }
 
-// SAFETY: a HANDLE is just a kernel object reference; DeviceIoControl and OpenFileById may be
-// called from any thread.
+// SAFETY: a HANDLE is just a kernel object reference; DeviceIoControl and OpenFileById may be called from any thread.
 unsafe impl Send for Volume {}
 // SAFETY: as above; only read-only ioctls are issued and no mutable state is shared.
 unsafe impl Sync for Volume {}
@@ -195,8 +189,7 @@ impl Volume {
     }
 
     /// Opens the volume for reading the MFT: no system cache, so a big scan neither evicts the
-    /// user's cached files nor copies every byte twice. Reads must then be sector aligned in
-    /// offset, length and buffer address.
+    /// user's cached files nor copies every byte twice. Reads must then be sector aligned in offset, length and buffer address.
     pub(crate) fn open_unbuffered(root: &Path) -> windows::core::Result<Self> {
         Self::open_with(root, GENERIC_READ.0, FILE_FLAG_NO_BUFFERING)
     }
@@ -227,13 +220,11 @@ impl Volume {
         Ok(Self { handle })
     }
 
-    /// Current journal state. Fails without a journal (not NTFS/ReFS, or disabled) or with an
-    /// unreadable record version; Arke then uses a regular folder watcher.
+    /// Current journal state. Fails without a journal (not NTFS/ReFS, or disabled) or with an unreadable record version; Arke then uses a regular folder watcher.
     pub(crate) fn query(&self) -> windows::core::Result<JournalData> {
         let mut data = USN_JOURNAL_DATA_V2::default();
         let mut returned = 0u32;
-        // SAFETY: the out buffer is a valid USN_JOURNAL_DATA_V2 of the right size; sync call.
-        // Older systems fill only the V0 part, and `returned` says how much.
+        // SAFETY: the out buffer is a valid USN_JOURNAL_DATA_V2 of the right size; sync call. Older systems fill only the V0 part, and `returned` says how much.
         unsafe {
             DeviceIoControl(
                 *self.handle,
@@ -384,8 +375,7 @@ pub(crate) enum Wait {
 
 /// Sleeps until the journal has new records instead of polling: an overlapped journal read with
 /// `BytesToWaitFor`, which the file system completes once a record past the start position is
-/// written. Timeouts and stops cancel it (`CancelIoEx`) and wait for the cancellation to land, so
-/// no read is left pointing at freed buffers.
+/// written. Timeouts and stops cancel it (`CancelIoEx`) and wait for the cancellation to land, so no read is left pointing at freed buffers.
 ///
 /// Both handles are closed on drop, with no read pending: `wait` never returns with one in
 /// flight, except a read that could not be cancelled. That one is left running with its buffers
@@ -395,8 +385,7 @@ pub(crate) struct Waiter {
     event: Owned<HANDLE>,
     /// `FSCTL_READ_USN_JOURNAL` (volume handle, admin) or the unprivileged variant (tests).
     code: u32,
-    /// A read was left running: it still sets `event` when it completes, which would pass for
-    /// the end of a later read, so no more reads are started.
+    /// A read was left running: it still sets `event` when it completes, which would pass for the end of a later read, so no more reads are started.
     abandoned: Cell<bool>,
 }
 
@@ -416,8 +405,7 @@ impl Waiter {
         )
     }
 
-    /// Opens a drive root for the unprivileged journal read, which works without admin and waits
-    /// the same way. Lets tests exercise real waiting and cancelling.
+    /// Opens a drive root for the unprivileged journal read, which works without admin and waits the same way. Lets tests exercise real waiting and cancelling.
     #[cfg(test)]
     pub(crate) fn open_unprivileged(root: &Path) -> windows::core::Result<Self> {
         use windows::Win32::System::Ioctl::FSCTL_READ_UNPRIVILEGED_USN_JOURNAL;
@@ -448,8 +436,7 @@ impl Waiter {
                 None,
             )
         }?;
-        // SAFETY: CreateFileW returned a new handle that only this function holds; closed when
-        // the event can't be made, else by the Waiter.
+        // SAFETY: CreateFileW returned a new handle that only this function holds; closed when the event can't be made, else by the Waiter.
         let handle = unsafe { Owned::new(handle) };
         // SAFETY: plain event creation (manual reset, unnamed).
         let event = unsafe { CreateEventW(None, true, false, PCWSTR::null()) }?;
@@ -475,8 +462,7 @@ impl Waiter {
         if self.abandoned.get() {
             return Err(windows::core::Error::from_hresult(ERROR_BUSY.to_hresult()));
         }
-        // input, buf and overlapped are on the heap so they can be leaked if the read can't be
-        // cancelled (see below).
+        // input, buf and overlapped are on the heap so they can be leaked if the read can't be cancelled (see below).
         let input = Box::new(READ_USN_JOURNAL_DATA_V1 {
             StartUsn: start,
             ReasonMask: u32::MAX,
@@ -488,8 +474,7 @@ impl Waiter {
             MinMajorVersion: MIN_MAJOR,
             MaxMajorVersion: MAX_MAJOR,
         });
-        // Same size as the regular reads and 8-byte aligned, as the file system wants. The
-        // contents are thrown away: the caller reads again with the regular read.
+        // Same size as the regular reads and 8-byte aligned, as the file system wants. The contents are thrown away: the caller reads again with the regular read.
         let mut buf = vec![0u64; 64 * 1024 / 8];
         let mut overlapped = Box::new(OVERLAPPED {
             hEvent: *self.event,
@@ -497,8 +482,7 @@ impl Waiter {
         });
         // SAFETY: event is a valid event handle owned by self.
         unsafe { ResetEvent(*self.event) }?;
-        // SAFETY: input, buf and overlapped live until the read has completed or been cancelled
-        // and reaped below, or are leaked when it can't be.
+        // SAFETY: input, buf and overlapped live until the read has completed or been cancelled and reaped below, or are leaked when it can't be.
         let started = unsafe {
             DeviceIoControl(
                 *self.handle,
@@ -526,10 +510,8 @@ impl Waiter {
                 GetOverlappedResult(*self.handle, &raw const *overlapped, &raw mut moved, false)
             };
             return match done {
-                // A read that had to wait completes with ERROR_INVALID_USER_BUFFER and no data
-                // once a record lands (seen with the unprivileged variant: the file system fills
-                // the buffer from another context). The wake is what counts; the caller reads
-                // the records with the regular read.
+                // A read that had to wait completes with ERROR_INVALID_USER_BUFFER and no data once a record lands (seen with the unprivileged variant: the file system fills
+                // the buffer from another context). The wake is what counts; the caller reads the records with the regular read.
                 Err(err) if err.code() != ERROR_INVALID_USER_BUFFER.to_hresult() => Err(err),
                 _ => Ok(Wait::Ready),
             };
@@ -558,10 +540,8 @@ impl Waiter {
                 return Err(err);
             }
         }
-        // Ignored: only waits until the read is done with buf and overlapped; a cancelled read
-        // reports an error, and what it read is not wanted.
-        // SAFETY: blocks until the read on this handle and overlapped is done, which a
-        // cancelled or completed read is promptly.
+        // Ignored: only waits until the read is done with buf and overlapped; a cancelled read reports an error, and what it read is not wanted.
+        // SAFETY: blocks until the read on this handle and overlapped is done, which a cancelled or completed read is promptly.
         let _ = unsafe {
             GetOverlappedResult(*self.handle, &raw const *overlapped, &raw mut moved, true)
         };
@@ -635,8 +615,7 @@ pub fn journal_size(root: &Path) -> Option<(u64, u64)> {
     Some((data.MaximumSize, used))
 }
 
-/// Whether the volume's reported record version range (`None`: older system, meaning v2)
-/// includes v2 or v3.
+/// Whether the volume's reported record version range (`None`: older system, meaning v2) includes v2 or v3.
 fn readable(versions: Option<(u16, u16)>) -> bool {
     versions.is_none_or(|(min, max)| min <= MAX_MAJOR && max >= MIN_MAJOR)
 }
@@ -704,8 +683,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// Record versions: v2 and v3 are readable; a volume offering only newer ones counts as
-    /// having no journal.
+    /// Record versions: v2 and v3 are readable; a volume offering only newer ones counts as having no journal.
     #[test]
     fn only_journals_with_readable_records_are_used() {
         assert!(readable(None), "not reported by older systems: v2");

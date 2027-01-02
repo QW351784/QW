@@ -1,6 +1,5 @@
 //! GPUI tests for undoing an extraction: the new folder it made goes to the Recycle Bin while
-//! everything in it is as extracted. Where what it made can't be told from the rest, Ctrl+Z says
-//! so and never undoes the operation before it instead.
+//! everything in it is as extracted. Where what it made can't be told from the rest, Ctrl+Z says so and never undoes the operation before it instead.
 //!
 //! Extraction writes to a real disk, so the FakeFs folder is a real folder under %TEMP%.
 
@@ -11,8 +10,7 @@ use crate::explorer::UndoHistory;
 use crate::op_center::OpCenter;
 use crate::shell::Undo;
 
-/// A real folder with `one.zip` in it (`a.txt` and `sub/b.txt`), shown in a view, after another
-/// operation that can be undone.
+/// A real folder with `one.zip` in it (`a.txt` and `sub/b.txt`), shown in a view, after another operation that can be undone.
 struct Extracting<'a> {
     dir: tempfile::TempDir,
     shell: Arc<FakeShell>,
@@ -93,8 +91,7 @@ impl<'a> Extracting<'a> {
     }
 }
 
-/// The folder an extraction made goes, whole, and then the operation before it is next. The
-/// operation center offers it too.
+/// The folder an extraction made goes, whole, and then the operation before it is next. The operation center offers it too.
 #[gpui::test]
 fn the_folder_an_extraction_made_is_undone(cx: &mut TestAppContext) {
     let mut test = Extracting::start(cx);
@@ -125,8 +122,7 @@ fn a_folder_changed_since_the_extraction_stays(cx: &mut TestAppContext) {
     }
 }
 
-/// Extracted among what is in the folder already, what it made can't be told from the rest:
-/// Ctrl+Z says so and leaves everything, the operation before too.
+/// Extracted among what is in the folder already, what it made can't be told from the rest: Ctrl+Z says so and leaves everything, the operation before too.
 #[gpui::test]
 fn an_extraction_into_a_folder_with_files_is_not_undone(cx: &mut TestAppContext) {
     let mut test = Extracting::start(cx);

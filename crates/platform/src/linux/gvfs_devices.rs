@@ -99,8 +99,7 @@ impl Gvfs {
             .ok_or(RemoteError::DeviceGone)
     }
 
-    /// `path` on the device with `key`, as a path of gvfs's folder. Nothing outside the device
-    /// can be named: `..` and the like are refused.
+    /// `path` on the device with `key`, as a path of gvfs's folder. Nothing outside the device can be named: `..` and the like are refused.
     fn resolve(&self, key: &str, path: &str) -> RemoteResult<PathBuf> {
         let mut out = self.folder_of(key)?;
         for part in segments(path) {
@@ -125,8 +124,7 @@ fn key_of(path: &Path, name: &str) -> String {
 }
 
 /// The name of the device in the folder `folder` (`mtp:host=Google_Pixel_7_1A2B3C4D5E`), `None`
-/// when it is no phone or camera: the host with its escapes undone, underscores as spaces and
-/// the serial number at its end left out.
+/// when it is no phone or camera: the host with its escapes undone, underscores as spaces and the serial number at its end left out.
 fn readable_name(folder: &str) -> Option<String> {
     let (kind, host) = folder.split_once(":host=")?;
     if !TYPES.contains(&kind) {

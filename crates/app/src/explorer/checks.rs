@@ -92,8 +92,7 @@ impl Explorer {
                     .debug_selector(move || format!("item-check-{ix}"))
                     .group_hover(Self::check_group(ix), gpui::Styled::visible),
             )
-            // Handle it here so the row never sees it: no select-only, no drag, no open on double
-            // click.
+            // Handle it here so the row never sees it: no select-only, no drag, no open on double click.
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |this, _: &MouseDownEvent, window, cx| {

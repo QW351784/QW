@@ -26,18 +26,15 @@ pub enum SortColumn {
     Extension,
     /// Read-only, Hidden, System and Archive attributes, by their letters.
     Attributes,
-    /// Pixel count (width times height) of pictures, which the caller reads from their headers
-    /// ([`SortSpec::sorted_with_extras`]); anything else counts as 0.
+    /// Pixel count (width times height) of pictures, which the caller reads from their headers ([`SortSpec::sorted_with_extras`]); anything else counts as 0.
     Dimensions,
     /// Length in milliseconds of videos and audio files, which the caller reads from the files
-    /// ([`SortSpec::sorted_with_extras`]). Anything without one comes last, whichever way the
-    /// sort runs.
+    /// ([`SortSpec::sorted_with_extras`]). Anything without one comes last, whichever way the sort runs.
     Length,
 }
 
 impl SortColumn {
-    /// Direction a column starts in when first picked: dates and sizes newest/largest first, text
-    /// columns A to Z, which is what people expect.
+    /// Direction a column starts in when first picked: dates and sizes newest/largest first, text columns A to Z, which is what people expect.
     #[must_use]
     pub const fn starts_ascending(self) -> bool {
         matches!(
@@ -74,20 +71,16 @@ pub struct SortSpec {
     /// Ascending order. Folders kept apart ([`Self::folders_apart`]) lead an ascending sort and,
     /// unless [`Self::always_first`] is set, trail a descending one ([`Self::folders_lead`]).
     pub ascending: bool,
-    /// Sort folders and files together (default `false`: folders kept apart, see
-    /// [`Self::folders_apart`]).
+    /// Sort folders and files together (default `false`: folders kept apart, see [`Self::folders_apart`]).
     pub mixed: bool,
     /// Folders kept apart lead in both directions (#499). Off (default), they behave as in File
-    /// Explorer: first when ascending, last when descending (by Type they lead either way).
-    /// Ignored when `mixed`.
+    /// Explorer: first when ascending, last when descending (by Type they lead either way). Ignored when `mixed`.
     pub always_first: bool,
     /// Secondary and tertiary keys, compared in order when the ones before tie. Filled from the
-    /// front: a `None` is never followed by a key. A fixed array keeps the spec `Copy` and the
-    /// comparison free of allocation.
+    /// front: a `None` is never followed by a key. A fixed array keeps the spec `Copy` and the comparison free of allocation.
     pub then: [Option<SortKey>; MAX_SORT_KEYS - 1],
     /// The list is grouped by its date column (#286): with folders kept apart, they still go into
-    /// the section of their date, as in File Explorer, so the sections come first and the folder
-    /// block applies within each. `None` when not grouping by a date.
+    /// the section of their date, as in File Explorer, so the sections come first and the folder block applies within each. `None` when not grouping by a date.
     pub sections: Option<DayBuckets>,
     /// The list is grouped by a column other than its primary one (#402): the groups come in that
     /// column's order and the keys above order the items within each. `None` when not grouping,
@@ -111,15 +104,13 @@ pub struct GroupKey {
 
 impl GroupKey {
     /// Whether folders go into the groups, each into the one of its name or date, rather than
-    /// forming a group of their own: where they can ([`SortColumn::groups_folders`]), unless
-    /// [`Self::folders_own`].
+    /// forming a group of their own: where they can ([`SortColumn::groups_folders`]), unless [`Self::folders_own`].
     #[must_use]
     pub const fn folders_join(&self) -> bool {
         !self.folders_own && self.column.groups_folders()
     }
 
-    /// What orders `e`'s group, for the columns whose groups aren't the column's own values (the
-    /// others compare the entries themselves, see [`Self::order`]).
+    /// What orders `e`'s group, for the columns whose groups aren't the column's own values (the others compare the entries themselves, see [`Self::order`]).
     fn rank(&self, e: &Entry) -> GroupRank {
         match self.column {
             SortColumn::Name => GroupRank::Small(name_bucket(&e.name)),
@@ -156,8 +147,7 @@ impl GroupKey {
     }
 }
 
-/// What orders an item's group (see [`GroupKey::rank`]). All items of one list have the same
-/// variant.
+/// What orders an item's group (see [`GroupKey::rank`]). All items of one list have the same variant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum GroupRank {
     Small(u8),
@@ -199,8 +189,7 @@ pub fn name_bucket(name: &str) -> u8 {
 }
 
 /// The group a size falls in when grouped by size, Windows' groups: 0 empty, 1 tiny (under
-/// 16 KB), 2 small (under 1 MB), 3 medium (under 128 MB), 4 large (under 1 GB), 5 huge (under
-/// 4 GB), 6 gigantic.
+/// 16 KB), 2 small (under 1 MB), 3 medium (under 128 MB), 4 large (under 1 GB), 5 huge (under 4 GB), 6 gigantic.
 #[must_use]
 pub const fn size_bucket(size: u64) -> u8 {
     const KB: u64 = 1024;
@@ -217,8 +206,7 @@ pub const fn size_bucket(size: u64) -> u8 {
     }
 }
 
-/// The day the date sections (today, yesterday, ..., years) are counted from: the local day
-/// number and the local offset from UTC in seconds.
+/// The day the date sections (today, yesterday, ..., years) are counted from: the local day number and the local offset from UTC in seconds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct DayBuckets {
     /// Today's local day number (days since 1970-01-01).
@@ -316,8 +304,7 @@ impl SortSpec {
         }
     }
 
-    /// The same spec with folders leading in both directions (`true`) or as in File Explorer
-    /// (`false`); see [`Self::always_first`].
+    /// The same spec with folders leading in both directions (`true`) or as in File Explorer (`false`); see [`Self::always_first`].
     #[must_use]
     pub const fn with_always_first(mut self, always_first: bool) -> Self {
         self.always_first = always_first;
@@ -371,8 +358,7 @@ impl SortSpec {
     }
 
     /// Plain click on a column header: sort by that column alone. Clicking the primary column flips
-    /// its direction; another column starts in its natural direction
-    /// ([`SortColumn::starts_ascending`]). Any further keys are dropped.
+    /// its direction; another column starts in its natural direction ([`SortColumn::starts_ascending`]). Any further keys are dropped.
     #[must_use]
     pub const fn toggled(self, column: SortColumn) -> Self {
         let ascending = if matches_column(self.column, column) {
@@ -415,16 +401,14 @@ impl SortSpec {
     }
 
     /// Whether the folder block comes before the files: always with [`Self::always_first`];
-    /// otherwise, like File Explorer, when ascending (and by Type, either way). Only the primary
-    /// key counts; Shift+click keys never move folders.
+    /// otherwise, like File Explorer, when ascending (and by Type, either way). Only the primary key counts; Shift+click keys never move folders.
     #[must_use]
     pub const fn folders_lead(&self) -> bool {
         self.always_first || self.ascending || matches!(self.column, SortColumn::Type)
     }
 
     /// Full comparison: folders as a block first (unless mixed with files; last when descending
-    /// unless they always lead, see [`Self::folders_lead`]), then each key in turn, then name (in
-    /// the primary direction) as a tiebreaker so the order is total.
+    /// unless they always lead, see [`Self::folders_lead`]), then each key in turn, then name (in the primary direction) as a tiebreaker so the order is total.
     ///
     /// Type texts are read afresh on every call, so for many comparisons in a row (sorting,
     /// searching a sorted list) take [`TypeKeys::for_entries`] once and use [`Self::compare_with`].
@@ -571,17 +555,14 @@ impl SortSpec {
         if self.sort_by_name_fast(entries) {
             return;
         }
-        // Unstable sort is faster, and the comparator is a total order, so the result is
-        // deterministic.
+        // Unstable sort is faster, and the comparator is a total order, so the result is deterministic.
         let types = TypeKeys::for_entries(self, &*entries);
-        // By name every entry needs its key: make them up front, on several threads for big lists.
-        // Other columns only need them to break ties, made as they come.
+        // By name every entry needs its key: make them up front, on several threads for big lists. Other columns only need them to break ties, made as they come.
         if matches_column(self.column, SortColumn::Name) {
             crate::collate::prepare(entries);
         }
         if let Some(group) = self.group {
-            // Each item's group is worked out once, not in every comparison; the order is found
-            // on indexes and the items moved into it once.
+            // Each item's group is worked out once, not in every comparison; the order is found on indexes and the items moved into it once.
             let ranks: Vec<GroupRank> = entries.iter().map(|e| group.rank(e)).collect();
             let mut from: Vec<usize> = (0..entries.len()).collect();
             from.sort_unstable_by(|&i, &j| {
@@ -599,8 +580,7 @@ impl SortSpec {
         }
         if let Some(days) = self.date_sections() {
             // Sorted as usual, the folder block and the file block are each in date order, so
-            // one merge by section puts the folders into their sections: the section of each
-            // item is worked out once, and the sort costs about what it does ungrouped.
+            // one merge by section puts the folders into their sections: the section of each item is worked out once, and the sort costs about what it does ungrouped.
             let rest = Self {
                 sections: None,
                 ..*self
@@ -620,8 +600,7 @@ impl SortSpec {
             let (mut i, mut j) = (0, split);
             let mut from = Vec::with_capacity(entries.len());
             while i < split || j < entries.len() {
-                // Same section: the leading block's items first (the folders, or the files when
-                // descending and folders trail).
+                // Same section: the leading block's items first (the folders, or the files when descending and folders trail).
                 if j == entries.len() || (i < split && first(sections[i], sections[j])) {
                     from.push(i);
                     i += 1;
@@ -637,8 +616,7 @@ impl SortSpec {
     }
 
     /// The common listing order (a single name key, no grouping): hoists the collation check out
-    /// of every comparison and skips the generic key/group/tiebreaker branches. Returns false when
-    /// the spec needs the general path.
+    /// of every comparison and skips the generic key/group/tiebreaker branches. Returns false when the spec needs the general path.
     fn sort_by_name_fast(&self, entries: &mut [Entry]) -> bool {
         if self.column != SortColumn::Name
             || self.group.is_some()
@@ -687,8 +665,7 @@ impl SortSpec {
     /// Returns a sorted copy with the values `Entry` doesn't hold: folder sizes (`dir_sizes`: name
     /// to bytes) for a size sort, pixel counts (`pixels`: name to width times height) for a
     /// Dimensions sort and lengths (`lengths`: name to milliseconds) for a Length sort. A name
-    /// missing from a map counts as 0 (for sizes, only folders look there; a length of 0 is no
-    /// length, which comes last). Otherwise same as `sort`.
+    /// missing from a map counts as 0 (for sizes, only folders look there; a length of 0 is no length, which comes last). Otherwise same as `sort`.
     #[must_use]
     pub fn sorted_with_extras(
         &self,
@@ -744,8 +721,7 @@ impl SortSpec {
     }
 }
 
-/// Moves `entries` into the order `from` gives (`from[k]` is where the item now at `k` comes
-/// from), following the permutation's cycles: swaps, no copies.
+/// Moves `entries` into the order `from` gives (`from[k]` is where the item now at `k` comes from), following the permutation's cycles: swaps, no copies.
 fn permute(entries: &mut [Entry], mut from: Vec<usize>) {
     for start in 0..from.len() {
         let mut at = start;
@@ -764,8 +740,7 @@ const fn matches_column(a: SortColumn, b: SortColumn) -> bool {
     a as u8 == b as u8
 }
 
-/// What a sort needs of a file that `Entry` doesn't hold, read from the file by the caller: 0 when
-/// not known.
+/// What a sort needs of a file that `Entry` doesn't hold, read from the file by the caller: 0 when not known.
 #[derive(Clone, Copy, Debug, Default)]
 struct FromFile {
     /// Width times height of a picture.
@@ -775,8 +750,7 @@ struct FromFile {
 }
 
 /// One key's order for two entries in its own direction. Lengths are the one column whose blanks
-/// don't follow the direction: a file with none comes after every file with one, ascending or
-/// descending, so the files that have one stay together at the top.
+/// don't follow the direction: a file with none comes after every file with one, ascending or descending, so the files that have one stay together at the top.
 fn directed_cmp(
     column: SortColumn,
     ascending: bool,
@@ -848,8 +822,7 @@ impl TypeKey {
     }
 }
 
-/// What the text of `e` is keyed by: folders and folder links have their own texts (no
-/// extension can contain `<`), files go by extension.
+/// What the text of `e` is keyed by: folders and folder links have their own texts (no extension can contain `<`), files go by extension.
 fn type_id(e: &Entry) -> &str {
     match e.kind {
         EntryKind::Dir => "<dir>",
@@ -865,8 +838,7 @@ fn type_text(e: &Entry) -> Arc<str> {
 }
 
 impl TypeKeys {
-    /// The texts of `entries` as they are now, when `spec` sorts or groups by type (otherwise
-    /// none are needed). Takes one text per distinct extension.
+    /// The texts of `entries` as they are now, when `spec` sorts or groups by type (otherwise none are needed). Takes one text per distinct extension.
     pub fn for_entries<'a>(spec: &SortSpec, entries: impl IntoIterator<Item = &'a Entry>) -> Self {
         let mut keys = HashMap::default();
         let grouped_by_type = spec.group.is_some_and(|g| {
@@ -907,8 +879,7 @@ impl TypeKeys {
 }
 
 /// Type column order: the shown type text in File Explorer's order (`collate.rs`; natural order
-/// where Windows can't give it), not the extension: File Explorer sorts by the type's display
-/// name too.
+/// where Windows can't give it), not the extension: File Explorer sorts by the type's display name too.
 fn type_cmp(a: &Entry, b: &Entry, types: &TypeKeys) -> Ordering {
     // Same kind of item with the same extension: same text, no lookup.
     if a.kind == b.kind && a.extension() == b.extension() {
@@ -917,8 +888,7 @@ fn type_cmp(a: &Entry, b: &Entry, types: &TypeKeys) -> Ordering {
     types.cmp(a, b)
 }
 
-/// File Explorer's name order (`collate.rs`), or the natural, case-insensitive order where Windows
-/// can't give it; then the exact name so the order is total.
+/// File Explorer's name order (`collate.rs`), or the natural, case-insensitive order where Windows can't give it; then the exact name so the order is total.
 fn name_cmp(a: &Entry, b: &Entry) -> Ordering {
     let ord = if crate::collate::available() {
         a.collation().cmp(b.collation())
@@ -929,8 +899,7 @@ fn name_cmp(a: &Entry, b: &Entry) -> Ordering {
 }
 
 /// Natural sort: digit runs compare numerically (file2 < file10), everything else per char, with
-/// spaces and ASCII symbols before digits and digits before letters, as in File Explorer
-/// (`_notes` before `01 notes`, #311). Inputs must already be lowercase.
+/// spaces and ASCII symbols before digits and digits before letters, as in File Explorer (`_notes` before `01 notes`, #311). Inputs must already be lowercase.
 pub fn natural_cmp(a: &str, b: &str) -> Ordering {
     let (ab, bb) = (a.as_bytes(), b.as_bytes());
     let (mut i, mut j) = (0, 0);
@@ -938,8 +907,7 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
         let (ca, cb) = (ab[i], bb[j]);
         if !(ca.is_ascii_digit() && cb.is_ascii_digit()) {
             // UTF-8 byte order matches code point order, so compare bytes directly. Don't slice the
-            // &str here: two multibyte chars can share a lead byte, and the index would land inside
-            // a char. Digits are ASCII and never occur inside a multibyte char.
+            // &str here: two multibyte chars can share a lead byte, and the index would land inside a char. Digits are ASCII and never occur inside a multibyte char.
             if ca != cb {
                 return char_rank(ca).cmp(&char_rank(cb));
             }
@@ -1019,8 +987,7 @@ impl SearchColumn {
     }
 }
 
-/// How the search results are ordered when a header was clicked. Without one they stay in the
-/// search's own relevance order.
+/// How the search results are ordered when a header was clicked. Without one they stay in the search's own relevance order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SearchSort {
     /// Column compared.
@@ -1048,8 +1015,7 @@ impl SearchSort {
         }
     }
 
-    /// What a click on `column`'s header leads to: its first direction, then the other, then back
-    /// to relevance (`None`).
+    /// What a click on `column`'s header leads to: its first direction, then the other, then back to relevance (`None`).
     #[must_use]
     pub fn after_click(current: Option<Self>, column: SearchColumn) -> Option<Self> {
         match current {
@@ -1190,8 +1156,7 @@ mod tests {
     }
 
     /// #177, #435, #499: kept apart, folders lead an ascending sort and trail a descending one
-    /// like File Explorer (but lead by Type either way); "always first" keeps them on top in
-    /// both directions; mixed, they sort among the files.
+    /// like File Explorer (but lead by Type either way); "always first" keeps them on top in both directions; mixed, they sort among the files.
     #[test]
     fn folders_lead_by_mode_and_direction() {
         let d = Entry::new("zzz", EntryKind::Dir, 0, None, 0);
@@ -1230,8 +1195,7 @@ mod tests {
         let by_type = SortSpec::by(SortColumn::Type, false, false);
         assert!(by_type.folders_lead());
         assert_eq!(by_type.compare(&d, &f), Ordering::Less);
-        // Mixed: by name the folder "zzz" goes after the file "aaa" going up, before it down,
-        // whatever `always_first` says.
+        // Mixed: by name the folder "zzz" goes after the file "aaa" going up, before it down, whatever `always_first` says.
         for always_first in [false, true] {
             let mixed_up =
                 SortSpec::by(SortColumn::Name, true, true).with_always_first(always_first);
@@ -1363,8 +1327,7 @@ mod tests {
     }
 
     /// #286, #499: grouped by a date, folders go into their date's section. Within it they lead
-    /// when oldest first and trail when newest first (before files), or lead either way (always
-    /// first); mixed with files, the sections change nothing.
+    /// when oldest first and trail when newest first (before files), or lead either way (always first); mixed with files, the sections change nothing.
     #[test]
     fn date_sections_take_the_folders_in() {
         use std::time::{Duration, UNIX_EPOCH};
@@ -1477,8 +1440,7 @@ mod tests {
 
     /// #402: grouped by another column, the groups come in that column's order and the sort orders
     /// the items within each. Folders are a group of their own, where the folder block goes; by a
-    /// date they go into the group of their date (#286), unless they form their own (#995). By
-    /// name: `name_groups_take_the_folders_in`.
+    /// date they go into the group of their date (#286), unless they form their own (#995). By name: `name_groups_take_the_folders_in`.
     #[test]
     #[expect(clippy::too_many_lines, reason = "one table of cases")]
     fn groups_by_another_column() {
@@ -1592,8 +1554,7 @@ mod tests {
 
     /// #1814: grouped by name, folders go into the groups of their letters. Within a group they
     /// go where "Folders" puts them: before files (after them when descending), always first, or
-    /// among them by name. As a group of their own they are one block, as in every version
-    /// before.
+    /// among them by name. As a group of their own they are one block, as in every version before.
     #[test]
     fn name_groups_take_the_folders_in() {
         let dir = |name: &str| Entry::new(name, EntryKind::Dir, 0, None, 0);
@@ -1674,8 +1635,7 @@ mod tests {
                 spec.sort(&mut turned);
                 assert_eq!(names(&turned), want, "{what}, again");
             }
-            // As comparing pairs has it (a change goes into its place that way), and with folder
-            // sizes supplied.
+            // As comparing pairs has it (a change goes into its place that way), and with folder sizes supplied.
             let mut compared = entries.clone();
             compared.sort_by(|a, b| spec.compare(a, b));
             assert_eq!(names(&compared), want, "{what}, by pairs");
@@ -1696,8 +1656,7 @@ mod tests {
 
     /// Sorting 100,000 items, a third of them folders, grouped by name: folders in the letter
     /// groups (#1814) against folders as one group, the order it had before. Each item's group is
-    /// worked out once either way (`cargo nextest run --release -p arke-core -E
-    /// "test(name_groups_speed)" --run-ignored all --no-capture`).
+    /// worked out once either way (`cargo nextest run --release -p arke-core -E "test(name_groups_speed)" --run-ignored all --no-capture`).
     #[test]
     #[ignore = "benchmark; run manually"]
     #[expect(
@@ -1744,8 +1703,7 @@ mod tests {
         assert_eq!(name_bucket("7up"), 0);
         assert_eq!(name_bucket("apple"), 1);
         assert_eq!(name_bucket("Zebra"), 26);
-        // Chinese by the first character's pinyin initial, Simplified and Traditional alike
-        // (#1403); full-width letters and digits as theirs.
+        // Chinese by the first character's pinyin initial, Simplified and Traditional alike (#1403); full-width letters and digits as theirs.
         assert_eq!(name_bucket("報告"), 2);
         assert_eq!(name_bucket("报告.docx"), 2);
         assert_eq!(name_bucket("中文"), 26);
@@ -1947,8 +1905,7 @@ mod tests {
         assert!(spec.uses(SortColumn::Size) && !single.uses(SortColumn::Size));
     }
 
-    /// Later keys only decide ties of the earlier ones; name breaks the rest, in the primary's
-    /// direction.
+    /// Later keys only decide ties of the earlier ones; name breaks the rest, in the primary's direction.
     #[test]
     fn secondary_keys_break_ties_in_their_own_direction() {
         use std::time::{Duration, UNIX_EPOCH};
@@ -2028,8 +1985,7 @@ mod tests {
     }
 
     /// The Type column sorts by the type text shown, like File Explorer, not by extension: `.log`
-    /// files are "Text Document" and so come after "Markdown Document", and same-text types tie on
-    /// name.
+    /// files are "Text Document" and so come after "Markdown Document", and same-text types tie on name.
     #[test]
     fn type_sorts_by_the_shown_type_text() {
         rust_i18n::set_locale("en");
@@ -2158,8 +2114,7 @@ mod tests {
 
     /// Type texts go in File Explorer's order, as names do (#331): by Windows' sort keys, not by
     /// code point. "éclair" comes before "zeta" in every language (by code point it came after),
-    /// and in Simplified Chinese File Explorer puts 配置设置 (pèi) before 应用程序 (yìng), with
-    /// Latin text first. Windows' keys only: elsewhere names sort without them.
+    /// and in Simplified Chinese File Explorer puts 配置设置 (pèi) before 应用程序 (yìng), with Latin text first. Windows' keys only: elsewhere names sort without them.
     #[test]
     #[cfg(windows)]
     fn type_order_is_file_explorers() {

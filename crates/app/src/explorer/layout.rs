@@ -20,8 +20,7 @@ use gpui::{Pixels, px};
 use crate::prefs::Col;
 use crate::theme;
 
-/// The narrowest list the preview pane leaves: room for a name this wide and the Size column.
-/// Below that the preview pane narrows and then hides.
+/// The narrowest list the preview pane leaves: room for a name this wide and the Size column. Below that the preview pane narrows and then hides.
 pub(super) fn name_min() -> gpui::Pixels {
     crate::theme::scaled_px(200.)
 }
@@ -34,8 +33,7 @@ pub(super) fn preview_w_max() -> gpui::Pixels {
 }
 /// Share of the window width the preview pane takes between its bounds.
 const PREVIEW_SHARE: f32 = 0.22;
-/// Narrowest the preview pane gets when squeezed by a narrow pane; below this it's hidden instead.
-/// Also the narrowest it can be dragged.
+/// Narrowest the preview pane gets when squeezed by a narrow pane; below this it's hidden instead. Also the narrowest it can be dragged.
 pub(super) fn preview_min() -> gpui::Pixels {
     crate::theme::scaled_px(220.)
 }
@@ -62,18 +60,15 @@ pub(super) fn list_gutter() -> Pixels {
 /// Horizontal space a Details row can't use for columns: [`paper_margin()`], the list's left
 /// inset ([`theme::list_inset()`]) and right padding (8), [`list_gutter()`], the row's padding
 /// ([`row_pad_l()`] + [`row_pad_r()`]), and the icon with its gap. At standard spacing this is
-/// what it was before the inset (#448): the inset took the place of 8 px once counted as a left
-/// margin the paper doesn't have.
+/// what it was before the inset (#448): the inset took the place of 8 px once counted as a left margin the paper doesn't have.
 pub(super) fn row_chrome() -> Pixels {
     paper_margin() + theme::list_inset() + theme::scaled_px(8. + 24. + 12. + 16. + 16. + 12.)
 }
-/// What a pane's box loses before its rows: [`paper_margin()`], the list's left inset and right
-/// padding, and [`list_gutter()`].
+/// What a pane's box loses before its rows: [`paper_margin()`], the list's left inset and right padding, and [`list_gutter()`].
 pub(super) fn list_chrome() -> Pixels {
     paper_margin() + theme::list_inset() + theme::scaled_px(8. + 24.)
 }
-/// The paper's right margin (its left edge touches the sidebar or the split divider): a pane's
-/// box less this is the list and the preview pane.
+/// The paper's right margin (its left edge touches the sidebar or the split divider): a pane's box less this is the list and the preview pane.
 pub(super) fn paper_margin() -> Pixels {
     theme::paper_gap()
 }
@@ -155,15 +150,13 @@ pub(super) struct FitInput {
     pub(super) preview_user: Option<Pixels>,
     /// Width of the parent column in column view.
     pub(super) parent_w: Pixels,
-    /// Column view: the width the user gave the current folder's column (`None`: it fills what
-    /// the preview leaves). Set, the preview takes the rest instead.
+    /// Column view: the width the user gave the current folder's column (`None`: it fills what the preview leaves). Set, the preview takes the rest instead.
     pub(super) current_w: Option<Pixels>,
     /// Location column in search results.
     pub(super) location_w: Pixels,
     /// Each Details column's width, by [`Col`] (`None` when switched off; Name is ignored).
     pub(super) col_w: [Option<Pixels>; Col::ALL.len()],
-    /// Width the user gave the Name column (`None`: it takes what is left, at least
-    /// [`theme::col_name()`]).
+    /// Width the user gave the Name column (`None`: it takes what is left, at least [`theme::col_name()`]).
     pub(super) name_w: Option<Pixels>,
 }
 
@@ -179,8 +172,7 @@ pub(super) fn preview_width(window: Pixels, user: Option<Pixels>) -> Pixels {
 }
 
 /// Widest the preview pane can be dragged in this pane: whatever the list leaves at its minimum
-/// ([`bare_list`]), up to [`preview_drag_max()`]. Never below [`preview_min()`], so a drag in a
-/// cramped pane still has a valid range.
+/// ([`bare_list`]), up to [`preview_drag_max()`]. Never below [`preview_min()`], so a drag in a cramped pane still has a valid range.
 pub(super) fn preview_room(input: &FitInput) -> Pixels {
     (input.bar - list_want(input)).clamp(preview_min(), preview_drag_max())
 }
@@ -214,8 +206,7 @@ fn list_want(input: &FitInput) -> Pixels {
 /// Width the preview pane is shown at in `bar` for a stored width `stored`, and whether the pane
 /// fits at all: it gives up width first, down to [`preview_min()`], so the list keeps `want`
 /// (all its columns); only then does the list shrink, down to `min`, and when even that doesn't
-/// fit beside the narrowest preview the pane hides. The stored width isn't touched: a wider
-/// pane returns to it. Pure arithmetic on widths.
+/// fit beside the narrowest preview the pane hides. The stored width isn't touched: a wider pane returns to it. Pure arithmetic on widths.
 fn preview_shown(bar: Pixels, stored: Pixels, want: Pixels, min: Pixels) -> Option<Pixels> {
     let cap = (bar - want).max(preview_min());
     let shown = stored.min(cap);
@@ -355,8 +346,7 @@ pub(super) fn parent_room(input: &FitInput) -> Pixels {
     (input.bar - others - preview_keep(input)).max(view_column_min())
 }
 
-/// Column view: widest the current folder's column may be made, leaving a shown preview its
-/// minimum.
+/// Column view: widest the current folder's column may be made, leaving a shown preview its minimum.
 pub(super) fn current_room(input: &FitInput) -> Pixels {
     (input.bar - paper_margin() - input.parent_w - preview_keep(input)).max(view_column_min())
 }
@@ -368,8 +358,7 @@ pub(super) fn current_room(input: &FitInput) -> Pixels {
 /// outwards, keeping the drive (first) and the current folder (last) and preferring to keep the
 /// levels nearest the current folder: the returned range is never empty and never includes the
 /// last segment. If even hiding everything between first and last doesn't fit, the drive goes too
-/// ("… › current folder") and the current folder truncates. With nothing between them the drive
-/// is all there is to hide.
+/// ("… › current folder") and the current folder truncates. With nothing between them the drive is all there is to hide.
 pub(super) fn collapse_crumbs(
     widths: &[Pixels],
     avail: Pixels,
@@ -442,8 +431,7 @@ pub(super) fn fit_crumbs(
     (collapse_crumbs(widths, avail + spare, more), true)
 }
 
-/// Narrowest search box that still shows its text field. Below it, an empty search box that isn't
-/// in use shows only its magnifier.
+/// Narrowest search box that still shows its text field. Below it, an empty search box that isn't in use shows only its magnifier.
 pub(super) fn search_min() -> Pixels {
     crate::theme::scaled_px(120.)
 }
@@ -459,8 +447,7 @@ pub(super) enum SearchBox {
 
 /// Width of the search box in `room` (the title row between its buttons). `rest`: its usual
 /// width. While typing it grows with `content` (what it needs to show the text, its icon, clear
-/// button and scope chip) into the rest of `room`. Zero `room` (not measured yet): the usual
-/// width.
+/// button and scope chip) into the rest of `room`. Zero `room` (not measured yet): the usual width.
 pub(super) fn search_width(
     room: Pixels,
     state: SearchBox,
@@ -537,8 +524,7 @@ mod tests {
         }
     }
 
-    /// The list that shows every column of [`input`] in full: Name at its minimum and the
-    /// Modified, Type and Size columns.
+    /// The list that shows every column of [`input`] in full: Name at its minimum and the Modified, Type and Size columns.
     fn comfy() -> Pixels {
         list_chrome()
             + row_pad_l()
@@ -657,8 +643,7 @@ mod tests {
         assert_eq!(fit(&i).preview_w, crate::theme::scaled_px(300.));
     }
 
-    /// The drag range leaves the list its full columns while the preview stays above its
-    /// minimum, and stays valid in a cramped pane.
+    /// The drag range leaves the list its full columns while the preview stays above its minimum, and stays valid in a cramped pane.
     #[test]
     fn preview_room_leaves_the_list_its_columns() {
         let mut i = input(0.);
@@ -842,8 +827,7 @@ mod tests {
     }
 
     /// Column view with a sized current column: the preview takes what the two columns leave,
-    /// down to its minimum (the current column gives way after that), then hides. Unsized, the
-    /// preview keeps its own width as before.
+    /// down to its minimum (the current column gives way after that), then hides. Unsized, the preview keeps its own width as before.
     #[test]
     fn column_view_preview_takes_what_the_columns_leave() {
         let columns = |bar: f32, current: Option<f32>| {

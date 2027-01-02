@@ -167,8 +167,7 @@ fn offers_whole_bin(cx: &mut VisualTestContext) -> bool {
 }
 
 /// #285: the Recycle Bin the early path opened is where a File Explorer window on it that comes
-/// anyway shows, while that page is open; a folder window doesn't go there, and once the page
-/// closed nothing is marked.
+/// anyway shows, while that page is open; a folder window doesn't go there, and once the page closed nothing is marked.
 #[gpui::test]
 fn a_late_recycle_bin_window_shows_in_the_page_opened_early(cx: &mut TestAppContext) {
     use arke_core::takeover::Target;
@@ -305,8 +304,7 @@ fn ctrl_z_undoes_on_the_pages_and_in_the_sidebar(cx: &mut TestAppContext) {
 }
 
 /// Recycle bin page lists items newest first. Restore doesn't ask; permanent delete and empty
-/// confirm first and cancel does nothing. The list refreshes afterwards, and neither listing nor
-/// operations run on the UI thread.
+/// confirm first and cancel does nothing. The list refreshes afterwards, and neither listing nor operations run on the UI thread.
 #[gpui::test]
 fn recycle_bin_page_restores_and_purges(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -447,8 +445,7 @@ fn emptying_the_bin_shows_progress_and_can_be_cancelled(cx: &mut TestAppContext)
 }
 
 /// Items that can't be deleted (a file in use) don't stop the others. The error toast names them
-/// and the program holding them, the operation center records the failure, the failed item stays
-/// in the bin, and Close dismisses the toast.
+/// and the program holding them, the operation center records the failure, the failed item stays in the bin, and Close dismisses the toast.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn deleting_from_the_bin_reports_items_that_failed(cx: &mut TestAppContext) {
@@ -491,8 +488,7 @@ fn deleting_from_the_bin_reports_items_that_failed(cx: &mut TestAppContext) {
 }
 
 /// Closing and reopening the page while the bin empties doesn't forget that it is emptying: the
-/// new page shows it running and can't start emptying the same items again, and it shows what is
-/// left once it ends.
+/// new page shows it running and can't start emptying the same items again, and it shows what is left once it ends.
 #[gpui::test]
 fn reopening_the_bin_while_it_empties_keeps_it_busy(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -626,8 +622,7 @@ fn the_bins_columns_can_be_resized(cx: &mut TestAppContext) {
     let (_page, cx) = open_bin_page(cx, &shell);
     // Wide enough for the Original location column.
     cx.simulate_resize(gpui::size(px(1600.), px(900.)));
-    // The bin is read on a thread of its own, and its columns show once it is listed: a busy CI
-    // runner took longer than one `run_until_parked` for that.
+    // The bin is read on a thread of its own, and its columns show once it is listed: a busy CI runner took longer than one `run_until_parked` for that.
     wait_screen(cx, "the Original location header", |cx| {
         cx.update(|window, _| window.refresh());
         cx.debug_bounds("recycle-header-From").is_some()
@@ -760,8 +755,7 @@ fn a_big_bin_shows_its_first_items_while_the_rest_is_read(cx: &mut TestAppContex
 }
 
 /// #660: a bin that can't be listed says why instead of staying on "Loading": with nothing read,
-/// the reason shows in place of the list; with a part read, those items show and the reason is in
-/// a toast, and Restore all and Empty wait for a whole listing.
+/// the reason shows in place of the list; with a part read, those items show and the reason is in a toast, and Restore all and Empty wait for a whole listing.
 #[gpui::test]
 fn a_bin_that_cant_be_listed_says_why_instead_of_loading(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -812,8 +806,7 @@ fn bin_reads(cx: &mut VisualTestContext) -> (String, String) {
 /// The bin's menu from the keyboard (#795): the menu key, Shift+F10 and Shift with the menu key
 /// open the menu of the item the cursor is on, which takes the keyboard; Esc gives it back to the
 /// list. The arrows walk the menu's rows, read as focused, and Enter runs one as its click does.
-/// Enter on a row opens that menu too: the bin has no default command, and Enter doing nothing
-/// left a screen reader user stuck (#795).
+/// Enter on a row opens that menu too: the bin has no default command, and Enter doing nothing left a screen reader user stuck (#795).
 #[gpui::test]
 fn the_bin_menu_works_from_the_keyboard(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -903,8 +896,7 @@ fn the_bin_menu_works_from_the_keyboard(cx: &mut TestAppContext) {
 }
 
 /// Opened from another program (shell:RecycleBinFolder, a new tab of the window used last), the
-/// Recycle Bin page has the keyboard once its items are in, and keeps it while the tab's folder
-/// underneath is listed: Down then reaches its first item.
+/// Recycle Bin page has the keyboard once its items are in, and keeps it while the tab's folder underneath is listed: Down then reaches its first item.
 #[gpui::test]
 fn the_bin_opened_from_outside_has_the_keyboard(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1219,8 +1211,7 @@ fn home_end_and_page_keys_move_through_the_bin(cx: &mut TestAppContext) {
 }
 
 /// #844: the Recycle Bin answers the keys a folder does. Shift+Delete deletes permanently after
-/// the same confirmation as Delete; in it Left and Right go from button to button, as Tab does,
-/// and Y confirms and N cancels wherever the keyboard is.
+/// the same confirmation as Delete; in it Left and Right go from button to button, as Tab does, and Y confirms and N cancels wherever the keyboard is.
 #[gpui::test]
 fn the_bin_confirmation_answers_a_folders_keys(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -1307,8 +1298,7 @@ fn the_bin_menu_has_access_keys(cx: &mut TestAppContext) {
     assert!(shell.undone.lock().is_empty(), "nothing restored");
 }
 
-/// What restoring `names` into `parent` is, as the fake shell records it (items listed from
-/// `open_recycle_page`).
+/// What restoring `names` into `parent` is, as the fake shell records it (items listed from `open_recycle_page`).
 fn put_back(names: &[&str], parent: &str) -> crate::shell::Undo {
     crate::shell::Undo::PutBack(
         names
@@ -1408,8 +1398,7 @@ fn bin_drag_now(ws: &Entity<Workspace>, cx: &mut App, ix: usize) -> crate::explo
 }
 
 /// #739: dragging bin items starts reading the shell's IDs of them in the background (what lets
-/// the drag leave the window to the desktop or File Explorer), for the selection when the row
-/// is in it.
+/// the drag leave the window to the desktop or File Explorer), for the selection when the row is in it.
 #[gpui::test]
 fn dragging_bin_items_reads_their_shell_ids_in_the_background(cx: &mut TestAppContext) {
     use crate::explorer::{DragPreview, PendingDragOut};
@@ -1441,8 +1430,7 @@ fn dragging_bin_items_reads_their_shell_ids_in_the_background(cx: &mut TestAppCo
 }
 
 /// #739: Cut on bin items, then Paste in a folder, restores them there (File Explorer's way),
-/// not where they were deleted from; the clipboard holds only their names as text, so another
-/// program can't paste the bin's files under their bin names.
+/// not where they were deleted from; the clipboard holds only their names as text, so another program can't paste the bin's files under their bin names.
 #[gpui::test]
 fn bin_items_cut_and_pasted_into_a_folder_are_restored_there(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1512,8 +1500,7 @@ fn bin_items_cut_and_pasted_into_a_folder_are_restored_there(cx: &mut TestAppCon
 
 /// #679: the sidebar's Recycle Bin row has Restore all and Empty Recycle Bin in its menu; each
 /// asks first, as the page's buttons do (nothing is deleted or restored before the answer, and
-/// Cancel leaves the bin alone), over the folder, which stays, with the keyboard back in it
-/// after (#1057).
+/// Cancel leaves the bin alone), over the folder, which stays, with the keyboard back in it after (#1057).
 #[gpui::test]
 fn the_sidebars_recycle_bin_menu_empties_and_restores_all_after_asking(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());

@@ -1,5 +1,4 @@
-//! The icons, from arke-ui, plus the colored place icon, which draws a plain folder as the file
-//! list does (`explorer::kind_icon`).
+//! The icons, from arke-ui, plus the colored place icon, which draws a plain folder as the file list does (`explorer::kind_icon`).
 
 use std::path::Path;
 
@@ -12,8 +11,7 @@ use gpui::{AnyElement, Hsla, IntoElement, ParentElement, Pixels, Styled, div, sv
 use crate::theme;
 
 /// The padlock File Explorer puts on a BitLocker drive that is locked (#623): a small lock on a
-/// rounded patch of the surface colour, over the drive icon's bottom-right corner. `icon` is the
-/// size of the drive icon `visual` was drawn at.
+/// rounded patch of the surface colour, over the drive icon's bottom-right corner. `icon` is the size of the drive icon `visual` was drawn at.
 pub(crate) fn with_lock_badge(visual: AnyElement, icon: Pixels) -> AnyElement {
     let size = (icon * 0.62).max(theme::scaled_px(9.));
     let layer = |path: Icon, color: gpui::Rgba| {
@@ -41,8 +39,7 @@ pub(crate) fn with_lock_badge(visual: AnyElement, icon: Pixels) -> AnyElement {
         .into_any_element()
 }
 
-/// [`tinted`] for a drive's icon: with the lock when the drive at `root` is a locked BitLocker
-/// drive.
+/// [`tinted`] for a drive's icon: with the lock when the drive at `root` is a locked BitLocker drive.
 pub(crate) fn drive_icon(
     icon: Icon,
     size: Pixels,
@@ -69,8 +66,7 @@ pub(crate) fn archive_look(path: &Path) -> Option<Look> {
     Some(Look::of(kind_for_extension(&ext), &ext))
 }
 
-/// [`tinted`] for the place `path`: an archive opened as a folder shows the icon its file has in
-/// the list ([`archive_look`]), wherever it is shown.
+/// [`tinted`] for the place `path`: an archive opened as a folder shows the icon its file has in the list ([`archive_look`]), wherever it is shown.
 pub(crate) fn place_visual(
     path: &Path,
     icon: Icon,
@@ -95,8 +91,7 @@ pub(crate) fn folder_glyph(path: &Path) -> Icon {
 /// A place icon in its own color, like the known folders in File Explorer and Files: a soft
 /// tinted fill under the line, both from [`theme::place_tint`]. A plain folder is the amber
 /// folder, an archive opened as one ([`folder_glyph`]) the file list's archive; any other icon is a
-/// plain line in `color`. For the sidebar, Home and Ctrl+T; menus and settings keep one-color line
-/// icons.
+/// plain line in `color`. For the sidebar, Home and Ctrl+T; menus and settings keep one-color line icons.
 pub(crate) fn tinted(icon: Icon, size: Pixels, color: impl Into<Hsla>) -> AnyElement {
     if icon == Icon::Folder {
         return crate::explorer::kind_icon(FileKind::Folder, size);

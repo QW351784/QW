@@ -10,14 +10,12 @@
 //! shell, whose processes don't have it, with the same arguments, and exits. The copy it starts
 //! carries [`RELAUNCHED_ARG`] first, so it never does that again; when anything is in the way it
 //! logs why and starts as usual. When that copy still has the mitigation, it is on for every
-//! program (a policy): the settings remember it (`redirection_guard_by_policy`), so later starts
-//! don't try again, until a start finds it off.
+//! program (a policy): the settings remember it (`redirection_guard_by_policy`), so later starts don't try again, until a start finds it off.
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
 /// Marks the copy [`restart_unguarded`] starts, which only warns if it still has the mitigation.
-/// It goes first: an argument left open at the end of the command line (a drive root, `"C:\"`)
-/// would take in one added after it. `parse_args` drops it.
+/// It goes first: an argument left open at the end of the command line (a drive root, `"C:\"`) would take in one added after it. `parse_args` drops it.
 pub const RELAUNCHED_ARG: &str = "--relaunched";
 
 /// What a starting Arke does about RedirectionGuard.
@@ -36,16 +34,14 @@ pub(crate) enum Action {
 /// Why [`Action::Warn`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Why {
-    /// This copy already is the one started through the desktop shell: the mitigation comes from
-    /// a policy, which the settings then remember.
+    /// This copy already is the one started through the desktop shell: the mitigation comes from a policy, which the settings then remember.
     StillOn,
     /// No desktop shell to start from (Explorer isn't running, or another shell replaces it).
     NoShell,
 }
 
 /// The decision, from whether the mitigation is on (`enforced`), whether this copy was started by
-/// a relaunch (`relaunched`), whether the settings say a policy turns it on (`by_policy`) and
-/// whether there is a desktop shell (`shell`).
+/// a relaunch (`relaunched`), whether the settings say a policy turns it on (`by_policy`) and whether there is a desktop shell (`shell`).
 #[expect(
     clippy::fn_params_excessive_bools,
     reason = "four yes/no facts; a struct of four bools trips the struct lint instead"
@@ -79,8 +75,7 @@ pub(crate) enum Finding {
     OnAfterRelaunch = 3,
 }
 
-/// The `redirection_guard_by_policy` setting after a start that found `found`, from what the file
-/// says (`stored`).
+/// The `redirection_guard_by_policy` setting after a start that found `found`, from what the file says (`stored`).
 pub(crate) const fn policy_setting(stored: bool, found: Finding) -> bool {
     match found {
         Finding::NotChecked | Finding::On => stored,
@@ -108,8 +103,7 @@ pub fn remembered_policy(stored: bool) -> bool {
 }
 
 /// The parameters for the copy the relaunch starts: [`RELAUNCHED_ARG`], then this copy's own
-/// arguments exactly as they came. `command_line` is the whole command line (`GetCommandLineW`),
-/// program name included.
+/// arguments exactly as they came. `command_line` is the whole command line (`GetCommandLineW`), program name included.
 pub(crate) fn relaunch_parameters(command_line: &[u16]) -> Vec<u16> {
     let mut parameters: Vec<u16> = RELAUNCHED_ARG.encode_utf16().collect();
     let tail = arguments(command_line);
@@ -141,8 +135,7 @@ fn arguments(command_line: &[u16]) -> &[u16] {
     &rest[start..]
 }
 
-/// Whether this copy was started by a relaunch (this one's, or an elevated start's, see
-/// `elevation.rs`).
+/// Whether this copy was started by a relaunch (this one's, or an elevated start's, see `elevation.rs`).
 pub(crate) fn relaunched() -> bool {
     std::env::args_os()
         .nth(1)
@@ -151,8 +144,7 @@ pub(crate) fn relaunched() -> bool {
 
 /// Checks this process for RedirectionGuard and, when it's on, starts Arke again without it.
 /// `true`: the new copy is starting, this one exits now. Without the mitigation (almost always)
-/// this is a single system call; with it, `by_policy` reads the `redirection_guard_by_policy`
-/// setting from the settings file.
+/// this is a single system call; with it, `by_policy` reads the `redirection_guard_by_policy` setting from the settings file.
 pub fn restart_unguarded(by_policy: impl FnOnce() -> bool) -> bool {
     if !enforced() {
         found(Finding::Off);
@@ -202,16 +194,14 @@ pub fn restart_unguarded(by_policy: impl FnOnce() -> bool) -> bool {
     }
 }
 
-/// Marks an Arke the installer starts (`installer/arke.iss`); an update's `--after-update 0` says
-/// the same.
+/// Marks an Arke the installer starts (`installer/arke.iss`); an update's `--after-update 0` says the same.
 pub const FROM_SETUP_ARG: &str = "--from-setup";
 
 /// An Arke the installer started (`from_setup`) starts again through the desktop shell, like
 /// RedirectionGuard's restart: as Setup's child it stays in what Setup leaves to the programs it
 /// starts, and the programs it opens then went with it (Firefox opened from it closed itself
 /// seconds later, a program started by a batch file ended with it, #414). Started from the Start
-/// menu, as the copy started again is, they don't. `true`: the new copy is starting, this one exits
-/// now. Not again in that copy ([`RELAUNCHED_ARG`]).
+/// menu, as the copy started again is, they don't. `true`: the new copy is starting, this one exits now. Not again in that copy ([`RELAUNCHED_ARG`]).
 pub fn restart_outside_setup(from_setup: bool) -> bool {
     if !from_setup || relaunched() {
         return false;
@@ -234,19 +224,16 @@ pub fn restart_outside_setup(from_setup: bool) -> bool {
     }
 }
 
-/// Whether RedirectionGuard is on for this process. Windows before 10 22H2 doesn't know the
-/// policy and fails the call: nothing is enforced there.
+/// Whether RedirectionGuard is on for this process. Windows before 10 22H2 doesn't know the policy and fails the call: nothing is enforced there.
 fn enforced() -> bool {
     use windows::Win32::System::Threading::{
         GetCurrentProcess, GetProcessMitigationPolicy, ProcessRedirectionTrustPolicy,
     };
-    // PROCESS_MITIGATION_REDIRECTION_TRUST_POLICY is one DWORD of flags: EnforceRedirectionTrust
-    // is bit 0, AuditRedirectionTrust bit 1.
+    // PROCESS_MITIGATION_REDIRECTION_TRUST_POLICY is one DWORD of flags: EnforceRedirectionTrust is bit 0, AuditRedirectionTrust bit 1.
     let mut flags = 0u32;
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
-    // SAFETY: `process` is this process's pseudo handle; the buffer is the u32 above, and the
-    // length passed is its size.
+    // SAFETY: `process` is this process's pseudo handle; the buffer is the u32 above, and the length passed is its size.
     let read = unsafe {
         GetProcessMitigationPolicy(
             process,
@@ -281,8 +268,7 @@ pub(crate) fn relaunch() -> Result<(), String> {
     // SAFETY: `command_line` is a valid NUL-terminated string (above), copied right away.
     let parameters = relaunch_parameters(unsafe { command_line.as_wide() });
     // The new copy is started by the shell: let it take the foreground this copy may have.
-    // Ignored: at worst it fails, which only means its window may open behind.
-    // SAFETY: no pointers.
+    // Ignored: at worst it fails, which only means its window may open behind. SAFETY: no pointers.
     let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
     // On a thread of its own, so COM on the main thread is left as gpui expects to find it.
     let thread = std::thread::Builder::new()
@@ -324,9 +310,7 @@ fn run_in_shell(file: &[u16], parameters: &[u16], dir: &[u16]) -> windows_core::
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     use windows_core::{BSTR, Interface};
     // Every call below is a COM call on this thread (COM initialized by the caller) on an
-    // interface it got here; each result is checked with `?` before it is used, and the
-    // interfaces are released when they go out of scope.
-    // SAFETY: as above.
+    // interface it got here; each result is checked with `?` before it is used, and the interfaces are released when they go out of scope. SAFETY: as above.
     let shell_windows: IShellWindows =
         unsafe { CoCreateInstance(&ShellWindows, None, CLSCTX_ALL) }?;
     // The desktop (CSIDL_DESKTOP, 0) among the shell's windows.

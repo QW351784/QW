@@ -27,8 +27,7 @@
 use std::fmt::Write as _;
 
 /// Languages of the notes. English is the source and the fallback. Not the interface's languages
-/// (`arke_lang::LANGS`): a language added there needs no release notes of its own, and a test of
-/// `cargo xtask i18n` checks that each of these is one of those.
+/// (`arke_lang::LANGS`): a language added there needs no release notes of its own, and a test of `cargo xtask i18n` checks that each of these is one of those.
 pub const LANGS: [&str; 3] = ["en", "zh-TW", "zh-CN"];
 
 /// How big a change is, as in semver.
@@ -153,8 +152,7 @@ impl ChangeText {
         })
     }
 
-    /// The card title in `lang`, or the English one when it wasn't translated; `None` without
-    /// any.
+    /// The card title in `lang`, or the English one when it wasn't translated; `None` without any.
     pub fn title(&self, lang: &str) -> Option<&str> {
         self.titles
             .iter()
@@ -187,8 +185,7 @@ impl ChangeText {
         Self::to_file_highlighted(bump, None, None, texts)
     }
 
-    /// The changeset file's contents for a change that may be one of the highlights, at place
-    /// `highlight`, with the picture named `media`.
+    /// The changeset file's contents for a change that may be one of the highlights, at place `highlight`, with the picture named `media`.
     pub fn to_file_highlighted(
         bump: Bump,
         highlight: Option<u8>,
@@ -256,8 +253,7 @@ pub fn highlights_heading(lang: &str) -> &'static str {
     }
 }
 
-/// Whether `heading` is the highlights' heading, in any language (the GitHub release is English
-/// whatever language Arke shows).
+/// Whether `heading` is the highlights' heading, in any language (the GitHub release is English whatever language Arke shows).
 pub fn is_highlights_heading(heading: &str) -> bool {
     LANGS
         .iter()
@@ -292,8 +288,7 @@ fn highlight_line(change: &ChangeText, lang: &str) -> String {
 }
 
 /// `changes` grouped by major, minor and patch, in `lang`, after the highlights (in their order)
-/// when there are any. A highlight is listed in its group too: the changelog stays complete
-/// without the cards.
+/// when there are any. A highlight is listed in its group too: the changelog stays complete without the cards.
 pub fn section(changes: &[&ChangeText], lang: &str) -> String {
     let mut out = String::new();
     let mut highlights: Vec<&&ChangeText> =
@@ -463,8 +458,7 @@ pub fn parse_highlight(item: &str) -> Highlight {
     }
 }
 
-/// A version's notes taken apart for What's new: its highlights, in order, and the rest without
-/// the highlights' section.
+/// A version's notes taken apart for What's new: its highlights, in order, and the rest without the highlights' section.
 pub fn split_highlights(blocks: &[Block]) -> (Vec<Highlight>, Vec<Block>) {
     let mut highlights = Vec::new();
     let mut rest = Vec::new();
@@ -530,8 +524,7 @@ pub fn without_highlighted(rest: &[Block], highlights: &[Highlight]) -> Vec<Bloc
     out
 }
 
-/// Markdown inline markup dropped for display: `**bold**`, `` `code` `` and `[text](url)`, and
-/// HTML comments (a highlight's `<!-- media: name -->`).
+/// Markdown inline markup dropped for display: `**bold**`, `` `code` `` and `[text](url)`, and HTML comments (a highlight's `<!-- media: name -->`).
 pub fn plain(text: &str) -> String {
     let (text, _) = without_comments(text);
     let mut out = String::with_capacity(text.len());
@@ -869,8 +862,7 @@ mod tests {
         assert_eq!(plain("a <!-- open"), "a <!-- open");
     }
 
-    /// The changelogs in the repo parse, every version is in all three, and the Chinese ones use
-    /// their own headings.
+    /// The changelogs in the repo parse, every version is in all three, and the Chinese ones use their own headings.
     #[test]
     fn the_changelogs_in_the_repo_match() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

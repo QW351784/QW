@@ -1,7 +1,6 @@
 //! GPUI tests for the sidebar's sections (`workspace/sidebar.rs`): Favorites, This PC and Network
 //! each collapse to their heading and expand again with a click (remembered in the
-//! settings), Favorites' heading comes before its tiles (#648), a drop on a collapsed heading still
-//! lands, and a shadow under the Home row shows
+//! settings), Favorites' heading comes before its tiles (#648), a drop on a collapsed heading still lands, and a shadow under the Home row shows
 //! while the places are scrolled. Home, Favorites and This PC hide and come back from the
 //! sidebar's menus, and the vertical tabs get a scrollbar once they don't fit (#323).
 
@@ -51,8 +50,7 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext
 }
 
 /// Favorites collapses to its heading, which owns the tiles as well as the list (#648): both go
-/// (the Shelf under them too), and it is remembered. A folder dropped on the collapsed heading
-/// still goes first in the list.
+/// (the Shelf under them too), and it is remembered. A folder dropped on the collapsed heading still goes first in the list.
 #[gpui::test]
 fn favorites_collapse_and_still_take_a_drop(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -120,8 +118,7 @@ fn favorites_collapse_and_still_take_a_drop(cx: &mut TestAppContext) {
 }
 
 /// #648: the Favorites heading comes before what it owns: Home's row, then a rule, the heading,
-/// the tiles, the list. Read the other way round, the tiles looked like Home's. With Home hidden,
-/// nothing is above the heading and no rule either.
+/// the tiles, the list. Read the other way round, the tiles looked like Home's. With Home hidden, nothing is above the heading and no rule either.
 #[gpui::test]
 fn the_favorites_heading_sits_above_its_tiles(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -231,8 +228,7 @@ fn sections_collapse_independently(cx: &mut TestAppContext) {
 
 /// A row dropping in under a heading that was just expanded takes a click made during the
 /// transition, even when the press comes while it plays and the release after it ended: the rows
-/// are styled in place, never wrapped in an animation that is taken away again (that mounted them
-/// anew, and the release found no press).
+/// are styled in place, never wrapped in an animation that is taken away again (that mounted them anew, and the release found no press).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_click_during_the_drop_in_still_lands(cx: &mut TestAppContext) {
@@ -349,8 +345,7 @@ fn tab_shown(cx: &mut VisualTestContext, ix: usize) -> bool {
         .is_some_and(|b| b.top() >= list.top() - px(1.) && b.bottom() <= list.bottom() + px(1.))
 }
 
-/// A spot on the tab list's scrollbar, near the bottom: right of the tabs, short of the sidebar's
-/// edge.
+/// A spot on the tab list's scrollbar, near the bottom: right of the tabs, short of the sidebar's edge.
 fn tab_track(cx: &mut VisualTestContext) -> gpui::Point<Pixels> {
     let list = bounds(cx, "sidebar-tabs-frame");
     point(list.right() + px(2.), list.bottom() - px(8.))
@@ -361,8 +356,7 @@ fn tabs_scroll(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> (Pixels, P
 }
 
 /// The vertical tabs get the file list's scrollbar once they don't fit, and only then: a press on
-/// its track below the thumb pages down (#323). The active tab is scrolled into view each time it
-/// changes.
+/// its track below the thumb pages down (#323). The active tab is scrolled into view each time it changes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_tab_list_has_a_scrollbar_once_full(cx: &mut TestAppContext) {
@@ -476,8 +470,7 @@ fn the_tabs_stack_when_the_sidebar_is_short(cx: &mut TestAppContext) {
 }
 
 /// The sidebar gets short (a smaller window, places that come in as Arke starts) while the active
-/// tab's highlight is on its way to a tab just switched to: on the stack's card it is there at
-/// once, or the card would have none from then on (#1588).
+/// tab's highlight is on its way to a tab just switched to: on the stack's card it is there at once, or the card would have none from then on (#1588).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tabs_stacked_while_the_highlight_moves_keep_it(cx: &mut TestAppContext) {
@@ -562,8 +555,7 @@ fn pick(_ws: &Entity<Workspace>, cx: &mut VisualTestContext, label: &str) {
 }
 
 /// Favorites and This PC hide from their heading's menu, and a right click on the sidebar's empty
-/// space (below the tabs) shows them again from "Show hidden items ›" (#323); kept in the
-/// settings.
+/// space (below the tabs) shows them again from "Show hidden items ›" (#323); kept in the settings.
 #[gpui::test]
 fn sections_hide_from_their_heading_and_come_back(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -602,8 +594,7 @@ fn sections_hide_from_their_heading_and_come_back(cx: &mut TestAppContext) {
         vec![SidebarSection::ThisPc, SidebarSection::Favorites]
     );
 
-    // The empty space's menu: the hidden ones are a list of their own, and the sections can be
-    // reset (R-12).
+    // The empty space's menu: the hidden ones are a list of their own, and the sections can be reset (R-12).
     let at = bounds(cx, "tab-list-end").center();
     right_click(cx, at);
     assert_eq!(
@@ -637,8 +628,7 @@ fn sections_hide_from_their_heading_and_come_back(cx: &mut TestAppContext) {
 }
 
 /// "Show hidden items ›" opens its submenu beside it when the pointer rests on it, as in the file
-/// list's menu, and not before the short wait; resting on another row closes it, or cancels the
-/// wait.
+/// list's menu, and not before the short wait; resting on another row closes it, or cancels the wait.
 #[gpui::test]
 fn show_hidden_items_opens_on_hover(cx: &mut TestAppContext) {
     use std::time::Duration;
@@ -688,8 +678,7 @@ fn show_hidden_items_opens_on_hover(cx: &mut TestAppContext) {
     assert!(!kept.contains(&this_pc), "{kept:?}");
 }
 
-/// Home hides from its row's menu, and only its row: the tiles and the list under Favorites stay
-/// (#463). The sidebar's empty space brings Home back.
+/// Home hides from its row's menu, and only its row: the tiles and the list under Favorites stay (#463). The sidebar's empty space brings Home back.
 #[gpui::test]
 fn home_hides_only_its_row(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -716,8 +705,7 @@ fn home_hides_only_its_row(cx: &mut TestAppContext) {
     assert!(drawn(cx, "open-home") && drawn(cx, "tile-slot-0"));
 }
 
-/// Favorites hides the tiles and the list together, Home or not; showing it brings both back
-/// (#463).
+/// Favorites hides the tiles and the list together, Home or not; showing it brings both back (#463).
 #[gpui::test]
 fn favorites_hides_the_tiles_and_the_list_together(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -757,8 +745,7 @@ fn favorites_hides_the_tiles_and_the_list_together(cx: &mut TestAppContext) {
 }
 
 /// The Recycle Bin is a section of its own (#1026): hidden from its row's menu, it comes back
-/// from the menu of the sidebar's empty space like the others (#308), whether the favorites are
-/// shown or not, and it stays when the favorites are hidden.
+/// from the menu of the sidebar's empty space like the others (#308), whether the favorites are shown or not, and it stays when the favorites are hidden.
 #[gpui::test]
 fn the_recycle_bin_comes_back_from_the_sidebars_menu(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -876,8 +863,7 @@ fn the_headings_open_the_sections_menu_with_the_tabs_on_top(cx: &mut TestAppCont
     assert!(!drawn(cx, "network-header"));
 }
 
-/// A spot on the places list's scrollbar `from_bottom` above its lower end: right of the rows,
-/// short of the sidebar's edge.
+/// A spot on the places list's scrollbar `from_bottom` above its lower end: right of the rows, short of the sidebar's edge.
 fn places_track(cx: &mut VisualTestContext, from_bottom: Pixels) -> gpui::Point<Pixels> {
     let frame = bounds(cx, "sidebar-places-frame");
     point(frame.right() + px(2.), frame.bottom() - from_bottom)
@@ -980,8 +966,7 @@ fn section_headings_have_an_icon_and_follow_the_density(cx: &mut TestAppContext)
         );
     }
 
-    // Home hidden: Favorites comes first, its tiles under its heading (#463, #648), so nothing
-    // is above it to set apart.
+    // Home hidden: Favorites comes first, its tiles under its heading (#463, #648), so nothing is above it to set apart.
     change(cx, |st| st.hidden_sections = vec![SidebarSection::Home]);
     refresh(cx);
     assert!(drawn(cx, "pin-list-label"));
@@ -989,8 +974,7 @@ fn section_headings_have_an_icon_and_follow_the_density(cx: &mut TestAppContext)
     assert!(drawn(cx, "this-pc-header-rule"));
 }
 
-/// The Shelf hides from its row's menu, and only the section: what it holds stays, and the empty
-/// space's menu shows it again.
+/// The Shelf hides from its row's menu, and only the section: what it holds stays, and the empty space's menu shows it again.
 #[gpui::test]
 fn the_shelf_hides_and_comes_back(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);

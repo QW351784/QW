@@ -1,5 +1,4 @@
-//! Read-with-retry and set-aside helpers shared by the small JSON stores that must never
-//! overwrite a file they could not read.
+//! Read-with-retry and set-aside helpers shared by the small JSON stores that must never overwrite a file they could not read.
 
 use std::path::{Path, PathBuf};
 

@@ -6,8 +6,7 @@ use crate::explorer::drop_policy::Label;
 use gpui::{Modifiers, MouseButton, Pixels, Point, point, px};
 
 /// A pane on `C:\d`, which holds the shortcut `go.lnk` (the first row), leading to `target` (a
-/// folder if `is_dir`), and the file `x.txt`. There are also the folder `C:\target` and the file
-/// `C:\tools\tool.exe`.
+/// folder if `is_dir`), and the file `x.txt`. There are also the folder `C:\target` and the file `C:\tools\tool.exe`.
 fn with_shortcut<'a>(
     cx: &'a mut TestAppContext,
     target: &str,
@@ -52,8 +51,7 @@ fn middle(cx: &mut VisualTestContext, selector: &'static str) -> Point<Pixels> {
         .center()
 }
 
-/// Presses on `from`, picks up what is there and rests over `to` with `keys` held. Returns where
-/// the pointer is.
+/// Presses on `from`, picks up what is there and rests over `to` with `keys` held. Returns where the pointer is.
 fn drag_over(
     cx: &mut VisualTestContext,
     from: Point<Pixels>,
@@ -81,8 +79,7 @@ fn drag_x_over_shortcut(cx: &mut VisualTestContext, keys: Modifiers) -> Point<Pi
     drag_over(cx, x, link, keys)
 }
 
-/// A file let go on a shortcut to a folder moves into that folder, as in File Explorer; it isn't
-/// opened "with" the shortcut, which only opened the folder.
+/// A file let go on a shortcut to a folder moves into that folder, as in File Explorer; it isn't opened "with" the shortcut, which only opened the folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_file_dropped_on_a_shortcut_to_a_folder_moves_into_it(cx: &mut TestAppContext) {
@@ -149,8 +146,7 @@ fn nothing_done(shell: &FakeShell) {
 }
 
 /// The card names the folder the shortcut leads to, as File Explorer's hint does, also while the
-/// pointer rests; the keys count as on that folder: with Ctrl the file is copied into it. The
-/// shortcut isn't read before a drag is over it.
+/// pointer rests; the keys count as on that folder: with Ctrl the file is copied into it. The shortcut isn't read before a drag is over it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_card_names_the_folder_and_ctrl_copies_into_it(cx: &mut TestAppContext) {
@@ -228,8 +224,7 @@ fn a_drop_before_the_shortcut_is_read_waits_for_it(cx: &mut TestAppContext) {
     assert!(shell.programs_run.lock().is_empty(), "nothing is opened");
 }
 
-/// With Alt the drop menu asks, for the folder the shortcut leads to; also once a drop that waited
-/// has its answer.
+/// With Alt the drop menu asks, for the folder the shortcut leads to; also once a drop that waited has its answer.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_drop_that_asks_asks_for_the_folder(cx: &mut TestAppContext) {
@@ -367,8 +362,7 @@ fn a_shortcut_counts_by_its_target_and_its_record(cx: &mut TestAppContext) {
     );
 }
 
-/// A shortcut picked up and let go on its own row stays there: it doesn't go into the folder it
-/// leads to, and isn't even read.
+/// A shortcut picked up and let go on its own row stays there: it doesn't go into the folder it leads to, and isn't even read.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_shortcut_dropped_on_itself_stays(cx: &mut TestAppContext) {
@@ -382,8 +376,7 @@ fn a_shortcut_dropped_on_itself_stays(cx: &mut TestAppContext) {
     nothing_done(&shell);
 }
 
-/// A folder isn't dropped into itself through a shortcut, whatever case the shortcut has the
-/// folder's name in.
+/// A folder isn't dropped into itself through a shortcut, whatever case the shortcut has the folder's name in.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_is_not_dropped_into_itself_through_a_shortcut(cx: &mut TestAppContext) {

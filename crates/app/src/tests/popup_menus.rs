@@ -1,7 +1,6 @@
 //! GPUI tests for menus in windows of their own (`popup.rs`): each level opens in a popup window
 //! owned by the main window and placed against the monitor's work area, not the window; keys stay
-//! in the main window; the menu closes on a press outside it, when the window goes to the
-//! background, and when it moves.
+//! in the main window; the menu closes on a press outside it, when the window goes to the background, and when it moves.
 
 use gpui::{AnyWindowHandle, Bounds, Modifiers, MouseButton, point, px, size};
 
@@ -9,8 +8,7 @@ use super::*;
 use crate::popup::{Monitor, ScreenRect};
 
 /// Moves the context menu's highlight to the row labelled `label` with ↓, as a keyboard user
-/// does, in the level the keys move in. Which row is highlighted is read the way a screen reader
-/// is told it: as the focused item.
+/// does, in the level the keys move in. Which row is highlighted is read the way a screen reader is told it: as the focused item.
 pub(super) fn highlight_row(cx: &mut VisualTestContext, label: &str) {
     screen::connect(cx);
     for _ in 0..200 {
@@ -80,8 +78,7 @@ fn one_monitor(work: ScreenRect) -> Vec<Monitor> {
     }]
 }
 
-/// The menu opens in a window of its own, at the pointer; keys still reach it from the main
-/// window, and a press in the main window closes it and its window.
+/// The menu opens in a window of its own, at the pointer; keys still reach it from the main window, and a press in the main window closes it and its window.
 #[gpui::test]
 fn the_context_menu_opens_in_a_window_of_its_own(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -160,8 +157,7 @@ fn a_row_clicked_in_the_menu_window_runs_in_the_main_window(cx: &mut TestAppCont
     );
 }
 
-/// The menu goes when the window stops being the active one (a click in another program, on the
-/// taskbar, Alt+Tab) and when the window moves.
+/// The menu goes when the window stops being the active one (a click in another program, on the taskbar, Alt+Tab) and when the window moves.
 #[gpui::test]
 fn the_menu_closes_when_the_window_goes_to_the_background_or_moves(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -186,8 +182,7 @@ fn the_menu_closes_when_the_window_goes_to_the_background_or_moves(cx: &mut Test
 }
 
 /// #1707: a window that belongs to Arke's, as a context menu extension makes one, can take the
-/// activation for a moment while the menu fills in. The menu stays if Arke's window is in front
-/// again right after; if the other window stays, the menu goes.
+/// activation for a moment while the menu fills in. The menu stays if Arke's window is in front again right after; if the other window stays, the menu goes.
 #[gpui::test]
 fn a_window_of_its_own_flashing_by_leaves_the_menu_open(cx: &mut TestAppContext) {
     use crate::popup::InFront;
@@ -264,8 +259,7 @@ fn a_menu_near_the_window_corner_reaches_past_it(cx: &mut TestAppContext) {
     assert_eq!((placed.right, placed.bottom), at, "flipped: {placed:?}");
 }
 
-/// The levels "Show more options" and "Send to", as placed after opening them from the empty
-/// space menu at `at`.
+/// The levels "Show more options" and "Send to", as placed after opening them from the empty space menu at `at`.
 fn open_send_to(
     view: &Entity<Explorer>,
     cx: &mut VisualTestContext,
@@ -294,8 +288,7 @@ fn open_send_to(
 }
 
 /// A submenu that doesn't fit on the right opens left of its own level, covering the level
-/// before it like Windows, instead of skipping past every open level; the next one keeps going
-/// left. Its row's chevron then points left.
+/// before it like Windows, instead of skipping past every open level; the next one keeps going left. Its row's chevron then points left.
 #[gpui::test]
 fn a_deep_submenu_near_the_screen_edge_opens_left_of_its_own_level(cx: &mut TestAppContext) {
     crate::popup::set_test_monitors(one_monitor(ScreenRect::new(0, 0, 6000, 3000)));
@@ -346,8 +339,7 @@ fn the_tab_menu_opens_in_a_window_of_its_own(cx: &mut TestAppContext) {
     assert!(popups(cx).is_empty(), "a press outside closes it");
 }
 
-/// A settings dropdown's list closes on a press beside it, even when nothing else made the
-/// window draw after the list opened (it stayed open on screen).
+/// A settings dropdown's list closes on a press beside it, even when nothing else made the window draw after the list opened (it stayed open on screen).
 #[gpui::test]
 fn a_settings_dropdown_closes_on_a_press_beside_it(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -372,8 +364,7 @@ fn a_settings_dropdown_closes_on_a_press_beside_it(cx: &mut TestAppContext) {
 }
 
 /// Opens Settings › Tabs and windows in a short window, scrolls it to the bottom (where "New
-/// windows open to" is) and opens that dropdown. Returns the button and the list as placed, on the
-/// screen.
+/// windows open to" is) and opens that dropdown. Returns the button and the list as placed, on the screen.
 fn open_start_dropdown_scrolled(
     ws: &Entity<Workspace>,
     cx: &mut VisualTestContext,
@@ -536,8 +527,7 @@ fn the_font_list_has_a_scrollbar(cx: &mut TestAppContext) {
 }
 
 /// The › menu in the path bar opens under the bar at the › pressed, and above the bar when there
-/// is no room below, not over it. Opened with the mouse, it lights no row (the current folder is
-/// in bold); an arrow key lights the next one.
+/// is no room below, not over it. Opened with the mouse, it lights no row (the current folder is in bold); an arrow key lights the next one.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_path_bar_folder_menu_opens_under_the_bar_or_above_it(cx: &mut TestAppContext) {
@@ -609,8 +599,7 @@ fn the_path_bar_folder_menu_opens_under_the_bar_or_above_it(cx: &mut TestAppCont
     );
 }
 
-/// A filter's menu opened with the mouse lights no row until an arrow key is used; opened with
-/// the keys, its keyboard row shows at once.
+/// A filter's menu opened with the mouse lights no row until an arrow key is used; opened with the keys, its keyboard row shows at once.
 #[gpui::test]
 fn a_filter_menu_opened_with_the_mouse_lights_no_row(cx: &mut TestAppContext) {
     use arke_core::index_query::Facet;
@@ -928,8 +917,7 @@ fn shift_click_on_the_menus_delete_button_asks_to_delete_permanently(cx: &mut Te
     );
 }
 
-/// The path bar's folder menu, when it lists more folders than fit, has the sidebar's scrollbar
-/// (#558): a press on its track below the thumb pages down.
+/// The path bar's folder menu, when it lists more folders than fit, has the sidebar's scrollbar (#558): a press on its track below the thumb pages down.
 #[gpui::test]
 fn a_long_path_bar_folder_menu_has_a_scrollbar(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -954,8 +942,7 @@ fn a_long_path_bar_folder_menu_has_a_scrollbar(cx: &mut TestAppContext) {
         );
     });
     // The folders are listed on a thread of their own: the menu is placed at once, showing
-    // "Loading", and only draws its list once they arrive. Wait for the list itself, drawn and
-    // measured by the menu's window, not just for the window.
+    // "Loading", and only draws its list once they arrive. Wait for the list itself, drawn and measured by the menu's window, not just for the window.
     wait_until(cx, &view, "listed", |v| {
         v.path_popup_for_test()
             .is_some_and(|(placed, ..)| placed.is_some())
@@ -1038,8 +1025,7 @@ fn shift_click_on_the_selection_bars_delete_button_asks_to_delete_permanently(
     assert!(shell.ops().is_empty());
 }
 
-/// In a folder's menu, Cut's button takes no letter, so T is Open in Terminal's alone: it runs
-/// at once, and nothing is cut (#422).
+/// In a folder's menu, Cut's button takes no letter, so T is Open in Terminal's alone: it runs at once, and nothing is cut (#422).
 #[gpui::test]
 fn in_a_folders_menu_t_opens_the_terminal(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1091,8 +1077,7 @@ fn drawn_in(
 }
 
 /// The five icon buttons of a folder have room for their labels in every language: at the menu's
-/// edges as much as the other rows have, and some between them. The menu is as wide as that takes,
-/// within its widest; a file's four share it evenly.
+/// edges as much as the other rows have, and some between them. The menu is as wide as that takes, within its widest; a file's four share it evenly.
 #[gpui::test]
 fn icon_buttons_have_room_for_their_labels(cx: &mut TestAppContext) {
     use crate::theme;
@@ -1165,8 +1150,7 @@ fn icon_buttons_have_room_for_their_labels(cx: &mut TestAppContext) {
 }
 
 /// In Chinese the icon buttons' text is the label alone, never "剪下(T)", which crowds them. The
-/// key shows beside the top of the icon once the underlines do, with a gap, without moving the
-/// button, and works whether it is shown or not (#422).
+/// key shows beside the top of the icon once the underlines do, with a gap, without moving the button, and works whether it is shown or not (#422).
 #[gpui::test]
 fn icon_buttons_show_their_key_beside_the_icon_only_with_the_underlines(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1196,8 +1180,7 @@ fn icon_buttons_show_their_key_beside_the_icon_only_with_the_underlines(cx: &mut
     let cut = drawn_in(&mut popup_cx, "menu-action-Cut").expect("Cut drawn");
     assert!(drawn_in(&mut popup_cx, "menu-action-key-Cut").is_none());
 
-    // A key pressed shows the underlines: the keys come beside the icons, the text stays the label
-    // and the button doesn't move or change size.
+    // A key pressed shows the underlines: the keys come beside the icons, the text stays the label and the button doesn't move or change size.
     cx.simulate_keystrokes("z");
     assert_eq!(
         icon_row(&view, cx),
@@ -1209,8 +1192,7 @@ fn icon_buttons_show_their_key_beside_the_icon_only_with_the_underlines(cx: &mut
         key.is_contained_within(&cut),
         "the key is in the button: {key:?} {cut:?}"
     );
-    // The icon is centered at the button's top: the key starts past its right edge, with a gap,
-    // and sits by its upper half.
+    // The icon is centered at the button's top: the key starts past its right edge, with a gap, and sits by its upper half.
     let icon = crate::theme::icon();
     let icon_top = cut.top() + crate::theme::s_6();
     assert!(
@@ -1243,8 +1225,7 @@ fn icon_buttons_show_their_key_beside_the_icon_only_with_the_underlines(cx: &mut
     rust_i18n::set_locale("en");
 }
 
-/// How far the rows of menu level `level` are scrolled, how far they can be, and the box they
-/// scroll in (in that level's window).
+/// How far the rows of menu level `level` are scrolled, how far they can be, and the box they scroll in (in that level's window).
 fn rows_scroll(
     view: &Entity<Explorer>,
     cx: &mut VisualTestContext,
@@ -1276,8 +1257,7 @@ fn row_drawn(
     .expect("row drawn")
 }
 
-/// The highlighted row of the innermost menu level, as a screen reader is told it: the name of
-/// the item reported as focused.
+/// The highlighted row of the innermost menu level, as a screen reader is told it: the name of the item reported as focused.
 fn highlighted(cx: &mut VisualTestContext) -> Option<String> {
     screen::connect(cx);
     screen::Screen::read(cx)
@@ -1355,8 +1335,7 @@ fn a_menu_taller_than_the_screen_fits_on_it_and_every_row_can_be_reached(cx: &mu
         popup_cx.debug_bounds("menu-action-Cut").expect("Cut drawn")
     };
     // Placed over the pointer with more of it above (the pointer is 200 px down a 300 px
-    // screen): it counts as opened up, so its buttons are at the bottom (#671), and Up from the
-    // first row comes round to the last row below.
+    // screen): it counts as opened up, so its buttons are at the bottom (#671), and Up from the first row comes round to the last row below.
     assert!(
         !icon_row_on_top(&view, cx),
         "opened up over the pointer: {placed:?}"
@@ -1481,8 +1460,7 @@ fn shell_with_extra_commands(extra: u32) -> Arc<FakeShell> {
     shell
 }
 
-/// "Show more options" with more commands than the screen has room for: kept on the screen,
-/// capped to it, and End reaches its last command, in view.
+/// "Show more options" with more commands than the screen has room for: kept on the screen, capped to it, and End reaches its last command, in view.
 #[gpui::test]
 fn a_submenu_taller_than_the_screen_is_capped_and_scrolls(cx: &mut TestAppContext) {
     let work = ScreenRect::new(0, 0, 1600, 500);
@@ -1699,8 +1677,7 @@ fn a_submenu_row_under_the_opening_pointer_waits_for_the_pointer_to_move(cx: &mu
     );
 }
 
-/// Where the rows of a list of six files are: the list's top, a row's height, where the rows
-/// start and end across.
+/// Where the rows of a list of six files are: the list's top, a row's height, where the rows start and end across.
 struct Rows {
     top: gpui::Pixels,
     row: gpui::Pixels,
@@ -1709,15 +1686,13 @@ struct Rows {
 }
 
 impl Rows {
-    /// The point at `x`, `rows` row heights below the top of the list (`0.5`: the first row's
-    /// middle).
+    /// The point at `x`, `rows` row heights below the top of the list (`0.5`: the first row's middle).
     fn at(&self, x: gpui::Pixels, rows: f32) -> gpui::Point<gpui::Pixels> {
         point(x, self.top + self.row * rows)
     }
 }
 
-/// A folder of six files in Details, with room for three more rows below them and to the left and
-/// right of a menu.
+/// A folder of six files in Details, with room for three more rows below them and to the left and right of a menu.
 fn six_rows(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext, Rows) {
     let fs = FakeFs::new();
     fs.insert_many(r"C:\m", 6);
@@ -1770,8 +1745,7 @@ fn shown(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<String> {
     })
 }
 
-/// A context menu is open, opened at `at` in the main window: the folder's (its first row is
-/// "New") if `folder`, an item's otherwise.
+/// A context menu is open, opened at `at` in the main window: the folder's (its first row is "New") if `folder`, an item's otherwise.
 fn assert_menu_at(
     view: &Entity<Explorer>,
     cx: &mut VisualTestContext,
@@ -1798,8 +1772,7 @@ fn assert_menu_at(
 }
 
 /// #600: with a menu open, a right click anywhere else in the window closes it and opens the menu
-/// of what is under the pointer there, as in File Explorer: the folder's on empty space, an item's
-/// on an item. A left click outside only closes it.
+/// of what is under the pointer there, as in File Explorer: the folder's on empty space, an item's on an item. A left click outside only closes it.
 #[gpui::test]
 fn a_right_click_outside_an_open_menu_opens_the_menu_there(cx: &mut TestAppContext) {
     let (view, cx, rows) = six_rows(cx);
@@ -1867,8 +1840,7 @@ fn press_on_shadow(
     let mut popup_cx = VisualTestContext::from_window(popup, &cx.cx);
     popup_cx.simulate_mouse_down(in_popup, button, Modifiers::none());
     cx.run_until_parked();
-    // The release goes where the press went, to the menu's window; once that is gone, to what is
-    // under the pointer.
+    // The release goes where the press went, to the menu's window; once that is gone, to what is under the pointer.
     if popups(cx).contains(&popup) {
         popup_cx.simulate_mouse_up(in_popup, button, Modifiers::none());
     } else {
@@ -1898,8 +1870,7 @@ fn a_press_on_a_menus_shadow_acts_on_what_is_below(cx: &mut TestAppContext) {
     assert_menu_at(&view, cx, below, true, "the shadow over empty space");
     assert!(selected(&view, cx).is_empty());
 
-    // A left press on the shadow closes it and selects the row below, as a press outside does
-    // (nothing was selected on empty space).
+    // A left press on the shadow closes it and selects the row below, as a press outside does (nothing was selected on empty space).
     press_on_shadow(&view, cx, MouseButton::Left, rows.row);
     assert!(view.update(cx, |v, _| v.context_menu.open.is_none()));
     assert_eq!(selected(&view, cx).len(), 1, "the row below is selected");
@@ -1968,8 +1939,7 @@ fn after_keys(cx: &mut VisualTestContext, keys: &str) -> String {
     highlighted(cx).unwrap_or_default()
 }
 
-/// Opens the menu of the selected file at `at` in the window once "Show more options" has come
-/// in, so the menu doesn't change size afterwards by itself.
+/// Opens the menu of the selected file at `at` in the window once "Show more options" has come in, so the menu doesn't change size afterwards by itself.
 fn open_file_menu_at(
     view: &Entity<Explorer>,
     cx: &mut VisualTestContext,
@@ -2058,8 +2028,7 @@ fn the_icon_row_is_at_the_top_when_the_menu_opens_down_and_at_the_bottom_when_up
 }
 
 /// Where the icon row goes is decided once, as the menu opens (#671): a menu that opened down
-/// and then grows past the bottom of the screen is placed again, above the pointer, but keeps its
-/// icon row at the top instead of moving it to the other end.
+/// and then grows past the bottom of the screen is placed again, above the pointer, but keeps its icon row at the top instead of moving it to the other end.
 #[gpui::test]
 fn the_icon_row_stays_put_when_the_menu_grows_and_is_placed_again(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

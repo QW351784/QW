@@ -62,16 +62,14 @@ fn program_keys(s: &Settings) -> Vec<String> {
         .collect()
 }
 
-/// The keyboard on the programs' rows (#836), kept by the Settings page: each row's focus by its
-/// key, so the keyboard goes on to the next row after Delete.
+/// The keyboard on the programs' rows (#836), kept by the Settings page: each row's focus by its key, so the keyboard goes on to the next row after Delete.
 #[derive(Clone, Default)]
 pub(in crate::workspace) struct RowKeys {
     focus: Rc<RefCell<HashMap<String, FocusHandle>>>,
 }
 
 impl RowKeys {
-    /// The focus of each row drawn now (its `keys`): the one it had, or a new Tab stop. Rows no
-    /// longer drawn let theirs go.
+    /// The focus of each row drawn now (its `keys`): the one it had, or a new Tab stop. Rows no longer drawn let theirs go.
     fn handles(&self, keys: &[String], cx: &mut App) -> Vec<FocusHandle> {
         let mut focus = self.focus.borrow_mut();
         focus.retain(|key, _| keys.contains(key));
@@ -107,8 +105,7 @@ fn keyed_row(
         .on_action(remove)
 }
 
-/// Delete on the program `key`: removes it, and puts the keyboard on the row after it, or the one
-/// before when it was the last; on the page when none is left.
+/// Delete on the program `key`: removes it, and puts the keyboard on the row after it, or the one before when it was the last; on the page when none is left.
 fn remove_row(
     key: &str,
     (rows, page): (&RowKeys, &FocusHandle),
@@ -224,8 +221,7 @@ pub(crate) fn entry_name(key: &str) -> Option<(Icon, String)> {
 }
 
 /// Context menu section: the extra "Open with" programs (the order of the menus is arranged on a
-/// page of its own, `menu_editor.rs`). `keys`: the keyboard on the programs' rows, and the page's
-/// own focus.
+/// page of its own, `menu_editor.rs`). `keys`: the keyboard on the programs' rows, and the page's own focus.
 pub(super) fn menu_section(
     s: &Settings,
     app_input: &Entity<TextInput>,
@@ -279,8 +275,7 @@ fn open_with_card(
     let field = crate::components::field(input, window, cx)
         .mt(theme::s_4())
         .into_any_element();
-    // Last row: paste a path, or browse for the program. The + and the button line up with the
-    // text box, not with the label and box together (#281).
+    // Last row: paste a path, or browse for the program. The + and the button line up with the text box, not with the label and box together (#281).
     let beside_field = |d: gpui::Div| d.flex_none().h(theme::h_ctl()).flex().items_center();
     rows.push(
         div()
@@ -374,8 +369,7 @@ mod tests {
     /// and the menu can't drift apart (#655), and reads as them in every language.
     #[test]
     fn rows_are_named_as_the_menu_names_them() {
-        // The menu's rows, its "Open with" submenu's row (#821), and the rows named in each
-        // system's words (`menu.rs`: File Explorer or the file manager).
+        // The menu's rows, its "Open with" submenu's row (#821), and the rows named in each system's words (`menu.rs`: File Explorer or the file manager).
         let menu = [
             include_str!("../explorer/menu/build.rs"),
             include_str!("../explorer/menu/open_with.rs"),

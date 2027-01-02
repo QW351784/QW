@@ -65,8 +65,7 @@ pub fn file_kind(entry: &Entry) -> FileKind {
     named_kind(entry)
 }
 
-/// Kind of a file by its name: the Go module files by their exact name (their `.mod` is also a
-/// camcorder's video format, #1607), else by extension.
+/// Kind of a file by its name: the Go module files by their exact name (their `.mod` is also a camcorder's video format, #1607), else by extension.
 fn named_kind(entry: &Entry) -> FileKind {
     if is_go_module_file(&entry.name) {
         FileKind::Code
@@ -155,13 +154,11 @@ pub fn kind_for_extension(ext: &str) -> FileKind {
     }
 }
 
-/// Longest extension [`ext_lowercase`] keeps. The ones [`kind_for_extension`] and
-/// [`crate::dirsize::Category::of_extension`] know are at most 8 bytes.
+/// Longest extension [`ext_lowercase`] keeps. The ones [`kind_for_extension`] and [`crate::dirsize::Category::of_extension`] know are at most 8 bytes.
 pub(crate) const EXT_MAX: usize = 16;
 
 /// `ext` in ASCII lowercase, written into `buf` instead of a new `String`: searches with a
-/// `type:` filter and indexed size counts do this once per item. An extension longer than
-/// [`EXT_MAX`] comes back empty, which is of no known kind either.
+/// `type:` filter and indexed size counts do this once per item. An extension longer than [`EXT_MAX`] comes back empty, which is of no known kind either.
 pub(crate) fn ext_lowercase<'a>(ext: &str, buf: &'a mut [u8; EXT_MAX]) -> &'a str {
     let Some(out) = buf.get_mut(..ext.len()) else {
         return "";
@@ -172,8 +169,7 @@ pub(crate) fn ext_lowercase<'a>(ext: &str, buf: &'a mut [u8; EXT_MAX]) -> &'a st
     std::str::from_utf8(out).unwrap_or("")
 }
 
-/// Only these ask the system for an icon (for apps, shortcuts and icon files the icon is the
-/// content).
+/// Only these ask the system for an icon (for apps, shortcuts and icon files the icon is the content).
 pub fn wants_system_icon(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -189,8 +185,7 @@ pub fn wants_url_icon(entry: &Entry) -> bool {
 /// Files of a type the icon set has no picture for ([`Look::of_extension`]), and professional
 /// formats people tell by their program's icon (CAD, 3D), get the icon Windows has for the type,
 /// from the program registered for it, as in File Explorer. Looked up by extension only, so it
-/// reads nothing (cloud placeholders and network files included). Where no program is
-/// registered, Arke's own picture shows, with the extension on it.
+/// reads nothing (cloud placeholders and network files included). Where no program is registered, Arke's own picture shows, with the extension on it.
 pub fn wants_type_icon(entry: &Entry) -> bool {
     is_other_type(entry) && Look::of_extension(entry.extension()).is_none_or(|l| l.system_first)
 }
@@ -211,18 +206,15 @@ pub fn never_shows_extension(entry: &Entry) -> bool {
 }
 
 /// Whether a type's registered `DefaultIcon` is the file itself (`%1`, possibly quoted): every
-/// file has its own icon, so the one Windows gives for the extension alone is the blank document
-/// and the icon has to be asked for per file, as for `.ico`.
+/// file has its own icon, so the one Windows gives for the extension alone is the blank document and the icon has to be asked for per file, as for `.ico`.
 pub fn default_icon_is_the_file(default_icon: &str) -> bool {
     default_icon.trim().trim_matches('"') == "%1"
 }
 
-/// Size limit for thumbnail sources. Larger images take too long and too much memory to
-/// decode, so they get the type icon.
+/// Size limit for thumbnail sources. Larger images take too long and too much memory to decode, so they get the type icon.
 pub const MAX_THUMBNAIL_SOURCE: u64 = 64 * 1024 * 1024;
 
-/// Videos get Windows' thumbnail (a frame), asked for in a separate process. Not cloud
-/// placeholders: making one reads the file, which would download it.
+/// Videos get Windows' thumbnail (a frame), asked for in a separate process. Not cloud placeholders: making one reads the file, which would download it.
 pub fn can_video_thumbnail(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -232,8 +224,7 @@ pub fn can_video_thumbnail(entry: &Entry) -> bool {
 
 /// Office documents (Word, Excel, PowerPoint and the like) get Windows' thumbnail, as File
 /// Explorer shows it: the picture the document carries, or one the installed office suite's
-/// thumbnail provider draws. Without one they keep their icon. Not cloud placeholders: making one
-/// reads the file.
+/// thumbnail provider draws. Without one they keep their icon. Not cloud placeholders: making one reads the file.
 pub fn can_office_thumbnail(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -248,8 +239,7 @@ pub fn can_office_thumbnail(entry: &Entry) -> bool {
 /// installed on it) registers a thumbnail provider for many types, such as macro-enabled Office
 /// documents and Visio drawings. Fonts too, though the theme has an icon for them: File Explorer
 /// shows a font's own letters (#777). Whether one is registered for the extension is looked up
-/// in the background (`media::has_thumbnail_handler`); this is the part that needs no lookup. Not
-/// cloud placeholders: making a thumbnail reads the file.
+/// in the background (`media::has_thumbnail_handler`); this is the part that needs no lookup. Not cloud placeholders: making a thumbnail reads the file.
 pub fn can_handler_thumbnail(entry: &Entry) -> bool {
     let font =
         entry.kind == EntryKind::File && kind_for_extension(entry.extension()) == FileKind::Font;
@@ -274,8 +264,7 @@ pub fn maybe_transport_stream(entry: &Entry) -> bool {
 }
 
 /// Whether a file's first [`TS_SNIFF`] bytes are an MPEG transport stream's: the sync byte at the
-/// start of the first three packets (TypeScript source would need a `G` at exactly those three
-/// places).
+/// start of the first three packets (TypeScript source would need a `G` at exactly those three places).
 pub fn is_transport_stream(head: &[u8]) -> bool {
     head.len() >= TS_SNIFF as usize && (0..3).all(|packet| head[packet * TS_PACKET] == TS_SYNC)
 }
@@ -291,8 +280,7 @@ pub fn maybe_untyped(entry: &Entry) -> bool {
 }
 
 /// A `.mod` file that isn't a Go module file may be a camcorder's video (an MPEG program stream)
-/// or a text file: only its first bytes tell (#1607). Like [`maybe_untyped`], never an online-only
-/// file.
+/// or a text file: only its first bytes tell (#1607). Like [`maybe_untyped`], never an online-only file.
 pub fn maybe_mod(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -301,8 +289,7 @@ pub fn maybe_mod(entry: &Entry) -> bool {
         && !is_go_module_file(&entry.name)
 }
 
-/// Bytes read to tell a file's kind by its content: enough for [`is_transport_stream`], and for
-/// [`kind_of_content`] to see that text goes on as text.
+/// Bytes read to tell a file's kind by its content: enough for [`is_transport_stream`], and for [`kind_of_content`] to see that text goes on as text.
 pub const CONTENT_SNIFF: u64 = 512;
 
 /// The kind a file's first bytes show, for one without an extension: the signatures of the
@@ -371,8 +358,7 @@ pub fn kind_of_content(head: &[u8]) -> FileKind {
 
 /// A file as listed: path, modified time, size. A file saved again is looked at again.
 type SeenKey = (PathBuf, Option<SystemTime>, u64);
-/// Files whose kind their content told ([`sniffed_kind`]): `.ts` files and files without an
-/// extension.
+/// Files whose kind their content told ([`sniffed_kind`]): `.ts` files and files without an extension.
 static SEEN: LazyLock<Mutex<HashMap<SeenKey, FileKind>>> = LazyLock::new(Mutex::default);
 /// Forgotten past this many.
 const SEEN_MAX: usize = 4096;
@@ -382,8 +368,7 @@ fn seen_key(path: &Path, entry: &Entry) -> SeenKey {
 }
 
 /// The file's kind, reading the first bytes of a `.ts` file to tell a recording (D703) and of a
-/// file without an extension ([`maybe_untyped`]); other files by extension, as [`file_kind`].
-/// Remembered for [`known_kind`]. Background threads only.
+/// file without an extension ([`maybe_untyped`]); other files by extension, as [`file_kind`]. Remembered for [`known_kind`]. Background threads only.
 pub fn sniffed_kind(fs: &dyn Fs, path: &Path, entry: &Entry) -> FileKind {
     let stream = maybe_transport_stream(entry);
     let module = maybe_mod(entry);
@@ -428,8 +413,7 @@ pub fn known_kind(path: &Path, entry: &Entry) -> FileKind {
 }
 
 /// Audio files get the cover art they hold as their thumbnail, from Windows like a video's frame
-/// (in the same separate process); one without cover art keeps its icon. Not cloud placeholders:
-/// reading the cover would download the file.
+/// (in the same separate process); one without cover art keeps its icon. Not cloud placeholders: reading the cover would download the file.
 pub fn can_audio_thumbnail(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -437,8 +421,7 @@ pub fn can_audio_thumbnail(entry: &Entry) -> bool {
         && kind_for_extension(entry.extension()) == FileKind::Audio
 }
 
-/// A design file that carries a picture of itself (#365), read by `arke_core::design` without
-/// asking Windows' thumbnail handlers.
+/// A design file that carries a picture of itself (#365), read by `arke_core::design` without asking Windows' thumbnail handlers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DesignFile {
     /// Photoshop (`.psd`, `.psb`): the thumbnail among its image resources.
@@ -472,8 +455,7 @@ pub fn can_design_thumbnail(entry: &Entry) -> bool {
 /// and the first page only, but a huge scan still takes long to open, so it keeps its type icon.
 pub const MAX_PDF_THUMBNAIL_SOURCE: u64 = 256 * 1024 * 1024;
 
-/// PDFs get their first page as the thumbnail, rendered by Windows. Not cloud placeholders:
-/// rendering reads the file, which would download it.
+/// PDFs get their first page as the thumbnail, rendered by Windows. Not cloud placeholders: rendering reads the file, which would download it.
 pub fn can_pdf_thumbnail(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -483,13 +465,11 @@ pub fn can_pdf_thumbnail(entry: &Entry) -> bool {
 }
 
 /// Largest image or PDF Windows is asked to make a thumbnail of when it is over
-/// [`MAX_THUMBNAIL_SOURCE`] (#824) or [`MAX_PDF_THUMBNAIL_SOURCE`] (#751); beyond this the file
-/// keeps its icon.
+/// [`MAX_THUMBNAIL_SOURCE`] (#824) or [`MAX_PDF_THUMBNAIL_SOURCE`] (#751); beyond this the file keeps its icon.
 pub const MAX_OVERSIZED_SOURCE: u64 = 1024 * 1024 * 1024;
 
 /// An image or PDF too big for Arke to make a thumbnail of itself gets Windows' thumbnail, as File
-/// Explorer shows it, made in the thumbnail host like a video's. Not cloud placeholders: making
-/// one reads the file.
+/// Explorer shows it, made in the thumbnail host like a video's. Not cloud placeholders: making one reads the file.
 pub fn can_oversized_thumbnail(entry: &Entry) -> bool {
     let over = if entry.extension() == "pdf" {
         entry.size > MAX_PDF_THUMBNAIL_SOURCE
@@ -502,8 +482,7 @@ pub fn can_oversized_thumbnail(entry: &Entry) -> bool {
         && entry.size <= MAX_OVERSIZED_SOURCE
 }
 
-/// A photo or video on a phone may have a small picture the phone made of it (#1009), which is
-/// asked for instead of reading the file.
+/// A photo or video on a phone may have a small picture the phone made of it (#1009), which is asked for instead of reading the file.
 pub fn can_device_thumbnail(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && entry.size > 0
@@ -568,8 +547,7 @@ pub fn can_raw_thumbnail(entry: &Entry) -> bool {
 }
 
 /// Pictures whose size and day the photo wall reads from their header (#289): the formats Arke
-/// decodes, camera raw files and JPEG XL (#1661). Only a few small reads at the start, whatever
-/// the size; never a cloud placeholder.
+/// decodes, camera raw files and JPEG XL (#1661). Only a few small reads at the start, whatever the size; never a cloud placeholder.
 pub fn can_read_photo_header(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -580,8 +558,7 @@ pub fn can_read_photo_header(entry: &Entry) -> bool {
 }
 
 /// Whether `entry` is a video or audio file whose length is worth asking the system for (the
-/// Length column): a file here, not a cloud placeholder (reading it would download it) and not
-/// empty.
+/// Length column): a file here, not a cloud placeholder (reading it would download it) and not empty.
 pub fn can_read_media_length(entry: &Entry) -> bool {
     entry.kind == EntryKind::File
         && !entry.is_cloud_placeholder()
@@ -589,8 +566,7 @@ pub fn can_read_media_length(entry: &Entry) -> bool {
         && matches!(file_kind(entry), FileKind::Video | FileKind::Audio)
 }
 
-/// An SVG is text; one bigger than this is mostly an embedded picture or a hostile file, so it
-/// gets the type icon.
+/// An SVG is text; one bigger than this is mostly an embedded picture or a hostile file, so it gets the type icon.
 pub const MAX_SVG_SOURCE: u64 = 8 * 1024 * 1024;
 
 /// Whether `ext` (lowercase, no dot) is SVG, which the app draws as vectors instead of decoding.
@@ -600,8 +576,7 @@ pub fn is_svg_extension(ext: &str) -> bool {
 
 /// Formats we can draw for thumbnails in Rust. `.ico` is decoded too, as the picture it holds
 /// (#1377), where thumbnails are shown; `wants_system_icon` still gives it its icon in views
-/// without them. `.cur` has the layout of `.ico` apart from its type field, and SVG is drawn by
-/// the app.
+/// without them. `.cur` has the layout of `.ico` apart from its type field, and SVG is drawn by the app.
 pub fn can_thumbnail(entry: &Entry) -> bool {
     let ext = entry.extension();
     entry.kind == EntryKind::File
@@ -652,8 +627,7 @@ mod tests {
         Entry::new(name, EntryKind::File, size, None, 0)
     }
 
-    /// Shortcuts are shown by name alone, in any case; other files and folders named like one
-    /// aren't (#889).
+    /// Shortcuts are shown by name alone, in any case; other files and folders named like one aren't (#889).
     #[test]
     fn shortcuts_never_show_their_extension() {
         assert!(never_shows_extension(&file("Steam.lnk", 1)));
@@ -695,8 +669,7 @@ mod tests {
         )));
     }
 
-    /// Office documents ask Windows for a thumbnail; not empty ones, cloud placeholders or PDFs
-    /// (which Arke renders itself).
+    /// Office documents ask Windows for a thumbnail; not empty ones, cloud placeholders or PDFs (which Arke renders itself).
     #[test]
     fn office_documents_ask_windows() {
         assert!(can_office_thumbnail(&file("Report.DOCX", 1000)));
@@ -883,8 +856,7 @@ mod tests {
         );
     }
 
-    /// OneDrive online-only files: no thumbnail and no system icon (both read the content,
-    /// which triggers a download).
+    /// OneDrive online-only files: no thumbnail and no system icon (both read the content, which triggers a download).
     #[test]
     fn cloud_placeholders_are_never_read() {
         let online_only = Entry::new("a.jpg", EntryKind::File, 1000, None, 0x40_0000);
@@ -897,8 +869,7 @@ mod tests {
         assert!(can_thumbnail(&local));
     }
 
-    /// Videos with content get a frame; not other files, empty ones or cloud placeholders (the
-    /// frame would download the video).
+    /// Videos with content get a frame; not other files, empty ones or cloud placeholders (the frame would download the video).
     #[test]
     fn videos_get_a_frame_unless_online_only() {
         assert!(can_video_thumbnail(&file("Trip.MP4", 1000)));
@@ -915,8 +886,7 @@ mod tests {
         assert!(!can_video_thumbnail(&dir));
     }
 
-    /// Audio files with content are asked for their cover art; design files for the thumbnail
-    /// they carry, however large they are. Neither when online-only.
+    /// Audio files with content are asked for their cover art; design files for the thumbnail they carry, however large they are. Neither when online-only.
     #[test]
     fn audio_and_design_files_get_their_own_pictures() {
         assert!(can_audio_thumbnail(&file("Song.MP3", 1000)));
@@ -1103,8 +1073,7 @@ mod tests {
     }
 
     /// JPEG XL is a picture Windows makes the thumbnail and preview of (when its codec is
-    /// installed), as for HEIC; its size, which Windows' picture doesn't give, is read from the
-    /// file's header (#1657 #1661).
+    /// installed), as for HEIC; its size, which Windows' picture doesn't give, is read from the file's header (#1657 #1661).
     #[test]
     fn jpeg_xl_is_a_picture_with_a_size_to_read() {
         for name in ["a.jxl", "B.JXL"] {

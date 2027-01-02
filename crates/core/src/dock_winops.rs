@@ -37,8 +37,7 @@ impl WinRef {
         api.owner(hwnd).map(|pid| Self { hwnd, pid })
     }
 
-    /// Whether the handle still names the window that was seen: it exists, belongs to the same process and is visible (a minimised
-    /// window is visible).
+    /// Whether the handle still names the window that was seen: it exists, belongs to the same process and is visible (a minimised window is visible).
     pub fn is_still_with(&self, api: &dyn WinApi) -> bool {
         api.owner(self.hwnd) == Some(self.pid) && api.visible(self.hwnd)
     }
@@ -46,8 +45,7 @@ impl WinRef {
 
 /// Asks a window to close, the way its own close button does (`WM_SYSCOMMAND` with `SC_CLOSE`, posted: the program decides, may ask the
 /// user about unsaved work, and a window that has disabled its close command, or has no close button, is not sent a request the
-/// taskbar would not have sent either). Only when the handle is still the window that was seen (see the module's note). False when
-/// nothing was posted.
+/// taskbar would not have sent either). Only when the handle is still the window that was seen (see the module's note). False when nothing was posted.
 pub fn close_window_with(api: &dyn WinApi, w: WinRef) -> bool {
     w.is_still_with(api) && api.post_close(w.hwnd)
 }
@@ -76,8 +74,7 @@ impl TaskOwner {
 }
 
 /// The processes "end task" ends for these windows (pure). Each once; a frame counts as the app inside it and never as the host;
-/// never this process, never the shell's (Explorer's windows belong to the process that is the desktop and the taskbar), never the
-/// system's two (0 and 4).
+/// never this process, never the shell's (Explorer's windows belong to the process that is the desktop and the taskbar), never the system's two (0 and 4).
 pub fn end_targets(owners: &[TaskOwner], own: u32, shell: Option<u32>) -> Vec<u32> {
     let mut out: Vec<u32> = Vec::new();
     for o in owners {

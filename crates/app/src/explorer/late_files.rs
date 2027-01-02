@@ -4,8 +4,7 @@
 //! the temp folder, and only bring the files themselves over once they are pasted. File Explorer
 //! gets them; Arke read the paths and copied at once, and found nothing. So when the files a
 //! paste lists are in the temp folder and missing, or locked by whoever writes them, it waits:
-//! until they are there and the writer is done. Files that can be read, or are missing elsewhere,
-//! aren't waited for.
+//! until they are there and the writer is done. Files that can be read, or are missing elsewhere, aren't waited for.
 //!
 //! Dropped files are waited for too, by the same signs but in their own way (`dnd/hold.rs`).
 
@@ -47,8 +46,7 @@ pub(super) fn is_missing(path: &Path) -> bool {
 }
 
 /// The folders in the temp folder the items are in, not the temp folder itself: a program that
-/// brings them over may write them there under another name and rename them once done, so the
-/// items stay missing all along while their folder fills (#678).
+/// brings them over may write them there under another name and rename them once done, so the items stay missing all along while their folder fills (#678).
 fn staging_folders(paths: &[PathBuf]) -> Vec<PathBuf> {
     use arke_core::path::{is_within, same};
     let temp = std::env::temp_dir();
@@ -138,16 +136,14 @@ fn is_locked(path: &Path) -> bool {
     is_refused(path, FILE_SHARE_ALL)
 }
 
-/// Whether a program has the file open for writing. One that only keeps it to delete it later
-/// doesn't count, and may delete it while this looks.
+/// Whether a program has the file open for writing. One that only keeps it to delete it later doesn't count, and may delete it while this looks.
 #[cfg(not(target_os = "linux"))]
 pub(super) fn is_written(path: &Path) -> bool {
     const FILE_SHARE_READ_DELETE: u32 = 1 | 4;
     is_refused(path, FILE_SHARE_READ_DELETE)
 }
 
-/// Whether a program has the file open for writing: Linux doesn't refuse an open for it, but
-/// tells who has the file open how.
+/// Whether a program has the file open for writing: Linux doesn't refuse an open for it, but tells who has the file open how.
 #[cfg(target_os = "linux")]
 pub(super) fn is_written(path: &Path) -> bool {
     arke_platform::linux::open_files::is_being_written(path)
@@ -182,8 +178,7 @@ pub(super) fn find_written(items: &[PathBuf]) -> Option<PathBuf> {
     arke_platform::linux::open_files::written_among(items)
 }
 
-/// Whether how another program has the file open keeps it from being read while `share` is
-/// allowed.
+/// Whether how another program has the file open keeps it from being read while `share` is allowed.
 #[cfg(windows)]
 fn is_refused(path: &Path, share: u32) -> bool {
     use std::os::windows::fs::OpenOptionsExt as _;
@@ -214,8 +209,7 @@ mod tests {
             .unwrap()
     }
 
-    /// The file comes after the paste and is written bit by bit: it is waited for until the writer
-    /// is done.
+    /// The file comes after the paste and is written bit by bit: it is waited for until the writer is done.
     #[test]
     fn a_file_that_comes_later_is_waited_for() {
         let dir = temp();

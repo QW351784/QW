@@ -13,8 +13,7 @@ pub(crate) use arke_platform::linux::secrets::SecretService as SystemSecrets;
 /// Closes the descriptor of a ring of frames a video host handed over (`video_host.rs`).
 pub(crate) use arke_video::ring::close as close_shared_handle;
 
-/// Linux's one-shot helpers: `arke --desktop-entry` ([`super::shell::DESKTOP_ENTRY_ARG`]) and
-/// `arke --polkit-policy` ([`super::admin::POLICY_ARG`]).
+/// Linux's one-shot helpers: `arke --desktop-entry` ([`super::shell::DESKTOP_ENTRY_ARG`]) and `arke --polkit-policy` ([`super::admin::POLICY_ARG`]).
 pub(crate) fn run_helper(args: &[String]) -> Option<std::process::ExitCode> {
     match args.get(1).map(String::as_str) {
         Some(super::shell::DESKTOP_ENTRY_ARG) => Some(super::shell::print_desktop_entry()),
@@ -39,8 +38,7 @@ pub(crate) fn search_service_user() -> Option<String> {
 }
 
 /// Runs Arke's program with `args` as root, asking through `pkexec`, and waits for it: its exit
-/// code. A "no" or a closed prompt is `PermissionDenied`. `exe` must be Arke's own program: only
-/// it is run, and only if it is safe to (`admin.rs`).
+/// code. A "no" or a closed prompt is `PermissionDenied`. `exe` must be Arke's own program: only it is run, and only if it is safe to (`admin.rs`).
 pub(crate) fn run_elevated(exe: &std::path::Path, args: &str) -> std::io::Result<u32> {
     super::admin::run_program(exe, args)
 }
@@ -51,8 +49,7 @@ pub(crate) fn admin_helper(args: &[String]) -> Option<std::process::ExitCode> {
     super::admin::helper(args)
 }
 
-/// Tests: sets a file's or folder's access and change times to `when` (Linux keeps no creation
-/// time one can set).
+/// Tests: sets a file's or folder's access and change times to `when` (Linux keeps no creation time one can set).
 #[cfg(test)]
 pub(crate) fn set_file_times(path: &std::path::Path, when: SystemTime) -> std::io::Result<()> {
     let times = std::fs::FileTimes::new()
@@ -127,8 +124,7 @@ pub(crate) fn restore_window(window: WindowRef) {
 /// Re-reads the desktop's settings Arke follows: its UI and monospace fonts, through the desktop
 /// portal (`arke_platform::linux::desktop`). On a thread of its own, as the portal may be slow to
 /// start or missing; a change shows when each window next syncs its look (on activation). The
-/// first read starts with fontconfig's own fonts, ready before the first window draws, so it never
-/// asks for Windows' fonts.
+/// first read starts with fontconfig's own fonts, ready before the first window draws, so it never asks for Windows' fonts.
 pub(crate) fn refresh_ui_settings() {
     /// A read is under way: a second would only answer the same.
     static READING: AtomicBool = AtomicBool::new(false);
@@ -166,8 +162,7 @@ pub(crate) fn sync_ui_settings(cx: &mut gpui::App) {
 // ─── Drives: the mount table and sysfs (`arke_platform::linux::{disks, mount_watch}`)
 
 /// Whether the disk under `root` spins (two reads at once slow each other down): by sysfs for a
-/// disk of this machine, and always for a network mount, whose every read waits on a round trip
-/// as a seek does. False when sysfs can't tell.
+/// disk of this machine, and always for a network mount, whose every read waits on a round trip as a seek does. False when sysfs can't tell.
 pub(crate) fn drive_seeks(root: &std::path::Path) -> bool {
     arke_platform::linux::disks::seeks(root).unwrap_or(false)
 }
@@ -188,8 +183,7 @@ pub(crate) fn is_network_path(path: &std::path::Path) -> bool {
 }
 
 /// Bytes this user may still write on the file system holding the existing folder `dir` (what
-/// `df` shows as available: root's reserve left out), so an extraction stops before the disk
-/// fills. Can block on a network mount: not for the UI thread.
+/// `df` shows as available: root's reserve left out), so an extraction stops before the disk fills. Can block on a network mount: not for the UI thread.
 pub(crate) fn free_space(dir: &std::path::Path) -> Option<u64> {
     arke_platform::linux::mounts::space(dir).map(|(free, _total)| free)
 }
@@ -199,8 +193,7 @@ pub(crate) fn watch_drives() -> flume::Receiver<crate::platform::DriveEvent> {
     arke_platform::linux::mount_watch::watch_drives()
 }
 
-/// The HTTP transport for WebDAV: ureq with the distribution's certificates and the
-/// environment's proxy (`arke_platform::linux::dav`).
+/// The HTTP transport for WebDAV: ureq with the distribution's certificates and the environment's proxy (`arke_platform::linux::dav`).
 pub(crate) fn webdav_transport() -> Option<std::sync::Arc<dyn arke_remote::dav::Transport>> {
     arke_platform::linux::dav::webdav_transport()
 }
@@ -242,8 +235,7 @@ pub(crate) fn shutting_down() -> bool {
     arke_platform::linux::system::shutting_down()
 }
 
-/// Calls `handler` when a fatal signal is about to end the process, with the signal, the address
-/// and the module (Linux reports no stack or touched address).
+/// Calls `handler` when a fatal signal is about to end the process, with the signal, the address and the module (Linux reports no stack or touched address).
 pub(crate) fn on_crash(handler: fn(&Crash<'_>)) {
     static HANDLER: std::sync::OnceLock<fn(&Crash<'_>)> = std::sync::OnceLock::new();
     fn report(code: u32, address: usize, module: &str) {
@@ -270,8 +262,7 @@ pub(crate) fn system_accent() -> Option<u32> {
     arke_platform::linux::system::system_accent()
 }
 
-// Arke's own socket: the resident process serves it, later launches send it what to open
-// (`linux/instance.rs`); and the processes it deals with
+// Arke's own socket: the resident process serves it, later launches send it what to open (`linux/instance.rs`); and the processes it deals with
 pub(crate) use super::instance::{
     Listener, apply_activation_token, ask, listen, quit_resident_of, resident_exists, send, serve,
 };
@@ -282,8 +273,7 @@ pub(crate) use super::icons::{
     has_thumbnail_handler, registered_default_icon, registered_type_name,
 };
 
-/// Runs `f` for a file operation: Arke's own (`file_ops.rs`) need no thread set up for them, so
-/// it runs on this one.
+/// Runs `f` for a file operation: Arke's own (`file_ops.rs`) need no thread set up for them, so it runs on this one.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the signature Windows' has, whose thread can fail to start"
@@ -298,8 +288,7 @@ pub(crate) fn file_in_use(path: &std::path::Path) -> bool {
     arke_platform::linux::open_files::is_open(path)
 }
 
-/// Where the file systems are mounted now, from the mount table: the volumes thumbnails go by
-/// (`media::mount_root`). Reads `/proc`: background thread.
+/// Where the file systems are mounted now, from the mount table: the volumes thumbnails go by (`media::mount_root`). Reads `/proc`: background thread.
 pub(crate) fn mount_points() -> Vec<std::path::PathBuf> {
     arke_platform::linux::mounts::mounts()
         .into_iter()

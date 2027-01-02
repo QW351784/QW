@@ -57,16 +57,14 @@ const ANCHORS: [(IconSize, theme::Tile); 5] = [
 pub(crate) struct IconZoom {
     /// Icon size of the Icons view, remembered per folder with the view.
     pub(crate) size: IconSize,
-    /// The grid's column count is about to change (new icon size or view): scroll the cursor
-    /// back into view once the new count is known.
+    /// The grid's column count is about to change (new icon size or view): scroll the cursor back into view once the new count is known.
     pub(super) recenter: bool,
     /// Ctrl+wheel movement not yet worth a whole step (touchpads send small amounts).
     wheel: f32,
 }
 
 impl IconZoom {
-    /// The Icons view at `size`, which a tab with no view of its own starts at (the default in
-    /// Settings).
+    /// The Icons view at `size`, which a tab with no view of its own starts at (the default in Settings).
     pub(super) fn at(size: IconSize) -> Self {
         Self {
             size,
@@ -91,8 +89,7 @@ impl IconSize {
     pub(crate) const LARGE: Self = Self(88);
     /// Extra large icons (Ctrl+Shift+1).
     pub(crate) const EXTRA_LARGE: Self = Self(192);
-    /// The largest size, past extra large by the slider or Ctrl+wheel (#267): File Explorer's
-    /// largest thumbnails.
+    /// The largest size, past extra large by the slider or Ctrl+wheel (#267): File Explorer's largest thumbnails.
     pub(crate) const LARGEST: Self = Self(256);
     /// The slider moves in steps of this many pixels.
     const GRAIN: u16 = 4;
@@ -134,8 +131,7 @@ impl IconSize {
         Self::from_px(lo + fraction.clamp(0., 1.) * (hi - lo))
     }
 
-    /// Tile metrics: the named sizes use their own, sizes between them are interpolated, so the
-    /// grid grows smoothly while the slider moves.
+    /// Tile metrics: the named sizes use their own, sizes between them are interpolated, so the grid grows smoothly while the slider moves.
     pub(crate) fn tile(self) -> theme::Tile {
         let ((a, ta), (b, tb)) = ANCHORS
             .windows(2)
@@ -221,8 +217,7 @@ enum Named {
     ExtraLarge,
 }
 
-/// How a size is stored: a named size by name (older builds read it), any other in whole pixels
-/// (older builds fall back to large icons).
+/// How a size is stored: a named size by name (older builds read it), any other in whole pixels (older builds fall back to large icons).
 #[derive(serde::Deserialize)]
 #[serde(untagged)]
 enum Stored {
@@ -251,8 +246,7 @@ impl<'de> serde::Deserialize<'de> for IconSize {
     }
 }
 
-/// Where `steps` Ctrl+wheel notches (positive: larger) go from `view` at `size`. Columns view and
-/// moves that end where they started stay put (`None`).
+/// Where `steps` Ctrl+wheel notches (positive: larger) go from `view` at `size`. Columns view and moves that end where they started stay put (`None`).
 pub(crate) fn zoom(view: ViewMode, size: IconSize, steps: i32) -> Option<ZoomTarget> {
     // Details sits one notch below small icons (`None` here).
     let start = match view {
@@ -287,8 +281,7 @@ pub(crate) fn zoom(view: ViewMode, size: IconSize, steps: i32) -> Option<ZoomTar
 
 impl Explorer {
     /// The grid's tile metrics at the current icon size. Compact density draws the rows of tiles
-    /// closer together, like File Explorer's compact view (#438): the tile loses the room left
-    /// under its two name lines (they still fit).
+    /// closer together, like File Explorer's compact view (#438): the tile loses the room left under its two name lines (they still fit).
     pub(crate) fn tile(&self) -> theme::Tile {
         let tile = self.icons.size.tile();
         if self.display.density == crate::settings::Density::Compact {
@@ -306,8 +299,7 @@ impl Explorer {
         if self.view_mode == ViewMode::Icons && self.icons.size == size {
             return;
         }
-        // Another layout brightens in; a size change within Icons (slider, Ctrl+wheel) is direct
-        // manipulation and stays instant.
+        // Another layout brightens in; a size change within Icons (slider, Ctrl+wheel) is direct manipulation and stays instant.
         if self.view_mode != ViewMode::Icons {
             self.view_cue.fire();
         }
@@ -372,8 +364,7 @@ impl Explorer {
     }
 
     /// A pinch on a precision touchpad (Direct Manipulation reports it as a pinch, not as a
-    /// wheel): its scale changes add up to the same notches as Ctrl+wheel. Returns whether the
-    /// event was used.
+    /// wheel): its scale changes add up to the same notches as Ctrl+wheel. Returns whether the event was used.
     fn on_zoom_pinch(&mut self, event: &PinchEvent, cx: &mut Context<Self>) -> bool {
         if event.phase == TouchPhase::Started {
             // A gesture starts from nothing, whatever a wheel left over.
@@ -384,8 +375,7 @@ impl Explorer {
 
     /// Adds `notches` to what is carried over and steps the size by the whole ones.
     fn zoom_by_notches(&mut self, notches: f32, cx: &mut Context<Self>) -> bool {
-        // Quick Look covers the list and zooms its own preview. The column view and the List
-        // view don't zoom: the wheel scrolls them.
+        // Quick Look covers the list and zooms its own preview. The column view and the List view don't zoom: the wheel scrolls them.
         if self.quick_look.open
             || self.search.mode
             || matches!(self.view_mode, ViewMode::Columns | ViewMode::List)
@@ -414,8 +404,7 @@ impl Explorer {
 
     /// Invisible layer over the list that takes Ctrl+wheel before the list scrolls (capture phase).
     /// Only where the list is in reach of the pointer: capture listeners hear the whole window,
-    /// so a card over the list (Quick Look open on the other side of a split tab) has to be
-    /// told apart by its hitbox, which blocks the one behind it (#1802).
+    /// so a card over the list (Quick Look open on the other side of a split tab) has to be told apart by its hitbox, which blocks the one behind it (#1802).
     pub(super) fn render_zoom_capture(cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity();
         canvas(

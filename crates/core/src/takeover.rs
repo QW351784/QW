@@ -1,18 +1,14 @@
-//! "Open folders in Arke": which File Explorer windows Arke takes over, and the bookkeeping for the
-//! ones it must leave alone.
+//! "Open folders in Arke": which File Explorer windows Arke takes over, and the bookkeeping for the ones it must leave alone.
 //!
 //! The shell side (watching new Explorer windows, reading where they are, closing them) lives in
-//! arke-platform's `windows/takeover.rs`; this module only decides from strings, so it can be
-//! tested anywhere:
+//! arke-platform's `windows/takeover.rs`; this module only decides from strings, so it can be tested anywhere:
 //! from the folder a window shows ([`classify`]) and, before any window exists, from the command
-//! line of File Explorer's launcher ([`parse_explorer_args`], [`launch_target`]), with the same
-//! answers.
+//! line of File Explorer's launcher ([`parse_explorer_args`], [`launch_target`]), with the same answers.
 //!
 //! Only plain file-system folders Arke can list are taken over (local, mapped, UNC shares,
 //! `\\wsl$`), archives it reads that Explorer shows as folders, plus Home / This PC / Quick access
 //! (Arke's Home page) and the Recycle Bin. Everything else stays in Explorer: Control Panel,
-//! network neighbourhood, phones, cabinets, search results, libraries and any other shell
-//! namespace.
+//! network neighbourhood, phones, cabinets, search results, libraries and any other shell namespace.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -51,8 +47,7 @@ const RECYCLE_BIN: &str = "::{645FF040-5081-101B-9F08-00AA002F954E}";
 /// Files Explorer shows as folders. Told by name alone: a path through one is none on the disk.
 const ARCHIVE_EXTENSIONS: &[&str] = &["zip", "cab"];
 
-/// Decides what to do with an Explorer window showing `parsing_name` (the folder's
-/// desktop-absolute parsing name). `None` leaves the window to Explorer.
+/// Decides what to do with an Explorer window showing `parsing_name` (the folder's desktop-absolute parsing name). `None` leaves the window to Explorer.
 pub fn classify(parsing_name: &str, attrs: ShellAttrs) -> Option<Target> {
     let name = parsing_name.trim();
     if name.starts_with("::") {
@@ -96,14 +91,12 @@ fn place_in_archive(name: &str) -> Option<PathBuf> {
 }
 
 /// The classes of archives File Explorer shows as folders itself (`.zip`, and on Windows 11 the
-/// other formats). Both run `explorer.exe`; the names are for a Windows that says no program for
-/// them.
+/// other formats). Both run `explorer.exe`; the names are for a Windows that says no program for them.
 const FOLDER_CLASSES: &[&str] = &["CompressedFolder", "ArchiveFolder"];
 
 /// Whether what Windows says of an archive type's default, its class and program, is File Explorer
 /// or nothing at all: then a double click goes into the archive. `OpenWith.exe` is what Windows
-/// runs for a type nothing is chosen for. A class without a program is an app's, packaged ones
-/// have none.
+/// runs for a type nothing is chosen for. A class without a program is an app's, packaged ones have none.
 pub fn archive_opens_as_folder(class: Option<&str>, program: Option<&Path>) -> bool {
     let Some(program) = program else {
         return class.is_none_or(|class| {
@@ -136,8 +129,7 @@ fn through_archive(name: &str) -> bool {
 pub enum Route {
     /// Arke shows it.
     Arke(Target),
-    /// Arke can't: `explorer.exe` is started with this argument (which bypasses the folder verb,
-    /// so nothing loops).
+    /// Arke can't: `explorer.exe` is started with this argument (which bypasses the folder verb, so nothing loops).
     Explorer(String),
 }
 
@@ -145,8 +137,7 @@ pub enum Route {
 /// every folder it opens, virtual ones included (`::{CLSID}` for Control Panel, This PC, ...).
 /// Home, This PC, Quick access, the Recycle Bin and listable paths stay; Control Panel, search
 /// folders, URLs, device paths, cabinets and every other namespace go to Explorer. Plain relative
-/// paths (typed on a command line) are left to Arke. Uses [`classify`], so the Explorer window the
-/// watcher sees for such a target is one it leaves alone, too.
+/// paths (typed on a command line) are left to Arke. Uses [`classify`], so the Explorer window the watcher sees for such a target is one it leaves alone, too.
 pub fn route_argument(arg: &str) -> Route {
     let arg = arg.trim().trim_matches('"');
     let lower = arg.to_ascii_lowercase();
@@ -173,8 +164,7 @@ pub fn route_argument(arg: &str) -> Route {
             filesystem: true,
             stream: false,
         };
-        // Git Bash and friends pass `E:/notes`; the rest of Arke (and Explorer) want backslashes.
-        // UNC paths are left alone.
+        // Git Bash and friends pass `E:/notes`; the rest of Arke (and Explorer) want backslashes. UNC paths are left alone.
         let drive = !parsing.starts_with(r"\\");
         // A bare `\\server` (Win+R `\\192.168.1.5`): Arke lists its shares (#676). Only here: an
         // Explorer window showing one is still left to Explorer ([`classify`]).
@@ -186,8 +176,7 @@ pub fn route_argument(arg: &str) -> Route {
         } else {
             std::borrow::Cow::Borrowed(parsing)
         };
-        // An archive Arke was asked to open (a type that opens with Arke, #1063), or a folder in
-        // one: Arke looks whether it is a file.
+        // An archive Arke was asked to open (a type that opens with Arke, #1063), or a folder in one: Arke looks whether it is a file.
         if is_listable_path(&parsing) && through_archive(&parsing) {
             return Route::Arke(Target::Folder(PathBuf::from(&*parsing)));
         }
@@ -228,8 +217,7 @@ pub fn route_desktop_uri(arg: &str) -> Option<Route> {
     }
 }
 
-/// The server's name in a bare `\\server` (or `\\server\`); `None` for anything else, device paths
-/// (`\\?\`, `\\.\`) included.
+/// The server's name in a bare `\\server` (or `\\server\`); `None` for anything else, device paths (`\\?\`, `\\.\`) included.
 fn bare_server(name: &str) -> Option<&str> {
     let server = name.strip_prefix(r"\\")?.trim_end_matches('\\');
     (!server.is_empty() && !server.contains(['\\', '/']) && !matches!(server, "?" | "."))
@@ -265,14 +253,12 @@ fn inside_archive(name: &str) -> bool {
 
 /// Whether the window watcher moves an Explorer window showing `target` to Arke. A window that opens
 /// at Home or This PC is File Explorer started on purpose (taskbar, Start, `explorer.exe`), so it
-/// stays; Win+E reaches Arke through the folder handler instead. Folders and the Recycle Bin, which
-/// some program asked Explorer to show, are moved.
+/// stays; Win+E reaches Arke through the folder handler instead. Folders and the Recycle Bin, which some program asked Explorer to show, are moved.
 pub const fn watcher_takes(target: &Target) -> bool {
     !matches!(target, Target::Home)
 }
 
-/// What `explorer.exe <arguments>` asks File Explorer to show (#285: read from the launcher process
-/// before it hands the request to the shell).
+/// What `explorer.exe <arguments>` asks File Explorer to show (#285: read from the launcher process before it hands the request to the shell).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ExplorerLaunch {
     /// The folder the window opens on: an absolute path or a `::{CLSID}` parsing name.
@@ -281,8 +267,7 @@ pub struct ExplorerLaunch {
     pub select: Option<String>,
 }
 
-/// The arguments of a command line: everything after the program name, which may be quoted (the
-/// way `CommandLineToArgvW` reads the first argument).
+/// The arguments of a command line: everything after the program name, which may be quoted (the way `CommandLineToArgvW` reads the first argument).
 pub fn command_line_arguments(command_line: &str) -> &str {
     let line = command_line.trim_start();
     let rest = if let Some(quoted) = line.strip_prefix('"') {
@@ -299,8 +284,7 @@ pub fn command_line_arguments(command_line: &str) -> &str {
 /// `::{CLSID}`, `shell:::{CLSID}`, `shell:RecycleBinFolder`, `shell:MyComputerFolder`), given
 /// plainly, after `/root,` or after `/select,` (which opens the parent and selects the item);
 /// `/n`, `/e` and `/separate` change nothing about where. Anything else (no object, relative
-/// paths, other `shell:` names, `/idlist`, `/factory`, `-Embedding`, more than one object) is
-/// `None`: left to the window watcher.
+/// paths, other `shell:` names, `/idlist`, `/factory`, `-Embedding`, more than one object) is `None`: left to the window watcher.
 pub fn parse_explorer_args(args: &str) -> Option<ExplorerLaunch> {
     let mut object: Option<String> = None;
     let mut select = false;
@@ -359,8 +343,7 @@ pub fn parse_explorer_args(args: &str) -> Option<ExplorerLaunch> {
 /// The path a `file:` URI names, spelled the way Explorer reads it (`file:///D:/a%20b` is
 /// `D:\a b`, `file://nas/share/x` is `\\nas\share\x`). Explorer accepts these as objects, so the
 /// launch is understood the same way as for a plain path. `None` when `object` is not a `file:` URI
-/// or is not one whose path is certain: a query or fragment, bad percent escapes, bytes that are not
-/// UTF-8, control characters.
+/// or is not one whose path is certain: a query or fragment, bad percent escapes, bytes that are not UTF-8, control characters.
 fn file_uri_path(object: &str) -> Option<String> {
     let scheme = object.get(..5)?;
     if !scheme.eq_ignore_ascii_case("file:") {
@@ -372,8 +355,7 @@ fn file_uri_path(object: &str) -> Option<String> {
     }
     // `file:///D:/x` has an empty host; `file://nas/share/x` names the server.
     let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
-    // Separators are turned before decoding, so an encoded `%2F` stays a `/` that
-    // `explorer_location` refuses.
+    // Separators are turned before decoding, so an encoded `%2F` stays a `/` that `explorer_location` refuses.
     let path = percent_decode(&path.replace('/', "\\"))?;
     if path.chars().any(char::is_control) {
         return None;
@@ -410,8 +392,7 @@ fn percent_decode(text: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
-/// Splits at commas and whitespace outside quotes; quotes are dropped, empty tokens skipped.
-/// `None` for an unclosed quote.
+/// Splits at commas and whitespace outside quotes; quotes are dropped, empty tokens skipped. `None` for an unclosed quote.
 fn explorer_tokens(args: &str) -> Option<Vec<String>> {
     let mut tokens = Vec::new();
     let mut current = String::new();
@@ -433,8 +414,7 @@ fn explorer_tokens(args: &str) -> Option<Vec<String>> {
 }
 
 /// The parsing name Explorer's window will show for one object, when that is certain from the text
-/// alone: absolute paths (trailing separators dropped, `.`/`..` and `/` refused) and the shell
-/// names Arke knows.
+/// alone: absolute paths (trailing separators dropped, `.`/`..` and `/` refused) and the shell names Arke knows.
 fn explorer_location(object: &str) -> Option<String> {
     let lower = object.to_ascii_lowercase();
     if let Some(rest) = lower.strip_prefix("shell:") {
@@ -466,8 +446,7 @@ fn explorer_location(object: &str) -> Option<String> {
     // After `X:` or `\\`. Explorer would show a different spelling than the text for empty parts
     // (`C:\\a`), names Windows trims (`a.`, `a `), streams and device paths (`a::$DATA`,
     // `\\?\C:`); a `name.{CLSID}` folder shows a shell namespace instead of its files. The tab the
-    // early path opens is matched to a late window by spelling, so these are left to the watcher,
-    // which reads the real folder.
+    // early path opens is matched to a late window by spelling, so these are left to the watcher, which reads the real folder.
     let body = &trimmed[2..];
     // `C:dir` is relative to the launcher's current folder on C:.
     if (drive && !body.starts_with('\\'))
@@ -491,11 +470,9 @@ pub enum OnDisk {
     File,
     /// Not looked at: a network location (`\\server\share\...`, `\\wsl$\...`, a mapped drive),
     /// whose server could keep the caller waiting longer than File Explorer's launcher takes to
-    /// hand over. Taken as a folder; Arke checks it after the launcher is ended and gives it back to
-    /// File Explorer if it is not one ([`Launched::unchecked`]).
+    /// hand over. Taken as a folder; Arke checks it after the launcher is ended and gives it back to File Explorer if it is not one ([`Launched::unchecked`]).
     Network,
-    /// Missing, or not looked at for another reason (a drive type that isn't a local disk or a
-    /// network drive, such as a CD drive or an unassigned letter).
+    /// Missing, or not looked at for another reason (a drive type that isn't a local disk or a network drive, such as a CD drive or an unassigned letter).
     Unknown,
 }
 
@@ -504,8 +481,7 @@ pub enum OnDisk {
 pub struct Launched {
     /// Where the window would open.
     pub target: Target,
-    /// The folder is on the network and was not looked at ([`OnDisk::Network`]): Arke checks it
-    /// first and gives it back to File Explorer when it can't show it.
+    /// The folder is on the network and was not looked at ([`OnDisk::Network`]): Arke checks it first and gives it back to File Explorer when it can't show it.
     pub unchecked: bool,
 }
 
@@ -513,8 +489,7 @@ pub struct Launched {
 /// [`classify`] gives for that window. A folder must be one on disk (a file such as a .zip shown as
 /// a folder is a stream, left alone); a `/select,` item must exist (Explorer opens its default
 /// folder otherwise). `on_disk` is asked only for paths [`classify`] could take. A network folder
-/// ([`OnDisk::Network`]) is taken without looking, its `/select,` item too, and comes back marked
-/// [`Launched::unchecked`].
+/// ([`OnDisk::Network`]) is taken without looking, its `/select,` item too, and comes back marked [`Launched::unchecked`].
 pub fn launch_target(
     launch: &ExplorerLaunch,
     on_disk: impl Fn(&Path) -> OnDisk,
@@ -565,8 +540,7 @@ pub struct ProcessKey {
     pub created: Option<u64>,
 }
 
-/// Size at which [`Judged`] looks for processes that ended but were not removed with
-/// [`Judged::forget`] (a safety net: normally each goes the moment it ends).
+/// Size at which [`Judged`] looks for processes that ended but were not removed with [`Judged::forget`] (a safety net: normally each goes the moment it ends).
 pub const JUDGED_BOUND: usize = 64;
 
 /// The processes the early path has judged (#285). Each is judged once, at the first window of it
@@ -574,8 +548,7 @@ pub const JUDGED_BOUND: usize = 64;
 /// left alone (Shift held, Arke's own, a `/separate` window) stays alone. `P` is what the caller
 /// keeps for each, normally an open handle, which also keeps the id from going to another process
 /// while it is noted: so on the hot path a process is found by id alone. The caller removes a
-/// process when it ends ([`Self::forget`]); one whose end it couldn't learn of is dropped when the
-/// list reaches its bound.
+/// process when it ends ([`Self::forget`]); one whose end it couldn't learn of is dropped when the list reaches its bound.
 #[derive(Debug)]
 pub struct Judged<P> {
     entries: Vec<(ProcessKey, P)>,
@@ -617,8 +590,7 @@ impl<P> Judged<P> {
         self.entries.push((key, process));
     }
 
-    /// Removes and returns the first process `which` picks (one that ended); `None` when it is no
-    /// longer noted (dropped or replaced already).
+    /// Removes and returns the first process `which` picks (one that ended); `None` when it is no longer noted (dropped or replaced already).
     pub fn forget(&mut self, which: impl Fn(&ProcessKey, &P) -> bool) -> Option<(ProcessKey, P)> {
         let ix = self.entries.iter().position(|(k, p)| which(k, p))?;
         Some(self.entries.remove(ix))
@@ -636,8 +608,7 @@ impl<P> Judged<P> {
 }
 
 /// Whether a process that started at `created` came after the early path's hook was set at
-/// `hooked` (same clock): File Explorer processes that were running before are never ended, whatever
-/// their command line says (#285).
+/// `hooked` (same clock): File Explorer processes that were running before are never ended, whatever their command line says (#285).
 pub const fn started_after(created: u64, hooked: u64) -> bool {
     created > hooked
 }
@@ -708,16 +679,14 @@ pub fn selected_names(folder: &Path, items: &[String]) -> Vec<String> {
 /// How long a "leave this one to Explorer" mark stays valid.
 pub const BYPASS_TTL: Duration = Duration::from_secs(10);
 
-/// Folders Arke itself just handed to Explorer ("Show in File Explorer"): the next Explorer window
-/// on each is left alone once, within [`BYPASS_TTL`].
+/// Folders Arke itself just handed to Explorer ("Show in File Explorer"): the next Explorer window on each is left alone once, within [`BYPASS_TTL`].
 #[derive(Debug, Default)]
 pub struct Bypass {
     entries: Vec<(PathBuf, Instant)>,
 }
 
 impl Bypass {
-    /// Marks the folder Explorer will show for `path`: the parent when Explorer selects `path`,
-    /// otherwise `path` itself.
+    /// Marks the folder Explorer will show for `path`: the parent when Explorer selects `path`, otherwise `path` itself.
     pub fn add(&mut self, path: &Path, select: bool, now: Instant) {
         let folder = if select {
             path.parent().unwrap_or(path)
@@ -742,8 +711,7 @@ impl Bypass {
         true
     }
 
-    /// Whether there is a live mark for `location`, without using it up (the early path looks; the
-    /// watcher, which sees the window Arke asked for, takes it).
+    /// Whether there is a live mark for `location`, without using it up (the early path looks; the watcher, which sees the window Arke asked for, takes it).
     pub fn holds(&self, location: &Path, now: Instant) -> bool {
         self.entries
             .iter()
@@ -765,14 +733,12 @@ impl Bypass {
     }
 }
 
-/// How long a drive Arke handed to File Explorer stays with it after the last request for a folder
-/// on it (#470).
+/// How long a drive Arke handed to File Explorer stays with it after the last request for a folder on it (#470).
 pub const HANDOFF_TTL: Duration = Duration::from_mins(10);
 
 /// Drives Arke handed to File Explorer, a blank disc to burn (#470): every request for a folder on
 /// one is left to File Explorer while the mark lasts, so the windows Explorer opens on it while
-/// it burns (after preparing the disc, say) aren't taken back. Each request seen keeps the drive
-/// handed over for another [`HANDOFF_TTL`].
+/// it burns (after preparing the disc, say) aren't taken back. Each request seen keeps the drive handed over for another [`HANDOFF_TTL`].
 #[derive(Debug, Default)]
 pub struct DriveHandoff {
     roots: Vec<(PathBuf, Instant)>,
@@ -786,8 +752,7 @@ impl DriveHandoff {
         self.roots.push((root.to_path_buf(), now + HANDOFF_TTL));
     }
 
-    /// Whether `location` is on a drive handed to File Explorer; if so, the drive stays handed
-    /// over for another [`HANDOFF_TTL`].
+    /// Whether `location` is on a drive handed to File Explorer; if so, the drive stays handed over for another [`HANDOFF_TTL`].
     pub fn covers(&mut self, location: &Path, now: Instant) -> bool {
         self.prune(now);
         let at = crate::path::key(location);
@@ -808,8 +773,7 @@ impl DriveHandoff {
 }
 
 /// How many times the same request may come within [`REPEAT_WINDOW`] before Arke stops acting on
-/// it (#913): something Arke hands to the shell that the shell hands straight back to Arke would
-/// otherwise go round for ever, a window each time.
+/// it (#913): something Arke hands to the shell that the shell hands straight back to Arke would otherwise go round for ever, a window each time.
 pub const REPEAT_LIMIT: usize = 4;
 
 /// See [`REPEAT_LIMIT`].
@@ -840,8 +804,7 @@ pub struct Repeats {
 }
 
 impl Repeats {
-    /// Notes a request for `target` at `now_ms` and says whether to act on it. A target that was
-    /// stopped goes again once it has not come for [`REPEAT_WINDOW`].
+    /// Notes a request for `target` at `now_ms` and says whether to act on it. A target that was stopped goes again once it has not come for [`REPEAT_WINDOW`].
     pub fn note(&mut self, target: &str, now_ms: u64) -> Repeat {
         let window = u64::try_from(REPEAT_WINDOW.as_millis()).unwrap_or(u64::MAX);
         let key = repeat_key(target);
@@ -863,16 +826,14 @@ impl Repeats {
     }
 
     /// The record as text, for processes that each live too briefly to keep it (the folder
-    /// handler's `arke.exe`): one line per request, `<ms>\t<target>`, and `!\t<target>` for each
-    /// target stopped.
+    /// handler's `arke.exe`): one line per request, `<ms>\t<target>`, and `!\t<target>` for each target stopped.
     pub fn to_text(&self) -> String {
         let seen = self.seen.iter().map(|(key, at)| format!("{at}\t{key}\n"));
         let stopped = self.stopped.iter().map(|key| format!("!\t{key}\n"));
         seen.chain(stopped).collect()
     }
 
-    /// Reads [`Self::to_text`]'s text; lines it doesn't understand (a write another process cut
-    /// short) are skipped.
+    /// Reads [`Self::to_text`]'s text; lines it doesn't understand (a write another process cut short) are skipped.
     pub fn from_text(text: &str) -> Self {
         let mut repeats = Self::default();
         for line in text.lines() {
@@ -892,8 +853,7 @@ impl Repeats {
     }
 }
 
-/// How [`Repeats`] names a target: trimmed, without trailing separators, in lowercase, on one
-/// line.
+/// How [`Repeats`] names a target: trimmed, without trailing separators, in lowercase, on one line.
 fn repeat_key(target: &str) -> String {
     target
         .trim()
@@ -1086,8 +1046,7 @@ mod tests {
         }
     }
 
-    /// File Explorer's own archive folders, and a type nothing opens, open in Arke; what another
-    /// program opens stays with it.
+    /// File Explorer's own archive folders, and a type nothing opens, open in Arke; what another program opens stays with it.
     #[test]
     fn archives_open_as_folders_unless_a_program_has_them() {
         let opens =
@@ -1232,8 +1191,7 @@ mod tests {
 
     #[test]
     fn what_goes_to_explorer_is_never_taken_back_by_the_watcher() {
-        // The Explorer window for these shows the same location; classify (the watcher's rule)
-        // leaves it alone.
+        // The Explorer window for these shows the same location; classify (the watcher's rule) leaves it alone.
         for arg in [
             "::{26EE0668-A00A-44D7-9371-BEB064C98683}",
             "shell:NetworkPlacesFolder",
@@ -1682,8 +1640,7 @@ mod tests {
             None,
             "gone already"
         );
-        // A later process that got the id is judged on its own; a late report for the old one
-        // doesn't remove it.
+        // A later process that got the id is judged on its own; a late report for the old one doesn't remove it.
         judged.note(key(7, 300), 3, never);
         assert_eq!(judged.forget(|_, serial| *serial == 1), None);
         assert_eq!(judged.key(7), Some(key(7, 300)));
@@ -1748,8 +1705,7 @@ mod tests {
             assert_eq!(got, Some(Target::Home), "{home}");
             assert!(!got.as_ref().is_some_and(watcher_takes), "{home}");
         }
-        // A file opens in its program; a .zip shows as a folder (a stream); missing paths and
-        // missing selections make Explorer open its default folder.
+        // A file opens in its program; a .zip shows as a folder (a stream); missing paths and missing selections make Explorer open its default folder.
         assert_eq!(target(r"C:\dir\x.txt"), None);
         assert_eq!(target(r"C:\t.zip"), None);
         assert_eq!(target(r"C:\t.zip\inner"), None);

@@ -18,8 +18,7 @@ use crate::error::PlatformError;
 /// Largest side rendered, whatever the caller asks for (a 4K Quick Look at 200 % stays sane).
 const MAX_SIDE: u32 = 4096;
 
-/// Pixel size that fits a `page_w` × `page_h` page (any unit) inside `max`, keeping its aspect
-/// ratio. Never 0, never past [`MAX_SIDE`].
+/// Pixel size that fits a `page_w` × `page_h` page (any unit) inside `max`, keeping its aspect ratio. Never 0, never past [`MAX_SIDE`].
 pub(crate) fn fit_page(page_w: f32, page_h: f32, max: (u32, u32)) -> (u32, u32) {
     let (mw, mh) = (
         max.0.clamp(1, MAX_SIDE) as f32,
@@ -31,8 +30,7 @@ pub(crate) fn fit_page(page_w: f32, page_h: f32, max: (u32, u32)) -> (u32, u32) 
     (side(pw), side(ph))
 }
 
-/// Renders one page. Opens the file through the Storage API, so it must be local content (the
-/// caller skips cloud placeholders).
+/// Renders one page. Opens the file through the Storage API, so it must be local content (the caller skips cloud placeholders).
 pub fn render_page(path: &Path, page: u32, max: (u32, u32)) -> Result<PdfRender, PlatformError> {
     // SAFETY: this background thread's own COM init; CoUninitialize only on success.
     let com = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };

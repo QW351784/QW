@@ -19,8 +19,7 @@ pub(super) struct TabRename {
 }
 
 impl Workspace {
-    /// Starts renaming tab `ix` if it is a pinned tab showing one folder; any other tab is left
-    /// alone.
+    /// Starts renaming tab `ix` if it is a pinned tab showing one folder; any other tab is left alone.
     pub(super) fn start_tab_rename(
         &mut self,
         ix: usize,

@@ -1,8 +1,7 @@
 //! GPUI tests: "Continue as administrator" after an operation was refused for lack of permission
 //! (#586). A copy, move or delete asks on its own card (its toast, and its row in the operation
 //! center); a rename asks in a dialog. The fake shell stands in for the system's permission prompt
-//! and the copy engine run as administrator; the platform layer's own part is tested in
-//! `windows/fileops.rs`.
+//! and the copy engine run as administrator; the platform layer's own part is tested in `windows/fileops.rs`.
 
 use super::*;
 use crate::explorer::Choice;
@@ -30,8 +29,7 @@ fn click(cx: &mut VisualTestContext, selector: &'static str) {
     cx.run_until_parked();
 }
 
-/// A folder only administrators may change, with an item refused there (`locked.dll`) beside
-/// others (`names`).
+/// A folder only administrators may change, with an item refused there (`locked.dll`) beside others (`names`).
 fn refusing_folder<'a>(
     cx: &'a mut TestAppContext,
     names: &[&str],
@@ -132,8 +130,7 @@ fn a_refused_item_turns_the_card_into_a_request(cx: &mut TestAppContext) {
         (job.fraction(), job.done_items(), Arc::clone(&job.progress))
     });
     assert_eq!((progress.0, progress.1), (Some(0.25), 1));
-    // The operation center's tick redraws the pane while a job runs; the test clock doesn't
-    // move, so it is redrawn here.
+    // The operation center's tick redraws the pane while a job runs; the test clock doesn't move, so it is redrawn here.
     view.update(cx, |_, cx| cx.notify());
     cx.run_until_parked();
     assert!(
@@ -208,8 +205,7 @@ fn a_no_at_the_prompt_asks_again(cx: &mut TestAppContext) {
 }
 
 /// Skip, on a card about several items, and Cancel (its ✕), on a card about one, leave the
-/// refused item as it is: the job is the failure it was, and nothing runs as administrator. A
-/// card about one item offers no Skip.
+/// refused item as it is: the job is the failure it was, and nothing runs as administrator. A card about one item offers no Skip.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn skip_and_cancel_leave_the_refused_item(cx: &mut TestAppContext) {
@@ -249,8 +245,7 @@ fn skip_and_cancel_leave_the_refused_item(cx: &mut TestAppContext) {
 }
 
 /// Items that failed for other reasons beside the refused one are still reported, on the error
-/// toast with Retry for them, while the card asks about the refused one; its count of items done
-/// leaves out the ones that failed.
+/// toast with Retry for them, while the card asks about the refused one; its count of items done leaves out the ones that failed.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn other_failures_beside_a_refused_item_are_still_reported(cx: &mut TestAppContext) {
@@ -334,8 +329,7 @@ fn other_failures_offer_no_administrator(cx: &mut TestAppContext) {
 
 /// A rename has no card: refused for lack of permission, it asks in a dialog naming the item and
 /// where it is. Continue waits on the system's prompt with its buttons off; a "no" there comes
-/// back to the dialog with no error, and a yes renames it as administrator and closes it. Nothing
-/// is listed in the operation center.
+/// back to the dialog with no error, and a yes renames it as administrator and closes it. Nothing is listed in the operation center.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_refused_rename_asks_in_a_dialog(cx: &mut TestAppContext) {
@@ -415,8 +409,7 @@ fn the_rename_dialog_ignores_a_click_outside(cx: &mut TestAppContext) {
 /// Before a copy runs as administrator, where the engine would replace anything with an item's
 /// name without asking, the names taken in the destination are asked about in the same dialog as
 /// any copy: nothing runs until the user answers, Cancel runs nothing, and each answer reaches the
-/// engine for the item in conflict (Keep both under a free name, Replace, Skip), while the free
-/// item goes as it is.
+/// engine for the item in conflict (Keep both under a free name, Replace, Skip), while the free item goes as it is.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn name_conflicts_are_settled_before_running_as_administrator(cx: &mut TestAppContext) {

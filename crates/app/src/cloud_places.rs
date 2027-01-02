@@ -22,8 +22,7 @@ pub(crate) struct SyncRoot {
     pub(crate) path: PathBuf,
 }
 
-/// The sync roots as they were read one by one, each path once. One that couldn't be read costs
-/// the list only itself.
+/// The sync roots as they were read one by one, each path once. One that couldn't be read costs the list only itself.
 pub(crate) fn gather<E: std::fmt::Debug>(
     read: impl IntoIterator<Item = Result<SyncRoot, E>>,
 ) -> Vec<SyncRoot> {
@@ -53,8 +52,7 @@ pub(crate) struct Pinned {
 /// What a sync root is called: its folder's own name (#801), so a folder named `工作專案` synced
 /// by Synology Drive isn't shown as "Synology Drive" and OneDrive's "OneDrive - Contoso" stays.
 /// The provider's display name stands in for a root whose folder name says nothing: none at all (a
-/// drive root), or one without a letter, like Nutstore's `Nutstore\1` (#1228), which Explorer
-/// shows as "坚果云".
+/// drive root), or one without a letter, like Nutstore's `Nutstore\1` (#1228), which Explorer shows as "坚果云".
 pub(crate) fn root_label(display_name: &str, folder: String) -> String {
     if folder.is_empty() || (!folder.chars().any(char::is_alphabetic) && !display_name.is_empty()) {
         display_name.to_owned()

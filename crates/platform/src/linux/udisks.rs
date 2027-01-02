@@ -2,8 +2,7 @@
 //! drive a mounted folder is on, whether it can be ejected, what an optical drive holds, and
 //! ejecting it. All of it is read from one `GetManagedObjects` call on the system bus, so
 //! everything here that asks the bus is for a background thread; [`is_ejectable`] and
-//! [`is_optical`] are the exceptions, which only read `/sys` and the mount table to be quick
-//! enough for a menu.
+//! [`is_optical`] are the exceptions, which only read `/sys` and the mount table to be quick enough for a menu.
 
 use crate::fast::Map as HashMap;
 use std::ffi::OsString;
@@ -311,8 +310,7 @@ fn call(bus: &Connection, path: &str, interface: &str, method: &str) -> zbus::Re
     Ok(())
 }
 
-/// The error UDisks answered with, as the reason the user is told. A drive in use is the one
-/// failure with a name of its own.
+/// The error UDisks answered with, as the reason the user is told. A drive in use is the one failure with a name of its own.
 fn eject_error(error: &zbus::Error) -> EjectError {
     match error {
         zbus::Error::MethodError(name, detail, _) => match name.as_str() {
@@ -352,8 +350,7 @@ fn busy_by<'a>(points: impl Iterator<Item = &'a PathBuf>) -> EjectError {
     }
 }
 
-/// Whether `error` is UDisks saying the file system was not mounted: unmounting what is already
-/// unmounted is what was asked for.
+/// Whether `error` is UDisks saying the file system was not mounted: unmounting what is already unmounted is what was asked for.
 fn is_not_mounted(error: &zbus::Error) -> bool {
     matches!(error, zbus::Error::MethodError(name, _, _)
         if name.as_str() == "org.freedesktop.UDisks2.Error.NotMounted")
@@ -362,8 +359,7 @@ fn is_not_mounted(error: &zbus::Error) -> bool {
 /// Ejects the drive the folder mounted at `root` is on: every file system on the drive is
 /// unmounted (the system may ask for the user's password), encrypted volumes are locked, and the
 /// drive is ejected, or powered off when it can be and isn't optical. [`EjectError::Busy`] when a
-/// file system is in use. Asks the system bus; polkit may show its own prompt: a background
-/// thread.
+/// file system is in use. Asks the system bus; polkit may show its own prompt: a background thread.
 pub fn eject(root: &Path) -> Result<(), EjectError> {
     let bus = Connection::system().map_err(|e| eject_error(&e))?;
     let model = model(&objects(&bus).map_err(|e| eject_error(&e))?);
@@ -397,8 +393,7 @@ pub fn eject(root: &Path) -> Result<(), EjectError> {
     done.map_err(|e| eject_error(&e))
 }
 
-/// What the disc in the optical drive the folder at `root` is on is; not optical when `root`
-/// isn't on a drive UDisks knows. A bus call: background thread.
+/// What the disc in the optical drive the folder at `root` is on is; not optical when `root` isn't on a drive UDisks knows. A bus call: background thread.
 pub fn disc_media(root: &Path) -> DiscMedia {
     model_now()
         .ok()
@@ -408,8 +403,7 @@ pub fn disc_media(root: &Path) -> DiscMedia {
 
 /// The key of the physical drive the folder at `path` is on: UDisks's name for it, so two
 /// partitions of one disk share it; the mount's device where UDisks can't say (a logical volume,
-/// no UDisks); `None` when `path` is on no mount. A share's key is its address. Asked once for
-/// each device. A bus call: background thread.
+/// no UDisks); `None` when `path` is on no mount. A share's key is its address. Asked once for each device. A bus call: background thread.
 pub fn drive_key(path: &Path) -> Option<String> {
     static KNOWN: LazyLock<Mutex<HashMap<String, String>>> =
         LazyLock::new(|| Mutex::new(HashMap::default()));

@@ -133,8 +133,7 @@ fn one_selected_item_adds_its_dates(cx: &mut TestAppContext) {
     );
 }
 
-/// With files selected: their count and size after the item count; with nothing selected again,
-/// the count alone.
+/// With files selected: their count and size after the item count; with nothing selected again, the count alone.
 #[gpui::test]
 fn a_selection_adds_its_count_and_size(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx, 1200.);
@@ -157,8 +156,7 @@ fn a_selection_adds_its_count_and_size(cx: &mut TestAppContext) {
 
 /// With "Calculate folder sizes" off, a selection with folders says how many of them its size
 /// leaves out, with "Calculate size" after it. A click works out just those folders: their sizes
-/// join the total and show in the Size column, and the offer goes (#991). Leaving the folder
-/// forgets them.
+/// join the total and show in the Size column, and the offer goes (#991). Leaving the folder forgets them.
 #[gpui::test]
 fn the_row_offers_to_calculate_the_selected_folders(cx: &mut TestAppContext) {
     use crate::explorer::FolderSize;
@@ -287,8 +285,7 @@ fn the_preview_and_the_row_share_the_sizes_asked_for(cx: &mut TestAppContext) {
     assert!(view.read_with(cx, |v, _| !known(v, "big", 1000)));
 }
 
-/// Settings › Files and folders hides the row and the list takes its room; turned on again it
-/// comes back.
+/// Settings › Files and folders hides the row and the list takes its room; turned on again it comes back.
 #[gpui::test]
 fn the_setting_hides_the_row(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx, 1200.);
@@ -413,8 +410,7 @@ fn spoken_status(cx: &mut VisualTestContext) -> Vec<String> {
         .collect()
 }
 
-/// Screen readers find the counts in a status line: the row's, and with the row turned off one of
-/// no size in its place.
+/// Screen readers find the counts in a status line: the row's, and with the row turned off one of no size in its place.
 #[gpui::test]
 fn screen_readers_find_the_counts(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx, 1200.);
@@ -453,8 +449,7 @@ fn wait_row(cx: &mut VisualTestContext, what: &str, ok: impl Fn(&str) -> bool) -
 
 /// A click on the item count shows the folder's size (#775): its files first, "Calculating…"
 /// while the subfolders are walked in the background, then the total with them. Another click
-/// hides it, and so does leaving the folder. Nothing shows until asked for, so listing costs
-/// nothing more.
+/// hides it, and so does leaving the folder. Nothing shows until asked for, so listing costs nothing more.
 #[gpui::test]
 fn a_click_on_the_count_shows_the_folders_size(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

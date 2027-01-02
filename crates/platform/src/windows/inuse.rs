@@ -1,5 +1,4 @@
-//! Which programs have a file or folder open, so a failed delete can say "open in Word (PID 1234)"
-//! instead of "access denied", like PowerToys File Locksmith.
+//! Which programs have a file or folder open, so a failed delete can say "open in Word (PID 1234)" instead of "access denied", like PowerToys File Locksmith.
 //!
 //! - Files: the Restart Manager (`rstrtmgr.dll`), the API installers use to find what holds a
 //!   file. It needs no admin rights for the user's own processes and gives friendly app names.
@@ -9,8 +8,7 @@
 //!   Process ids found that way are registered with the same Restart Manager session to get
 //!   their names.
 //!
-//! Only reads: nothing is closed or stopped. Can take a moment (it walks the folder), so call
-//! from a background thread.
+//! Only reads: nothing is closed or stopped. Can take a moment (it walks the folder), so call from a background thread.
 
 use std::path::{Path, PathBuf};
 
@@ -28,8 +26,7 @@ const MAX_FILES: usize = 400;
 /// Folders inside a folder whose own handles are checked at most.
 const MAX_DIRS: usize = 100;
 
-/// Restart Manager session, ended on drop. A session handle is a plain number with no `Free`
-/// impl, so not an `Owned`.
+/// Restart Manager session, ended on drop. A session handle is a plain number with no `Free` impl, so not an `Owned`.
 struct Session(u32);
 
 impl Session {
@@ -96,8 +93,7 @@ impl Session {
 
 impl Drop for Session {
     fn drop(&mut self) {
-        // Ignored: nothing to do if ending the session fails.
-        // SAFETY: ends the session started in `start`.
+        // Ignored: nothing to do if ending the session fails. SAFETY: ends the session started in `start`.
         let _ = unsafe { RmEndSession(self.0) };
     }
 }
@@ -105,8 +101,7 @@ impl Drop for Session {
 /// Programs that have `path` (a file, or a folder and what is inside it) open. Empty when nothing
 /// is found or the lookup itself fails: the caller then says "open in another program".
 pub(crate) fn holders(path: &Path) -> Vec<Holder> {
-    // Without rstrtmgr.dll (a stripped Windows) nothing can be named, and a delayed load of it
-    // would end the process.
+    // Without rstrtmgr.dll (a stripped Windows) nothing can be named, and a delayed load of it would end the process.
     if !crate::windows::dll::system_dll("rstrtmgr.dll") {
         return Vec::new();
     }
@@ -153,8 +148,7 @@ fn lookup(path: &Path) -> Result<Vec<Holder>, windows::core::Error> {
     Ok(found)
 }
 
-/// The folder itself plus files and subfolders below it, depth first, up to the limits. Links
-/// are not followed.
+/// The folder itself plus files and subfolders below it, depth first, up to the limits. Links are not followed.
 fn walk(root: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
     let mut files = Vec::new();
     let mut dirs = vec![root.to_path_buf()];
@@ -181,8 +175,7 @@ fn walk(root: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
     (files, dirs)
 }
 
-/// Process ids with an open handle to `path` (works for folders, which the Restart Manager can't
-/// take).
+/// Process ids with an open handle to `path` (works for folders, which the Restart Manager can't take).
 fn pids_using(path: &Path) -> Vec<u32> {
     use windows::Wdk::Storage::FileSystem::{
         FileProcessIdsUsingFileInformation, NtQueryInformationFile,
@@ -325,8 +318,7 @@ fn app_name(info: &RM_PROCESS_INFO) -> Option<String> {
 /// Test helpers: another process holding a file, as an editor would, or sitting in a folder.
 ///
 /// The other process is this test binary run again for [`hold_open`] alone, so it is one process
-/// (no grandchild outlives the kill), opens the file itself, and needs no shell: PowerShell, used
-/// before, is slow to start and blocked by some antivirus.
+/// (no grandchild outlives the kill), opens the file itself, and needs no shell: PowerShell, used before, is slow to start and blocked by some antivirus.
 #[cfg(test)]
 pub(crate) mod test_support {
     use std::ffi::OsStr;
@@ -351,8 +343,7 @@ pub(crate) mod test_support {
 
     /// Another process holding `path` open for reading with no sharing, like an editor that
     /// locks its file. Returns once the file really is held: right after a file is written,
-    /// real-time antivirus may have it open for a moment, and a failed open must not pass for a
-    /// lock.
+    /// real-time antivirus may have it open for a moment, and a failed open must not pass for a lock.
     pub(crate) fn lock_in_other_process(path: &Path) -> Helper {
         start(path.as_os_str(), None)
     }
@@ -383,8 +374,7 @@ pub(crate) mod test_support {
         let stdout = child.stdout.take().unwrap();
         // Killed on drop, also when the assert below fails.
         let helper = Helper(child);
-        // libtest's own lines come first ("running 1 test", the test's name); a helper that
-        // can't open the file ends without the ready line.
+        // libtest's own lines come first ("running 1 test", the test's name); a helper that can't open the file ends without the ready line.
         let ready = BufReader::new(stdout)
             .lines()
             .map_while(Result::ok)

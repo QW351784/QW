@@ -46,8 +46,7 @@ const RETRY_WAITS: [Duration; 3] = [
 pub(crate) const IDLE_MINUTES: u32 = 1;
 const MINUTE: Duration = Duration::from_mins(1);
 /// Wait after the last window closes before a downloaded update goes in, so a window opened
-/// again right away (closed by mistake, or a folder opened from elsewhere) doesn't find Arke
-/// restarting.
+/// again right away (closed by mistake, or a folder opened from elsewhere) doesn't find Arke restarting.
 pub(crate) const AFTER_LAST_WINDOW: Duration = Duration::from_mins(1);
 /// How long a quit waits for an update that is going in by itself to stop.
 const STOP_WAIT: Duration = Duration::from_secs(10);
@@ -81,15 +80,13 @@ pub(crate) enum Applied {
     Quit,
     /// The installer runs and closes Arke itself; its exit code arrives here.
     Installer(update::SetupExit),
-    /// Nothing changed: a window was asked for before an update going in by itself was in
-    /// ([`Launch::Background`] only).
+    /// Nothing changed: a window was asked for before an update going in by itself was in ([`Launch::Background`] only).
     Interrupted,
 }
 
 /// Network, files and processes. [`RealHost`] in the app, a fake in tests.
 pub(crate) trait Host: Send + Sync {
-    /// Asks GitHub for a release newer than this one on `channel`. Blocks on the network: only
-    /// called from a background thread.
+    /// Asks GitHub for a release newer than this one on `channel`. Blocks on the network: only called from a background thread.
     fn check(&self, channel: Channel) -> Result<Option<Release>, UpdateError>;
     /// Whether this copy updates itself (it has a releases repo and no package manager owns it).
     fn can_update(&self) -> bool;
@@ -97,21 +94,17 @@ pub(crate) trait Host: Send + Sync {
     fn has_source(&self) -> bool {
         !build_info::RELEASES_REPO.is_empty()
     }
-    /// Downloads `release` off the UI thread at low priority, continuing a partial download, and
-    /// reports on `tx`; stops once `stop` is set.
+    /// Downloads `release` off the UI thread at low priority, continuing a partial download, and reports on `tx`; stops once `stop` is set.
     fn download(&self, release: Release, stop: Arc<AtomicBool>, tx: flume::Sender<Report>);
-    /// Whether the installer can run without Windows asking for approval (Arke is installed for
-    /// this user, in a folder it can write to).
+    /// Whether the installer can run without Windows asking for approval (Arke is installed for this user, in a folder it can write to).
     fn installs_silently(&self) -> bool;
-    /// Whether the installer failed on `version` before this Arke started, which may be why it
-    /// started (`installer/arke.iss` put the old version back).
+    /// Whether the installer failed on `version` before this Arke started, which may be why it started (`installer/arke.iss` put the old version back).
     fn failed_before(&self, version: &str) -> bool;
     /// Whether Windows is shutting down or signing out.
     fn shutting_down(&self) -> bool;
     /// Puts the downloaded `file` in place and starts what `launch` says. Checks, copies and starts
     /// a big new program, which takes seconds where security software looks at each step: with
-    /// [`Launch::Background`] a background thread calls it, and it stops and undoes what it did
-    /// once a window is asked for ([`window_wanted`]).
+    /// [`Launch::Background`] a background thread calls it, and it stops and undoes what it did once a window is asked for ([`window_wanted`]).
     fn apply(&self, file: &Path, launch: Launch) -> Result<Applied, UpdateError>;
     /// Deletes a download that is no longer wanted.
     fn discard(&self, file: &Path);
@@ -154,19 +147,16 @@ pub(crate) struct Quiet {
     /// Whether the no-window clock is running.
     idle_watch: bool,
     idle_minutes: u32,
-    /// Bumped each time the last window closes; a wait started by an earlier close ends
-    /// without putting the update in.
+    /// Bumped each time the last window closes; a wait started by an earlier close ends without putting the update in.
     closes: u64,
-    /// `closes` at the previous minute of the no-window clock: a close since then means the
-    /// minute wasn't a quiet one.
+    /// `closes` at the previous minute of the no-window clock: a close since then means the minute wasn't a quiet one.
     closes_seen: u64,
     /// "Restart now" was chosen while file operations ran: it waits for them.
     restart_waiting: bool,
     /// Putting it in by itself failed this run (the new copy didn't start: blocked by security
     /// software, say): it isn't tried again by itself, and goes in at the next restart.
     background_failed: bool,
-    /// A background thread is putting the update in by itself; it says here, once done, whether the
-    /// update is in.
+    /// A background thread is putting the update in by itself; it says here, once done, whether the update is in.
     applying: Option<flume::Receiver<bool>>,
 }
 
@@ -183,8 +173,7 @@ static HEAD_START: AtomicBool = AtomicBool::new(false);
 /// A window was asked for since an update last started going in by itself.
 static WINDOW_WANTED: AtomicBool = AtomicBool::new(false);
 
-/// A window is asked for or opens (`resident::leave`): an update going in by itself right now stops
-/// and waits again. Any thread.
+/// A window is asked for or opens (`resident::leave`): an update going in by itself right now stops and waits again. Any thread.
 pub(crate) fn window_wanted() {
     WINDOW_WANTED.store(true, Ordering::SeqCst);
 }
@@ -194,8 +183,7 @@ fn interrupted(launch: Launch) -> bool {
     launch == Launch::Background && WINDOW_WANTED.load(Ordering::SeqCst)
 }
 
-/// Called once at startup: whether this process stays resident, and whether it started with no
-/// window (`--background`).
+/// Called once at startup: whether this process stays resident, and whether it started with no window (`--background`).
 pub(crate) fn mark_resident(resident: bool, background: bool) {
     RESIDENT.store(resident, Ordering::Relaxed);
     HEAD_START.store(resident && background, Ordering::Relaxed);
@@ -210,8 +198,7 @@ fn enabled(cx: &mut App) -> bool {
         && host(cx).can_update()
 }
 
-/// Whether the update in [`UpdateState`] is the background download's while it runs or waits
-/// to try again: nothing to show yet.
+/// Whether the update in [`UpdateState`] is the background download's while it runs or waits to try again: nothing to show yet.
 pub(crate) fn hidden(cx: &App) -> bool {
     let Some(q) = cx.try_global::<Quiet>() else {
         return false;
@@ -223,8 +210,7 @@ pub(crate) fn hidden(cx: &App) -> bool {
         && !q.metered
 }
 
-/// Whether the update ready in [`UpdateState`] was downloaded in the background: the sidebar
-/// badge offers the restart instead of a notice.
+/// Whether the update ready in [`UpdateState`] was downloaded in the background: the sidebar badge offers the restart instead of a notice.
 pub(crate) fn ready_quietly(cx: &App) -> bool {
     match UpdateState::get(cx) {
         UpdateState::Ready(_, file) => owns(&file, cx),
@@ -262,8 +248,7 @@ fn visible_on(release: &Release, channel: Channel) -> bool {
 
 // ───────────────────────── Downloading ─────────────────────────
 
-/// The check found `release`: download it in the background, or offer it by hand as before when
-/// automatic updates are off.
+/// The check found `release`: download it in the background, or offer it by hand as before when automatic updates are off.
 pub(crate) fn found(release: Release, cx: &mut App) {
     if !enabled(cx) {
         UpdateState::set(cx, UpdateState::Available(release));
@@ -307,8 +292,7 @@ fn start(release: Release, retry: bool, cx: &mut App) {
     q.stop = Some(Arc::clone(&stop));
     // Until it reports progress, show what was there: a version already waiting, or this one as
     // downloading, never as "available" with buttons (the card would draw them for a moment and
-    // then turn into the progress by itself). A metered connection reports back at once, and
-    // the offer by hand replaces this.
+    // then turn into the progress by itself). A metered connection reports back at once, and the offer by hand replaces this.
     let shown = match &q.ready {
         Some((r, file)) => UpdateState::Ready(r.clone(), file.clone()),
         None => UpdateState::Downloading(release.clone(), 0, release.size),
@@ -332,8 +316,7 @@ fn start(release: Release, retry: bool, cx: &mut App) {
 fn on_report(release: &Release, stop: &Arc<AtomicBool>, report: Report, cx: &mut App) -> bool {
     let host = host(cx);
     let q = state(cx);
-    // Replaced by a newer one, or stopped: its reports no longer count. A finished file it left
-    // goes at the next start.
+    // Replaced by a newer one, or stopped: its reports no longer count. A finished file it left goes at the next start.
     if !q.stop.as_ref().is_some_and(|s| Arc::ptr_eq(s, stop)) {
         return true;
     }
@@ -585,11 +568,9 @@ fn to_apply(cx: &App) -> Option<PathBuf> {
     }
 }
 
-/// Arke is quitting (on every quit, also when Windows shuts down): put a downloaded update in
-/// place so the next start is the new version.
+/// Arke is quitting (on every quit, also when Windows shuts down): put a downloaded update in place so the next start is the new version.
 pub(crate) fn on_quit(cx: &mut App) {
-    // One going in by itself this very moment: it is told to stop, and Arke waits for that. Ending
-    // with the process instead could leave the program half swapped.
+    // One going in by itself this very moment: it is told to stop, and Arke waits for that. Ending with the process instead could leave the program half swapped.
     if let Some(applying) = state(cx).applying.take() {
         window_wanted();
         match applying.recv_timeout(STOP_WAIT) {
@@ -621,8 +602,7 @@ pub(crate) fn on_quit(cx: &mut App) {
         return;
     }
     if update::is_setup(&file) && (session_end || !host.installs_silently()) {
-        // Windows may end the installer halfway through shutting down, and one that asks for
-        // approval would ask out of nowhere: both wait for a start of their own.
+        // Windows may end the installer halfway through shutting down, and one that asks for approval would ask out of nowhere: both wait for a start of their own.
         log::info!("update: the installer waits for the next start");
         return;
     }
@@ -632,8 +612,7 @@ pub(crate) fn on_quit(cx: &mut App) {
     }
 }
 
-/// "Restart now" for a background download: puts it in place and starts it with the tabs that
-/// were open. While file operations run it waits for them.
+/// "Restart now" for a background download: puts it in place and starts it with the tabs that were open. While file operations run it waits for them.
 pub(crate) fn restart_now(cx: &mut App) {
     restart_when_done(apply_with_window, cx);
 }
@@ -768,8 +747,7 @@ fn applying(cx: &App) -> bool {
         .is_some_and(|q| q.applying.is_some())
 }
 
-/// Whether putting the update in by itself already failed, this run or before it
-/// ([`Host::failed_before`]).
+/// Whether putting the update in by itself already failed, this run or before it ([`Host::failed_before`]).
 fn background_failed(cx: &App) -> bool {
     let Some(q) = cx.try_global::<Quiet>() else {
         return false;
@@ -787,8 +765,7 @@ fn quiet_background(cx: &App) -> bool {
 
 /// An update downloaded in the background goes in now when Arke runs in the background with no
 /// window open and no file operation running, and Arke starts again in the background: the next
-/// window is the new version. Called when a download finishes and [`AFTER_LAST_WINDOW`] after the
-/// last window closes.
+/// window is the new version. Called when a download finishes and [`AFTER_LAST_WINDOW`] after the last window closes.
 /// Returns whether it is going in now; otherwise "Restart to update" stays as the fallback.
 pub(crate) fn apply_when_idle(cx: &mut App) -> bool {
     if !ready_quietly(cx)
@@ -812,8 +789,7 @@ pub(crate) fn apply_when_idle(cx: &mut App) -> bool {
     true
 }
 
-/// The last window closed: the update goes in [`AFTER_LAST_WINDOW`] later if no window opened
-/// (and closed again) in between and no file operation runs then.
+/// The last window closed: the update goes in [`AFTER_LAST_WINDOW`] later if no window opened (and closed again) in between and no file operation runs then.
 pub(crate) fn last_window_closed(cx: &mut App) {
     if !ready_quietly(cx) {
         return;
@@ -979,8 +955,7 @@ impl Host for RealHost {
                 }
             }
             let mut child = setup.spawn()?;
-            // Starting it can take seconds, and it would close the window asked for meanwhile. It
-            // has only just started and changed nothing yet.
+            // Starting it can take seconds, and it would close the window asked for meanwhile. It has only just started and changed nothing yet.
             if interrupted(launch) && child.kill().is_ok() {
                 let _ = child.wait();
                 return Ok(Applied::Interrupted);
@@ -1030,8 +1005,7 @@ fn new_copy(exe: &Path) -> std::process::Command {
 }
 
 /// [`Host::apply`] for a single program file that goes in by itself. A window asked for meanwhile
-/// stops it: the running version's file goes back, and the download stays for the next time. So it
-/// is only deleted at the end, held unchangeable until then.
+/// stops it: the running version's file goes back, and the download stays for the next time. So it is only deleted at the end, held unchangeable until then.
 fn swap_in_background(file: &Path) -> Result<Applied, UpdateError> {
     let checked = update::check_download(file)?;
     if interrupted(Launch::Background) {
@@ -1063,16 +1037,14 @@ fn swap_in_background(file: &Path) -> Result<Applied, UpdateError> {
     Ok(Applied::Interrupted)
 }
 
-/// This thread at background priority: CPU, disk and memory, so a download never slows Arke or
-/// anything else down.
+/// This thread at background priority: CPU, disk and memory, so a download never slows Arke or anything else down.
 fn background_priority() {
     if let Err(err) = crate::platform::sys::set_thread_background_priority() {
         log::debug!("update: background priority not set: {err}");
     }
 }
 
-/// Whether the system says the connection costs by the byte, roams or is over its limit
-/// (Windows: Settings > Network > "Metered connection").
+/// Whether the system says the connection costs by the byte, roams or is over its limit (Windows: Settings > Network > "Metered connection").
 fn metered() -> bool {
     crate::platform::sys::connection_metered()
 }

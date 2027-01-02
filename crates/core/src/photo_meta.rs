@@ -2,8 +2,7 @@
 //! ([`crate::photo_header`], a few small reads whatever the file's size) on a background thread,
 //! and kept with the thumbnails' rules ([`crate::thumb_cache`]): in memory, and on disk in the
 //! same files, under the same kind of key (the file, its modified time and size), so an edited file
-//! is read again and a folder seen before lays out at once. What couldn't be read is kept too, so
-//! a file isn't read again until it changes.
+//! is read again and a folder seen before lays out at once. What couldn't be read is kept too, so a file isn't read again until it changes.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -71,8 +70,7 @@ impl PhotoMeta {
     }
 }
 
-/// The picture at `path` (listed with `modified` and `size`), from `cache` or its header.
-/// Background thread: it may read the disk.
+/// The picture at `path` (listed with `modified` and `size`), from `cache` or its header. Background thread: it may read the disk.
 pub fn load(
     cache: &ThumbCache,
     fs: &dyn crate::Fs,
@@ -132,8 +130,7 @@ mod tests {
         assert_eq!(meta.aspect(), Some(4000. / 3000.));
     }
 
-    /// Read once from the file, then from the cache: a second load doesn't read the file (it is
-    /// gone), and an edited file (another size) is read again.
+    /// Read once from the file, then from the cache: a second load doesn't read the file (it is gone), and an edited file (another size) is read again.
     #[test]
     fn a_header_is_read_once_and_kept() {
         let fs = crate::fake::FakeFs::new();

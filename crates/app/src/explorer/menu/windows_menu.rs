@@ -20,14 +20,12 @@ use crate::media::MenuIcon;
 use crate::settings::SettingsStore;
 use crate::shell::{MenuHandler, ShellMenu, ShellMenuEntry};
 
-/// Windows Terminal's "Open in Terminal" (its packaged command's class id): the same as Arke's
-/// own row (#735).
+/// Windows Terminal's "Open in Terminal" (its packaged command's class id): the same as Arke's own row (#735).
 const WINDOWS_TERMINAL: &str = "{9F156763-7844-4DC4-B2B1-901F640F5155}";
 
 impl ContextMenu {
     /// Of the pinned commands `keys`, the ones drawn ahead (`coming`) turned out not to be
-    /// offered: their rows are greyed from the next [`Self::sync_pinned`] on, and a click waiting
-    /// on one is dropped. Returns them.
+    /// offered: their rows are greyed from the next [`Self::sync_pinned`] on, and a click waiting on one is dropped. Returns them.
     pub(super) fn drop_coming(&mut self, keys: &[String]) -> Vec<String> {
         let (gone, coming): (Vec<String>, Vec<String>) = std::mem::take(&mut self.coming)
             .into_iter()
@@ -41,8 +39,7 @@ impl ContextMenu {
         gone
     }
 
-    /// The row of pinned command `key` as read: from the whole Windows menu once it's in, until
-    /// then from the sources read on their own.
+    /// The row of pinned command `key` as read: from the whole Windows menu once it's in, until then from the sources read on their own.
     pub(super) fn read_pin(&self, key: &str) -> Option<&MenuEntry> {
         self.find_read(key).or_else(|| {
             self.parts
@@ -52,8 +49,7 @@ impl ContextMenu {
     }
 
     /// Whether pinned command `key`, in nothing read so far, may still come: the whole Windows
-    /// menu isn't in, or was cut short, its own source decides and hasn't answered, or a submenu
-    /// it would be in is still to fill (#1290).
+    /// menu isn't in, or was cut short, its own source decides and hasn't answered, or a submenu it would be in is still to fill (#1290).
     pub(super) fn may_come(&self, key: &str) -> bool {
         self.shell_session.is_none()
             || self.whole_partial
@@ -76,8 +72,7 @@ impl ContextMenu {
         find(&self.entries, command).or_else(|| find(&self.source, command))
     }
 
-    /// Arke's rows that Windows' rows may repeat: the menu's, and the ones it [covers] without
-    /// having them.
+    /// Arke's rows that Windows' rows may repeat: the menu's, and the ones it [covers] without having them.
     ///
     /// [covers]: ContextMenu::covers
     pub(super) fn ours(&self) -> std::borrow::Cow<'_, [MenuEntry]> {
@@ -141,8 +136,7 @@ impl ContextMenu {
     }
 
     /// Puts the Windows menu's items into the main menu in place of the "More options" row: empty
-    /// rows hold their place (`rows` of them, as many as last time) until they are read. Called
-    /// once, as the menu is made, with its request already asked for.
+    /// rows hold their place (`rows` of them, as many as last time) until they are read. Called once, as the menu is made, with its request already asked for.
     pub(super) fn expand(&mut self, rows: usize, tip: bool) {
         let Some(slot) = self.shell_slot else {
             return;
@@ -182,8 +176,7 @@ impl ContextMenu {
     }
 
     /// What the block of the items in the main menu holds now: empty rows while they are read and
-    /// it isn't known what they were the last time, else the rows of `source` without the ones
-    /// pinned to the top.
+    /// it isn't known what they were the last time, else the rows of `source` without the ones pinned to the top.
     fn inline_rows(&self) -> Vec<MenuEntry> {
         if self.shell_request.is_some() && !self.recalled() {
             return (0..self.loading_rows)
@@ -225,8 +218,7 @@ impl ContextMenu {
     }
 
     /// While expanded: makes the block of the items in the main menu follow `source` (they came
-    /// in, a submenu filled, a pin changed). Open submenus and the highlight stay on their rows
-    /// (by name), and the rows below move with the block.
+    /// in, a submenu filled, a pin changed). Open submenus and the highlight stay on their rows (by name), and the rows below move with the block.
     pub(super) fn refresh_inline(&mut self) {
         if !self.expanded {
             return;
@@ -237,8 +229,7 @@ impl ContextMenu {
         let mut rows = self.inline_rows();
         let old_len = self.inline_len;
         let old_end = (slot + old_len).min(self.entries.len());
-        // Two rows of a menu never share an access key: the items give up the ones Arke's rows
-        // have, as rows added to a menu do (`access::add_rows`).
+        // Two rows of a menu never share an access key: the items give up the ones Arke's rows have, as rows added to a menu do (`access::add_rows`).
         let taken: Vec<char> = self.entries[..slot]
             .iter()
             .chain(&self.entries[old_end..])
@@ -263,8 +254,7 @@ impl ContextMenu {
         let new_len = rows.len();
         self.entries.splice(slot..old_end, rows);
         self.inline_len = new_len;
-        // The rows it opened with stay where they are (`recall.rs`), also one whose name is
-        // another now; only a pin makes them fewer.
+        // The rows it opened with stay where they are (`recall.rs`), also one whose name is another now; only a pin makes them fewer.
         let in_place = self.recalled() && new_len >= before.len();
         let moved = if in_place {
             (new_len > before.len()).then_some(before.len())
@@ -316,8 +306,7 @@ impl ContextMenu {
             })
     }
 
-    /// The row of the items whose pin flashes the first time: the first one that can be pinned
-    /// and isn't yet.
+    /// The row of the items whose pin flashes the first time: the first one that can be pinned and isn't yet.
     pub(super) fn flash_row(&self, pinned: &[String]) -> Option<usize> {
         let slot = self.shell_slot?;
         self.entries
@@ -332,8 +321,7 @@ impl ContextMenu {
             })
     }
 
-    /// Spots for the pinned commands where `plan` puts them among the rows, which it arranged
-    /// (`menu_layout::pin_spots`), none past "Show more options" at `slot`.
+    /// Spots for the pinned commands where `plan` puts them among the rows, which it arranged (`menu_layout::pin_spots`), none past "Show more options" at `slot`.
     pub(super) fn place_pins(&mut self, plan: &crate::menu_layout::Plan, slot: usize) {
         let mut spots: Vec<PinSpot> = Vec::new();
         let placed =
@@ -357,8 +345,7 @@ impl ContextMenu {
     /// Places the pinned Windows commands `pinned` in their spots ([`PinSpot`]: right above "Show
     /// more options" unless the layout places them among Arke's rows, #1431), skipping ones not in
     /// this menu unless they were drawn ahead: those stay, greyed. The rows placed before are
-    /// taken out first, so calling again after a pin change is enough. Open submenus and the
-    /// highlighted row shift accordingly.
+    /// taken out first, so calling again after a pin change is enough. Open submenus and the highlighted row shift accordingly.
     pub(super) fn sync_pinned(&mut self, pinned: &[String]) {
         let Some(mut slot) = self.shell_slot else {
             return;
@@ -384,8 +371,7 @@ impl ContextMenu {
             self.shell_slot = Some(slot);
             ix += 1;
         }
-        // The keyboard went into a pinned submenu while it still showed "Loading…": its first
-        // row once it has one.
+        // The keyboard went into a pinned submenu while it still showed "Loading…": its first row once it has one.
         if self.keyboard
             && self.highlighted.is_none()
             && self.open.len() == 1
@@ -419,8 +405,7 @@ impl ContextMenu {
 
     /// The rows of the commands `keys` that are pinned and in this menu, each with its key: as
     /// read ([`Self::read_pin`]), for the ones known to be coming their row ahead of that, and
-    /// for the ones that were and aren't offered, that row greyed. A pinned submenu comes whole,
-    /// its rows filled the same way as under "More options" (#88).
+    /// for the ones that were and aren't offered, that row greyed. A pinned submenu comes whole, its rows filled the same way as under "More options" (#88).
     fn pinned_rows_of(&self, keys: &[String], pinned: &[String]) -> Vec<(String, MenuEntry)> {
         let mut found: Vec<(String, MenuEntry)> = Vec::new();
         if self.shell_children().is_none() {
@@ -448,8 +433,7 @@ impl ContextMenu {
     }
 
     /// Puts `found` (pin key, row) in place of the rows of the pinned commands `before` at
-    /// `start`, and returns whose rows are there now. An open pinned submenu or the highlight
-    /// stays on its row (by key), and what follows moves along.
+    /// `start`, and returns whose rows are there now. An open pinned submenu or the highlight stays on its row (by key), and what follows moves along.
     fn splice_pinned(
         &mut self,
         start: usize,
@@ -508,8 +492,7 @@ impl PinSpot {
 }
 
 impl Explorer {
-    /// Asks the menu process for the Windows context menu as soon as the menu opens; "Show more
-    /// options"
+    /// Asks the menu process for the Windows context menu as soon as the menu opens; "Show more options"
     /// shows "Loading..." until then. If prefetch is off, it's read when the submenu is opened.
     pub(super) fn ensure_shell_menu(&mut self) {
         let Some(mut menu) = self.context_menu.open.take() else {
@@ -523,8 +506,7 @@ impl Explorer {
         self.context_menu.open = Some(menu);
     }
 
-    /// Requests the menu for the selected items, or the folder background menu for empty space,
-    /// and beside it the packaged apps' commands for them (#809).
+    /// Requests the menu for the selected items, or the folder background menu for empty space, and beside it the packaged apps' commands for them (#809).
     pub(super) fn request_shell_menu(&self, menu: &mut ContextMenu) {
         let Some((paths, background)) = self.menu_paths(menu) else {
             return;
@@ -580,9 +562,7 @@ impl Explorer {
         });
     }
 
-    /// Windows menu is ready: if it's still the same menu (not closed or replaced), put it under
-    /// "Show
-    /// more options"; otherwise release it.
+    /// Windows menu is ready: if it's still the same menu (not closed or replaced), put it under "Show more options"; otherwise release it.
     pub(in crate::explorer) fn handle_shell_menu(
         &mut self,
         request: u64,
@@ -607,8 +587,7 @@ impl Explorer {
         } else {
             "the other programs' items couldn't be read"
         });
-        // Expanded into the main menu there is no "More options" to end with it: the strip at
-        // the top says it instead.
+        // Expanded into the main menu there is no "More options" to end with it: the strip at the top says it instead.
         let mut hint = !menu.expanded && !SettingsStore::global(cx).read(cx).settings.pin_hint_seen;
         let mut filling = Vec::new();
         let mut whole = false;
@@ -648,8 +627,7 @@ impl Explorer {
         menu.add_packaged();
         menu.apply_send_to();
         sync_pins(menu, cx);
-        // Keyboard already entered "Show more options", or a submenu in it, while it held only the
-        // disabled "Loading..." row: select the first item.
+        // Keyboard already entered "Show more options", or a submenu in it, while it held only the disabled "Loading..." row: select the first item.
         menu.highlight_first();
         // What the items came to, for the empty rows that hold their place next time.
         let learned = menu
@@ -669,8 +647,7 @@ impl Explorer {
         self.fill_left_filling(&filling);
     }
 
-    /// A pinned row clicked before its source answered: runs it now that it is in, or forgets it
-    /// once it can't come any more.
+    /// A pinned row clicked before its source answered: runs it now that it is in, or forgets it once it can't come any more.
     pub(super) fn run_pending_pin(&mut self, cx: &mut Context<Self>) {
         let Some(menu) = self.context_menu.open.as_mut() else {
             return;
@@ -762,8 +739,7 @@ impl Explorer {
         if let Some(menu) = self.context_menu.open.as_mut() {
             menu.sync_pinned(&pinned);
         }
-        // Pinned from the whole Windows menu, which is in: where it comes from is learned now,
-        // so it shows on its own from the very next menu, not the one after.
+        // Pinned from the whole Windows menu, which is in: where it comes from is learned now, so it shows on its own from the very next menu, not the one after.
         if added
             && let Some(menu) = self.context_menu.open.as_ref()
             && let Some(request) = menu.whole_request
@@ -800,8 +776,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Runs a Windows menu item on a background STA thread; some commands open windows. Then
-    /// releases the menu's `others`.
+    /// Runs a Windows menu item on a background STA thread; some commands open windows. Then releases the menu's `others`.
     pub(super) fn invoke_shell_menu(
         &self,
         session: u64,
@@ -827,8 +802,7 @@ impl Explorer {
                 let message = t!("error.system_menu_failed", error = e).into_owned();
                 let _ = tx.send(AppEvent::Notice(Err(message)));
             } else {
-                // "Pin to Quick Access" is one of these commands (#1735): read the pins now and
-                // once more a moment later, not only when the window is activated.
+                // "Pin to Quick Access" is one of these commands (#1735): read the pins now and once more a moment later, not only when the window is activated.
                 let _ = tx.send(AppEvent::ShellCommandDone);
                 std::thread::sleep(crate::quick_access::AFTER_COMMAND_AGAIN);
                 let _ = tx.send(AppEvent::ShellCommandDone);
@@ -860,8 +834,7 @@ fn access_key(entry: &MenuEntry) -> Option<char> {
     }
 }
 
-/// The rows of the Windows menu, to change, from the fields of a menu: the submenu at `slot`, or
-/// `source` when expanded.
+/// The rows of the Windows menu, to change, from the fields of a menu: the submenu at `slot`, or `source` when expanded.
 pub(super) fn shell_rows_mut<'a>(
     expanded: bool,
     slot: Option<usize>,
@@ -897,8 +870,7 @@ fn remember_rows(kind: &'static str, count: usize, cx: &mut Context<Explorer>) {
 
 /// Windows menu items that are of no use outside File Explorer. Pinning to Start only works from
 /// there: to any other program Windows answers "access denied" (#344), and Files hides it too. A
-/// file's "Add to Favorites" adds it to File Explorer's Home, so in Arke, which has favorites of
-/// its own, it looked as if nothing happened (#666).
+/// file's "Add to Favorites" adds it to File Explorer's Home, so in Arke, which has favorites of its own, it looked as if nothing happened (#666).
 const EXPLORER_ONLY_VERBS: &[&str] = &["pintostartscreen", "unpinfromstartscreen", "pintohomefile"];
 
 /// Windows' submenus Arke's menu may have its own of.
@@ -911,15 +883,13 @@ enum WindowsOwn {
 }
 
 /// What Windows calls those submenus, in its own language, learned as they are read in full: one
-/// still filling, or left to fill after the menu because it is slow, comes without the rows that
-/// tell what it is.
+/// still filling, or left to fill after the menu because it is slow, comes without the rows that tell what it is.
 static WINDOWS_OWN: parking_lot::Mutex<Vec<(WindowsOwn, String)>> =
     parking_lot::Mutex::new(Vec::new());
 
 impl WindowsOwn {
     /// Which one the submenu `label` with `children` is: by the verb of a row only it has
-    /// (`NewFolder`, `openas`), or while it has no rows yet by its name, the one learned or
-    /// Arke's own word (Windows' too when both speak the same language).
+    /// (`NewFolder`, `openas`), or while it has no rows yet by its name, the one learned or Arke's own word (Windows' too when both speak the same language).
     fn of(label: &str, children: &[ShellMenuEntry]) -> Option<Self> {
         let by_verb = children.iter().find_map(|c| match c {
             ShellMenuEntry::Item {
@@ -1114,8 +1084,7 @@ pub(super) fn repeats_rows(
     repeated && items > 0 && !pinned.iter().any(|key| key.starts_with(inside.as_str()))
 }
 
-/// The canonical verbs of Windows' rows Arke's menu (`ours`) has its own of, and of the ones only
-/// File Explorer may run.
+/// The canonical verbs of Windows' rows Arke's menu (`ours`) has its own of, and of the ones only File Explorer may run.
 fn covered_verbs(ours: &[MenuEntry]) -> Vec<&'static str> {
     use MenuCommand as C;
     let open_with: &[&str] = if has_submenu(ours, super::open_with::OPEN_WITH) {
@@ -1224,8 +1193,7 @@ fn has_verb_in(entries: &[MenuEntry], verb: &str) -> bool {
 impl ContextMenu {
     /// Puts the packaged apps' commands read on their own (#809) under "More options", once the
     /// whole Windows menu is there: the ones it didn't bring (by class id or name, a submenu by
-    /// its name) and Arke's menu hasn't its own of (Open in Terminal, #702), after its rows and
-    /// before the line about pins.
+    /// its name) and Arke's menu hasn't its own of (Open in Terminal, #702), after its rows and before the line about pins.
     pub(super) fn add_packaged(&mut self) {
         self.put_packaged();
         self.refresh_inline();
@@ -1323,8 +1291,7 @@ fn is_classic(row: &MenuEntry) -> bool {
     matches!(row, MenuEntry::Item(i) if i.enabled && !is_class_id(i.verb.as_deref()))
 }
 
-/// Whether the Windows menu's `rows` have a classic row named `label`: the same program adds its
-/// command both ways (#941).
+/// Whether the Windows menu's `rows` have a classic row named `label`: the same program adds its command both ways (#941).
 fn has_classic_row(rows: &[MenuEntry], label: &str) -> bool {
     rows.iter().any(|row| match row {
         MenuEntry::Item(i) => is_classic(row) && same_label(&i.label, label),
@@ -1332,8 +1299,7 @@ fn has_classic_row(rows: &[MenuEntry], label: &str) -> bool {
     })
 }
 
-/// The labels of the classic rows among the Windows menu's `rows`, which [`repeats_rows`] looks
-/// for in a submenu filled after the menu came.
+/// The labels of the classic rows among the Windows menu's `rows`, which [`repeats_rows`] looks for in a submenu filled after the menu came.
 pub(super) fn classic_labels(rows: &[MenuEntry]) -> Vec<String> {
     rows.iter()
         .filter_map(|row| match row {
@@ -1345,8 +1311,7 @@ pub(super) fn classic_labels(rows: &[MenuEntry]) -> Vec<String> {
 
 /// Whether a packaged app's submenu read on its own only repeats classic rows of the Windows
 /// menu (`rows`), as [`repeats_rows`] finds in the whole menu: Bandizip's submenu, which the
-/// first menu after Arke starts reads on its own, came at the bottom beside its own rows (#941).
-/// One still to be filled, or with a submenu inside, isn't.
+/// first menu after Arke starts reads on its own, came at the bottom beside its own rows (#941). One still to be filled, or with a submenu inside, isn't.
 fn repeats_classic_rows(submenu: &[MenuEntry], rows: &[MenuEntry]) -> bool {
     let mut items = 0;
     let repeated = submenu.iter().all(|child| match child {
@@ -1364,8 +1329,7 @@ impl Explorer {
     /// The packaged apps' commands registered for this kind of item itself (`desktop5:ItemType`
     /// in their manifests, the list kept by the platform), each read on its own beside the whole
     /// Windows menu, which leaves them out (#809); what it has anyway is dropped once it is in
-    /// (`add_packaged`). Ones blocked for File Explorer are left out (#731). Background threads:
-    /// the menu never waits for them.
+    /// (`add_packaged`). Ones blocked for File Explorer are left out (#731). Background threads: the menu never waits for them.
     fn request_packaged(
         &self,
         paths: &[PathBuf],
@@ -1384,8 +1348,7 @@ impl Explorer {
             };
             let blocked = shell.blocked_shell_extensions();
             // Only those registered for this kind of item itself: most for every file (`*`) come
-            // with the classic menu, and the rest are read once it is in (`read_left_out`), or
-            // here when an earlier menu showed they are left out.
+            // with the classic menu, and the rest are read once it is in (`read_left_out`), or here when an earlier menu showed they are left out.
             let mut commands = shell.packaged_commands_of_type(&kind);
             let left_out = EVERY_FILE.lock().left_out.clone();
             if !left_out.is_empty() {
@@ -1417,8 +1380,7 @@ impl Explorer {
 }
 
 /// What a whole Windows menu brought: the class ids of its packaged commands, lowercased, and the
-/// names of its other rows (a packaged submenu has no class id there, and some programs add a
-/// classic row beside their packaged one).
+/// names of its other rows (a packaged submenu has no class id there, and some programs add a classic row beside their packaged one).
 type Brought = (BTreeSet<String>, Vec<String>);
 
 fn brought(entries: &[ShellMenuEntry]) -> Brought {
@@ -1437,14 +1399,11 @@ fn brought(entries: &[ShellMenuEntry]) -> Brought {
     out
 }
 
-/// What the menus so far showed of the packaged commands for every file (`*`): class ids,
-/// lowercased.
+/// What the menus so far showed of the packaged commands for every file (`*`): class ids, lowercased.
 struct EveryFile {
-    /// The classic menu brings them. One missing from a later menu is hidden for its items, and
-    /// isn't read on its own to find out.
+    /// The classic menu brings them. One missing from a later menu is hidden for its items, and isn't read on its own to find out.
     classic: BTreeSet<String>,
-    /// The classic menu leaves them out: read beside it from then on, so the menu doesn't grow
-    /// after it is in.
+    /// The classic menu leaves them out: read beside it from then on, so the menu doesn't grow after it is in.
     left_out: BTreeSet<String>,
 }
 
@@ -1455,8 +1414,7 @@ static EVERY_FILE: parking_lot::Mutex<EveryFile> = parking_lot::Mutex::new(Every
 
 /// The packaged apps' commands registered for every file (`*`) that the whole menu, `brought`,
 /// came without: most are in it, but it leaves out some, as Bitdefender's "Scan" (#809). Each is
-/// read on its own, as [`Explorer::request_packaged`] does with those for the item's own type.
-/// Background thread.
+/// read on its own, as [`Explorer::request_packaged`] does with those for the item's own type. Background thread.
 fn read_left_out(
     shell: &Arc<dyn crate::shell::Shell>,
     tx: &flume::Sender<AppEvent>,
@@ -1528,8 +1486,7 @@ impl Drop for PackagedReads {
 }
 
 /// Pin key of a Windows menu item: enclosing submenu names and its own, joined with " › ".
-/// Quoted parts of a label (usually a file name, as in `Add to "photos.zip"`) become `…` so the
-/// key still matches for other files.
+/// Quoted parts of a label (usually a file name, as in `Add to "photos.zip"`) become `…` so the key still matches for other files.
 pub(crate) fn pin_key(path: &[&str]) -> String {
     path.iter()
         .map(|label| crate::menu_names::without_quoted(label))
@@ -1547,15 +1504,13 @@ fn remember_pin(key: &str, entry: &MenuEntry) {
     crate::menu_pin_looks::remember(key, icon, submenu);
 }
 
-/// Whether pinned row `key` was last seen as a whole submenu: drawn ahead as one
-/// (`coming_row`), and in the settings preview.
+/// Whether pinned row `key` was last seen as a whole submenu: drawn ahead as one (`coming_row`), and in the settings preview.
 pub(crate) fn pin_is_submenu(key: &str) -> bool {
     crate::menu_pin_looks::is_submenu(key)
 }
 
 /// The row of a pinned command known to show, before its source answers: its label from the
-/// pin key (left out when the key shortened a quoted part), its icon as last seen. A pinned
-/// submenu shows "Loading…" inside until it is in.
+/// pin key (left out when the key shortened a quoted part), its icon as last seen. A pinned submenu shows "Loading…" inside until it is in.
 fn coming_row(key: &str, ix: usize) -> Option<MenuEntry> {
     let label = key.rsplit(" › ").next()?.trim();
     if label.is_empty() || label.contains('…') {
@@ -1601,8 +1556,7 @@ pub(super) fn entry_pin(entry: &MenuEntry) -> Option<&str> {
     }
 }
 
-/// Finds the row with pin key `key` in a Windows menu, an item or a whole submenu, including
-/// inside submenus.
+/// Finds the row with pin key `key` in a Windows menu, an item or a whole submenu, including inside submenus.
 pub(super) fn find_pinned<'a>(entries: &'a [MenuEntry], key: &str) -> Option<&'a MenuEntry> {
     entries.iter().find_map(|entry| {
         if entry_pin(entry) == Some(key) {
@@ -1620,8 +1574,7 @@ pub(super) fn find_pinned<'a>(entries: &'a [MenuEntry], key: &str) -> Option<&'a
 /// read), that is what wasn't read: `key` may be there only under one of them, and isn't if it is
 /// under one read in full or under none (#1290: TortoiseGit's pinned commands stayed in folders
 /// that aren't repositories, since its own submenu is filled only on opening and that made every
-/// missing command "maybe still there"). With no such submenu the menu was cut short elsewhere
-/// (the item limit), so anything may be missing from it (#278).
+/// missing command "maybe still there"). With no such submenu the menu was cut short elsewhere (the item limit), so anything may be missing from it (#278).
 pub(super) fn partly_read_may_have(entries: &[MenuEntry], key: &str) -> bool {
     may_hold(entries, key) || !has_unread(entries)
 }
@@ -1707,8 +1660,7 @@ mod duplicate_tests {
             .collect()
     }
 
-    /// Windows' menu as it comes for a file and a folder's empty space, every kind of row Arke
-    /// has its own of, and some it hasn't.
+    /// Windows' menu as it comes for a file and a folder's empty space, every kind of row Arke has its own of, and some it hasn't.
     fn windows_menu() -> Vec<ShellMenuEntry> {
         vec![
             shell_item("Open in Terminal", Some(WINDOWS_TERMINAL)),
@@ -1755,8 +1707,7 @@ mod duplicate_tests {
     }
 
     /// Windows' "New" was slow once, so it comes empty and is filled after the menu (#941's log):
-    /// known by the name learned from a full read, or by Arke's own word. Another program's
-    /// empty submenu stays.
+    /// known by the name learned from a full read, or by Arke's own word. Another program's empty submenu stays.
     #[test]
     fn a_new_still_filling_goes_too() {
         let ours = [arke_new()];
@@ -1778,8 +1729,7 @@ mod duplicate_tests {
         assert_eq!(labels(&kept), ["Tools"]);
     }
 
-    /// Bandizip adds "New folder" both ways (#941): once is enough. Two packaged commands with
-    /// one name are two programs' and stay.
+    /// Bandizip adds "New folder" both ways (#941): once is enough. Two packaged commands with one name are two programs' and stay.
     #[test]
     fn a_row_added_both_ways_shows_once() {
         let packaged = "{11111111-2222-3333-4444-555555555555}";
@@ -1794,8 +1744,7 @@ mod duplicate_tests {
         assert_eq!(labels(&kept), ["Scan", "Scan", "New Folder"]);
     }
 
-    /// File Explorer's own favorites and Start menu aren't offered (#344, #666); a folder's "Pin
-    /// to Quick access" is.
+    /// File Explorer's own favorites and Start menu aren't offered (#344, #666); a folder's "Pin to Quick access" is.
     #[test]
     fn what_only_explorer_shows_goes() {
         let menu = vec![
@@ -1807,8 +1756,7 @@ mod duplicate_tests {
         assert_eq!(labels(&kept), ["Pin to Quick access"]);
     }
 
-    /// Bandizip's commands as rows and in its submenu too (#941): the rows are enough. A submenu
-    /// with more than the rows have, or with a pinned row in it, stays.
+    /// Bandizip's commands as rows and in its submenu too (#941): the rows are enough. A submenu with more than the rows have, or with a pinned row in it, stays.
     #[test]
     fn a_submenu_that_only_repeats_rows_goes() {
         let menu = |more: &[&str]| {
@@ -1831,8 +1779,7 @@ mod duplicate_tests {
     }
 
     /// A program listed twice by Windows' menu, as a submenu with the same name and rows (#1284):
-    /// once is enough. Another program's submenu of that name, with other rows, stays; a submenu
-    /// not read yet gives way to a read one.
+    /// once is enough. Another program's submenu of that name, with other rows, stays; a submenu not read yet gives way to a read one.
     #[test]
     fn a_submenu_listed_twice_shows_once() {
         let rows = |names: &[&str]| {
@@ -1868,8 +1815,7 @@ mod duplicate_tests {
             item("Open in Terminal".to_owned(), None, C::OpenTerminal),
             super::super::open_with::open_with_submenu(&[]),
         ];
-        // A file's menu with Arke's "Open with" submenu (#821): Windows' submenu and its lone
-        // "Open with..." go; a submenu without "Choose another app" stays.
+        // A file's menu with Arke's "Open with" submenu (#821): Windows' submenu and its lone "Open with..." go; a submenu without "Choose another app" stays.
         let kept = without_duplicates(windows_menu(), &ours, &[]);
         assert_eq!(
             labels(&kept),
@@ -1879,8 +1825,7 @@ mod duplicate_tests {
 
     #[test]
     fn rows_arke_hasnt_stay() {
-        // A file's menu: no "New" of Arke's, so Windows' stays whatever it is called; Open in
-        // Terminal and Open with hidden in Settings, so Windows' stay too.
+        // A file's menu: no "New" of Arke's, so Windows' stays whatever it is called; Open in Terminal and Open with hidden in Settings, so Windows' stay too.
         let kept = without_duplicates(windows_menu(), &[], &[]);
         assert_eq!(
             labels(&kept),
@@ -1973,8 +1918,7 @@ mod submenu_tests {
             "under one read in full"
         );
         assert!(!may_hold(&[], "anything"));
-        // What callers ask: with nothing left to fill, the menu was cut short elsewhere (the item
-        // limit), so anything may be missing from it (#278).
+        // What callers ask: with nothing left to fill, the menu was cut short elsewhere (the item limit), so anything may be missing from it (#278).
         let may_have = super::partly_read_may_have;
         assert!(!may_have(&entries, "Git 同步..."));
         assert!(may_have(&entries, "TortoiseGit › Git 提交"));

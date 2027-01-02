@@ -13,22 +13,18 @@ use crate::keynav::KeyStop;
 use crate::{motion, theme};
 
 thread_local! {
-    /// The switch that was just clicked (and a serial per click). Only it animates; the rest draw
-    /// in place, so a page drawn again doesn't replay every switch.
+    /// The switch that was just clicked (and a serial per click). Only it animates; the rest draw in place, so a page drawn again doesn't replay every switch.
     static LAST_TOGGLE: RefCell<Option<(ElementId, usize)>> = const { RefCell::new(None) };
 }
 
-/// The track's inner width (40 less the border and padding) less the thumb: how far the thumb
-/// moves, at 100%.
+/// The track's inner width (40 less the border and padding) less the thumb: how far the thumb moves, at 100%.
 const TRAVEL: f32 = 18.;
 
 /// A switch: an accent track with the thumb on the right while on. The one just clicked slides
-/// its thumb and fades its color. Pressed, an accent track deepens and an off thumb darkens; one
-/// that can't be used turns gray (see [`track_color`]).
+/// its thumb and fades its color. Pressed, an accent track deepens and an off thumb darkens; one that can't be used turns gray (see [`track_color`]).
 ///
 /// Screen readers read it as a switch with its state. Settings rows name it themselves: by
-/// default its name is the row's title, from [`crate::a11y::label_scope`]; elsewhere give it one
-/// with [`Self::label`].
+/// default its name is the row's title, from [`crate::a11y::label_scope`]; elsewhere give it one with [`Self::label`].
 #[derive(IntoElement)]
 #[must_use]
 #[expect(
@@ -64,20 +60,6 @@ impl Switch {
     /// Its name for screen readers, where no settings row names it.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
-        self
-    }
-
-    /// Grey and inert: no click, not a Tab stop, and read as unavailable (content search where
-    /// it can't be used).
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// A stop of the page's Tab order ([`crate::keynav`]): Space and Enter flip it. Settings rows
-    /// use this; a flyout over the folder doesn't, so the keys stay with the folder.
-    pub fn key_stop(mut self) -> Self {
-        self.key_stop = true;
         self
     }
 
@@ -138,8 +120,7 @@ fn travel(at: f32) -> gpui::Pixels {
     theme::scaled_px(TRAVEL * at)
 }
 
-/// The track's fill. One that can't be used is gray, not a faded accent: under Mica a faded
-/// track lets the desktop show through.
+/// The track's fill. One that can't be used is gray, not a faded accent: under Mica a faded track lets the desktop show through.
 fn track_color(on: bool, enabled: bool) -> Rgba {
     match (on, enabled) {
         (true, true) => theme::signal(),
@@ -165,11 +146,7 @@ fn pressable(thumb: Div, group: Option<SharedString>) -> Stateful<Div> {
     })
 }
 
-impl Styled for Switch {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Switch);
 
 impl RenderOnce for Switch {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
@@ -233,8 +210,7 @@ impl RenderOnce for Switch {
             .when(enabled, |d| {
                 d.cursor_pointer()
                     .when_some(press, InteractiveElement::group)
-                    // Only pressed: under the pointer the track keeps its color, so the fade of
-                    // the switch just clicked (the pointer is still on it) shows.
+                    // Only pressed: under the pointer the track keeps its color, so the fade of the switch just clicked (the pointer is still on it) shows.
                     .when(on, |d| d.active(|s| s.bg(theme::accent_pressed())))
                     .when_some(on_toggle, |d, handler| {
                     d.on_click(move |_, window, cx| {
@@ -325,3 +301,6 @@ mod tests {
         assert!(aria.contains("\"toggled\": \"True\""), "{aria}");
     }
 }
+
+disabled_method!(Switch);
+key_stop_method!(Switch);

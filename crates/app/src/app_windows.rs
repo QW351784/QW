@@ -1,5 +1,4 @@
-//! Opening Arke's windows: on a folder, where "New windows open to" says, or the last
-//! session's windows.
+//! Opening Arke's windows: on a folder, where "New windows open to" says, or the last session's windows.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -25,8 +24,7 @@ pub(crate) const BEHIND_SETTLE: Duration = Duration::from_millis(250);
 /// asked for in front of them all. Each opens where it was, in the order they had in the taskbar,
 /// so the taskbar keeps it (#1730), a turn apart: the request that started the session, a second
 /// `arke.exe` waiting for its answer (`instance.rs`), is answered once `up` is. Then they are
-/// stacked as they were, the one used last in front, ahead of any of them that Windows activated
-/// on showing it.
+/// stacked as they were, the one used last in front, ahead of any of them that Windows activated on showing it.
 pub(crate) fn open_session_windows(
     cx: &mut App,
     services: &Services,
@@ -57,8 +55,7 @@ pub(crate) fn open_session_windows(
             let opened = cx.update(|cx| {
                 let path = saved.first_folder().cloned()?;
                 let restored = saved.place.and_then(|p| restored_bounds(p, cx));
-                // Windows saved at the same place (opened on top of each other before) open
-                // stepped apart.
+                // Windows saved at the same place (opened on top of each other before) open stepped apart.
                 let bounds = restored.map(|r| clear_of_open_windows(r.bounds, cx));
                 let start = WindowStart {
                     path,
@@ -153,8 +150,7 @@ fn pick_tab_host<H: Copy + PartialEq>(windows: &[H], last: Option<H>) -> Option<
 /// opened for a File Explorer window that was just replaced, or by a folder the shell handed over).
 pub(crate) fn bring_to_front(window: &gpui::Window, explorer_thread: Option<u32>) {
     // Linux: GPUI raises its own windows, with the activation token the request came with
-    // (`platform::sys::apply_activation_token`): xdg-activation on Wayland, `_NET_ACTIVE_WINDOW`
-    // on X11, which also bring a minimized window back.
+    // (`platform::sys::apply_activation_token`): xdg-activation on Wayland, `_NET_ACTIVE_WINDOW` on X11, which also bring a minimized window back.
     #[cfg(target_os = "linux")]
     if !window.is_window_active() {
         window.activate_window();
@@ -218,8 +214,7 @@ impl Asked {
 
 /// Opens a window on what was `asked` for, or where "New windows open to" says. The first window
 /// with "Last tabs" brings back the last session, also when something was asked for: that opens
-/// as a tab of the window used last in single window mode, else in a window of its own in front of
-/// the session's.
+/// as a tab of the window used last in single window mode, else in a window of its own in front of the session's.
 #[expect(
     clippy::too_many_lines,
     reason = "each way a window can open, in order"
@@ -233,8 +228,7 @@ pub(crate) fn open_explorer_window(
     received: Option<Instant>,
 ) -> Option<gpui::WindowHandle<Workspace>> {
     // The startup path is string handling only; existence isn't checked, since startup must not
-    // touch locations that might block. No path given: if settings say "last location/last tabs",
-    // open there (switching once settings finish loading).
+    // touch locations that might block. No path given: if settings say "last location/last tabs", open there (switching once settings finish loading).
     let first_window = cx.windows().is_empty();
     let (last, sessions, pinned, place, remembered, single_window, loaded) = {
         let store = settings::SettingsStore::global(cx).read(cx);
@@ -254,16 +248,14 @@ pub(crate) fn open_explorer_window(
         } else {
             Vec::new()
         };
-        // Pinned tabs come back in front of a folder asked for whatever the start location is
-        // (#298); with the last tabs they are part of the session.
+        // Pinned tabs come back in front of a folder asked for whatever the start location is (#298); with the last tabs they are part of the session.
         let pinned = (store.loaded
             && first_window
             && bench.is_none()
             && start != settings::StartLocation::LastSession)
             .then(|| store.settings.last_pinned_tabs())
             .filter(|s| !s.tabs.is_empty());
-        // Window position: the first window uses the last one; later windows go beside the one in
-        // use (`later_window_bounds`).
+        // Window position: the first window uses the last one; later windows go beside the one in use (`later_window_bounds`).
         let place = (first_window && bench.is_none())
             .then(|| store.settings.window.clone())
             .flatten();
@@ -280,8 +272,7 @@ pub(crate) fn open_explorer_window(
             store.loaded,
         )
     };
-    // In single window mode the session comes back as usual, and what was asked for opens as a tab
-    // of its front window.
+    // In single window mode the session comes back as usual, and what was asked for opens as a tab of its front window.
     let (asked, as_tab) = match asked {
         Some(asked) if single_window && !sessions.is_empty() => (None, Some(asked)),
         asked => (asked, None),
@@ -353,8 +344,7 @@ pub(crate) fn open_explorer_window(
         asked: AskedFolder::None,
     };
     let handle = open_workspace_window(cx, services, start, bench, started_at, received)?;
-    // The pinned tabs in front of the last folder (#1107); a start on Home gets them as it
-    // switches there (`restore.rs`).
+    // The pinned tabs in front of the last folder (#1107); a start on Home gets them as it switches there (`restore.rs`).
     if let Some(pinned) = pinned.filter(|_| !start_default) {
         let _ = handle.update(cx, |workspace, window, cx| {
             workspace.restore_session_before(&pinned, window, cx);
@@ -371,8 +361,7 @@ pub(crate) fn open_explorer_window(
     Some(handle)
 }
 
-/// A window for a tab dragged out of another one, at `bounds` (screen coordinates), whatever
-/// single window mode says: the drag asked for a window.
+/// A window for a tab dragged out of another one, at `bounds` (screen coordinates), whatever single window mode says: the drag asked for a window.
 pub(crate) fn open_moved_tab_window(
     cx: &mut App,
     services: &Services,
@@ -418,15 +407,13 @@ struct WindowStart {
     asked: AskedFolder,
 }
 
-/// Whether a new window opens on a folder asked for (`Workspace::mark_opened_on_folder`), which
-/// is listed while the window is made (`explorer/ahead.rs`).
+/// Whether a new window opens on a folder asked for (`Workspace::mark_opened_on_folder`), which is listed while the window is made (`explorer/ahead.rs`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum AskedFolder {
     /// It isn't: where "New windows open to" says, a tab of the last session, Home.
     None,
     Plain,
-    /// With items to select in it. The list only knows where to scroll for them once it was laid
-    /// out, so it comes after the first frame.
+    /// With items to select in it. The list only knows where to scroll for them once it was laid out, so it comes after the first frame.
     Selecting,
 }
 
@@ -468,8 +455,7 @@ fn open_workspace_window(
     let opened = cx.open_window(
         WindowOptions {
             window_bounds: Some(window_bounds),
-            // The title bar is drawn by us (the frame's top bar); the system keeps only the border
-            // and snap layouts.
+            // The title bar is drawn by us (the frame's top bar); the system keeps only the border and snap layouts.
             titlebar: Some(TitlebarOptions {
                 title: Some("Arke".into()),
                 appears_transparent: true,
@@ -480,8 +466,7 @@ fn open_workspace_window(
             app_id: window_app_id(),
             display_id: start.display,
             window_min_size: Some(size(theme::scaled_px(720.), theme::scaled_px(480.))),
-            // Windows 11: Mica shows through the frame (sidebar, top bar); the list is a layer on
-            // top.
+            // Windows 11: Mica shows through the frame (sidebar, top bar); the list is a layer on top.
             window_background: if theme::mica() {
                 gpui::WindowBackgroundAppearance::MicaBackdrop
             } else {

@@ -2,15 +2,13 @@
 //! whose `desktop.ini` names it, such as the user folder's Desktop, Documents and Downloads in a
 //! language other than English (`LocalizedResourceName=@%SystemRoot%\system32\shell32.dll,-21769`),
 //! or gives it an icon (`IconResource=cover.ico,0`). Windows reads `desktop.ini` only for folders
-//! with the read-only or system attribute, and so does Arke. Icons are only read: Arke never
-//! writes a `desktop.ini` for one.
+//! with the read-only or system attribute, and so does Arke. Icons are only read: Arke never writes a `desktop.ini` for one.
 
 use std::path::{Path, PathBuf};
 
 use crate::shell::KnownFolder;
 
-/// Windows `FILE_ATTRIBUTE_READONLY` and `FILE_ATTRIBUTE_SYSTEM`: a folder with either may have a
-/// `desktop.ini` Windows reads.
+/// Windows `FILE_ATTRIBUTE_READONLY` and `FILE_ATTRIBUTE_SYSTEM`: a folder with either may have a `desktop.ini` Windows reads.
 const MARKED: u32 = 0x1 | 0x4;
 
 /// Whether Windows would read the `desktop.ini` of a folder with these attributes.
@@ -21,8 +19,7 @@ pub(crate) const fn may_have_name(attributes: u32) -> bool {
 /// A `desktop.ini` is a few hundred bytes; anything far larger isn't one Windows wrote.
 const MAX_INI: u64 = 64 * 1024;
 
-/// The localized name of the folder `dir`, from its `desktop.ini`; `None` without one. Reads the
-/// disk: background thread.
+/// The localized name of the folder `dir`, from its `desktop.ini`; `None` without one. Reads the disk: background thread.
 pub(crate) fn read(fs: &dyn arke_core::Fs, dir: &Path) -> Option<String> {
     let bytes = fs.read(&dir.join("desktop.ini"), MAX_INI).ok()?;
     let value = name_in(&decode(&bytes, ANSI).0)?;
@@ -40,8 +37,7 @@ pub(crate) struct IconSpec {
 }
 
 /// The custom icon the `desktop.ini` of the folder `dir` names, and its `LocalizedResourceName`
-/// as written (`@%SystemRoot%\system32\shell32.dll,-21798`), from one read; `None` without a
-/// `desktop.ini`. Reads the disk: background thread.
+/// as written (`@%SystemRoot%\system32\shell32.dll,-21798`), from one read; `None` without a `desktop.ini`. Reads the disk: background thread.
 pub(crate) fn read_look(
     fs: &dyn arke_core::Fs,
     dir: &Path,
@@ -68,8 +64,7 @@ const KNOWN_ICONS: [(&str, i32, KnownFolder); 10] = [
 ];
 
 /// The names Windows writes in the `desktop.ini` of the folders it makes
-/// (`LocalizedResourceName=@%SystemRoot%\system32\shell32.dll,-21769`), by resource id in
-/// shell32. Only those Arke has an icon for (#915).
+/// (`LocalizedResourceName=@%SystemRoot%\system32\shell32.dll,-21769`), by resource id in shell32. Only those Arke has an icon for (#915).
 const KNOWN_NAMES: [(i32, KnownFolder); 6] = [
     (-21769, KnownFolder::Desktop),
     (-21798, KnownFolder::Downloads),
@@ -101,8 +96,7 @@ pub(crate) fn known_by_icon(file: &Path, index: i32) -> Option<KnownFolder> {
 
 /// Which folder Windows made the `LocalizedResourceName` `value` names: a string of shell32
 /// (`@%SystemRoot%\system32\shell32.dll,-21798`, variables expanded by `expand`), in the Windows
-/// folder `windows` or named bare (`@shell32.dll,-21798`, which Windows looks for there too).
-/// `None` for any other name.
+/// folder `windows` or named bare (`@shell32.dll,-21798`, which Windows looks for there too). `None` for any other name.
 pub(crate) fn known_by_name(
     value: &str,
     expand: impl Fn(&str) -> String,
@@ -136,8 +130,7 @@ pub(crate) fn icon_file(dir: &Path, spec_file: &str, expand: impl Fn(&str) -> St
 
 /// Whether `file` and `index` are an icon Windows itself gives the folders it makes (Documents,
 /// Downloads, Music...: a resource id, negative, in a library under the Windows folder `windows`).
-/// Those keep Arke's own icons; an icon the user picked, even from a Windows library (a positive
-/// index, as the Change Icon dialog writes it), is shown.
+/// Those keep Arke's own icons; an icon the user picked, even from a Windows library (a positive index, as the Change Icon dialog writes it), is shown.
 pub(crate) fn is_windows_default(file: &Path, index: i32, windows: &Path) -> bool {
     if index >= 0 {
         return false;
@@ -191,8 +184,7 @@ fn icon_in(ini: &str) -> Option<IconSpec> {
 
 /// Renames the folder `dir` as File Explorer does when its name comes from `desktop.ini`: the
 /// folder keeps its own name (programs find Documents by it) and `LocalizedResourceName` becomes
-/// `name`; the rest of the file stays, in the encoding it was in. Writes the disk: background
-/// thread.
+/// `name`; the rest of the file stays, in the encoding it was in. Writes the disk: background thread.
 pub(crate) fn write_name(dir: &Path, name: &str) -> std::io::Result<()> {
     use std::io::Write as _;
     let path = dir.join("desktop.ini");
@@ -207,8 +199,7 @@ pub(crate) fn write_name(dir: &Path, name: &str) -> std::io::Result<()> {
     file.write_all(&bytes)
 }
 
-/// `ini` with `LocalizedResourceName` in `[.ShellClassInfo]` set to `name` (the section added if
-/// it isn't there).
+/// `ini` with `LocalizedResourceName` in `[.ShellClassInfo]` set to `name` (the section added if it isn't there).
 fn with_name(ini: &str, name: &str) -> String {
     let line = format!("LocalizedResourceName={name}");
     let mut out: Vec<String> = Vec::new();
@@ -250,8 +241,7 @@ fn with_name(ini: &str, name: &str) -> String {
     text
 }
 
-/// The ANSI code page: the system's (`CP_ACP`), which is how Windows reads a `desktop.ini` with no
-/// byte order mark. Tests pass a fixed one.
+/// The ANSI code page: the system's (`CP_ACP`), which is how Windows reads a `desktop.ini` with no byte order mark. Tests pass a fixed one.
 const ANSI: u32 = 0;
 
 /// How a `desktop.ini` was written, so a rename writes it back the same way.
@@ -263,8 +253,7 @@ enum Encoding {
     Utf8Bom,
     /// UTF-8 with no byte order mark (some tools write it).
     Utf8,
-    /// No byte order mark and not UTF-8: an ANSI code page (older files, other programs': GBK,
-    /// Big5, Shift-JIS). Plain ASCII is this too.
+    /// No byte order mark and not UTF-8: an ANSI code page (older files, other programs': GBK, Big5, Shift-JIS). Plain ASCII is this too.
     Ansi(u32),
 }
 
@@ -347,8 +336,7 @@ fn name_in(ini: &str) -> Option<String> {
     None
 }
 
-/// `@file.dll,-123` read from the file's string table (environment variables expanded); any
-/// other value is the name itself.
+/// `@file.dll,-123` read from the file's string table (environment variables expanded); any other value is the name itself.
 #[cfg(windows)]
 fn resolve(value: &str) -> String {
     crate::platform::sys::resolve_indirect_string(value)
@@ -389,8 +377,7 @@ mod tests {
         })
     }
 
-    /// `IconResource` (quoted or not, with or without an index) wins over the older
-    /// `IconFile`/`IconIndex`; only the `[.ShellClassInfo]` section counts.
+    /// `IconResource` (quoted or not, with or without an index) wins over the older `IconFile`/`IconIndex`; only the `[.ShellClassInfo]` section counts.
     #[test]
     fn the_icon_is_read_from_the_shell_class_info_section() {
         assert_eq!(
@@ -450,8 +437,7 @@ mod tests {
         );
     }
 
-    /// The icons Windows gives its own folders (a resource id in a library of its own) are told
-    /// apart from icons the user picked.
+    /// The icons Windows gives its own folders (a resource id in a library of its own) are told apart from icons the user picked.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn windows_own_folder_icons_are_told_apart() {
@@ -495,8 +481,7 @@ mod tests {
         ] {
             assert_eq!(known_by_icon(file, index), Some(kind), "{file:?} {index}");
         }
-        // An id of no folder Arke draws, an id of the other library, another
-        // file. (That the library is Windows' own, the caller checks: `is_windows_default`.)
+        // An id of no folder Arke draws, an id of the other library, another file. (That the library is Windows' own, the caller checks: `is_windows_default`.)
         assert_eq!(known_by_icon(imageres, -186), None);
         assert_eq!(known_by_icon(shell32, -184), None);
         assert_eq!(known_by_icon(imageres, -235), None);
@@ -508,8 +493,7 @@ mod tests {
         );
     }
 
-    /// The names Windows writes for the six folders are told apart, written with the path or
-    /// bare; anything else is none of them.
+    /// The names Windows writes for the six folders are told apart, written with the path or bare; anything else is none of them.
     #[test]
     fn windows_own_folder_names_name_their_folder() {
         let windows = Path::new(r"C:\Windows");
@@ -628,8 +612,7 @@ mod tests {
         assert!(!may_have_name(0x10));
     }
 
-    /// A real `desktop.ini` with a plain name and one with a resource string Windows has
-    /// (shell32's "Documents"), both read from a temporary folder.
+    /// A real `desktop.ini` with a plain name and one with a resource string Windows has (shell32's "Documents"), both read from a temporary folder.
     #[cfg(windows)]
     #[test]
     fn a_folder_s_name_is_read_from_its_desktop_ini() {

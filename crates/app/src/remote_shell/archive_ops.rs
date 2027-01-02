@@ -1,5 +1,4 @@
-//! File operations with a place in an archive among their paths ([`RemoteShell`]): copying and
-//! moving out of one, and changing a zip (#515, #1490).
+//! File operations with a place in an archive among their paths ([`RemoteShell`]): copying and moving out of one, and changing a zip (#515, #1490).
 //!
 //! - One operation writes each zip once, whatever it does to how many items
 //!   ([`arke_core::archive_service::Archives::change`]). Where every item lands was settled
@@ -35,8 +34,7 @@ use crate::shell::{
     Shell, ShellError, Undo, WindowRef,
 };
 
-/// Operations that can be undone while the archives are as they left them, at most: more than the
-/// undo history has.
+/// Operations that can be undone while the archives are as they left them, at most: more than the undo history has.
 const KEEP_DONE: usize = 64;
 
 /// An operation that changed archives, for its undo.
@@ -53,8 +51,7 @@ struct State {
     after: ArchiveStamp,
 }
 
-/// Why `op` can't be done, as far as its paths tell: it would change an archive that isn't a zip,
-/// or one in another archive. Asks the disk nothing.
+/// Why `op` can't be done, as far as its paths tell: it would change an archive that isn't a zip, or one in another archive. Asks the disk nothing.
 pub(crate) fn barred(op: &FileOp) -> Option<ShellError> {
     let into = |folder: &Path| {
         let reason = fixed_by_name(&place_of(folder)?)?;
@@ -182,8 +179,7 @@ impl RemoteShell {
         (result, undo)
     }
 
-    /// Undoes an operation on archives ([`Self::run_in_archives`]) if they are as it left them.
-    /// `None` when `undo` is of one the system did.
+    /// Undoes an operation on archives ([`Self::run_in_archives`]) if they are as it left them. `None` when `undo` is of one the system did.
     pub(super) fn undo_in_archives(
         &self,
         undo: &Undo,
@@ -258,8 +254,7 @@ fn same_file(a: &Path, b: &Path) -> bool {
     a == b || arke_core::path::key(a) == arke_core::path::key(b)
 }
 
-/// The moves that put `items` back where they were: one for each archive that gets some, and one
-/// for the others.
+/// The moves that put `items` back where they were: one for each archive that gets some, and one for the others.
 fn moves_back(items: &[PutBack]) -> Vec<SettledOp> {
     let mut ops: Vec<(Option<ArchivePath>, Vec<Placed>)> = Vec::new();
     for item in items {
@@ -457,8 +452,7 @@ impl<'a> Work<'a> {
         self.landed(op, &incoming, &plan.put, &staged.partly, &summary)
     }
 
-    /// The zip has the items `put` (numbers in `incoming`, and where each is now). The originals of
-    /// a move go.
+    /// The zip has the items `put` (numbers in `incoming`, and where each is now). The originals of a move go.
     fn landed(
         &mut self,
         op: &SettledOp,
@@ -530,8 +524,7 @@ impl<'a> Work<'a> {
     }
 
     /// A settled copy or move of items in archives, and others, to somewhere else. Those in
-    /// archives go straight to where they were settled, and through a staging folder to a server;
-    /// the others as ever.
+    /// archives go straight to where they were settled, and through a staging folder to a server; the others as ever.
     fn take_out(&mut self, op: &SettledOp) -> Result<OpOutcome, ShellError> {
         let is_move = op.is_move();
         let (packed, rest): (Vec<Placed>, Vec<Placed>) = op
@@ -634,8 +627,7 @@ impl<'a> Work<'a> {
     }
 
     /// Deletes `paths`, places in archives, and those of the folders `emptied` nothing is left in.
-    /// `copied`: they were copied out before, which leaves out links: a folder that may have one
-    /// stays, and is reported.
+    /// `copied`: they were copied out before, which leaves out links: a folder that may have one stays, and is reported.
     fn delete_packed(
         &mut self,
         paths: &[PathBuf],
@@ -749,8 +741,7 @@ impl<'a> Work<'a> {
         Ok(OpOutcome::Done)
     }
 
-    /// `sources` as files on the disk, which a zip can be given: what isn't there is brought to a
-    /// staging folder, each in one of its own, so none loses its name.
+    /// `sources` as files on the disk, which a zip can be given: what isn't there is brought to a staging folder, each in one of its own, so none loses its name.
     fn stage(&self, sources: &[&Path]) -> Result<Brought, ShellError> {
         let mut brought = Brought::default();
         let mut packed = Vec::new();
@@ -825,8 +816,7 @@ fn part(op: &SettledOp, items: Vec<Placed>, moves: bool) -> SettledOp {
     }
 }
 
-/// Why `path` isn't in the zip it was to go into: it couldn't be read. `None` for a link, which no
-/// copy of Arke's own takes along.
+/// Why `path` isn't in the zip it was to go into: it couldn't be read. `None` for a link, which no copy of Arke's own takes along.
 fn unread(path: &Path) -> Option<ItemFailure> {
     let error = match std::fs::symlink_metadata(path) {
         Ok(found) if found.is_symlink() => return None,

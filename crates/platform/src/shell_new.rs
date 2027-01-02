@@ -1,6 +1,5 @@
 //! "New" in a folder's menu: the file types programs register for it, read the way File Explorer
-//! and Files read them (#735). Each type is a `ShellNew` key, under its extension
-//! (`HKCR\.txt\ShellNew`) or under the extension's own class
+//! and Files read them (#735). Each type is a `ShellNew` key, under its extension (`HKCR\.txt\ShellNew`) or under the extension's own class
 //! (`HKCR\.docx\Word.Document.12\ShellNew`), which says what a new file starts as: nothing (`NullFile`), a copy of a template
 //! (`FileName`), some bytes (`Data`), or a command run on it (`Command`, the shortcut wizard).
 //!
@@ -18,8 +17,7 @@ pub enum NewFill {
     Template(PathBuf),
     /// These bytes (`Data`).
     Data(Vec<u8>),
-    /// Empty, then this command line runs with the new file's path for `%1` (`Command`), as the
-    /// shortcut wizard is started.
+    /// Empty, then this command line runs with the new file's path for `%1` (`Command`), as the shortcut wizard is started.
     Command(String),
 }
 
@@ -42,8 +40,7 @@ pub struct NewType {
     pub icon: Option<(PathBuf, i32)>,
 }
 
-/// The file types under "New", in File Explorer's order (by extension), and the shortcut (`.lnk`), which the menu shows
-/// on its own row.
+/// The file types under "New", in File Explorer's order (by extension), and the shortcut (`.lnk`), which the menu shows on its own row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NewTypes {
     /// The file types.
@@ -67,16 +64,14 @@ pub trait ClassesSource {
     fn subkeys(&self, key: &str) -> Vec<String>;
     /// Value `name` of `key` (`""` is the key's default value); `None` when it isn't there.
     fn value(&self, key: &str, name: &str) -> Option<RegData>;
-    /// The system's name for files of type `ext` (no dot), as File Explorer's Type column has
-    /// it; `None` when nothing registered the type.
+    /// The system's name for files of type `ext` (no dot), as File Explorer's Type column has it; `None` when nothing registered the type.
     fn type_name(&self, ext: &str) -> Option<String>;
     /// `@file.dll,-123` read from the file's strings; any other text as it is.
     fn indirect(&self, text: &str) -> String;
     /// Where the template `file` (`FileName`) is: itself when it is a full path, else the first
     /// of the user's, everyone's and the system's template folders that has it.
     fn template(&self, file: &str) -> Option<PathBuf>;
-    /// The types packaged apps (Paint, Notepad) register in their manifests, which the registry
-    /// has nothing of.
+    /// The types packaged apps (Paint, Notepad) register in their manifests, which the registry has nothing of.
     fn packaged(&self) -> Vec<PackagedType>;
 }
 
@@ -91,8 +86,7 @@ pub struct PackagedType {
     pub template: PathBuf,
 }
 
-/// Windows' own "Shortcut" under "New": its wizard, given the new file, as File Explorer starts
-/// it.
+/// Windows' own "Shortcut" under "New": its wizard, given the new file, as File Explorer starts it.
 const LINK_WIZARD: &str = r"%SystemRoot%\system32\rundll32.exe appwiz.cpl,NewLinkHere %1";
 
 /// The shortcut as the menu makes it. Windows 11 registers a COM handler for it and no command
@@ -127,8 +121,7 @@ pub fn scan(src: &impl ClassesSource) -> NewTypes {
             continue;
         }
         let ext = key.to_lowercase();
-        // An extension without a class isn't listed by File Explorer either, whatever it
-        // registers (Windows' leftover `.contact`).
+        // An extension without a class isn't listed by File Explorer either, whatever it registers (Windows' leftover `.contact`).
         if LEFT_OUT.contains(&ext.as_str()) || ext != ".lnk" && text(src, &key, "").is_none() {
             continue;
         }
@@ -206,8 +199,7 @@ fn text(src: &impl ClassesSource, key: &str, name: &str) -> Option<String> {
 }
 
 /// The name extension key `key`'s class gives its files, as File Explorer's "New" shows it: the
-/// class's `FriendlyTypeName`, else the class key's own text (`HKCR\ET.Xls.6` is "XLS
-/// worksheet"). `None` without a class or a name there.
+/// class's `FriendlyTypeName`, else the class key's own text (`HKCR\ET.Xls.6` is "XLS worksheet"). `None` without a class or a name there.
 fn class_name(src: &impl ClassesSource, key: &str) -> Option<String> {
     let class = text(src, key, "")?;
     text(src, &class, "FriendlyTypeName")
@@ -217,8 +209,7 @@ fn class_name(src: &impl ClassesSource, key: &str) -> Option<String> {
 }
 
 /// The type a `ShellNew` key at `at` registers for `ext` (extension key `key`); `None` when it
-/// makes nothing Arke can make (only a COM handler, a template that isn't there, a folder type) or
-/// has no name.
+/// makes nothing Arke can make (only a COM handler, a template that isn't there, a folder type) or has no name.
 fn read_type(src: &impl ClassesSource, key: &str, ext: &str, at: &str) -> Option<NewType> {
     let config = src
         .subkeys(at)
@@ -344,8 +335,7 @@ pub fn command_for(command: &str, path: &std::path::Path) -> String {
     out
 }
 
-/// The new file's name for a type: its own (`ItemName`), else `default` (the app's "New
-/// <type>"), with what a file name can't hold taken out.
+/// The new file's name for a type: its own (`ItemName`), else `default` (the app's "New <type>"), with what a file name can't hold taken out.
 pub fn file_stem(kind: &NewType, default: &str) -> String {
     let name = kind.item_name.as_deref().unwrap_or(default);
     let cleaned: String = name
@@ -482,8 +472,7 @@ mod tests {
             .text(r".lnk\ShellNew", "MenuText", "@shell32.dll,-30318")
             .text(r".lnk\ShellNew", "ItemName", "@shell32.dll,-30397")
             .text(r".lnk\ShellNew\Config", "DontRename", "");
-        // Left out: a handler alone, no class, a missing template, a folder type, no name, a
-        // wizard type.
+        // Left out: a handler alone, no class, a missing template, a folder type, no name, a wizard type.
         f.text(".only", "", "onlyfile").text(
             r".only\ShellNew",
             "Handler",
@@ -594,8 +583,7 @@ mod tests {
         );
     }
 
-    /// A type's icon: its `IconPath`, else its class's `DefaultIcon` (with variables filled in);
-    /// none for a per-file icon (`%1`).
+    /// A type's icon: its `IconPath`, else its class's `DefaultIcon` (with variables filled in); none for a per-file icon (`%1`).
     #[test]
     fn a_type_has_the_icon_its_class_gives() {
         let mut f = Fake::default();
@@ -636,8 +624,7 @@ mod tests {
         );
     }
 
-    /// Windows 11's own registration: a COM handler and an empty file, no command. The wizard
-    /// runs, instead of an empty, broken shortcut being left (#702).
+    /// Windows 11's own registration: a COM handler and an empty file, no command. The wizard runs, instead of an empty, broken shortcut being left (#702).
     #[test]
     fn a_shortcut_with_only_a_handler_runs_the_wizard() {
         let mut f = Fake::default();
@@ -657,8 +644,7 @@ mod tests {
         assert!(!shortcut.rename);
     }
 
-    /// Paint's and Python's types come from their apps; one the registry has too is listed once,
-    /// and one without a name of its own takes its class's (#702).
+    /// Paint's and Python's types come from their apps; one the registry has too is listed once, and one without a name of its own takes its class's (#702).
     #[test]
     fn packaged_apps_add_their_types() {
         let mut f = machine();

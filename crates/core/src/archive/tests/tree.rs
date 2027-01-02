@@ -1,5 +1,4 @@
-//! Everything in an archive as a tree (`read_tree`, #515): the same from every format, with what
-//! can't be taken out left out and counted.
+//! Everything in an archive as a tree (`read_tree`, #515): the same from every format, with what can't be taken out left out and counted.
 
 use super::formats::fixture;
 use super::*;
@@ -45,8 +44,7 @@ pub(super) fn paths(tree: &ArchiveTree) -> Vec<String> {
     paths
 }
 
-/// What the formats are made from: a folder with an entry, one only named in a path, an empty one,
-/// and names outside ASCII.
+/// What the formats are made from: a folder with an entry, one only named in a path, an empty one, and names outside ASCII.
 const ENTRIES: [(&str, &[u8]); 5] = [
     ("docs/", b""),
     ("docs/a.txt", b"hello"),
@@ -180,8 +178,7 @@ fn what_cant_be_taken_out_is_counted() {
     assert_eq!((left_out.links, left_out.unsafe_names), (1, 2));
 }
 
-/// Two entries of the very same name: the last one counts, as it does in the preview and in
-/// extracting.
+/// Two entries of the very same name: the last one counts, as it does in the preview and in extracting.
 #[test]
 fn the_last_of_equal_names_in_a_zip_counts() {
     let sb = Sandbox::new("tree-twice");

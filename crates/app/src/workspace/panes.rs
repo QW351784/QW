@@ -30,8 +30,7 @@ pub(super) struct Merged {
 }
 
 impl Merged {
-    /// The split tab was pinned or unpinned since: that is the choice for the tab left after
-    /// closing the split, and the dragged tab comes back without a pin.
+    /// The split tab was pinned or unpinned since: that is the choice for the tab left after closing the split, and the dragged tab comes back without a pin.
     pub(super) fn repinned(&mut self) {
         self.pinned = false;
         self.name = None;
@@ -41,8 +40,7 @@ impl Merged {
 
 impl Workspace {
     /// Splits a tab into two panes, opening `path` on the right as the active side. In a pinned
-    /// tab that side isn't pinned: it opens on the tab's own folder, so kept there it could never
-    /// show another one (#1366).
+    /// tab that side isn't pinned: it opens on the tab's own folder, so kept there it could never show another one (#1366).
     pub(crate) fn split(
         &mut self,
         tab_ix: usize,
@@ -88,8 +86,7 @@ impl Workspace {
     }
 
     /// Splits tab `tab_ix`, put together from two tabs (`merge_tabs`), into them again: the side
-    /// that came from the dragged tab is that tab once more, right after this one, with its id,
-    /// pin and name. Side `keep` is the one shown after.
+    /// that came from the dragged tab is that tab once more, right after this one, with its id, pin and name. Side `keep` is the one shown after.
     fn take_apart(
         &mut self,
         tab_ix: usize,
@@ -276,8 +273,7 @@ impl Workspace {
 
     /// The title row (search box, window buttons) over the tab's panes. The active pane draws it,
     /// with its own search box; it spans both panes of a split, so splitting doesn't move it.
-    /// With the tabs in the title bar the window draws the title row (`title_bar.rs`), and the
-    /// search is in each pane's path box.
+    /// With the tabs in the title bar the window draws the title row (`title_bar.rs`), and the search is in each pane's path box.
     /// A side showing Home has Home's title row while it is the active one (#1031).
     pub(super) fn render_panes(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let home_row = self.home_title_row(window, cx);
@@ -288,8 +284,7 @@ impl Workspace {
             let view = self.active_view().clone();
             let title = self.title_layout.clone();
             let row = view.update(cx, |e, cx| e.render_title_row(&title, window, cx));
-            // Without the sidebar's column (`theme::sidebar_gone`), the row starts with what its
-            // top row had: the mark and Settings.
+            // Without the sidebar's column (`theme::sidebar_gone`), the row starts with what its top row had: the mark and Settings.
             if !theme::sidebar_gone() {
                 return Some(row);
             }
@@ -317,8 +312,7 @@ impl Workspace {
 
     fn render_pane_area(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let tab = &self.tabs[self.active];
-        // While the layout editor is open a split tab shows both panes, the other one faded
-        // (`edit_layout.rs`): one pane bar is arranged for both, and both draw it.
+        // While the layout editor is open a split tab shows both panes, the other one faded (`edit_layout.rs`): one pane bar is arranged for both, and both draw it.
         if !tab.is_split() {
             return div()
                 .flex_1()
@@ -327,8 +321,7 @@ impl Workspace {
                 .child(tab.view().clone())
                 .into_any_element();
         }
-        // Zero-width divider; the hit area extends left into the gap between the two papers,
-        // centered on it.
+        // Zero-width divider; the hit area extends left into the gap between the two papers, centered on it.
         let gap = theme::paper_gap();
         let hit = div()
             .absolute()
@@ -366,8 +359,7 @@ impl Workspace {
             }))
             .render(hit, pill);
         let gutter = div().relative().w(px(0.)).h_full().child(handle);
-        // The divider's ratio applies to what the shared preview leaves. The right pane's box runs
-        // on under the preview, and the preview sits on top of it.
+        // The divider's ratio applies to what the shared preview leaves. The right pane's box runs on under the preview, and the preview sits on top of it.
         let reserve = self
             .shared_preview
             .map_or(px(0.), crate::explorer::SharedPreview::reserve);

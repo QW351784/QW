@@ -21,8 +21,7 @@ fn rows(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<(String, boo
 }
 
 /// `C:\src\Skill` (`SKILL.md`, `new.md`, `refs\ref.md`) and `C:\dst\Skill` holding `inside`
-/// and a `refs` folder with a file of its own. With `linked`, `C:\dst\Skill` is a junction to
-/// `C:\store\Skill`, listed through it.
+/// and a `refs` folder with a file of its own. With `linked`, `C:\dst\Skill` is a junction to `C:\store\Skill`, listed through it.
 fn skills(mut inside: Vec<Entry>, linked: bool) -> Arc<FakeFs> {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\src", vec![folder("Skill")]);
@@ -76,8 +75,7 @@ fn paste_skill(
 }
 
 /// The folder merges without a row of its own: only the file of the same name inside is asked
-/// about, it can be replaced, and every other item goes into the folder it merges with. The
-/// folders it was moved out of are removed afterwards when empty.
+/// about, it can be replaced, and every other item goes into the folder it merges with. The folders it was moved out of are removed afterwards when empty.
 fn merges_and_asks_only_inside(cx: &mut TestAppContext, linked: bool) {
     let fs = skills(vec![dated("SKILL.md", 1, 1_000)], linked);
     let (view, cx, shell) = paste_skill(cx, fs);
@@ -126,16 +124,14 @@ fn a_folder_pasted_onto_its_name_merges_and_asks_only_inside(cx: &mut TestAppCon
     merges_and_asks_only_inside(cx, false);
 }
 
-/// The case of #713: what has the name is a junction to a folder. It used to be a row of its own
-/// with Replace greyed out.
+/// The case of #713: what has the name is a junction to a folder. It used to be a row of its own with Replace greyed out.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_pasted_onto_a_link_to_a_folder_merges_into_it(cx: &mut TestAppContext) {
     merges_and_asks_only_inside(cx, true);
 }
 
-/// With no file of the same name inside, nothing is asked: the folder merges and every item goes
-/// under its own name.
+/// With no file of the same name inside, nothing is asked: the folder merges and every item goes under its own name.
 fn nothing_to_ask(cx: &mut TestAppContext, linked: bool) {
     let fs = skills(vec![dated("old.md", 1, 1_000)], linked);
     let (view, cx, shell) = paste_skill(cx, fs);

@@ -4,8 +4,7 @@
 //!
 //! Drive type (`GetDriveTypeW`), then on a CD/DVD drive: does it answer
 //! `IOCTL_STORAGE_CHECK_VERIFY` (a disc is in), what does `IOCTL_CDROM_READ_TOC` list (a blank
-//! disc has no tracks), and is there a volume (`GetVolumeInformationW`). Query-only handles, no
-//! admin rights; background thread.
+//! disc has no tracks), and is there a volume (`GetVolumeInformationW`). Query-only handles, no admin rights; background thread.
 
 use std::path::Path;
 
@@ -75,8 +74,7 @@ fn check_verify(handle: &Handle) -> bool {
     .is_ok()
 }
 
-/// Tracks the table of contents lists; 0 when it can't be read (blank media answers with an
-/// error).
+/// Tracks the table of contents lists; 0 when it can't be read (blank media answers with an error).
 fn tracks(handle: &Handle) -> u32 {
     let mut toc = [0u8; TOC_BYTES];
     let mut returned = 0u32;

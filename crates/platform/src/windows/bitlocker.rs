@@ -37,15 +37,13 @@ fn protection(root: &Path) -> Option<u32> {
     let path = wide(format!("{c}:\\"));
     // SAFETY: path is NUL-terminated. GetDriveTypeW reads local mount info only.
     let drive_type = unsafe { GetDriveTypeW(PCWSTR(path.as_ptr())) };
-    // Only disks have BitLocker: a network drive, or a disc, is never asked (a disc drive may spin
-    // up for it).
+    // Only disks have BitLocker: a network drive, or a disc, is never asked (a disc drive may spin up for it).
     if !matches!(drive_type, DRIVE_REMOVABLE | DRIVE_FIXED) {
         return None;
     }
     let _com = Com::init().ok()?;
     let mut key = PROPERTYKEY::default();
-    // SAFETY: COM is initialized on this thread; the name is a NUL-terminated literal and the key
-    // a valid out pointer.
+    // SAFETY: COM is initialized on this thread; the name is a NUL-terminated literal and the key a valid out pointer.
     unsafe { PSGetPropertyKeyFromName(w!("System.Volume.BitLockerProtection"), &raw mut key) }
         .ok()?;
     // SAFETY: as above; path is NUL-terminated and outlives the call.

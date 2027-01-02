@@ -3,8 +3,7 @@
 use super::*;
 
 /// Checkpoints are saved periodically while running. If the journal overwrites the build-time
-/// position while closed, the next start resumes from the checkpoint instead of rebuilding,
-/// and earlier recorded changes are kept.
+/// position while closed, the next start resumes from the checkpoint instead of rebuilding, and earlier recorded changes are kept.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn checkpoints_avoid_rebuilding_after_the_journal_wraps() {
@@ -27,8 +26,7 @@ fn checkpoints_avoid_rebuilding_after_the_journal_wraps() {
         journal.push(a.join("new-report.txt"), false);
         wait("followed new file", || found(&svc, "new-report").len() == 1);
         wait("checkpoint saved", || dir.join("index.checkpoint").exists());
-        // Wait for it to write the latest position (checkpoints are spaced out by
-        // CHECKPOINT_MAX_AGE).
+        // Wait for it to write the latest position (checkpoints are spaced out by CHECKPOINT_MAX_AGE).
         wait("checkpoint with the change", || svc.checkpoint_is_current());
     }
     // While closed: the journal wraps and the build-time position is gone.
@@ -109,8 +107,7 @@ fn merged_changes_survive_a_restart() {
 }
 
 /// Steady churn (a change every few ms, like a build running) no longer rewrites the
-/// checkpoint at every tick: it is written once enough changed or the last one is old
-/// enough, and the final state still makes it to disk.
+/// checkpoint at every tick: it is written once enough changed or the last one is old enough, and the final state still makes it to disk.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn checkpoints_are_spaced_out_under_steady_churn() {
@@ -142,8 +139,7 @@ fn checkpoints_are_spaced_out_under_steady_churn() {
         }
         let ticks = started.elapsed().as_millis() / CHECKPOINT_EVERY.as_millis();
         let (writes, _) = svc.checkpoint_writes();
-        // Before: one per tick that found the queue empty (over 10 here). Now: the first,
-        // then one per `max_age` (about 4).
+        // Before: one per tick that found the queue empty (over 10 here). Now: the first, then one per `max_age` (about 4).
         assert!(
             writes <= 7,
             "{writes} checkpoints in {ticks} ticks under steady churn"
@@ -153,8 +149,7 @@ fn checkpoints_are_spaced_out_under_steady_churn() {
         journal.push(a.join("last-report.txt"), false);
         wait("final checkpoint", || svc.checkpoint_is_current());
     }
-    // A restart after the journal wrapped resumes from that checkpoint: nothing rewalked,
-    // nothing lost.
+    // A restart after the journal wrapped resumes from that checkpoint: nothing rewalked, nothing lost.
     journal.forget_all();
     let walked = fs.read_dir_calls();
     let svc = IndexService::start(
@@ -214,8 +209,7 @@ impl Drop for Churn {
 /// #1389: with changes coming faster than they settle, the queue was never empty when a
 /// checkpoint was due, so none was written: the one on disk kept its old position, and every
 /// start replayed from there. Now the checkpoint moves on while changes keep coming, a restart
-/// resumes from it and finds what changed while closed (even after the journal wrapped past the
-/// build-time position), and the checkpoint moves on again.
+/// resumes from it and finds what changed while closed (even after the journal wrapped past the build-time position), and the checkpoint moves on again.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn checkpoints_move_on_while_changes_keep_coming() {
@@ -286,8 +280,7 @@ fn checkpoints_move_on_while_changes_keep_coming() {
 }
 
 /// Write volume of checkpoints over a day on a busy developer disk, old rule against new.
-/// Model from the field log: about 37 changes/s, rebuilt at 100k changes (every ~45 min), a
-/// checkpoint costing ~100 bytes per recorded change.
+/// Model from the field log: about 37 changes/s, rebuilt at 100k changes (every ~45 min), a checkpoint costing ~100 bytes per recorded change.
 #[test]
 fn checkpoint_policy_cuts_daily_writes() {
     let tick = Duration::from_mins(2);

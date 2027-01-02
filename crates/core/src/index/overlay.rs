@@ -1,5 +1,4 @@
-//! The overlay: changes recorded since the build, saved with journal checkpoints and merged into
-//! query results.
+//! The overlay: changes recorded since the build, saved with journal checkpoints and merged into query results.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cmp::Reverse;
@@ -25,8 +24,7 @@ impl Overlay {
         self.len() == 0
     }
 
-    /// Current sequence number (taken when a rebuild starts, then passed to
-    /// [`Overlay::prune_before`]).
+    /// Current sequence number (taken when a rebuild starts, then passed to [`Overlay::prune_before`]).
     pub const fn seq(&self) -> u64 {
         self.seq
     }
@@ -44,8 +42,7 @@ impl Overlay {
     }
 
     /// Folders changes were recorded in, and recorded folders themselves: an incremental rewalk
-    /// lists these again whatever their times say (the times came from separate looks at the
-    /// server and may not match a listing's).
+    /// lists these again whatever their times say (the times came from separate looks at the server and may not match a listing's).
     pub fn folders_touched(&self) -> Vec<PathBuf> {
         let mut out: HashSet<&Path> = HashSet::default();
         for (path, (seen, _)) in &self.added {
@@ -84,8 +81,7 @@ impl Overlay {
         self.prune_before_outside(seq, &[]);
     }
 
-    /// [`Self::prune_before`], keeping every record below `roots`: the new index has those from
-    /// the one before it, without the changes since.
+    /// [`Self::prune_before`], keeping every record below `roots`: the new index has those from the one before it, without the changes since.
     pub fn prune_before_outside(&mut self, seq: u64, roots: &[PathBuf]) {
         let kept = |path: &Path| roots.iter().any(|root| path.starts_with(root));
         self.added.retain(|p, (_, s)| *s > seq || kept(p));
@@ -99,8 +95,7 @@ impl Overlay {
     }
 
     /// Removal records that change nothing if the index doesn't have their path: all but those
-    /// of folders that hold an added path (a folder made after the index and removed again
-    /// still hides what was recorded inside it).
+    /// of folders that hold an added path (a folder made after the index and removed again still hides what was recorded inside it).
     pub fn removed_hiding_nothing_added(&self) -> Vec<PathBuf> {
         let mut holding: HashSet<String> = HashSet::default();
         for path in self.added.keys() {
@@ -127,15 +122,13 @@ impl Overlay {
         self.removed.shrink_to_fit();
     }
 
-    /// Gives back the room of pruned records: up to 100,000 of them pile up between merges,
-    /// and a map keeps its size when emptied.
+    /// Gives back the room of pruned records: up to 100,000 of them pile up between merges, and a map keeps its size when emptied.
     fn shrink(&mut self) {
         self.added.shrink_to_fit();
         self.removed.shrink_to_fit();
     }
 
-    /// After [`Index::merged`]: drops records up to `seq` except `keep` (the ones it couldn't
-    /// place).
+    /// After [`Index::merged`]: drops records up to `seq` except `keep` (the ones it couldn't place).
     ///
     /// [`Index::merged`]: super::Index::merged
     pub fn prune_merged(&mut self, seq: u64, keep: &[PathBuf]) {
@@ -145,8 +138,7 @@ impl Overlay {
         self.shrink();
     }
 
-    /// Saves to a small file (for journal checkpoints, see index_service): added paths with their
-    /// info, and removed paths.
+    /// Saves to a small file (for journal checkpoints, see index_service): added paths with their info, and removed paths.
     pub fn write_to(&self, w: &mut impl Write) -> io::Result<()> {
         let path_bytes = |p: &Path| p.to_string_lossy().into_owned().into_bytes();
         w.write_all(
@@ -234,8 +226,7 @@ impl Overlay {
         !self.removed.is_empty() && path.ancestors().any(|p| self.removed.contains_key(p))
     }
 
-    /// The records at or below `dir` (copied, so a long size pass doesn't hold the overlay's
-    /// lock).
+    /// The records at or below `dir` (copied, so a long size pass doesn't hold the overlay's lock).
     #[must_use]
     pub fn under(&self, dir: &Path) -> Self {
         let removed_above = dir
@@ -260,8 +251,7 @@ impl Overlay {
         }
     }
 
-    /// Merges index results with added paths, dropping removed and duplicate ones. Modified
-    /// items get the new size and time.
+    /// Merges index results with added paths, dropping removed and duplicate ones. Modified items get the new size and time.
     pub fn apply(
         &self,
         hits: Vec<IndexHit>,
@@ -301,8 +291,7 @@ impl Overlay {
             }
             // Borrowed unless the name isn't valid Unicode.
             let name = path.file_name().map_or_default(|n| n.to_string_lossy());
-            // Char mask, as in the index's scan: a name missing a letter the query needs can't
-            // match.
+            // Char mask, as in the index's scan: a name missing a letter the query needs can't match.
             if needle.is_some_and(|needle| !needle.may_match(char_mask(&name))) {
                 continue;
             }
@@ -310,8 +299,7 @@ impl Overlay {
             if !query.accepts(&name, info.is_dir, info.size, modified) {
                 continue;
             }
-            // `score` gives the same score as `indices`; the positions are only needed for the
-            // names that pass every check below.
+            // `score` gives the same score as `indices`; the positions are only needed for the names that pass every check below.
             let score = match &pattern {
                 Some(p) => match crate::pinyin::name_score(p, &name, &mut matcher, &mut buf) {
                     Some(score) => score,
@@ -343,8 +331,7 @@ impl Overlay {
             {
                 continue;
             }
-            // Inside a folder removed since (a folder made after the build, removed with what
-            // it held).
+            // Inside a folder removed since (a folder made after the build, removed with what it held).
             if self.is_removed(path) {
                 continue;
             }

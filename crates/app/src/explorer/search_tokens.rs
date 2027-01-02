@@ -1,7 +1,6 @@
 //! The search box's conditions as tokens: the Type, Size and Date terms (`type:image`,
 //! `size:>1mb`, `dm:thisweek`, `ext:pdf`...) sit in the box before the text typed, so the box
-//! alone says what the pane is searched for, with its scope on the right. The pane row has
-//! nothing of its own for it.
+//! alone says what the pane is searched for, with its scope on the right. The pane row has nothing of its own for it.
 //!
 //! The query stays one text ([`Explorer::query`]): the tokens, then what is typed in the box.
 //! - The panel's filters write their terms as tokens (`filters.rs`); a term typed by hand becomes
@@ -41,8 +40,7 @@ impl Explorer {
         iq::join_conditions(&self.filter_terms, &typed)
     }
 
-    /// The box's tokens or its text changed: the query follows, and the filter or search runs
-    /// again when it changed.
+    /// The box's tokens or its text changed: the query follows, and the filter or search runs again when it changed.
     fn query_from_box(&mut self, cx: &mut Context<Self>) {
         // Explorer's `kind:video` & co. become the matching `ext:` lists before parsing, so the
         // open-folder filter, the subfolder search and the name index all agree on them.
@@ -54,8 +52,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// A condition typed by hand and ended with a space becomes a token; the one still being
-    /// typed (and anything mid composition) stays text.
+    /// A condition typed by hand and ended with a space becomes a token; the one still being typed (and anything mid composition) stays text.
     pub(super) fn take_typed_conditions(&mut self, cx: &mut Context<Self>) {
         let input = self.filter_input.read(cx);
         let typed = input.committed_text();
@@ -83,8 +80,7 @@ impl Explorer {
         self.query_from_box(cx);
     }
 
-    /// Backspace with the caret at the start of the box and nothing selected: the last token
-    /// goes. Returns whether it did (otherwise the key is the text box's).
+    /// Backspace with the caret at the start of the box and nothing selected: the last token goes. Returns whether it did (otherwise the key is the text box's).
     pub(super) fn backspace_into_tokens(&mut self, cx: &mut Context<Self>) -> bool {
         if self.filter_terms.is_empty() || self.filter_input.read(cx).selection() != (0..0) {
             return false;
@@ -105,8 +101,7 @@ impl Explorer {
             .collect()
     }
 
-    /// Room the tokens take in the box, with the gap after them: each its own, or `counted` as
-    /// one.
+    /// Room the tokens take in the box, with the gap after them: each its own, or `counted` as one.
     pub(super) fn tokens_width(&self, counted: bool, window: &Window) -> Pixels {
         if self.filter_terms.is_empty() {
             return Pixels::ZERO;

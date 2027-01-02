@@ -1,8 +1,7 @@
 //! "New › Folders from a list": asks for folder names and creates them in one run.
 //!
 //! Names are separated by `|` (or one per line when pasted); the list is parsed and validated by
-//! [`arke_core::new_folders::names_from_text`] before anything is created, so a bad name rejects
-//! the whole list.
+//! [`arke_core::new_folders::names_from_text`] before anything is created, so a bad name rejects the whole list.
 
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyBinding,

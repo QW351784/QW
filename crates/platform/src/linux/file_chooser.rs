@@ -2,8 +2,7 @@
 //! GNOME, KDE and the rest give every program, whatever toolkit it has.
 //!
 //! The portal answers a call at once with the path of a request object, and the user's choice
-//! later, as that object's `Response` signal. The signal is listened for before the call, so a
-//! quick answer isn't missed.
+//! later, as that object's `Response` signal. The signal is listened for before the call, so a quick answer isn't missed.
 
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
@@ -34,8 +33,7 @@ pub struct Request<'a> {
 }
 
 /// Shows the dialog and waits for the user: the file chosen, `None` when they cancelled it. Blocks
-/// until it closes: a background thread. Fails when there is no portal, or it can't show the
-/// dialog.
+/// until it closes: a background thread. Fails when there is no portal, or it can't show the dialog.
 pub fn pick(request: &Request<'_>) -> std::io::Result<Option<PathBuf>> {
     pick_on_bus(request).map_err(std::io::Error::other)
 }

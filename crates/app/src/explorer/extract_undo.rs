@@ -1,5 +1,4 @@
-//! Undoing an extraction: the new folder it made goes to the Recycle Bin, and only while
-//! everything in it is still as the extraction left it.
+//! Undoing an extraction: the new folder it made goes to the Recycle Bin, and only while everything in it is still as the extraction left it.
 //!
 //! Extracted into a folder that was there already, what it made can't be told from the rest later
 //! on. That is recorded too ([`UndoHistory::push_blocked`]): Ctrl+Z then says the extraction can't
@@ -20,8 +19,7 @@ use crate::shell::Undo;
 
 const VERB: &str = "op.extract";
 
-/// What is in a folder an extraction made: each item's place, kind, size and modified time, as
-/// one number, so a big archive's are cheap to keep.
+/// What is in a folder an extraction made: each item's place, kind, size and modified time, as one number, so a big archive's are cheap to keep.
 pub(crate) struct Made {
     folder: PathBuf,
     items: HashSet<u64>,
@@ -34,8 +32,7 @@ impl Made {
         Ok(Self { folder, items })
     }
 
-    /// Whether all that is in the folder now was extracted there and hasn't changed since. Items
-    /// taken out of it meanwhile don't matter. Background thread.
+    /// Whether all that is in the folder now was extracted there and hasn't changed since. Items taken out of it meanwhile don't matter. Background thread.
     pub(super) fn untouched(&self) -> bool {
         items_in(&self.folder).is_ok_and(|now| now.is_subset(&self.items))
     }
@@ -91,8 +88,7 @@ pub(super) fn new_folder(folder: &Path) -> Option<PathBuf> {
 }
 
 impl ExtractUndo {
-    /// Once the extraction is over, however it ended: `made` is the folder it made
-    /// ([`new_folder`]). Background thread.
+    /// Once the extraction is over, however it ended: `made` is the folder it made ([`new_folder`]). Background thread.
     pub(super) fn of(made: Option<PathBuf>) -> Self {
         let Some(folder) = made else {
             return Self::Mixed;
@@ -109,8 +105,7 @@ impl ExtractUndo {
 }
 
 impl Explorer {
-    /// Records how to undo the extraction that the operation center's `job` was, for Ctrl+Z and
-    /// its row there; `files` is how many files it made.
+    /// Records how to undo the extraction that the operation center's `job` was, for Ctrl+Z and its row there; `files` is how many files it made.
     pub(super) fn record_extraction(
         &self,
         job: u64,

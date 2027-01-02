@@ -13,8 +13,7 @@
 //! handle is focused, so a click on a button leaves the keyboard where it was (in the list).
 //! Buttons are recorded only while the row has the focus, so it costs nothing more otherwise.
 //!
-//! The row's flyouts, Sort and View options, work the same way once Space or Enter opened them
-//! (see [`FlyoutKeys`]).
+//! The row's flyouts, Sort and View options, work the same way once Space or Enter opened them (see [`FlyoutKeys`]).
 //!
 //! Shift+F10 or the Menu key opens the menu of the button the keyboard is on, as its right click
 //! does, and Shift+Alt with Left or Right (Home, End) moves the button among its segment's
@@ -62,8 +61,7 @@ pub(super) struct ToolbarKeys {
     buttons: Vec<(&'static str, Press)>,
     /// Where the button the keyboard is on was drawn last frame: its menu opens under it.
     drawn: Rc<Cell<Option<Bounds<Pixels>>>>,
-    /// What screen readers were last told about the row's arrangement (a button moved or
-    /// hidden).
+    /// What screen readers were last told about the row's arrangement (a button moved or hidden).
     pub(super) said: Option<String>,
 }
 
@@ -83,8 +81,7 @@ impl ToolbarKeys {
         let at = self.at;
         let drawn = Rc::clone(&self.drawn);
         ROW.with_borrow_mut(|row| {
-            // The navigation group's buttons, drawn just before the row while it was moved there
-            // (`bar_layout.rs`), stay its first.
+            // The navigation group's buttons, drawn just before the row while it was moved there (`bar_layout.rs`), stay its first.
             let lead = row
                 .take()
                 .filter(|r| r.lead)
@@ -99,8 +96,7 @@ impl ToolbarKeys {
         });
     }
 
-    /// The navigation group's buttons are about to be built, just before the row's: they are the
-    /// row's first (`held`, `ring`: as for [`Self::begin`]).
+    /// The navigation group's buttons are about to be built, just before the row's: they are the row's first (`held`, `ring`: as for [`Self::begin`]).
     pub(super) fn begin_lead(&self, held: bool, ring: bool) {
         self.begin(held, ring);
         ROW.with_borrow_mut(|row| {
@@ -110,8 +106,7 @@ impl ToolbarKeys {
         });
     }
 
-    /// The row's buttons are built. Returns `true` when another frame is needed: the button the
-    /// keyboard was on is gone (the first takes its place).
+    /// The row's buttons are built. Returns `true` when another frame is needed: the button the keyboard was on is gone (the first takes its place).
     pub(super) fn end(&mut self) -> bool {
         let Some(row) = ROW.with_borrow_mut(Option::take) else {
             self.buttons.clear();
@@ -131,8 +126,7 @@ impl ToolbarKeys {
         }
     }
 
-    /// Moves along the row for `key` (Left, Right, Home, End); `false` for any other key. The
-    /// ends don't wrap round.
+    /// Moves along the row for `key` (Left, Right, Home, End); `false` for any other key. The ends don't wrap round.
     fn step(&mut self, key: &str) -> bool {
         let Some(last) = self.buttons.len().checked_sub(1) else {
             return false;
@@ -167,8 +161,7 @@ fn drawing() -> bool {
     ROW.with_borrow(Option::is_some)
 }
 
-/// Records `el` as the row's button `id` pressed by `press`; the one the keyboard is on is read
-/// as focused and shows the ring.
+/// Records `el` as the row's button `id` pressed by `press`; the one the keyboard is on is read as focused and shows the ring.
 fn stop(el: Stateful<Div>, id: &'static str, press: Press) -> Stateful<Div> {
     let mark = ROW.with_borrow_mut(|row| {
         let row = row.as_mut()?;
@@ -189,8 +182,7 @@ fn stop(el: Stateful<Div>, id: &'static str, press: Press) -> Stateful<Div> {
     };
     let el = if current {
         // Read as focused: inside the row, as the row's active descendant; the navigation group,
-        // drawn before the row (`bar_layout.rs`), isn't inside the element that has the focus,
-        // so it says so itself.
+        // drawn before the row (`bar_layout.rs`), isn't inside the element that has the focus, so it says so itself.
         let el = if lead {
             el.a11y_focus_override()
         } else {
@@ -215,8 +207,7 @@ fn stop(el: Stateful<Div>, id: &'static str, press: Press) -> Stateful<Div> {
     }
 }
 
-/// Buttons of the pane row. Outside the row, or while it doesn't have the focus, these are just
-/// `on_click` and nothing.
+/// Buttons of the pane row. Outside the row, or while it doesn't have the focus, these are just `on_click` and nothing.
 pub(super) trait ToolbarStop: Sized {
     /// `on_click`, and the row's button `id` (unique in the row, the same in every state).
     fn toolbar_button(
@@ -225,8 +216,7 @@ pub(super) trait ToolbarStop: Sized {
         on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self;
 
-    /// The row's button `id` for a button that acts on the mouse press (a menu): `press` is what
-    /// Space and Enter do.
+    /// The row's button `id` for a button that acts on the mouse press (a menu): `press` is what Space and Enter do.
     fn toolbar_menu(
         self,
         id: &'static str,
@@ -272,8 +262,7 @@ impl Explorer {
         self.toolbar.focus.is_focused(window)
     }
 
-    /// The pane row's place for the keyboard, for what took it from there to give it back, on the
-    /// button it was on.
+    /// The pane row's place for the keyboard, for what took it from there to give it back, on the button it was on.
     pub(crate) const fn toolbar_focus(&self) -> &FocusHandle {
         &self.toolbar.focus
     }
@@ -286,8 +275,7 @@ impl Explorer {
     }
 
     /// The arrows, Home and End in the row; Escape closes an open flyout, else goes back to the
-    /// list. Shift+F10 and the Menu key open the menu of the button the keyboard is on; Shift+Alt
-    /// with the arrows, Home or End moves it (R-2).
+    /// list. Shift+F10 and the Menu key open the menu of the button the keyboard is on; Shift+Alt with the arrows, Home or End moves it (R-2).
     pub(super) fn toolbar_key(
         &mut self,
         event: &KeyDownEvent,
@@ -374,8 +362,7 @@ impl Explorer {
 /// and Enter pick it, Left and Right move the icon size slider, and Escape closes the flyout and
 /// goes back to its button. Like the row, the flyout is one stop: the focus is on the flyout, its
 /// choices are read as focused in turn (`aria_active_descendant`). Opened with the mouse, it
-/// leaves the focus where it was, as before. The Sort flyout's directions and submenus take
-/// Left and Right as `explorer/sortopts.rs` says.
+/// leaves the focus where it was, as before. The Sort flyout's directions and submenus take Left and Right as `explorer/sortopts.rs` says.
 pub(super) struct FlyoutKeys {
     focus: FocusHandle,
     /// The choice the keyboard is on, in [`Explorer::flyout_choices`].
@@ -422,8 +409,7 @@ pub(super) enum Choice {
     Switch(ViewSwitch),
 }
 
-/// The view options flyout's switches: the same settings as in Settings, but grouping, which is
-/// the folder's own (#478).
+/// The view options flyout's switches: the same settings as in Settings, but grouping, which is the folder's own (#478).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum ViewSwitch {
     /// Group items, for the folder shown (not in Columns).
@@ -447,8 +433,7 @@ impl ViewSwitch {
         }
     }
 
-    /// Turns its setting the other way. Grouping has none: the folder shown changes instead
-    /// ([`Explorer::flip_view_switch`]).
+    /// Turns its setting the other way. Grouping has none: the folder shown changes instead ([`Explorer::flip_view_switch`]).
     pub(super) const fn flip(self, s: &mut Settings) {
         match self {
             Self::GroupRows => {}
@@ -460,8 +445,7 @@ impl ViewSwitch {
 }
 
 impl Explorer {
-    /// A view options switch was flipped: its setting, for every tab, or the grouping of the
-    /// folder shown (#478).
+    /// A view options switch was flipped: its setting, for every tab, or the grouping of the folder shown (#478).
     pub(super) fn flip_view_switch(&mut self, switch: ViewSwitch, cx: &mut Context<Self>) {
         match switch {
             ViewSwitch::GroupRows => self.toggle_grouping(cx),
@@ -537,8 +521,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// A flyout closed: if it had the keyboard, the focus goes back where it was, to the row on
-    /// `button` unless it came from elsewhere.
+    /// A flyout closed: if it had the keyboard, the focus goes back where it was, to the row on `button` unless it came from elsewhere.
     pub(super) fn flyout_return(
         &mut self,
         button: &'static str,
@@ -645,8 +628,7 @@ impl Explorer {
     }
 
     /// Picks `choice` in a flyout, as a click or a key on it does. A submenu's row opens it with
-    /// the keyboard in it; a click on that row opens it for the pointer instead
-    /// (`explorer/sortopts.rs`).
+    /// the keyboard in it; a click on that row opens it for the pointer instead (`explorer/sortopts.rs`).
     pub(super) fn pick_choice(
         &mut self,
         choice: Choice,

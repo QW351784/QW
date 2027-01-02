@@ -2,8 +2,7 @@
 //! button that turns it off again. One notice at a time, each answered once and never returning.
 //!
 //! Ported from RustyFiles `rf-app/src/notices.rs` (MIT). The pure part decides which notice is due
-//! from the notice facts and applies an answer's effect on those facts. The strip, prompt and
-//! admin-helper calls stay in the app.
+//! from the notice facts and applies an answer's effect on those facts. The strip, prompt and admin-helper calls stay in the app.
 
 #![forbid(unsafe_code)]
 

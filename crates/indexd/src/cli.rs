@@ -1,6 +1,5 @@
 //! Command line for the background service: `arke-indexd.exe <command>`, or
-//! `arke.exe --indexd <command>` in the single-exe build. Reads the NTFS USN journal and hands
-//! changes to Arke as paths. Installing it is opt-in.
+//! `arke.exe --indexd <command>` in the single-exe build. Reads the NTFS USN journal and hands changes to Arke as paths. Installing it is opt-in.
 //!
 //! ```text
 //! arke-indexd install --user <SID>   install, or add a user (admin)
@@ -39,8 +38,7 @@ fn values<'a>(args: &'a [String], name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Arguments placed before the command in the service command line for the single-exe build
-/// (`arke.exe --indexd run ...`).
+/// Arguments placed before the command in the service command line for the single-exe build (`arke.exe --indexd run ...`).
 static PREFIX: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
 
 pub(crate) fn prefix() -> Option<&'static str> {

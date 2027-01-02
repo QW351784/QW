@@ -1,5 +1,4 @@
-//! The Properties window itself: opening it, where it goes on the screen, and sizing it to
-//! what it shows.
+//! The Properties window itself: opening it, where it goes on the screen, and sizing it to what it shows.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -195,8 +194,7 @@ pub(super) fn window_title(targets: &[(PathBuf, bool)]) -> String {
 }
 
 impl Properties {
-    /// The window moved or changed size: remember where it is, and whether the user sized it
-    /// (a change the window did not make itself).
+    /// The window moved or changed size: remember where it is, and whether the user sized it (a change the window did not make itself).
     pub(super) fn bounds_changed(&mut self, window: &Window, cx: &mut Context<Self>) {
         if self.fit_at.elapsed() < OWN_RESIZE {
             return;
@@ -259,8 +257,7 @@ impl Properties {
                     gpui::point(bounds.origin.x, y),
                     size(bounds.size.width, px(want)),
                 );
-                // Not while this frame is drawn: the window reads its new size from the
-                // message Windows sends it, which would arrive in the middle of the frame.
+                // Not while this frame is drawn: the window reads its new size from the message Windows sends it, which would arrive in the middle of the frame.
                 let (monitor, screen) = (u64::from(screen.id()), screen.bounds());
                 cx.foreground_executor()
                     .spawn(

@@ -1,17 +1,14 @@
 //! The order of Arke's context menu entries as Arke 0.13 and earlier let them be dragged in
-//! Settings › Context menu (#263): read only to make the layout that draws the menus as that
-//! order did (`menu_layout::from_old_order`, settings version 3).
+//! Settings › Context menu (#263): read only to make the layout that draws the menus as that order did (`menu_layout::from_old_order`, settings version 3).
 //!
 //! Each entry had a stable key ([`DEFAULT`]). `Settings::menu_order` holds the keys in the order
 //! they were dragged to, empty for the built-in one. Keys it doesn't know were ignored, and an
 //! entry it doesn't mention kept its built-in place, right after the entry before it there.
 //!
 //! A menu was sorted by the order, rows without a key of their own staying with the one before
-//! them. The groups between separators stayed as built, and an entry moved away from its group
-//! joined the one it was moved into ([`arrange`]).
+//! them. The groups between separators stayed as built, and an entry moved away from its group joined the one it was moved into ([`arrange`]).
 
-/// The entries in their built-in order: a folder's menu, top to bottom (the folder
-/// background's "View" with the "New" it comes after there).
+/// The entries in their built-in order: a folder's menu, top to bottom (the folder background's "View" with the "New" it comes after there).
 pub(crate) const DEFAULT: [&str; 20] = [
     "open",
     "new_tab",
@@ -35,8 +32,7 @@ pub(crate) const DEFAULT: [&str; 20] = [
     "more_options",
 ];
 
-/// `stored` as a whole order: its known keys in its order (each once), then each key it doesn't
-/// mention right after the one before it in the built-in order.
+/// `stored` as a whole order: its known keys in its order (each once), then each key it doesn't mention right after the one before it in the built-in order.
 pub(crate) fn resolve(stored: &[String]) -> Vec<&'static str> {
     let mut order: Vec<&'static str> = Vec::with_capacity(DEFAULT.len());
     for key in stored {
@@ -144,8 +140,7 @@ pub(crate) fn arrange<T>(
     out
 }
 
-/// Which of `rows` make up a longest rising run (not necessarily adjacent): the entries that
-/// didn't move.
+/// Which of `rows` make up a longest rising run (not necessarily adjacent): the entries that didn't move.
 fn longest_rising(rows: &[usize]) -> Vec<bool> {
     let mut len = vec![1_usize; rows.len()];
     let mut prev: Vec<Option<usize>> = vec![None; rows.len()];

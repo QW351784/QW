@@ -1,8 +1,7 @@
 //! Which video decoders `playbin` picks: the GPU's where the system has them, software otherwise.
 //!
 //! `playbin` takes the decoder of the highest rank that can build the pipeline. The host raises
-//! the hardware decoders it knows above the software ones (GStreamer's own advice: a rank above
-//! `PRIMARY`), in this order:
+//! the hardware decoders it knows above the software ones (GStreamer's own advice: a rank above `PRIMARY`), in this order:
 //!
 //! 1. the `va` plugin's (VA-API: Intel, AMD, and NVIDIA through its VA driver), the default
 //!    device's before the others;
@@ -13,11 +12,9 @@
 //!
 //! A plugin whose device doesn't work registers no decoders, so a system without a GPU decoder
 //! decodes in software as before. A decoder that is registered but fails (a broken driver) is
-//! the player's to notice (`player.rs`): it then calls [`disable`], and the video goes on in
-//! software, as does every video after it in this host.
+//! the player's to notice (`player.rs`): it then calls [`disable`], and the video goes on in software, as does every video after it in this host.
 //!
-//! Features named in `GST_PLUGIN_FEATURE_RANK` keep the rank given there, and
-//! `ARKE_VIDEO_HARDWARE=0` turns hardware decoding off.
+//! Features named in `GST_PLUGIN_FEATURE_RANK` keep the rank given there, and `ARKE_VIDEO_HARDWARE=0` turns hardware decoding off.
 
 use std::sync::Once;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -72,8 +69,7 @@ fn preference(plugin: &str, name: &str, klass: &str) -> Option<i32> {
     }
 }
 
-/// Turns hardware decoding off for the rest of this host's life: every hardware video decoder
-/// gets rank `NONE`, which `playbin` never picks.
+/// Turns hardware decoding off for the rest of this host's life: every hardware video decoder gets rank `NONE`, which `playbin` never picks.
 pub(crate) fn disable() {
     OFF.store(true, Ordering::Relaxed);
     for factory in video_decoders() {

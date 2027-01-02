@@ -2,8 +2,7 @@
 //! punctuation, the tab model and keyboard navigation between the four tabs.
 //!
 //! The GPUI view, the clipboard-history tab data and panel-mode mapping stay in the app; this
-//! module keeps the pure tab rules and the built-in kaomoji/symbol tables. Ported from RustyFiles
-//! `rf-app/src/emoji_panel/tabs.rs` (MIT).
+//! module keeps the pure tab rules and the built-in kaomoji/symbol tables. Ported from RustyFiles `rf-app/src/emoji_panel/tabs.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -181,8 +180,7 @@ pub const SYMBOLS: [&str; 6] = [
     "●○◐◑◉◎■□▪▫▲△▼▽◆◇◀▶★☆♥♡♠♣♦✓✔✗✘♪♫♬",
 ];
 
-/// The built-in choices of a text tab, grouped: six kaomoji groups or six symbol groups (one
-/// character each).
+/// The built-in choices of a text tab, grouped: six kaomoji groups or six symbol groups (one character each).
 pub fn text_groups(faces: bool) -> Vec<Vec<String>> {
     if faces {
         FACES

@@ -10,8 +10,7 @@
 //! and converts it to BGRA) into one of a ring of [`RING`] textures of its own. Those are made on
 //! the adapter Arke renders with, shared through NT handles duplicated into Arke's process, and
 //! guarded by a keyed mutex (key 0 on both sides) so Arke never draws half a frame; Arke draws
-//! them with GPUI's `SharedTexture` surface. Like Firefox, Arke never sees the decoder's own
-//! surfaces.
+//! them with GPUI's `SharedTexture` surface. Like Firefox, Arke never sees the decoder's own surfaces.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -62,8 +61,7 @@ const WRITE_WAIT_MS: u32 = 100;
 pub struct OpenRequest<'a> {
     /// The video file.
     pub path: &'a Path,
-    /// The adapter Arke renders with (`LUID::HighPart` in the upper 32 bits); the textures must be
-    /// made on it for Arke to open them.
+    /// The adapter Arke renders with (`LUID::HighPart` in the upper 32 bits); the textures must be made on it for Arke to open them.
     pub adapter_luid: u64,
     /// Arke's process, which the textures' handles are duplicated into.
     pub arke_pid: u32,
@@ -101,8 +99,7 @@ pub enum PlayerEvent {
     Paused,
     /// Playback reached the end.
     Ended,
-    /// The picture changed size mid-stream: the ring was made again at the new size, with new
-    /// handles in Arke's process (the old ones are Arke's to close).
+    /// The picture changed size mid-stream: the ring was made again at the new size, with new handles in Arke's process (the old ones are Arke's to close).
     Resized {
         /// The new textures' size.
         width: u32,
@@ -111,8 +108,7 @@ pub enum PlayerEvent {
         /// The new ring's handles.
         handles: Vec<u64>,
     },
-    /// Playback failed (a decoder error mid-stream, the device gone, the textures couldn't be
-    /// made again at a new size).
+    /// Playback failed (a decoder error mid-stream, the device gone, the textures couldn't be made again at a new size).
     Error(String),
 }
 
@@ -259,8 +255,7 @@ impl Player {
         // SAFETY: the out pointer is a valid local.
         unsafe { MFCreateAttributes(&raw mut attributes, 3) }.map_err(media("attributes"))?;
         let attributes = attributes.ok_or_else(|| VideoError::Media("no attributes".into()))?;
-        // SAFETY: the GUID is a constant; the manager outlives the call (the store keeps a
-        // reference).
+        // SAFETY: the GUID is a constant; the manager outlives the call (the store keeps a reference).
         unsafe { attributes.SetUnknown(&MF_MEDIA_ENGINE_DXGI_MANAGER, &manager) }
             .map_err(media("attributes"))?;
         // SAFETY: as above, for the callback.
@@ -284,8 +279,7 @@ impl Player {
             unsafe { factory.CreateInstance(0, &attributes) }.map_err(media("media engine"))?;
         // SAFETY: plain property setter on the engine.
         unsafe { engine.SetAutoPlay(false) }.map_err(media("media engine"))?;
-        // Sound on at full volume until Arke says otherwise, whatever the engine's defaults.
-        // SAFETY: plain property setter on the engine.
+        // Sound on at full volume until Arke says otherwise, whatever the engine's defaults. SAFETY: plain property setter on the engine.
         unsafe { engine.SetMuted(false) }.map_err(media("media engine"))?;
         // SAFETY: as above.
         unsafe { engine.SetVolume(1.) }.map_err(media("media engine"))?;
@@ -397,8 +391,7 @@ impl Player {
         Ok((width, height))
     }
 
-    /// The picture's display size fitted within the maximum (never scaled up), or why there's
-    /// no picture.
+    /// The picture's display size fitted within the maximum (never scaled up), or why there's no picture.
     fn display_size(&self) -> Result<(u32, u32), VideoError> {
         let (width, height) = self.native;
         let (mut horizontal, mut vertical) = (0u32, 0u32);
@@ -415,8 +408,7 @@ impl Player {
             .ok_or_else(|| VideoError::Media("no picture".into()))
     }
 
-    /// The ring of shared textures at the current size, their handles duplicated into Arke's
-    /// process; replaces the ring there was.
+    /// The ring of shared textures at the current size, their handles duplicated into Arke's process; replaces the ring there was.
     fn make_ring(&mut self) -> Result<Vec<u64>, VideoError> {
         self.ring.clear();
         self.next = 0;
@@ -467,8 +459,7 @@ impl Player {
             let mut remote = HANDLE::default();
             // SAFETY: a pseudo handle to this process, always valid.
             let this = unsafe { GetCurrentProcess() };
-            // SAFETY: both process handles and the source handle are valid; the out pointer is a
-            // valid local.
+            // SAFETY: both process handles and the source handle are valid; the out pointer is a valid local.
             unsafe {
                 DuplicateHandle(
                     this,
@@ -592,8 +583,7 @@ impl Player {
     }
 
     /// The picture changed size mid-stream (an adaptive stream, a resolution switch): the ring
-    /// is made again at the new size instead of squeezing frames into the old one. Reported
-    /// through [`Player::events`].
+    /// is made again at the new size instead of squeezing frames into the old one. Reported through [`Player::events`].
     fn follow_size(&mut self) {
         let Ok(native) = self.native_size() else {
             return;
@@ -621,8 +611,7 @@ impl Player {
     /// says which texture and where playback is. Called every few milliseconds while playing.
     pub fn tick(&mut self) -> Option<(usize, f64)> {
         let mut pts = 0i64;
-        // SAFETY: the engine is valid and the out pointer a valid local. Called through the
-        // vtable because the wrapper takes S_FALSE ("no new frame") for success.
+        // SAFETY: the engine is valid and the out pointer a valid local. Called through the vtable because the wrapper takes S_FALSE ("no new frame") for success.
         let hr = unsafe {
             (Interface::vtable(&self.engine).OnVideoStreamTick)(
                 Interface::as_raw(&self.engine),
@@ -654,8 +643,7 @@ impl Player {
             rgbRed: 0,
             rgbAlpha: 255,
         };
-        // SAFETY: the texture is the engine's device's, held through its keyed mutex; rect and
-        // black are valid locals.
+        // SAFETY: the texture is the engine's device's, held through its keyed mutex; rect and black are valid locals.
         let copied = unsafe {
             self.engine.TransferVideoFrame(
                 &slot.texture,
@@ -669,8 +657,7 @@ impl Player {
             log::debug!("video: releasing a texture: {err}");
         }
         if let Err(err) = copied {
-            // The first one is in the log at the default level: a video that opens but never
-            // shows a picture (sound only) is otherwise silent there.
+            // The first one is in the log at the default level: a video that opens but never shows a picture (sound only) is otherwise silent there.
             if self.copy_failure_logged {
                 log::debug!("video: frame copy: {err}");
             } else {
@@ -684,8 +671,7 @@ impl Player {
     }
 }
 
-/// Takes a keyed mutex (key 0) unless it is held past `wait_ms`. `AcquireSync` reports a timeout
-/// as a success code, so the code itself is compared.
+/// Takes a keyed mutex (key 0) unless it is held past `wait_ms`. `AcquireSync` reports a timeout as a success code, so the code itself is compared.
 fn acquire(mutex: &IDXGIKeyedMutex, wait_ms: u32) -> bool {
     // SAFETY: the mutex is valid. Called through the vtable to see the exact code.
     let hr =
@@ -720,8 +706,7 @@ pub fn close_shared_handle(handle: u64) {
 }
 
 /// The host's side: sleeps of a few milliseconds (between frame checks) last that long rather
-/// than the default timer tick (15.6 ms, a quarter of a frame at 60 fps). Only the host process
-/// asks for this; it ends with the process.
+/// than the default timer tick (15.6 ms, a quarter of a frame at 60 fps). Only the host process asks for this; it ends with the process.
 pub fn precise_timer() {
     // SAFETY: plain call; asks for 1 ms timer resolution for this process.
     let _ = unsafe { windows::Win32::Media::timeBeginPeriod(1) };
@@ -740,8 +725,7 @@ impl Drop for OwnedHandle {
 }
 
 /// A Direct3D 11 device on the adapter with this LUID, for video (decoding through the media
-/// engine) and BGRA textures, safe to use from the engine's threads; and the LUID of the adapter
-/// the device is on, read back from it.
+/// engine) and BGRA textures, safe to use from the engine's threads; and the LUID of the adapter the device is on, read back from it.
 fn device_on(luid: u64) -> Result<(ID3D11Device, u64), VideoError> {
     if luid == 0 {
         return Err(VideoError::Adapter("Arke's adapter isn't known".into()));
@@ -839,8 +823,7 @@ fn display_size(
 mod tests {
     use super::*;
 
-    /// Pixel aspect ratios widen the picture; a large one is fitted within the maximum, a small
-    /// one never enlarged; no picture is `None`.
+    /// Pixel aspect ratios widen the picture; a large one is fitted within the maximum, a small one never enlarged; no picture is `None`.
     #[test]
     fn display_sizes() {
         assert_eq!(
@@ -859,8 +842,7 @@ mod tests {
             display_size((3840, 2160), Some((1, 1)), (1920, 1200)),
             Some((1920, 1080))
         );
-        // A picture aspect ratio (2.39:1, 16:9) is no pixel aspect ratio: the textures keep the
-        // picture's own shape, so the engine doesn't letterbox it inside them.
+        // A picture aspect ratio (2.39:1, 16:9) is no pixel aspect ratio: the textures keep the picture's own shape, so the engine doesn't letterbox it inside them.
         assert_eq!(
             display_size((3840, 1608), Some((239, 100)), (3840, 2160)),
             Some((3840, 1608))

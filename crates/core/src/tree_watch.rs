@@ -1,11 +1,9 @@
-//! Linux: watching a whole tree for the search index ([`crate::fs::Fs::watch_tree`]), on inotify
-//! directly.
+//! Linux: watching a whole tree for the search index ([`crate::fs::Fs::watch_tree`]), on inotify directly.
 //!
 //! inotify watches one folder at a time. notify's recursive watch adds one for every folder
 //! below the root, other file systems mounted below it included (`/proc`, other disks), and once
 //! the system's limit on watched folders runs out it gives up: the whole watch fails, or, when
-//! it happens later, its error became a rescan, so a rebuild that watched everything again.
-//! Here instead:
+//! it happens later, its error became a rescan, so a rebuild that watched everything again. Here instead:
 //! - The folders are the index walk's ([`crate::index::Boundary`]): not into other file systems,
 //!   never `/proc`, `/sys`, `/dev` or `/run`.
 //! - Breadth first, so when there are too many the upper levels are the ones watched.
@@ -37,8 +35,7 @@ use crate::index::Boundary;
 use crate::watches::Armed;
 
 /// What each folder's watch reports: entries created, deleted, moved in or out, written or
-/// changed (permissions, times). `IN_ONLYDIR` and `IN_DONT_FOLLOW` keep a folder replaced by a
-/// file or a link from being watched through it.
+/// changed (permissions, times). `IN_ONLYDIR` and `IN_DONT_FOLLOW` keep a folder replaced by a file or a link from being watched through it.
 const MASK: u32 = libc::IN_CREATE
     | libc::IN_DELETE
     | libc::IN_MOVED_FROM
@@ -71,8 +68,7 @@ impl Budget {
         }
     }
 
-    /// The process's budget: a quarter of `/proc/sys/fs/inotify/max_user_watches` (8192, the
-    /// kernel's smallest default, when it can't be read).
+    /// The process's budget: a quarter of `/proc/sys/fs/inotify/max_user_watches` (8192, the kernel's smallest default, when it can't be read).
     fn system() -> &'static Self {
         static BUDGET: OnceLock<Budget> = OnceLock::new();
         BUDGET.get_or_init(|| {
@@ -222,8 +218,7 @@ struct Tree {
     root: PathBuf,
     /// The file system the root was on when watching started.
     root_dev: Option<u64>,
-    /// The mount table, which says when it changes: a disk mounted at the root (or unmounted
-    /// from it) gives the root other contents, and no inotify event says so.
+    /// The mount table, which says when it changes: a disk mounted at the root (or unmounted from it) gives the root other contents, and no inotify event says so.
     mounts: Option<std::fs::File>,
 }
 
@@ -249,8 +244,7 @@ impl Tree {
             self.budget.give(1);
             return Added::Failed(io::ErrorKind::InvalidInput.into());
         };
-        // SAFETY: `c_path` is a NUL-terminated path that outlives the call; the descriptor is
-        // this tree's inotify instance.
+        // SAFETY: `c_path` is a NUL-terminated path that outlives the call; the descriptor is this tree's inotify instance.
         let wd = unsafe { libc::inotify_add_watch(self.fd.as_raw_fd(), c_path.as_ptr(), MASK) };
         if wd < 0 {
             self.budget.give(1);
@@ -329,8 +323,7 @@ impl Tree {
         for (path, wd) in &gone {
             self.by_path.remove(path);
             self.by_wd.remove(wd);
-            // SAFETY: no pointers; a watch descriptor the kernel already dropped only makes this
-            // fail with EINVAL.
+            // SAFETY: no pointers; a watch descriptor the kernel already dropped only makes this fail with EINVAL.
             unsafe { libc::inotify_rm_watch(self.fd.as_raw_fd(), *wd) };
         }
         self.budget.give(gone.len());
@@ -412,8 +405,7 @@ impl Tree {
                 log::warn!("tree watch: read failed: {err}");
                 return;
             };
-            // SAFETY: the first `read` bytes of `buf` were just written by the kernel; u8 has no
-            // invalid values or alignment needs.
+            // SAFETY: the first `read` bytes of `buf` were just written by the kernel; u8 has no invalid values or alignment needs.
             let bytes =
                 unsafe { std::slice::from_raw_parts(buf.as_ptr().cast::<u8>(), read.min(bytes)) };
             let was_partial = self.partial;
@@ -437,8 +429,7 @@ impl Tree {
         let mut changed = Vec::new();
         let mut rescan = false;
         while bytes.len() >= HEADER {
-            // SAFETY: at least HEADER bytes remain; read_unaligned has no alignment needs and any
-            // bit pattern is a valid inotify_event (plain integers).
+            // SAFETY: at least HEADER bytes remain; read_unaligned has no alignment needs and any bit pattern is a valid inotify_event (plain integers).
             let event: libc::inotify_event = unsafe {
                 bytes
                     .as_ptr()
@@ -496,8 +487,7 @@ impl Tree {
         (changed, rescan)
     }
 
-    /// Reports what is below `dir` without watching it; false when there was more than
-    /// [`REPORT_MAX`].
+    /// Reports what is below `dir` without watching it; false when there was more than [`REPORT_MAX`].
     fn list_below(&self, dir: &Path, report: &mut Vec<PathBuf>) -> bool {
         let mut queue = VecDeque::from([dir.to_path_buf()]);
         let mut reported = 0usize;
@@ -573,8 +563,7 @@ mod tests {
         std::thread::sleep(Duration::from_millis(300));
     }
 
-    /// As root (the container tests): a disk mounted at the root, then unmounted, each asks for
-    /// a walk; one mounted elsewhere doesn't.
+    /// As root (the container tests): a disk mounted at the root, then unmounted, each asks for a walk; one mounted elsewhere doesn't.
     #[test]
     fn a_disk_mounted_at_the_root_asks_for_a_walk() {
         // SAFETY: no arguments.

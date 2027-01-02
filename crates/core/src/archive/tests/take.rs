@@ -1,5 +1,4 @@
-//! Taking single items out of an archive (`extract_items`, `read_item`): only what was asked for,
-//! in one pass, under the rules of extracting everything.
+//! Taking single items out of an archive (`extract_items`, `read_item`): only what was asked for, in one pass, under the rules of extracting everything.
 
 use super::formats::{body, fixture};
 use super::tree::{noise, tree_of, try_tree, write_tar, write_tar_gz};
@@ -79,8 +78,7 @@ fn only_what_is_asked_for_comes_out() {
     for (n, archive) in every_format(&sb).iter().enumerate() {
         let what = archive.display();
         let dest = sb.0.join(format!("items{n}"));
-        // A file, a folder with everything in it, one only named in paths, and an empty one. The
-        // file inside the folder comes along once.
+        // A file, a folder with everything in it, one only named in paths, and an empty one. The file inside the folder comes along once.
         let paths = ["b.bin", "docs", "docs/a.txt", "only/named", "empty"];
         let summary = take(archive, &paths, &dest, None).unwrap();
         assert_eq!((summary.files, summary.dirs), (4, 2), "{what}");
@@ -123,8 +121,7 @@ fn only_what_is_asked_for_comes_out() {
     }
 }
 
-/// Files of one solid block are taken out in one pass, which ends at the last of them; a block
-/// with nothing to take out isn't decoded at all.
+/// Files of one solid block are taken out in one pass, which ends at the last of them; a block with nothing to take out isn't decoded at all.
 #[test]
 fn a_solid_block_is_decoded_once() {
     use sevenz_rust2::ArchiveEntry;
@@ -153,8 +150,7 @@ fn a_solid_block_is_decoded_once() {
     assert_eq!((seen.done, seen.total), (80_000, 80_000));
 }
 
-/// Each item to a path of its own, in one pass, and told of as it is there. One asked for twice
-/// is there twice.
+/// Each item to a path of its own, in one pass, and told of as it is there. One asked for twice is there twice.
 #[test]
 fn items_go_each_to_its_own_path() {
     let sb = Sandbox::new("take-to");

@@ -6,8 +6,7 @@
 //! for the rows on screen and for a sort by the column, is shared with the Length column
 //! (`explorer/reads.rs`). Anything else shows an empty cell, as do files that can't be read.
 //!
-//! Pictures and videos count by pixels (width times height) in a sort, together; everything else
-//! counts as 0.
+//! Pictures and videos count by pixels (width times height) in a sort, together; everything else counts as 0.
 
 use crate::fast::Map as HashMap;
 use std::sync::Arc;

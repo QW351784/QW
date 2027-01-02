@@ -1,7 +1,6 @@
 //! The List view (#364), as File Explorer's List: each item a small icon and its name, running
 //! down a column and on into the next, the columns side by side and the list scrolling sideways
-//! (the mouse wheel too). Its geometry lives here, free of GPUI state so it can be unit tested;
-//! `view/flow.rs` draws it.
+//! (the mouse wheel too). Its geometry lives here, free of GPUI state so it can be unit tested; `view/flow.rs` draws it.
 //!
 //! - **Columns:** as many rows as the list's height holds; each column as wide as its own longest
 //!   name needs, as Explorer sizes its List columns (#1736), between [`min_cell()`] and the list's
@@ -36,8 +35,7 @@ pub(super) fn min_cell() -> Pixels {
 }
 
 /// The widest a column gets: the list's width (`view_w`) less the blank before the first column
-/// (`left`) and the gap after it, so a column always fits in view whole. A longer name is cut off,
-/// and its tooltip has it whole.
+/// (`left`) and the gap after it, so a column always fits in view whole. A longer name is cut off, and its tooltip has it whole.
 pub(super) fn max_cell(view_w: Pixels, left: Pixels, gap: Pixels) -> Pixels {
     (view_w - left - gap).max(min_cell())
 }
@@ -51,8 +49,7 @@ pub(super) fn column_gap() -> Pixels {
 /// differ in width (wide letters), so a few of them, not only the longest.
 pub(super) const MEASURED: usize = 4;
 
-/// Items in a column of an area `height` high, rows `row_h` high: as many as fit between the
-/// margins, at least one.
+/// Items in a column of an area `height` high, rows `row_h` high: as many as fit between the margins, at least one.
 pub(crate) fn rows_in(height: Pixels, row_h: Pixels, margins: Margins) -> usize {
     let room = height - margins.top - margins.bottom;
     if row_h > Pixels::ZERO && room > Pixels::ZERO {
@@ -117,8 +114,7 @@ pub(crate) fn column_estimate(
 
 /// The columns' cells, from the first as far as the list has been shown (#1736): each column as
 /// wide as its own longest name, measured once drawn, before that placed by an estimate. The
-/// columns past them count as `rest` wide each, the mean of those worked out, only for how wide
-/// the whole list is (its scrollbar).
+/// columns past them count as `rest` wide each, the mean of those worked out, only for how wide the whole list is (its scrollbar).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Widths {
     /// Each column's cell, from the first.
@@ -213,8 +209,7 @@ impl Widths {
         }
     }
 
-    /// The column `x` (from the first column's start) is in, the gap after its cell included; the
-    /// first before it.
+    /// The column `x` (from the first column's start) is in, the gap after its cell included; the first before it.
     fn column_at(&self, x: Pixels) -> usize {
         let end = self.known_end();
         if x < end {
@@ -308,8 +303,7 @@ impl Flow {
         self.left + self.widths.start(col)
     }
 
-    /// The column `x` (list coordinates, unscrolled) is in, the gap after its cell included; the
-    /// first before it.
+    /// The column `x` (list coordinates, unscrolled) is in, the gap after its cell included; the first before it.
     fn column_at(&self, x: Pixels) -> usize {
         self.widths.column_at(x - self.left)
     }
@@ -324,8 +318,7 @@ impl Flow {
         (self.content_w(len) - self.view.width).max(Pixels::ZERO)
     }
 
-    /// The columns to lay out when the list is scrolled `scroll` to the right: those in view, and
-    /// one more on each side so a column coming in is there already.
+    /// The columns to lay out when the list is scrolled `scroll` to the right: those in view, and one more on each side so a column coming in is there already.
     pub(crate) fn shown(&self, scroll: Pixels, len: usize) -> Range<usize> {
         let columns = self.columns(len);
         if columns == 0 {
@@ -336,8 +329,7 @@ impl Flow {
         first.saturating_sub(1).min(columns)..(last + 2).min(columns)
     }
 
-    /// Whole columns in a screen from column `col` on (`ahead`) or back to it, at least one: how
-    /// far Page Down and Page Up go.
+    /// Whole columns in a screen from column `col` on (`ahead`) or back to it, at least one: how far Page Down and Page Up go.
     fn page_from(&self, col: usize, ahead: bool) -> usize {
         let room = self.view.width - self.left;
         let mut used = Pixels::ZERO;
@@ -372,8 +364,7 @@ impl Flow {
         let col = self.column_of(ix);
         let start = self.column_left(col);
         let pitch = self.pitch(col);
-        // The last column brings the blank after it along, as File Explorer's End goes to the
-        // very end: there is room to right-click or drop past the last item.
+        // The last column brings the blank after it along, as File Explorer's End goes to the very end: there is room to right-click or drop past the last item.
         let end = if col + 1 >= self.columns(len) {
             start + pitch + self.tail
         } else {
@@ -405,8 +396,7 @@ impl Flow {
         ix.checked_sub(self.rows).unwrap_or(ix)
     }
 
-    /// Right: the item beside `ix` in the next column; the last item when that column is shorter
-    /// and ends above it; none from the last column.
+    /// Right: the item beside `ix` in the next column; the last item when that column is shorter and ends above it; none from the last column.
     pub(crate) fn right_of(&self, ix: usize, len: usize) -> usize {
         let Some(last) = len.checked_sub(1) else {
             return 0;
@@ -427,8 +417,7 @@ impl Flow {
         ix.checked_sub(jump).unwrap_or(ix % self.rows)
     }
 
-    /// Page Down: a screen of columns on, in the same row; the last column's from nearer, or the
-    /// last item when that column ends above the row.
+    /// Page Down: a screen of columns on, in the same row; the last column's from nearer, or the last item when that column ends above the row.
     pub(crate) fn page_ahead(&self, ix: usize, len: usize) -> usize {
         let Some(last) = len.checked_sub(1) else {
             return 0;
@@ -445,15 +434,13 @@ impl Flow {
         }
     }
 
-    /// The items of `len` whose cells the box `area` (list coordinates, unscrolled) reaches into,
-    /// column by column.
+    /// The items of `len` whose cells the box `area` (list coordinates, unscrolled) reaches into, column by column.
     pub(crate) fn hits(&self, area: Bounds<Pixels>, len: usize) -> Vec<usize> {
         let columns = self.columns(len);
         if columns == 0 || self.row_h <= Pixels::ZERO || area.right() < self.left {
             return Vec::new();
         }
-        // A column is reached when the box starts before its cell ends and ends after it starts:
-        // the gap after a cell is no item's.
+        // A column is reached when the box starts before its cell ends and ends after it starts: the gap after a cell is no item's.
         let mut first_col = self.column_at(area.left());
         if area.left() >= self.column_left(first_col) + self.cell(first_col) {
             first_col += 1;
@@ -492,8 +479,7 @@ impl Flow {
 }
 
 /// The indices of up to `n` of the longest names in `entries` (by their length in bytes, which
-/// counts the wide letters of Chinese, Japanese and Korean more than Latin ones, as they are
-/// drawn). One pass, nothing allocated but the `n` kept.
+/// counts the wide letters of Chinese, Japanese and Korean more than Latin ones, as they are drawn). One pass, nothing allocated but the `n` kept.
 pub(crate) fn longest(entries: &[Entry], n: usize) -> Vec<usize> {
     let mut kept: Vec<(usize, usize)> = Vec::with_capacity(n + 1);
     for (ix, entry) in entries.iter().enumerate() {
@@ -533,8 +519,7 @@ pub(super) struct Frame {
     pub(super) margins: Margins,
 }
 
-/// How many times [`FlowState::lay_out`] measures the columns on screen anew after measuring
-/// moved them; one or two do.
+/// How many times [`FlowState::lay_out`] measures the columns on screen anew after measuring moved them; one or two do.
 const ROUNDS: usize = 8;
 
 /// The columns' widths worked out for a list.
@@ -542,14 +527,12 @@ struct ColumnWidths {
     list: ListOf,
     key: WidthKey,
     widths: Rc<Widths>,
-    /// The names measured for this list, their widths and their lengths in bytes summed: what a
-    /// byte is reckoned at for the columns only placed.
+    /// The names measured for this list, their widths and their lengths in bytes summed: what a byte is reckoned at for the columns only placed.
     learned: (f32, usize),
 }
 
 impl ColumnWidths {
-    /// What a byte of a name is reckoned at: the mean of the names measured, or before any is,
-    /// half the text size (about a Latin letter's).
+    /// What a byte of a name is reckoned at: the mean of the names measured, or before any is, half the text size (about a Latin letter's).
     fn per_byte(&self) -> Pixels {
         match self.learned {
             (width, bytes) if bytes > 0 => px(width / bytes as f32),
@@ -614,8 +597,7 @@ impl NameWidths {
 pub(crate) struct FlowState {
     /// The geometry as last laid out: the keys and the marquee read it.
     laid: RefCell<Option<Flow>>,
-    /// An item to scroll to on the next layout, and how (the scroll needs the geometry, which a
-    /// view just switched to has yet to work out).
+    /// An item to scroll to on the next layout, and how (the scroll needs the geometry, which a view just switched to has yet to work out).
     pub(super) reveal: Rc<Cell<Option<(usize, ScrollStrategy)>>>,
     /// The size the area that scrolls had when last drawn; `None` before it was.
     pub(super) seen: Rc<Cell<Option<Size<Pixels>>>>,
@@ -626,8 +608,7 @@ pub(crate) struct FlowState {
 }
 
 impl FlowState {
-    /// Forgets the column widths and the names measured for them (`fresh.rs`); the next draw
-    /// works them out again.
+    /// Forgets the column widths and the names measured for them (`fresh.rs`); the next draw works them out again.
     pub(super) fn forget_width(&self) {
         self.widths.borrow_mut().take();
         *self.names.borrow_mut() = NameWidths::default();
@@ -648,8 +629,7 @@ impl FlowState {
     /// before (`known`, for a list that changed), or else from their names' lengths.
     /// A column placed so that is measured as it comes in, before the first column on screen,
     /// moves the list by what it changed, so that column stays where it was and nothing on screen
-    /// moves. Started over when the list or the key changed; columns measured stay so while the
-    /// list is shown.
+    /// moves. Started over when the list or the key changed; columns measured stay so while the list is shown.
     pub(super) fn lay_out(
         &self,
         list: &Arc<Vec<Entry>>,
@@ -930,8 +910,7 @@ mod tests {
             f.scroll_to(30, ScrollStrategy::Nearest, Pixels::ZERO, 100),
             px(8. + 570. + 190. - 600.)
         );
-        // A page on from the first column: 110, 310 and 150 fit in 592, 190 more don't. Back
-        // from the fourth: 190 and 150 do, 310 more don't.
+        // A page on from the first column: 110, 310 and 150 fit in 592, 190 more don't. Back from the fourth: 190 and 150 do, 310 more don't.
         assert_eq!(f.page_from(0, true), 3);
         assert_eq!(f.page_ahead(3, 100), 33);
         assert_eq!(f.page_back(33), 13);
@@ -1050,8 +1029,7 @@ mod tests {
         assert!(longest(&entries, 0).is_empty());
     }
 
-    /// A column takes what its widest name needs, no less than the least and no more than the
-    /// most, which cuts the name off.
+    /// A column takes what its widest name needs, no less than the least and no more than the most, which cuts the name off.
     #[test]
     fn a_column_is_as_wide_as_its_widest_name_within_bounds() {
         // 10 px a letter, 20 more for the icon and padding; between 50 and 200.
@@ -1089,8 +1067,7 @@ mod tests {
         Arc::new(named(&names.iter().map(String::as_str).collect::<Vec<_>>()))
     }
 
-    /// Only the columns drawn are measured, and a list that changed measures only the names it
-    /// didn't have (#1736).
+    /// Only the columns drawn are measured, and a list that changed measures only the names it didn't have (#1736).
     #[test]
     fn only_the_columns_drawn_are_measured_and_names_once() {
         let state = FlowState::default();
@@ -1120,8 +1097,7 @@ mod tests {
         assert_eq!(measured.get(), first);
     }
 
-    /// A list that changed while scrolled far: the columns measured before keep their places, so
-    /// the screen doesn't move (#1736).
+    /// A list that changed while scrolled far: the columns measured before keep their places, so the screen doesn't move (#1736).
     #[test]
     fn a_changed_list_keeps_the_places_measured() {
         let state = FlowState::default();
@@ -1152,8 +1128,7 @@ mod tests {
     }
 
     /// End in a folder of 100,000 items measures the columns it draws, not the ones before them,
-    /// which are only placed from their names' lengths; scrolling back measures each as it comes
-    /// in, and the first column on screen stays where it was (#1736).
+    /// which are only placed from their names' lengths; scrolling back measures each as it comes in, and the first column on screen stays where it was (#1736).
     #[test]
     fn end_measures_a_screen_and_scrolling_back_keeps_the_view_still() {
         let state = FlowState::default();

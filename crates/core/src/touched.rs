@@ -1,5 +1,4 @@
-//! Which folders a copy, a move or a deletion may have changed, so that the panes showing them can
-//! be read again where no change notice comes.
+//! Which folders a copy, a move or a deletion may have changed, so that the panes showing them can be read again where no change notice comes.
 //!
 //! WHY: a pane learns what changed in its folder from the system's change notices. A WSL
 //! distribution's folder sends none, and many network drives don't either: after Cut and Paste the
@@ -11,8 +10,7 @@
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 
-/// The key a path is compared by: lower case, backslashes, no verbatim prefix, no trailing
-/// separator (a drive root keeps one: `c:\`).
+/// The key a path is compared by: lower case, backslashes, no verbatim prefix, no trailing separator (a drive root keeps one: `c:\`).
 pub fn norm(p: &Path) -> String {
     let raw = p.to_string_lossy();
     let text: &str = raw.as_ref();
@@ -30,8 +28,7 @@ pub fn norm(p: &Path) -> String {
 }
 
 /// The drive letters connected to a share (`Z:` for `\\nas\media`), so that a pane on the letter
-/// and an operation through the share's own path (or the other way round) are known to be in the
-/// same folder.
+/// and an operation through the share's own path (or the other way round) are known to be in the same folder.
 #[derive(Debug, Clone, Default)]
 pub struct Mapped(Vec<(char, String)>);
 
@@ -58,8 +55,7 @@ impl Mapped {
         k
     }
 
-    /// The paths on connected letters that are the folder of `key` (none, or one for each letter
-    /// its share is connected to).
+    /// The paths on connected letters that are the folder of `key` (none, or one for each letter its share is connected to).
     fn on_letters(&self, key: &str) -> impl Iterator<Item = String> {
         self.0
             .iter()
@@ -74,19 +70,16 @@ impl Mapped {
 /// compared by, each with whether it is on a drive whose change notices can't be relied on.
 #[derive(Debug, Clone, Default)]
 pub struct Touched {
-    /// Folders whose own list changed: the destination, and the folders items were moved out of
-    /// or deleted from.
+    /// Folders whose own list changed: the destination, and the folders items were moved out of or deleted from.
     dirs: HashMap<String, bool>,
     /// Folders everything in and under which may have changed: the items moved away or deleted,
-    /// and what moved ones became in the destination (a folder of that name there may have been
-    /// merged into).
+    /// and what moved ones became in the destination (a folder of that name there may have been merged into).
     trees: HashMap<String, bool>,
     /// The letters as they were connected when the operation began.
     mapped: Mapped,
 }
 
-/// [`norm`], with the two names of a WSL distribution's server and the verbatim spelling of a
-/// share made one.
+/// [`norm`], with the two names of a WSL distribution's server and the verbatim spelling of a share made one.
 fn key(p: &Path) -> String {
     let k = norm(p);
     let k = match k.strip_prefix(r"\\?\unc\") {
@@ -99,8 +92,7 @@ fn key(p: &Path) -> String {
     }
 }
 
-/// The folder a key is in, and the key's last name (by text: the keys use backslashes on every
-/// system).
+/// The folder a key is in, and the key's last name (by text: the keys use backslashes on every system).
 fn split(key: &str) -> Option<(String, &str)> {
     let (dir, name) = key.rsplit_once('\\')?;
     if dir.is_empty() || name.is_empty() {
@@ -118,8 +110,7 @@ fn split(key: &str) -> Option<(String, &str)> {
 
 impl Touched {
     /// What a transfer of `sources` into `dest` may change. `remote` says whether a path is on a
-    /// drive whose change notices can't be relied on; it is asked once for each folder the items
-    /// come from, and once for `dest`.
+    /// drive whose change notices can't be relied on; it is asked once for each folder the items come from, and once for `dest`.
     pub fn by_transfer(
         moved: bool,
         sources: &[PathBuf],
@@ -148,8 +139,7 @@ impl Touched {
         t
     }
 
-    /// What deleting `paths` may change. `remote` as in [`Self::by_transfer`], asked once for
-    /// each folder the items are in.
+    /// What deleting `paths` may change. `remote` as in [`Self::by_transfer`], asked once for each folder the items are in.
     pub fn by_delete(
         paths: &[PathBuf],
         mapped: Mapped,
@@ -173,8 +163,7 @@ impl Touched {
     /// What work done in `dirs` may change, when what it did is not known item by item: an
     /// archive made there, what an archive held, pictures converted beside their originals, a
     /// command of Windows' own context menu (a deletion, a new item). Each folder's own list, and
-    /// everything under it (an extraction fills a folder it made there). `remote` as in
-    /// [`Self::by_transfer`], asked once for each folder.
+    /// everything under it (an extraction fills a folder it made there). `remote` as in [`Self::by_transfer`], asked once for each folder.
     pub fn within(dirs: &[PathBuf], mapped: Mapped, mut remote: impl FnMut(&Path) -> bool) -> Self {
         let mut t = Self {
             mapped,
@@ -193,15 +182,13 @@ impl Touched {
     }
 
     /// Whether the list of `dir` may have changed: `Some(true)` on a drive whose change notices
-    /// can't be relied on, `Some(false)` on any other, `None` when the transfer had nothing to do
-    /// with it.
+    /// can't be relied on, `Some(false)` on any other, `None` when the transfer had nothing to do with it.
     pub fn changed(&self, dir: &Path) -> Option<bool> {
         let mut at = self.mapped.key(dir);
         if let Some(&remote) = self.dirs.get(&at) {
             return Some(remote);
         }
-        // up its own path, not through the items: there can be a great many of them, and the UI
-        // thread asks
+        // up its own path, not through the items: there can be a great many of them, and the UI thread asks
         loop {
             if let Some(&remote) = self.trees.get(&at) {
                 return Some(remote);
@@ -212,8 +199,7 @@ impl Touched {
 
     /// Whether anything in or under `dir` may have changed: its own list, or a folder anywhere
     /// inside it. That is what a size measured for `dir` covers (a folder's size in its parent's
-    /// list stayed as it was after files were deleted inside it, since the parent's change
-    /// notices say nothing of what happens inside a subfolder).
+    /// list stayed as it was after files were deleted inside it, since the parent's change notices say nothing of what happens inside a subfolder).
     pub fn inside(&self, dir: &Path) -> bool {
         let at = self.mapped.key(dir);
         let below = format!("{}\\", at.trim_end_matches('\\'));
@@ -224,8 +210,7 @@ impl Touched {
     }
 
     /// Every folder whose list or contents changed (the folders listed and the items' own paths),
-    /// in every spelling they may be open under. A size measured for any of them or for a folder
-    /// above them is out of date.
+    /// in every spelling they may be open under. A size measured for any of them or for a folder above them is out of date.
     pub fn all_dirs(&self) -> Vec<PathBuf> {
         let mut out = Vec::new();
         for key in self.dirs.keys().chain(self.trees.keys()) {
@@ -235,8 +220,7 @@ impl Touched {
         out
     }
 
-    /// The folders with a changed list that are on a drive whose change notices can't be relied
-    /// on, in every spelling they may be open under.
+    /// The folders with a changed list that are on a drive whose change notices can't be relied on, in every spelling they may be open under.
     pub fn remote_dirs(&self) -> Vec<PathBuf> {
         let mut out = Vec::new();
         for (key, _) in self.dirs.iter().filter(|&(_, &remote)| remote) {

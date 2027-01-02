@@ -1,10 +1,8 @@
-//! Pure part of the combined media duration shown in the status bar when video/audio files are
-//! selected.
+//! Pure part of the combined media duration shown in the status bar when video/audio files are selected.
 //!
 //! Ported from RustyFiles `rf-app/src/folder_view/sel_duration.rs` (MIT). The GPUI task, the
 //! Windows Shell property source and the shared property cache stay in the app; this module keeps
-//! the media-extension rules, HDD/SSD worker planning, selection fingerprint, duration formatting
-//! and the result value.
+//! the media-extension rules, HDD/SSD worker planning, selection fingerprint, duration formatting and the result value.
 
 #![forbid(unsafe_code)]
 
@@ -42,8 +40,7 @@ pub struct SelectionDuration {
     pub loading: bool,
 }
 
-/// Whether `ext` (without the dot) is a video or audio container whose duration Windows reports.
-/// Excludes NLE projects, MIDI, images and documents.
+/// Whether `ext` (without the dot) is a video or audio container whose duration Windows reports. Excludes NLE projects, MIDI, images and documents.
 pub fn is_media_ext(ext: &str) -> bool {
     const EXTS: &[&str] = &[
         // Video containers

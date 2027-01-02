@@ -1,19 +1,93 @@
 //! Reusable controls drawn the way Arke draws them everywhere: buttons, icon buttons, links,
-//! toggles, switches, checkboxes, cards, menu rows, a dropdown's list, dialogs and their buttons,
-//! the segmented control, keycaps and the frames of text boxes.
+//! toggles, switches, checkboxes, cards, menu rows, a dropdown's list, dialogs and their buttons, the segmented control, keycaps and the frames of text boxes.
 //!
 //! Each one is built from explicit inputs (its text, icon, state and handlers) and reads nothing
 //! of the app: what it says comes from the caller, in the user's language, and what a click does
-//! is the caller's handler. They take their sizes and colors from [`crate::theme`] only, so a
-//! control looks the same on every page.
+//! is the caller's handler. They take their sizes and colors from [`crate::theme`] only, so a control looks the same on every page.
 //!
 //! They are GPUI [`RenderOnce`](gpui::RenderOnce) components: a builder, dropped into a parent
 //! with `.child(...)`. Most implement [`Styled`](gpui::Styled), so a caller can still place one
 //! (`.flex_none()`, `.w_full()`); those also have `into_div()`, the control as the `div` it draws,
 //! for behavior that lives in the app (a tooltip below a toolbar button, a toolbar's own key
 //! handling). The text box frames ([`field_frame`], [`search_frame`]) and a segment's style
-//! ([`segment`]) are functions on the caller's own element, as what goes in them differs from
-//! place to place.
+//! ([`segment`]) are functions on the caller's own element, as what goes in them differs from place to place.
+
+macro_rules! styled_refine {
+    ($($t:ty),* $(,)?) => {$(
+        impl gpui::Styled for $t {
+            fn style(&mut self) -> &mut gpui::StyleRefinement { &mut self.refine }
+        }
+    )*};
+}
+macro_rules! render_into_div {
+    ($($t:ty),* $(,)?) => {$(
+        impl gpui::RenderOnce for $t {
+            fn render(self, _: &mut gpui::Window, _: &mut gpui::App) -> impl gpui::IntoElement { self.into_div() }
+        }
+    )*};
+}
+
+macro_rules! disabled_method {
+    ($t:ty) => {
+        impl $t {
+            /// Greyed out and inert: no hover, no click, not a Tab stop, and read as unavailable.
+            pub fn disabled(mut self, disabled: bool) -> Self {
+                self.disabled = disabled;
+                self
+            }
+        }
+    };
+}
+macro_rules! key_stop_method {
+    ($t:ty) => {
+        impl $t {
+            /// A stop of the page's Tab order ([`crate::keynav`]): Space and Enter press it.
+            pub fn key_stop(mut self) -> Self {
+                self.key_stop = true;
+                self
+            }
+        }
+    };
+}
+macro_rules! selector_method {
+    ($t:ty) => {
+        impl $t {
+            /// The debug selector tests find it by, when it isn't the id.
+            pub fn selector(mut self, selector: impl Into<String>) -> Self {
+                self.selector = Some(selector.into());
+                self
+            }
+        }
+    };
+}
+macro_rules! click_handler_method {
+    ($t:ty) => {
+        impl $t {
+            /// What a click (or Space and Enter on a key stop) runs.
+            pub fn on_click(
+                mut self,
+                handler: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
+            ) -> Self {
+                self.on_click = Some(Box::new(handler));
+                self
+            }
+        }
+    };
+}
+macro_rules! tooltip_method {
+    ($t:ty) => {
+        impl $t {
+            /// The tooltip shown while the pointer rests on it, built by the caller.
+            pub fn tooltip(
+                mut self,
+                build: impl Fn(&mut gpui::Window, &mut gpui::App) -> gpui::AnyView + 'static,
+            ) -> Self {
+                self.tooltip = Some(Box::new(build));
+                self
+            }
+        }
+    };
+}
 
 pub mod button;
 pub mod card;
@@ -67,8 +141,7 @@ pub(crate) mod testing {
         PlatformInput, Render, Styled as _, TestAppContext, VisualTestContext, Window, div,
     };
 
-    /// Draws what `build` makes, every frame, as the app's root view does: accessibility synced
-    /// first.
+    /// Draws what `build` makes, every frame, as the app's root view does: accessibility synced first.
     struct Host(Box<dyn Fn() -> AnyElement>);
 
     impl Render for Host {
@@ -105,8 +178,7 @@ pub(crate) mod testing {
         redraw(cx);
     }
 
-    /// Tab to the next control, then press and release `key` on it: GPUI presses the focused
-    /// control on the release of Space or Enter.
+    /// Tab to the next control, then press and release `key` on it: GPUI presses the focused control on the release of Space or Enter.
     pub(crate) fn tab_and_press(cx: &mut VisualTestContext, key: &'static str) {
         cx.update(crate::keynav::next);
         redraw(cx);
@@ -118,8 +190,7 @@ pub(crate) mod testing {
         redraw(cx);
     }
 
-    /// What a screen reader is told about the control named `label`: its `"aria"` part of the
-    /// window's accessibility tree, as GPUI prints it.
+    /// What a screen reader is told about the control named `label`: its `"aria"` part of the window's accessibility tree, as GPUI prints it.
     pub(crate) fn aria(cx: &mut VisualTestContext, label: &str) -> String {
         cx.simulate_a11y_activation();
         redraw(cx);

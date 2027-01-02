@@ -1,5 +1,4 @@
-//! Running in the background with no window (tray only, or autostart at sign-in): Arke gives back
-//! what it doesn't need until a window opens again.
+//! Running in the background with no window (tray only, or autostart at sign-in): Arke gives back what it doesn't need until a window opens again.
 //!
 //! - Frees its own caches: decoded thumbnails and icons, and the in-memory compressed thumbnails.
 //!   The disk cache stays, so the next window gets its thumbnails back without decoding again.
@@ -50,8 +49,7 @@ pub(crate) fn enter_without_window(cx: &mut App) {
     }
 }
 
-/// A window is asked for or opens: back to normal priority. Caches refill as the window asks for
-/// them. Any thread.
+/// A window is asked for or opens: back to normal priority. Caches refill as the window asks for them. Any thread.
 pub(crate) fn leave() {
     crate::update_quiet::window_wanted();
     if RESIDENT.swap(false, Ordering::AcqRel) {

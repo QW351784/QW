@@ -2,8 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-/// Kind of navigation. Only written to history once the background listing confirms
-/// it (first batch received).
+/// Kind of navigation. Only written to history once the background listing confirms it (first batch received).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NavKind {
     /// Regular navigation (double-click, path bar, sidebar, up).
@@ -14,8 +13,7 @@ pub enum NavKind {
     Forward,
     /// Reload the current directory without touching history.
     Refresh,
-    /// Go `steps` entries down the back (`back`) or forward stack in one step, as if Back or
-    /// Forward had been used that many times.
+    /// Go `steps` entries down the back (`back`) or forward stack in one step, as if Back or Forward had been used that many times.
     Jump {
         /// Which stack the target is on.
         back: bool,
@@ -116,8 +114,7 @@ impl History {
     }
 
     /// Takes `page` out of both stacks, for a page that can't be shown any more. `here` is the
-    /// folder the pane is on now, perhaps from the page: a step that would lead from a folder to
-    /// the same one goes too.
+    /// folder the pane is on now, perhaps from the page: a step that would lead from a folder to the same one goes too.
     pub fn forget(&mut self, page: NavPage, here: Option<&Path>) {
         for stack in [&mut self.back, &mut self.forward] {
             stack.retain(|location| *location != Location::Page(page));
@@ -140,8 +137,7 @@ impl History {
         }
     }
 
-    /// Called after a navigation succeeds. `from` is the previous location (`None` on the first
-    /// navigation at startup).
+    /// Called after a navigation succeeds. `from` is the previous location (`None` on the first navigation at startup).
     pub fn commit(&mut self, kind: NavKind, from: Option<Location>, to: &Location) {
         match kind {
             NavKind::Refresh => {}
@@ -174,8 +170,7 @@ impl History {
                 } else {
                     (&mut self.forward, &mut self.back)
                 };
-                // The same result as `steps` single steps: the location we leave and the ones
-                // passed over move to the other stack, the target is where we arrive.
+                // The same result as `steps` single steps: the location we leave and the ones passed over move to the other stack, the target is where we arrive.
                 let passed = source.split_off(source.len().saturating_sub(steps));
                 if let Some(from) = from {
                     other.push(from);
@@ -197,8 +192,7 @@ mod tests {
     const HOME: Location = Location::Page(NavPage::Home);
     const BIN: Location = Location::Page(NavPage::RecycleBin);
 
-    /// A page that is gone leaves no step that goes nowhere: not its own, and not one between the
-    /// same folder on either side of it.
+    /// A page that is gone leaves no step that goes nowhere: not its own, and not one between the same folder on either side of it.
     #[test]
     fn a_forgotten_page_leaves_no_empty_steps() {
         let (a, b) = (f("a"), f("b"));

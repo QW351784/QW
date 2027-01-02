@@ -5,8 +5,7 @@ use super::*;
 use crate::op_center::{Job, JobState, OpCenter};
 use crate::shell::BinAnswer;
 
-/// `C:\tb` with `names`, all deleted at once, of which `over` don't fit the Recycle Bin. Returns
-/// once Arke asks, with nothing deleted.
+/// `C:\tb` with `names`, all deleted at once, of which `over` don't fit the Recycle Bin. Returns once Arke asks, with nothing deleted.
 fn delete_all<'a>(
     cx: &'a mut TestAppContext,
     shell: &Arc<FakeShell>,
@@ -97,8 +96,7 @@ fn cancelling_when_some_dont_fit_deletes_nothing(cx: &mut TestAppContext) {
     });
 }
 
-/// The question says how many stay and how many go, and while it is up the card says that it
-/// waits.
+/// The question says how many stay and how many go, and while it is up the card says that it waits.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_question_counts_both_kinds(cx: &mut TestAppContext) {
@@ -166,8 +164,7 @@ fn with_nothing_that_fits_there_are_two_answers(cx: &mut TestAppContext) {
     assert_eq!(shell.ops(), [delete(&names, false)]);
 }
 
-/// While the question is up nothing is done yet, and the card's bar says so: it is empty. It was
-/// drawn a third full, as for work of an unknown length.
+/// While the question is up nothing is done yet, and the card's bar says so: it is empty. It was drawn a third full, as for work of an unknown length.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_card_is_empty_while_it_asks(cx: &mut TestAppContext) {
@@ -183,8 +180,7 @@ fn the_card_is_empty_while_it_asks(cx: &mut TestAppContext) {
 }
 
 /// The dialog opens on Cancel, as nothing it offers can be undone and nobody asked for it: Enter
-/// right after Delete deletes nothing, nor does Enter with the keyboard on the panel, and Y isn't
-/// an answer.
+/// right after Delete deletes nothing, nor does Enter with the keyboard on the panel, and Y isn't an answer.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn enter_is_a_no(cx: &mut TestAppContext) {
@@ -272,8 +268,7 @@ fn all_recycles_what_fits_and_deletes_the_rest(cx: &mut TestAppContext) {
     );
 }
 
-/// One item too big by itself: the question names it, and only its permanent delete is listed
-/// after a yes.
+/// One item too big by itself: the question names it, and only its permanent delete is listed after a yes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn one_item_too_big_is_asked_about_and_deleted(cx: &mut TestAppContext) {
@@ -298,8 +293,7 @@ fn one_item_too_big_is_asked_about_and_deleted(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), [row]);
 }
 
-/// Too big and in use in the same delete: the big one is asked about, and the in-use one still
-/// gets its error toast with Retry (for it alone).
+/// Too big and in use in the same delete: the big one is asked about, and the in-use one still gets its error toast with Retry (for it alone).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn too_big_and_in_use_ask_for_one_and_report_the_other(cx: &mut TestAppContext) {
@@ -351,8 +345,7 @@ fn cancelling_the_card_closes_the_question(cx: &mut TestAppContext) {
     assert!(shell.ops().is_empty());
 }
 
-/// An item found too big only once it was its turn (the bin's settings changed since) is kept back
-/// and asked about then.
+/// An item found too big only once it was its turn (the bin's settings changed since) is kept back and asked about then.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_item_kept_back_after_all_is_asked_about_then(cx: &mut TestAppContext) {

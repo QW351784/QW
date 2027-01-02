@@ -54,8 +54,7 @@ impl Drop for WatchGuard {
     }
 }
 
-/// Keeps the watches on some folders and inside them closed ([`Registry::hold`]); dropping it
-/// opens them again where their folders still are.
+/// Keeps the watches on some folders and inside them closed ([`Registry::hold`]); dropping it opens them again where their folders still are.
 #[must_use = "dropping it opens the watches again at once"]
 pub struct Hold<'a> {
     registry: &'a Registry,
@@ -105,8 +104,7 @@ impl Registry {
         slots.retain(|s| s.strong_count() > 0);
         slots.push(Arc::downgrade(&slot));
         drop(slots);
-        // A hold that began while this opened didn't see it: closed here instead, and opened with
-        // the others when the hold ends.
+        // A hold that began while this opened didn't see it: closed here instead, and opened with the others when the hold ends.
         if self.is_held(&slot.key) {
             let armed = slot.armed.lock().take();
             if let Some(armed) = armed {
@@ -212,8 +210,7 @@ impl Registry {
         }
     }
 
-    /// A [`Hold`] of the folders `keys` ended: the watches inside them that no other hold or
-    /// release keeps closed open again where their folders still are.
+    /// A [`Hold`] of the folders `keys` ended: the watches inside them that no other hold or release keeps closed open again where their folders still are.
     fn unhold(&self, keys: &[String]) {
         if keys.is_empty() {
             return;
@@ -255,8 +252,7 @@ impl Registry {
     }
 
     /// The removal or lock was cancelled: reopens the watches on `volume` and asks their owners to
-    /// rescan. Watches that can't be reopened stay closed, and so do those a [`Hold`] keeps
-    /// closed (until it ends). Returns how many reopened.
+    /// rescan. Watches that can't be reopened stay closed, and so do those a [`Hold`] keeps closed (until it ends). Returns how many reopened.
     pub fn rearm(&self, volume: &str) -> usize {
         if !self.released.lock().remove(volume) {
             return 0;
@@ -272,8 +268,7 @@ impl Registry {
         opened
     }
 
-    /// The volume is gone: its watches stay closed (their owners move elsewhere), and a new drive
-    /// that later gets the same letter is watched normally.
+    /// The volume is gone: its watches stay closed (their owners move elsewhere), and a new drive that later gets the same letter is watched normally.
     pub fn forget(&self, volume: &str) {
         self.released.lock().remove(volume);
     }
@@ -308,15 +303,13 @@ pub fn rearm_volume(root: &Path) -> usize {
     volume_key(root).map_or(0, |v| registry().rearm(&v))
 }
 
-/// [`Registry::hold`] on the process registry: before a file operation moves, renames or deletes
-/// `paths`.
+/// [`Registry::hold`] on the process registry: before a file operation moves, renames or deletes `paths`.
 pub fn hold<'a>(paths: impl IntoIterator<Item = &'a Path>) -> Hold<'static> {
     registry().hold(paths)
 }
 
 /// Whether a file operation is moving, renaming or deleting `path`, or a folder holding it, right
-/// now (a [`Hold`] on the process registry). What is inside changes on every step of it, so a
-/// folder size worked out meanwhile is out of date at once.
+/// now (a [`Hold`] on the process registry). What is inside changes on every step of it, so a folder size worked out meanwhile is out of date at once.
 pub fn held(path: &Path) -> bool {
     registry().is_held(&crate::path::key(path))
 }
@@ -329,8 +322,7 @@ pub fn forget_volume(root: &Path) {
 }
 
 /// Which volume a path is on: `E:` for drive letters (any case, `\\?\` too), `\\server\share`
-/// (lowercase) for network shares; the archive file's for a place in an archive. `None` for
-/// relative paths, servers and phones.
+/// (lowercase) for network shares; the archive file's for a place in an archive. `None` for relative paths, servers and phones.
 pub fn volume_key(path: &Path) -> Option<String> {
     if crate::archive_path::in_archive(path) {
         return volume_key(crate::archive_path::ArchivePath::from_path(path)?.file());
@@ -530,8 +522,7 @@ mod tests {
         assert_eq!(inside.rescans.load(Ordering::SeqCst), 3);
     }
 
-    /// A folder an operation holds, and what is inside it, is held until the hold ends; one that
-    /// only starts with its name, or holds it, isn't.
+    /// A folder an operation holds, and what is inside it, is held until the hold ends; one that only starts with its name, or holds it, isn't.
     #[cfg(windows)]
     #[test]
     fn what_an_operation_holds_is_held_until_it_ends() {
@@ -564,8 +555,7 @@ mod tests {
     }
 
     /// A drive lock cancelled during an operation reopens the drive's watches, but not those the
-    /// operation holds: they open when it ends. A hold ending while the drive is released leaves
-    /// them to the drive's rearm.
+    /// operation holds: they open when it ends. A hold ending while the drive is released leaves them to the drive's rearm.
     #[cfg(windows)]
     #[test]
     fn a_hold_and_a_volume_release_each_keep_their_watches_closed() {

@@ -1,9 +1,7 @@
-//! What a platform call failed with: [`PlatformError`], and the reasons network shares
-//! ([`NetError`]) and drives ([`EjectError`]) give.
+//! What a platform call failed with: [`PlatformError`], and the reasons network shares ([`NetError`]) and drives ([`EjectError`]) give.
 //!
 //! These carry what happened, not what to tell the user: the app turns them into its
-//! `ShellError` (`shell.rs`), whose Display is the localized text Arke shows. The Display here is
-//! plain English, for logs and test failures.
+//! `ShellError` (`shell.rs`), whose Display is the localized text Arke shows. The Display here is plain English, for logs and test failures.
 
 use std::path::PathBuf;
 

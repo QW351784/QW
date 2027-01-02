@@ -4,8 +4,7 @@
 use std::path::Path;
 
 /// The distribution, kernel and session in one line, as a bug report's "system" field takes it:
-/// `Ubuntu 24.04.1 LTS, kernel 6.8.0-45-generic, GNOME on Wayland`. Reads files: not on the UI
-/// thread.
+/// `Ubuntu 24.04.1 LTS, kernel 6.8.0-45-generic, GNOME on Wayland`. Reads files: not on the UI thread.
 pub fn describe() -> String {
     let distribution = ["/etc/os-release", "/usr/lib/os-release"]
         .iter()

@@ -36,8 +36,7 @@ fn git_commit() -> String {
 }
 
 /// What's new in an RC or nightly build: its changes aren't in the changelogs yet, so the
-/// pending changesets go into `OUT_DIR/pending_changesets.txt` (separated by a U+001E line) for
-/// `whats_new.rs`. Stable and dev builds get an empty file.
+/// pending changesets go into `OUT_DIR/pending_changesets.txt` (separated by a U+001E line) for `whats_new.rs`. Stable and dev builds get an empty file.
 fn pending_changesets(manifest: &std::path::Path, channel: &str) {
     let dir = manifest.join("../../.changeset");
     println!("cargo:rerun-if-changed={}", dir.display());
@@ -95,8 +94,7 @@ fn pack_documents(root: &Path) {
 }
 
 /// The interface texts of `locales/*.yml` for `texts.rs`: `keys.z` with every key, and for each
-/// language a file with its texts in the same order (U+0001 for one it doesn't have), listed in
-/// `languages.rs`. NUL separates them.
+/// language a file with its texts in the same order (U+0001 for one it doesn't have), listed in `languages.rs`. NUL separates them.
 fn pack_interface_texts(manifest: &Path) {
     let dir = manifest.join("locales");
     println!("cargo:rerun-if-changed={}", dir.display());
@@ -136,8 +134,7 @@ fn pack_interface_texts(manifest: &Path) {
 }
 
 /// The highlights' pictures for What's new, built into the exe: the last released version with
-/// highlights' in `assets/whats_new` (`cargo xtask version` puts them there), and for an RC or
-/// nightly build
+/// highlights' in `assets/whats_new` (`cargo xtask version` puts them there), and for an RC or nightly build
 /// also its pending highlights' in `.changeset/media`. `OUT_DIR/whats_new_media.rs` lists them as
 /// `(name, light WebP, dark WebP)` for `whats_new.rs` (`name.webp` and `name-dark.webp`).
 fn whats_new_media(manifest: &Path, channel: &str) {
@@ -202,8 +199,7 @@ fn whats_new_media(manifest: &Path, channel: &str) {
 /// DLLs that only the window (graphics, text, accessibility, networking, devices) needs are
 /// loaded on first use instead of at start. A short-lived `arke.exe` that only hands a folder to
 /// the running Arke (Win+E, opening a folder from another program, `--api`) then skips them.
-/// A delayed load that fails is an exception that ends the process, so what is here must be
-/// there or never called:
+/// A delayed load that fails is an exception that ends the process, so what is here must be there or never called:
 /// - Core DLLs every Windows has (graphics, text, window manager, common controls, crypto,
 ///   devices, shell properties, process and version info, multimedia): Windows can't run
 ///   without them.
@@ -250,8 +246,7 @@ fn delay_load() {
 }
 
 /// The checkout's git directory: `.git` itself, or in a linked worktree the folder its `.git` file
-/// names (`gitdir: ...`), which holds that worktree's own HEAD. `None` outside a checkout (a source
-/// archive).
+/// names (`gitdir: ...`), which holds that worktree's own HEAD. `None` outside a checkout (a source archive).
 fn git_dir(root: &Path) -> Option<PathBuf> {
     let dot = root.join(".git");
     if dot.is_dir() {
@@ -266,8 +261,7 @@ fn git_dir(root: &Path) -> Option<PathBuf> {
     })
 }
 
-/// Where the branches are: the git directory itself, or for a linked worktree the main checkout's,
-/// named by its `commondir` file.
+/// Where the branches are: the git directory itself, or for a linked worktree the main checkout's, named by its `commondir` file.
 fn common_dir(git: &Path) -> PathBuf {
     std::fs::read_to_string(git.join("commondir")).map_or_else(
         |_| git.to_path_buf(),
@@ -311,8 +305,7 @@ fn main() {
     // rerun the script on every build, so outside a checkout nothing is watched.
     if let Some(git) = git_dir(&manifest.join("../..")) {
         println!("cargo:rerun-if-changed={}", git.join("HEAD").display());
-        // On a branch a commit moves only that branch's ref. Watching every branch would rerun the
-        // script whenever another worktree of the same repository commits.
+        // On a branch a commit moves only that branch's ref. Watching every branch would rerun the script whenever another worktree of the same repository commits.
         if let Some(branch) = std::fs::read_to_string(git.join("HEAD"))
             .ok()
             .and_then(|head| head.strip_prefix("ref:").map(|r| r.trim().to_owned()))

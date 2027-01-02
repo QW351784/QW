@@ -1,6 +1,5 @@
 //! Settings › General: the language, how Arke starts and stays in the background (`startup.rs`
-//! draws those), and the settings' own data: the backup and "Reset all" (`reset.rs`). The
-//! portable copy's note heads this page and Integration.
+//! draws those), and the settings' own data: the backup and "Reset all" (`reset.rs`). The portable copy's note heads this page and Integration.
 
 use std::borrow::Cow;
 
@@ -40,8 +39,7 @@ pub(super) fn language(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEleme
     )
 }
 
-/// A portable copy writes nothing outside its folder: this says why what would is off (#345).
-/// Only drawn in a portable copy (`registry.rs`).
+/// A portable copy writes nothing outside its folder: this says why what would is off (#345). Only drawn in a portable copy (`registry.rs`).
 pub(super) fn portable_note(_: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     div()
         .px(theme::s_4())

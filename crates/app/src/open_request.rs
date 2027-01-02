@@ -1,5 +1,4 @@
-//! What other programs ask Arke to show: folders taken over from File Explorer, a second
-//! `arke.exe`, "Show in folder", the global hotkey and `--search`.
+//! What other programs ask Arke to show: folders taken over from File Explorer, a second `arke.exe`, "Show in folder", the global hotkey and `--search`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -83,8 +82,7 @@ fn open_line(
 }
 
 /// Logs a window or tab that came from outside Arke: a launch or another `arke.exe` handing over
-/// (`handle_open`), the Win+E hook, File Explorer's folders taken over, the notification area
-/// icon. Tabs opened inside Arke are not logged.
+/// (`handle_open`), the Win+E hook, File Explorer's folders taken over, the notification area icon. Tabs opened inside Arke are not logged.
 fn note_open(
     from: &str,
     path: Option<&Path>,
@@ -116,15 +114,13 @@ pub(crate) fn note_launch(path: Option<&Path>, page: Option<Page>, new_window: b
     note_open("first launch", path, page, new_window, false);
 }
 
-/// Logs a window or tab Arke opens for something other than a folder, from `source`: the Win+E
-/// hook, the notification area icon, a search handed over.
+/// Logs a window or tab Arke opens for something other than a folder, from `source`: the Win+E hook, the notification area icon, a search handed over.
 pub(crate) fn note_open_by(source: &str, what: &str) {
     log::info!("open from {source}: {what}");
 }
 
 /// What the resident Arke was asked to show lately through the folder verb or a second `arke.exe`:
-/// to stop a loop with the shell (#913). Requests of "Open folders in Arke" aren't counted
-/// ([`answer_taken_over`]).
+/// to stop a loop with the shell (#913). Requests of "Open folders in Arke" aren't counted ([`answer_taken_over`]).
 #[derive(Default)]
 struct RecentRequests(Repeats);
 
@@ -132,8 +128,7 @@ impl gpui::Global for RecentRequests {}
 
 /// Whether to act on a request for `target` from the folder verb or a second `arke.exe`
 /// ([`handle_open`]). One that came more than a few times within a few seconds is left alone, and
-/// logged once: Arke and the shell would otherwise hand it to each other for ever, opening a
-/// window each time (the email's `.7z`, #913).
+/// logged once: Arke and the shell would otherwise hand it to each other for ever, opening a window each time (the email's `.7z`, #913).
 fn act_on(cx: &mut App, target: &Target) -> bool {
     let key = target_key(target);
     let now = unix_ms_now();
@@ -166,8 +161,7 @@ const HAND_BACKS_FILE: &str = "hand-backs.txt";
 /// Explorer (#913). Not when it came back more than a few times within a few seconds: File
 /// Explorer handing it straight back through the folder verb would go round for ever.
 /// `Stop { first: true }` is the refusal to log. Shared by the folder verb's short-lived processes
-/// and the resident Arke through a small file; without one, each counts alone. Reads and writes
-/// that file: not for the UI thread.
+/// and the resident Arke through a small file; without one, each counts alone. Reads and writes that file: not for the UI thread.
 pub(crate) fn hand_back(target: &str) -> Repeat {
     let Some(dir) = crate::paths::local_dir() else {
         return Repeat::Go;
@@ -183,8 +177,7 @@ pub(crate) fn hand_back(target: &str) -> Repeat {
 
 /// Answers one request of "Open folders in Arke" ([`open_taken_over`]). A network folder the early
 /// path took without looking ([`platform::takeover::OpenRequest::unchecked`]) is looked at off the
-/// UI thread first ([`open_unchecked`]) and answered once that is done; requests after it don't
-/// wait for it.
+/// UI thread first ([`open_unchecked`]) and answered once that is done; requests after it don't wait for it.
 ///
 /// Every request is answered, however often the same folder comes: [`act_on`]'s count is for the
 /// folder verb, where Arke handing something to the shell can bring it straight back (#913).
@@ -284,8 +277,7 @@ async fn open_unchecked(
 /// opens here is marked (`Workspace::mark_early`). If that launcher had handed the folder over
 /// already, the window comes anyway and arrives here from the watcher like any other: while the
 /// marked tab still shows that folder, it comes forward with the window's selection instead of a
-/// second tab or window. The same happens for any other window on it then; nothing is closed
-/// without Arke showing it.
+/// second tab or window. The same happens for any other window on it then; nothing is closed without Arke showing it.
 pub(crate) fn open_taken_over(
     cx: &mut App,
     services: &Services,
@@ -365,8 +357,7 @@ pub(crate) fn open_target(
     open_target_timed(cx, services, target, select, explorer_thread, None)
 }
 
-/// [`open_target`]; a window it opens for a request that arrived at `received` is timed from then
-/// in the log.
+/// [`open_target`]; a window it opens for a request that arrived at `received` is timed from then in the log.
 fn open_target_timed(
     cx: &mut App,
     services: &Services,
@@ -393,8 +384,7 @@ fn open_target_in(
     {
         return Some(host);
     }
-    // Win+E (File Explorer's Home) with no window open: Arke starting, as "New windows open to"
-    // says (the last session, say).
+    // Win+E (File Explorer's Home) with no window open: Arke starting, as "New windows open to" says (the last session, say).
     let asked =
         (target != Target::Home || last_window(cx).is_some()).then_some(Asked { target, select });
     let window = open_explorer_window(cx, services, asked, None, Instant::now(), received)?;
@@ -408,8 +398,7 @@ fn open_target_in(
 }
 
 /// The window a folder from another program, Win+E or Arke started again open in as a tab: the
-/// one used last, else the newest. `None` (open a window) when no window is open or single window
-/// mode is off.
+/// one used last, else the newest. `None` (open a window) when no window is open or single window mode is off.
 fn tab_host(cx: &mut App) -> Option<gpui::WindowHandle<Workspace>> {
     if !settings::SettingsStore::global(cx)
         .read(cx)
@@ -440,8 +429,7 @@ fn show_in_tab(
 }
 
 /// Arke asked to open with no folder (Win+E, Arke started again): in single window mode a tab in
-/// the window used last, on what "New windows open to" says ([`fresh_tab`]); otherwise a window
-/// started like Arke itself.
+/// the window used last, on what "New windows open to" says ([`fresh_tab`]); otherwise a window started like Arke itself.
 pub(crate) fn open_fresh(cx: &mut App, services: &Services, received: Instant) -> bool {
     if let Some(host) = tab_host(cx) {
         let target = {
@@ -475,11 +463,9 @@ pub(crate) fn handle_open(
 ) -> bool {
     let started_at = instant_from_unix_ms(open.launched_unix_ms);
     let bench = open.bench.map(|mode| Bench::new(mode, open.bench_out));
-    // The sender was just started by the user or the shell and passed on its foreground right
-    // (instance.rs), which `bring_to_front` makes use of.
+    // The sender was just started by the user or the shell and passed on its foreground right (instance.rs), which `bring_to_front` makes use of.
     if let Some(page) = open.page {
-        // A request that keeps coming back opens nothing more; it counts as handled, or the
-        // sender would open a window itself.
+        // A request that keeps coming back opens nothing more; it counts as handled, or the sender would open a window itself.
         !act_on(cx, &page.target()) || open_target(cx, services, page.target(), &[], None)
     } else if bench.is_some() || open.new_window {
         open_in_front(cx, services, open.path, bench, started_at, received)
@@ -493,8 +479,7 @@ pub(crate) fn handle_open(
     }
 }
 
-/// `arke.exe --search <text>` reaching the resident Arke: a window of its own that searches the
-/// whole computer, brought to the front.
+/// `arke.exe --search <text>` reaching the resident Arke: a window of its own that searches the whole computer, brought to the front.
 pub(crate) fn handle_search(
     cx: &mut App,
     services: &Services,
@@ -515,8 +500,7 @@ pub(crate) fn handle_search(
 }
 
 /// The global hotkey (#293): the window used last comes forward with the cursor in "Search this
-/// PC" (what is typed there stays); with no window (Arke in the background) a window of its own
-/// opens for it.
+/// PC" (what is typed there stays); with no window (Arke in the background) a window of its own opens for it.
 pub(crate) fn bring_forward_to_search(cx: &mut App, services: &Services) {
     if let Some(host) = last_window(cx) {
         let shown = host.update(cx, |workspace, window, cx| {
@@ -571,8 +555,7 @@ pub(crate) fn shell_window(args: &Args) -> Option<platform::takeover::ShowInFold
 
 /// The command line for the log, a relative path in it written in full from `cwd`, as Arke reads
 /// it: the report hides names only in full paths, and a folder name split at a space came through
-/// as a bare `2025\private` (#1409). Switches (`-x`, `/select,...`), addresses (`shell:`,
-/// `file:`) and full paths stay as they are.
+/// as a bare `2025\private` (#1409). Switches (`-x`, `/select,...`), addresses (`shell:`, `file:`) and full paths stay as they are.
 fn args_as_paths(
     args: impl Iterator<Item = std::ffi::OsString>,
     cwd: Option<&Path>,
@@ -613,8 +596,7 @@ pub(crate) fn select_items(
                 view.select_in_folder(folder, shown.clone(), cx)
             });
             // Selecting in a folder that is open already must also bring the window forward (a
-            // minimized one only came back, behind the caller: #669). `raise` restores first,
-            // then activates, and returns at once for a window that is in front.
+            // minimized one only came back, behind the caller: #669). `raise` restores first, then activates, and returns at once for a window that is in front.
             if done {
                 bring_to_front(window, None);
             }
@@ -639,8 +621,7 @@ pub(crate) fn select_items(
     )
 }
 
-/// Arke's Properties window for `items` (full path, whether it is a folder), asked for by another
-/// program, brought to the front.
+/// Arke's Properties window for `items` (full path, whether it is a folder), asked for by another program, brought to the front.
 pub(crate) fn show_properties(
     cx: &mut App,
     services: &Services,
@@ -658,8 +639,7 @@ pub(crate) fn show_properties(
 mod tests {
     use super::*;
 
-    /// `arke.exe x.zip` goes into the archive, also given a path through it; a folder called like
-    /// one and any other file stay what they are (#1063).
+    /// `arke.exe x.zip` goes into the archive, also given a path through it; a folder called like one and any other file stay what they are (#1063).
     #[test]
     fn an_archive_on_the_command_line_is_gone_into() {
         let dir = tempfile::tempdir().unwrap();
@@ -738,8 +718,7 @@ mod tests {
         );
     }
 
-    /// Win+E or Arke started again with a window open: the tab goes where "New windows open to"
-    /// says, Home when that is the last tabs (they are open already).
+    /// Win+E or Arke started again with a window open: the tab goes where "New windows open to" says, Home when that is the last tabs (they are open already).
     #[test]
     fn a_tab_with_no_folder_follows_the_startup_setting() {
         use settings::StartLocation;

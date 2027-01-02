@@ -1,7 +1,6 @@
 //! Undoing a restore from the Recycle Bin: the items go back to the bin. Only where every one of
 //! them was new where it went: one that took the place of something there, or was joined with it,
-//! can't be told from it any more, and then Ctrl+Z says so and undoes nothing older either
-//! ([`UndoHistory::push_blocked`]).
+//! can't be told from it any more, and then Ctrl+Z says so and undoes nothing older either ([`UndoHistory::push_blocked`]).
 
 use crate::fast::Set as HashSet;
 use std::io;
@@ -18,8 +17,7 @@ const VERB: &str = "recycle.restore";
 pub(crate) struct Restoring {
     /// Each item's place in the bin, and where it goes.
     items: Vec<(PathBuf, PathBuf)>,
-    /// Nothing is in any of those places, the folders they are in are there, and what is put
-    /// there can go to the Recycle Bin again.
+    /// Nothing is in any of those places, the folders they are in are there, and what is put there can go to the Recycle Bin again.
     all_new: bool,
 }
 

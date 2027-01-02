@@ -29,8 +29,7 @@ enum Phase {
 }
 
 pub(crate) const SCROLL_STEP: usize = 40;
-/// A grid row is about 124px. Two rows per frame is roughly a hard wheel flick and lets thumbnails
-/// load mid-scroll.
+/// A grid row is about 124px. Two rows per frame is roughly a hard wheel flick and lets thumbnails load mid-scroll.
 pub(crate) const GRID_SCROLL_STEP: usize = 2;
 
 pub(crate) struct Bench {

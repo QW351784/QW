@@ -179,8 +179,7 @@ pub fn resize(src: &Bgra, dw: u32, dh: u32) -> Bgra {
             let a8 = (a * 255.0).round();
             let o = (y * dw + x) * 4;
             if a8 >= 1.0 && acc[3] > 1e-4 {
-                // (the colour is the filter's own premultiplied sum over its own alpha: holding the alpha inside its range must not
-                // change the colour the sum stands for)
+                // (the colour is the filter's own premultiplied sum over its own alpha: holding the alpha inside its range must not change the colour the sum stands for)
                 for (dst, v) in out.data[o..o + 3].iter_mut().zip(&acc) {
                     *dst = (v / acc[3]).round().clamp(0.0, 255.0) as u8;
                 }

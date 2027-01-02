@@ -35,23 +35,20 @@ impl Narrow {
 /// Matches kept for narrowing, one set per kind of search (#396): the last exact search's, and
 /// the last fuzzy one's ([`NameMatch::Any`] or [`NameMatch::Similar`], exact names included).
 /// An exact search can search within either (an exact match is a fuzzy match too), a fuzzy one
-/// only within fuzzy matches. Kept apart, typing on narrows both kinds when nothing matches as
-/// typed and each keystroke runs both.
+/// only within fuzzy matches. Kept apart, typing on narrows both kinds when nothing matches as typed and each keystroke runs both.
 #[derive(Default)]
 pub(super) struct Narrows {
     exact: Option<Narrow>,
     fuzzy: Option<Narrow>,
 }
 
-/// Plain name query (no filters, folders, exclusions or other syntax): can search within the
-/// previous results.
+/// Plain name query (no filters, folders, exclusions or other syntax): can search within the previous results.
 pub(super) fn can_narrow(input: &str) -> bool {
     !input.trim().is_empty()
         && !input.contains(['!', '^', '$', '\'', '\\', '/', ':', '*', '?', '|'])
 }
 
-/// Whether results can be kept for narrowing: every alphanumeric term has at least 3 chars
-/// (CJK terms are always fuzzy).
+/// Whether results can be kept for narrowing: every alphanumeric term has at least 3 chars (CJK terms are always fuzzy).
 ///
 /// Terms of 1-2 chars match as substrings, 3+ fuzzily; `re` (substring) -> `rep` (fuzzy) can
 /// match things `re` didn't, so it can't narrow. With all terms fuzzy, typing more only
@@ -63,16 +60,14 @@ pub(super) fn can_store(input: &str) -> bool {
             .all(|w| !w.is_ascii() || w.len() >= 3)
 }
 
-/// `next` extends `prev`: anything matching `next` also matches `prev` (fuzzy is subsequence
-/// matching, so more input only tightens).
+/// `next` extends `prev`: anything matching `next` also matches `prev` (fuzzy is subsequence matching, so more input only tightens).
 pub(super) fn refines(prev: &str, next: &str) -> bool {
     let prev = prev.trim();
     !prev.is_empty() && next.trim_start().starts_with(prev)
 }
 
 impl IndexService {
-    /// Runs a query (on a background thread), fuzzy with exact matches included
-    /// ([`NameMatch::Any`]). `clock` is for date filters like `dm:today`.
+    /// Runs a query (on a background thread), fuzzy with exact matches included ([`NameMatch::Any`]). `clock` is for date filters like `dm:today`.
     pub fn search(
         &self,
         input: &str,
@@ -92,8 +87,7 @@ impl IndexService {
     }
 
     /// [`IndexService::search`] with the name matching `names`, that gives up once `cancel` is set
-    /// (the user typed on and a newer query replaced this one): `None`, and the scan stops within
-    /// one chunk.
+    /// (the user typed on and a newer query replaced this one): `None`, and the scan stops within one chunk.
     pub fn search_until(
         &self,
         input: &str,
@@ -171,8 +165,7 @@ impl IndexService {
     }
 
     /// Visited items matching `input` that this index covers, read from disk: the index's top hits
-    /// may not include the copy the user opens (see [`crate::rank::frecent_hits`]). Background
-    /// threads only.
+    /// may not include the copy the user opens (see [`crate::rank::frecent_hits`]). Background threads only.
     pub fn frecent_hits(
         &self,
         input: &str,

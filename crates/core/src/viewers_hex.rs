@@ -1,8 +1,6 @@
-//! Pure parts of the hex viewer: row text (offset, 16 bytes in two groups of
-//! eight, printable ASCII) and detection of raw H.264/H.265 streams.
+//! Pure parts of the hex viewer: row text (offset, 16 bytes in two groups of eight, printable ASCII) and detection of raw H.264/H.265 streams.
 //!
-//! Ported from RustyFiles `rf-app/src/look/viewers/hex.rs` (MIT). File reading,
-//! GPUI rendering and the info-card platform probe stay in the app.
+//! Ported from RustyFiles `rf-app/src/look/viewers/hex.rs` (MIT). File reading, GPUI rendering and the info-card platform probe stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -17,8 +15,7 @@ pub const INFO_CARD: &[&str] = &[
     "exe", "dll", "sys", "ocx", "cpl", "scr", "drv", "efi", "mui", "ax", "cer", "crt", "der", "pem",
 ];
 
-/// One row: `"00000010"` offset, the bytes in two groups of eight, their
-/// printable ASCII (non-printable bytes become `·`).
+/// One row: `"00000010"` offset, the bytes in two groups of eight, their printable ASCII (non-printable bytes become `·`).
 #[must_use]
 pub fn row_text(bytes: &[u8], row: usize) -> (String, String, String) {
     let start = row.saturating_mul(ROW);
@@ -64,8 +61,7 @@ fn looks_like_text(head: &[u8]) -> bool {
     control * 20 <= sample.len()
 }
 
-/// Whether the hex viewer should open a file: a non-empty binary that is not
-/// an info-card extension, an ELF file or an app package.
+/// Whether the hex viewer should open a file: a non-empty binary that is not an info-card extension, an ELF file or an app package.
 pub fn handles(is_file: bool, head: &[u8], ext: &str, app_package: bool) -> bool {
     is_file
         && !head.is_empty()
@@ -77,8 +73,7 @@ pub fn handles(is_file: bool, head: &[u8], ext: &str, app_package: bool) -> bool
 
 /// Whether `bytes` are a raw H.264 or H.265 Annex B stream with no container.
 ///
-/// It must begin with a start code; the codec comes from a parameter set or an
-/// access unit delimiter anywhere in `bytes`, so streams that start with a
+/// It must begin with a start code; the codec comes from a parameter set or an access unit delimiter anywhere in `bytes`, so streams that start with a
 /// slice are still recognised when their parameter sets appear later.
 #[must_use]
 pub fn raw_video_stream(bytes: &[u8]) -> Option<&'static str> {

@@ -1,6 +1,5 @@
 //! Operation center in the top bar: a progress ring button that shows while file operations run or
-//! just finished, opening a list. State lives in `op_center.rs` (global, shared by all tabs); this
-//! only draws.
+//! just finished, opening a list. State lives in `op_center.rs` (global, shared by all tabs); this only draws.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -30,24 +29,20 @@ fn panel_max_h() -> gpui::Pixels {
     crate::theme::scaled_px(440.)
 }
 /// How much more readily a job title's name shrinks than the words after it (flex shrink
-/// factors): so much that they don't give up even a fraction of a pixel (which would cut their
-/// last letter) while the name can still shrink.
+/// factors): so much that they don't give up even a fraction of a pixel (which would cut their last letter) while the name can still shrink.
 const NAME_GIVES_WAY: f32 = 1_000_000.;
-/// A job title's name longer than this many characters can shrink to a few letters and "…";
-/// a shorter one is about that wide already and keeps its width.
+/// A job title's name longer than this many characters can shrink to a few letters and "…"; a shorter one is about that wide already and keeps its width.
 const NAME_KEEPS_CHARS: usize = 6;
 /// Length of the spinning arc while the total is unknown (in turns)
 const SPINNER_SWEEP: f32 = 0.25;
 /// Time for one full turn (ms)
 const SPINNER_PERIOD_MS: u128 = 1200;
-/// Time between ring frames while it moves: about 30 fps. Each frame redraws the whole window, so
-/// the ring doesn't follow the display's refresh rate.
+/// Time between ring frames while it moves: about 30 fps. Each frame redraws the whole window, so the ring doesn't follow the display's refresh rate.
 const RING_FRAME: Duration = Duration::from_millis(33);
 /// Share of the gap to the real progress the ring covers each frame
 const RING_EASE: f32 = 0.35;
 
-/// Progress ring state of one Explorer: where the ring is drawn now, and whether its next frame is
-/// already scheduled.
+/// Progress ring state of one Explorer: where the ring is drawn now, and whether its next frame is already scheduled.
 #[derive(Default)]
 pub(crate) struct RingState {
     shown: Cell<f32>,
@@ -151,8 +146,7 @@ impl Explorer {
         (start, sweep, paused)
     }
 
-    /// The ring's start and length for this frame (`overall`: progress, `None` while unknown),
-    /// scheduling the next frame while it moves.
+    /// The ring's start and length for this frame (`overall`: progress, `None` while unknown), scheduling the next frame while it moves.
     fn ring_frame(&self, overall: Option<f32>, cx: &mut Context<Self>) -> (f32, f32) {
         let now_ms = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -179,8 +173,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Dismisses the list (its button or a click outside): it fades out. Returns whether it was
-    /// open.
+    /// Dismisses the list (its button or a click outside): it fades out. Returns whether it was open.
     fn close_ops(&mut self, cx: &mut Context<Self>) -> bool {
         if !std::mem::take(&mut self.ops_list.open) {
             return false;
@@ -190,8 +183,7 @@ impl Explorer {
         true
     }
 
-    /// Top bar button plus its open list, with the line a screen reader is told of the jobs
-    /// ([`crate::op_news`]); takes no space when there are no jobs.
+    /// Top bar button plus its open list, with the line a screen reader is told of the jobs ([`crate::op_news`]); takes no space when there are no jobs.
     pub(super) fn render_op_center(
         &self,
         window: &Window,
@@ -275,8 +267,7 @@ impl Explorer {
         let button = button(ring, unseen, open, tip, speed, cx);
         let viewport = window.viewport_size();
         // A short window: the list ends above the window's edge (and scrolls) rather than being
-        // pushed up over its own button. It opens under the button, which is centered in the
-        // title row.
+        // pushed up over its own button. It opens under the button, which is centered in the title row.
         let top = (theme::h_bar() + theme::h_ctl()) / 2. + theme::s_4();
         let max_h = panel_max_h()
             .min(viewport.height - top - theme::s_8())
@@ -319,8 +310,7 @@ impl Explorer {
         Some(Self::op_center_with(button, Some(scrim), panel))
     }
 
-    /// The button with its list (open, or fading out) under it, right-aligned and kept inside the
-    /// window; `scrim` closes it on a click elsewhere.
+    /// The button with its list (open, or fading out) under it, right-aligned and kept inside the window; `scrim` closes it on a click elsewhere.
     fn op_center_with(
         button: gpui::Stateful<gpui::Div>,
         scrim: Option<gpui::Deferred>,
@@ -350,8 +340,7 @@ impl Explorer {
 }
 
 /// Top bar button: a ring while running (`ring`: its start and length in turns, and whether every
-/// job running is paused, which greys it as their bars are), a check when done, and a dot if
-/// something finished while the list was closed.
+/// job running is paused, which greys it as their bars are), a check when done, and a dot if something finished while the list was closed.
 fn button(
     ring: Option<(f32, f32, bool)>,
     unseen: Option<bool>,
@@ -418,8 +407,7 @@ fn button(
 }
 
 /// The open list: the header (title, "Pause queue", "Clear finished"), a hairline, then one row
-/// per job (newest first) with a hairline between rows. The header and the rows share one inset,
-/// so their left and right edges line up.
+/// per job (newest first) with a hairline between rows. The header and the rows share one inset, so their left and right edges line up.
 fn panel(
     rows: Vec<Row>,
     max_h: gpui::Pixels,
@@ -458,8 +446,7 @@ fn panel(
 
 /// The title with the queue's buttons. They are always both there, greyed out while they have
 /// nothing to act on, so the header reads the same whatever the list holds. When a language's
-/// labels don't fit beside the title, the buttons move to a line of their own below it, kept at
-/// the right edge.
+/// labels don't fit beside the title, the buttons move to a line of their own below it, kept at the right edge.
 fn header(
     can_pause: bool,
     paused: bool,
@@ -510,8 +497,7 @@ fn rule(selector: String) -> gpui::Div {
 
 /// One job (`ix`: its place in the list): the icon, then the title, status line and progress
 /// bar, then its button (Cancel, with Pause before it while it runs; Retry, Undo or Redo) or a
-/// check. The icon and the buttons are centered on the text between them, so they sit with the
-/// job rather than on its first line.
+/// check. The icon and the buttons are centered on the text between them, so they sit with the job rather than on its first line.
 #[expect(
     clippy::too_many_lines,
     reason = "one job row: icon, text, bar and each button, read top to bottom"
@@ -536,8 +522,7 @@ fn job_row(ix: usize, mut row: Row, cx: &mut Context<Explorer>) -> AnyElement {
                 .child(cancel_button(ix, &row, cx))
                 .into_any_element(),
         ),
-        // Failed on some items: Retry those (what was done, if anything, stays undoable via
-        // Ctrl+Z).
+        // Failed on some items: Retry those (what was done, if anything, stays undoable via Ctrl+Z).
         JobState::Failed(_) if row.retry => Some(retry_button(ix, row.id, cx)),
         // Finished and still undoable: Undo, the same as Ctrl+Z but for this operation.
         _ if row.undo.is_some() => row.undo.map(|undo| undo_button(ix, row.id, undo, cx)),
@@ -680,8 +665,7 @@ fn failures_list(job: usize, list: &crate::shell::FailureList) -> AnyElement {
 
 /// A job's title on one line. When it doesn't fit, a long name gives way to "…" first, down to
 /// `theme::s_32()` (a few letters); then the words between the name and the count do (a long
-/// "and others to Recycle Bin"). The operation before the name, and the count with what follows
-/// it, never shrink, so "(4 items)" always shows.
+/// "and others to Recycle Bin"). The operation before the name, and the count with what follows it, never shrink, so "(4 items)" always shows.
 fn title_line(ix: usize, title: TitleParts) -> impl IntoElement {
     let TitleParts {
         before,
@@ -723,8 +707,7 @@ fn title_line(ix: usize, title: TitleParts) -> impl IntoElement {
         }))
 }
 
-/// A quiet text button (Cancel, Undo, Pause queue): a subtle button, the same in the header and
-/// the rows. Greyed out and inert unless `enabled`.
+/// A quiet text button (Cancel, Undo, Pause queue): a subtle button, the same in the header and the rows. Greyed out and inert unless `enabled`.
 fn text_button(
     id: impl Into<gpui::ElementId>,
     label: String,
@@ -779,8 +762,7 @@ fn cancel_button(ix: usize, row: &Row, cx: &mut Context<Explorer>) -> AnyElement
     .into_any_element()
 }
 
-/// Pause on a running row, before its Cancel, or Resume while it is `paused`: a word, as Cancel
-/// and Retry are, and as on the job's toast.
+/// Pause on a running row, before its Cancel, or Resume while it is `paused`: a word, as Cancel and Retry are, and as on the job's toast.
 fn pause_job_button(ix: usize, row: &Row, paused: bool, cx: &mut Context<Explorer>) -> AnyElement {
     let progress = Arc::clone(&row.progress);
     let label = if paused {
@@ -821,8 +803,7 @@ fn retry_button(ix: usize, row: u64, cx: &mut Context<Explorer>) -> AnyElement {
 
 /// A job whose card asks to run items as administrator (#586), the same as its toast: the UAC
 /// shield, the sentence naming what and where, and under it how many items wait (or the item's
-/// name) or that the system's prompt waits; Continue (and Skip, for several items) while it asks.
-/// Neutral, not red: it asks, it isn't a failure yet.
+/// name) or that the system's prompt waits; Continue (and Skip, for several items) while it asks. Neutral, not red: it asks, it isn't a failure yet.
 fn admin_row(
     ix: usize,
     row: Row,
@@ -888,8 +869,7 @@ fn admin_row(
                 .child(crate::components::uac_shield(theme::icon())),
         )
         .child(
-            // Like the toast's card: the whole sentence, then its line with the answers beside it
-            // (under it, at the right, when the two don't fit).
+            // Like the toast's card: the whole sentence, then its line with the answers beside it (under it, at the right, when the two don't fit).
             div()
                 .debug_selector(move || format!("op-center-row-{ix}-text"))
                 .flex_1()
@@ -954,8 +934,7 @@ fn redo_button(ix: usize, row: u64, redo: u64, cx: &mut Context<Explorer>) -> An
 }
 
 /// "Pause queue" / "Resume": holds jobs that haven't started. Pause only matters while something
-/// is running or waiting (`enabled`), or to resume. A running job can't be paused halfway
-/// (Windows' copy engine), so the tooltip says that it finishes first.
+/// is running or waiting (`enabled`), or to resume. A running job can't be paused halfway (Windows' copy engine), so the tooltip says that it finishes first.
 fn pause_button(enabled: bool, paused: bool, cx: &mut Context<Explorer>) -> AnyElement {
     let label = if paused {
         t!("ops.queue_resume")
@@ -981,8 +960,7 @@ fn pause_button(enabled: bool, paused: bool, cx: &mut Context<Explorer>) -> AnyE
 }
 
 /// Ring: a thin track with the done portion on top, or a short spinning arc while the total is
-/// unknown. Both are SVG layers (see `assets::ring_arc`), drawn as sprites: vector paths would
-/// need a window-sized multisampled texture each frame.
+/// unknown. Both are SVG layers (see `assets::ring_arc`), drawn as sprites: vector paths would need a window-sized multisampled texture each frame.
 fn ring(start: f32, sweep: f32, paused: bool) -> impl IntoElement {
     let layer = |path: SharedString| {
         svg()

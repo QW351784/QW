@@ -1,7 +1,6 @@
 //! `arke --check-listing <folder> [--out <file>]`: lists every folder below `<folder>` the way
 //! Arke does and the way std does, and compares the two item by item
-//! ([`arke_core::listing_check`], which says what it leaves out). For checking a drive or a file
-//! system that behaves unlike the others.
+//! ([`arke_core::listing_check`], which says what it leaves out). For checking a drive or a file system that behaves unlike the others.
 //!
 //! - It only reads folders, and starts nothing else: no window, log file or resident process.
 //! - How far it is goes to the launching terminal now and then; the result too, and to the end of
@@ -160,8 +159,7 @@ mod tests {
         );
     }
 
-    /// A folder the two ways agree on is a success and lands in the file; nothing to compare
-    /// isn't one.
+    /// A folder the two ways agree on is a success and lands in the file; nothing to compare isn't one.
     #[test]
     fn the_exit_code_tells_whether_all_is_well() {
         let tmp_dir = tempfile::tempdir().unwrap();

@@ -1,5 +1,4 @@
-//! GPUI tests for virtual files dropped from other programs (#206): Outlook attachments,
-//! browser images, files in zip folders.
+//! GPUI tests for virtual files dropped from other programs (#206): Outlook attachments, browser images, files in zip folders.
 
 use super::*;
 use crate::platform::windows::inject_drop as inject;
@@ -105,8 +104,7 @@ fn virtual_files_dropped_on_a_folder_land_there(cx: &mut TestAppContext) {
     view.update(cx, |v, _| assert_eq!(v.error, None));
 }
 
-/// Virtual files dropped on a folder's row (out of a zip folder onto a folder beside it) land
-/// in that folder, as files on disk do, not in the folder shown.
+/// Virtual files dropped on a folder's row (out of a zip folder onto a folder beside it) land in that folder, as files on disk do, not in the folder shown.
 #[gpui::test]
 fn virtual_files_dropped_on_a_folder_row_land_in_it(cx: &mut TestAppContext) {
     let _com = crate::platform::windows::virtual_drop::ComThread::init();
@@ -140,8 +138,7 @@ fn virtual_files_dropped_on_a_folder_row_land_in_it(cx: &mut TestAppContext) {
 }
 
 /// Virtual files dropped on a shortcut to a folder land in that folder (#1786), also before the
-/// shortcut is read: their program hands them over only while the drop is handled, so they are
-/// taken then, and written once the folder is known.
+/// shortcut is read: their program hands them over only while the drop is handled, so they are taken then, and written once the folder is known.
 #[gpui::test]
 fn virtual_files_dropped_on_an_unread_shortcut_land_in_its_folder(cx: &mut TestAppContext) {
     let _com = crate::platform::windows::virtual_drop::ComThread::init();
@@ -188,8 +185,7 @@ fn virtual_files_dropped_on_an_unread_shortcut_land_in_its_folder(cx: &mut TestA
 
 /// The same drop right after a key was pressed (a folder just named with New folder and Enter):
 /// a drag from another program sends no mouse moves of the window's own, and the window took
-/// the last input to still be the keyboard, under which nothing counts as hovered, so the drop
-/// landed nowhere until the mouse was used in the window.
+/// the last input to still be the keyboard, under which nothing counts as hovered, so the drop landed nowhere until the mouse was used in the window.
 #[gpui::test]
 fn virtual_files_dropped_right_after_typing_land_in_the_folder(cx: &mut TestAppContext) {
     let _com = crate::platform::windows::virtual_drop::ComThread::init();
@@ -223,8 +219,7 @@ fn virtual_files_dropped_right_after_typing_land_in_the_folder(cx: &mut TestAppC
     assert_eq!(dest, Path::new(r"C:\a\sub"));
 }
 
-/// One file dropped is one item done, though it is written to Arke's folder first and then
-/// moved, and the move counts it too (#456).
+/// One file dropped is one item done, though it is written to Arke's folder first and then moved, and the move counts it too (#456).
 #[gpui::test]
 fn one_virtual_file_dropped_is_one_item_done(cx: &mut TestAppContext) {
     use crate::op_center::{JobState, OpCenter};
@@ -335,8 +330,7 @@ fn virtual_files_on_the_clipboard_are_pasted(cx: &mut TestAppContext) {
     view.update(cx, |v, _| assert_eq!(v.error, None));
 }
 
-/// Files listed on disk (`CF_HDROP`) paste the way they always did, even when virtual files
-/// are offered too.
+/// Files listed on disk (`CF_HDROP`) paste the way they always did, even when virtual files are offered too.
 #[gpui::test]
 fn files_on_disk_are_pasted_before_virtual_ones(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -458,8 +452,7 @@ fn a_file_dragged_out_of_a_browser_lands_as_that_file(cx: &mut TestAppContext) {
 }
 
 /// A drag that hands over its files only once the drop has returned (a browser downloading what
-/// a web page dragged out, with no link to offer besides) is taken like virtual files, not
-/// turned away.
+/// a web page dragged out, with no link to offer besides) is taken like virtual files, not turned away.
 #[test]
 fn files_made_after_the_drop_are_taken_like_virtual_ones() {
     let _com = crate::platform::windows::virtual_drop::ComThread::init();
@@ -473,8 +466,7 @@ fn files_made_after_the_drop_are_taken_like_virtual_ones() {
     );
 }
 
-/// A drag whose source lists files on disk and hands them over, but says it has none when only
-/// asked (a file transfer program), drops those files (#699).
+/// A drag whose source lists files on disk and hands them over, but says it has none when only asked (a file transfer program), drops those files (#699).
 #[test]
 fn files_a_source_denies_having_are_dropped() {
     let _com = crate::platform::windows::virtual_drop::ComThread::init();
@@ -486,8 +478,7 @@ fn files_a_source_denies_having_are_dropped() {
 /// Live:the data object File Explorer itself makes for items inside a zip folder (what a drag
 /// out of a zip hands over), read on a single-threaded apartment like Arke's window thread,
 /// which keeps handling messages while the worker reads through it; and the one a paste of them
-/// reads, made again from their shell items (the clipboard's copy refuses their contents). Only
-/// this test's own temp folder is touched.
+/// reads, made again from their shell items (the clipboard's copy refuses their contents). Only this test's own temp folder is touched.
 ///
 /// Run with `cargo nextest run -p arke-app --run-ignored only -E 'test(zip_folder)'`.
 #[test]
@@ -542,8 +533,7 @@ fn zip_folder_items_are_taken_like_a_drop() {
                 .is_some_and(crate::platform::sys::is_virtual_drop),
             "a zip item is handed over as a virtual file: {paths:?}"
         );
-        // What a paste reads instead of the clipboard's copy of the data object: the one its
-        // shell items give.
+        // What a paste reads instead of the clipboard's copy of the data object: the one its shell items give.
         let pasted = crate::platform::windows::virtual_drop::from_shell_items(&dragged)
             .expect("a zip item's shell items give a data object with virtual files");
         for (how, data) in [("drop", dragged), ("paste", pasted)] {
@@ -560,14 +550,12 @@ fn zip_folder_items_are_taken_like_a_drop() {
                     drop.extract(&stage, &progress)
                 })
             };
-            // Keep handling messages, as Arke's window thread does, while the worker calls back
-            // into this apartment.
+            // Keep handling messages, as Arke's window thread does, while the worker calls back into this apartment.
             while !worker.is_finished() {
                 let mut msg = MSG::default();
                 // SAFETY: plain message pumping on this thread; msg is a valid out pointer.
                 while unsafe { PeekMessageW(&raw mut msg, None, 0, 0, PM_REMOVE) }.as_bool() {
-                    // Only says whether a character message was posted; nothing to do either way.
-                    // SAFETY: msg came from PeekMessageW.
+                    // Only says whether a character message was posted; nothing to do either way. SAFETY: msg came from PeekMessageW.
                     let _ = unsafe { TranslateMessage(&raw const msg) };
                     // SAFETY: msg came from PeekMessageW.
                     unsafe { DispatchMessageW(&raw const msg) };

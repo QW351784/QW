@@ -16,8 +16,7 @@ pub struct Probe<'a> {
     pub visible: bool,
     /// `IsIconic` reported true.
     pub minimized: bool,
-    /// Hidden by DWM although "visible" (a window on another virtual desktop, a suspended
-    /// app's frame).
+    /// Hidden by DWM although "visible" (a window on another virtual desktop, a suspended app's frame).
     pub cloaked: bool,
     /// Has `WS_EX_TOOLWINDOW`.
     pub tool_window: bool,
@@ -34,19 +33,16 @@ pub struct Probe<'a> {
 }
 
 /// Whether the window-pick mode may select the window. Desktop shells (`Progman`, `WorkerW`),
-/// hidden/minimized/cloaked windows, our covers, untitled tool/never-activated helpers and
-/// slivers smaller than 8 by 8 pixels are rejected.
+/// hidden/minimized/cloaked windows, our covers, untitled tool/never-activated helpers and slivers smaller than 8 by 8 pixels are rejected.
 pub fn accept(p: &Probe) -> bool {
     if !p.visible || p.minimized || p.cloaked || p.is_cover {
         return false;
     }
-    // The desktop itself (its icons window and wallpaper host) is not "a window" to snip:
-    // the region mode takes it.
+    // The desktop itself (its icons window and wallpaper host) is not "a window" to snip: the region mode takes it.
     if matches!(p.class, "Progman" | "WorkerW") {
         return false;
     }
-    // Tool windows without a title are the invisible helpers programs keep (and our own
-    // islands): nothing to point at.
+    // Tool windows without a title are the invisible helpers programs keep (and our own islands): nothing to point at.
     if (p.tool_window || p.no_activate) && !p.has_title {
         return false;
     }

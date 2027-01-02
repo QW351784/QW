@@ -1,21 +1,18 @@
 //! The photo wall's masonry (#289), without GPUI: where each picture goes, which are on screen,
-//! which the marquee reaches and where the arrow keys go. Plain `f32` logical pixels, so it can be
-//! tested without a window.
+//! which the marquee reaches and where the arrow keys go. Plain `f32` logical pixels, so it can be tested without a window.
 //!
 //! The pictures go into the columns from left to right, over and over, each as wide as its column
 //! and as tall as its own shape asks: nothing is cropped, and since every height comes from the
 //! shape alone, laying out never waits for a picture. A column that is well ahead of the shortest
 //! one sits a turn out ([`SLACK`]), so the columns stay about even and the list's order still reads
 //! from left to right (#1545). CSS masonry (grid lanes) does the same with its `flow-tolerance`;
-//! always taking the shortest column puts the next picture now here, now there. The columns fill
-//! the width exactly (their count from the size asked for).
+//! always taking the shortest column puts the next picture now here, now there. The columns fill the width exactly (their count from the size asked for).
 
 /// How far a column may be ahead of the shortest one and still take its turn, in column widths.
 /// An upright picture beside a landscape one is within it; a phone's screenshot isn't.
 const SLACK: f32 = 0.75;
 
-/// Shapes past these are drawn letterboxed in a tile of this shape, so a panorama doesn't become a
-/// sliver and a tall strip doesn't fill the screen.
+/// Shapes past these are drawn letterboxed in a tile of this shape, so a panorama doesn't become a sliver and a tall strip doesn't fill the screen.
 pub(crate) const MIN_ASPECT: f32 = 1. / 3.;
 pub(crate) const MAX_ASPECT: f32 = 3.;
 
@@ -81,8 +78,7 @@ pub(crate) enum Vertical {
     Down,
 }
 
-/// The shape a picture is drawn in: its own (width over height), kept between [`MIN_ASPECT`] and
-/// [`MAX_ASPECT`]; `fallback` when it isn't known (yet).
+/// The shape a picture is drawn in: its own (width over height), kept between [`MIN_ASPECT`] and [`MAX_ASPECT`]; `fallback` when it isn't known (yet).
 pub(crate) fn tile_aspect(aspect: Option<f32>, fallback: f32) -> f32 {
     let aspect = aspect
         .filter(|a| a.is_finite() && *a > 0.)
@@ -105,8 +101,7 @@ fn columns_in(frame: &Frame) -> (usize, f32) {
 pub(crate) enum Place {
     /// It was item `.0` of the last list: it keeps its column and its turn in it.
     Was(usize),
-    /// It comes back where it was before it went (an undone delete): in column `column`, under
-    /// item `under` of the new list, or at the top.
+    /// It comes back where it was before it went (an undone delete): in column `column`, under item `under` of the new list, or at the top.
     Back { column: usize, under: Option<usize> },
     /// It is new.
     New,
@@ -117,8 +112,7 @@ pub(crate) enum Place {
 /// one move, but for the ones at the wall's end, which are laid out again to leave no holes there
 /// ([`lift_end`]). A new picture goes to the highest place among the ones before it, in one column
 /// ([`place_new`]); from `end` on (past the last picture that stays; what stays after it isn't a
-/// picture), they go on from the last one as [`masonry`] does. `None` when `frame` doesn't take the
-/// same columns.
+/// picture), they go on from the last one as [`masonry`] does. `None` when `frame` doesn't take the same columns.
 pub(crate) fn rearrange(
     old: &Wall,
     places: &[Place],
@@ -180,8 +174,7 @@ pub(crate) fn rearrange(
         }
     }
     // Only where pictures went, or came among the others, can a column end out of line. New ones
-    // at the end keep the columns even by themselves, and a header read that gave a picture its
-    // shape moves none to another column.
+    // at the end keep the columns even by themselves, and a header read that gave a picture its shape moves none to another column.
     let stayed = places.iter().filter(|p| matches!(p, Place::Was(_)));
     let went = stayed.count() < old.len();
     let came_among = places.iter().take(end).any(|p| !matches!(p, Place::Was(_)));
@@ -197,8 +190,7 @@ pub(crate) fn rearrange(
 /// The wall `old` of the same items, whose shapes are being read, with any more after them: the
 /// first `keep` stay in their columns (they have been looked at), the others are laid out as
 /// [`masonry`] would go on from there. With nothing kept it is what [`masonry`] gives, so a folder looks the same whether its
-/// shapes were known from the start or came in one by one. `None` when `frame` doesn't take the
-/// same columns.
+/// shapes were known from the start or came in one by one. `None` when `frame` doesn't take the same columns.
 pub(crate) fn settle(old: &Wall, keep: usize, aspects: &[f32], frame: &Frame) -> Option<Wall> {
     let (cols, col_w) = columns_in(frame);
     if cols != old.columns.len() || old.len() > aspects.len() {
@@ -216,8 +208,7 @@ pub(crate) fn settle(old: &Wall, keep: usize, aspects: &[f32], frame: &Frame) ->
 
 /// Takes the items that start below the end of the shortest column off `columns`, into `appended`
 /// in list order, for the shortest columns. Where a picture went, its column ends higher than the
-/// others, and one that came pushes its column's last down alone: both left holes at the wall's
-/// end (#1148).
+/// others, and one that came pushes its column's last down alone: both left holes at the wall's end (#1148).
 fn lift_end(
     columns: &mut [Vec<u32>],
     appended: &mut Vec<usize>,
@@ -250,8 +241,7 @@ fn lift_end(
 
 /// A new item `n` among the others: in each column, the place after the last item there that comes
 /// before `n` in the list; it goes into the column where that place is highest, under that item,
-/// and only that column moves down. Many new ones in a row spread over the columns. From `end` on,
-/// they are saved in `appended`.
+/// and only that column moves down. Many new ones in a row spread over the columns. From `end` on, they are saved in `appended`.
 fn place_new(
     columns: &mut [Vec<u32>],
     column_of: &mut [Option<u32>],
@@ -289,13 +279,11 @@ fn place_new(
 enum Fill {
     /// The next one to the right, as [`masonry`] goes on from the item before them.
     InTurn,
-    /// The shortest one, the leftmost of equal ones: evens out columns that pictures went from or
-    /// came into.
+    /// The shortest one, the leftmost of equal ones: evens out columns that pictures went from or came into.
     Shortest,
 }
 
-/// The column after `last` (from the first one when there is none) that isn't more than `slack`
-/// ahead of the shortest.
+/// The column after `last` (from the first one when there is none) that isn't more than `slack` ahead of the shortest.
 fn next_column(heights: &[f32], last: Option<usize>, slack: f32) -> usize {
     let cols = heights.len();
     let most = heights.iter().copied().fold(f32::INFINITY, f32::min) + slack;
@@ -427,8 +415,7 @@ impl Wall {
         hits
     }
 
-    /// The first item (in list order) of those crossing the line `y`, or the first below it: what
-    /// the top of the screen shows.
+    /// The first item (in list order) of those crossing the line `y`, or the first below it: what the top of the screen shows.
     pub(crate) fn first_at(&self, y: f32) -> Option<usize> {
         self.columns
             .iter()
@@ -476,8 +463,7 @@ impl Wall {
             .map(|(_, i)| i)
     }
 
-    /// Page Up or Down from `from`, `by` down (negative: up): the picture in the same column at
-    /// that height, or the column's last or first one past its end.
+    /// Page Up or Down from `from`, `by` down (negative: up): the picture in the same column at that height, or the column's last or first one past its end.
     pub(crate) fn page(&self, from: usize, by: f32) -> usize {
         let (Some(here), Some(&c)) = (self.cells.get(from), self.column_of.get(from)) else {
             return from;
@@ -515,8 +501,7 @@ mod tests {
         }
     }
 
-    /// The pictures go into the columns from left to right, over and over; only a column well ahead
-    /// of the shortest is passed over (#1545).
+    /// The pictures go into the columns from left to right, over and over; only a column well ahead of the shortest is passed over (#1545).
     #[test]
     fn pictures_run_from_left_to_right() {
         let f = frame(412., 100.);
@@ -563,8 +548,7 @@ mod tests {
         assert!(settle(&start, 0, &shapes, &frame(308., 100.)).is_none());
     }
 
-    /// Each picture keeps its shape, and the columns fill the width: 4 columns of 100 at 412 wide
-    /// with 4 px gaps.
+    /// Each picture keeps its shape, and the columns fill the width: 4 columns of 100 at 412 wide with 4 px gaps.
     #[test]
     fn pictures_keep_their_own_shape() {
         // Portrait, landscape, square, landscape, then one more.
@@ -581,8 +565,7 @@ mod tests {
         assert_eq!(wall.height, 200.);
     }
 
-    /// A narrow list still gets one column, as wide as it is; columns get wider rather than leave
-    /// a gap at the end.
+    /// A narrow list still gets one column, as wide as it is; columns get wider rather than leave a gap at the end.
     #[test]
     fn the_columns_fill_the_width() {
         let one = masonry(&[1.], &frame(80., 200.));
@@ -705,8 +688,7 @@ mod tests {
         }
     }
 
-    /// New pictures past the end go where a fresh layout would put them; one in the middle goes to
-    /// the highest place under the ones before it. Nothing else moves.
+    /// New pictures past the end go where a fresh layout would put them; one in the middle goes to the highest place under the ones before it. Nothing else moves.
     #[test]
     fn new_pictures_go_under_the_one_before_or_at_the_end() {
         let f = frame(308., 100.);
@@ -820,8 +802,7 @@ mod tests {
         assert_eq!(wall.step(1, Vertical::Up), None, "the top");
         // Below the short ones' column end there's nothing; from the tall one neither.
         assert_eq!(wall.step(0, Vertical::Down), None);
-        // 0 in column 0 (125 tall); 1 in column 1 (33 tall), 2 under it in column 1 (which ends at
-        // 141 then); 3 under 0 in column 0, at 129.
+        // 0 in column 0 (125 tall); 1 in column 1 (33 tall), 2 under it in column 1 (which ends at 141 then); 3 under 0 in column 0, at 129.
         let wall = masonry(&[0.8, 3., 1., 1.], &frame(204., 100.));
         assert_eq!((wall.cells[3].x, wall.cells[3].y), (0., 129.));
         assert_eq!(wall.step(0, Vertical::Down), Some(3));

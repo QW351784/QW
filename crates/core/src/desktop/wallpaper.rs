@@ -292,8 +292,7 @@ pub fn sniff_format(head: &[u8]) -> Option<&'static str> {
 }
 
 /// `WM_SETTINGCHANGE` carries `SPI_SETDESKWALLPAPER` (0x14) in `wParam` when the wallpaper was set through the system parameters call
-/// (standard behaviour, UNVERIFIED on this build). A window that gets the message asks for a fresh read; it does not trust the
-/// message to say what changed.
+/// (standard behaviour, UNVERIFIED on this build). A window that gets the message asks for a fresh read; it does not trust the message to say what changed.
 pub fn is_wallpaper_setting_change(wparam: usize) -> bool {
     wparam == 0x14
 }
@@ -311,8 +310,7 @@ pub enum Cause {
     Manual,
 }
 
-/// The keys whose change means the wallpaper may have changed. `RegNotifyChangeKeyValue` watches a key and (with the sub-tree flag)
-/// everything under it.
+/// The keys whose change means the wallpaper may have changed. `RegNotifyChangeKeyValue` watches a key and (with the sub-tree flag) everything under it.
 pub const WATCHED_KEYS: [&str; 3] = [KEY_DESKTOP, KEY_WALLPAPERS, KEY_VIRTUAL_DESKTOPS];
 
 /// Size and modification time of a file, for change detection.
@@ -330,8 +328,7 @@ pub trait Stamper {
     fn stamp(&self, path: &Path) -> Option<FileStamp>;
 }
 
-/// What differs between two reads.
-/// What differs between two reads.
+/// What differs between two reads. What differs between two reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[expect(
     clippy::struct_excessive_bools,

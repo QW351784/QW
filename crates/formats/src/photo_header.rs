@@ -1,10 +1,8 @@
-//! A picture's shape and the day it was taken, from its first bytes (#289): what the photo wall
-//! lays its pictures out with before any of them is decoded.
+//! A picture's shape and the day it was taken, from its first bytes (#289): what the photo wall lays its pictures out with before any of them is decoded.
 //!
 //! Only headers are read, a few small reads per file whatever its size: a JPEG's segments up to
 //! its frame header (its EXIF block among them), a PNG's header and chunks before the image data,
-//! a WebP's chunks, a GIF's or BMP's fixed header, a JPEG XL's codestream header (#1661), the
-//! start of a TIFF or a camera's raw file.
+//! a WebP's chunks, a GIF's or BMP's fixed header, a JPEG XL's codestream header (#1661), the start of a TIFF or a camera's raw file.
 //! The orientation EXIF gives is applied, so the size is the one the picture is shown at.
 //! Formats it doesn't know, and damaged headers, give `None`; nothing panics.
 
@@ -61,8 +59,7 @@ pub struct JpegInfo {
 }
 
 impl JpegInfo {
-    /// Whether an ordinary decoder shows it as a picture: baseline or progressive, gray or
-    /// colour. A camera's raw data in a lossless JPEG is not one.
+    /// Whether an ordinary decoder shows it as a picture: baseline or progressive, gray or colour. A camera's raw data in a lossless JPEG is not one.
     pub const fn viewable(&self) -> bool {
         matches!(self.frame, 0xC0..=0xC2) && matches!(self.components, 1 | 3)
     }
@@ -128,8 +125,7 @@ pub(crate) fn read_at<R: Read + Seek + ?Sized>(
 }
 
 /// Walks the JPEG at `start` (ending by `end`) through its segments up to its frame header,
-/// reading the EXIF block on the way. `None` when there is no JPEG there, or no frame header
-/// before the image data.
+/// reading the EXIF block on the way. `None` when there is no JPEG there, or no frame header before the image data.
 pub fn jpeg_info<R: Read + Seek + ?Sized>(r: &mut R, start: u64, end: u64) -> Option<JpegInfo> {
     if read_at(r, start, 2, end)? != [0xFF, 0xD8] {
         return None;
@@ -285,8 +281,7 @@ fn bmp(first: &[u8]) -> Option<PhotoHeader> {
     })
 }
 
-/// The size from the image chunk (or the extended header's canvas), the orientation and day from
-/// an `EXIF` chunk.
+/// The size from the image chunk (or the extended header's canvas), the orientation and day from an `EXIF` chunk.
 fn webp<R: Read + Seek + ?Sized>(r: &mut R, len: u64) -> Option<PhotoHeader> {
     let mut size: Option<(u32, u32)> = None;
     let mut summary = Summary::default();
@@ -352,8 +347,7 @@ fn raf<R: Read + Seek + ?Sized>(r: &mut R, first: &[u8], len: u64) -> Option<Pho
 }
 
 /// Canon's CR3: an ISO media file whose `CMT1` box is a TIFF block with IFD0 (size, orientation)
-/// and whose `CMT2` box holds the Exif fields (the day). Other files of the family (HEIC) have
-/// neither and give `None`.
+/// and whose `CMT2` box holds the Exif fields (the day). Other files of the family (HEIC) have neither and give `None`.
 fn cr3<R: Read + Seek + ?Sized>(r: &mut R, len: u64) -> Option<PhotoHeader> {
     let head = read_at(r, 0, CR3_HEAD, len)?;
     let main = exif::summary(box_body(&head, *b"CMT1")?)?;
@@ -366,8 +360,7 @@ fn cr3<R: Read + Seek + ?Sized>(r: &mut R, len: u64) -> Option<PhotoHeader> {
     })
 }
 
-/// The body of the first box named `name` in `bytes` (its 4-byte big-endian size comes before the
-/// name, and counts the 8 bytes of both).
+/// The body of the first box named `name` in `bytes` (its 4-byte big-endian size comes before the name, and counts the 8 bytes of both).
 pub(crate) fn box_body(bytes: &[u8], name: [u8; 4]) -> Option<&[u8]> {
     // `at` is at least 4: the size comes before the name.
     let fits = |at: usize| {
@@ -387,8 +380,7 @@ pub(crate) fn box_body(bytes: &[u8], name: [u8; 4]) -> Option<&[u8]> {
 /// Test fixtures: small pictures' headers built in code (no binary files are kept for them).
 #[cfg(any(test, feature = "test-support"))]
 pub mod fixtures {
-    /// A TIFF block (big-endian) with IFD0's orientation and size, and an Exif IFD with the day
-    /// taken, as a JPEG's APP1 or a raw file's start holds it.
+    /// A TIFF block (big-endian) with IFD0's orientation and size, and an Exif IFD with the day taken, as a JPEG's APP1 or a raw file's start holds it.
     pub fn tiff_block(width: u32, height: u32, orientation: u16, date: &str) -> Vec<u8> {
         struct W(Vec<u8>);
         impl W {
@@ -520,8 +512,7 @@ mod tests {
         assert_eq!(header(webp).map(|h| (h.width, h.height)), Some((800, 600)));
     }
 
-    /// JPEG XL, bare or in its container, gives the size as shown: a sideways orientation in its
-    /// metadata swaps the sides (#1661).
+    /// JPEG XL, bare or in its container, gives the size as shown: a sideways orientation in its metadata swaps the sides (#1661).
     #[test]
     fn a_jpeg_xl_file_gives_its_size() {
         use crate::jxl::fixtures::{codestream, container};
@@ -535,8 +526,7 @@ mod tests {
         );
     }
 
-    /// A raw file's start is a TIFF: the size is EXIF's or the largest directory's, the day
-    /// EXIF's.
+    /// A raw file's start is a TIFF: the size is EXIF's or the largest directory's, the day EXIF's.
     #[test]
     fn a_tiff_structured_raw_file_gives_its_size_and_day() {
         let got = header(tiff_block(6000, 4000, 1, "2025:01:02 03:04:05")).unwrap();

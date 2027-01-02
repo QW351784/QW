@@ -8,15 +8,13 @@ use crate::shell_new::{NewFill, NewType, NewTypes};
 
 use super::user_dirs::{UserDir, user_dir};
 
-/// Where the templates are: `XDG_TEMPLATES_DIR`, `None` when it is turned off (set to the home
-/// folder).
+/// Where the templates are: `XDG_TEMPLATES_DIR`, `None` when it is turned off (set to the home folder).
 pub fn templates_dir(home: &Path, config: &Path) -> Option<PathBuf> {
     user_dir(UserDir::Templates, home, config)
 }
 
 /// The file types under "New": one for each file in `dir`, named by its stem, with its
-/// extension, by name. Folders and hidden files are left out, and so is what can't be read.
-/// There is no shortcut type: Linux makes links with its own command.
+/// extension, by name. Folders and hidden files are left out, and so is what can't be read. There is no shortcut type: Linux makes links with its own command.
 pub fn types(dir: Option<&Path>) -> NewTypes {
     let mut types: Vec<NewType> = dir
         .and_then(|dir| std::fs::read_dir(dir).ok())
@@ -60,8 +58,7 @@ fn template_type(path: &Path) -> Option<NewType> {
 }
 
 /// Gives the file just made at `path` what its type starts with: the template's content (its
-/// bytes, not its permissions, which may forbid writing), or the given bytes. A command has no
-/// meaning here.
+/// bytes, not its permissions, which may forbid writing), or the given bytes. A command has no meaning here.
 pub fn fill(path: &Path, fill: &NewFill) -> std::io::Result<()> {
     let bytes = match fill {
         NewFill::Empty => return Ok(()),

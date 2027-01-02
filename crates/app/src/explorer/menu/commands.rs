@@ -1,5 +1,4 @@
-//! Running what was picked in a menu, and the commands only a menu has: copying paths, opening
-//! a terminal or Windows' "Open with", revealing in File Explorer.
+//! Running what was picked in a menu, and the commands only a menu has: copying paths, opening a terminal or Windows' "Open with", revealing in File Explorer.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -71,8 +70,7 @@ impl Explorer {
             return;
         };
         self.give_back_keys(&menu, window, cx);
-        // The menu of a place outside the list: the window runs Arke's rows, as they aren't about
-        // what is selected here, and Windows' run as below.
+        // The menu of a place outside the list: the window runs Arke's rows, as they aren't about what is selected here, and Windows' run as below.
         if menu.by_window && keep.is_none() {
             Self::run_side_row(command, cx);
             cx.notify();
@@ -324,8 +322,7 @@ impl Explorer {
                     });
                 }
             }
-            // The folder's own columns while it remembers its view (#1020); otherwise the
-            // app-wide ones, the same switches as Settings.
+            // The folder's own columns while it remembers its view (#1020); otherwise the app-wide ones, the same switches as Settings.
             C::ToggleColumn(col) => {
                 if let Some(columns) = self.own_columns_mut() {
                     columns.set_shown(col, !columns.shown(col));
@@ -400,8 +397,7 @@ impl Explorer {
             self.navigate(path.clone(), arke_core::NavKind::New, cx);
             return;
         }
-        // Multiple selection: open all files at once (#747). Only one folder could be entered,
-        // so folders are ignored.
+        // Multiple selection: open all files at once (#747). Only one folder could be entered, so folders are ignored.
         let files = targets
             .iter()
             .filter(|(_, is_dir)| !is_dir)
@@ -410,8 +406,7 @@ impl Explorer {
         self.open_files(files, cx);
     }
 
-    /// "Copy path": one path per line, written as Settings › Context menu says (#408 #391): in
-    /// quotes, as Explorer's "Copy as path" does, unless it was changed.
+    /// "Copy path": one path per line, written as Settings › Context menu says (#408 #391): in quotes, as Explorer's "Copy as path" does, unless it was changed.
     pub(crate) fn copy_paths(&self, targets: &[(PathBuf, bool)], cx: &gpui::App) {
         let style =
             SettingsStore::try_global(cx).map_or_default(|s| s.read(cx).settings.copy_path_style);
@@ -491,8 +486,7 @@ impl Explorer {
         });
     }
 
-    /// Ctrl+Shift+C: same as the menu's "Copy as path" (quoted, one per line; current folder if
-    /// nothing is selected).
+    /// Ctrl+Shift+C: same as the menu's "Copy as path" (quoted, one per line; current folder if nothing is selected).
     pub(in crate::explorer) fn copy_as_path(
         &mut self,
         _: &crate::explorer::CopyAsPath,
@@ -504,8 +498,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Creates a shortcut in `dest` for each of `sources` in the background. The watcher updates
-    /// the list.
+    /// Creates a shortcut in `dest` for each of `sources` in the background. The watcher updates the list.
     pub(crate) fn create_shortcuts(
         &mut self,
         sources: Vec<PathBuf>,
@@ -599,8 +592,7 @@ impl Explorer {
 
     /// Arke's own Properties window for `targets` (full path, whether it is a folder). None for
     /// items on a server, whose menu has no Properties either: the window would walk their folders
-    /// and read their pictures, which means downloading them. Of items in an archive it shows what
-    /// the archive says (`properties/archived.rs`).
+    /// and read their pictures, which means downloading them. Of items in an archive it shows what the archive says (`properties/archived.rs`).
     pub(crate) fn open_properties(&self, targets: Vec<(PathBuf, bool)>, cx: &mut Context<Self>) {
         let outside = |path: &PathBuf| off_disk(path) && !in_archive(path);
         if targets.iter().any(|(path, _)| outside(path)) {

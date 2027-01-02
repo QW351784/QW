@@ -39,8 +39,7 @@ pub(super) mod toasts;
 
 pub(crate) use photo_scrubber::ScrubberState;
 
-/// Above this many selected items their totals aren't computed (total size, the preview's
-/// summary): only the count is shown
+/// Above this many selected items their totals aren't computed (total size, the preview's summary): only the count is shown
 pub(super) const SIZE_SUM_MAX: usize = 5_000;
 
 // ───────────────────────── Shared components ─────────────────────────
@@ -51,10 +50,8 @@ enum Tone {
     Danger,
 }
 
-/// Outlines the pane the search box is searching, while it's typed in. Drawn over the paper; it
-/// takes no clicks.
-/// Split view: the active pane's thin accent edge, drawn over the paper's border (a shadow would
-/// show through the translucent paper and tint the whole pane).
+/// Outlines the pane the search box is searching, while it's typed in. Drawn over the paper; it takes no clicks.
+/// Split view: the active pane's thin accent edge, drawn over the paper's border (a shadow would show through the translucent paper and tint the whole pane).
 fn active_outline() -> impl IntoElement {
     div()
         .debug_selector(|| "active-pane-outline".to_owned())
@@ -66,8 +63,7 @@ fn active_outline() -> impl IntoElement {
 }
 
 /// Split view: a faint wash of the accent over the active pane's paper, drawn under everything
-/// on it (D779): the edge alone was easy to miss. Over the background image, if there is one.
-/// It takes no clicks.
+/// on it (D779): the edge alone was easy to miss. Over the background image, if there is one. It takes no clicks.
 fn active_tint() -> impl IntoElement {
     div()
         .debug_selector(|| "active-pane-tint".to_owned())
@@ -89,16 +85,13 @@ fn search_outline() -> impl IntoElement {
 
 /// What the last render worked out about the pane's size: the window, the paper, the pane row
 /// and the list, whether the preview pane fits, and the Details columns. Set before each render
-/// (`before_render`, the list and the grid as they are drawn); read by layout, drawing and
-/// hit testing until the next.
+/// (`before_render`, the list and the grid as they are drawn); read by layout, drawing and hit testing until the next.
 pub(crate) struct Measured {
     /// Window size and scale factor (PDF pages render in device pixels).
     pub(super) screen: (gpui::Size<Pixels>, f32),
-    /// The paper's box: [`Self::bar_width`] without a split tab's shared preview, which the
-    /// rightmost pane's top bar spans but its paper doesn't.
+    /// The paper's box: [`Self::bar_width`] without a split tab's shared preview, which the rightmost pane's top bar spans but its paper doesn't.
     pub(super) paper_width: Pixels,
-    /// Full pane width including the preview pane. The top bar and context bar span it, so it
-    /// decides which buttons collapse.
+    /// Full pane width including the preview pane. The top bar and context bar span it, so it decides which buttons collapse.
     bar_width: Pixels,
     /// Whether and how wide the preview pane fits at this width.
     pub(super) fit: layout::Fit,
@@ -110,8 +103,7 @@ pub(crate) struct Measured {
     pub(super) pane_width: Pixels,
     /// Details (or search results) column geometry; `None` in the grid and the column view.
     pub(super) cols: Option<layout::Columns>,
-    /// Sideways scroll the header was drawn at in this render (`None`: no header), to redraw it
-    /// if the list clamps its own.
+    /// Sideways scroll the header was drawn at in this render (`None`: no header), to redraw it if the list clamps its own.
     pub(super) header_x: Rc<Cell<Option<Pixels>>>,
     /// Display scale, for thumbnail decode sizes.
     pub(super) ui_scale: f32,
@@ -123,8 +115,7 @@ pub(crate) struct Measured {
     /// Extra space between two of the grid's columns: what they leave over, spread between them.
     pub(crate) grid_gap: Pixels,
     /// How many items the list shown was given on its last render (rows, or the icon grid's rows
-    /// or slots, plus the tail). Its laid-out height over it is the pitch it really draws at
-    /// (`laid_out_item_height`, #1270, #1449).
+    /// or slots, plus the tail). Its laid-out height over it is the pitch it really draws at (`laid_out_item_height`, #1270, #1449).
     pub(crate) laid_items: usize,
 }
 
@@ -152,22 +143,17 @@ impl Measured {
     }
 }
 
-/// Path slot, info and tools widths, the path bar's share, and the layout last logged for the
-/// pane row.
+/// Path slot, info and tools widths, the path bar's share, and the layout last logged for the pane row.
 type FoldLogged = (f32, f32, f32, f32, RowLayout);
 
 /// What the pane row measured of itself on the last frame, for [`Explorer::row_layout`]: the
-/// widths of its info, of its view tools and of what never folds, and the layout last logged.
-/// Only this module reads or changes it.
+/// widths of its info, of its view tools and of what never folds, and the layout last logged. Only this module reads or changes it.
 pub(super) struct RowSlots {
-    /// Width of the folder's or the selection's buttons. With the path bar's slot it is the room
-    /// the path bar and the selection share (#388).
+    /// Width of the folder's or the selection's buttons. With the path bar's slot it is the room the path bar and the selection share (#388).
     info: super::path_bar::SlotWidth,
-    /// Width of the view tools that fold ("⋯", Sort, the view switcher or button): part of the
-    /// room the row shares out (#474).
+    /// Width of the view tools that fold ("⋯", Sort, the view switcher or button): part of the room the row shares out (#474).
     tools: super::path_bar::SlotWidth,
-    /// Width of the folder's buttons, which never fold (paste, new folder, the comparison's
-    /// chip, #474).
+    /// Width of the folder's buttons, which never fold (paste, new folder, the comparison's chip, #474).
     rest: super::path_bar::SlotWidth,
     /// What the row's layout was last logged with (`arke::fold` at debug level, #528).
     logged: Cell<Option<FoldLogged>>,
@@ -214,16 +200,14 @@ impl Explorer {
 }
 
 impl Explorer {
-    /// Split view: a press in this side makes it the active one. Dividers stop their presses,
-    /// so they call this themselves.
+    /// Split view: a press in this side makes it the active one. Dividers stop their presses, so they call this themselves.
     pub(super) fn activate_on_press(&self, cx: &mut Context<Self>) {
         if self.pane.split && !self.pane.active {
             cx.emit(ExplorerEvent::Activated);
         }
     }
 
-    /// Before each render: measure widths, collect background results, start background work as
-    /// needed (preview, parent, folder sizes).
+    /// Before each render: measure widths, collect background results, start background work as needed (preview, parent, folder sizes).
     fn before_render(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.on_frame(window, cx);
         // Before the columns are laid out: a zip has two of its own.
@@ -257,8 +241,7 @@ impl Explorer {
             } else {
                 px(0.)
             };
-        // Bottom preview: laid out in the paper below the list, only for a single pane (a
-        // split tab keeps its shared side preview).
+        // Bottom preview: laid out in the paper below the list, only for a single pane (a split tab keeps its shared side preview).
         let want_bottom = self.display.preview_pane
             && !self.display.preview_pos.is_right()
             && !self.pane.split
@@ -279,8 +262,7 @@ impl Explorer {
             None
         };
         // While a column divider is dragged, Name keeps its width: fitting it to the other
-        // columns live would move the dragged column's left edge, which the drag measures from.
-        // It fits again on release.
+        // columns live would move the dragged column's left edge, which the drag measures from. It fits again on release.
         let held_name = self
             .details
             .holds_name()
@@ -334,15 +316,13 @@ impl Render for Explorer {
             .ui_font()
             .text_size(theme::fs_14())
             .map(|d| Self::root_actions(d, cx))
-            // Split view: clicking a side makes it active. A press anywhere but on the
-            // preview's text drops what is selected of it, so Ctrl+C copies files again (#273).
+            // Split view: clicking a side makes it active. A press anywhere but on the preview's text drops what is selected of it, so Ctrl+C copies files again (#273).
             .on_any_mouse_down(cx.listener(|this, e: &MouseDownEvent, _, cx| {
                 this.activate_on_press(cx);
                 this.preview.update(cx, |p, cx| p.pressed_at(e.position, cx));
             }))
             .map(|d| Self::mouse_navigation(d, cx))
-            // The layout editor arranges the active pane's bar; the other side of a split tab
-            // draws the same arrangement, faded (`workspace/edit_layout.rs`).
+            // The layout editor arranges the active pane's bar; the other side of a split tab draws the same arrangement, faded (`workspace/edit_layout.rs`).
             .when(!self.marks_here() && crate::layout::marks::on(), |d| {
                 d.opacity(0.45)
             })
@@ -361,8 +341,7 @@ impl Render for Explorer {
                     .bg(theme::paper())
                     .shadow(theme::elev_2())
                     .children(backdrop_layer())
-                    // Split view: the active side's paper is faintly tinted too, under its rows,
-                    // beside its accent edge (D779).
+                    // Split view: the active side's paper is faintly tinted too, under its rows, beside its accent edge (D779).
                     .children((self.pane.split && self.pane.active).then(active_tint))
                     .child(self.render_pane_bar(window, cx))
                     .child(
@@ -376,8 +355,7 @@ impl Render for Explorer {
                                     .flex_col()
                                     .flex_1()
                                     .min_w_0()
-                                    // Grid view has no columns, so no header. Also none while "this
-                                    // PC" has no results (off, no text, still building).
+                                    // Grid view has no columns, so no header. Also none while "this PC" has no results (off, no text, still building).
                                     .when(
                                         self.failed.is_none()
                                             && (self.search.mode
@@ -387,9 +365,7 @@ impl Render for Explorer {
                                         |d| d.child(self.render_header(cx)),
                                     )
                                     .child(self.render_list_appearing(window, cx))
-                                    // The status row under the list (`status_chip.rs`, #528):
-                                    // the preview pane beside it runs to the paper's bottom,
-                                    // its divider and details with it.
+                                    // The status row under the list (`status_chip.rs`, #528): the preview pane beside it runs to the paper's bottom, its divider and details with it.
                                     .children(self.render_status_row(cx)),
                             )
                             .children(self.render_preview_appearing(window, cx)),
@@ -408,8 +384,7 @@ impl Explorer {
     /// `run` as a command of the pane that does nothing while a dialog of this pane is open (a
     /// confirmation, the name conflicts, what to do with items the Recycle Bin can't hold): the
     /// dialog owns the keyboard, and its veil must not let Ctrl+L, F5, Ctrl+V and the rest reach
-    /// the pane behind it. What belongs to the window (tabs, new window) isn't a command of the
-    /// pane and goes on working.
+    /// the pane behind it. What belongs to the window (tabs, new window) isn't a command of the pane and goes on working.
     pub(super) fn unless_asking<A: gpui::Action>(
         run: fn(&mut Self, &A, &mut Window, &mut Context<Self>),
     ) -> impl Fn(&mut Self, &A, &mut Window, &mut Context<Self>) + 'static {
@@ -420,14 +395,12 @@ impl Explorer {
         }
     }
 
-    /// The pane's commands, reachable from anywhere in the pane and from its search box (which
-    /// is drawn in the title row, outside the pane).
+    /// The pane's commands, reachable from anywhere in the pane and from its search box (which is drawn in the title row, outside the pane).
     pub(super) fn root_actions(
         el: gpui::Stateful<gpui::Div>,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
-        // Every one goes through `unless_asking`: the keys of the pane do nothing while one of
-        // its dialogs is open over it.
+        // Every one goes through `unless_asking`: the keys of the pane do nothing while one of its dialogs is open over it.
         el.on_action(cx.listener(Self::unless_asking(Self::go_back)))
             .on_action(cx.listener(Self::unless_asking(Self::go_forward)))
             .on_action(cx.listener(Self::unless_asking(Self::go_up)))
@@ -482,8 +455,7 @@ impl Explorer {
         )
     }
 
-    /// Space right of the paper: the window margin, and in a split tab's rightmost pane the
-    /// shared preview too (the pane's box runs on under it).
+    /// Space right of the paper: the window margin, and in a split tab's rightmost pane the shared preview too (the pane's box runs on under it).
     fn paper_margin_right(&self) -> Pixels {
         if self.pane.trailing {
             layout::paper_margin() + self.pane.reserve
@@ -507,14 +479,12 @@ impl Explorer {
         )))
     }
 
-    /// Decides whether the preview pane fits in `bar` (the pane's full width) in a window `window`
-    /// wide. See [`layout::fit`].
+    /// Decides whether the preview pane fits in `bar` (the pane's full width) in a window `window` wide. See [`layout::fit`].
     fn compute_fit(&self, bar: Pixels, window: Pixels) -> layout::Fit {
         layout::fit(&self.fit_input(bar, window))
     }
 
-    /// This pane's narrowest list: a split tab's shared preview narrows before a side gets
-    /// narrower than this.
+    /// This pane's narrowest list: a split tab's shared preview narrows before a side gets narrower than this.
     pub(crate) fn bare_list_width(&self) -> Pixels {
         layout::bare_list(&self.fit_input(self.measured.paper_width, self.measured.screen.0.width))
     }
@@ -561,8 +531,7 @@ impl Explorer {
     }
 
     /// Preview pane slides in from the right when it is turned on (not when a tab showing it is
-    /// drawn again). Turning it off is instant: the list takes the room back at once, and animating
-    /// the width would relayout every row on every frame.
+    /// drawn again). Turning it off is instant: the list takes the room back at once, and animating the width would relayout every row on every frame.
     fn render_preview_appearing(
         &mut self,
         window: &Window,
@@ -581,8 +550,7 @@ impl Explorer {
                     div()
                 .id("preview-pane")
                 .debug_selector(|| "preview-pane".to_owned())
-                // A click here leaves the search box (and the path being edited), as one on the
-                // list does; the preview itself takes no focus.
+                // A click here leaves the search box (and the path being edited), as one on the list does; the preview itself takes no focus.
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(|this, _: &MouseDownEvent, window, cx| {
@@ -600,8 +568,7 @@ impl Explorer {
                 .h_full()
                 .child(pane)
                 .child(self.preview_resize_handle(false, cx))
-                // Drops land in this pane's folder here too, not only over the list: dragging
-                // to the other side of a split shouldn't depend on missing its preview pane.
+                // Drops land in this pane's folder here too, not only over the list: dragging to the other side of a split shouldn't depend on missing its preview pane.
                 .when_some(self.current_path().map(Path::to_path_buf), |d, here| {
                     accept_drops_into(d, here, cx)
                 }),
@@ -662,8 +629,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let shared = self.pane.preview_host?;
-        // The workspace draws this before the pane renders: catch up with the cursor now, so
-        // switching sides never shows the other side's item for a frame.
+        // The workspace draws this before the pane renders: catch up with the cursor now, so switching sides never shows the other side's item for a frame.
         self.sync_preview(cx);
         // This pane's preview draws itself here (`PreviewProps::width` is the shared one's then):
         // one preview per pane, so switching sides shows the other side's own.
@@ -730,8 +696,7 @@ impl Explorer {
     }
 
     /// The list. Choosing another layout brightens it in quickly from a dim start (never from
-    /// blank, so no frame shows an empty pane). Folder and tab switches, search and refresh draw it
-    /// at once: they must never wait on an animation.
+    /// blank, so no frame shows an empty pane). Folder and tab switches, search and refresh draw it at once: they must never wait on an animation.
     fn render_list_appearing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         const FLOOR: f32 = 0.4;
         let list = div()
@@ -740,8 +705,7 @@ impl Explorer {
             .flex_1()
             .min_h_0()
             .child(self.render_list(window, cx));
-        // Styled in place from the cues' clocks: the list is never wrapped, so a click made while
-        // it brightens or slides still lands.
+        // Styled in place from the cues' clocks: the list is never wrapped, so a click made while it brightens or slides still lands.
         let mut opacity = match self.view_cue.progress() {
             Some(t) => {
                 window.request_animation_frame();
@@ -777,8 +741,7 @@ impl Explorer {
     }
 }
 
-/// Background image covering the list paper, drawn underneath (gpui reads and decodes it in the
-/// background). None if unset.
+/// Background image covering the list paper, drawn underneath (gpui reads and decodes it in the background). None if unset.
 fn backdrop_layer() -> Option<impl IntoElement> {
     let (path, opacity) = theme::backdrop()?;
     Some(

@@ -121,8 +121,7 @@ pub fn load(path: &Path) -> Bookmarks {
     }
 }
 
-/// Writes the bookmarks file whole or not at all: write-then-rename, so a crash never leaves a half-written file for the next
-/// start to move aside.
+/// Writes the bookmarks file whole or not at all: write-then-rename, so a crash never leaves a half-written file for the next start to move aside.
 pub fn save(path: &Path, store: &Bookmarks) -> std::io::Result<()> {
     if store.unreadable {
         return Err(std::io::Error::new(

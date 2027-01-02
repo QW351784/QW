@@ -31,8 +31,7 @@ const FILES_PER_WORKER: usize = 8;
 /// Most threads whatever the caller allows: past this the drive is the limit, not the CPU.
 const MAX_WORKERS: usize = 8;
 
-/// How many threads to extract `entries` on, at most `allowed`: 1 for a small zip, or one where
-/// two entries could land on the same path.
+/// How many threads to extract `entries` on, at most `allowed`: 1 for a small zip, or one where two entries could land on the same path.
 pub(super) fn workers(entries: &[ZipEntryInfo], allowed: usize) -> usize {
     let files = entries.iter().filter(|e| !e.dir && e.rel.is_some()).count();
     let workers = allowed.min(MAX_WORKERS).min(files / FILES_PER_WORKER);
@@ -44,8 +43,7 @@ pub(super) fn workers(entries: &[ZipEntryInfo], allowed: usize) -> usize {
 }
 
 /// Whether two entries could land on the same path, compared without case as Windows compares
-/// names (`to_uppercase` folds more than Windows does, which only means extracting in order).
-/// Folders named twice are fine: making one again changes nothing.
+/// names (`to_uppercase` folds more than Windows does, which only means extracting in order). Folders named twice are fine: making one again changes nothing.
 fn clashes(entries: &[ZipEntryInfo]) -> bool {
     let key = |p: &Path| p.to_string_lossy().to_uppercase();
     let mut files = HashSet::default();
@@ -82,8 +80,7 @@ fn clashes(entries: &[ZipEntryInfo]) -> bool {
     files.iter().any(|file| folders.contains(file))
 }
 
-/// Looks like an 8.3 short name (`REPORT~1.DOC`), which can be another long name's second name
-/// on the drive.
+/// Looks like an 8.3 short name (`REPORT~1.DOC`), which can be another long name's second name on the drive.
 fn short_name_like(name: &str) -> bool {
     name.as_bytes()
         .windows(2)
@@ -168,8 +165,7 @@ impl Shared {
 }
 
 /// Extracts `entries` of `zip` (its central directory read, the password checked) under `dest`
-/// on `workers` threads, this one included; the others open `archive` again. `progress`: the
-/// totals reported so far.
+/// on `workers` threads, this one included; the others open `archive` again. `progress`: the totals reported so far.
 pub(super) fn extract(
     mut zip: zip::ZipArchive<BufReader<Source>>,
     reopen: &Reopen<'_>,
@@ -198,8 +194,7 @@ pub(super) fn extract(
         for _ in 1..workers {
             let helper = move || match reopen.open() {
                 Ok(source) => {
-                    // SAFETY: the metadata was read from this same file a moment ago. Were it
-                    // replaced in between, its entries would read as a damaged zip: the call only
+                    // SAFETY: the metadata was read from this same file a moment ago. Were it replaced in between, its entries would read as a damaged zip: the call only
                     // asks the caller to pair them, nothing in memory depends on it.
                     let mut zip = unsafe {
                         zip::ZipArchive::unsafe_new_with_metadata(

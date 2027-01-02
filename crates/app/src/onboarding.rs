@@ -5,8 +5,7 @@
 //! of Settings that the same options in Settings set: nothing here is a setting of its own.
 //! Where each value comes from is in `docs/onboarding-presets.md`; only values the program's
 //! documentation, its source code or its well-known out-of-the-box behavior back are mapped, and
-//! where Directory Opus and XYplorer (or Total Commander and Double Commander) may differ, the
-//! setting is left alone.
+//! where Directory Opus and XYplorer (or Total Commander and Double Commander) may differ, the setting is left alone.
 //!
 //! The page itself (the first run's first tab) is `workspace/welcome.rs`.
 
@@ -77,8 +76,7 @@ impl Source {
     }
 }
 
-/// Windows 11 File Explorer. Extensions stay shown: Explorer hides them out of the box, but
-/// that is left out on purpose (`docs/onboarding-presets.md`).
+/// Windows 11 File Explorer. Extensions stay shown: Explorer hides them out of the box, but that is left out on purpose (`docs/onboarding-presets.md`).
 const EXPLORER: &[Item] = &[
     Item::SingleClick(false),
     Item::Folders(FolderOrder::First),
@@ -97,8 +95,7 @@ const EXPLORER: &[Item] = &[
     Item::ConfirmRecycle(false),
 ];
 
-/// Total Commander and Double Commander: the name without its extension, which has a column
-/// of its own, and the attributes column; no Type column.
+/// Total Commander and Double Commander: the name without its extension, which has a column of its own, and the attributes column; no Type column.
 const COMMANDER: &[Item] = &[
     Item::SingleClick(false),
     Item::Folders(FolderOrder::AlwaysFirst),
@@ -446,8 +443,7 @@ impl Connect {
         }
     }
 
-    /// Whether Arke will keep running in the background: as ticked, and always while it takes
-    /// over from File Explorer.
+    /// Whether Arke will keep running in the background: as ticked, and always while it takes over from File Explorer.
     pub(crate) const fn background(&self) -> bool {
         self.keep_running || self.takeover.needs_background()
     }
@@ -513,8 +509,7 @@ mod tests {
         }
     }
 
-    /// Settings as every preset in turn left them: a start that differs from the defaults in
-    /// most of the fields the presets set.
+    /// Settings as every preset in turn left them: a start that differs from the defaults in most of the fields the presets set.
     fn opposite() -> Settings {
         let mut s = Settings::default();
         for source in Source::ALL {

@@ -3,8 +3,7 @@
 //!
 //! Stored in its own file, `%APPDATA%\Arke\workspaces.json`, next to `settings.json` (like
 //! `folder_views.json`): the entries are this computer's paths, so they stay out of settings
-//! export and import, and a damaged file only loses the saved workspaces. The file is read and
-//! written on background threads only.
+//! export and import, and a damaged file only loses the saved workspaces. The file is read and written on background threads only.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -139,16 +138,14 @@ impl Workspaces {
         Ok(to)
     }
 
-    /// Takes the workspace called `name` (any case) out of the list: where it was and what it
-    /// held, so Undo can put it back ([`Self::restore`]).
+    /// Takes the workspace called `name` (any case) out of the list: where it was and what it held, so Undo can put it back ([`Self::restore`]).
     pub(crate) fn take(&mut self, name: &str) -> Option<(usize, SavedWorkspace)> {
         let ix = self.list.iter().position(|w| same_name(&w.name, name))?;
         Some((ix, self.list.remove(ix)))
     }
 
     /// Puts back a workspace [`Self::take`] took out, at `ix` (the end if the list got shorter).
-    /// Not when one of its name was saved meanwhile: that one is newer and stays. Returns whether
-    /// it went back.
+    /// Not when one of its name was saved meanwhile: that one is newer and stays. Returns whether it went back.
     pub(crate) fn restore(&mut self, ix: usize, saved: SavedWorkspace) -> bool {
         if self.get(&saved.name).is_some() {
             return false;
@@ -159,8 +156,7 @@ impl Workspaces {
     }
 
     /// Puts back what a workspace held before it was updated (#445), in its place. Not when no
-    /// workspace has its name any more (deleted or renamed meanwhile): that change is newer.
-    /// Returns whether it went back.
+    /// workspace has its name any more (deleted or renamed meanwhile): that change is newer. Returns whether it went back.
     pub(crate) fn put_back(&mut self, saved: SavedWorkspace) -> bool {
         match self
             .list
@@ -188,8 +184,7 @@ struct StoredFile<'a> {
     workspaces: &'a [SavedWorkspace],
 }
 
-/// Parse the file. Entries that can't be read (a mangled hand edit) are skipped one by one, and a
-/// name listed twice keeps its first entry.
+/// Parse the file. Entries that can't be read (a mangled hand edit) are skipped one by one, and a name listed twice keeps its first entry.
 fn parse(bytes: &[u8], path: &Path) -> Result<Workspaces, WorkspacesError> {
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     let value: serde_json::Value =
@@ -262,8 +257,7 @@ struct GlobalWorkspaces(Entity<WorkspaceStore>);
 impl Global for GlobalWorkspaces {}
 
 impl WorkspaceStore {
-    /// Create the app-wide list and read the file in the background. `path` is `None` to keep it
-    /// in memory only (tests, benchmarks).
+    /// Create the app-wide list and read the file in the background. `path` is `None` to keep it in memory only (tests, benchmarks).
     pub(crate) fn init(path: Option<PathBuf>, cx: &mut App) -> Entity<Self> {
         let store = cx.new(|_| Self {
             workspaces: Workspaces::default(),

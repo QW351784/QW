@@ -1,5 +1,4 @@
-//! `arke --bench index [--bench-out file]`: build the whole-disk search index once, from scratch,
-//! and report how long it took and how much memory it used.
+//! `arke --bench index [--bench-out file]`: build the whole-disk search index once, from scratch, and report how long it took and how much memory it used.
 //!
 //! - Same volumes, build rules, thread count and I/O priority as the app with default settings
 //!   (see `global_search::local_index_options`), and the same search service when it's installed.
@@ -51,8 +50,7 @@ pub(crate) fn run(out: Option<&Path>) -> ExitCode {
             .try_init();
     }
     let attached = console::attach();
-    // The shell already printed its prompt when it launched us without waiting, so start on a new
-    // line.
+    // The shell already printed its prompt when it launched us without waiting, so start on a new line.
     let lead = if attached { "\n" } else { "" };
     let header = header(crate::build_info::VERSION);
     console::stdout(&format!("{lead}{header}"));
@@ -129,8 +127,7 @@ fn measure() -> Result<Report, BenchError> {
     let service = IndexService::start(Arc::new(RealFs), options, move || {
         let _ = changed_tx.send(());
     });
-    // Built once the index exists and no walk is running. A fresh folder has no cache to load, so
-    // the first index to appear is the one just built (and saved).
+    // Built once the index exists and no walk is running. A fresh folder has no cache to load, so the first index to appear is the one just built (and saved).
     let items = loop {
         let status = service.status();
         if status.scanning.is_none()
@@ -176,8 +173,7 @@ fn leftover_pid(name: &str) -> Option<u32> {
     name.strip_prefix(TEMP_PREFIX)?.parse().ok()
 }
 
-/// Deletes temp folders of earlier runs that ended without cleaning up (Ctrl+C, crash). Folders
-/// of runs still going are kept.
+/// Deletes temp folders of earlier runs that ended without cleaning up (Ctrl+C, crash). Folders of runs still going are kept.
 fn remove_leftovers(base: &Path) {
     let Ok(entries) = std::fs::read_dir(base) else {
         return;
@@ -214,8 +210,7 @@ impl TempDir {
 
 impl Drop for TempDir {
     fn drop(&mut self) {
-        // Background threads of the index service can hold the mapped file for a moment after
-        // the service is dropped, so retry briefly.
+        // Background threads of the index service can hold the mapped file for a moment after the service is dropped, so retry briefly.
         for _ in 0..30 {
             match std::fs::remove_dir_all(&self.0) {
                 Ok(()) => return,
@@ -285,8 +280,7 @@ enum WalkReason {
     ListFailed(String),
 }
 
-/// The search service journal, recording what happened per volume so the report can say where
-/// items came from.
+/// The search service journal, recording what happened per volume so the report can say where items came from.
 #[derive(Default)]
 struct RecordingJournal {
     inner: crate::platform::sys::SearchServiceJournal,
@@ -339,8 +333,7 @@ impl Journal for RecordingJournal {
         _from: Cursor,
         _on_event: JournalCallback,
     ) -> io::Result<Box<dyn Send>> {
-        // The benchmark exits right after the build; following live changes would only open
-        // another connection to the service.
+        // The benchmark exits right after the build; following live changes would only open another connection to the service.
         Ok(Box::new(()))
     }
 
@@ -456,8 +449,7 @@ pub(crate) mod console {
         crate::platform::sys::attach_parent_console()
     }
 
-    // Through io::Write rather than print!: the workspace denies print macros, and a missing
-    // console must not panic.
+    // Through io::Write rather than print!: the workspace denies print macros, and a missing console must not panic.
     pub(crate) fn stdout(text: &str) {
         let mut out = io::stdout().lock();
         let _ = out.write_all(text.as_bytes());

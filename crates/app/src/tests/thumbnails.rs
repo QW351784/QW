@@ -3,8 +3,7 @@
 use super::*;
 
 /// A drive letter first seen when it was no local disk (nothing plugged in there, or still
-/// mounting) gets thumbnails once a disk comes there: drives coming or going have each letter
-/// asked again (#1380). Until then it keeps what it was.
+/// mounting) gets thumbnails once a disk comes there: drives coming or going have each letter asked again (#1380). Until then it keeps what it was.
 #[gpui::test]
 #[cfg(windows)]
 fn a_disk_plugged_in_later_gets_thumbnails(cx: &mut TestAppContext) {
@@ -192,8 +191,7 @@ fn png_claiming(w: u32, h: u32) -> Vec<u8> {
 }
 
 /// An image whose header claims more pixels than Arke decodes (#824), whose file is over its size
-/// limit, or that its decoder doesn't know (#751) gets Windows' thumbnail; one Windows has none
-/// for either is asked about once.
+/// limit, or that its decoder doesn't know (#751) gets Windows' thumbnail; one Windows has none for either is asked about once.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn images_arke_cant_decode_ask_windows(cx: &mut TestAppContext) {
@@ -278,8 +276,7 @@ fn a_phones_photos_show_its_own_pictures(cx: &mut TestAppContext) {
     assert!(shell.video_thumbs.lock().is_empty());
 }
 
-/// Grid view: thumbnails for local images, system icons only for .exe. One hung image doesn't
-/// block other thumbnails or input.
+/// Grid view: thumbnails for local images, system icons only for .exe. One hung image doesn't block other thumbnails or input.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn grid_view_loads_thumbnails_and_icons_without_blocking(cx: &mut TestAppContext) {
@@ -395,8 +392,7 @@ fn grid_view_tells_ts_recordings_from_typescript(cx: &mut TestAppContext) {
     );
 }
 
-/// Office documents get Windows' thumbnail in the grid, as in File Explorer; one Windows has none
-/// for keeps its icon.
+/// Office documents get Windows' thumbnail in the grid, as in File Explorer; one Windows has none for keeps its icon.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn grid_view_shows_office_thumbnails(cx: &mut TestAppContext) {
@@ -601,8 +597,7 @@ fn a_shortcut_to_a_picture_shows_its_thumbnail_with_the_arrow(cx: &mut TestAppCo
         Entry::new(name, EntryKind::File, png.len() as u64, None, attributes)
     };
     let fs = FakeFs::new();
-    // In the order they are read: the last is the one that has a thumbnail, so by the time it is
-    // there every other has been answered.
+    // In the order they are read: the last is the one that has a thumbnail, so by the time it is there every other has been answered.
     let links = [
         "a-stick.lnk",
         "b-share.lnk",
@@ -694,8 +689,7 @@ fn a_shortcut_to_a_picture_shows_its_thumbnail_with_the_arrow(cx: &mut TestAppCo
 }
 
 /// A symbolic link to a file shows its target's icon, whatever the link is called, with the
-/// shortcut arrow (#1854). A target that is gone or on a share is known by its name, and the share
-/// is never asked.
+/// shortcut arrow (#1854). A target that is gone or on a share is known by its name, and the share is never asked.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_link_to_a_file_shows_its_targets_icon(cx: &mut TestAppContext) {
@@ -1285,8 +1279,7 @@ fn network_folders_get_no_thumbnails_or_system_icons(cx: &mut TestAppContext) {
     );
 }
 
-/// Sets "Thumbnails on network locations" (the tests below ask for it explicitly: they are about
-/// how it works, not about its default).
+/// Sets "Thumbnails on network locations" (the tests below ask for it explicitly: they are about how it works, not about its default).
 fn set_network_thumbnails(cx: &mut VisualTestContext, on: bool) {
     cx.update(|_, cx| {
         crate::settings::SettingsStore::global(cx)
@@ -1403,8 +1396,7 @@ fn big_files_are_not_read_over_the_network(cx: &mut TestAppContext) {
     );
 }
 
-/// Nothing is read from a server while Arke copies from or to it: the copy has the line. The
-/// pictures come once it is done (#1606).
+/// Nothing is read from a server while Arke copies from or to it: the copy has the line. The pictures come once it is done (#1606).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "UNC paths")]
 fn thumbnails_over_the_network_wait_for_a_copy_there(cx: &mut TestAppContext) {
@@ -1702,8 +1694,7 @@ fn network_folders_are_not_read_for_pictures(cx: &mut TestAppContext) {
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn only_visible_folders_are_read_and_scrolling_cancels_the_rest(cx: &mut TestAppContext) {
-    // The screens at either end with a page around them are some 430 folders: a machine too slow
-    // to scroll on before the first ones are read reads them all.
+    // The screens at either end with a page around them are some 430 folders: a machine too slow to scroll on before the first ones are read reads them all.
     const COUNT: usize = 1000;
     let fs = FakeFs::new();
     let folders: Vec<Entry> = (0..COUNT)
@@ -1743,8 +1734,7 @@ fn only_visible_folders_are_read_and_scrolling_cancels_the_rest(cx: &mut TestApp
     );
 }
 
-/// A folder that changes (its modified time is part of what the picture is made for) is read
-/// again, so a picture added to an empty folder shows on its icon.
+/// A folder that changes (its modified time is part of what the picture is made for) is read again, so a picture added to an empty folder shows on its icon.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_changed_folder_gets_its_picture(cx: &mut TestAppContext) {
@@ -1780,8 +1770,7 @@ fn a_changed_folder_gets_its_picture(cx: &mut TestAppContext) {
 }
 
 /// #280: Arke's own type icons wear the icon of their default app in a corner, asked once per
-/// type (never for a type Windows' icon stands for, which shows the app already), in the icons
-/// view; on a list's small icons it would hide what the file is.
+/// type (never for a type Windows' icon stands for, which shows the app already), in the icons view; on a list's small icons it would hide what the file is.
 #[gpui::test]
 fn type_icons_wear_their_apps_badge(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

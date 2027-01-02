@@ -1,5 +1,4 @@
-//! Where the shortcuts a drag comes over lead (#1786): a shortcut to a folder takes drops as that
-//! folder does (the drop policy's "Shortcuts").
+//! Where the shortcuts a drag comes over lead (#1786): a shortcut to a folder takes drops as that folder does (the drop policy's "Shortcuts").
 //!
 //! A shortcut is read only once a drag is over it, on a thread of its own, and what was found is
 //! kept until the drag is over ([`find`], [`known`], [`forget`]). A drop that comes before the
@@ -23,8 +22,7 @@ use crate::shell::Shell;
 pub(super) enum Lead {
     /// To this folder.
     Folder(PathBuf),
-    /// To a file, there or not, or to something that isn't on the disk: the shortcut opens what is
-    /// dropped.
+    /// To a file, there or not, or to something that isn't on the disk: the shortcut opens what is dropped.
     Elsewhere,
     /// To a folder that is gone.
     Gone,
@@ -45,8 +43,7 @@ struct Asked {
     lead: Option<Lead>,
 }
 
-// Not observed: read by the drag card and the place under the pointer while a drag is active; an
-// answer refreshes the window itself ([`find`]).
+// Not observed: read by the drag card and the place under the pointer while a drag is active; an answer refreshes the window itself ([`find`]).
 impl gpui::Global for Leads {}
 
 /// Whether the file at `path` is a Windows shortcut, by its name.
@@ -76,8 +73,7 @@ pub(crate) fn forget(cx: &mut App) {
     }
 }
 
-/// A drag is over the shortcut at `link`: finds out where it leads, once per drag. `answered` runs
-/// for each answer, which [`known`] tells from then on.
+/// A drag is over the shortcut at `link`: finds out where it leads, once per drag. `answered` runs for each answer, which [`known`] tells from then on.
 pub(super) fn find(
     link: &Rc<Path>,
     services: &Services,
@@ -128,8 +124,7 @@ fn note(link: &Path, id: u64, lead: Lead, cx: &mut App) -> bool {
     }
 }
 
-/// Reads the shortcut at `link` on a thread of its own. The first answer is good to act on;
-/// another follows if a closer look changes it.
+/// Reads the shortcut at `link` on a thread of its own. The first answer is good to act on; another follows if a closer look changes it.
 pub(super) fn read(link: &Path, services: &Services) -> flume::Receiver<Lead> {
     let (tx, rx) = flume::unbounded();
     let (shell, fs) = (Arc::clone(&services.shell), Arc::clone(&services.fs));
@@ -147,8 +142,7 @@ pub(super) fn read(link: &Path, services: &Services) -> flume::Receiver<Lead> {
 /// folder. That counts at once where a look at the target could take long (a server that doesn't
 /// answer, a disk that has to spin up): a folder is looked at all the same, which may put it right,
 /// and a file isn't touched. On a fixed disk the look comes first. A target that is gone is
-/// [`Lead::Gone`] only if it was a folder: the system finds a file that moved, or says it can't.
-/// Background thread.
+/// [`Lead::Gone`] only if it was a folder: the system finds a file that moved, or says it can't. Background thread.
 fn find_out(shell: &dyn Shell, fs: &dyn Fs, link: &Path, tell: impl Fn(Lead)) {
     let Some((target, recorded)) = shell.shortcut_record(link) else {
         tell(Lead::Elsewhere);
@@ -179,8 +173,7 @@ fn find_out(shell: &dyn Shell, fs: &dyn Fs, link: &Path, tell: impl Fn(Lead)) {
     });
 }
 
-/// Whether `path`, of which the shortcut recorded nothing else, reads like a folder's: with a
-/// separator at its end, or no extension.
+/// Whether `path`, of which the shortcut recorded nothing else, reads like a folder's: with a separator at its end, or no extension.
 fn ends_like_folder(path: &Path) -> bool {
     path.extension().is_none() || path.to_string_lossy().ends_with(std::path::is_separator)
 }

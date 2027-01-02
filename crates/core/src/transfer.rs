@@ -1,13 +1,11 @@
 //! The pure parts of showing a running file operation where the user looks: the speed and the
 //! time left, which operation the status bar's strip shows and what gives way when the window
 //! is narrow, the life of the floating cards, and the Status Center button's progress ring.
-//! Nothing here touches a window or the clock: times come in as seconds / milliseconds so
-//! every rule can be tested with a made-up moment.
+//! Nothing here touches a window or the clock: times come in as seconds / milliseconds so every rule can be tested with a made-up moment.
 
 use std::collections::VecDeque;
 
-// ---------------------------------------------------------------------------------------------
-// Speed and time left
+// --------------------------------------------------------------------------------------------- Speed and time left
 // ---------------------------------------------------------------------------------------------
 
 /// How far back the average looks. Long enough that one fast burst (a small file landing in
@@ -39,8 +37,7 @@ pub struct SpeedMeter {
 }
 
 impl SpeedMeter {
-    /// A progress report. A counter that goes backwards (a new phase starts counting again)
-    /// starts the average over. Times that go backwards are ignored.
+    /// A progress report. A counter that goes backwards (a new phase starts counting again) starts the average over. Times that go backwards are ignored.
     pub fn push(&mut self, t: f64, done: u64) {
         if self.paused {
             return;
@@ -120,8 +117,7 @@ impl SpeedMeter {
             *self.samples.front()?
         } else {
             // the counter as it was at the window's start: between two close reports it is
-            // interpolated; across a silence it stayed where it was (the next report is what
-            // moved it, and that movement belongs to the window it arrived in)
+            // interpolated; across a silence it stayed where it was (the next report is what moved it, and that movement belongs to the window it arrived in)
             let (t0, d0) = self.samples[at - 1];
             let d = match self.samples.get(at) {
                 Some(&(t1, d1)) if t1 - t0 <= STALL_SECS => {
@@ -167,8 +163,7 @@ const BUCKET_SECS: f64 = 2.0;
 /// Bars kept: the last minute.
 pub const HISTORY_BARS: usize = 30;
 
-/// The speed of the last minute in bars of two seconds, newest last, for the card's small
-/// chart. Plain numbers: the view draws them with boxes, not paths.
+/// The speed of the last minute in bars of two seconds, newest last, for the card's small chart. Plain numbers: the view draws them with boxes, not paths.
 #[derive(Debug, Clone, Default)]
 pub struct SpeedHistory {
     /// Bytes in each finished-or-running bucket, oldest first; the last one is the running bucket.
@@ -251,8 +246,7 @@ pub struct OpStats {
 }
 
 impl OpStats {
-    /// A progress report: the engine's units `(done, total)` and, when it counts them, the bytes
-    /// `(done, total)` with `total == 0` meaning it does not.
+    /// A progress report: the engine's units `(done, total)` and, when it counts them, the bytes `(done, total)` with `total == 0` meaning it does not.
     pub fn update(&mut self, t: f64, units: (u32, u32), bytes: (u64, u64)) {
         let use_bytes = bytes.1 > 0;
         if self.on_bytes.is_some_and(|b| b != use_bytes) {
@@ -318,8 +312,7 @@ impl OpStats {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// The status bar's strip
+// --------------------------------------------------------------------------------------------- The status bar's strip
 // ---------------------------------------------------------------------------------------------
 
 /// What the strip needs to know of each operation to pick one; oldest first.
@@ -347,8 +340,7 @@ pub struct Brief {
 pub enum Strip {
     /// Nothing worth showing.
     Nothing,
-    /// A running operation (the one with a question first, otherwise the newest) and how many
-    /// others run besides it.
+    /// A running operation (the one with a question first, otherwise the newest) and how many others run besides it.
     Running {
         /// Index into the operations list.
         index: usize,
@@ -362,8 +354,7 @@ pub enum Strip {
     },
 }
 
-/// Picks what the strip shows from the operations (oldest first): a question, else the newest noticed
-/// running one, else the newest undismissed failure.
+/// Picks what the strip shows from the operations (oldest first): a question, else the newest noticed running one, else the newest undismissed failure.
 pub fn strip_pick(ops: &[Brief]) -> Strip {
     // a question shows at once (the copy is stopped on it); the rest wait to be noticed
     let shown = |o: &Brief| o.running && (o.noticed || o.asking);
@@ -473,8 +464,7 @@ pub struct BarContents {
 /// The status bar's own padding (12 px each side) and the strip's margins (12 px each side).
 const BAR_FRAME_W: f32 = 48.0;
 
-/// Pixels the strip can have in a status bar `bar_w` wide (the content panel, not the window:
-/// the sidebar is not part of it).
+/// Pixels the strip can have in a status bar `bar_w` wide (the content panel, not the window: the sidebar is not part of it).
 pub fn strip_room(bar_w: f32, c: BarContents) -> f32 {
     let mut used = BAR_FRAME_W;
     for (on, w) in [
@@ -493,8 +483,7 @@ pub fn strip_room(bar_w: f32, c: BarContents) -> f32 {
     (bar_w - used).max(0.0)
 }
 
-// ---------------------------------------------------------------------------------------------
-// The floating card
+// --------------------------------------------------------------------------------------------- The floating card
 // ---------------------------------------------------------------------------------------------
 
 /// A card appears this long after an operation starts, so a short one never flashes it.
@@ -577,8 +566,7 @@ pub struct Stack {
     pub more: usize,
 }
 
-/// `cards` are (id, stage), oldest first. A question, then a failure, then what runs, then a
-/// result fills the three places; among equals the newer wins.
+/// `cards` are (id, stage), oldest first. A question, then a failure, then what runs, then a result fills the three places; among equals the newer wins.
 pub fn stack(cards: &[(u64, Stage)]) -> Stack {
     let rank = |s: Stage| match s {
         Stage::Asking => 0,
@@ -627,8 +615,7 @@ pub fn middle_truncate(name: &str, max: usize) -> String {
     out
 }
 
-// ---------------------------------------------------------------------------------------------
-// The Status Center button's ring
+// --------------------------------------------------------------------------------------------- The Status Center button's ring
 // ---------------------------------------------------------------------------------------------
 
 /// The ring is drawn from pictures, one per step of its arc: the whole circle is this many steps.
@@ -639,8 +626,7 @@ pub const SPIN_SWEEP: usize = RING_STEPS / 4;
 pub const SPIN_MS: u64 = 1200;
 /// How often the turning arc is redrawn. It has [`RING_STEPS`] positions in [`SPIN_MS`], so one
 /// picture per frame at this rate shows every position; more would only make the whole window
-/// redraw at the monitor's rate (60 to 144 times a second) for nothing, for as long as an
-/// operation with an unknown total runs.
+/// redraw at the monitor's rate (60 to 144 times a second) for nothing, for as long as an operation with an unknown total runs.
 pub const SPIN_FPS: f32 = RING_STEPS as f32 * 1000.0 / SPIN_MS as f32;
 /// A finished ring closes and then fades this long.
 pub const RING_FADE_MS: u64 = 700;
@@ -716,8 +702,7 @@ pub fn arc_steps(fraction: f32) -> usize {
     }
 }
 
-/// The attention pulse at `ms` after its cause: how far it has grown (0 ..= 1) and how visible it
-/// still is. `None` once it is over.
+/// The attention pulse at `ms` after its cause: how far it has grown (0 ..= 1) and how visible it still is. `None` once it is over.
 pub fn pulse(ms: u64) -> Option<(f32, f32)> {
     if ms >= PULSE_MS {
         return None;

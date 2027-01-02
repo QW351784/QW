@@ -79,8 +79,7 @@ fn preview_edge(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Point<Pi
     point(list.right() + px(3.), list.top() + px(200.))
 }
 
-/// Press at `at`, move `dx` sideways (past the drag threshold first), and stop there without
-/// releasing.
+/// Press at `at`, move `dx` sideways (past the drag threshold first), and stop there without releasing.
 fn drag_by(cx: &mut VisualTestContext, at: Point<Pixels>, dx: Pixels) {
     cx.simulate_mouse_down(at, MouseButton::Left, Modifiers::none());
     let sign = if dx < px(0.) { -1. } else { 1. };
@@ -202,8 +201,7 @@ fn dragging_the_preview_edge_sizes_the_current_column(cx: &mut TestAppContext) {
     assert_eq!(saved(cx).current, Some(160));
 }
 
-/// Which of the current column's first `rows` rows show a tooltip (their whole name) when the
-/// pointer rests on them.
+/// Which of the current column's first `rows` rows show a tooltip (their whole name) when the pointer rests on them.
 fn name_tips(cx: &mut VisualTestContext, rows: usize) -> Vec<bool> {
     let rest = |cx: &mut VisualTestContext, at: Point<Pixels>| {
         cx.simulate_mouse_move(at, None, Modifiers::none());
@@ -284,8 +282,7 @@ fn a_fitted_column_shows_its_names_whole(cx: &mut TestAppContext) {
     assert_eq!(name_tips(cx, 2), [true, false], "the long name sorts first");
     let at = preview_edge(&view, cx);
     double_click(cx, at);
-    // The row's chrome: the list's left inset (#448) plus 112 px of right padding, gutter, row
-    // padding, icon and folder arrow.
+    // The row's chrome: the list's left inset (#448) plus 112 px of right padding, gutter, row padding, icon and folder arrow.
     let want = (crate::theme::list_inset() + px(112.) + text_w(name) + px(4.)).ceil();
     assert!(want > px(160.), "{want:?}");
     assert_eq!(
@@ -331,8 +328,7 @@ fn a_wide_parent_column_gives_way_in_a_smaller_window(cx: &mut TestAppContext) {
     cx.update(|_, cx| crate::prefs::set_view_column_width(ViewColumn::Parent, None, cx));
 }
 
-/// Parent column drop setup: `C:\m` holds `aaa`, `one` (the current folder, with `x.txt` and
-/// `y.txt`) and `b.txt`; the column view is open.
+/// Parent column drop setup: `C:\m` holds `aaa`, `one` (the current folder, with `x.txt` and `y.txt`) and `b.txt`; the column view is open.
 fn drop_columns(
     cx: &mut TestAppContext,
 ) -> (
@@ -405,8 +401,7 @@ fn drag_and_drop(
 }
 
 /// A file dragged from the current column and held near the bottom of a long parent column
-/// scrolls that column, so its folders out of view can be dropped on, as the current column
-/// scrolls at its edges.
+/// scrolls that column, so its folders out of view can be dropped on, as the current column scrolls at its edges.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_drag_at_the_parent_columns_edge_scrolls_it(cx: &mut TestAppContext) {
@@ -577,8 +572,7 @@ fn start_drag(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Point<Pixe
     moved + point(px(30.), px(0.))
 }
 
-/// The pointer rests on the path bar's "…" (as far as the spring is concerned): `action`'s
-/// countdown starts, and runs out when `wait`.
+/// The pointer rests on the path bar's "…" (as far as the spring is concerned): `action`'s countdown starts, and runs out when `wait`.
 fn hover_more(
     view: &Entity<Explorer>,
     cx: &mut VisualTestContext,
@@ -718,8 +712,7 @@ fn ops_on_fake_fs(fs: &Arc<FakeFs>, shell: &FakeShell) {
 }
 
 /// #523: a drive root has no parent, so the parent column lists the computer's drives (mapped
-/// ones too), the current one marked. Clicking another drive goes there and stays in the column
-/// view.
+/// ones too), the current one marked. Clicking another drive goes there and stays in the column view.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_drive_root_lists_the_drives(cx: &mut TestAppContext) {
@@ -781,8 +774,7 @@ fn a_drive_root_lists_the_drives(cx: &mut TestAppContext) {
     });
 }
 
-/// A parent folder that can't be listed says why in the column instead of staying empty, and is
-/// listed again on the next navigation.
+/// A parent folder that can't be listed says why in the column instead of staying empty, and is listed again on the next navigation.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_failed_parent_listing_shows_why_and_is_retried(cx: &mut TestAppContext) {
@@ -920,8 +912,7 @@ fn the_parent_column_follows_hidden_items_and_the_sort(cx: &mut TestAppContext) 
 const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
 
 /// #649: the Preview button also controls the column view's last column. Off leaves the parent
-/// and the current folder, and the list takes the room; on brings the preview back, and there
-/// is only ever the one.
+/// and the current folder, and the list takes the room; on brings the preview back, and there is only ever the one.
 #[gpui::test]
 fn the_preview_toggle_controls_the_column_views_last_column(cx: &mut TestAppContext) {
     let (view, cx) = open_columns(cx, vec![dir("inner"), file("x.txt", 1)]);
@@ -1250,8 +1241,7 @@ fn the_keyboard_brings_the_current_column_back(cx: &mut TestAppContext) {
     assert_eq!(fs.listings_of(Path::new(r"C:\a\b")), 1, "listed already");
 }
 
-/// Files go into a folder two levels above the parent and come out of it as with the parent's
-/// column.
+/// Files go into a folder two levels above the parent and come out of it as with the parent's column.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_second_level_above_drags_and_takes_drops(cx: &mut TestAppContext) {
@@ -1312,8 +1302,7 @@ fn the_marquee_counts_the_sideways_scroll(cx: &mut TestAppContext) {
     assert_eq!(view.update(cx, |v, _| selected_names(v)).len(), 3);
 }
 
-/// The divider of a level above the parent sizes all of them, its own column staying put under
-/// the pointer.
+/// The divider of a level above the parent sizes all of them, its own column staying put under the pointer.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_divider_above_the_parent_sizes_every_level(cx: &mut TestAppContext) {
@@ -1330,8 +1319,7 @@ fn a_divider_above_the_parent_sizes_every_level(cx: &mut TestAppContext) {
     assert_eq!(after.size.width, px(300.));
 }
 
-/// In a folder of a drive, the drives are the column above the drive's: a click on another one
-/// goes there.
+/// In a folder of a drive, the drives are the column above the drive's: a click on another one goes there.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn the_drives_are_the_first_level(cx: &mut TestAppContext) {
@@ -1347,8 +1335,7 @@ fn the_drives_are_the_first_level(cx: &mut TestAppContext) {
     });
 }
 
-/// A divider that comes under the pointer while the columns scroll doesn't stop them: the wheel
-/// goes through it.
+/// A divider that comes under the pointer while the columns scroll doesn't stop them: the wheel goes through it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_wheel_goes_through_a_divider(cx: &mut TestAppContext) {
@@ -1368,8 +1355,7 @@ fn the_wheel_goes_through_a_divider(cx: &mut TestAppContext) {
 }
 
 /// The rows of all columns line up, at every density: the same height from the same top. A row of
-/// a level above fills its column between the margins the current column's rows have, however
-/// short its name, so the folder arrows stand in one line.
+/// a level above fills its column between the margins the current column's rows have, however short its name, so the folder arrows stand in one line.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_rows_of_all_columns_line_up(cx: &mut TestAppContext) {

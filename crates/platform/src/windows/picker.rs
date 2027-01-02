@@ -1,12 +1,10 @@
-//! The Windows "Open" dialog behind the Browse buttons in Settings (background image, "Open
-//! with" program, settings import).
+//! The Windows "Open" dialog behind the Browse buttons in Settings (background image, "Open with" program, settings import).
 //!
 //! `IFileOpenDialog` loads third-party shell extensions (namespace extensions, thumbnail and
 //! preview handlers, icon overlays) into the process that shows it, and Arke never loads those
 //! itself (see `shell_host.rs`). So the dialog runs in a short-lived child, `arke.exe
 //! --pick-file`: Arke writes one JSON request line to its stdin, the child shows the dialog
-//! owned by Arke's window (modal to it, as an in-process dialog would be) and writes one JSON
-//! reply line with the chosen path, then exits.
+//! owned by Arke's window (modal to it, as an in-process dialog would be) and writes one JSON reply line with the chosen path, then exits.
 //!
 //! Arke waits for the reply on a background thread; the UI thread never blocks on the dialog.
 
@@ -82,9 +80,7 @@ fn show(pick: &PickRequest, owner: Option<WindowRef>) -> Result<Option<PathBuf>,
         pszName: PCWSTR(filter_name.as_ptr()),
         pszSpec: PCWSTR(patterns.as_ptr()),
     }];
-    // Every call below runs on this thread, where COM is initialized; every string pointer
-    // handed to the dialog outlives the calls that use it.
-    // SAFETY: as above.
+    // Every call below runs on this thread, where COM is initialized; every string pointer handed to the dialog outlives the calls that use it. SAFETY: as above.
     let dialog: IFileOpenDialog =
         unsafe { CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER) }?;
     // SAFETY: as above.
@@ -113,8 +109,7 @@ fn show(pick: &PickRequest, owner: Option<WindowRef>) -> Result<Option<PathBuf>,
             )
         };
         if let Ok(item) = item {
-            // Ignored: the dialog then opens where it would by itself.
-            // SAFETY: as above.
+            // Ignored: the dialog then opens where it would by itself. SAFETY: as above.
             let _ = unsafe { dialog.SetFolder(&item) };
         }
     }
@@ -131,8 +126,7 @@ fn show(pick: &PickRequest, owner: Option<WindowRef>) -> Result<Option<PathBuf>,
     let item = unsafe { dialog.GetResult() }?;
     // SAFETY: as above.
     let name = unsafe { item.GetDisplayName(SIGDN_FILESYSPATH) }?;
-    // Wide string as is, so unpaired surrogates in names survive.
-    // SAFETY: a NUL-terminated string the call allocated.
+    // Wide string as is, so unpaired surrogates in names survive. SAFETY: a NUL-terminated string the call allocated.
     let path = PathBuf::from(std::ffi::OsString::from_wide(unsafe { name.as_wide() }));
     // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and freed once.
     unsafe { CoTaskMemFree(Some(name.0 as *const _)) };
@@ -141,8 +135,7 @@ fn show(pick: &PickRequest, owner: Option<WindowRef>) -> Result<Option<PathBuf>,
 
 // ───────────────────────── Arke side ─────────────────────────
 
-/// Shows the dialog in a child process owned by `owner` and returns the chosen file, or `None`
-/// on cancel. Blocks until the dialog closes; background thread.
+/// Shows the dialog in a child process owned by `owner` and returns the chosen file, or `None` on cancel. Blocks until the dialog closes; background thread.
 pub fn pick(
     pick: &PickRequest,
     owner: Option<WindowRef>,
@@ -161,8 +154,7 @@ pub fn pick(
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()?;
     // Arke has the foreground; let the child bring its dialog to the front. Ignored: when
-    // refused, the dialog opens behind Arke's window, and there is nothing else to try.
-    // SAFETY: plain Win32 call taking the child's PID.
+    // refused, the dialog opens behind Arke's window, and there is nothing else to try. SAFETY: plain Win32 call taking the child's PID.
     let _ = unsafe { AllowSetForegroundWindow(child.id()) };
     let mut line = String::new();
     let talked = (|| -> std::io::Result<()> {
@@ -181,8 +173,7 @@ pub fn pick(
         let hwnd = HWND(owner.raw() as *mut core::ffi::c_void);
         // SAFETY: plain Win32 call on Arke's own window handle.
         if !unsafe { IsWindowEnabled(hwnd) }.as_bool() {
-            // Its result (whether the window was disabled before) says nothing we need.
-            // SAFETY: plain Win32 call on Arke's own window handle.
+            // Its result (whether the window was disabled before) says nothing we need. SAFETY: plain Win32 call on Arke's own window handle.
             let _ = unsafe { EnableWindow(hwnd, true) };
         }
     }

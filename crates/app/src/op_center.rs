@@ -1,5 +1,4 @@
-//! Operation center: file operations (copy, move, delete) tracked in one place, shared by all
-//! windows and tabs.
+//! Operation center: file operations (copy, move, delete) tracked in one place, shared by all windows and tabs.
 //!
 //! The bottom-right toast only says "working" and "just finished"; this keeps the list. Each
 //! running job has progress, speed, time left and cancel; finished jobs keep their result (count,
@@ -17,8 +16,7 @@ use rust_i18n::t;
 use crate::platform::types::TaskbarProgress;
 use crate::shell::{OpOutcome, OpProgress};
 
-/// A running operation gets its bottom-right progress toast only after this long; shorter ones
-/// are just in the top bar's operation center.
+/// A running operation gets its bottom-right progress toast only after this long; shorter ones are just in the top bar's operation center.
 pub(crate) const TOAST_DELAY: Duration = Duration::from_secs(2);
 /// A progress toast that is waiting for [`TOAST_DELAY`], or showing.
 struct PendingToast {
@@ -27,8 +25,7 @@ struct PendingToast {
     _timer: Task<()>,
 }
 
-/// Progress toasts of running jobs, per view and kind. A job that ends before the delay never
-/// shows one: short operations are only in the operation center.
+/// Progress toasts of running jobs, per view and kind. A job that ends before the delay never shows one: short operations are only in the operation center.
 #[derive(Default)]
 pub(crate) struct ToastDelays(crate::fast::Map<(EntityId, &'static str), PendingToast>);
 
@@ -36,8 +33,7 @@ impl Global for ToastDelays {}
 
 impl ToastDelays {
     /// Call on every render of `cx`'s view with whether the job `kind` is running: starts the
-    /// delay when it begins (the timer redraws the view at the mark, so the toast appears even if
-    /// nothing else does) and forgets it when it ends.
+    /// delay when it begins (the timer redraws the view at the mark, so the toast appears even if nothing else does) and forgets it when it ends.
     pub(crate) fn track<V: 'static>(cx: &mut Context<V>, kind: &'static str, running: bool) {
         let view = cx.entity_id();
         let waiting = cx
@@ -120,19 +116,15 @@ pub(crate) struct Job {
     /// For a job that failed on several items: every one of them, behind the summary (#575).
     pub(crate) failures: Option<crate::shell::FailureList>,
     /// What the user chose about the names taken in its destination, with each conflict as it
-    /// was: run again as administrator, it settles the same conflicts the same way instead of
-    /// asking again (#586).
+    /// was: run again as administrator, it settles the same conflicts the same way instead of asking again (#586).
     answers: crate::explorer::Answers,
     /// Was waiting in the queue at the last poll; the clock restarts when it starts for real.
     was_queued: bool,
-    /// Where the time left is counted from: when it started, or when its work started over
-    /// ([`OpProgress::restart`]). `started` keeps the time it took in all.
+    /// Where the time left is counted from: when it started, or when its work started over ([`OpProgress::restart`]). `started` keeps the time it took in all.
     pace_from: Instant,
-    /// When Cancel was seen while it ran. A job not stopped [`LET_GO_AFTER`] later is let go
-    /// ([`OpCenter::tick`]).
+    /// When Cancel was seen while it ran. A job not stopped [`LET_GO_AFTER`] later is let go ([`OpCenter::tick`]).
     stopping_since: Option<Instant>,
-    /// Since when it is paused, as the last poll saw: the time it stays paused counts for neither
-    /// the speed nor the time left ([`OpCenter::tick`]).
+    /// Since when it is paused, as the last poll saw: the time it stays paused counts for neither the speed nor the time left ([`OpCenter::tick`]).
     paused_at: Option<Instant>,
     /// Recent (time, items done, bytes done) samples for speed
     samples: VecDeque<(Instant, u64, u64)>,
@@ -143,16 +135,14 @@ pub(crate) struct Job {
 pub(crate) enum AdminPhase {
     /// Its card asks: Continue runs the refused items as administrator.
     Asking,
-    /// Continue was pressed: the system's permission prompt is up (or about to be), then the
-    /// items run.
+    /// Continue was pressed: the system's permission prompt is up (or about to be), then the items run.
     Approving,
     /// The prompt was answered no: the card asks again, saying that nothing changed.
     NotApproved,
 }
 
 /// An operation stopped on items only an administrator may change (#586): its card, in the toasts
-/// of the pane that ran it and as its row here, asks before the system's prompt shows. The
-/// operation's other items are done by then.
+/// of the pane that ran it and as its row here, asks before the system's prompt shows. The operation's other items are done by then.
 #[derive(Clone, Debug)]
 pub(crate) struct AdminAsk {
     /// What runs as administrator: the refused items.
@@ -164,8 +154,7 @@ pub(crate) struct AdminAsk {
     pub(crate) phase: AdminPhase,
     /// The pane whose toasts show the card.
     pub(crate) pane: EntityId,
-    /// The job's failure, which it shows again once the offer is declined or the prompt answered
-    /// no.
+    /// The job's failure, which it shows again once the offer is declined or the prompt answered no.
     failure: String,
 }
 
@@ -215,8 +204,7 @@ impl Job {
             && !self.progress.cancel.load(Ordering::Relaxed)
     }
 
-    /// Whether its card offers Pause (or Resume): it runs, past its turn in the queue, and isn't
-    /// stopping or waiting on the user's answer about names taken.
+    /// Whether its card offers Pause (or Resume): it runs, past its turn in the queue, and isn't stopping or waiting on the user's answer about names taken.
     pub(crate) fn can_pause(&self) -> bool {
         self.running()
             && !self.queued()
@@ -225,8 +213,7 @@ impl Job {
             && !self.progress.asking.load(Ordering::Relaxed)
     }
 
-    /// Waiting for the user's answer to a question it asked before doing anything: names taken in
-    /// its destination, or items that don't fit the Recycle Bin.
+    /// Waiting for the user's answer to a question it asked before doing anything: names taken in its destination, or items that don't fit the Recycle Bin.
     pub(crate) fn asks(&self) -> bool {
         self.running() && self.progress.asking.load(Ordering::Relaxed)
     }
@@ -235,16 +222,14 @@ impl Job {
         self.progress.done.load(Ordering::Relaxed)
     }
 
-    /// Progress (0-1); `None` until Windows starts reporting. Covers partial progress within one
-    /// large file.
+    /// Progress (0-1); `None` until Windows starts reporting. Covers partial progress within one large file.
     pub(crate) fn fraction(&self) -> Option<f32> {
         let total = self.progress.work_total.load(Ordering::Relaxed);
         let so_far = self.progress.work_done.load(Ordering::Relaxed);
         (total > 0 && so_far > 0).then(|| so_far.min(total) as f32 / total as f32)
     }
 
-    /// All of the work is handed over, and Windows isn't done with it yet: writing out its cache to
-    /// a slow drive, or an antivirus reading the new file (#1058).
+    /// All of the work is handed over, and Windows isn't done with it yet: writing out its cache to a slow drive, or an antivirus reading the new file (#1058).
     fn finishing(&self) -> bool {
         let total = self.progress.work_total.load(Ordering::Relaxed);
         self.running() && total > 0 && self.progress.work_done.load(Ordering::Relaxed) >= total
@@ -255,14 +240,12 @@ impl Job {
         ((fraction * 100.).floor() as u32).min(99)
     }
 
-    /// It is getting on with its work: past the queue and the questions, and neither paused nor
-    /// stopping.
+    /// It is getting on with its work: past the queue and the questions, and neither paused nor stopping.
     pub(crate) fn moving(&self) -> bool {
         self.can_pause() && !self.paused() && !self.progress.checking.load(Ordering::Relaxed)
     }
 
-    /// How far it got and the time left, to be read out ([`crate::op_news`]): the percent rather
-    /// than the items done, and no speed.
+    /// How far it got and the time left, to be read out ([`crate::op_news`]): the percent rather than the items done, and no speed.
     pub(crate) fn spoken_progress(&self) -> String {
         let done = match self.fraction() {
             Some(f) if !self.finishing() => {
@@ -276,8 +259,7 @@ impl Job {
         }
     }
 
-    /// Bytes done: progress times total size when the total is known (counts a half-copied large
-    /// file), else the sum of finished files.
+    /// Bytes done: progress times total size when the total is known (counts a half-copied large file), else the sum of finished files.
     fn bytes_so_far(&self) -> u64 {
         let total = self.progress.bytes_total.load(Ordering::Relaxed);
         match self.fraction() {
@@ -322,8 +304,7 @@ impl Job {
         })
     }
 
-    /// Estimated time left; none while paused. The time spent paused doesn't count (`pace_from`
-    /// moves on by it when the job is resumed).
+    /// Estimated time left; none while paused. The time spent paused doesn't count (`pace_from` moves on by it when the job is resumed).
     pub(crate) fn remaining(&self) -> Option<Duration> {
         if self.paused_at.is_some() || self.progress.pause.is_on() {
             return None;
@@ -337,8 +318,7 @@ impl Job {
         self.title_parts().text()
     }
 
-    /// The title cut around the name, so the list can shorten the name alone (see
-    /// [`TitleParts`]).
+    /// The title cut around the name, so the list can shorten the name alone (see [`TitleParts`]).
     pub(crate) fn title_parts(&self) -> TitleParts {
         let subject = self
             .subject
@@ -368,8 +348,7 @@ impl Job {
     }
 
     /// What a system notification says of it once it is done or failed, if it took long enough for
-    /// someone to have gone on to something else: a title and a line of text. Whoever cancelled it
-    /// knows.
+    /// someone to have gone on to something else: a title and a line of text. Whoever cancelled it knows.
     fn notice(&self) -> Option<(String, String)> {
         let ended = matches!(self.state, JobState::Done { .. } | JobState::Failed(_));
         (ended && self.started.elapsed() >= NOTICE_AFTER)
@@ -390,8 +369,7 @@ impl Job {
         (status, pace)
     }
 
-    /// How much of how much is done: "5.6 GB / 15 GB" while bytes are counted, "3 / 10" for
-    /// items; `None` before a total is known.
+    /// How much of how much is done: "5.6 GB / 15 GB" while bytes are counted, "3 / 10" for items; `None` before a total is known.
     fn amount_text(&self) -> Option<String> {
         let total = self.progress.work_total.load(Ordering::Relaxed);
         if total == 0 {
@@ -409,8 +387,7 @@ impl Job {
         })
     }
 
-    /// `done` (the percent or the items so far) with the speed and the time left, as far as they
-    /// are known.
+    /// `done` (the percent or the items so far) with the speed and the time left, as far as they are known.
     fn pace(&self, done: String) -> Detail {
         Detail {
             status: done,
@@ -431,8 +408,7 @@ impl Job {
             JobState::Running if self.progress.cancel.load(Ordering::Relaxed) => {
                 t!("ops.state_stopping").into_owned()
             }
-            // Paused: said first, with how far it got (the bar, greyed, shows it too); under it,
-            // where the speed was, how much of how much is done.
+            // Paused: said first, with how far it got (the bar, greyed, shows it too); under it, where the speed was, how much of how much is done.
             JobState::Running if self.paused() => {
                 let status = self.fraction().map_or_else(
                     || t!("ops.state_paused").into_owned(),
@@ -467,8 +443,7 @@ impl Job {
                 }
                 .into_owned()
             }
-            // Before a copy or move: reading the destination for names taken there, then waiting
-            // for the user's choices about them.
+            // Before a copy or move: reading the destination for names taken there, then waiting for the user's choices about them.
             JobState::Running if self.progress.asking.load(Ordering::Relaxed) => {
                 t!("ops.state_asking").into_owned()
             }
@@ -492,16 +467,14 @@ impl Job {
                     return self.pace(t!("ops.state_percent", percent = percent).into_owned());
                 }
                 let total = self.progress.work_total.load(Ordering::Relaxed);
-                // Bytes coming with no total known before (a virtual machine's tools bringing
-                // files over, #678): how much has come, and how fast.
+                // Bytes coming with no total known before (a virtual machine's tools bringing files over, #678): how much has come, and how fast.
                 let received = self.progress.bytes.load(Ordering::Relaxed);
                 if received > 0 && total == 0 {
                     let size = arke_core::format::format_size(received);
                     return self.pace(t!("ops.state_received", size = size).into_owned());
                 }
                 // The copy engine counted the items but reports nothing until one finishes (a big
-                // folder going to the Recycle Bin is a single item): say how many. A total of
-                // bytes isn't a count (a file dragged out of a zip, before any arrived).
+                // folder going to the Recycle Bin is a single item): say how many. A total of bytes isn't a count (a file dragged out of a zip, before any arrived).
                 if total == 0 || self.progress.work_in_bytes.load(Ordering::Relaxed) {
                     t!("ops.state_preparing").into_owned()
                 } else {
@@ -527,8 +500,7 @@ impl Job {
     }
 }
 
-/// A job's detail in its pieces: what is done (or the state, or the result), and while it runs,
-/// the time left and the speed as far as they are known.
+/// A job's detail in its pieces: what is done (or the state, or the result), and while it runs, the time left and the speed as far as they are known.
 struct Detail {
     status: String,
     left: Option<String>,
@@ -555,8 +527,7 @@ pub(crate) struct TitleParts {
 }
 
 impl TitleParts {
-    /// Cuts `filled`, a title template filled in with [`NAME_MARK`] and [`COUNT_MARK`], at the
-    /// marks and puts `name` and `count` in their place.
+    /// Cuts `filled`, a title template filled in with [`NAME_MARK`] and [`COUNT_MARK`], at the marks and puts `name` and `count` in their place.
     fn split(filled: &str, name: &str, count: &str) -> Self {
         let Some((before, rest)) = filled.split_once(NAME_MARK) else {
             return Self {
@@ -588,8 +559,7 @@ impl TitleParts {
     }
 }
 
-/// The title of an operation `verb` on `subject` (first item's name and how many items) in
-/// `locale`.
+/// The title of an operation `verb` on `subject` (first item's name and how many items) in `locale`.
 fn title_parts(verb: &str, subject: Option<(&str, usize)>, locale: &str) -> TitleParts {
     let Some((name, count)) = subject else {
         return TitleParts {
@@ -646,8 +616,7 @@ fn round_eta(left: Duration) -> Duration {
     })
 }
 
-/// "42 s", "3 min 5 s", "2 h 10 min".
-/// The icon of a file operation, by its verb: the same in the operation center and the toast at
+/// "42 s", "3 min 5 s", "2 h 10 min". The icon of a file operation, by its verb: the same in the operation center and the toast at
 /// the bottom (a move shows scissors, as Cut does).
 pub(crate) fn op_icon(verb: &str) -> crate::assets::Icon {
     use crate::assets::Icon;
@@ -769,8 +738,7 @@ impl OpCenter {
 
     /// What the running jobs add up to on a taskbar button: a share of all their work once Windows
     /// reports it, a marquee before, yellow while a card waits for the user's answer about
-    /// permission or a job is paused, nothing when none runs. Never 100 while one runs, as the
-    /// list says.
+    /// permission or a job is paused, nothing when none runs. Never 100 while one runs, as the list says.
     fn taskbar_progress(&self) -> TaskbarProgress {
         let (mut running, mut waiting) = (false, false);
         let (mut total, mut done) = (0u64, 0u64);
@@ -826,8 +794,7 @@ impl OpCenter {
     }
 
     /// Long jobs that just ended get a notification of the system's when no window of Arke is in
-    /// front: whoever waits for them is in another program, where neither the list nor what a
-    /// screen reader is told ([`crate::op_news`]) reaches them.
+    /// front: whoever waits for them is in another program, where neither the list nor what a screen reader is told ([`crate::op_news`]) reaches them.
     fn notify_ended(cx: &mut App) {
         if cx
             .try_global::<Self>()
@@ -876,8 +843,7 @@ impl OpCenter {
                 Ok(OpOutcome::Cancelled) => "cancelled",
                 Err(_) => "failed",
             };
-            // Timed from the click when the cancel came through it, else from when the periodic
-            // tick first saw it.
+            // Timed from the click when the cancel came through it, else from when the periodic tick first saw it.
             let after_cancel = job
                 .progress
                 .cancelled_at()
@@ -885,8 +851,7 @@ impl OpCenter {
                 .map_or_else(String::new, |since| {
                     format!(", {:?} after cancel", since.elapsed())
                 });
-            // What the operation did, from the platform layer: one line, for the copies, moves and
-            // deletes that leave one (`arke_platform::op_summary`).
+            // What the operation did, from the platform layer: one line, for the copies, moves and deletes that leave one (`arke_platform::op_summary`).
             let summary = job.progress.log.take_line();
             // Let go while stuck (`tick`): it stays cancelled, as its card has said since.
             if !job.running() && job.stopping_since.is_some() {
@@ -930,8 +895,7 @@ impl OpCenter {
         Self::notify_ended(cx);
     }
 
-    /// Drops a job that stopped only to ask something (an archive's password, #346): the retry
-    /// is a job of its own.
+    /// Drops a job that stopped only to ask something (an archive's password, #346): the retry is a job of its own.
     pub(crate) fn forget(cx: &mut App, id: u64) {
         if !cx.has_global::<Self>() {
             return;
@@ -976,8 +940,7 @@ impl OpCenter {
     }
 
     /// The failed job stopped on items only an administrator may change (#586): its card asks to
-    /// run `op` (those items) so, in `pane`'s toasts and as its row here. `done`: the items it
-    /// finished.
+    /// run `op` (those items) so, in `pane`'s toasts and as its row here. `done`: the items it finished.
     pub(crate) fn ask_admin(
         cx: &mut App,
         id: u64,
@@ -1076,8 +1039,7 @@ impl OpCenter {
         });
     }
 
-    /// Skip or Cancel on the job's card: the items waiting for permission stay as they are, and
-    /// the job is the failure it was.
+    /// Skip or Cancel on the job's card: the items waiting for permission stay as they are, and the job is the failure it was.
     pub(crate) fn decline_admin(cx: &mut App, id: u64) {
         if !cx.has_global::<Self>() {
             return;
@@ -1091,8 +1053,7 @@ impl OpCenter {
         });
     }
 
-    /// Pause or Resume on the card of the job with `progress` (its row here, or its toast): see
-    /// [`crate::op_queue::pause_job`].
+    /// Pause or Resume on the card of the job with `progress` (its row here, or its toast): see [`crate::op_queue::pause_job`].
     pub(crate) fn set_paused(cx: &mut App, progress: &Arc<OpProgress>, paused: bool) {
         let job = Self::jobs(cx)
             .iter()
@@ -1186,13 +1147,11 @@ impl OpCenter {
         });
     }
 
-    /// Periodic: record a speed sample; returns whether anything is still running (otherwise stop
-    /// polling).
+    /// Periodic: record a speed sample; returns whether anything is still running (otherwise stop polling).
     fn tick(&mut self) -> bool {
         let now = Instant::now();
         for job in self.jobs.iter_mut().filter(|job| job.running()) {
-            // The progress writer and its tab are both gone (tab closed), so nobody will report a
-            // result: treat it as finished.
+            // The progress writer and its tab are both gone (tab closed), so nobody will report a result: treat it as finished.
             if Arc::strong_count(&job.progress) == 1 {
                 job.state = JobState::Done {
                     took: job.started.elapsed(),
@@ -1202,8 +1161,7 @@ impl OpCenter {
                 continue;
             }
             // Cancelled, and not stopped a while later: it is stuck in Windows (a drive that
-            // doesn't answer), which may never return. The card says it is cancelled and the
-            // jobs behind it on its drives go on; its thread stays until Windows lets go.
+            // doesn't answer), which may never return. The card says it is cancelled and the jobs behind it on its drives go on; its thread stays until Windows lets go.
             if job.progress.cancel.load(Ordering::Relaxed) {
                 let id = job.id;
                 let since = *job.stopping_since.get_or_insert_with(|| {
@@ -1274,8 +1232,7 @@ impl OpCenter {
         });
     }
 
-    /// What a screen reader is to be told of the jobs now, with the line's number
-    /// ([`crate::op_news`]).
+    /// What a screen reader is to be told of the jobs now, with the line's number ([`crate::op_news`]).
     pub(crate) fn news(cx: &App) -> Option<(usize, String)> {
         let (turn, line) = cx.try_global::<Self>()?.news.line()?;
         Some((turn, line.to_owned()))
@@ -1313,8 +1270,7 @@ impl OpCenter {
         }
     }
 
-    /// Remove finished jobs from the list (running ones stay, and so do cards asking about
-    /// permission).
+    /// Remove finished jobs from the list (running ones stay, and so do cards asking about permission).
     pub(crate) fn clear_finished(cx: &mut App) {
         if cx.has_global::<Self>() {
             cx.update_global::<Self, _>(|center, _| {
@@ -1341,8 +1297,7 @@ mod tests {
     }
 
     /// A long name is what gets cut short in the list, never the item count (#403): in every
-    /// language the name and the count are pieces of their own, and the pieces still read as the
-    /// whole title.
+    /// language the name and the count are pieces of their own, and the pieces still read as the whole title.
     #[test]
     fn the_title_keeps_the_count_apart_from_the_name() {
         let name = "ClassifiedArchive-2026-final.zip";
@@ -1390,8 +1345,7 @@ mod tests {
         );
     }
 
-    /// Recycling one big folder reports no finished item for a long time; the line says how many
-    /// items the copy engine counted instead of a bare "getting ready".
+    /// Recycling one big folder reports no finished item for a long time; the line says how many items the copy engine counted instead of a bare "getting ready".
     #[test]
     fn a_long_single_item_job_says_how_many_items_it_counted() {
         let progress = Arc::new(OpProgress::default());
@@ -1640,8 +1594,7 @@ mod tests {
     }
 
     /// A cancelled job that doesn't stop (stuck in Windows) is let go after a few seconds: its card
-    /// says cancelled and it no longer counts as running (a quit waits no more); one that stops in
-    /// time isn't.
+    /// says cancelled and it no longer counts as running (a quit waits no more); one that stops in time isn't.
     #[test]
     fn a_cancelled_job_stuck_in_windows_is_let_go() {
         let mut center = OpCenter::default();
@@ -1768,8 +1721,7 @@ mod tests {
     }
 
     /// A long job is read out once under way, then at every tenth of its work but not more often
-    /// than every ten seconds, and when it is done; a short one, a paused one, and one that gets
-    /// nowhere are not.
+    /// than every ten seconds, and when it is done; a short one, a paused one, and one that gets nowhere are not.
     #[test]
     fn a_long_job_is_read_out_now_and_then() {
         let progress = Arc::new(OpProgress::default());
@@ -1955,8 +1907,7 @@ mod tests {
     }
 
     /// The taskbar button adds up the running jobs: a marquee until work is reported, then the
-    /// share done (never 100), yellow while a card asks about permission, nothing when none runs
-    /// (#895).
+    /// share done (never 100), yellow while a card asks about permission, nothing when none runs (#895).
     #[test]
     fn the_taskbar_adds_up_the_running_jobs() {
         let job = |id: u64, state: JobState| Job {
@@ -1997,8 +1948,7 @@ mod tests {
         assert_eq!(center.taskbar_progress(), TaskbarProgress::Off);
     }
 
-    /// The starting tab closed and the background work finished: nobody reports, so the next poll
-    /// treats it as done.
+    /// The starting tab closed and the background work finished: nobody reports, so the next poll treats it as done.
     #[test]
     fn orphaned_jobs_are_closed_out() {
         let mut center = OpCenter::default();

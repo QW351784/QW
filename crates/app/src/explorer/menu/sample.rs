@@ -65,8 +65,7 @@ impl MenuKind {
         }
     }
 
-    /// Whether the other programs' items known of menus of `kind` (`menu_rows.rs`) are this
-    /// menu's.
+    /// Whether the other programs' items known of menus of `kind` (`menu_rows.rs`) are this menu's.
     fn has_items_of(self, kind: &str) -> bool {
         let mut parts = kind.split('|');
         let base = parts.next().unwrap_or_default();
@@ -94,8 +93,7 @@ impl MenuKind {
             Self::Folder => folder(),
             Self::Background => background(),
             Self::Several => several(),
-            // Of the items in it, as a right click on one opens; its empty space has the rows of
-            // a folder's.
+            // Of the items in it, as a right click on one opens; its empty space has the rows of a folder's.
             Self::Archive => archive_menu(file(false), false),
             Self::Remote => remote_menu(file(false)),
             Self::Search => file(true),
@@ -124,8 +122,7 @@ pub(crate) struct ShownRow {
     pub(crate) glyph: Option<Icon>,
     pub(crate) image: Option<Arc<RenderImage>>,
     pub(crate) shortcut: Option<&'static str>,
-    /// The command whose key the row shows as it is when Settings draws it (`menu::command_id`),
-    /// which `shortcut` doesn't hold.
+    /// The command whose key the row shows as it is when Settings draws it (`menu::command_id`), which `shortcut` doesn't hold.
     pub(crate) key_of: Option<&'static str>,
     pub(crate) submenu: bool,
     pub(crate) enabled: bool,
@@ -149,8 +146,7 @@ pub(crate) enum Shown {
     Icons(Vec<ShownButton>),
 }
 
-/// The layout that draws the menu of `kind` as it is built, with the commands `pinned`: where the
-/// first change made to it starts from.
+/// The layout that draws the menu of `kind` as it is built, with the commands `pinned`: where the first change made to it starts from.
 pub(crate) fn built_layout(kind: MenuKind, pinned: &[String]) -> Vec<Token> {
     menu_layout::of_menu(kind.built().iter().map(order_slot), pinned)
 }
@@ -309,8 +305,7 @@ fn row_of(entry: &MenuEntry, owner: Option<Owner>) -> Option<ShownRow> {
     }
 }
 
-/// A pinned command's row, as the menu draws it ahead of its source: the last part of its key,
-/// with the icon it last had.
+/// A pinned command's row, as the menu draws it ahead of its source: the last part of its key, with the icon it last had.
 fn pinned_row(key: &str) -> ShownRow {
     let label = key.rsplit(" › ").next().unwrap_or(key).trim().to_owned();
     ShownRow {
@@ -428,8 +423,7 @@ fn moving_rows() -> [MenuEntry; 5] {
     ]
 }
 
-/// The rows every menu of items ends with: the shelf, the paths, File Explorer, Properties, "More
-/// options" and the icon row.
+/// The rows every menu of items ends with: the shelf, the paths, File Explorer, Properties, "More options" and the icon row.
 fn closing_rows(rows: &mut Vec<MenuEntry>, new_folder: bool, rename: bool) {
     use MenuCommand as C;
     rows.extend([
@@ -639,8 +633,7 @@ fn background() -> Vec<MenuEntry> {
     ]
 }
 
-/// A folder's or a drive's menu in the sidebar or on Home (`Workspace::folder_menu`): the window's
-/// own rows follow Arke's, a drive's in a group of their own.
+/// A folder's or a drive's menu in the sidebar or on Home (`Workspace::folder_menu`): the window's own rows follow Arke's, a drive's in a group of their own.
 fn side() -> Vec<MenuEntry> {
     use MenuCommand as C;
     vec![
@@ -718,8 +711,7 @@ mod tests {
     }
 
     /// A menu that has only some of the rows its kind can have, as nearly every one is, comes out
-    /// of the layout its kind starts from just as it is built, whichever one or two entries it
-    /// hasn't: no line is left over, and none is lost.
+    /// of the layout its kind starts from just as it is built, whichever one or two entries it hasn't: no line is left over, and none is lost.
     #[test]
     fn a_menu_without_some_entries_is_as_built() {
         for kind in MenuKind::ALL {
@@ -763,8 +755,7 @@ mod tests {
         }
     }
 
-    /// Entries turned off are not in the menus Settings shows; pinned commands are, above "More
-    /// options" while the layout doesn't place them.
+    /// Entries turned off are not in the menus Settings shows; pinned commands are, above "More options" while the layout doesn't place them.
     #[test]
     fn hidden_entries_go_and_pins_come() {
         let settings = Settings {

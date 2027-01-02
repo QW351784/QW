@@ -33,8 +33,7 @@ fn detail(cx: &mut VisualTestContext) -> String {
 }
 
 /// Pause on the toast holds the paste and says so; the toast's button turns to Resume, which
-/// lets it go on. A click on Pause doesn't open the list of operations, as a click elsewhere on
-/// the toast does.
+/// lets it go on. A click on Pause doesn't open the list of operations, as a click elsewhere on the toast does.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_toast_pauses_and_resumes_a_running_job(cx: &mut TestAppContext) {
@@ -84,8 +83,7 @@ fn the_toast_pauses_and_resumes_a_running_job(cx: &mut TestAppContext) {
 }
 
 /// Two pastes in one pane, the later one finishing first (the earlier one is paused so it can
-/// start): the card of the pane shows the one still running, not the finished one with
-/// "done" and Cancel that nothing would ever take away.
+/// start): the card of the pane shows the one still running, not the finished one with "done" and Cancel that nothing would ever take away.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_toast_leaves_a_finished_paste_while_an_earlier_one_runs(cx: &mut TestAppContext) {
@@ -170,8 +168,7 @@ fn the_toast_leaves_a_finished_paste_while_an_earlier_one_runs(cx: &mut TestAppC
     wait_until(cx, &view, "both done", |v| v.running.count() == 0);
 }
 
-/// The operation center's row has the same Pause before its Cancel; Cancel on a paused job stops
-/// it instead of leaving it waiting to be resumed.
+/// The operation center's row has the same Pause before its Cancel; Cancel on a paused job stops it instead of leaving it waiting to be resumed.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_ops_list_pauses_a_job_and_cancel_stops_a_paused_one(cx: &mut TestAppContext) {

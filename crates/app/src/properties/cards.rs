@@ -1,5 +1,4 @@
-//! The cards (General, Times, Attributes, where the space goes) and the rows and controls
-//! they are built from.
+//! The cards (General, Times, Attributes, where the space goes) and the rows and controls they are built from.
 
 use arke_core::dirsize::Category;
 use arke_core::filetype::FileKind;
@@ -102,8 +101,7 @@ fn problem_text(id: &'static str, text: &str) -> CardRow {
     }
 }
 
-/// A card like the settings page's: icon and title above, a box of rows below, a line between
-/// the rows. Returns the card and its height.
+/// A card like the settings page's: icon and title above, a box of rows below, a line between the rows. Returns the card and its height.
 fn card(icon: Icon, title: String, rows: Vec<CardRow>) -> (AnyElement, f32) {
     let height = EST_HEADING + rows.iter().map(|r| r.height).sum::<f32>() + EST_GAP;
     let element = div()
@@ -180,8 +178,7 @@ fn button_on(
         .into_any_element()
 }
 
-/// A link-like click target (accent text), on the focus handle `focus` when given (see
-/// [`button_on`]).
+/// A link-like click target (accent text), on the focus handle `focus` when given (see [`button_on`]).
 fn link(
     id: &'static str,
     text: impl Into<SharedString>,
@@ -355,8 +352,7 @@ impl Properties {
                 cx,
             ));
         }
-        // A symbolic link's or junction's target is here too, not only behind "Windows
-        // properties".
+        // A symbolic link's or junction's target is here too, not only behind "Windows properties".
         if let Some(target) = self.loaded.as_ref().and_then(|l| l.link_target.clone()) {
             rows.push(Self::target_row(
                 "props-link-target",
@@ -509,8 +505,7 @@ impl Properties {
     fn checksum_row(&self, cx: &mut Context<Self>) -> Option<CardRow> {
         self.single()
             .filter(|r| !r.entry.is_dir_like() && !r.entry.is_cloud_placeholder())?;
-        // Calculate, Cancel and Copy take turns on one focus handle, so the keyboard stays on the
-        // row as one replaces the other (#795).
+        // Calculate, Cancel and Copy take turns on one focus handle, so the keyboard stays on the row as one replaces the other (#795).
         let focus = &self.hash_focus;
         let value: AnyElement = match &self.hash {
             HashState::Idle => button_on(
@@ -820,8 +815,7 @@ impl Properties {
     }
 
     /// The space card while nothing is counted yet (a drive's file table answers all at once):
-    /// there from the start, an empty bar and the rows the folders will fill, so the window
-    /// doesn't change its layout when the numbers come.
+    /// there from the start, an empty bar and the rows the folders will fill, so the window doesn't change its layout when the numbers come.
     fn space_card_counting(&self) -> Option<(AnyElement, f32)> {
         if !self.any_folder() || !matches!(self.counting, Counting::Running) {
             return None;

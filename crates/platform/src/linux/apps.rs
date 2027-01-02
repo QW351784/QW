@@ -1,6 +1,5 @@
 //! Applications as the desktop knows them: their `.desktop` entries (the XDG Desktop Entry
-//! spec), which of them opens a type of file (`mimeapps.list`, `mimeinfo.cache`), and the
-//! command lines that open files with one (`Exec=`).
+//! spec), which of them opens a type of file (`mimeapps.list`, `mimeinfo.cache`), and the command lines that open files with one (`Exec=`).
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -30,8 +29,7 @@ pub struct DesktopEntry {
 }
 
 /// The entry with id `id` (`foo-bar.desktop` may also be `foo/bar.desktop`), from the most
-/// important data folder that has it; `None` when none does, or it is hidden or not installed
-/// (its `TryExec` program is missing).
+/// important data folder that has it; `None` when none does, or it is hidden or not installed (its `TryExec` program is missing).
 pub fn find(id: &str) -> Option<DesktopEntry> {
     let candidates = id_paths(id);
     let path = super::xdg::data_dirs().into_iter().find_map(|dir| {
@@ -47,8 +45,7 @@ pub fn find(id: &str) -> Option<DesktopEntry> {
 }
 
 /// The app that opens `mime` by default: the user's and the system's `mimeapps.list` choices,
-/// then the apps that say they open it, for the type and then for what it is a kind of (a C
-/// file opens in a text editor), never one the user removed.
+/// then the apps that say they open it, for the type and then for what it is a kind of (a C file opens in a text editor), never one the user removed.
 pub fn default_for(db: &MimeDb, mime: &str) -> Option<DesktopEntry> {
     let lists = Lists::read();
     db.lineage(mime)
@@ -59,8 +56,7 @@ pub fn default_for(db: &MimeDb, mime: &str) -> Option<DesktopEntry> {
 
 /// Every app that opens `mime`, the default first, each once. Text types include the text
 /// editors; nothing includes the apps for any file at all. Apps the desktop doesn't list
-/// (`NoDisplay`, other desktops') are left out, as GTK's app chooser does, except the one the
-/// user's or the system's `mimeapps.list` names as the default.
+/// (`NoDisplay`, other desktops') are left out, as GTK's app chooser does, except the one the user's or the system's `mimeapps.list` names as the default.
 pub fn all_for(db: &MimeDb, mime: &str) -> Vec<DesktopEntry> {
     let lists = Lists::read();
     let lineage = db.lineage(mime);
@@ -85,8 +81,7 @@ pub fn all_for(db: &MimeDb, mime: &str) -> Vec<DesktopEntry> {
 
 /// The `mimeapps.list` files and `mimeinfo.cache` files, most important first.
 struct Lists {
-    /// `[Default Applications]`, `[Added Associations]`, `[Removed Associations]` of each
-    /// `mimeapps.list`, in order.
+    /// `[Default Applications]`, `[Added Associations]`, `[Removed Associations]` of each `mimeapps.list`, in order.
     lists: Vec<Sections>,
     /// The `[MIME Cache]` of each `mimeinfo.cache`.
     caches: Vec<Vec<(String, Vec<String>)>>,
@@ -152,8 +147,7 @@ impl Lists {
             .collect()
     }
 
-    /// The ids that may open `mime`, in order of preference; not yet checked for being
-    /// installed.
+    /// The ids that may open `mime`, in order of preference; not yet checked for being installed.
     fn candidates(&self, mime: &str) -> Vec<String> {
         let of = |section: &[(String, Vec<String>)]| -> Vec<String> {
             section
@@ -200,8 +194,7 @@ fn ini_section(text: &str, name: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// Where an entry with this id may be under an `applications` folder: as named, then with
-/// dashes as folders (`kde4-kate.desktop` in `kde4/`).
+/// Where an entry with this id may be under an `applications` folder: as named, then with dashes as folders (`kde4-kate.desktop` in `kde4/`).
 fn id_paths(id: &str) -> Vec<PathBuf> {
     let mut out = vec![PathBuf::from(id)];
     for (at, _) in id.match_indices('-') {
@@ -218,8 +211,7 @@ pub(super) fn messages_locale() -> String {
         .unwrap_or_default()
 }
 
-/// The `Name[...]` suffixes to look for, best first, as the spec matches them: `sr_RS@latin`
-/// gives `sr_RS@latin`, `sr_RS`, `sr@latin`, `sr`.
+/// The `Name[...]` suffixes to look for, best first, as the spec matches them: `sr_RS@latin` gives `sr_RS@latin`, `sr_RS`, `sr@latin`, `sr`.
 pub(super) fn locale_keys(posix: &str) -> Vec<String> {
     let (base, modifier) = match posix.split_once('@') {
         Some((b, m)) => (b, Some(m)),
@@ -244,15 +236,13 @@ pub(super) fn locale_keys(posix: &str) -> Vec<String> {
     keys
 }
 
-/// The entry in the file at `path` (one that isn't installed, say dropped from elsewhere) with
-/// text `text`, named by its file name.
+/// The entry in the file at `path` (one that isn't installed, say dropped from elsewhere) with text `text`, named by its file name.
 pub fn parse_file(text: &str, path: &Path) -> Option<DesktopEntry> {
     let id = path.file_name()?.to_string_lossy();
     parse(text, &id, path, &locale_keys(&messages_locale()))
 }
 
-/// The `[Desktop Entry]` group of an entry; `None` for one that isn't an installed application
-/// (`Hidden`, another `Type`, a missing `TryExec`, no `Exec`).
+/// The `[Desktop Entry]` group of an entry; `None` for one that isn't an installed application (`Hidden`, another `Type`, a missing `TryExec`, no `Exec`).
 fn parse(text: &str, id: &str, path: &Path, locales: &[String]) -> Option<DesktopEntry> {
     let translate =
         |domain: &str, message: &str| super::gettext::translate(domain, locales, message);
@@ -267,8 +257,7 @@ fn parse(text: &str, id: &str, path: &Path, locales: &[String]) -> Option<Deskto
 }
 
 /// Whether a list shows an entry in the session of `desktops` (lowercase): as GLib decides,
-/// `OnlyShowIn` must name one of them and `NotShowIn` none. Without a named desktop it can't
-/// tell, and shows the entry.
+/// `OnlyShowIn` must name one of them and `NotShowIn` none. Without a named desktop it can't tell, and shows the entry.
 fn shown_in(only: &[String], not: &[String], desktops: &[String]) -> bool {
     let named = |list: &[String], d: &String| list.iter().any(|n| n.eq_ignore_ascii_case(d));
     if desktops.is_empty() {
@@ -280,8 +269,7 @@ fn shown_in(only: &[String], not: &[String], desktops: &[String]) -> bool {
     !desktops.iter().any(|d| named(not, d))
 }
 
-/// `parse` with the desktops and the gettext lookup (domain, then English text, gives the
-/// translation) given.
+/// `parse` with the desktops and the gettext lookup (domain, then English text, gives the translation) given.
 fn parse_with(
     text: &str,
     id: &str,
@@ -380,8 +368,7 @@ pub(super) fn unescape(value: &str) -> String {
     out
 }
 
-/// Where `program` is: itself when it has a slash, else the first of `$PATH` that has it as an
-/// executable file.
+/// Where `program` is: itself when it has a slash, else the first of `$PATH` that has it as an executable file.
 pub fn find_program(program: &str) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt as _;
     let runnable = |p: &Path| {
@@ -422,8 +409,7 @@ pub fn command_lines(entry: &DesktopEntry, files: &[PathBuf]) -> Vec<Vec<OsStrin
 }
 
 /// `words` with their field codes filled in: `%F`/`%U` all of `files`, `%f`/`%u` `one`, `%i`
-/// the icon, `%c` the name, `%k` the entry's file. Local files go as paths, which the spec
-/// allows for URLs too.
+/// the icon, `%c` the name, `%k` the entry's file. Local files go as paths, which the spec allows for URLs too.
 fn expand(
     words: &[String],
     entry: &DesktopEntry,
@@ -471,8 +457,7 @@ fn expand(
     out
 }
 
-/// `Exec`'s words, quoting undone as the spec says: double quotes group, and inside them `\`
-/// escapes `"`, `` ` ``, `$` and `\`. `None` for an unclosed quote.
+/// `Exec`'s words, quoting undone as the spec says: double quotes group, and inside them `\` escapes `"`, `` ` ``, `$` and `\`. `None` for an unclosed quote.
 fn split_exec(exec: &str) -> Option<Vec<String>> {
     let mut words = Vec::new();
     let mut word = String::new();

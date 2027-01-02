@@ -166,8 +166,7 @@ fn the_user_s_known_folders_get_their_own_icon_where_they_are(cx: &mut TestAppCo
 /// Folders of another profile or an old install are known by what Windows wrote in their
 /// `desktop.ini`: the icon of Windows 11 (`IconResource`) or of older Windows (`IconFile`), or,
 /// with no icon named, the name. A Windows icon Arke has no icon for, an icon the user picked,
-/// and a folder Windows doesn't read a `desktop.ini` for keep what they showed before. Windows'
-/// own icons are never loaded.
+/// and a folder Windows doesn't read a `desktop.ini` for keep what they showed before. Windows' own icons are never loaded.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "desktop.ini and Windows paths")]
 fn desktop_ini_tells_windows_own_folders_apart(cx: &mut TestAppContext) {

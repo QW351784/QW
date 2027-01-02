@@ -15,15 +15,13 @@ pub struct MediaDetails {
     pub duration_ms: Option<u64>,
     /// Bits per second: a video's total bitrate, an audio file's encoding bitrate.
     pub bitrate: Option<u32>,
-    /// A video's frames per 1000 seconds (29.97 fps is 29,970), as Windows'
-    /// `System.Video.FrameRate` has it.
+    /// A video's frames per 1000 seconds (29.97 fps is 29,970), as Windows' `System.Video.FrameRate` has it.
     pub frame_rate: Option<u32>,
 }
 
 impl MediaDetails {
     /// Details from the raw values the system gives: sizes and rates of 0 mean "unknown", a
-    /// length comes in 100-nanosecond units (Windows' `System.Media.Duration`) and a frame rate
-    /// in frames per 1000 seconds (`System.Video.FrameRate`).
+    /// length comes in 100-nanosecond units (Windows' `System.Media.Duration`) and a frame rate in frames per 1000 seconds (`System.Video.FrameRate`).
     pub fn from_raw(
         width: u32,
         height: u32,
@@ -42,8 +40,7 @@ impl MediaDetails {
     }
 
     /// The details of a video stored turned by `degrees` (clockwise or not, any multiple of 90)
-    /// and shown upright: a quarter turn swaps the picture's width and height, so a phone's
-    /// 1920 × 1080 clip filmed upright is the 1080 × 1920 one sees.
+    /// and shown upright: a quarter turn swaps the picture's width and height, so a phone's 1920 × 1080 clip filmed upright is the 1080 × 1920 one sees.
     #[must_use]
     pub const fn turned(mut self, degrees: i64) -> Self {
         if degrees.rem_euclid(180) == 90 {
@@ -70,8 +67,7 @@ impl MediaDetails {
     }
 }
 
-/// A length as a media player shows it: `0:05`, `3:07`, `1:02:03` (seconds rounded down, so a
-/// 59.9 s clip doesn't read as a minute).
+/// A length as a media player shows it: `0:05`, `3:07`, `1:02:03` (seconds rounded down, so a 59.9 s clip doesn't read as a minute).
 pub fn format_duration(ms: u64) -> String {
     let seconds = ms / 1000;
     let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
@@ -88,8 +84,7 @@ pub fn format_bitrate(bits_per_second: u32) -> String {
     format!("{} kbps", crate::format::format_count(kbps as usize))
 }
 
-/// A frame rate given in frames per 1000 seconds, to two decimals without the zeros that say
-/// nothing: `29.97 fps`, `23.98 fps`, `12.5 fps`, `60 fps`.
+/// A frame rate given in frames per 1000 seconds, to two decimals without the zeros that say nothing: `29.97 fps`, `23.98 fps`, `12.5 fps`, `60 fps`.
 pub fn format_frame_rate(per_1000_seconds: u32) -> String {
     let hundredths = (u64::from(per_1000_seconds) + 5) / 10;
     let (whole, part) = (hundredths / 100, hundredths % 100);

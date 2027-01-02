@@ -1,6 +1,5 @@
 //! Comparing two files: a line diff for text shown side by side (Myers' algorithm over the lines,
-//! no dependency), the changed middle of a changed line, and where two byte streams differ.
-//! Pure: the caller reads the files and draws the result.
+//! no dependency), the changed middle of a changed line, and where two byte streams differ. Pure: the caller reads the files and draws the result.
 //!
 //! Ported from RustyFiles `rf-core/filediff.rs` (MIT).
 
@@ -49,8 +48,7 @@ pub struct LineDiff {
     pub removed: usize,
     /// Lines of the right text that are not on the left (changed ones included).
     pub added: usize,
-    /// The texts differed in more than [`MAX_EDITS`] lines: their differing middle is one block,
-    /// not aligned line by line.
+    /// The texts differed in more than [`MAX_EDITS`] lines: their differing middle is one block, not aligned line by line.
     pub coarse: bool,
 }
 
@@ -159,8 +157,7 @@ enum Myers {
     TooMany,
 }
 
-/// Myers' O((N+M)·D) greedy search, traced back through the furthest point reached on every
-/// diagonal after each step. `None`: cancelled.
+/// Myers' O((N+M)·D) greedy search, traced back through the furthest point reached on every diagonal after each step. `None`: cancelled.
 fn myers(a: &[u32], b: &[u32], max_edits: usize, cancelled: &dyn Fn() -> bool) -> Option<Myers> {
     let (n, m) = (a.len().cast_signed(), b.len().cast_signed());
     if n == 0 || m == 0 {
@@ -405,8 +402,7 @@ fn fill(r: &mut impl Read, buf: &mut [u8]) -> io::Result<usize> {
 }
 
 /// Walks two streams side by side from offset `at`. `skipping`: the bytes at `at` differ and that
-/// run of differences is passed over first. Where the shorter stream ends, the longer one's rest
-/// is a difference.
+/// run of differences is passed over first. Where the shorter stream ends, the longer one's rest is a difference.
 fn scan(
     a: &mut impl Read,
     b: &mut impl Read,

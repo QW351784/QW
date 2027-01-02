@@ -1,7 +1,6 @@
 //! Thunar's custom actions (`uca.xml`), for "More options": read from the file Thunar reads
 //! (`$XDG_CONFIG_HOME/Thunar/uca.xml`, else the first of `$XDG_CONFIG_DIRS`), matched to the
-//! items as Thunar's `thunar_uca_model_match` matches them and started as Thunar starts them,
-//! by the shell with the `%` codes of its command filled in.
+//! items as Thunar's `thunar_uca_model_match` matches them and started as Thunar starts them, by the shell with the `%` codes of its command filled in.
 
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
@@ -157,8 +156,7 @@ fn field_of(tag: &str, e: &BytesStart<'_>) -> Field {
     }
 }
 
-/// `action` with its name chosen among `names`: the first language in `locales` it has, else
-/// the one without a language.
+/// `action` with its name chosen among `names`: the first language in `locales` it has, else the one without a language.
 fn finish(
     mut action: Action,
     names: &[(Option<String>, String)],
@@ -259,8 +257,7 @@ fn number(text: &str) -> f64 {
     text[..end].parse().unwrap_or(0.0)
 }
 
-/// The rows for `selection`: the actions that apply, in the file's order, those of one
-/// `<submenu>` together in it.
+/// The rows for `selection`: the actions that apply, in the file's order, those of one `<submenu>` together in it.
 pub(super) fn rows(
     actions: &[Action],
     selection: &Selection<'_>,
@@ -303,8 +300,7 @@ fn insert(into: &mut Vec<Entry>, path: &[String], entry: Entry) {
 
 /// `command` with its codes filled in, as Thunar does: the older ones (`%d` and `%D` the
 /// folders, `%n` and `%N` the names) first, then `%f`, `%F`, `%u`, `%U`; each put in is quoted
-/// for the shell. `%%` is a percent sign, `%i`, `%c` and `%k` (an action has no icon, name or
-/// launcher of its own to give) nothing.
+/// for the shell. `%%` is a percent sign, `%i`, `%c` and `%k` (an action has no icon, name or launcher of its own to give) nothing.
 fn expand(command: &str, items: &[Item]) -> String {
     let dir = |i: &Item| {
         i.path
@@ -366,8 +362,7 @@ mod tests {
 
     use super::*;
 
-    /// `/etc/xdg/Thunar/uca.xml` of Debian 12's `thunar` 4.18.4, the one Thunar ships: the DTD
-    /// as is, the translations cut to a few.
+    /// `/etc/xdg/Thunar/uca.xml` of Debian 12's `thunar` 4.18.4, the one Thunar ships: the DTD as is, the translations cut to a few.
     const DEBIAN_DEFAULT: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE actions [
   <!ELEMENT actions (action)+>
@@ -415,8 +410,7 @@ mod tests {
 </actions>
 "#;
 
-    /// What Thunar's own editor writes (`thunar_uca_model_save`) for actions a user made: a
-    /// submenu, a range, escaped characters, several kinds of file.
+    /// What Thunar's own editor writes (`thunar_uca_model_save`) for actions a user made: a submenu, a range, escaped characters, several kinds of file.
     const SAVED: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <actions>
 <action>

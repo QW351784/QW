@@ -106,14 +106,12 @@ pub fn into_folder(
 }
 
 /// Shortcuts to files are made in a folder (Alt or Ctrl+Shift held at the drop): wherever a copy would be allowed, since nothing of
-/// the items themselves changes, so also for items of the Public Desktop; never in the read-only preview or in a folder of the
-/// Public Desktop.
+/// the items themselves changes, so also for items of the Public Desktop; never in the read-only preview or in a folder of the Public Desktop.
 pub fn links_into_folder(read_only: bool, dest_public: bool) -> Result<(), Refusal> {
     into_folder(read_only, false, dest_public, Transfer::Copy).map(|_| ())
 }
 
-/// `path` is `dir` or lies below it. Compared by components and without regard to case: `C:\Users\Public\Desktop2` is not below
-/// `C:\Users\Public\Desktop`.
+/// `path` is `dir` or lies below it. Compared by components and without regard to case: `C:\Users\Public\Desktop2` is not below `C:\Users\Public\Desktop`.
 pub fn is_under(path: &Path, dir: &Path) -> bool {
     let norm = |p: &Path| {
         p.to_string_lossy()
@@ -141,8 +139,7 @@ pub struct OpenPlan {
     pub dirs_skipped: usize,
 }
 
-/// Plan a multi-item open: ask above [`CONFIRM_OPEN_ABOVE`] items and cap the number of folder windows at
-/// [`MAX_FOLDER_WINDOWS`].
+/// Plan a multi-item open: ask above [`CONFIRM_OPEN_ABOVE`] items and cap the number of folder windows at [`MAX_FOLDER_WINDOWS`].
 pub fn open_plan(files: usize, dirs: usize) -> OpenPlan {
     OpenPlan {
         confirm: files + dirs > CONFIRM_OPEN_ABOVE,

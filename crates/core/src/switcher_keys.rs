@@ -1,8 +1,6 @@
-//! Key-event vocabulary for the window switcher: mapping toolkit key names to the chord's keys
-//! and building an injected key-down input.
+//! Key-event vocabulary for the window switcher: mapping toolkit key names to the chord's keys and building an injected key-down input.
 //!
-//! Ported from RustyFiles `rf-app/src/shell/switcher/keys.rs` (MIT). The real global chord comes
-//! from a keyboard hook and stays in the app/platform layer.
+//! Ported from RustyFiles `rf-app/src/shell/switcher/keys.rs` (MIT). The real global chord comes from a keyboard hook and stays in the app/platform layer.
 
 #![forbid(unsafe_code)]
 

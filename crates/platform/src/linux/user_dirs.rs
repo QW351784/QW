@@ -50,16 +50,14 @@ impl UserDir {
 }
 
 /// Where `dir` is for the user with home folder `home`: from `user-dirs.dirs` in `config` (the
-/// configuration folder), else the English default. `None` when it is turned off (set to the
-/// home folder itself, as the spec says).
+/// configuration folder), else the English default. `None` when it is turned off (set to the home folder itself, as the spec says).
 pub fn user_dir(dir: UserDir, home: &Path, config: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(config.join("user-dirs.dirs")).unwrap_or_default();
     let path = configured(&text, dir.key(), home).unwrap_or_else(|| home.join(dir.default_name()));
     (path != home).then_some(path)
 }
 
-/// The value of `key` in a `user-dirs.dirs` file: `KEY="$HOME/Folder"` or an absolute
-/// `KEY="/path"`; anything else is ignored, as by `xdg-user-dir`.
+/// The value of `key` in a `user-dirs.dirs` file: `KEY="$HOME/Folder"` or an absolute `KEY="/path"`; anything else is ignored, as by `xdg-user-dir`.
 fn configured(text: &str, key: &str, home: &Path) -> Option<PathBuf> {
     let value = text
         .lines()

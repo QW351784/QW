@@ -1,5 +1,4 @@
-//! fanotify, reporting folders by handle and items by name (`FAN_REPORT_DFID_NAME`): what the
-//! service follows a whole file system with. Needs `CAP_SYS_ADMIN`.
+//! fanotify, reporting folders by handle and items by name (`FAN_REPORT_DFID_NAME`): what the service follows a whole file system with. Needs `CAP_SYS_ADMIN`.
 //!
 //! Each event says "something named N in the folder with handle H changed". The handle is turned
 //! into the folder's path by opening it ([`Resolver`]), which needs `CAP_DAC_READ_SEARCH`. A
@@ -15,8 +14,7 @@ use std::path::{Path, PathBuf};
 use arke_core::journal::Change;
 
 /// What the service asks fanotify for: items created, deleted, moved, written to and with their
-/// times or permissions changed, folders included. Not `FAN_CLOSE_WRITE`: the writes already
-/// say so.
+/// times or permissions changed, folders included. Not `FAN_CLOSE_WRITE`: the writes already say so.
 const MASK: u64 = libc::FAN_CREATE
     | libc::FAN_DELETE
     | libc::FAN_MOVED_FROM
@@ -28,8 +26,7 @@ const MASK: u64 = libc::FAN_CREATE
 const CACHE_MAX: usize = 1 << 16;
 /// The fixed part of an event (`struct fanotify_event_metadata`).
 const META_LEN: usize = 24;
-/// The fixed part of a folder handle record: its header, the file system's ID and the handle's
-/// length and type.
+/// The fixed part of a folder handle record: its header, the file system's ID and the handle's length and type.
 const FID_LEN: usize = 4 + 8 + 8;
 /// `FAN_EVENT_INFO_TYPE_FID`, `_DFID_NAME`, `_DFID`.
 const INFO_FID: u8 = 1;
@@ -40,8 +37,7 @@ const INFO_DFID: u8 = 3;
 pub(crate) struct Fan(OwnedFd);
 
 impl Fan {
-    /// A new group, read without blocking; its queue has no limit (the service's memory limit is
-    /// its limit), so no change is dropped while the service is busy.
+    /// A new group, read without blocking; its queue has no limit (the service's memory limit is its limit), so no change is dropped while the service is busy.
     pub(crate) fn new() -> io::Result<Self> {
         let flags = libc::FAN_CLASS_NOTIF
             | libc::FAN_CLOEXEC
@@ -169,8 +165,7 @@ fn named(mask: u64, mut info: &[u8]) -> Option<Event> {
 /// Folder handles to paths, through one mount of the file system.
 ///
 /// The mount's folder is open only while a batch of events is turned into paths
-/// ([`Resolver::release`] after each): held open, it would keep the disk from being unmounted
-/// ("target is busy").
+/// ([`Resolver::release`] after each): held open, it would keep the disk from being unmounted ("target is busy").
 pub(crate) struct Resolver {
     point: CString,
     mount: Option<OwnedFd>,
@@ -248,8 +243,7 @@ fn open(mount: libc::c_int, handle: &[u8]) -> Option<PathBuf> {
             handle.len(),
         );
     }
-    // SAFETY: aligned holds a whole file_handle as fanotify gave it (length, type, bytes); the
-    // mount descriptor is open; the result is checked.
+    // SAFETY: aligned holds a whole file_handle as fanotify gave it (length, type, bytes); the mount descriptor is open; the result is checked.
     let fd = unsafe {
         libc::open_by_handle_at(
             mount,
@@ -266,8 +260,7 @@ fn open(mount: libc::c_int, handle: &[u8]) -> Option<PathBuf> {
     super::mounts::live_path(link.into_os_string())
 }
 
-/// The changes events say, as paths the service sees (for [`super::mounts`] to turn into those
-/// Arke sees). `Err` when the queue overflowed.
+/// The changes events say, as paths the service sees (for [`super::mounts`] to turn into those Arke sees). `Err` when the queue overflowed.
 pub(crate) fn changes(events: Vec<Event>, resolver: &mut Resolver) -> Result<Vec<Change>, ()> {
     let mut out = Vec::with_capacity(events.len());
     for event in events {
@@ -387,8 +380,7 @@ mod tests {
         assert_eq!(parse(&[0; 10]), vec![]);
     }
 
-    /// The real thing, as root (the container tests): a file system followed from a mark on it,
-    /// folder handles turned into paths.
+    /// The real thing, as root (the container tests): a file system followed from a mark on it, folder handles turned into paths.
     #[test]
     fn follows_a_file_system_as_root() {
         // SAFETY: no arguments.

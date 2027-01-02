@@ -1,5 +1,4 @@
-//! The update download route (#249): Settings › About › "Download route", for where GitHub is
-//! slow or blocked. One field; what is typed decides what it is:
+//! The update download route (#249): Settings › About › "Download route", for where GitHub is slow or blocked. One field; what is typed decides what it is:
 //!
 //! - `https://mirror.example.com/`: a prefix put in front of each GitHub address
 //!   (`https://mirror.example.com/https://github.com/...`), as GitHub mirror services take them.
@@ -11,8 +10,7 @@
 //! it's empty until the user types one. Nothing is trusted because of the route: downloads and
 //! notes are installed or shown only with Arke's signature (`update_sig.rs`).
 //!
-//! The route goes first; when it fails, the same request goes to GitHub directly, and Settings
-//! says so ([`last`]), never silently.
+//! The route goes first; when it fails, the same request goes to GitHub directly, and Settings says so ([`last`]), never silently.
 
 use std::sync::LazyLock;
 
@@ -126,8 +124,7 @@ static CURRENT: LazyLock<RwLock<Route>> = LazyLock::new(|| RwLock::new(Route::Di
 /// What the last update request went through, for Settings.
 static LAST: LazyLock<RwLock<Option<Used>>> = LazyLock::new(|| RwLock::new(None));
 
-/// Sets the route from the field's text; one that can't be parsed means GitHub directly (the
-/// field shows why).
+/// Sets the route from the field's text; one that can't be parsed means GitHub directly (the field shows why).
 pub(crate) fn set(text: &str) {
     let route = Route::parse(text).unwrap_or(Route::Direct);
     let changed = {
@@ -160,8 +157,7 @@ pub(crate) fn last() -> Option<Used> {
     LAST.read().clone()
 }
 
-/// The route (`host`) gave something that didn't hold up (`reason`) and GitHub was asked
-/// directly instead.
+/// The route (`host`) gave something that didn't hold up (`reason`) and GitHub was asked directly instead.
 pub(crate) fn fell_back(host: &str, reason: &str) {
     note(Used::FellBack(host.to_owned(), reason.to_owned()));
 }

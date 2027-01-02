@@ -7,8 +7,7 @@
 //! the start that reads it removes it, and a file older than [`KEPT_MS`] is ignored.
 //!
 //! Ported from RustyFiles `rf-app/src/restart_windows.rs` (MIT). QW keeps its own session shape
-//! here ([`SavedWindow`] with tabs, active index and placement) while the app turns its workspace
-//! windows into these records and opens them again.
+//! here ([`SavedWindow`] with tabs, active index and placement) while the app turns its workspace windows into these records and opens them again.
 
 #![forbid(unsafe_code)]
 
@@ -44,8 +43,7 @@ struct Saved {
     windows: Vec<SavedWindow>,
 }
 
-/// Writes down the open windows before a restart. No windows removes any older file so it cannot
-/// speak for this restart.
+/// Writes down the open windows before a restart. No windows removes any older file so it cannot speak for this restart.
 pub fn write(path: &Path, windows: &[SavedWindow], at_ms: i64) -> std::io::Result<()> {
     if windows.is_empty() {
         return match std::fs::remove_file(path) {

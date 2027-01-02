@@ -1,13 +1,10 @@
-//! Colored tags for files and folders (the Files app's labels): a store of named colors and the
-//! paths tagged with them, saved as JSON.
+//! Colored tags for files and folders (the Files app's labels): a store of named colors and the paths tagged with them, saved as JSON.
 //!
 //! The store is pure data so the UI only draws it and the search can ask it which files carry a
 //! tag (`tag:name` in the search box, see [`query_tag`]). Paths are kept as strings normalised
-//! for the platform (lower case and backslashes on Windows), so `C:\Work\a.txt` and
-//! `c:\work\A.TXT` are the same entry there.
+//! for the platform (lower case and backslashes on Windows), so `C:\Work\a.txt` and `c:\work\A.TXT` are the same entry there.
 //!
-//! Tags follow renames and moves of a path and its children ([`TagStore::rename_path`]) and go
-//! away with the file ([`TagStore::forget`]).
+//! Tags follow renames and moves of a path and its children ([`TagStore::rename_path`]) and go away with the file ([`TagStore::forget`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -94,8 +91,7 @@ impl TagStore {
         self.tags.iter().find(|t| t.name.eq_ignore_ascii_case(name))
     }
 
-    /// Adds a tag with `color`. Names are unique (ignoring ASCII case) and can't be empty or
-    /// contain a colon (the `tag:` search prefix).
+    /// Adds a tag with `color`. Names are unique (ignoring ASCII case) and can't be empty or contain a colon (the `tag:` search prefix).
     pub fn add_tag(&mut self, name: &str, color: u32) -> Result<(), TagError> {
         let name = name.trim();
         if name.is_empty() || name.contains(':') || self.tag(name).is_some() {
@@ -327,8 +323,7 @@ impl TagStore {
         }
     }
 
-    /// Saves the store to `path` as JSON. Written beside the file and renamed into place, so a
-    /// crash or a full disk never leaves half a store behind.
+    /// Saves the store to `path` as JSON. Written beside the file and renamed into place, so a crash or a full disk never leaves half a store behind.
     pub fn save(&self, path: &Path) -> Result<(), StoreError> {
         let json = serde_json::to_vec_pretty(self)?;
         crate::atomic_file::write_atomic(path, &json)?;
@@ -356,8 +351,7 @@ fn key(path: &Path) -> String {
     }
 }
 
-/// Whether `path_key` is `base` itself or lies below it (at a path separator, so `C:\Work2` is
-/// not under `C:\Work`).
+/// Whether `path_key` is `base` itself or lies below it (at a path separator, so `C:\Work2` is not under `C:\Work`).
 fn is_under(path_key: &str, base: &str) -> bool {
     path_key == base
         || path_key

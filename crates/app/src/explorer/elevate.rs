@@ -112,8 +112,7 @@ fn roots_with(op: &FileOp, failed: &[&Path]) -> Option<FileOp> {
     Some(again)
 }
 
-/// How many of `op`'s items failed (for any reason): all of them when the whole operation was
-/// refused before it started.
+/// How many of `op`'s items failed (for any reason): all of them when the whole operation was refused before it started.
 pub(crate) fn failed_items(op: &FileOp, error: &ShellError) -> usize {
     match error {
         ShellError::Items { failed } | ShellError::Stopped { failed, .. } => {
@@ -139,8 +138,7 @@ pub(crate) fn other_failures(error: &ShellError) -> Option<ShellError> {
     (!rest.is_empty()).then_some(ShellError::Items { failed: rest })
 }
 
-/// Most characters of a name in the sentence that asks; a longer one keeps its start and its end
-/// (the type) with "…" between, so the sentence stays short.
+/// Most characters of a name in the sentence that asks; a longer one keeps its start and its end (the type) with "…" between, so the sentence stays short.
 const SENTENCE_NAME: usize = 32;
 
 /// `name`, cut in the middle to at most `max` characters.
@@ -196,8 +194,7 @@ pub(crate) fn first_name(op: &FileOp) -> String {
 }
 
 /// The card's line under its sentence: how many items wait and how many are done (or the item's
-/// name, for one), "Waiting for administrator approval…" while the system's prompt is up, and
-/// "Not approved. Nothing was changed." after a no.
+/// name, for one), "Waiting for administrator approval…" while the system's prompt is up, and "Not approved. Nothing was changed." after a no.
 pub(crate) fn status(ask: &AdminAsk) -> String {
     match ask.phase {
         AdminPhase::Approving => t!("search.service_busy").into_owned(),
@@ -227,8 +224,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Runs `op` as administrator with no card or dialog asking first (tests of what running so
-    /// does: settling names, the engine's run).
+    /// Runs `op` as administrator with no card or dialog asking first (tests of what running so does: settling names, the engine's run).
     #[cfg(test)]
     pub(crate) fn run_elevated_for_test(&mut self, op: FileOp, cx: &mut Context<Self>) {
         self.run_elevated(op, None, Vec::new(), cx);
@@ -253,8 +249,7 @@ mod tests {
 
     /// Only items refused for lack of permission run again as administrator: a copy keeps the
     /// sources that were refused (by themselves, inside them, or where they were going), a delete
-    /// the selected items holding a refused path. Items in use, gone or with a path too long
-    /// aren't offered: permission doesn't fix them.
+    /// the selected items holding a refused path. Items in use, gone or with a path too long aren't offered: permission doesn't fix them.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn only_access_denied_is_offered_to_run_as_administrator() {

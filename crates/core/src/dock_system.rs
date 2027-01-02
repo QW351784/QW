@@ -66,8 +66,7 @@ fn decide_direct(
 }
 
 /// Whether [`remove_registered_bar`] should try sending `ABM_REMOVE` directly to Explorer first (only when direct messaging is
-/// already confirmed and Explorer has a taskbar window); otherwise it falls back to `SHAppBarMessage` so closing never skips removal
-/// (issue 777).
+/// already confirmed and Explorer has a taskbar window); otherwise it falls back to `SHAppBarMessage` so closing never skips removal (issue 777).
 fn removal_tries_direct(direct_state: u8, has_explorer_tray: bool) -> bool {
     direct_state == 1 && has_explorer_tray
 }
@@ -100,8 +99,7 @@ fn shellhook_may_toggle_fullscreen(code: usize) -> bool {
     )
 }
 
-// Explorer can lose just one appbar when a display reconnects, without restarting
-// its main tray. The normal set-position retries then run out against a stale
+// Explorer can lose just one appbar when a display reconnects, without restarting its main tray. The normal set-position retries then run out against a stale
 // registration. Check the actual work area twice before renewing that one bar.
 #[derive(Default)]
 struct BandRecovery {
@@ -155,8 +153,7 @@ fn retry_delay_ms(tries: u8) -> u32 {
 
 /// What Explorer offered a band on another monitor (`got`, for the whole `asked` monitor), with the cut of that monitor's own taskbar
 /// given back: the side at the dock's edge is put back to the monitor's edge when it was cut by exactly the thickness of a taskbar that
-/// stands across that monitor (its rectangle, shown or slid away, overlaps it along the edge). Any other cut (another program's
-/// toolbar) is kept. Pure.
+/// stands across that monitor (its rectangle, shown or slid away, overlaps it along the edge). Any other cut (another program's toolbar) is kept. Pure.
 fn untrim_autohidden(asked: Rect, got: Rect, bars: &[Rect], edge: DockEdge) -> Rect {
     // (in the dock's own axes its edge is always the bottom: one rule for the four edges)
     let (a, g) = (edge_axes(asked, edge), edge_axes(got, edge));

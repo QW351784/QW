@@ -103,8 +103,7 @@ pub(super) struct Reads {
     /// Goes up whenever something was learned.
     revision: u64,
     /// The listing (generation, version) the whole folder was last looked through for a sort, and
-    /// for which columns: every file in it they need is known or asked for, so it needn't be
-    /// looked through again.
+    /// for which columns: every file in it they need is known or asked for, so it needn't be looked through again.
     scanned: Option<(Gen, u64)>,
     scanned_for: Wants,
     /// The listing whose every file a sort needs is known, which a sort by the columns waits for.
@@ -128,8 +127,7 @@ impl Reads {
         self.revision += 1;
     }
 
-    /// Nothing wants the values now (columns hidden, sort changed): stop reading what was asked
-    /// for. What is known stays.
+    /// Nothing wants the values now (columns hidden, sort changed): stop reading what was asked for. What is known stays.
     fn stop(&mut self) {
         if !self.pending.is_empty() {
             self.cancel.store(true, Ordering::Relaxed);
@@ -161,14 +159,12 @@ impl Reads {
         self.known.iter().map(|(name, k)| (name, k.seen))
     }
 
-    /// The values' version a sort by the columns can use for the listing (`generation`,
-    /// `version`): `None` while some file is still to be read.
+    /// The values' version a sort by the columns can use for the listing (`generation`, `version`): `None` while some file is still to be read.
     pub(super) fn sort_revision(&self, generation: Gen, version: u64) -> Option<u64> {
         (self.settled == Some((generation, version))).then_some(self.revision)
     }
 
-    /// The list was put in order by the values: the same files, in a new version of the listing,
-    /// are still all known.
+    /// The list was put in order by the values: the same files, in a new version of the listing, are still all known.
     pub(super) fn ordered(&mut self, generation: Gen, version: u64) {
         if self.settled.is_some() {
             self.settled = Some((generation, version));
@@ -177,8 +173,7 @@ impl Reads {
     }
 
     /// Asks for `entry` in `batch` if `wants` have something to read from it and it is not known
-    /// or asked for; `for_sort`: a sort waits for it. What a file gives is all of its values, so a
-    /// known file is known for every column.
+    /// or asked for; `for_sort`: a sort waits for it. What a file gives is all of its values, so a known file is known for every column.
     fn ask(&mut self, batch: &mut Vec<Entry>, entry: &Entry, wants: Wants, for_sort: bool) {
         if !wants.reads(entry) {
             return;
@@ -205,8 +200,7 @@ impl Reads {
 
 impl Explorer {
     /// Before each render: while Dimensions or Length is shown (Details) or the list is sorted by
-    /// one of them, read the files on screen, or the whole folder for the sort, on a background
-    /// thread.
+    /// one of them, read the files on screen, or the whole folder for the sort, on a background thread.
     pub(super) fn sync_reads(&mut self, cx: &mut Context<Self>) {
         let details = self.view_mode == ViewMode::Details;
         let shown = Wants {
@@ -227,8 +221,7 @@ impl Explorer {
         if self.reads.dir.as_deref() != Some(dir.as_path()) {
             self.reads.reset(dir.clone());
         }
-        // Network and remote folders are left alone, as their thumbnails are: it would read every
-        // file from the server.
+        // Network and remote folders are left alone, as their thumbnails are: it would read every file from the server.
         if !self.media_ok(&dir, cx) {
             self.reads.stop();
             return;
@@ -316,8 +309,7 @@ impl Explorer {
     }
 }
 
-/// Containers whose duration the core header reader understands without the shell property
-/// worker (`media_duration.rs`).
+/// Containers whose duration the core header reader understands without the shell property worker (`media_duration.rs`).
 fn has_header_duration(entry: &Entry) -> bool {
     matches!(
         entry.extension().to_ascii_lowercase().as_str(),
@@ -369,8 +361,7 @@ fn read_one(fs: &dyn Fs, shell: &dyn Shell, dir: &Path, entry: &Entry, wants_siz
     }
 }
 
-/// Reads `items` of `dir` in order, until done or `cancel`; `send` gets each batch and says
-/// whether anyone still listens. Background thread.
+/// Reads `items` of `dir` in order, until done or `cancel`; `send` gets each batch and says whether anyone still listens. Background thread.
 fn read_all(
     items: &[Entry],
     dir: &Path,

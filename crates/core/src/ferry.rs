@@ -118,8 +118,7 @@ impl PeerBook {
         Self::default()
     }
 
-    /// Records an announcement from `address` at `now` (replacing what the same address said
-    /// before).
+    /// Records an announcement from `address` at `now` (replacing what the same address said before).
     pub fn see(&mut self, address: SocketAddr, announcement: Announcement, now: Instant) {
         self.peers.insert(
             address,
@@ -131,8 +130,7 @@ impl PeerBook {
         );
     }
 
-    /// Drops peers not heard for `ttl`; returns how many went (the UI can tell by comparing
-    /// [`Self::len`] before and after, or listen for the change).
+    /// Drops peers not heard for `ttl`; returns how many went (the UI can tell by comparing [`Self::len`] before and after, or listen for the change).
     pub fn expire(&mut self, now: Instant, ttl: Duration) -> usize {
         let before = self.peers.len();
         self.peers
@@ -273,8 +271,7 @@ fn read_frame(r: &mut impl Read) -> io::Result<Frame> {
 }
 
 /// A relative path that stays inside the destination folder: no absolute path, no `..`, no
-/// drive or stream colons, splitting on both `/` and `\` whatever the platform. `None` when
-/// the name would escape (or is empty).
+/// drive or stream colons, splitting on both `/` and `\` whatever the platform. `None` when the name would escape (or is empty).
 pub fn safe_relative(path: &str) -> Option<PathBuf> {
     if path.starts_with('/') || path.starts_with('\\') {
         return None;
@@ -292,8 +289,7 @@ pub fn safe_relative(path: &str) -> Option<PathBuf> {
     (!out.as_os_str().is_empty()).then_some(out)
 }
 
-/// Name of this device, as the receiver's list shows it: the computer name from the
-/// environment, or `QW` when there is none.
+/// Name of this device, as the receiver's list shows it: the computer name from the environment, or `QW` when there is none.
 fn default_device_name() -> String {
     for key in ["COMPUTERNAME", "HOSTNAME"] {
         if let Ok(name) = std::env::var(key)
@@ -312,8 +308,7 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 
 /// Sends `files` to the receiver listening on `address`, presenting `token`. `progress` is
 /// called with (bytes sent, bytes total) after each chunk. Returns the total bytes sent.
-/// Cancelling stops between chunks and closes the connection; the receiver drops the partial
-/// file.
+/// Cancelling stops between chunks and closes the connection; the receiver drops the partial file.
 pub fn send(
     address: SocketAddr,
     token: &str,
@@ -528,8 +523,7 @@ fn receive_files(
     }
 }
 
-/// Receives the bytes of file `index` into a `.qwpart` file, checks the SHA-256 the sender
-/// names and renames the part file to its real name.
+/// Receives the bytes of file `index` into a `.qwpart` file, checks the SHA-256 the sender names and renames the part file to its real name.
 fn receive_one(
     stream: &mut TcpStream,
     index: u32,

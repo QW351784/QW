@@ -152,8 +152,7 @@ impl russh::Signer for &RsaKey {
 }
 
 /// The hashes to sign an RSA key with, in order. `told`: what the server said it takes
-/// (`server-sig-algs`), `None` when it didn't say, or not in time: then each is tried, SHA-2
-/// first, as servers since OpenSSH 8.8 refuse SHA-1 (`None`).
+/// (`server-sig-algs`), `None` when it didn't say, or not in time: then each is tried, SHA-2 first, as servers since OpenSSH 8.8 refuse SHA-1 (`None`).
 #[expect(
     clippy::option_option,
     reason = "russh's own answer: not told, or told that only SHA-1 is taken"

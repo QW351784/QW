@@ -7,8 +7,7 @@ use super::NAME_MAX;
 use super::search::{MASK_NON_ASCII, Needle, char_mask};
 
 /// First prefix byte of a name of 127 bytes or more: two bytes of 7 bits each follow with its
-/// length. Shorter names take one byte, their length. Every prefix byte is ASCII, so the pool
-/// stays valid UTF-8.
+/// length. Shorter names take one byte, their length. Every prefix byte is ASCII, so the pool stays valid UTF-8.
 const LONG_NAME: u8 = 0x7F;
 
 /// One entry of the name pool ([`pool_entry`]).
@@ -26,8 +25,7 @@ pub(super) struct PoolEntry<'a> {
 /// initials of each way of reading its Han characters ([`crate::pinyin`]).
 #[derive(Clone, Copy, Default)]
 pub(super) struct Spelled<'a> {
-    /// Char mask of all the spellings together, so a query whose letters they don't have skips
-    /// them with one AND, as names are skipped.
+    /// Char mask of all the spellings together, so a query whose letters they don't have skips them with one AND, as names are skipped.
     mask: u32,
     count: u8,
     /// The spellings, each after a length prefix like a name's.
@@ -51,8 +49,7 @@ impl<'a> Spelled<'a> {
     }
 }
 
-/// Set in the last byte of a pool entry's char mask (above its 32 bits) when the name's pinyin
-/// spellings follow it ([`push_entry`]).
+/// Set in the last byte of a pool entry's char mask (above its 32 bits) when the name's pinyin spellings follow it ([`push_entry`]).
 const SPELLED: u8 = 0x10;
 
 /// A char mask stored in [`MASK_BYTES`] bytes of 7 bits from `at` (bits above 32 dropped).
@@ -88,8 +85,7 @@ fn len_prefix(bytes: &[u8], at: usize) -> Option<(usize, usize)> {
     }
 }
 
-/// Writes the length prefix of `len` bytes ([`LONG_NAME`]) to `out` (3 bytes of room) and
-/// returns its bytes.
+/// Writes the length prefix of `len` bytes ([`LONG_NAME`]) to `out` (3 bytes of room) and returns its bytes.
 fn put_len(out: &mut [u8; 3], len: usize) -> usize {
     if len < usize::from(LONG_NAME) {
         out[0] = len as u8;
@@ -120,8 +116,7 @@ pub(super) fn pool_entry(pool: &str, at: usize) -> Option<PoolEntry<'_>> {
     })
 }
 
-/// The name of the pool entry at `at` and where the next entry starts, without reading the
-/// mask ([`pool_entry`]).
+/// The name of the pool entry at `at` and where the next entry starts, without reading the mask ([`pool_entry`]).
 pub(super) fn entry_name(pool: &str, at: usize) -> Option<(&str, usize)> {
     entry_parts(pool, at).map(|(name, _, next)| (name, next))
 }
@@ -225,8 +220,7 @@ pub(super) fn push_entry(names: &mut Names, name: &str) {
     push_ascii(names, &[0u8; 3][..pad]);
 }
 
-/// Appends `name`'s entry to an index's pool, marking every [`NAME_CHUNK`]-th one in `marks`
-/// (`count` entries so far).
+/// Appends `name`'s entry to an index's pool, marking every [`NAME_CHUNK`]-th one in `marks` (`count` entries so far).
 pub(super) fn push_name(names: &mut Names, marks: &mut Column<u32>, count: &mut usize, name: &str) {
     if count.is_multiple_of(NAME_CHUNK)
         && let Ok(at) = u32::try_from(names.len())
@@ -242,8 +236,7 @@ pub(super) fn push_name(names: &mut Names, marks: &mut Column<u32>, count: &mut 
 /// [`Index::match_names`]: super::Index::match_names
 pub(super) const NAME_CHUNK: usize = 4096;
 
-/// Bytes of a pool entry's char mask: 7 bits each (ASCII, so the pool stays valid UTF-8), enough
-/// for all 32 bits of [`char_mask`].
+/// Bytes of a pool entry's char mask: 7 bits each (ASCII, so the pool stays valid UTF-8), enough for all 32 bits of [`char_mask`].
 pub(super) const MASK_BYTES: usize = 5;
 const _: () = assert!(MASK_BYTES * 7 >= u32::BITS as usize);
 
@@ -259,8 +252,7 @@ fn grow_by(capacity: usize, needed: usize) -> usize {
 /// [`Index::open`]: super::Index::open
 pub(super) enum Column<T: Copy + 'static> {
     Owned(Vec<T>),
-    /// A span of the saved file. `offset` is a multiple of 8 and the mapping starts on a page
-    /// boundary, so it is aligned.
+    /// A span of the saved file. `offset` is a multiple of 8 and the mapping starts on a page boundary, so it is aligned.
     Mapped {
         map: Arc<memmap2::Mmap>,
         offset: usize,
@@ -289,8 +281,7 @@ impl<T: Copy> std::ops::Deref for Column<T> {
                 // SAFETY: Layout::parse checked that offset is within the file.
                 let start = unsafe { map.as_ptr().add(*offset) };
                 // SAFETY: Layout::parse checked that offset + len * size_of::<T>() is within the
-                // file and offset is 8-aligned. T is only u32, u64 or Node (repr(C) integers),
-                // valid for any bytes. The mapping lives as long as the Arc.
+                // file and offset is 8-aligned. T is only u32, u64 or Node (repr(C) integers), valid for any bytes. The mapping lives as long as the Arc.
                 unsafe { std::slice::from_raw_parts(start.cast::<T>(), *len) }
             }
         }
@@ -331,8 +322,7 @@ impl<T: Copy> Column<T> {
     }
 }
 
-/// The name pool: each distinct name once, after its length ([`push_entry`]); owned or mapped,
-/// like [`Column`].
+/// The name pool: each distinct name once, after its length ([`push_entry`]); owned or mapped, like [`Column`].
 pub(super) enum Names {
     Owned(String),
     Mapped {
@@ -359,8 +349,7 @@ impl std::ops::Deref for Names {
     fn deref(&self) -> &str {
         match self {
             Self::Owned(s) => s,
-            // SAFETY: Index::open checked this span is within the file and valid UTF-8; the mapping
-            // lives as long as the Arc.
+            // SAFETY: Index::open checked this span is within the file and valid UTF-8; the mapping lives as long as the Arc.
             Self::Mapped { map, offset, len } => unsafe {
                 std::str::from_utf8_unchecked(&map[*offset..*offset + *len])
             },

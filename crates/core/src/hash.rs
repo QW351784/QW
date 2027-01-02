@@ -1,5 +1,4 @@
-//! Hashes whose values are kept on disk, so they must not change between runs, Rust versions or
-//! Arke versions (std's hashers promise none of that).
+//! Hashes whose values are kept on disk, so they must not change between runs, Rust versions or Arke versions (std's hashers promise none of that).
 
 /// Where FNV-1a starts, for hashing in pieces with [`fnv1a_more`].
 pub const FNV1A_START: u64 = 0xcbf2_9ce4_8422_2325;
@@ -7,14 +6,12 @@ pub const FNV1A_START: u64 = 0xcbf2_9ce4_8422_2325;
 /// 64-bit FNV-1a of `bytes`.
 ///
 /// Names files and finds candidate duplicates: the thumbnail cache's file names, network index
-/// file names, the search index's name dedup and its exclusion fingerprint. The values are in
-/// users' caches, so the algorithm and its constants must stay.
+/// file names, the search index's name dedup and its exclusion fingerprint. The values are in users' caches, so the algorithm and its constants must stay.
 pub fn fnv1a(bytes: &[u8]) -> u64 {
     fnv1a_more(FNV1A_START, bytes)
 }
 
-/// FNV-1a carried on from `hash` over `bytes`: `fnv1a_more(fnv1a(a), b)` is `fnv1a` of `a`
-/// followed by `b`.
+/// FNV-1a carried on from `hash` over `bytes`: `fnv1a_more(fnv1a(a), b)` is `fnv1a` of `a` followed by `b`.
 pub fn fnv1a_more(hash: u64, bytes: &[u8]) -> u64 {
     bytes.iter().fold(hash, |h, &b| {
         (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)

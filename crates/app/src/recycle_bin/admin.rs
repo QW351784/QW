@@ -120,8 +120,7 @@ impl RecycleBin {
     }
 
     /// Continue on the card: the refused items are deleted as administrator, after the system's
-    /// prompt, as a permanent delete of its own (progress and Cancel in the toast, listed in the
-    /// operation center).
+    /// prompt, as a permanent delete of its own (progress and Cancel in the toast, listed in the operation center).
     pub(super) fn continue_admin(&mut self, cx: &mut Context<Self>) {
         if Self::busy(cx).is_some() {
             return;

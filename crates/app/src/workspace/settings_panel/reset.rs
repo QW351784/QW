@@ -2,8 +2,7 @@
 //! accent bar at its left edge; on hover or with the keyboard on it a "↺" before its control puts
 //! it back, and its menu (right-click, Shift+F10) says what the default is. "Reset this page"
 //! beside the page's title and "Reset all" in General › Settings data ask first, then offer
-//! "Undo". "Reset all" only resets settings: the user's own lists stay, and so does what changes
-//! Windows itself (`registry.rs`).
+//! "Undo". "Reset all" only resets settings: the user's own lists stay, and so does what changes Windows itself (`registry.rs`).
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -43,8 +42,7 @@ pub(super) fn bind_keys(cx: &mut App) {
 }
 
 thread_local! {
-    /// The row being drawn, for its row function to put its "↺" in (`rows.rs`). Set and taken
-    /// within one draw.
+    /// The row being drawn, for its row function to put its "↺" in (`rows.rs`). Set and taken within one draw.
     static MARK: RefCell<Option<Mark>> = const { RefCell::new(None) };
 }
 
@@ -84,8 +82,7 @@ pub(super) fn end() {
 }
 
 /// The "↺" of the row being drawn, once, while its setting differs from the default. `back`:
-/// after a reset the keyboard goes to the control before it (an expanding card's header) rather
-/// than the one after it.
+/// after a reset the keyboard goes to the control before it (an expanding card's header) rather than the one after it.
 pub(super) fn take_reset(back: bool) -> Option<AnyElement> {
     let mark = MARK.with_borrow_mut(Option::take)?;
     let focus = mark.focus?;
@@ -240,8 +237,7 @@ pub(super) struct ResetNote {
     before: Box<Settings>,
 }
 
-/// General › Settings data › "Reset all to defaults": how many settings differ, and a button
-/// that asks first.
+/// General › Settings data › "Reset all to defaults": how many settings differ, and a button that asks first.
 pub(super) fn reset_all_row(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let count = registry::changed(p.s, None).len();
     let desc = if count == 0 {
@@ -298,8 +294,7 @@ impl SettingsPanel {
             .clone()
     }
 
-    /// Opens row `key`'s menu: at the pointer (`at`, a right-click) or under the row (the
-    /// keyboard). Only a row whose setting differs from the default has one.
+    /// Opens row `key`'s menu: at the pointer (`at`, a right-click) or under the row (the keyboard). Only a row whose setting differs from the default has one.
     pub(super) fn open_row_menu(
         &mut self,
         key: &'static str,
@@ -324,8 +319,7 @@ impl SettingsPanel {
         cx.notify();
     }
 
-    /// The open row menu's list, handed to its window (`popup.rs`), and the layer that closes it
-    /// on a click outside; `None` while no row menu is open.
+    /// The open row menu's list, handed to its window (`popup.rs`), and the layer that closes it on a click outside; `None` while no row menu is open.
     pub(super) fn row_menu_list(&self, ui: &rows::Ui) -> Option<AnyElement> {
         let (open, cursor) = ui.open?;
         if open != ROW_MENU {
@@ -357,8 +351,7 @@ impl SettingsPanel {
         Some(rows::scrim(ROW_MENU, ui.viewport, ui.view.clone()))
     }
 
-    /// "Reset this page" beside the title, while the page has settings that differ from their
-    /// defaults, with how many.
+    /// "Reset this page" beside the title, while the page has settings that differ from their defaults, with how many.
     pub(super) fn page_reset(
         &self,
         page: PageId,
@@ -419,8 +412,7 @@ impl SettingsPanel {
         cx.emit(SettingsEvent::Export);
     }
 
-    /// "Reset": every setting in scope that differs goes back to its default, and "Undo" takes
-    /// the keyboard.
+    /// "Reset": every setting in scope that differs goes back to its default, and "Undo" takes the keyboard.
     fn confirm_reset(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ask) = self.reset_ask.take() else {
             return;

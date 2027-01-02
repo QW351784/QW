@@ -6,8 +6,7 @@ use crate::theme;
 
 /// A key as a label: a subtle filled block, no outline, 12 px muted text. Everywhere a key is
 /// shown on its own (Settings' shortcuts, View options, the hints along the palette's and Quick
-/// Look's bottom edges); a menu's or the palette's shortcut column stays plain text, as in
-/// Windows' menus.
+/// Look's bottom edges); a menu's or the palette's shortcut column stays plain text, as in Windows' menus.
 #[derive(IntoElement)]
 #[must_use]
 pub struct Keycap {
@@ -25,11 +24,7 @@ impl Keycap {
     }
 }
 
-impl Styled for Keycap {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Keycap);
 
 impl RenderOnce for Keycap {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {

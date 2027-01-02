@@ -1,8 +1,6 @@
-//! Pure geometry and click-state rules for the screen's bottom corners as
-//! click targets (bottom-left Start, bottom-right Show desktop).
+//! Pure geometry and click-state rules for the screen's bottom corners as click targets (bottom-left Start, bottom-right Show desktop).
 //!
-//! Ported from RustyFiles `rf-win/src/dock/corners.rs` (MIT). The invisible
-//! layered corner windows, window procedure, mouse capture and message
+//! Ported from RustyFiles `rf-win/src/dock/corners.rs` (MIT). The invisible layered corner windows, window procedure, mouse capture and message
 //! forwarding stay in the app.
 
 #![forbid(unsafe_code)]
@@ -21,8 +19,7 @@ pub enum Corner {
     Desktop,
 }
 
-/// Corners are ours only while the Dock has hidden Windows' taskbar (else
-/// the taskbar has its own) and no full-screen program is on that monitor.
+/// Corners are ours only while the Dock has hidden Windows' taskbar (else the taskbar has its own) and no full-screen program is on that monitor.
 #[must_use]
 pub fn wanted(taskbar_hidden: bool, fullscreen: bool) -> bool {
     taskbar_hidden && !fullscreen
@@ -30,8 +27,7 @@ pub fn wanted(taskbar_hidden: bool, fullscreen: bool) -> bool {
 
 /// The corner's square on `monitor` (device px, screen coordinates).
 ///
-/// `scale` is the monitor's DPI scale, not the Dock's size. The corners lie
-/// at the two ends of the Dock's edge. A Dock on the right edge keeps the
+/// `scale` is the monitor's DPI scale, not the Dock's size. The corners lie at the two ends of the Dock's edge. A Dock on the right edge keeps the
 /// bottom two corners.
 #[must_use]
 pub fn zone(monitor: Rect, scale: f32, corner: Corner, edge: DockEdge) -> Rect {
@@ -49,8 +45,7 @@ pub fn zone(monitor: Rect, scale: f32, corner: Corner, edge: DockEdge) -> Rect {
     edge_axes_back(Rect::from_xywh(x, m.bottom - s, s, s), edge)
 }
 
-/// The room between the "Show desktop" strip and the screen's corner: from
-/// the end of the right island's glass, which the strip fills, to the
+/// The room between the "Show desktop" strip and the screen's corner: from the end of the right island's glass, which the strip fills, to the
 /// monitor's edge, and from the glass's top to the edge the dock stands at.
 ///
 /// `None` when the glass reaches the edge.
@@ -72,8 +67,7 @@ pub struct Want {
     pub scale: f32,
     /// The edge the Dock stands at.
     pub edge: DockEdge,
-    /// The room beside the "Show desktop" strip ([`beside_strip`]), which
-    /// then is the bottom-right corner in place of the small square.
+    /// The room beside the "Show desktop" strip ([`beside_strip`]), which then is the bottom-right corner in place of the small square.
     pub strip: Option<Rect>,
 }
 
@@ -92,10 +86,8 @@ pub enum Pointer {
 
 /// The press state after one pointer event: `(pressed, click)`.
 ///
-/// A window that is never active cannot capture the mouse beyond itself, so
-/// a release elsewhere never comes here: the press is dropped when the
-/// pointer leaves, and again by a move with the button up, so a later drag
-/// that ends in the corner is no click.
+/// A window that is never active cannot capture the mouse beyond itself, so a release elsewhere never comes here: the press is dropped when the
+/// pointer leaves, and again by a move with the button up, so a later drag that ends in the corner is no click.
 #[must_use]
 pub fn after(pressed: bool, what: Pointer) -> (bool, bool) {
     match what {

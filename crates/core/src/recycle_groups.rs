@@ -1,15 +1,13 @@
 //! Grouped Recycle Bin list: headings and rows, folded groups, and mapping list places to lines.
 //!
 //! Ported from RustyFiles `rf-app/src/recycle_groups.rs` (MIT). Selection, keyboard handling and
-//! the rest of the page stay in the app; this module lays out the grouped list and keeps which
-//! headings are folded across re-reads.
+//! the rest of the page stay in the app; this module lays out the grouped list and keeps which headings are folded across re-reads.
 
 #![forbid(unsafe_code)]
 
 use crate::fast::Set as HashSet;
 
-/// How the Recycle Bin can be grouped. Its date is the deletion date, which stands where a
-/// folder has the modified date.
+/// How the Recycle Bin can be grouped. Its date is the deletion date, which stands where a folder has the modified date.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GroupBy {
     /// Not grouped.
@@ -134,8 +132,7 @@ impl Groups {
         }
     }
 
-    /// The line index of the row at `place`; headings above it push it down. Falls back to
-    /// `place` when the row is not visible.
+    /// The line index of the row at `place`; headings above it push it down. Falls back to `place` when the row is not visible.
     pub fn line_of(&self, place: usize) -> usize {
         self.lines
             .iter()
@@ -143,8 +140,7 @@ impl Groups {
             .unwrap_or(place)
     }
 
-    /// The places of rows met by a selection box. Headings are as tall as rows but never part of
-    /// the selection.
+    /// The places of rows met by a selection box. Headings are as tall as rows but never part of the selection.
     pub fn band(&self, top: f32, bottom: f32, row_h: f32) -> Vec<usize> {
         let all: Vec<usize> = (0..self.lines.len()).collect();
         let met = crate::recycle_bin::band_selection(&all, &HashSet::default(), top, bottom, row_h);

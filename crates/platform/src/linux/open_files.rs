@@ -5,11 +5,9 @@
 //! Linux locks are advisory, so an open file is still copied, moved and deleted; what an open
 //! file stops is unmounting the disk it is on ("target is busy") and writing a program file that
 //! runs (`ETXTBSY`). So this names who holds a disk being ejected or a program being replaced,
-//! and tells whether a file is still being written, as a paste of files that are still arriving
-//! waits for (`late_files` in the app).
+//! and tells whether a file is still being written, as a paste of files that are still arriving waits for (`late_files` in the app).
 //!
-//! Only reads: nothing is closed or stopped. Reads every process's open files, a few thousand
-//! links on a desktop: a background thread.
+//! Only reads: nothing is closed or stopped. Reads every process's open files, a few thousand links on a desktop: a background thread.
 
 use std::path::{Path, PathBuf};
 
@@ -42,8 +40,7 @@ pub fn is_open(path: &Path) -> bool {
         .any(|&(_, how)| how != Use::Runs)
 }
 
-/// Whether a program, this one too, has the file `path` open for writing: it may not be done
-/// with it yet.
+/// Whether a program, this one too, has the file `path` open for writing: it may not be done with it yet.
 pub fn is_being_written(path: &Path) -> bool {
     uses_in(Path::new("/proc"), path, NONE)
         .iter()
@@ -102,8 +99,7 @@ fn holders_in(proc: &Path, path: &Path, own: u32) -> Vec<Holder> {
 
 /// What each process (by id, ascending) does with `path` or the items inside it.
 fn uses_in(proc: &Path, path: &Path, own: u32) -> Vec<(u32, Use)> {
-    // The links in /proc name items by their real path, so `path` is resolved too; a link
-    // to the item counts as well as the item.
+    // The links in /proc name items by their real path, so `path` is resolved too; a link to the item counts as well as the item.
     let mut wanted = vec![path.to_path_buf()];
     if let Ok(real) = std::fs::canonicalize(path)
         && real != path
@@ -156,8 +152,7 @@ fn is_wanted(target: &Path, wanted: &[PathBuf]) -> bool {
     wanted.iter().any(|path| target.starts_with(path))
 }
 
-/// Whether the open file `/proc/<pid>/fdinfo/<fd>` describes was opened for writing: its
-/// `flags` line, in octal, has `O_WRONLY` or `O_RDWR`.
+/// Whether the open file `/proc/<pid>/fdinfo/<fd>` describes was opened for writing: its `flags` line, in octal, has `O_WRONLY` or `O_RDWR`.
 fn opened_for_writing(fdinfo: &Path) -> bool {
     let Ok(text) = std::fs::read_to_string(fdinfo) else {
         return false;
@@ -223,8 +218,7 @@ mod tests {
         proc
     }
 
-    /// Who reads, who writes and who runs in a folder are told apart; this process never
-    /// counts; a folder is held by what is open inside it.
+    /// Who reads, who writes and who runs in a folder are told apart; this process never counts; a folder is held by what is open inside it.
     #[test]
     fn programs_holding_items_are_found_in_proc() {
         let tmp = tempfile::tempdir().unwrap();
@@ -303,8 +297,7 @@ mod tests {
         assert_eq!(written(&[&disk.join("nothing")]), None);
     }
 
-    /// A file this test writes is found open for writing by another process, and reading only
-    /// once that process reopens it so.
+    /// A file this test writes is found open for writing by another process, and reading only once that process reopens it so.
     #[test]
     fn a_child_writing_a_file_is_seen_in_the_real_proc() {
         let tmp = tempfile::tempdir().unwrap();

@@ -17,8 +17,7 @@ const OVERHEAD: u64 = 1024;
 /// What the preview shows of a gzip file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GzipInfo {
-    /// The file name stored in the header (`gzip` keeps it unless it read from a pipe), without
-    /// any folder part.
+    /// The file name stored in the header (`gzip` keeps it unless it read from a pipe), without any folder part.
     pub name: Option<String>,
     /// Uncompressed size, `None` when it can't be told: the size field in the trailer is the size
     /// modulo 4 GiB, so a value that couldn't be real for a file this large is not trusted.

@@ -53,8 +53,7 @@ pub(super) fn segment_h() -> gpui::Pixels {
 const DENSITIES: [Density; 3] = [Density::Compact, Density::Standard, Density::Comfortable];
 
 /// The view options flyout's own state: whether it is open, its fade out and the icon size
-/// slider's drag. Only this module changes it; the toolbar and tests ask whether it is open,
-/// and tests see it fading.
+/// slider's drag. Only this module changes it; the toolbar and tests ask whether it is open, and tests see it fading.
 pub(crate) struct ViewOptions {
     open: bool,
     /// Just closed and fading out.
@@ -79,8 +78,7 @@ impl ViewOptions {
 }
 
 impl Explorer {
-    /// Opens or closes the flyout from the keyboard or a screen reader: open, it takes the focus
-    /// on the current layout.
+    /// Opens or closes the flyout from the keyboard or a screen reader: open, it takes the focus on the current layout.
     fn toggle_view_options_by_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.toggle_view_options(cx);
         let at = LAYOUTS
@@ -91,8 +89,7 @@ impl Explorer {
     }
 
     /// The flyout's choices in order: the layouts, then the icon size (Icons) or the row density
-    /// (Details and List, not in split panes, whose rows are tighter unless compact), then the
-    /// switches.
+    /// (Details and List, not in split panes, whose rows are tighter unless compact), then the switches.
     pub(super) fn view_choices(&self) -> Vec<Choice> {
         let mode = self.view_mode;
         let mut choices: Vec<Choice> = LAYOUTS.into_iter().map(Choice::Layout).collect();
@@ -104,8 +101,7 @@ impl Explorer {
             }
             ViewMode::Details | ViewMode::List | ViewMode::Columns => {}
         }
-        // The photo wall has its timeline instead of groups; the List view runs through the
-        // list's order, without groups.
+        // The photo wall has its timeline instead of groups; the List view runs through the list's order, without groups.
         if !matches!(mode, ViewMode::Columns | ViewMode::Photos | ViewMode::List) {
             choices.push(Choice::Switch(ViewSwitch::GroupRows));
         }
@@ -248,8 +244,7 @@ impl Explorer {
         root.into_any_element()
     }
 
-    /// The flyout's place under its button, right-aligned and kept inside the window (the sort
-    /// flyout's too).
+    /// The flyout's place under its button, right-aligned and kept inside the window (the sort flyout's too).
     pub(super) fn view_options_flyout(panel: AnyElement) -> impl IntoElement + use<> {
         div()
             .absolute()
@@ -363,8 +358,7 @@ impl Explorer {
             .children(toggles)
     }
 
-    /// Icons: label with the current size, and the slider between a small and a large grid glyph.
-    /// `(claim, ring)`: the keyboard is on the slider.
+    /// Icons: label with the current size, and the slider between a small and a large grid glyph. `(claim, ring)`: the keyboard is on the slider.
     fn icon_size_block(&self, (claim, ring): Mark, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity().downgrade();
         let on_slide: crate::slider::OnSlide = Rc::new(move |fraction, _, cx: &mut App| {
@@ -469,8 +463,7 @@ pub(super) fn section_label(text: impl Into<String>) -> impl IntoElement {
         .child(text.into())
 }
 
-/// One layout in the flyout: icon over its name, the current one raised like the switcher's thumb.
-/// `(claim, ring)`: the keyboard is on it.
+/// One layout in the flyout: icon over its name, the current one raised like the switcher's thumb. `(claim, ring)`: the keyboard is on it.
 fn layout_tile(
     id: &'static str,
     (mode, current): (ViewMode, ViewMode),
@@ -558,8 +551,7 @@ pub(super) fn text_segment(
         .on_click(on_click)
 }
 
-/// Details: row density as three text segments (the same setting as in Settings). `marks`: where
-/// the keyboard is, as [`DENSITIES`].
+/// Details: row density as three text segments (the same setting as in Settings). `marks`: where the keyboard is, as [`DENSITIES`].
 fn density_block(density: Density, marks: [Mark; 3]) -> AnyElement {
     let option = |value: Density, label: std::borrow::Cow<'static, str>| {
         let mark = DENSITIES

@@ -1,7 +1,6 @@
 //! The sort keys that need more than the entry's own fields: by tag, by the folder an item lies in
 //! (its path) and by sync state. Everything here is pure; the values a comparison needs are made
-//! ONCE before the sort (a batch read off the UI thread by the folder view) and handed over as one
-//! `u32` rank per entry, so a comparison never reads anything.
+//! ONCE before the sort (a batch read off the UI thread by the folder view) and handed over as one `u32` rank per entry, so a comparison never reads anything.
 //!
 //! - Tag: the rank is the lowest position, in the user's tag list (Settings), among the tags an
 //!   item has; no tag at all is [`NO_RANK`], which sorts last in both directions.
@@ -33,8 +32,7 @@ pub const ATTR_PINNED: u32 = 0x0008_0000;
 
 /// The states of the sync column, in the order a sort by it puts them (ascending): what is only
 /// in the cloud first, what is here, what is kept here on purpose last. A plain local item has no
-/// state at all and its cell stays blank (a cloud folder at a drive root must not make every
-/// ordinary folder beside it read as available on this device).
+/// state at all and its cell stays blank (a cloud folder at a drive root must not make every ordinary folder beside it read as available on this device).
 pub const SYNC_ONLINE_ONLY: u8 = 0;
 /// The item is inside a sync root and its content is on this device.
 pub const SYNC_AVAILABLE: u8 = 1;
@@ -71,8 +69,7 @@ pub fn tag_rank(tags: &[u32], order_of: &dyn Fn(u32) -> Option<u32>) -> u32 {
 }
 
 /// Compares two folder paths component by component (`\` or `/`), each with the natural order,
-/// so `C:\a\z` comes before `C:\a b` although ' ' sorts before '\\' as a character, and a folder
-/// comes right before its subfolders.
+/// so `C:\a\z` comes before `C:\a b` although ' ' sorts before '\\' as a character, and a folder comes right before its subfolders.
 pub fn path_cmp(a: &str, b: &str) -> Ordering {
     let mut ai = a.split(['\\', '/']).filter(|c| !c.is_empty());
     let mut bi = b.split(['\\', '/']).filter(|c| !c.is_empty());
@@ -92,8 +89,7 @@ pub fn path_cmp(a: &str, b: &str) -> Ordering {
 }
 
 /// One rank per input folder: the position of its folder among the distinct folders in
-/// [`path_cmp`] order (equal folders share a rank, the first rank is 0). Costs one sort of the
-/// DISTINCT folders, not of the items.
+/// [`path_cmp`] order (equal folders share a rank, the first rank is 0). Costs one sort of the DISTINCT folders, not of the items.
 pub fn rank_paths<'a>(folders: impl IntoIterator<Item = &'a str>) -> Vec<u32> {
     // Windows paths ignore case, so spellings that differ only in case are ONE folder: they are
     // compared by `folder_key`. (With path_cmp's byte tie-break alone, another folder could sort
@@ -120,8 +116,7 @@ pub fn rank_paths<'a>(folders: impl IntoIterator<Item = &'a str>) -> Vec<u32> {
     keys.iter().map(|k| rank_of[k.as_str()]).collect()
 }
 
-/// The folder as Windows sees it: components lower-cased and joined with one separator, so that
-/// `C:\Users`, `c:\users\` and `C:/Users` are one folder.
+/// The folder as Windows sees it: components lower-cased and joined with one separator, so that `C:\Users`, `c:\users\` and `C:/Users` are one folder.
 fn folder_key(f: &str) -> String {
     let mut out = String::with_capacity(f.len());
     for c in f.split(['\\', '/']).filter(|c| !c.is_empty()) {
@@ -155,8 +150,7 @@ impl ExtraColumn {
     }
 
     /// How a layout file stores the column: `(key an older build knows, name of the newer key)`. A
-    /// newer key is written as `Name` (the order an older build can give) plus its own name, so
-    /// the older build still parses the file and just sorts by name.
+    /// newer key is written as `Name` (the order an older build can give) plus its own name, so the older build still parses the file and just sorts by name.
     pub const fn stored(self) -> (SortColumn, Option<&'static str>) {
         (SortColumn::Name, Some(self.name()))
     }
@@ -207,8 +201,7 @@ impl RankedSpec {
         r == NO_RANK || (self.column == ExtraColumn::Sync && r == u32::from(SYNC_NONE))
     }
 
-    /// Rank order: rank in the sort's direction, a missing rank ([`Self::missing`]) last in both
-    /// directions.
+    /// Rank order: rank in the sort's direction, a missing rank ([`Self::missing`]) last in both directions.
     fn rank_order(&self, ra: u32, rb: u32) -> Ordering {
         let (ma, mb) = (self.missing(ra), self.missing(rb));
         match (ma, mb) {
@@ -268,8 +261,7 @@ impl RankedSpec {
     }
 
     /// Sorts `idx` (indices into `entries`) by [`Self::compare_ranked`]. `ranks` has one rank per
-    /// entry (from [`tag_rank`], [`rank_paths`], or [`sync_rank`]); an entry past the end of
-    /// `ranks` counts as having no rank.
+    /// entry (from [`tag_rank`], [`rank_paths`], or [`sync_rank`]); an entry past the end of `ranks` counts as having no rank.
     pub fn sort_indices_ranked(&self, entries: &[Entry], ranks: &[u32], idx: &mut [u32]) {
         let rank = |i: u32| ranks.get(i as usize).copied().unwrap_or(NO_RANK);
         idx.sort_by(|&i, &j| {
@@ -332,8 +324,7 @@ mod tests {
     }
 
     /// A folder that was synced once and is no longer connected keeps the pinned attribute
-    /// ("always keep on this device") but lies outside any sync root now: it has no sync state,
-    /// not a state that looks like a live sync.
+    /// ("always keep on this device") but lies outside any sync root now: it has no sync state, not a state that looks like a live sync.
     #[test]
     fn a_pinned_attribute_without_the_cloud_tag_is_no_sync_state() {
         let old = file("old", FILE_ATTRIBUTE_DIRECTORY | ATTR_PINNED);
@@ -348,8 +339,7 @@ mod tests {
         let recall = file("b", FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS);
         let here = file("c", FILE_ATTRIBUTE_ARCHIVE);
         let pinned = file("d", FILE_ATTRIBUTE_ARCHIVE | ATTR_PINNED);
-        // a placeholder that is also pinned is still only online (the column draws the cloud
-        // first)
+        // a placeholder that is also pinned is still only online (the column draws the cloud first)
         let both = file("e", FILE_ATTRIBUTE_OFFLINE | ATTR_PINNED);
         // a plain local folder beside a sync folder has no sync state
         let plain = file("f", FILE_ATTRIBUTE_DIRECTORY);
@@ -438,8 +428,7 @@ mod tests {
         assert_eq!(path_cmp(r"C:\a\z", r"C:\a b"), Ordering::Less);
         assert_eq!(path_cmp(r"C:\a", r"C:\a\b"), Ordering::Less);
         assert_eq!(path_cmp(r"C:\d2", r"C:\d10"), Ordering::Less);
-        // spellings that differ only in case are different but stay next to each other, both
-        // ways round
+        // spellings that differ only in case are different but stay next to each other, both ways round
         assert_ne!(path_cmp(r"C:\A", r"c:\a"), Ordering::Equal);
         assert_eq!(
             path_cmp(r"C:\A", r"c:\a"),
@@ -483,8 +472,7 @@ mod tests {
     #[test]
     fn spellings_of_one_folder_that_differ_in_case_share_a_rank_and_stay_one_block() {
         // Windows paths ignore case: a root typed as c:\users and one returned as C:\Users are
-        // one folder, and a different folder that sorts between the two spellings must not split
-        // them
+        // one folder, and a different folder that sorts between the two spellings must not split them
         let folders = [r"C:\Users\Foo", r"C:\Users\Zed", r"c:\users\foo"];
         assert_eq!(rank_paths(folders), vec![0, 1, 0]);
         let es = vec![file("b.txt", 0), file("a.txt", 0), file("c.txt", 0)];
@@ -505,11 +493,9 @@ mod tests {
         let mut idx: Vec<u32> = (0..4).collect();
         let spec = RankedSpec::new(ExtraColumn::Path);
         spec.sort_indices_ranked(&es, &ranks, &mut idx);
-        // one: y (directory first), a; two: x (directory first), b. Not "all directories, then
-        // all files".
+        // one: y (directory first), a; two: x (directory first), b. Not "all directories, then all files".
         assert_eq!(idx, vec![2, 1, 0, 3]);
-        // descending flips the folders and the names but a directory still leads inside its
-        // folder
+        // descending flips the folders and the names but a directory still leads inside its folder
         let desc = RankedSpec {
             ascending: false,
             ..spec
@@ -530,8 +516,7 @@ mod tests {
         // old entries: a(tag 0), b(untagged), c(tag 1), d(untagged); sorted: a c b d
         let old_ranks = vec![0, NO_RANK, 1, NO_RANK];
         let old_sorted = vec![0u32, 2, 1, 3];
-        // b is gone and c was changed (it comes back at the end, carrying its rank); e is new.
-        // fresh = a, d, e, c; kept = 2 (a, d)
+        // b is gone and c was changed (it comes back at the end, carrying its rank); e is new. fresh = a, d, e, c; kept = 2 (a, d)
         let fresh = vec![file("a", 0), file("d", 0), file("e", 0), file("c", 0)];
         let remap = vec![0, u32::MAX, u32::MAX, 1];
         let spec = RankedSpec::new(ExtraColumn::Tag);

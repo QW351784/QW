@@ -1,8 +1,7 @@
 //! Recent and skin-tone preferences for the emoji panel.
 //!
 //! Ported from RustyFiles `rf-app/src/emoji_panel/history.rs` (MIT). Only exact sequences survive
-//! a Unicode-list change; a family has one place in Recent even when its last two uses had
-//! different tones. Background worker and GPUI global stay in the app.
+//! a Unicode-list change; a family has one place in Recent even when its last two uses had different tones. Background worker and GPUI global stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -37,8 +36,7 @@ pub struct Preferences {
 }
 
 impl Preferences {
-    /// Decodes the JSON file: unknown sequences and duplicate families are dropped, an invalid
-    /// tone falls back to default, and a broken file reads as defaults.
+    /// Decodes the JSON file: unknown sequences and duplicate families are dropped, an invalid tone falls back to default, and a broken file reads as defaults.
     pub fn decode(bytes: &[u8], entries: &[EmojiEntry]) -> Self {
         let file: File = serde_json::from_slice(bytes).unwrap_or_default();
         let mut recent = Vec::new();
@@ -87,8 +85,7 @@ impl Preferences {
         crate::atomic_file::write_atomic(path, &bytes)
     }
 
-    /// Records a pick: it moves to the front, replacing any older pick of the same family, and
-    /// the list is truncated to [`LIMIT`].
+    /// Records a pick: it moves to the front, replacing any older pick of the same family, and the list is truncated to [`LIMIT`].
     pub fn record(&mut self, id: usize, entries: &[EmojiEntry]) {
         let Some(picked) = entries.get(id) else {
             return;
@@ -140,8 +137,7 @@ mod tests {
         for s in ["👋🏻", "🤝", "👋", "🫱🏿‍🫲🏼", "🤝"] {
             p.record(id(s), &rows);
         }
-        // 👋 and 👋🏻 share family 0, so only the latest pick stays; the two handshake spellings
-        // above are separate rows in this small fixture.
+        // 👋 and 👋🏻 share family 0, so only the latest pick stays; the two handshake spellings above are separate rows in this small fixture.
         assert_eq!(p.recent[0], id("🤝"));
         assert!(p.recent.contains(&id("👋")));
         assert!(!p.recent.contains(&id("👋🏻")));

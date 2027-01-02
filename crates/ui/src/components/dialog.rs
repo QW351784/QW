@@ -1,5 +1,4 @@
-//! A dialog over the window: the veil that keeps the rest from being used, and the panel with its
-//! title, message, content and buttons.
+//! A dialog over the window: the veil that keeps the rest from being used, and the panel with its title, message, content and buttons.
 
 use gpui::{
     AnimationExt as _, AnyElement, App, ElementId, FocusHandle, Interactivity, KeyBinding,
@@ -31,8 +30,7 @@ const CONTEXT: &str = "ArkeDialog";
 pub const BUTTONS_CONTEXT: &str = "ArkeDialogButtons";
 
 /// Tab and Shift+Tab inside a dialog: from control to control, round inside the dialog (#322).
-/// Enter on one of its buttons presses that button: the dialog's own Enter (its default button)
-/// and anything bound to Enter behind it are left out there.
+/// Enter on one of its buttons presses that button: the dialog's own Enter (its default button) and anything bound to Enter behind it are left out there.
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("tab", DialogNext, Some(CONTEXT)),
@@ -53,8 +51,7 @@ pub struct SnapToDefault {
 
 impl gpui::Global for SnapToDefault {}
 
-/// Makes every [`Dialog`] that opens move the pointer to its default button (the filled one of its
-/// [`super::DialogButtons`]) when `snap.enabled` says so.
+/// Makes every [`Dialog`] that opens move the pointer to its default button (the filled one of its [`super::DialogButtons`]) when `snap.enabled` says so.
 pub fn set_snap_to_default(cx: &mut App, snap: SnapToDefault) {
     cx.set_global(snap);
 }
@@ -89,8 +86,7 @@ fn snap_once(opened: &gpui::Entity<bool>, window: &Window, cx: &mut App) {
 /// How wide a [`Dialog`] is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DialogWidth {
-    /// [`theme::dialog_w`]: a dialog that asks a question or for one thing (a confirmation, a
-    /// password).
+    /// [`theme::dialog_w`]: a dialog that asks a question or for one thing (a confirmation, a password).
     #[default]
     Message,
     /// [`theme::dialog_w_wide`]: a dialog with a form or a list.
@@ -103,14 +99,12 @@ type DismissHandler = Box<dyn Fn(&MouseDownEvent, &mut Window, &mut App) + 'stat
 /// A dialog: a veil over the whole window (or what the caller places it in) that takes every
 /// press, and centered on it the panel: the title, a muted message, the content given with
 /// `.child(...)`, and its buttons ([`super::DialogButtons`], whose buttons are Tab stops) at the
-/// bottom. It fades in with its veil over [`motion::BASE`], without moving, and a dismissed one
-/// ([`Self::leaving`]) fades out over [`motion::EXIT`].
+/// bottom. It fades in with its veil over [`motion::BASE`], without moving, and a dismissed one ([`Self::leaving`]) fades out over [`motion::EXIT`].
 ///
 /// The panel is the caller's for its keys: `.key_context(...)`, `.on_action(...)`,
 /// `.track_focus(...)` and the other handlers go on the panel, and `.w(...)` and other styles
 /// refine it. With [`Self::focus_scope`] Tab and Shift+Tab go round its controls (call
-/// [`bind_keys`] once). Screen readers read it as a dialog (an alert dialog with
-/// [`Self::alert`]) named by its title and described by its message.
+/// [`bind_keys`] once). Screen readers read it as a dialog (an alert dialog with [`Self::alert`]) named by its title and described by its message.
 #[derive(IntoElement)]
 #[must_use]
 pub struct Dialog {
@@ -155,8 +149,7 @@ impl Dialog {
         self
     }
 
-    /// The muted line under the title, which says what it asks; also its description for
-    /// screen readers.
+    /// The muted line under the title, which says what it asks; also its description for screen readers.
     pub fn message(mut self, message: impl Into<SharedString>) -> Self {
         self.message = Some(message.into());
         self
@@ -168,8 +161,7 @@ impl Dialog {
         self
     }
 
-    /// The focus the dialog keeps the keyboard in: the panel tracks it, and Tab and Shift+Tab go
-    /// round the controls inside it.
+    /// The focus the dialog keeps the keyboard in: the panel tracks it, and Tab and Shift+Tab go round the controls inside it.
     pub fn focus_scope(mut self, focus: &FocusHandle) -> Self {
         self.scope = Some(focus.clone());
         self.track_focus(focus)
@@ -191,8 +183,7 @@ impl Dialog {
         self
     }
 
-    /// The veil's size, for a dialog drawn at the window's corner (`anchored`) rather than over
-    /// a parent it fills.
+    /// The veil's size, for a dialog drawn at the window's corner (`anchored`) rather than over a parent it fills.
     pub fn viewport(mut self, size: Size<Pixels>) -> Self {
         self.viewport = Some(size);
         self
@@ -205,8 +196,7 @@ impl Dialog {
         self
     }
 
-    /// Whether it fades in (on by default): off when it comes back at once, so it reads as the
-    /// same dialog staying open (a wrong password asked again).
+    /// Whether it fades in (on by default): off when it comes back at once, so it reads as the same dialog staying open (a wrong password asked again).
     pub fn appear(mut self, appear: bool) -> Self {
         self.appear = appear;
         self
@@ -234,8 +224,7 @@ impl ParentElement for Dialog {
 }
 
 /// `buttons` of a dialog that waits for an answer, moving the pointer to its default button as it
-/// opens ([`SnapToDefault`]); one fading out (`out`) doesn't. The state lives as long as the
-/// dialog is drawn.
+/// opens ([`SnapToDefault`]); one fading out (`out`) doesn't. The state lives as long as the dialog is drawn.
 fn snapping(buttons: AnyElement, out: bool, window: &mut Window, cx: &mut App) -> AnyElement {
     if out || !cx.has_global::<SnapToDefault>() {
         return buttons;
@@ -323,12 +312,10 @@ impl RenderOnce for Dialog {
             .bg(theme::veil())
             .map(|d| {
                 if out {
-                    // Fading out, it lets presses through to what is under it, and its controls
-                    // can't be used.
+                    // Fading out, it lets presses through to what is under it, and its controls can't be used.
                     d.child(motion::inert(panel))
                 } else {
-                    // Open, it takes every press, hover and wheel turn, so nothing behind it can
-                    // be clicked or changed.
+                    // Open, it takes every press, hover and wheel turn, so nothing behind it can be clicked or changed.
                     d.occlude()
                         .on_scroll(|_, _, cx| cx.stop_propagation())
                         .when_some(on_dismiss, |d, dismiss| {
@@ -338,8 +325,7 @@ impl RenderOnce for Dialog {
                                 (!strip).then(|| dismiss(event, window, cx));
                             })
                         })
-                        // Over the whole window, its top still moves the window, so a dialog
-                        // partly off the screen can be brought back (#996).
+                        // Over the whole window, its top still moves the window, so a dialog partly off the screen can be brought back (#996).
                         .when(viewport.is_some(), |d| d.child(window_drag_strip()))
                         .child(panel.occlude())
                 }
@@ -362,8 +348,7 @@ impl RenderOnce for Dialog {
 }
 
 /// The title bar's height across the top of a veil over the whole window, moving the window. Its
-/// presses must go unhandled, or the system (or `caption_area` off Windows) doesn't start the
-/// move: the veil leaves them alone.
+/// presses must go unhandled, or the system (or `caption_area` off Windows) doesn't start the move: the veil leaves them alone.
 fn window_drag_strip() -> gpui::Div {
     div()
         .absolute()
@@ -375,8 +360,7 @@ fn window_drag_strip() -> gpui::Div {
 }
 
 /// A line saying what went wrong (a wrong password, a connection that failed): 12 px in the
-/// danger color, after an icon in it. Danger text never stands alone: the icon says it is a
-/// warning to anyone who doesn't tell the color apart.
+/// danger color, after an icon in it. Danger text never stands alone: the icon says it is a warning to anyone who doesn't tell the color apart.
 pub fn error_line(text: impl Into<SharedString>) -> gpui::Div {
     div()
         .flex()
@@ -563,8 +547,7 @@ mod tests {
 
     gpui::actions!(dialog_test, [Confirm]);
 
-    /// Enter on a focused Cancel cancels: the dialog's own Enter, its default button, is left
-    /// out while one of its buttons has the keyboard.
+    /// Enter on a focused Cancel cancels: the dialog's own Enter, its default button, is left out while one of its buttons has the keyboard.
     #[gpui::test]
     fn enter_presses_the_focused_button(cx: &mut TestAppContext) {
         let (cancels, oks) = (Count::default(), Count::default());

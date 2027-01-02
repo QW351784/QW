@@ -28,8 +28,7 @@ pub enum Action {
     Sleep,
     /// Only where Windows' own power menu has it: see [`hibernate_offered`]. Issue 129.
     Hibernate,
-    /// To the sign-in screen, with this user's programs left running. Only where Windows offers it: see [`switch_user_offered`].
-    /// Issue 5826.
+    /// To the sign-in screen, with this user's programs left running. Only where Windows offers it: see [`switch_user_offered`]. Issue 5826.
     SwitchUser,
     SignOut,
     Restart,
@@ -75,8 +74,7 @@ pub fn can_switch_user(hidden_by_policy: bool, remote: bool) -> bool {
 /// [`can_switch_user`] of this session. Read-only, quick: asked when the menu opens.
 
 /// Whether Windows' own power menu shows Hibernate: the PC can hibernate (a hibernation file is there) and Control Panel's "Show in
-/// Power menu: Hibernate" is ticked (`ShowHibernateOption` under `Explorer\FlyoutMenuSettings`). Read-only, quick: asked when the menu
-/// opens.
+/// Power menu: Hibernate" is ticked (`ShowHibernateOption` under `Explorer\FlyoutMenuSettings`). Read-only, quick: asked when the menu opens.
 
 /// What the panel shows of the power button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -139,8 +137,7 @@ impl Menu {
         }
     }
 
-    /// Escape: leaves the question for the items, the items for nothing. False when the menu was already closed (Escape then belongs
-    /// to the panel).
+    /// Escape: leaves the question for the items, the items for nothing. False when the menu was already closed (Escape then belongs to the panel).
     pub fn escape(self) -> (Self, bool) {
         match self {
             Self::Closed => (Self::Closed, false),

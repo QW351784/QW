@@ -1,6 +1,5 @@
 //! HTTPS GETs for update checks and downloads, through the system's own HTTP stack so its
-//! certificate store and proxy settings apply (Windows: WinHTTP, `platform/src/windows/http.rs`).
-//! Call from a background thread.
+//! certificate store and proxy settings apply (Windows: WinHTTP, `platform/src/windows/http.rs`). Call from a background thread.
 
 pub(crate) use arke_platform::http::HttpError;
 

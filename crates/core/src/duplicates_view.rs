@@ -1,8 +1,7 @@
 //! State of the duplicates tab: the search result, which copies are ticked, the lines to draw
 //! (a heading per group, then its files) and what removing the ticked files would free. Pure
 //! data: the UI renders [`DupList::rows`] and calls [`DupList::toggle`] / [`DupList::set_group`];
-//! removing runs through [`remove_ticked`], which re-checks every file first and delegates the
-//! actual move (Recycle Bin) to the caller.
+//! removing runs through [`remove_ticked`], which re-checks every file first and delegates the actual move (Recycle Bin) to the caller.
 
 use std::path::{Path, PathBuf};
 
@@ -56,8 +55,7 @@ pub struct DupList {
 }
 
 impl DupList {
-    /// Wraps a finished search; the newest copy of each group is kept, hard links stay unticked
-    /// (see [`default_ticks`]).
+    /// Wraps a finished search; the newest copy of each group is kept, hard links stay unticked (see [`default_ticks`]).
     pub fn new(outcome: Outcome) -> Self {
         let ticks = default_ticks(&outcome);
         let mut rows = Vec::new();
@@ -232,8 +230,7 @@ mod tests {
         }
     }
 
-    /// Two groups on disk: {a, b} (size 4) and {c, d} (size 2); `b` is newer than `a`, `d` newer
-    /// than `c`.
+    /// Two groups on disk: {a, b} (size 4) and {c, d} (size 2); `b` is newer than `a`, `d` newer than `c`.
     fn setup() -> (tempfile::TempDir, Outcome) {
         let tmp = tempfile::tempdir().expect("tempdir");
         let root = tmp.path();

@@ -3,8 +3,7 @@
 //!
 //! THE RULES. A press that moves no more than [`DRAG_START`] sideways stays a click, whatever else
 //! the pointer does. Beyond that the icon is picked up: it follows the pointer along the dock, the
-//! other icons make room by sliding into the slots the new order gives them, and on release it
-//! stays where it was dropped.
+//! other icons make room by sliding into the slots the new order gives them, and on release it stays where it was dropped.
 //!
 //! * A pinned app goes anywhere among the pinned apps (the pin list is rewritten in that order).
 //! * A running app that is not pinned goes anywhere among the running ones (the remembered order
@@ -84,8 +83,7 @@ pub struct PinnedApp {
     pub launch: String,
 }
 
-/// One entry of the pinned order handed to the pin file: an existing pin by its position, or a
-/// newly pinned app.
+/// One entry of the pinned order handed to the pin file: an existing pin by its position, or a newly pinned app.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Placed {
     /// An existing pin at this index in the old pin list.
@@ -141,8 +139,7 @@ fn counts(kinds: &[Kind]) -> (usize, usize, usize) {
     (pinned, gap, running)
 }
 
-/// The slots (first, last, both included) item `ix` may be carried to; `None` when it cannot be
-/// picked up.
+/// The slots (first, last, both included) item `ix` may be carried to; `None` when it cannot be picked up.
 #[must_use]
 pub fn range(kinds: &[Kind], ix: usize) -> Option<(usize, usize)> {
     let (np, gap, nr) = counts(kinds);
@@ -205,8 +202,7 @@ pub enum Landing {
     },
 }
 
-/// What dropping item `from` at slot `to` does. `outside`: the pointer is well outside the dock,
-/// which cancels.
+/// What dropping item `from` at slot `to` does. `outside`: the pointer is well outside the dock, which cancels.
 #[must_use]
 pub fn drop_result(kinds: &[Kind], from: usize, to: usize, outside: bool) -> Landing {
     if outside || from == to {
@@ -333,24 +329,21 @@ pub fn apply_landing(
     }
 }
 
-/// Whether the pointer at height `y` is well outside a glass with top `glass_top` and bottom
-/// `glass_bottom` (dock units).
+/// Whether the pointer at height `y` is well outside a glass with top `glass_top` and bottom `glass_bottom` (dock units).
 #[must_use]
 pub fn is_outside(y: f32, glass_top: f32, glass_bottom: f32) -> bool {
     y < glass_top - OUTSIDE || y > glass_bottom + OUTSIDE
 }
 
 /// Whether the pointer at (`x`, `y`) is clearly not on the dock: beside the glass, under it, or
-/// above it by more than the headroom a grown icon reaches into (window units; `glass` is
-/// `[x, y, w, h]`).
+/// above it by more than the headroom a grown icon reaches into (window units; `glass` is `[x, y, w, h]`).
 #[must_use]
 pub fn off_island(x: f32, y: f32, glass: [f32; 4]) -> bool {
     x < glass[0] || x > glass[0] + glass[2] || y < glass[1] - HEADROOM || y > glass[1] + glass[3]
 }
 
 /// The right button that puts an icon back is not a request for a menu or for Task Manager. Its
-/// release comes to two handlers, the icon's and then the row's: the icon only looks, the row
-/// takes the flag, so both are stopped by the one press.
+/// release comes to two handlers, the icon's and then the row's: the icon only looks, the row takes the flag, so both are stopped by the one press.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RightGuard {
     armed: bool,
@@ -407,8 +400,7 @@ pub fn move_item<T>(v: &mut Vec<T>, from: usize, to: usize) {
 }
 
 /// The list `all` with the elements in `subset` put in the order `subset` has, each in a place the
-/// subset held before. A subset not made of exactly the elements it stands for leaves the list
-/// as it was.
+/// subset held before. A subset not made of exactly the elements it stands for leaves the list as it was.
 #[must_use]
 pub fn fill_slots(all: &[String], subset: &[String]) -> Vec<String> {
     let held: Vec<usize> = all
@@ -493,8 +485,7 @@ fn curve_with(x: f32, bounce: f32) -> f32 {
     at(x) / at(1.0)
 }
 
-/// A slide: the icon is `from` dock units away from its slot at `t0` (ms on the dock's clock) and
-/// goes into it as the dock's spring over the slide's time.
+/// A slide: the icon is `from` dock units away from its slot at `t0` (ms on the dock's clock) and goes into it as the dock's spring over the slide's time.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Slide {
     /// Starting distance from the slot in dock units.
@@ -523,15 +514,13 @@ impl Slide {
     }
 }
 
-/// The slide of an icon that stood at `old_x` (drawn `old_offset` away from it) and now has its
-/// slot at `new_x`.
+/// The slide of an icon that stood at `old_x` (drawn `old_offset` away from it) and now has its slot at `new_x`.
 #[must_use]
 pub fn slide_from(old_x: f32, old_offset: f32, new_x: f32) -> f32 {
     old_x + old_offset - new_x
 }
 
-/// Where the icon in the hand is drawn: the pointer less where it was grabbed, kept between the
-/// slots' ends.
+/// Where the icon in the hand is drawn: the pointer less where it was grabbed, kept between the slots' ends.
 #[must_use]
 pub fn follow_x(pointer_x: f32, grab: f32, lo: f32, hi: f32) -> f32 {
     let (lo, hi) = if lo <= hi { (lo, hi) } else { (hi, lo) };
@@ -578,8 +567,7 @@ pub struct Finished {
 }
 
 impl Drag {
-    /// Picks up item `ix` with the pointer at `pointer_x` (window units, as the slots are).
-    /// `None`: that item cannot be moved.
+    /// Picks up item `ix` with the pointer at `pointer_x` (window units, as the slots are). `None`: that item cannot be moved.
     #[must_use]
     pub fn begin(
         kinds: Vec<Kind>,
@@ -664,8 +652,7 @@ impl Drag {
         )
     }
 
-    /// Where item `item` is drawn: its slot plus the rest of its slide into it. Not for the item
-    /// in the hand (use [`Self::held_x`]).
+    /// Where item `item` is drawn: its slot plus the rest of its slide into it. Not for the item in the hand (use [`Self::held_x`]).
     #[must_use]
     pub fn item_x(&self, item: usize, slots: &[(f32, f32)], now: u64) -> f32 {
         slots[self.slot_of(item)].0 + self.slides[item].offset(now, self.dur)
@@ -677,8 +664,7 @@ impl Drag {
         self.lift.running(now, self.dur) || self.slides.iter().any(|s| s.running(now, self.dur))
     }
 
-    /// The pointer moved to (`x`, `y`), window units; `glass` is `[x, y, w, h]`. Returns true
-    /// when what is drawn changes.
+    /// The pointer moved to (`x`, `y`), window units; `glass` is `[x, y, w, h]`. Returns true when what is drawn changes.
     pub fn moved(
         &mut self,
         x: f32,
@@ -736,8 +722,7 @@ impl Drag {
     }
 
     /// The drag ends. `commit`: the button was let go (not Escape, not the right button, not a
-    /// lost release). Where the icons are drawn at this moment becomes the start of the slides
-    /// that carry them to their final slots.
+    /// lost release). Where the icons are drawn at this moment becomes the start of the slides that carry them to their final slots.
     #[must_use]
     pub fn finish(self, commit: bool, slots: &[(f32, f32)], now: u64) -> Finished {
         let n = self.order.len();

@@ -1,11 +1,9 @@
-//! The folders pinned to Quick Access in File Explorer, read for Arke's favorites
-//! (`quick_access.rs`, #45). Read only: Arke never changes them.
+//! The folders pinned to Quick Access in File Explorer, read for Arke's favorites (`quick_access.rs`, #45). Read only: Arke never changes them.
 
 use std::path::PathBuf;
 
 /// Reads the folders pinned to Quick Access (`System.Home.IsPinned`) from the Quick Access shell
-/// folder. `None` if it cannot be read; an item whose pin state is unknown is skipped. Needs a
-/// background thread.
+/// folder. `None` if it cannot be read; an item whose pin state is unknown is skipped. Needs a background thread.
 pub fn read_pins() -> Option<Vec<PathBuf>> {
     use windows::Win32::Foundation::PROPERTYKEY;
     use windows::Win32::System::Com::CoTaskMemFree;
@@ -50,8 +48,7 @@ pub fn read_pins() -> Option<Vec<PathBuf>> {
             break;
         };
         checked += 1;
-        // Only file system folders (not Zip files, which also report as folders).
-        // SAFETY: as above.
+        // Only file system folders (not Zip files, which also report as folders). SAFETY: as above.
         let Ok(attrs) = (unsafe { item.GetAttributes(SFGAO_FOLDER | SFGAO_STREAM) }) else {
             continue;
         };
@@ -75,15 +72,13 @@ pub fn read_pins() -> Option<Vec<PathBuf>> {
         };
         // SAFETY: a NUL-terminated string the call allocated.
         let path = unsafe { name.to_string() }.ok();
-        // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and not used after
-        // this.
+        // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and not used after this.
         unsafe { CoTaskMemFree(Some(name.0 as *const _)) };
         if let Some(path) = path.filter(|p| !p.is_empty()) {
             found.push(PathBuf::from(path));
         }
     }
-    // Items were there but none could tell whether it is pinned: the property is not
-    // available here, so this is not "nothing is pinned".
+    // Items were there but none could tell whether it is pinned: the property is not available here, so this is not "nothing is pinned".
     if checked > 0 && known == 0 && found.is_empty() {
         return None;
     }

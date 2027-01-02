@@ -1,6 +1,5 @@
 //! GPUI tests for the context menu as customized in Settings › Context menu: the shorter New
-//! entries (#190), the layout arranged on the menu order's page (#263, #1431, #823) and whole
-//! Windows submenus pinned to the main menu (#88).
+//! entries (#190), the layout arranged on the menu order's page (#263, #1431, #823) and whole Windows submenus pinned to the main menu (#88).
 
 use gpui::{Bounds, Modifiers, MouseButton, Pixels, point, px, size};
 
@@ -66,8 +65,7 @@ fn labels_at(view: &Entity<Explorer>, cx: &mut VisualTestContext, level: usize) 
 }
 
 /// A folder's menu has "New file…" and "New folder…" in "New", reached with the keyboard too,
-/// and New folder as a button in the icon row; a file's menu has neither. "Move to new folder"
-/// can be turned off (#190).
+/// and New folder as a button in the icon row; a file's menu has neither. "Move to new folder" can be turned off (#190).
 #[gpui::test]
 fn the_new_entries_are_grouped_and_move_to_new_folder_can_be_hidden(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -126,8 +124,7 @@ fn the_new_entries_are_grouped_and_move_to_new_folder_can_be_hidden(cx: &mut Tes
     }
 }
 
-/// The blank-space menu's "Sort by" goes with "View" and "Refresh": the one switch of the list
-/// turns all three off (#1372).
+/// The blank-space menu's "Sort by" goes with "View" and "Refresh": the one switch of the list turns all three off (#1372).
 #[gpui::test]
 fn turning_view_off_takes_sort_by_off_too(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -163,8 +160,7 @@ fn menu_order_page(cx: &mut TestAppContext) -> &mut VisualTestContext {
     cx
 }
 
-/// "Edit…" opens the page that shows a file's menu as a right click does, the icon row on top;
-/// Esc goes back to the Context menu page (#1431).
+/// "Edit…" opens the page that shows a file's menu as a right click does, the icon row on top; Esc goes back to the Context menu page (#1431).
 #[gpui::test]
 fn the_menu_order_page_opens_and_goes_back(cx: &mut TestAppContext) {
     let cx = menu_order_page(cx);
@@ -186,8 +182,7 @@ fn the_menu_order_page_opens_and_goes_back(cx: &mut TestAppContext) {
 }
 
 /// A row let go on the upper half of another goes right before it in the one order; one let go
-/// on the box is turned off, and dragged back it shows again where it was put; what can't be
-/// turned off isn't taken (#1431).
+/// on the box is turned off, and dragged back it shows again where it was put; what can't be turned off isn't taken (#1431).
 #[gpui::test]
 fn rows_are_dragged_to_their_place_and_into_the_box(cx: &mut TestAppContext) {
     let cx = menu_order_page(cx);
@@ -345,8 +340,7 @@ fn the_first_change_leaves_the_other_rows_alone(cx: &mut TestAppContext) {
     rows.insert(pin, copy_path);
     assert_eq!(labels(cx), rows);
 
-    // The line under "Open as folder" one place down: the first one where it is between two rows,
-    // past the entries that have a group to themselves. And back up.
+    // The line under "Open as folder" one place down: the first one where it is between two rows, past the entries that have a group to themselves. And back up.
     let line = at(&rows, "menu.open_as_folder") + 1;
     assert_eq!(rows[line], "—");
     let selector = format!("menu-editor line-row {line}");
@@ -361,8 +355,7 @@ fn the_first_change_leaves_the_other_rows_alone(cx: &mut TestAppContext) {
 }
 
 /// #836 on the menu order's page: a row is a Tab stop, Shift+Alt with the arrows moves it as a
-/// drag does and screen readers are told where it went; Delete puts it into the box, and Ctrl+Z
-/// takes that back.
+/// drag does and screen readers are told where it went; Delete puts it into the box, and Ctrl+Z takes that back.
 #[gpui::test]
 fn rows_move_and_hide_from_the_keyboard(cx: &mut TestAppContext) {
     let cx = menu_order_page(cx);
@@ -408,8 +401,7 @@ fn rows_move_and_hide_from_the_keyboard(cx: &mut TestAppContext) {
     assert!(settings(cx).menu_hidden.is_empty(), "taken back");
 }
 
-/// Opening a menu doesn't work the layout out again: the plan is made once per change of the
-/// setting, however many menus open (#1431, never slower).
+/// Opening a menu doesn't work the layout out again: the plan is made once per change of the setting, however many menus open (#1431, never slower).
 #[gpui::test]
 fn menus_open_with_the_plan_made_once(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -430,8 +422,7 @@ fn menus_open_with_the_plan_made_once(cx: &mut TestAppContext) {
 }
 
 /// The menus follow the layout set in Settings: an entry moved to the top comes first in a
-/// folder's and a file's menu, in Open's group, and the lines are the layout's. Unknown tokens
-/// are ignored and entries turned off stay off (#263, #1431).
+/// folder's and a file's menu, in Open's group, and the lines are the layout's. Unknown tokens are ignored and entries turned off stay off (#263, #1431).
 #[gpui::test]
 fn the_menu_follows_the_order_set_in_settings(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -569,8 +560,7 @@ fn wait_level(view: &Entity<Explorer>, cx: &mut VisualTestContext, level: usize,
 }
 
 /// A whole Windows submenu under "More options" has a pin button, as its commands do; pinned, it
-/// shows right above "More options" as a submenu, and its rows run in the Windows menu. It is
-/// there again in the next menu, and unpinning takes it away (#88).
+/// shows right above "More options" as a submenu, and its rows run in the Windows menu. It is there again in the next menu, and unpinning takes it away (#88).
 #[gpui::test]
 fn a_whole_windows_submenu_can_be_pinned(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -625,8 +615,7 @@ fn a_whole_windows_submenu_can_be_pinned(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
 }
 
-/// A pinned command the layout places among Arke's rows is drawn there, not above "More options",
-/// and works as a pinned command does (#1431).
+/// A pinned command the layout places among Arke's rows is drawn there, not above "More options", and works as a pinned command does (#1431).
 #[gpui::test]
 fn a_pinned_command_is_drawn_where_the_layout_puts_it(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -663,8 +652,7 @@ fn a_pinned_command_is_drawn_where_the_layout_puts_it(cx: &mut TestAppContext) {
 }
 
 /// A pinned submenu that Windows fills only when it is opened fills as it opens up top, once: the
-/// same submenu under "More options" isn't asked again. The keyboard, already in it, gets its
-/// first row as it comes in (#88).
+/// same submenu under "More options" isn't asked again. The keyboard, already in it, gets its first row as it comes in (#88).
 #[gpui::test]
 fn a_pinned_submenu_filled_on_opening_fills_once(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -730,8 +718,7 @@ fn a_pinned_submenu_filled_on_opening_fills_once(cx: &mut TestAppContext) {
     assert_eq!(*shell.shell_invoked.lock(), [(session, 30)]);
 }
 
-/// Settings › Context menu with the "Open with" programs `programs`, with a screen reader
-/// connected.
+/// Settings › Context menu with the "Open with" programs `programs`, with a screen reader connected.
 fn menu_rows_page<'a>(cx: &'a mut TestAppContext, programs: &[&str]) -> &'a mut VisualTestContext {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\o", vec![file("a.txt", 1)]);
@@ -763,8 +750,7 @@ fn on_row(cx: &mut VisualTestContext, selector: &str) {
 }
 
 /// Delete on an "Open with" program's row removes it, as its Remove button does, and the
-/// keyboard goes on to the next row (the one before after the last), and to the page once none
-/// is left (#836).
+/// keyboard goes on to the next row (the one before after the last), and to the page once none is left (#836).
 #[gpui::test]
 fn delete_removes_the_row_the_keyboard_is_on(cx: &mut TestAppContext) {
     let (one, two, three) = (

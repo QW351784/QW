@@ -1,5 +1,4 @@
-//! The list's selection and cursor: selecting by keyboard and pointer, the view mode, opening
-//! items, and presses, hovers and type-ahead on the rows.
+//! The list's selection and cursor: selecting by keyboard and pointer, the view mode, opening items, and presses, hovers and type-ahead on the rows.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -217,15 +216,13 @@ impl Explorer {
     }
 
     pub(super) fn move_left(&mut self, _: &MoveLeft, w: &mut Window, cx: &mut Context<Self>) {
-        // Quick Look seeks a video back and turns a PDF's pages first; otherwise the Details tree
-        // collapses.
+        // Quick Look seeks a video back and turns a PDF's pages first; otherwise the Details tree collapses.
         if self.video_seek_by(-preview::SEEK_STEP, cx)
             || self.turn_pdf_page(preview::PageTurn::Prev, cx)
         {
             return;
         }
-        // Otherwise, in Quick Look, to the previous item in every view (as in Windows Photos);
-        // Up and Down keep moving by row in the icons grid (#546).
+        // Otherwise, in Quick Look, to the previous item in every view (as in Windows Photos); Up and Down keep moving by row in the icons grid (#546).
         if self.quick_look.open {
             self.select_index(self.target(Step::Left, w), cx);
             return;
@@ -273,14 +270,12 @@ impl Explorer {
         self.pick_view_mode(ViewMode::Columns, cx);
     }
 
-    /// Height taken outside the list: top bar, context bar, column header, bottom margin and list
-    /// padding.
+    /// Height taken outside the list: top bar, context bar, column header, bottom margin and list padding.
     fn list_chrome() -> Pixels {
         theme::h_bar() + theme::h_ctx() + theme::h_header() + theme::paper_gap() + theme::s_8()
     }
 
-    /// Split panes are half width, so outside compact density their rows are tighter than the
-    /// density's.
+    /// Split panes are half width, so outside compact density their rows are tighter than the density's.
     pub(crate) fn row_height(&self) -> Pixels {
         match self.display.density {
             Density::Compact => theme::h_row_compact(),
@@ -311,8 +306,7 @@ impl Explorer {
     }
 
     fn target_unchecked(&self, step: Step, window: &Window) -> usize {
-        // The photo wall: Up and Down within a column, Left and Right through the list's order,
-        // a page a screen within the column (`photos/layout.rs`).
+        // The photo wall: Up and Down within a column, Left and Right through the list's order, a page a screen within the column (`photos/layout.rs`).
         if self.photos_active()
             && let Some(to) = self.photo_target(step)
         {
@@ -337,8 +331,7 @@ impl Explorer {
         } else {
             (1, self.page_rows(window))
         };
-        // Grouped grid: up/down goes to the same column of the adjacent row (a section's last row
-        // may be short).
+        // Grouped grid: up/down goes to the same column of the adjacent row (a section's last row may be short).
         if self.grid_active()
             && let (Some(groups), Some(i)) = (self.grid_groups(), cur)
         {
@@ -377,8 +370,7 @@ impl Explorer {
     }
 
     /// Up or Down (`step`): in Quick Look over the photo wall, the previous or next item in the
-    /// list, as its hint says. The wall can't be seen behind it, so the picture under in the
-    /// same column would only look like a jump to some other one.
+    /// list, as its hint says. The wall can't be seen behind it, so the picture under in the same column would only look like a jump to some other one.
     fn vertical_step(&self, step: Step) -> Step {
         match step {
             Step::Prev if self.quick_look.open && self.photos_active() => Step::Left,
@@ -448,8 +440,7 @@ impl Explorer {
         }
     }
 
-    /// Items sit side by side, so Left and Right move between them: the icons grid, the photo
-    /// wall and the List view's columns.
+    /// Items sit side by side, so Left and Right move between them: the icons grid, the photo wall and the List view's columns.
     fn side_by_side(&self) -> bool {
         self.grid_active() || self.photos_active() || self.flow_active()
     }
@@ -477,8 +468,7 @@ impl Explorer {
     }
 
     /// Ctrl+arrows, Ctrl+Home and Ctrl+End: the cursor goes where the plain key would take it, and
-    /// what is selected stays as it is (D#1160). The item under the cursor is told to a screen
-    /// reader as the focused one, and as selected or not.
+    /// what is selected stays as it is (D#1160). The item under the cursor is told to a screen reader as the focused one, and as selected or not.
     pub(super) fn cursor_step(&mut self, step: Step, w: &Window, cx: &mut Context<Self>) {
         // Left and Right go sideways only where items sit side by side.
         if matches!(step, Step::Left | Step::Right) && !self.side_by_side() {
@@ -664,8 +654,7 @@ impl Explorer {
             self.toggle_similar(cx);
             return;
         }
-        // Enter on several selected items opens them all, as in File Explorer (#747).
-        // Folders alone keep the old way: Enter enters the one under the cursor.
+        // Enter on several selected items opens them all, as in File Explorer (#747). Folders alone keep the old way: Enter enters the one under the cursor.
         if self.search.mode || self.selection.len() > 1 {
             let targets = self.menu_targets();
             let files: Vec<PathBuf> = targets
@@ -709,8 +698,7 @@ impl Explorer {
         self.open_archives_in(&files, EnterIn::Tab { activate: true });
     }
 
-    /// Opens the folders among `targets`, each in a tab of its own with the first in front. Does
-    /// nothing and says false when there aren't several.
+    /// Opens the folders among `targets`, each in a tab of its own with the first in front. Does nothing and says false when there aren't several.
     pub(super) fn open_folders_in_tabs(
         targets: &[(PathBuf, bool)],
         cx: &mut Context<Self>,
@@ -742,8 +730,7 @@ impl Explorer {
         }
     }
 
-    /// Alt+Enter: the Properties window for the selection (the folder itself when nothing is
-    /// selected).
+    /// Alt+Enter: the Properties window for the selection (the folder itself when nothing is selected).
     pub(super) fn show_properties(
         &mut self,
         _: &ShowProperties,
@@ -794,8 +781,7 @@ impl Explorer {
         let Some((path, is_dir)) = self.path_at(ix) else {
             return;
         };
-        // Just renamed and the list doesn't show the new name yet: it opens under that name
-        // once the rename is done.
+        // Just renamed and the list doesn't show the new name yet: it opens under that name once the rename is done.
         if self.hold_open_for_rename(&path, is_dir) {
             return;
         }
@@ -810,8 +796,7 @@ impl Explorer {
     /// it). ShellExecuteExW loads third-party shell extensions, so it runs on a dedicated STA
     /// thread. Shortcuts (`.lnk`) to folders open in Arke instead of Explorer, and so do archives
     /// the system has no program of its own for (`explorer/enter.rs`). Any other file whose type
-    /// Windows opens with Arke itself isn't handed over: that would only start Arke with it again,
-    /// over and over (#913); the tab says so instead.
+    /// Windows opens with Arke itself isn't handed over: that would only start Arke with it again, over and over (#913); the tab says so instead.
     pub(super) fn open_file(&self, path: PathBuf, cx: &mut App) {
         self.open_file_sorted(path, Some(self.sort), cx);
     }
@@ -848,8 +833,7 @@ impl Explorer {
             }
             let started = std::time::Instant::now();
             let arke = shell.opens_with_arke(&path);
-            // The program's name is read before the file is handed over: in a slow open
-            // (#1059) the log tells this step from the next ones (`Shell::open`).
+            // The program's name is read before the file is handed over: in a slow open (#1059) the log tells this step from the next ones (`Shell::open`).
             let checked = started.elapsed();
             if checked.as_millis() >= 100 {
                 log::info!("open {}: program checked in {checked:?}", path.display());
@@ -867,8 +851,7 @@ impl Explorer {
     }
 
     /// Runs `task`, which asks the system for something on behalf of the sidebar or Home, on the
-    /// thread `name`; what it says went wrong shows on this pane's error toast, as for the same
-    /// thing asked in the list.
+    /// thread `name`; what it says went wrong shows on this pane's error toast, as for the same thing asked in the list.
     pub(crate) fn ask_shell(
         &self,
         name: &str,
@@ -885,8 +868,7 @@ impl Explorer {
 
     /// Opens several files at once (#747): those that open with the same program go to it in one
     /// call, as File Explorer hands them over, so three videos open as one playlist in one
-    /// window. Shortcuts open one by one (one to a folder opens it in Arke). A single file
-    /// takes [`Self::open_file`]'s way.
+    /// window. Shortcuts open one by one (one to a folder opens it in Arke). A single file takes [`Self::open_file`]'s way.
     pub(in crate::explorer) fn open_files(&self, mut paths: Vec<PathBuf>, cx: &mut App) {
         if paths.len() < 2 {
             if let Some(path) = paths.pop() {
@@ -954,8 +936,7 @@ impl Explorer {
         let on_name = self.press.name.take() == Some(ix);
         let on_location = self.take_location_press(ix);
         // On the row's blank space, not its icon or a text: dragged, it draws a marquee, as in
-        // File Explorer (#917). Decided before this press changes the selection, which a marquee
-        // with Ctrl keeps.
+        // File Explorer (#917). Decided before this press changes the selection, which a marquee with Ctrl keeps.
         let marquee_base = self.blank_press_base(ix, on_name, event, window);
         self.press.after_marquee = false;
         window.focus(&self.list_focus, cx);
@@ -967,8 +948,7 @@ impl Explorer {
         self.press.rename = None;
         let alt_props_opened = std::mem::take(&mut self.press.alt_props_opened);
         // Explorer's slow second click: the item was already the only selection, the list
-        // already had focus (the click isn't the one bringing Arke or the list back), and the
-        // press is on the name.
+        // already had focus (the click isn't the one bringing Arke or the list back), and the press is on the name.
         if on_name
             && list_was_focused
             && event.click_count == 1
@@ -1005,8 +985,7 @@ impl Explorer {
             && !crate::prefs::single_click()
         {
             if m.alt {
-                // Alt+double-click: Properties of the selection it is in, as in File Explorer
-                // (#337). Not again if its first click already opened them (#493).
+                // Alt+double-click: Properties of the selection it is in, as in File Explorer (#337). Not again if its first click already opened them (#493).
                 if !alt_props_opened {
                     self.open_properties(self.menu_targets(), cx);
                 }
@@ -1028,8 +1007,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The press on the selected item's name was released without a drag: rename once the
-    /// double-click time has passed with no other click or key (#89).
+    /// The press on the selected item's name was released without a drag: rename once the double-click time has passed with no other click or key (#89).
     pub(super) fn on_row_released(
         &mut self,
         ix: usize,
@@ -1142,8 +1120,7 @@ impl Explorer {
     }
 
     /// The hover time passed on item `ix` (still `name`): selects only it and moves the keyboard
-    /// cursor there, so Shift+arrows extend from it. Checked again here because the buttons, keys
-    /// and list can change while the timer runs.
+    /// cursor there, so Shift+arrows extend from it. Checked again here because the buttons, keys and list can change while the timer runs.
     fn pick_hovered(&mut self, ix: usize, name: &str, window: &mut Window, cx: &mut Context<Self>) {
         let m = window.modifiers();
         if !crate::prefs::point_to_select()
@@ -1211,8 +1188,7 @@ impl Explorer {
             && self.renaming.is_none()
         {
             // Alt+click: Properties of the selection the press made, not opening it, as in File
-            // Explorer. Its double-click is two clicks, and the first one already opened the
-            // window (#493).
+            // Explorer. Its double-click is two clicks, and the first one already opened the window (#493).
             if !is_double_click(event.click_count()) {
                 self.press.on_release = None;
                 self.press.alt_props_opened = true;
@@ -1233,8 +1209,7 @@ impl Explorer {
             && let (Some(item), folder) = &here
             && previous.as_ref() == Some(&(item.clone(), folder.clone()))
         {
-            // Still on what the run's previous click opened, in the same folder: don't open it
-            // again.
+            // Still on what the run's previous click opened, in the same folder: don't open it again.
             self.press.last_open = previous;
             return true;
         }
@@ -1247,8 +1222,7 @@ impl Explorer {
         true
     }
 
-    /// A press on item `ix` was let go without a drag, the `clicks`th time in a row: does to the
-    /// selection what the press left for now. Whether it changed.
+    /// A press on item `ix` was let go without a drag, the `clicks`th time in a row: does to the selection what the press left for now. Whether it changed.
     pub(super) fn release_selection(&mut self, ix: usize, clicks: usize) -> bool {
         let Some((_, what)) = self.press.on_release.filter(|(on, _)| *on == ix) else {
             return false;
@@ -1286,8 +1260,7 @@ impl Explorer {
         }
     }
 
-    /// Type-to-select in the list. Disabled while filtering or searching, where keys go to the
-    /// filter box.
+    /// Type-to-select in the list. Disabled while filtering or searching, where keys go to the filter box.
     pub(super) fn on_list_key_down(
         &mut self,
         event: &KeyDownEvent,
@@ -1314,8 +1287,7 @@ impl Explorer {
         if text.is_empty() || text.chars().any(char::is_control) {
             return;
         }
-        // K plays or pauses the video Quick Look plays (Space closes Quick Look, as ever).
-        // F switches it to fullscreen and back.
+        // K plays or pauses the video Quick Look plays (Space closes Quick Look, as ever). F switches it to fullscreen and back.
         if (text.eq_ignore_ascii_case("k") && self.video_toggle_play(cx))
             || (text.eq_ignore_ascii_case("f") && self.video_toggle_fullscreen(cx))
         {
@@ -1327,8 +1299,7 @@ impl Explorer {
             cx.stop_propagation();
             return;
         }
-        // Taken here, the key is stopped, so Windows doesn't also make it a character for the
-        // list's input method handler (`list_ime.rs`): a letter counts once.
+        // Taken here, the key is stopped, so Windows doesn't also make it a character for the list's input method handler (`list_ime.rs`): a letter counts once.
         if self.type_ahead(text, event.is_held, cx) {
             cx.stop_propagation();
         }

@@ -45,8 +45,7 @@ const CLIENT_CHECK: Duration = Duration::from_millis(100);
 const MAX_CLIENTS: usize = 16;
 /// Journal poll interval when there are no new changes and waiting reads aren't available.
 const POLL: Duration = Duration::from_millis(300);
-/// A waiting read that keeps waking with nothing to read this many times in a row means it
-/// doesn't really wait here; poll instead.
+/// A waiting read that keeps waking with nothing to read this many times in a row means it doesn't really wait here; poll instead.
 const MAX_EMPTY_WAKES: u32 = 3;
 /// Ping interval when there are no changes.
 const PING: Duration = Duration::from_secs(10);
@@ -98,13 +97,11 @@ impl Server {
         })
     }
 
-    /// Asks the server to stop (from another thread) by briefly connecting to its own pipe to
-    /// wake the accept loop.
+    /// Asks the server to stop (from another thread) by briefly connecting to its own pipe to wake the accept loop.
     pub(crate) fn stop(&self) {
         self.stop.store(true, Ordering::SeqCst);
         if let Some(event) = &self.stop_event {
-            // Logged only: followers blocked in a waiting read then see the stop at their next
-            // timeout instead of right away.
+            // Logged only: followers blocked in a waiting read then see the stop at their next timeout instead of right away.
             // SAFETY: event is a valid event handle owned by the server.
             let set = unsafe { SetEvent(event.0) };
             if let Err(err) = set {
@@ -132,8 +129,7 @@ impl Server {
         self.stop.load(Ordering::SeqCst)
     }
 
-    /// Pipe ACL: SYSTEM gets full access; allowed users only read and write data (they can't
-    /// create instances of the pipe).
+    /// Pipe ACL: SYSTEM gets full access; allowed users only read and write data (they can't create instances of the pipe).
     fn sddl(&self) -> Option<String> {
         let mut sddl = String::from("D:P(A;;GA;;;SY)");
         if self.config.owner_access {
@@ -229,9 +225,7 @@ impl Server {
                     if let Err(err) = server.serve(&pipe) {
                         log::debug!("client ended: {err}");
                     }
-                    // Logged only: the client is done either way, and the handle is closed when
-                    // `pipe` drops.
-                    // SAFETY: pipe is a valid, connected pipe handle.
+                    // Logged only: the client is done either way, and the handle is closed when `pipe` drops. SAFETY: pipe is a valid, connected pipe handle.
                     let flushed = unsafe { FlushFileBuffers(pipe.0) };
                     if let Err(err) = flushed {
                         log::debug!("pipe flush failed: {err}");
@@ -392,8 +386,7 @@ impl Server {
         write_reply(io, &Reply::ListDone)
     }
 
-    /// Sends changes from `from`; once caught up, waits for new ones (a waiting journal read,
-    /// woken by the file system; polling where that isn't available).
+    /// Sends changes from `from`; once caught up, waits for new ones (a waiting journal read, woken by the file system; polling where that isn't available).
     fn follow(
         &self,
         io: &mut PipeIo,
@@ -450,8 +443,7 @@ impl Server {
                         let left = PING
                             .saturating_sub(last_sent.elapsed())
                             .max(Duration::from_millis(50));
-                        // Waking with nothing to read, or a failed wait, counts against the
-                        // waiter; one poll interval is slept after a failure so it can't spin.
+                        // Waking with nothing to read, or a failed wait, counts against the waiter; one poll interval is slept after a failure so it can't spin.
                         let failed = match w.wait(data.id, usn, left, stop.0) {
                             Ok(Wait::Ready) => None,
                             Ok(Wait::TimedOut | Wait::Stopped) => {
@@ -507,19 +499,16 @@ struct Client {
     profile: Option<PathBuf>,
 }
 
-/// Identifies the user on the other end of the pipe, reverting to the service's own identity
-/// right away.
+/// Identifies the user on the other end of the pipe, reverting to the service's own identity right away.
 fn identify(pipe: &OwnedHandle) -> Option<Client> {
     // SAFETY: pipe is a valid, connected pipe handle.
     unsafe { ImpersonateNamedPipeClient(pipe.0) }.ok()?;
     let mut token = HANDLE::default();
     // SAFETY: no arguments; the pseudo handle of this thread needs no closing.
     let thread = unsafe { GetCurrentThread() };
-    // SAFETY: this thread is impersonating the client; asks for query access only and opens
-    // the token as the service itself (OpenAsSelf).
+    // SAFETY: this thread is impersonating the client; asks for query access only and opens the token as the service itself (OpenAsSelf).
     let opened = unsafe { OpenThreadToken(thread, TOKEN_QUERY, true, &raw mut token) };
-    // SAFETY: plain Win32 call. If reverting fails we must not continue, since the thread would
-    // still carry the client's identity.
+    // SAFETY: plain Win32 call. If reverting fails we must not continue, since the thread would still carry the client's identity.
     if unsafe { RevertToSelf() }.is_err() {
         std::process::abort();
     }
@@ -532,8 +521,7 @@ fn identify(pipe: &OwnedHandle) -> Option<Client> {
 
 fn read_wide_path(f: impl Fn(PWSTR, *mut u32) -> bool) -> Option<PathBuf> {
     let mut len = 0u32;
-    // Ignored: without a buffer the call fails by design; it only reports the length needed,
-    // and `len` is checked below.
+    // Ignored: without a buffer the call fails by design; it only reports the length needed, and `len` is checked below.
     let _ = f(PWSTR::null(), &raw mut len);
     if len == 0 || len > 32 * 1024 {
         return None;
@@ -647,8 +635,7 @@ mod tests {
         (server, pipe_name)
     }
 
-    /// Needs no admin rights: exercises the pipe, ACL, identification and protocol. Without
-    /// access to the volume the server reports unsupported or lost.
+    /// Needs no admin rights: exercises the pipe, ACL, identification and protocol. Without access to the volume the server reports unsupported or lost.
     #[test]
     fn allowed_user_talks_to_the_server() {
         let me = current_user_sid().unwrap();
@@ -661,8 +648,7 @@ mod tests {
             None,
             "only drive roots are accepted"
         );
-        // Identification alone must still yield the profile folder, otherwise the privacy filter
-        // would drop the user's own changes.
+        // Identification alone must still yield the profile folder, otherwise the privacy filter would drop the user's own changes.
         let home = PathBuf::from(std::env::var_os("USERPROFILE").unwrap());
         let seen = server.seen_profiles.lock().clone();
         assert!(!seen.is_empty());
@@ -677,8 +663,7 @@ mod tests {
         };
         assert!(privacy.allows(&home.join(r"Desktop\a.txt")));
 
-        // MFT listing: without admin it's unsupported (Arke walks instead); with admin the
-        // user's own profile shows up.
+        // MFT listing: without admin it's unsupported (Arke walks instead); with admin the user's own profile shows up.
         let mut found_home = false;
         let listed = journal.list(Path::new(r"C:\"), &mut |batch| {
             found_home |= batch.iter().any(|l| l.name.eq_ignore_ascii_case("Users"));
@@ -774,8 +759,7 @@ mod tests {
 
     #[test]
     fn other_users_cannot_connect() {
-        // Only SYSTEM allowed: the current user can't connect (the ACL rejects it before any
-        // protocol).
+        // Only SYSTEM allowed: the current user can't connect (the ACL rejects it before any protocol).
         let (server, pipe) = start("deny", vec!["S-1-5-18".into()], false);
         let name = wide(&pipe);
         // SAFETY: name is NUL-terminated and valid for the call.

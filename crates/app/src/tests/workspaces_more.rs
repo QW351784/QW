@@ -181,8 +181,7 @@ fn a_workspace_brings_back_the_expanded_folders(cx: &mut TestAppContext) {
     );
 }
 
-/// A saved folder that is gone is skipped, and with the tree off nothing is expanded: the
-/// workspace still opens on its folder (#760).
+/// A saved folder that is gone is skipped, and with the tree off nothing is expanded: the workspace still opens on its folder (#760).
 #[gpui::test]
 fn expanded_folders_that_cannot_come_back_are_dropped(cx: &mut TestAppContext) {
     use crate::settings::SessionTab;
@@ -233,8 +232,7 @@ fn expanded_folders_that_cannot_come_back_are_dropped(cx: &mut TestAppContext) {
 }
 
 /// Opening a workspace replaces the open tabs: one Ctrl+Shift+T brings all of them back, however
-/// many they were, in their places, with the one that was shown in front again. The tab closed
-/// before that comes back with the next.
+/// many they were, in their places, with the one that was shown in front again. The tab closed before that comes back with the next.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_tabs_a_workspace_replaced_come_back_together(cx: &mut TestAppContext) {
@@ -288,8 +286,7 @@ fn the_tabs_a_workspace_replaced_come_back_together(cx: &mut TestAppContext) {
 }
 
 /// A tab's menu has "Save tabs as workspace…": the panel opens offering a name made from the tabs
-/// (the first one that isn't pinned, and how many more), and the saved workspace is then listed in
-/// the menu, opened with one pick (#829).
+/// (the first one that isn't pinned, and how many more), and the saved workspace is then listed in the menu, opened with one pick (#829).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_tab_menu_saves_and_opens_workspaces(cx: &mut TestAppContext) {
@@ -312,8 +309,7 @@ fn the_tab_menu_saves_and_opens_workspaces(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(saved_names(cx), ["Downloads + 2"]);
 
-    // Its tabs closed but the pinned one: the menu lists it with its tab count, and one pick
-    // brings it back.
+    // Its tabs closed but the pinned one: the menu lists it with its tab count, and one pick brings it back.
     ws.update_in(cx, |ws, window, cx| {
         ws.close_tab(2, window, cx);
         ws.close_tab(1, window, cx);

@@ -87,8 +87,7 @@ fn painted() {
     });
 }
 
-/// Painted after everything else in the window (deferred, top priority): marks the frame's end.
-/// `None` when not logging.
+/// Painted after everything else in the window (deferred, top priority): marks the frame's end. `None` when not logging.
 pub(crate) fn marker() -> Option<AnyElement> {
     let on = PROBE.with_borrow(Option::is_some);
     on.then(|| {

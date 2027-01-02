@@ -52,8 +52,7 @@ use zip::read::ZipArchiveMetadata;
 /// ([`super::ArchiveTree::path`]), `/`-separated; a later change sees what the ones before it did.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ZipChange {
-    /// Puts a file, or a folder with everything in it, from the disk into the zip. Links are left
-    /// out, as in compressing.
+    /// Puts a file, or a folder with everything in it, from the disk into the zip. Links are left out, as in compressing.
     Add {
         /// The file or folder on the disk.
         from: PathBuf,
@@ -83,18 +82,15 @@ pub enum ZipChange {
     },
 }
 
-/// What happens when something by the same name is in the way. (Compared as Windows compares names
-/// there, without case.)
+/// What happens when something by the same name is in the way. (Compared as Windows compares names there, without case.)
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Clash {
     /// Nothing is changed at all: [`ArchiveError::ItemExists`].
     #[default]
     Fail,
-    /// The item in the zip stays, and the other isn't put there ([`ChangeSummary::kept`]). Two
-    /// folders become one.
+    /// The item in the zip stays, and the other isn't put there ([`ChangeSummary::kept`]). Two folders become one.
     Skip,
-    /// A file is replaced. Two folders become one, in which files are replaced. A folder is never
-    /// replaced by a file ([`ArchiveError::ItemExists`]).
+    /// A file is replaced. Two folders become one, in which files are replaced. A folder is never replaced by a file ([`ArchiveError::ItemExists`]).
     Replace,
 }
 
@@ -106,8 +102,7 @@ pub struct ChangeOptions<'a> {
     pub progress: &'a (dyn Fn(ExtractProgress) + Sync),
     /// Decoder for non-UTF-8 names, the one the zip was listed with.
     pub decode_legacy: &'a (dyn Fn(&[u8]) -> String + Sync),
-    /// Converts a modified time to local (year, month, day, hour, minute, second), as for
-    /// compressing.
+    /// Converts a modified time to local (year, month, day, hour, minute, second), as for compressing.
     pub local_time: &'a (dyn Fn(SystemTime) -> Option<[u16; 6]> + Sync),
     /// The zip's password, for adding files to a protected one; nothing else needs it.
     pub password: Option<&'a str>,
@@ -124,15 +119,13 @@ pub struct ChangeSummary {
     pub moved: u64,
     /// Entries deleted, counted the same way. Replaced ones aren't among them.
     pub deleted: u64,
-    /// On the disk, and not in the zip now: links, and what couldn't be read. Whoever moves files
-    /// into a zip must not delete these.
+    /// On the disk, and not in the zip now: links, and what couldn't be read. Whoever moves files into a zip must not delete these.
     pub skipped: Vec<PathBuf>,
     /// Items of the zip that stayed, and kept another one of their name out ([`Clash::Skip`]).
     pub kept: Vec<String>,
     /// Stopped by `cancel`: nothing was changed.
     pub cancelled: bool,
-    /// The changes that take this back, in order. `None` when that can't be done, because something
-    /// was deleted or replaced.
+    /// The changes that take this back, in order. `None` when that can't be done, because something was deleted or replaced.
     pub undo: Option<Vec<ZipChange>>,
     /// The zip as it is now, for the next change (an undo, say) without listing it again.
     pub stamp: Option<ArchiveStamp>,
@@ -140,8 +133,7 @@ pub struct ChangeSummary {
 
 /// Changes the zip `archive`, all of `changes` at once or nothing. `listed` is the state of the
 /// file its tree was read from ([`super::ArchiveTree::stamp`]); in any other state nothing is
-/// done ([`ArchiveError::Changed`]). See [`super::ArchiveTree::changeable`] for which zips can be
-/// changed.
+/// done ([`ArchiveError::Changed`]). See [`super::ArchiveTree::changeable`] for which zips can be changed.
 ///
 /// A folder that a change leaves empty stays, also when it only appeared in paths before.
 pub fn change_zip(
@@ -213,8 +205,7 @@ pub fn change_zip(
     Ok(summary)
 }
 
-/// The file `archive` is, which is another one when it is a link: that would be replaced by a file
-/// otherwise, and the zip it leads to left as it is.
+/// The file `archive` is, which is another one when it is a link: that would be replaced by a file otherwise, and the zip it leads to left as it is.
 fn real_path(archive: &Path) -> Result<PathBuf, ArchiveError> {
     if fs::symlink_metadata(archive).is_ok_and(|meta| meta.is_symlink()) {
         fs::canonicalize(archive).map_err(|source| open_error(archive, source))
@@ -292,8 +283,7 @@ impl Original {
     }
 
     /// How files that are added have to be encrypted, so that the zip's password opens them like
-    /// the ones there; `None` when those aren't protected. The password is tried before anything
-    /// is written.
+    /// the ones there; `None` when those aren't protected. The password is tried before anything is written.
     fn lock<'a>(&mut self, opts: &ChangeOptions<'a>) -> Result<Option<Lock<'a>>, ArchiveError> {
         /// General purpose flag 6: PKWARE's own encryption, which nothing here can do.
         const STRONG: u16 = 0x0040;
@@ -346,8 +336,7 @@ impl Original {
 }
 
 /// Opens the zip for reading the way replacing it will need it: with the right to delete it, and
-/// nobody writing to it. Where another program has it open without allowing that, this fails now
-/// and not once everything is written.
+/// nobody writing to it. Where another program has it open without allowing that, this fails now and not once everything is written.
 fn open_to_replace(path: &Path) -> io::Result<File> {
     let mut options = OpenOptions::new();
     options.read(true);
@@ -365,8 +354,7 @@ fn open_to_replace(path: &Path) -> io::Result<File> {
 }
 
 /// Which of the crate's entries each record belongs to. The records of earlier entries of a name
-/// belong to the last one: they are deleted and renamed with it, or the zip would go back to
-/// them.
+/// belong to the last one: they are deleted and renamed with it, or the zip would go back to them.
 fn owners(
     entries: &ZipArchiveMetadata,
     tail: &Tail,
@@ -448,8 +436,7 @@ struct There {
     folder: bool,
 }
 
-/// `path` as names are compared: without case on Windows, where two names that only differ in it
-/// are one file.
+/// `path` as names are compared: without case on Windows, where two names that only differ in it are one file.
 fn fold(path: &str) -> String {
     if cfg!(windows) {
         path.to_lowercase()
@@ -487,8 +474,7 @@ struct Plan<'a> {
     /// The zip itself, which can't be put into itself.
     archive: PathBuf,
     items: BTreeMap<Key, Item>,
-    /// For every entry of the zip whether it is among the items. One without a safe name isn't: no
-    /// change reaches it, and it stays.
+    /// For every entry of the zip whether it is among the items. One without a safe name isn't: no change reaches it, and it stays.
     planned: Vec<bool>,
     /// The next number for a [`Key`].
     next: usize,
@@ -592,8 +578,7 @@ impl<'a> Plan<'a> {
             .take_while(move |(key, _)| key.folded.starts_with(&prefix))
     }
 
-    /// What is at `path`: by that very name if there is one, or else (on Windows) by one that
-    /// differs in case.
+    /// What is at `path`: by that very name if there is one, or else (on Windows) by one that differs in case.
     fn find(&self, path: &str) -> Option<There> {
         let folded = fold(path);
         let depth = path.split('/').count();
@@ -663,8 +648,7 @@ impl<'a> Plan<'a> {
             .collect()
     }
 
-    /// The folder that `path` was taken out of stays, also when nothing but `path` said that it is
-    /// there.
+    /// The folder that `path` was taken out of stays, also when nothing but `path` said that it is there.
     fn keep_folder_of(&mut self, path: &str) {
         if let Some((folder, _)) = path.rsplit_once('/')
             && self.find(folder).is_none()
@@ -681,8 +665,7 @@ impl<'a> Plan<'a> {
         self.put_new(path, true, what);
     }
 
-    /// Makes the folders `path` will be in that aren't there, as items of their own: taking back
-    /// what is put there takes them away as well.
+    /// Makes the folders `path` will be in that aren't there, as items of their own: taking back what is put there takes them away as well.
     fn make_folders_for(&mut self, path: &str) {
         let missing: Vec<String> = path
             .match_indices('/')
@@ -850,8 +833,7 @@ impl<'a> Plan<'a> {
         Ok(())
     }
 
-    /// Moves what is in the folder `from` into the folder `to`, and takes `from` away if nothing
-    /// stays in it.
+    /// Moves what is in the folder `from` into the folder `to`, and takes `from` away if nothing stays in it.
     fn merge(&mut self, from: &str, to: &str, clash: Clash) -> Result<(), ArchiveError> {
         let names: BTreeSet<String> = self
             .below(&fold(from))
@@ -1003,8 +985,7 @@ impl Temp {
     }
 }
 
-/// Gives the new file what the old one has besides its content, as far as that goes without
-/// special rights. Nothing depends on it, so what fails is left.
+/// Gives the new file what the old one has besides its content, as far as that goes without special rights. Nothing depends on it, so what fails is left.
 #[cfg(windows)]
 fn carry_over(old: &Path, meta: &fs::Metadata, new: &Path, file: &File) {
     use std::os::windows::fs::FileTimesExt;
@@ -1137,8 +1118,7 @@ impl Rewrite<'_> {
             };
             end += len;
         }
-        // The new entries are a zip of their own behind the others, whose directory is then taken
-        // off again. Its offsets count from the start of the file.
+        // The new entries are a zip of their own behind the others, whose directory is then taken off again. Its offsets count from the start of the file.
         let mut new_tail = None;
         if !self.entries.is_empty() {
             let zip_error = |source| ArchiveError::Zip { source };
@@ -1238,8 +1218,7 @@ impl Rewrite<'_> {
         Ok(Some(len))
     }
 
-    /// The new directory, and how many records it has: those of the entries that stay, in their
-    /// order, now at `places`, then the ones in `new`.
+    /// The new directory, and how many records it has: those of the entries that stay, in their order, now at `places`, then the ones in `new`.
     fn directory(
         &self,
         places: &[u64],
@@ -1269,8 +1248,7 @@ impl Rewrite<'_> {
     }
 
     /// Reads the new zip back and holds it against what it should be: the directory as it was
-    /// written, the entries that stay and the new ones and no others, each where the directory
-    /// says.
+    /// written, the entries that stay and the new ones and no others, each where the directory says.
     fn check(&self, start: u64, directory: &[u8], added: &Added) -> Result<(), ArchiveError> {
         let (zip, tail) = read_tail(self.file)?;
         let stay = self.fates.iter().filter(|fate| **fate != Fate::Drop);

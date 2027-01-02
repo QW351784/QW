@@ -5,8 +5,7 @@
 //! (`uniform_list`); those pages and one more on each side are rendered on background threads (at
 //! most two at a time), for the slot's size in device pixels. Pages scrolled further away are freed
 //! and leave the GPU atlas, so memory stays at a few frames' worth of pixels however long the PDF
-//! is. Quick Look keeps its own page (`PdfView::page`); the page the pane opened with is drawn as
-//! is instead of being rendered again.
+//! is. Quick Look keeps its own page (`PdfView::page`); the page the pane opened with is drawn as is instead of being rendered again.
 
 use std::ops::Range;
 use std::path::Path;
@@ -40,8 +39,7 @@ fn gap() -> gpui::Pixels {
 #[derive(Default)]
 pub(crate) struct PanePages {
     scroll: UniformListScrollHandle,
-    /// Height to width of the slots, from the first page shown: fixed, so the list keeps its
-    /// height when Quick Look turns pages
+    /// Height to width of the slots, from the first page shown: fixed, so the list keeps its height when Quick Look turns pages
     aspect: Option<f32>,
     /// Box (device pixels) the slots were last laid out for
     target: (u32, u32),
@@ -80,8 +78,7 @@ impl PanePages {
             .any(|(p, target, _)| *p == page && *target == self.target)
     }
 
-    /// Frees every page. Deferred: this runs while a window draws (the preview changes during
-    /// render), and `drop_image` skips the window being drawn.
+    /// Frees every page. Deferred: this runs while a window draws (the preview changes during render), and `drop_image` skips the window being drawn.
     pub(super) fn release(self, cx: &mut App) {
         if self.kept.is_empty() {
             return;
@@ -140,8 +137,7 @@ fn device(v: Pixels, scale: f32) -> u32 {
     (f32::from(v) * scale).round().max(1.) as u32
 }
 
-/// An image rendered for a box close enough to `slot` to draw in it: inside it (give or take
-/// rounding) and touching it on one side.
+/// An image rendered for a box close enough to `slot` to draw in it: inside it (give or take rounding) and touching it on one side.
 pub(super) fn fills(have: (u32, u32), slot: (u32, u32)) -> bool {
     let near = |a: u32, b: u32| a.abs_diff(b) * 10 <= b.max(1);
     let inside = |a: u32, b: u32| a <= b || near(a, b);
@@ -170,8 +166,7 @@ fn render_page(shell: &dyn Shell, path: &Path, page: u32, target: (u32, u32)) ->
 }
 
 impl PreviewPane {
-    /// The pane's frame on a PDF with several pages: the pages, scrolled through, with the page
-    /// in the middle of the frame named at the bottom.
+    /// The pane's frame on a PDF with several pages: the pages, scrolled through, with the page in the middle of the frame named at the bottom.
     pub(super) fn pane_pdf_pages(
         &self,
         view: &PdfView,
@@ -244,8 +239,7 @@ impl PreviewPane {
             .into_any_element()
     }
 
-    /// The slots the list builds (`range`), asking for the pages in view (`visible`) and their
-    /// neighbors.
+    /// The slots the list builds (`range`), asking for the pages in view (`visible`) and their neighbors.
     fn pane_pdf_rows(
         &mut self,
         range: Range<usize>,
@@ -329,8 +323,7 @@ impl PreviewPane {
                     .child(if let Some(render) = image {
                         Self::pdf_page_view(render, area, false)
                     } else {
-                        // Until it renders: a blank sheet of the slot's shape, pulsing like the
-                        // other placeholders (still once it failed, so nothing keeps drawing).
+                        // Until it renders: a blank sheet of the slot's shape, pulsing like the other placeholders (still once it failed, so nothing keeps drawing).
                         let sheet = div()
                             .size_full()
                             .rounded(theme::r_4())

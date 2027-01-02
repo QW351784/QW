@@ -1,9 +1,7 @@
 //! The bookmarks bar's stored bookmarks (`%APPDATA%\Arke\bookmarks.json`).
 //!
-//! The pure file format, Netscape HTML, and load/save rules are in
-//! [`arke_core::bookmarks`]. This sidecar store keeps them for the window, reads the file on a
-//! background thread, applies edits made while that read is in flight with `apply_loaded`, and
-//! writes changes after a short delay on its own writer thread.
+//! The pure file format, Netscape HTML, and load/save rules are in [`arke_core::bookmarks`]. This sidecar store keeps them for the window, reads the file on a
+//! background thread, applies edits made while that read is in flight with `apply_loaded`, and writes changes after a short delay on its own writer thread.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -36,8 +34,7 @@ struct GlobalBookmarks(Entity<BookmarkStore>);
 impl Global for GlobalBookmarks {}
 
 impl BookmarkStore {
-    /// Creates the store and reads `path` in the background. `None` keeps it in memory only
-    /// (tests, benchmarks).
+    /// Creates the store and reads `path` in the background. `None` keeps it in memory only (tests, benchmarks).
     pub(crate) fn init(path: Option<PathBuf>, cx: &mut App) -> Entity<Self> {
         let has_path = path.is_some();
         let store = cx.new(|_| Self {
@@ -152,8 +149,7 @@ impl BookmarkStore {
         );
     }
 
-    /// Adds a bookmark for a local path under its own name unless the same target is already
-    /// bookmarked anywhere.
+    /// Adds a bookmark for a local path under its own name unless the same target is already bookmarked anywhere.
     pub(crate) fn add_path(&mut self, path: &Path, cx: &mut Context<Self>) {
         let target = path.to_string_lossy();
         if has_target(self.items(), &target) {

@@ -1,7 +1,6 @@
 //! Update signatures (#249): every file Arke downloads to update itself, and the notes it shows
 //! about an update, comes with a minisign signature (`<file>.minisig`) made by the release
-//! workflow (`cargo xtask publish`). Arke installs or shows it only when the signature is from one
-//! of the keys built in here.
+//! workflow (`cargo xtask publish`). Arke installs or shows it only when the signature is from one of the keys built in here.
 //!
 //! A `.sha256` next to the file only proves the download wasn't cut short: whoever can change the
 //! file can change it too. A signature holds wherever the file came from, which is what lets a
@@ -13,8 +12,7 @@
 
 use minisign_verify::{PublicKey, Signature};
 
-/// Arke's update keys (minisign public keys). While a key is being replaced, the old and the new
-/// one are both here for a few releases.
+/// Arke's update keys (minisign public keys). While a key is being replaced, the old and the new one are both here for a few releases.
 const KEYS: [&str; 1] = ["RWTaWSr3SFSSunIocrKdQcaM3w3q2qEHs+gw6rfwWnfmm41uuixOzGNm"];
 
 /// Why a download wasn't accepted.
@@ -28,8 +26,7 @@ pub(crate) enum SigError {
     Mismatch,
 }
 
-/// Whether `signature` (a `.minisig` file's text) is Arke's signature over `data` for the release
-/// asset `asset` of `version`.
+/// Whether `signature` (a `.minisig` file's text) is Arke's signature over `data` for the release asset `asset` of `version`.
 pub(crate) fn verify(
     data: &[u8],
     signature: &str,
@@ -177,8 +174,7 @@ pub(crate) mod tests {
     }
 
     /// A published release, downloaded whole (`gh release download`) into
-    /// `ARKE_TEST_RELEASE_DIR`, of `ARKE_TEST_RELEASE_VERSION`: every file with a `.minisig`
-    /// passes what an update checks, with the key built into Arke.
+    /// `ARKE_TEST_RELEASE_DIR`, of `ARKE_TEST_RELEASE_VERSION`: every file with a `.minisig` passes what an update checks, with the key built into Arke.
     #[test]
     #[ignore = "needs a downloaded release"]
     fn live_release_is_signed() {

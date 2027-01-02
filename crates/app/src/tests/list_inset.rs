@@ -7,8 +7,7 @@ use crate::settings::{Density, SettingsStore};
 use crate::theme;
 use gpui::{Bounds, Modifiers, MouseButton, Pixels, point, px};
 
-/// Each density with the rows' left inset from the paper's edge and the highlight's inset at
-/// the top and bottom of its row.
+/// Each density with the rows' left inset from the paper's edge and the highlight's inset at the top and bottom of its row.
 const DENSITIES: [(Density, f32, f32); 3] = [
     (Density::Standard, 16., 2.),
     (Density::Compact, 12., 1.),
@@ -100,8 +99,7 @@ fn the_header_lines_up_with_the_inset_rows(cx: &mut TestAppContext) {
 }
 
 /// The left inset is empty space: a click there selects nothing (and clears the selection), a
-/// marquee starts there. The gap between two highlights is still part of the rows: a click in it
-/// selects the row above it.
+/// marquee starts there. The gap between two highlights is still part of the rows: a click in it selects the row above it.
 #[gpui::test]
 fn the_left_inset_is_empty_space(cx: &mut TestAppContext) {
     let (view, cx) = open_list(cx);

@@ -1,5 +1,4 @@
-//! The first read of the items, on a background thread: what they are, their drive, the
-//! program that opens them and the picture at the top.
+//! The first read of the items, on a background thread: what they are, their drive, the program that opens them and the picture at the top.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -169,8 +168,7 @@ pub(crate) fn on_disk_of(entry: &Entry, details: FileDetails, cluster: u64) -> u
     if entry.is_cloud_placeholder() {
         return 0;
     }
-    // Windows gives the bytes stored (the file's own size unless it is compressed or sparse);
-    // they take whole clusters, as File Explorer shows.
+    // Windows gives the bytes stored (the file's own size unless it is compressed or sparse); they take whole clusters, as File Explorer shows.
     details.size_on_disk.map_or_else(
         || dirsize::file_on_disk(entry, cluster),
         |bytes| dirsize::round_to_clusters(bytes, cluster),

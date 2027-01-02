@@ -1,15 +1,11 @@
 //! List scrollbar: a thin line that widens and shows its track when the cursor approaches (or while
-//! dragging), then shrinks back, like Files and Windows 11. Drag the thumb or click the track to
-//! page.
+//! dragging), then shrinks back, like Files and Windows 11. Drag the thumb or click the track to page.
 //!
-//! GPUI's `uniform_list` has no scrollbar, so a `canvas` is overlaid on the right (and along the
-//! bottom for Details columns wider than the pane). It reads the
+//! GPUI's `uniform_list` has no scrollbar, so a `canvas` is overlaid on the right (and along the bottom for Details columns wider than the pane). It reads the
 //! scroll position at paint time (so wheel scrolling moves it without rebuilding the view) and
-//! registers mouse events during paint, the usual approach for custom GPUI elements. Not drawn when
-//! content fits one page.
+//! registers mouse events during paint, the usual approach for custom GPUI elements. Not drawn when content fits one page.
 //!
-//! With the window maximized, a vertical bar beside the window's right edge takes the pointer up
-//! to the screen's edge (#1141).
+//! With the window maximized, a vertical bar beside the window's right edge takes the pointer up to the screen's edge (#1141).
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -43,8 +39,7 @@ fn edge_slack() -> gpui::Pixels {
     crate::theme::scaled_px(16.)
 }
 
-/// Windows shows scrollbars all the time ("Always show scrollbars", and always on Windows 10):
-/// the resting thumb is then drawn as wide as the hovered one.
+/// Windows shows scrollbars all the time ("Always show scrollbars", and always on Windows 10): the resting thumb is then drawn as wide as the hovered one.
 static ALWAYS_SHOWN: AtomicBool = AtomicBool::new(false);
 
 /// Records the Windows scrollbar setting (see [`always_shown`]), which the app reads at startup and
@@ -54,8 +49,7 @@ pub fn set_system_setting(always_shown: bool) {
 }
 
 /// Whether the setting makes scrollbars permanent: Windows 10 (build under 22000) has no dynamic
-/// scrollbars; Windows 11 hides them unless `DynamicScrollbars` (HKCU\Control
-/// Panel\Accessibility) is 0. An unreadable value means the default, dynamic.
+/// scrollbars; Windows 11 hides them unless `DynamicScrollbars` (HKCU\Control Panel\Accessibility) is 0. An unreadable value means the default, dynamic.
 pub const fn always_shown(build: Option<u32>, dynamic_scrollbars: Option<u32>) -> bool {
     matches!(build, Some(b) if b < 22000) || matches!(dynamic_scrollbars, Some(0))
 }
@@ -106,8 +100,7 @@ impl ScrollbarState {
 /// A scrollbar's state, shared between its owner and the element that draws it.
 pub type ScrollbarDrag = Rc<ScrollbarState>;
 
-/// Thumb start and length along `axis` in the track, and the scroll range; `None` when no
-/// scrolling is needed.
+/// Thumb start and length along `axis` in the track, and the scroll range; `None` when no scrolling is needed.
 fn thumb(
     track: Bounds<Pixels>,
     handle: &ScrollHandle,
@@ -157,8 +150,7 @@ pub fn scrollbar(handle: ScrollHandle, drag: ScrollbarDrag) -> gpui::Canvas<Boun
 }
 
 /// Sideways scrollbar along the bottom of a list whose rows are wider than it (Details columns),
-/// stopping short of the vertical scrollbar's corner. Place it in a `relative()` container after
-/// the list.
+/// stopping short of the vertical scrollbar's corner. Place it in a `relative()` container after the list.
 pub fn hscrollbar(handle: ScrollHandle, drag: ScrollbarDrag) -> impl IntoElement {
     bar(handle, drag, Axis::Horizontal)
         .absolute()
@@ -174,8 +166,7 @@ pub fn hscrollbar(handle: ScrollHandle, drag: ScrollbarDrag) -> impl IntoElement
 /// with the inner area. Here the wheel stops at the inner area while it still moves, and reaches the
 /// page only once the inner area is at its end, like a browser. `inner` must track `handle`.
 pub fn nested(inner: Stateful<Div>, handle: &ScrollHandle, drag: ScrollbarDrag) -> Div {
-    // The inner offset before this event, recorded in the capture phase, which runs before any
-    // scroll area applies the event.
+    // The inner offset before this event, recorded in the capture phase, which runs before any scroll area applies the event.
     let before = Rc::new(Cell::new(px(0.)));
     let clamped = |h: &ScrollHandle| h.offset().y.clamp(-h.max_offset().y, px(0.));
     let (h, b) = (handle.clone(), Rc::clone(&before));
@@ -194,8 +185,7 @@ pub fn nested(inner: Stateful<Div>, handle: &ScrollHandle, drag: ScrollbarDrag) 
     .absolute()
     .size_full();
     let h = handle.clone();
-    // Runs after the area has applied the event: a div adds this listener before its own scroll
-    // handler, and GPUI runs bubble listeners last-added first.
+    // Runs after the area has applied the event: a div adds this listener before its own scroll handler, and GPUI runs bubble listeners last-added first.
     let inner = inner.on_scroll(move |e: &ScrollEvent, _, cx| {
         // Sideways swipes stay with the window (back and forward).
         if e.delta.pixel_delta(px(1.)).y != px(0.) && clamped(&h) != before.get() {
@@ -209,8 +199,7 @@ pub fn nested(inner: Stateful<Div>, handle: &ScrollHandle, drag: ScrollbarDrag) 
         .child(scrollbar(handle.clone(), drag))
 }
 
-/// The thumb as drawn `width` thick, its hit area across the track, and the rail behind it, for a
-/// thumb at `start` and `length` long along `axis`.
+/// The thumb as drawn `width` thick, its hit area across the track, and the rail behind it, for a thumb at `start` and `length` long along `axis`.
 fn parts(
     axis: Axis,
     track: Bounds<Pixels>,
@@ -259,8 +248,7 @@ fn parts(
 /// `maximized` and the track ending within [`edge_slack`] of the window's right edge
 /// (`window_w`), up to that edge, which is the screen's. The pointer flung against the screen's
 /// edge then grabs the thumb (Fitts's law, #1141), as the tabs reach its top edge (#1095).
-/// Nothing for a sideways bar, a restored window, or a bar with something beside it (the preview
-/// pane).
+/// Nothing for a sideways bar, a restored window, or a bar with something beside it (the preview pane).
 fn reach_edge(track: Bounds<Pixels>, axis: Axis, maximized: bool, window_w: Pixels) -> Pixels {
     let gap = window_w - (track.origin.x + track.size.width);
     if matches!(axis, Axis::Vertical) && maximized && gap > px(0.) && gap <= edge_slack() {
@@ -300,8 +288,7 @@ fn bar(handle: ScrollHandle, drag: ScrollbarDrag, axis: Axis) -> gpui::Canvas<Bo
             if moving {
                 window.request_animation_frame();
             }
-            // Thumb hugs the outer edge (right, or bottom when sideways) and grows from a thin
-            // line; the hit area is always the full track.
+            // Thumb hugs the outer edge (right, or bottom when sideways) and grows from a thin line; the hit area is always the full track.
             let width = px(THUMB_THIN + (THUMB_WIDE - THUMB_THIN) * grow);
             let (thumb_bounds, hit_bounds, rail) = parts(axis, track, (start, length), width);
             let hit_bounds = widened(hit_bounds, reach);
@@ -402,8 +389,7 @@ mod tests {
         );
     }
 
-    /// Windows 10 has no dynamic scrollbars; Windows 11 follows "Always show scrollbars"
-    /// (`DynamicScrollbars` = 0), and a missing value keeps the dynamic default.
+    /// Windows 10 has no dynamic scrollbars; Windows 11 follows "Always show scrollbars" (`DynamicScrollbars` = 0), and a missing value keeps the dynamic default.
     #[test]
     fn the_windows_setting_decides_whether_scrollbars_rest_wide() {
         assert!(always_shown(Some(19045), None), "Windows 10");

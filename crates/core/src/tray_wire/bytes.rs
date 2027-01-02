@@ -31,8 +31,7 @@ pub(crate) fn array16_at(b: &[u8], off: usize) -> Option<[u8; 16]> {
 /// A fixed-size UTF-16 text field of `max_units` code units starting at `off`.
 ///
 /// Reads at most `max_units - 1` units and stops at the first NUL: shell32 forces a terminator into the last unit, but the bytes come
-/// from another process, so the last unit is never trusted. A field cut short by the end of the block yields what is there. Lone
-/// surrogates become U+FFFD.
+/// from another process, so the last unit is never trusted. A field cut short by the end of the block yields what is there. Lone surrogates become U+FFFD.
 pub(crate) fn wide_field(b: &[u8], off: usize, max_units: usize) -> String {
     let avail = b.len().saturating_sub(off) / 2;
     let mut n = avail.min(max_units);

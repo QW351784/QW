@@ -2,8 +2,7 @@
 //!
 //! A few Windows components are missing on stripped installs (a "debloat" script that deleted
 //! `cldapi.dll`, for one). Arke delay-loads them (see `build.rs`), and a delayed load that fails
-//! is an exception that kills the process. Every entry point of such a DLL asks [`system_dll`]
-//! first and turns its feature off when the answer is no.
+//! is an exception that kills the process. Every entry point of such a DLL asks [`system_dll`] first and turns its feature off when the answer is no.
 
 use crate::fast::Map as HashMap;
 use std::sync::OnceLock;

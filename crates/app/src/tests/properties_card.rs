@@ -119,8 +119,7 @@ fn only_folders_and_several_items_get_a_space_card(cx: &mut TestAppContext) {
 }
 
 /// Windows gives an uncompressed file's own size as what it stores: on disk it takes whole
-/// clusters, as File Explorer shows (2,402 bytes take 4 KB); a compressed file its stored bytes,
-/// rounded the same way.
+/// clusters, as File Explorer shows (2,402 bytes take 4 KB); a compressed file its stored bytes, rounded the same way.
 #[test]
 fn size_on_disk_counts_whole_clusters() {
     let on_disk = |size, stored| {
@@ -139,8 +138,7 @@ fn size_on_disk_counts_whole_clusters() {
     assert_eq!(on_disk(2402, None), 4096);
 }
 
-/// An empty folder, once counted, has nothing to break down: no space card, rather than an empty
-/// bar that looks as if it were still loading.
+/// An empty folder, once counted, has nothing to break down: no space card, rather than an empty bar that looks as if it were still loading.
 #[gpui::test]
 fn an_empty_folder_gets_no_space_card(cx: &mut TestAppContext) {
     let fs = file_fs();
@@ -202,8 +200,7 @@ fn the_checksum_is_calculated_on_click_and_copied(cx: &mut TestAppContext) {
     assert_eq!(shell.clipboard_text.lock().as_deref(), Some(want));
 }
 
-/// The checksum from the keyboard: the keyboard stays on the row as Calculate turns into Cancel
-/// and then Copy, and Tab goes on from there (#795).
+/// The checksum from the keyboard: the keyboard stays on the row as Calculate turns into Cancel and then Copy, and Tab goes on from there (#795).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_checksum_row_keeps_the_keyboard(cx: &mut TestAppContext) {
@@ -286,8 +283,7 @@ fn a_cloud_file_has_no_checksum_button(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("props-hash").is_none());
 }
 
-/// The internet mark is found on files that carry it, offered for removal and removed; files
-/// without it, and cloud files, show nothing.
+/// The internet mark is found on files that carry it, offered for removal and removed; files without it, and cloud files, show nothing.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_downloaded_file_can_be_unblocked(cx: &mut TestAppContext) {
@@ -337,8 +333,7 @@ fn a_cloud_file_is_not_checked_for_the_mark(cx: &mut TestAppContext) {
     assert!(!shown(cx, UNBLOCK));
 }
 
-/// The quick row for a file: Open runs the program, Copy path puts the quoted path on the
-/// clipboard.
+/// The quick row for a file: Open runs the program, Copy path puts the quoted path on the clipboard.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn quick_actions_for_a_file(cx: &mut TestAppContext) {
@@ -370,8 +365,7 @@ fn quick_actions_for_a_file(cx: &mut TestAppContext) {
     wait_shell("choose app", || !shell.chose_app.lock().is_empty());
 }
 
-/// The quick row for a folder has Open in new tab and favorites (and takes it back); a drive
-/// only gets Open and Copy path.
+/// The quick row for a folder has Open in new tab and favorites (and takes it back); a drive only gets Open and Copy path.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn quick_actions_for_a_folder_and_a_drive(cx: &mut TestAppContext) {
@@ -584,8 +578,7 @@ fn a_cloud_video_gets_no_frame(cx: &mut TestAppContext) {
     assert!(no_picture(cx));
 }
 
-/// With "apply to items inside" on, an attribute reaches everything in a folder; without it only
-/// the folder is touched.
+/// With "apply to items inside" on, an attribute reaches everything in a folder; without it only the folder is touched.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn attributes_can_reach_the_items_inside(cx: &mut TestAppContext) {

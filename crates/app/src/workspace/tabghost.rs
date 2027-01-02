@@ -25,8 +25,7 @@ pub(crate) struct TabGhost {
 }
 
 impl Drop for TabGhost {
-    /// The window closed during the drag: the drag image inside the other windows is not left
-    /// switched off.
+    /// The window closed during the drag: the drag image inside the other windows is not left switched off.
     fn drop(&mut self) {
         if self.alive.get() {
             SHOWN.with(|s| s.set(false));
@@ -38,8 +37,7 @@ impl Drop for TabGhost {
 const GHOST_OFFSET: f32 = 14.;
 
 thread_local! {
-    /// The dragged tab is drawn beside the pointer: the drag image inside the window, stuck at its
-    /// edge, is left out.
+    /// The dragged tab is drawn beside the pointer: the drag image inside the window, stuck at its edge, is left out.
     static SHOWN: Cell<bool> = const { Cell::new(false) };
 }
 

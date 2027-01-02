@@ -1,9 +1,7 @@
-//! An icon button that stays pressed while its setting is on: the top bar's preview pane, split
-//! view, synchronized browsing and compare buttons.
+//! An icon button that stays pressed while its setting is on: the top bar's preview pane, split view, synchronized browsing and compare buttons.
 
 use gpui::{
-    AnyView, App, Div, ElementId, SharedString, Stateful, StyleRefinement, Window, div, prelude::*,
-    svg,
+    App, Div, ElementId, SharedString, Stateful, StyleRefinement, Window, div, prelude::*, svg,
 };
 
 use super::{ToggleHandler, TooltipBuilder};
@@ -13,8 +11,7 @@ use crate::keynav::KeyStop;
 use crate::theme;
 
 /// An icon button that is off or on: a wash and the text color while on, a subtle icon while off
-/// (a light wash under the pointer, the strong one while pressed). Screen readers read it as a
-/// toggle button named `label`, with its state.
+/// (a light wash under the pointer, the strong one while pressed). Screen readers read it as a toggle button named `label`, with its state.
 #[derive(IntoElement)]
 #[must_use]
 pub struct Toggle {
@@ -52,33 +49,9 @@ impl Toggle {
         }
     }
 
-    /// Greyed out and inert: no hover, no click, not a Tab stop, and read as unavailable.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// A stop of the page's Tab order ([`crate::keynav`]): Space and Enter toggle it.
-    pub fn key_stop(mut self) -> Self {
-        self.key_stop = true;
-        self
-    }
-
-    /// The debug selector tests find it by, when it isn't the id.
-    pub fn selector(mut self, selector: impl Into<String>) -> Self {
-        self.selector = Some(selector.into());
-        self
-    }
-
     /// What a click (or Space and Enter on a [`Self::key_stop`]) runs, with the state asked for.
     pub fn on_toggle(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
         self.handler = Some(Box::new(handler));
-        self
-    }
-
-    /// The tooltip shown while the pointer rests on it, built by the caller.
-    pub fn tooltip(mut self, build: impl Fn(&mut Window, &mut App) -> AnyView + 'static) -> Self {
-        self.tooltip = Some(Box::new(build));
         self
     }
 
@@ -144,17 +117,9 @@ impl Toggle {
     }
 }
 
-impl Styled for Toggle {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Toggle);
 
-impl RenderOnce for Toggle {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.into_div()
-    }
-}
+render_into_div!(Toggle);
 
 #[cfg(test)]
 mod tests {
@@ -205,3 +170,8 @@ mod tests {
         assert!(aria.contains("\"toggled\": \"True\""), "{aria}");
     }
 }
+
+disabled_method!(Toggle);
+key_stop_method!(Toggle);
+selector_method!(Toggle);
+tooltip_method!(Toggle);

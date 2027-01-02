@@ -626,8 +626,7 @@ impl Workspace {
         });
     }
 
-    /// Exports the bookmarks as Netscape HTML to Downloads (or the profile folder), like the
-    /// settings backup: the browser bookmark format.
+    /// Exports the bookmarks as Netscape HTML to Downloads (or the profile folder), like the settings backup: the browser bookmark format.
     fn export_bookmarks_html(&mut self, cx: &mut Context<Self>) {
         let items = BookmarkStore::global(cx).read(cx).items().to_vec();
         let explorer = self.active_view().read(cx);
@@ -680,8 +679,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Opens a file dialog for a Netscape HTML bookmark file and merges its bookmarks into the
-    /// store (skipping exact duplicates).
+    /// Opens a file dialog for a Netscape HTML bookmark file and merges its bookmarks into the store (skipping exact duplicates).
     fn import_bookmarks_html(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let request = PickRequest {
             title: t!("bookmarks.import_html").into_owned(),

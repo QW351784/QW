@@ -1,11 +1,9 @@
-//! The password for a protected zip or 7z (#346), asked when extracting it, and when something
-//! that is in one is opened, copied out or looked at (#515).
+//! The password for a protected zip or 7z (#346), asked when extracting it, and when something that is in one is opened, copied out or looked at (#515).
 //!
 //! The password lives only in this dialog's input and the extraction it starts, or for an archive
 //! that is open as a folder in memory ([`arke_core::archive_service`]): never logged, never saved,
 //! not copyable. A wrong one brings the dialog back at once (the password is checked before
-//! anything is extracted) with that said and the input empty, without the opening motion, so it
-//! reads as the same dialog staying open.
+//! anything is extracted) with that said and the input empty, without the opening motion, so it reads as the same dialog staying open.
 
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyBinding,
@@ -136,8 +134,7 @@ impl ArchivePasswordDialog {
         }
     }
 
-    /// Extracts with the password. Without one the keyboard goes to the field, so the button isn't
-    /// silent to a screen reader.
+    /// Extracts with the password. Without one the keyboard goes to the field, so the button isn't silent to a screen reader.
     fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let password = self.password.read(cx).text().to_owned();
         if password.is_empty() {
@@ -158,8 +155,7 @@ impl ArchivePasswordDialog {
         cx.emit(ArchivePasswordEvent::Closed);
     }
 
-    /// Whether it fades in. Kept for tests: the motion isn't in what a screen reader reads, and
-    /// tests run without animations.
+    /// Whether it fades in. Kept for tests: the motion isn't in what a screen reader reads, and tests run without animations.
     #[cfg(test)]
     pub(crate) const fn appears_for_test(&self) -> bool {
         self.appear

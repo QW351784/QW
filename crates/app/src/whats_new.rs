@@ -2,8 +2,7 @@
 //!
 //! The notes come from the changelogs built into the exe (`CHANGELOG.md`, `.zh-TW.md`,
 //! `.zh-CN.md`), in the UI language, so the page works offline and matches this build exactly. An
-//! RC or nightly build also carries its pending changesets (`build.rs`), since its changes aren't in
-//! the changelogs yet.
+//! RC or nightly build also carries its pending changesets (`build.rs`), since its changes aren't in the changelogs yet.
 //!
 //! The first time a stable or RC build runs after an update, Arke says so once
 //! (`Settings::whats_new_seen` remembers the version): an update that brings highlights (the new
@@ -14,8 +13,7 @@
 //! About turns it off. The page is in `workspace/whats_new_page.rs`.
 //!
 //! A version's highlights are cards at the top of the page, each with a picture: a WebP for
-//! the light theme and one for the dark, built into the exe for the last version that has
-//! highlights (`build.rs`, [`media`]).
+//! the light theme and one for the dark, built into the exe for the last version that has highlights (`build.rs`, [`media`]).
 
 use std::borrow::Cow;
 
@@ -236,8 +234,7 @@ fn key(version: &str) -> Option<((u64, u64, u64), bool)> {
     notes::triple(version)
 }
 
-/// Released versions after `seen` up to `current`, newest first. Without `seen` (the version
-/// before this one didn't record it), only `current` itself.
+/// Released versions after `seen` up to `current`, newest first. Without `seen` (the version before this one didn't record it), only `current` itself.
 pub(crate) fn since(all: &[Release], seen: Option<&str>, current: &str) -> Vec<Release> {
     let Some((now, _)) = key(current) else {
         return Vec::new();
@@ -321,8 +318,7 @@ pub(crate) fn others(rest: &[Block], highlights: &[Highlight]) -> Vec<Block> {
     notes::without_highlighted(rest, highlights)
 }
 
-/// A highlight's text as its card says it: without the issue numbers at its end ("(#1, #2) (#3)"),
-/// which the changelog keeps.
+/// A highlight's text as its card says it: without the issue numbers at its end ("(#1, #2) (#3)"), which the changelog keeps.
 pub(crate) fn card_text(text: &str) -> String {
     let text = notes::plain(text);
     let mut kept = text.trim_end();

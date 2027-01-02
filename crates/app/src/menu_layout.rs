@@ -3,31 +3,27 @@
 //!
 //! One order for every menu (a file's, a folder's, the blank space's, ...): each menu has only
 //! some of the rows, and they come in this order, with a line where the order has one between
-//! them. Lines with none of a menu's rows between them are one line there, and none goes at
-//! either end.
+//! them. Lines with none of a menu's rows between them are one line there, and none goes at either end.
 //!
 //! `Settings::menu_layout` holds it as text, one token per place: an entry's key (`open`, ...,
 //! `cut`), `icon:<key>` for a button kept in the icon row, `-` for a line and `pin:<key>` for a
 //! command of another program pinned to the menu (`Settings::menu_pinned`). It stays empty while
 //! the menus are as built, so such a menu is drawn just as it is built. Tokens it doesn't know
 //! (from a newer version, or edited by hand) are left out; an entry it doesn't mention (one added
-//! since) goes right after the one before it in [`DEFAULT`], and a pinned command it doesn't place
-//! right above "More options".
+//! since) goes right after the one before it in [`DEFAULT`], and a pinned command it doesn't place right above "More options".
 //!
 //! The menus as built differ in their order (a file's "Add to favorites" is far down, a folder's
 //! is near the top), so no one layout draws them all. The first change made to one of them starts
 //! from the layout that draws that one as it was ([`of_menu`]): only what was changed changes in it.
 //!
-//! The places are worked out once when the setting changes ([`plan`]), not per menu: a menu is
-//! sorted by them as it is made ([`arrange`]).
+//! The places are worked out once when the setting changes ([`plan`]), not per menu: a menu is sorted by them as it is made ([`arrange`]).
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 /// Arke's own entries: each is a row of the menus (or a few rows that go together). No menu as
 /// built has rows of one in two places, which a layout couldn't draw: `extract` is "Extract to"
-/// and "Extract here" (`archive` is "Compress"), `panes` copying and moving to the other pane,
-/// `target` a link's target and a file's location.
+/// and "Extract here" (`archive` is "Compress"), `panes` copying and moving to the other pane, `target` a link's target and a file's location.
 pub(crate) const ENTRIES: [&str; 27] = [
     "open",
     "new_tab",
@@ -87,8 +83,7 @@ pub(crate) fn item_of(hidden: &str) -> Option<&str> {
 
 /// The built-in layout: a folder's menu, top to bottom, with the entries other menus have where
 /// they fit, in groups as there. It draws none of the others just as built; what a layout lacks is
-/// added by it. Only lines every menu with the rows around them has are in it: the one below the
-/// cloud's rows comes with them (`part_cloud_items`).
+/// added by it. Only lines every menu with the rows around them has are in it: the one below the cloud's rows comes with them (`part_cloud_items`).
 pub(crate) const DEFAULT: [&str; 37] = [
     "icon:cut",
     "icon:copy",
@@ -235,8 +230,7 @@ pub(crate) fn resolve(stored: &[String], pinned: &[String]) -> Vec<Token> {
 
 /// The layout that draws a menu just as it is built: its `rows`, top to bottom, with its lines, and
 /// the commands `pinned` right above "More options". The entries it hasn't are put where they
-/// change nothing in it, and as little as can be in the menus that have them
-/// ([`add_missing`]).
+/// change nothing in it, and as little as can be in the menus that have them ([`add_missing`]).
 pub(crate) fn of_menu(rows: impl IntoIterator<Item = Slot>, pinned: &[String]) -> Vec<Token> {
     let mut shown: Vec<Token> = Vec::with_capacity(DEFAULT.len());
     for row in rows {
@@ -269,12 +263,10 @@ fn place_of(layout: &[Token], key: &str) -> Option<usize> {
 
 /// Puts the entries `layout`, a menu's rows and lines, lacks into it. One goes beside the entries it
 /// is in a group with in [`DEFAULT`]; when the menu has none of them, in a group of its own after
-/// the group before it there. A line only goes where there is one already, so that the menu itself
-/// has no more of them.
+/// the group before it there. A line only goes where there is one already, so that the menu itself has no more of them.
 ///
 /// "Add to favorites", the terminal and "Open in new window" are in another place in each menu.
-/// They go where a file's menu has the first, where a folder's has the last, and nothing goes by
-/// them.
+/// They go where a file's menu has the first, where a folder's has the last, and nothing goes by them.
 fn add_missing(layout: &mut Vec<Token>) {
     /// Each with the entry it goes beside, and whether below (1) or above it (0).
     const APART: [(&str, &str, usize); 3] = [
@@ -326,8 +318,7 @@ fn end_of_group(layout: &[Token], at: usize) -> usize {
 
 /// `layout` without the line at `line` as a menu that has the entries `shown` shows it: what it has
 /// above and below the line is one group. Between them the layout may have groups that menu has
-/// none of, with lines of their own: they go after the group, so the menus that have them keep
-/// them.
+/// none of, with lines of their own: they go after the group, so the menus that have them keep them.
 pub(crate) fn without_line(
     layout: &[Token],
     line: usize,
@@ -388,8 +379,7 @@ pub(crate) fn dropped(
     out
 }
 
-/// Where a row goes: its index in the layout (rows sort by it), and the group it is in (a line
-/// goes between rows of different groups).
+/// Where a row goes: its index in the layout (rows sort by it), and the group it is in (a line goes between rows of different groups).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Place {
     pub(crate) at: u16,
@@ -450,8 +440,7 @@ impl Plan {
     }
 }
 
-/// The stored layout and pinned commands last asked about, their plan, and how many plans were
-/// made.
+/// The stored layout and pinned commands last asked about, their plan, and how many plans were made.
 type Cached = (Vec<String>, Vec<String>, Option<Rc<Plan>>, usize);
 
 thread_local! {
@@ -477,8 +466,7 @@ pub(crate) fn plan(stored: &[String], pinned: &[String]) -> Option<Rc<Plan>> {
     })
 }
 
-/// How many plans [`plan`] has worked out on this thread: opening menus makes none while the
-/// setting stays as it is.
+/// How many plans [`plan`] has worked out on this thread: opening menus makes none while the setting stays as it is.
 #[cfg(test)]
 pub(crate) fn plans_made() -> usize {
     PLAN.with_borrow(|(.., made)| *made)
@@ -498,8 +486,7 @@ pub(crate) enum Slot {
 
 /// `entries`, as a menu is built, in the order of `plan`, with its lines from `line`. Rows of one
 /// entry, and the rows following them, keep their order. Of the built lines only the ones above a
-/// row that follows stay (a drive's own rows, below "Add to favorites"): the plan knows nothing of
-/// them.
+/// row that follows stay (a drive's own rows, below "Add to favorites"): the plan knows nothing of them.
 pub(crate) fn arrange<T>(
     entries: Vec<T>,
     plan: &Plan,
@@ -594,8 +581,7 @@ pub(crate) fn pin_spots<T>(
 
 /// The layout that draws the menus as the order `order` of Arke 0.13 and earlier (`menu_order`)
 /// did: the same order, the icon row as it was, and lines where Settings' preview of a folder's
-/// menu had them; nothing for the built-in order. Entries a folder's menu doesn't have join the
-/// group of the entry before them.
+/// menu had them; nothing for the built-in order. Entries a folder's menu doesn't have join the group of the entry before them.
 pub(crate) fn from_old_order(order: &[String]) -> Vec<String> {
     use crate::menu_order::Slot as Old;
     /// A folder's menu as that preview drew it (`None`: a line).
@@ -799,8 +785,7 @@ mod tests {
             tokens.iter().filter(|t| t.key().is_some()).count(),
             ENTRIES.len()
         );
-        // An entry added in a later version (here: shelf, left out): right after the one before
-        // it in the default, wherever that went.
+        // An entry added in a later version (here: shelf, left out): right after the one before it in the default, wherever that went.
         let saved: Vec<&str> = DEFAULT.iter().copied().filter(|t| *t != "shelf").collect();
         let tokens = resolve(&texts(&saved), &[]);
         let at = tokens
@@ -839,8 +824,7 @@ mod tests {
         layout.iter().map(Token::text).collect::<Vec<_>>().join(" ")
     }
 
-    /// A menu's rows make the layout that draws it as it is; what it hasn't is in groups of its
-    /// own, or beside the entries it belongs to.
+    /// A menu's rows make the layout that draws it as it is; what it hasn't is in groups of its own, or beside the entries it belongs to.
     #[test]
     fn a_menu_makes_the_layout_that_draws_it() {
         let layout = of_menu(BACKGROUND.iter().map(slot), &texts(&["A"]));
@@ -946,8 +930,7 @@ mod tests {
                 "Properties"
             ]
         );
-        // Copy path moved between Open and New tab, which the blank space hasn't: there it
-        // comes first, in a group of its own.
+        // Copy path moved between Open and New tab, which the blank space hasn't: there it comes first, in a group of its own.
         let mut moved: Vec<&str> = DEFAULT
             .iter()
             .copied()

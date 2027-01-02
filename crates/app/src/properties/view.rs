@@ -1,5 +1,4 @@
-//! Drawing the window: the title bar, the item at the top with its quick actions, the cards
-//! in one or two columns, and the footer.
+//! Drawing the window: the title bar, the item at the top with its quick actions, the cards in one or two columns, and the footer.
 
 use arke_core::filetype::FileKind;
 use gpui::{
@@ -31,16 +30,14 @@ impl Focusable for Properties {
     }
 }
 
-/// How much shorter the sides' difference must get before a card leaves its usual side, so a
-/// near tie doesn't move the cards around from one item to the next.
+/// How much shorter the sides' difference must get before a card leaves its usual side, so a near tie doesn't move the cards around from one item to the next.
 const MIN_GAIN: f32 = 40.;
 
 /// In two columns the General card stands on the left and the Times card on the right; this says
 /// where the attributes and the space card go, as `(attributes on the left, space on the left)`.
 /// The usual place (the space card on the right, the attributes on the left with it, else on the
 /// right under the times) stays unless another gets the sides' heights at least [`MIN_GAIN`]
-/// closer, so the shorter side doesn't leave a blank below it. A card that isn't there doesn't
-/// count.
+/// closer, so the shorter side doesn't leave a blank below it. A card that isn't there doesn't count.
 fn balanced_sides(
     general: f32,
     time: f32,
@@ -368,8 +365,7 @@ impl Properties {
                     .flex()
                     .items_center()
                     .justify_between()
-                    // Windows' own Properties dialog; other systems have no dialog of their own
-                    // to hand over to (the desktop's file manager may be Arke), so the space stays
+                    // Windows' own Properties dialog; other systems have no dialog of their own to hand over to (the desktop's file manager may be Arke), so the space stays
                     // and Close keeps its corner. Nor has Windows one for what is in an archive.
                     .child(if cfg!(windows) && !self.is_archived() {
                         button(
@@ -399,13 +395,11 @@ impl Render for Properties {
         reason = "one layout: hero, the two columns of cards, footer"
     )]
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // The window's own frame: whether it builds names for a screen reader is its own state,
-        // not that of the window drawn before it.
+        // The window's own frame: whether it builds names for a screen reader is its own state, not that of the window drawn before it.
         crate::a11y::sync(window);
         crate::redraw::drawing(cx.entity_id());
         self.sync_rename_keys(window, cx);
-        // Screen readers (and the taskbar) name the window by its title: it follows a rename, as
-        // the title bar drawn below does.
+        // Screen readers (and the taskbar) name the window by its title: it follows a rename, as the title bar drawn below does.
         let title = window_title(&self.targets);
         if title != self.shown_title {
             window.set_window_title(&title);
@@ -423,8 +417,7 @@ impl Render for Properties {
             let settable = !self.is_drive() && !self.is_archived();
             let security = settable.then(|| self.security_card(cx));
             let space = self.space_card();
-            // Where the attributes and the space card go: in two columns, wherever the sides end
-            // up closest in height, so the shorter one doesn't leave a blank below it.
+            // Where the attributes and the space card go: in two columns, wherever the sides end up closest in height, so the shorter one doesn't leave a blank below it.
             let (security_left, space_left) = if columns {
                 balanced_sides(
                     general.1,
@@ -509,16 +502,14 @@ impl Render for Properties {
         self.fit_window(window, cx);
         div()
             .id("properties")
-            // The window's keys are here from the start: a screen reader is told it is in the
-            // Properties of the item, not just in a window with nothing focused (#795).
+            // The window's keys are here from the start: a screen reader is told it is in the Properties of the item, not just in a window with nothing focused (#795).
             .a11y_lazy(gpui::Role::Dialog, || window_title(&self.targets))
             .key_context(CONTEXT)
             .track_focus(&self.focus)
             .on_action(cx.listener(Self::close))
             // Tab and Shift+Tab go round the window's controls: the name, the actions, the
             // links, the check boxes and the buttons (#795). Not `keynav::next`: its scrolling
-            // into view follows the page that set it last, which may be in another window, and
-            // this window is sized to show its content.
+            // into view follows the page that set it last, which may be in another window, and this window is sized to show its content.
             .on_action(|_: &NextControl, window, cx| window.focus_next(cx))
             .on_action(|_: &PrevControl, window, cx| window.focus_prev(cx))
             .relative()

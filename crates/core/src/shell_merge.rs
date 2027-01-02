@@ -1,8 +1,7 @@
 //! A phone's folder (a Windows portable-device shell folder) read again without starting over.
 //!
 //! WHY: in a phone's folder with its pictures shown, deleting one photo read the whole folder
-//! again from nothing: the list went empty, every item came back over USB, and every picture was
-//! asked of the phone again. Now:
+//! again from nothing: the list went empty, every item came back over USB, and every picture was asked of the phone again. Now:
 //!
 //! * a new reading is put against the items on screen by parsing name (the phone's object id, which
 //!   stays the same while the object is there) with [`merge_shell_listing`]: unchanged items keep
@@ -11,8 +10,7 @@
 //! * the last listing of each shell folder is kept in memory ([`ListingCache`]), so coming back to
 //!   a phone's folder shows its last listing at once while it is read again.
 //!
-//! The background reading, the list swap and the picture cache stay in the app. Ported from
-//! RustyFiles `rf-app/src/folder_view/shell_merge.rs` (MIT).
+//! The background reading, the list swap and the picture cache stay in the app. Ported from RustyFiles `rf-app/src/folder_view/shell_merge.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -24,8 +22,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::entry::{Entry, EntryKind};
 
-/// How long the asks to read a phone's folder again are gathered before one reading (a burst of
-/// operations is one).
+/// How long the asks to read a phone's folder again are gathered before one reading (a burst of operations is one).
 pub const MERGE_WAIT: Duration = Duration::from_millis(400);
 
 /// How many shell folders' last listings are kept in memory for coming back to them.
@@ -110,8 +107,7 @@ fn time_of(ms: Option<i64>) -> Option<SystemTime> {
     UNIX_EPOCH.checked_add(Duration::from_millis(ms))
 }
 
-/// Whether a shell item is still the same item as far as the list shows it (its name, size, times,
-/// kind and filesystem path).
+/// Whether a shell item is still the same item as far as the list shows it (its name, size, times, kind and filesystem path).
 fn same_item(a: &ShellChild, b: &ShellChild) -> bool {
     a.name == b.name
         && a.size == b.size
@@ -122,8 +118,7 @@ fn same_item(a: &ShellChild, b: &ShellChild) -> bool {
 }
 
 /// What a new reading of a shell folder changes in the list: the items in their new order, and for
-/// each one the index of the old item it is (`Some`, kept as it was) or `None` (new or changed:
-/// made again). Counted for the log.
+/// each one the index of the old item it is (`Some`, kept as it was) or `None` (new or changed: made again). Counted for the log.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Merge {
     /// Items of the merged list, in the order they are shown.

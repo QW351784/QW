@@ -90,8 +90,7 @@ pub(crate) fn become_peer(peer: &Peer) -> io::Result<()> {
     if set < 0 {
         return Err(io::Error::last_os_error());
     }
-    // setfsgid and setfsuid say nothing of failing: they return the previous id. Asking again
-    // with an impossible id tells what it is now.
+    // setfsgid and setfsuid say nothing of failing: they return the previous id. Asking again with an impossible id tells what it is now.
     // SAFETY: a plain id; this thread's credentials only.
     unsafe { libc::syscall(libc::SYS_setfsgid, peer.gid) };
     // SAFETY: as above.
@@ -144,14 +143,12 @@ impl Sight {
     }
 }
 
-/// Whether this thread's file system identity may list `folder`: read it, and pass through it
-/// and every folder above. `None` when it isn't there.
+/// Whether this thread's file system identity may list `folder`: read it, and pass through it and every folder above. `None` when it isn't there.
 fn can_list(folder: &Path) -> Option<bool> {
     let Ok(path) = CString::new(folder.as_os_str().as_bytes()) else {
         return Some(false);
     };
-    // `AT_EACCESS`: as the thread's file system identity, not the process's real user.
-    // SAFETY: path is NUL-terminated and lives across the call.
+    // `AT_EACCESS`: as the thread's file system identity, not the process's real user. SAFETY: path is NUL-terminated and lives across the call.
     let allowed = unsafe {
         libc::faccessat(
             libc::AT_FDCWD,
@@ -248,8 +245,7 @@ mod tests {
         assert!(!after, "not what was remembered before");
     }
 
-    /// As root (the container tests): a thread that became another user hears only of their
-    /// folders, while the rest of the service keeps root's rights.
+    /// As root (the container tests): a thread that became another user hears only of their folders, while the rest of the service keeps root's rights.
     #[test]
     fn a_thread_that_became_a_user_sees_as_them() {
         // SAFETY: no arguments.

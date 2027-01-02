@@ -31,8 +31,7 @@ fn cutoff(samples: impl Iterator<Item = (u8, bool)>) -> u8 {
 }
 
 /// Marks each entry supported when no newer font gap and no missing component blocks it.
-/// Flags are always left out: Segoe UI Emoji has the regional indicator letters but no flag
-/// ligatures, so a flag would otherwise show as two letters.
+/// Flags are always left out: Segoe UI Emoji has the regional indicator letters but no flag ligatures, so a flag would otherwise show as two letters.
 pub fn filter<S: BuildHasher>(
     entries: &mut [EmojiEntry],
     mapped: &std::collections::HashSet<char, S>,

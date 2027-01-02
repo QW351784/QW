@@ -130,8 +130,7 @@ impl RecentWhen {
     }
 }
 
-/// The strip's size filter. Folders and items whose size is unknown stay: the filter is about
-/// files it can judge.
+/// The strip's size filter. Folders and items whose size is unknown stay: the filter is about files it can judge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RecentSize {
     /// Any size.
@@ -209,8 +208,7 @@ impl Picks {
         self == &Self::default()
     }
 
-    /// The paths a multi-folder list has to compare itself, when tags are chosen on a global
-    /// scope.
+    /// The paths a multi-folder list has to compare itself, when tags are chosen on a global scope.
     pub fn tagged_paths(&self) -> Option<&BTreeSet<String>> {
         match &self.tagged {
             Some(Tagged::Paths(paths)) => Some(paths),
@@ -257,8 +255,7 @@ pub struct Choices {
     pub types: Vec<FileType>,
     /// Chosen changed-date range.
     pub when: RecentWhen,
-    /// The oldest time `when` stands for, taken when it was chosen: the list does not change by
-    /// itself while it is looked at.
+    /// The oldest time `when` stands for, taken when it was chosen: the list does not change by itself while it is looked at.
     pub since_ms: Option<i64>,
     /// Chosen size range.
     pub size: RecentSize,
@@ -268,8 +265,7 @@ pub struct Choices {
 
 impl Choices {
     /// The choices as the list's filter understands them. `folder` is `Some(dir)` for a single
-    /// folder's own files (tag names are compared) and `None` for results gathered from many
-    /// folders (normalised paths are compared).
+    /// folder's own files (tag names are compared) and `None` for results gathered from many folders (normalised paths are compared).
     pub fn picks(&self, folder: Option<&Path>, tags: &TagStore) -> Picks {
         let exts = if self.types.is_empty() {
             BTreeSet::new()
@@ -285,8 +281,7 @@ impl Choices {
         }
     }
 
-    /// Tagged files: lower-case names in the one folder, normalised paths when many folders are
-    /// searched. A tag counts as the union of every chosen tag.
+    /// Tagged files: lower-case names in the one folder, normalised paths when many folders are searched. A tag counts as the union of every chosen tag.
     fn tagged(&self, folder: Option<&Path>, tags: &TagStore) -> Tagged {
         if let Some(dir) = folder {
             let dir_key = norm(dir);

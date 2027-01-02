@@ -14,8 +14,7 @@
 
 use crate::desktop::geom::Rect;
 
-/// `WM_MOUSEACTIVATE` replies.
-/// `MA_ACTIVATE`: the press activates the window.
+/// `WM_MOUSEACTIVATE` replies. `MA_ACTIVATE`: the press activates the window.
 pub const MA_ACTIVATE: isize = 1;
 /// `MA_NOACTIVATE`: the press is delivered without activating the window.
 pub const MA_NOACTIVATE: isize = 3;
@@ -41,8 +40,7 @@ impl Activation {
 
 /// `cursor`: the pointer in the window's client pixels. `hot`: the click areas of the icons, the same pixels. Before the view has
 /// told the window where its icons are (`hot` empty and `known` false) every press activates, as an ordinary window would: a wrong
-/// guess in that direction costs a click that takes the foreground, a wrong guess in the other would cost an icon that cannot be
-/// used from the keyboard.
+/// guess in that direction costs a click that takes the foreground, a wrong guess in the other would cost an icon that cannot be used from the keyboard.
 pub fn on_mouse_activate(cursor: (i32, i32), hot: &[Rect], known: bool) -> Activation {
     if !known || hot.iter().any(|r| r.contains(cursor.0, cursor.1)) {
         Activation::Activate

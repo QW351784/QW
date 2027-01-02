@@ -75,8 +75,7 @@ pub(super) fn scrollbar_gutter() -> gpui::Pixels {
 /// (#854). As many columns fit as with a scrollbar's width each side (so the overlay scrollbar
 /// never covers a tile); what they leave over first widens the sides to the list's inset, where
 /// Details rows start (#448), then goes between the columns, up to a quarter tile each, rather
-/// than to the sides, where it made the margins up to half a tile wider than File Explorer's.
-/// Only what is left beyond that is shared by the sides.
+/// than to the sides, where it made the margins up to half a tile wider than File Explorer's. Only what is left beyond that is shared by the sides.
 pub(crate) fn grid_columns(
     width: gpui::Pixels,
     tile: gpui::Pixels,
@@ -106,8 +105,7 @@ gpui::actions!(
         FailedNext,
         /// Shift+Tab or Left there: its previous button.
         FailedPrev,
-        /// Enter or Space there: presses the button the keyboard is on (the list's own Enter
-        /// would open its selection instead).
+        /// Enter or Space there: presses the button the keyboard is on (the list's own Enter would open its selection instead).
         FailedPress
     ]
 );
@@ -128,8 +126,7 @@ pub(in crate::explorer) fn bind_failed_keys(cx: &mut App) {
 }
 
 impl Explorer {
-    /// The buttons of the page of a folder that can't be opened, in the order drawn; none while
-    /// it isn't shown.
+    /// The buttons of the page of a folder that can't be opened, in the order drawn; none while it isn't shown.
     fn failed_buttons(&self) -> Vec<FocusHandle> {
         let Some(failed) = &self.failed else {
             return Vec::new();
@@ -158,8 +155,7 @@ impl Explorer {
             0 if self.error_action.is_some() => self.run_error_action(window, cx),
             3 if matches!(self.error_action, Some(ErrorAction::BrokenDrive(_))) => {
                 if let Some(ErrorAction::BrokenDrive(root)) = self.error_action.clone() {
-                    // Windows' own dialog, as the drive's menu has it; the drive is tried again
-                    // with Try again once it is done.
+                    // Windows' own dialog, as the drive's menu has it; the drive is tried again with Try again once it is done.
                     let owner = Self::owner_from(window);
                     self.ask_shell("format", move |shell| {
                         shell.format_drive(&root, owner).map_err(|e| e.to_string())
@@ -201,8 +197,7 @@ impl Explorer {
 
     /// Each frame: the page of a folder that can't be opened takes the place of the list, so the
     /// keyboard on the list goes to its first button (Retry, or Sign in), where a screen reader
-    /// reads it (#795); a button that is gone (the folder opened, another one is shown) gives the
-    /// keyboard back to the list.
+    /// reads it (#795); a button that is gone (the folder opened, another one is shown) gives the keyboard back to the list.
     pub(super) fn sync_failed_keys(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let buttons = self.failed_buttons();
         let held = self
@@ -228,8 +223,7 @@ impl Explorer {
 impl Explorer {
     /// Screen reader name of an item of the folder shown.
     pub(super) fn item_a11y_label(&self, entry: &Entry) -> String {
-        // As it is shown: a folder's localized name (#370), no extension while they are hidden
-        // (#880).
+        // As it is shown: a folder's localized name (#370), no extension while they are hidden (#880).
         self.row_a11y_label(&self.shown_name_of(entry), entry, None)
     }
 
@@ -309,8 +303,7 @@ impl Explorer {
         focused: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
-        // A program opens files dropped on it, and a shortcut to a folder takes them into that; it
-        // isn't a file inside an expanded folder then.
+        // A program opens files dropped on it, and a shortcut to a folder takes them into that; it isn't a file inside an expanded folder then.
         let program = self.drop_program(ix, cx);
         let drop_dir = if program.is_some() {
             None
@@ -318,13 +311,11 @@ impl Explorer {
             self.drop_dir(ix)
         };
         let height = self.row_height();
-        // Details rows end with their last column, like the header above (the list is blank past
-        // it); the column view's rows span the list.
+        // Details rows end with their last column, like the header above (the list is blank past it); the column view's rows span the list.
         let width = self.measured.cols.map(|c| c.row);
         let group = Self::check_group(ix);
         // The row's answer to the drag over it, for its highlight (drawn as a drop target only
-        // when the row takes the drop). The row paints before its highlight, so it asks first and
-        // the highlight doesn't ask again.
+        // when the row takes the drop). The row paints before its highlight, so it asks first and the highlight doesn't ask again.
         let drop_ok = (program.is_some() || drop_dir.as_ref().is_some_and(|(_, own)| *own))
             .then(|| Rc::new(Cell::new(false)));
         let wash = row_wash(
@@ -335,8 +326,7 @@ impl Explorer {
             focused,
             drop_ok.as_ref().map(Rc::clone),
         );
-        // The row's wash draws the highlight of a folder or program row; a file inside an expanded
-        // folder passes drops to that folder and isn't highlighted itself.
+        // The row's wash draws the highlight of a folder or program row; a file inside an expanded folder passes drops to that folder and isn't highlighted itself.
         let place = match program {
             Some(program) => Some(program.look(drop_ok.map_or(Look::Not, Look::Told))),
             None => drop_dir.map(|(dir, _)| {
@@ -363,8 +353,7 @@ impl Explorer {
     }
 
     /// A tile: [`Self::item_events`], with the selection background, cursor ring and drop
-    /// target drawn on the tile itself. `program`: it is a program or shortcut that takes the files
-    /// dropped on it ([`Self::drop_program`]).
+    /// target drawn on the tile itself. `program`: it is a program or shortcut that takes the files dropped on it ([`Self::drop_program`]).
     fn item_shell(
         ix: usize,
         is_selected: bool,
@@ -397,8 +386,7 @@ impl Explorer {
         crate::spring::Target::Explorer(cx.entity().downgrade())
     }
 
-    /// Shared by rows and tiles: mouse events, dragging and drops. `place` is the folder the item
-    /// takes drops into, if any.
+    /// Shared by rows and tiles: mouse events, dragging and drops. `place` is the folder the item takes drops into, if any.
     pub(super) fn item_events(
         ix: usize,
         place: Option<DropPlace>,
@@ -427,8 +415,7 @@ impl Explorer {
                     },
                 )
             })
-            // Click without drag: in a multi-selection, select only this item (with Ctrl, take it
-            // out).
+            // Click without drag: in a multi-selection, select only this item (with Ctrl, take it out).
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 // The release that ended a marquee drawn from this row (#917).
                 if std::mem::take(&mut this.press.after_marquee) {
@@ -487,8 +474,7 @@ impl Explorer {
     }
 
     /// The name and badges in a Details row's Name column. The compare badge and the cloud glyph
-    /// (OneDrive online-only, syncing) are part of this column so they don't push the later
-    /// columns out of line.
+    /// (OneDrive online-only, syncing) are part of this column so they don't push the later columns out of line.
     fn name_column(
         &self,
         ix: usize,
@@ -521,8 +507,7 @@ impl Explorer {
             .children(decor.state_badge(ix))
     }
 
-    /// A row's Name column: checkbox, tree lead, icon and name, as wide as the header's Name
-    /// (filling the row in the column view).
+    /// A row's Name column: checkbox, tree lead, icon and name, as wide as the header's Name (filling the row in the column view).
     fn name_block(&self) -> gpui::Div {
         div()
             .flex()
@@ -534,8 +519,7 @@ impl Explorer {
             })
     }
 
-    /// `tips`: which of the rows get a tooltip with their whole name (names cut off in the column
-    /// view and the List view).
+    /// `tips`: which of the rows get a tooltip with their whole name (names cut off in the column view and the List view).
     pub(in crate::explorer) fn render_rows(
         &mut self,
         range: Range<usize>,
@@ -548,8 +532,7 @@ impl Explorer {
             return Vec::new();
         };
         let cursor = self.cursor;
-        // Skip the cursor ring when the only selected item is the cursor, to avoid doubling the
-        // selection background.
+        // Skip the cursor ring when the only selected item is the cursor, to avoid doubling the selection background.
         let single = self.selection.len() <= 1;
         let visible = names_in(&entries, range.clone());
         let flash = self.copy_flash_flags(&visible, cx);
@@ -622,8 +605,7 @@ impl Explorer {
         rows
     }
 
-    /// Thumbnails or system icons for visible items (once loaded), and hand the visible range plus
-    /// a page ahead and a page back to the media cache.
+    /// Thumbnails or system icons for visible items (once loaded), and hand the visible range plus a page ahead and a page back to the media cache.
     pub(crate) fn media_for(
         &mut self,
         entries: &[Entry],
@@ -640,13 +622,11 @@ impl Explorer {
         let allowed = self.media_ok(&dir, cx);
         let thumb_px = (thumbnails && self.display.show_thumbnails).then(|| self.thumbnail_px());
         // A folder shows the pictures it holds (#324) in the icons view from medium icons up, with
-        // thumbnails on, and only on local disks: it reads the folder, which a network share or a
-        // cloud folder must not be made to do for every subfolder shown.
+        // thumbnails on, and only on local disks: it reads the folder, which a network share or a cloud folder must not be made to do for every subfolder shown.
         let folder_px = thumb_px
             .filter(|_| self.icons.size >= crate::explorer::IconSize::MEDIUM)
             .filter(|_| self.media_is_local(&dir, cx));
-        // Known folders (Desktop, Downloads...) show their own icon instead (#915). Those found by
-        // their desktop.ini are marked folders, which show none anyway.
+        // Known folders (Desktop, Downloads...) show their own icon instead (#915). Those found by their desktop.ini are marked folders, which show none anyway.
         let known = folder_px.map(|_| KnownHere::new(&dir, &self.places));
         // System icons come at the size they are drawn at, so they map 1:1 onto screen pixels.
         let icon_px = crate::media::icon_source_px(
@@ -745,8 +725,7 @@ impl Explorer {
     }
 
     /// What the symbolic links to files among the items `items` of `dir`'s `entries` lead to, for
-    /// the icon of their type: as the media cache read it when it was asked for their pictures.
-    /// Reads nothing itself; empty when there is no such link.
+    /// the icon of their type: as the media cache read it when it was asked for their pictures. Reads nothing itself; empty when there is no such link.
     pub(in crate::explorer) fn link_targets(
         &self,
         dir: Option<&Path>,
@@ -768,10 +747,8 @@ impl Explorer {
     }
 
     /// The default app's icon each of the items `items` of `entries` wears on Arke's own type icon
-    /// (#280), once loaded: only for items drawn with that icon (`images`, the pictures of the
-    /// same items, has none for them), `icon` wide.
-    /// One badge per type and size is asked of the media cache, from Windows' associations alone,
-    /// so network shares get them too.
+    /// (#280), once loaded: only for items drawn with that icon (`images`, the pictures of the same items, has none for them), `icon` wide.
+    /// One badge per type and size is asked of the media cache, from Windows' associations alone, so network shares get them too.
     pub(crate) fn badges_for(
         &mut self,
         entries: &[Entry],
@@ -814,8 +791,7 @@ impl Explorer {
     /// Which of the items `items` of `dir`'s listing are known folders (Desktop, Downloads...),
     /// drawn with Arke's icon for them (#915): the current user's, by path wherever they are
     /// ([`KnownHere`]), and others (another profile's, an old install's) by what their
-    /// `desktop.ini` says, which the media cache read when it looked for their custom icon.
-    /// Reads nothing itself; empty when none is known.
+    /// `desktop.ini` says, which the media cache read when it looked for their custom icon. Reads nothing itself; empty when none is known.
     pub(in crate::explorer) fn known_folders(
         &self,
         dir: Option<&Path>,
@@ -865,8 +841,7 @@ impl Explorer {
         self.render_tile_rows(rows, row_h, focused, cx)
     }
 
-    /// A tile's name (two lines at most), or its rename box: the whole name on as many lines as
-    /// it takes, over the tiles below (#982).
+    /// A tile's name (two lines at most), or its rename box: the whole name on as many lines as it takes, over the tiles below (#982).
     fn tile_label(
         ix: usize,
         entry: &Entry,
@@ -891,8 +866,7 @@ impl Explorer {
                 .w_full()
                 .text_center()
                 .line_clamp(2)
-                // Two lines can't fit (long name with no break points): ellipsize the second line
-                // rather than clipping the sides.
+                // Two lines can't fit (long name with no break points): ellipsize the second line rather than clipping the sides.
                 .text_ellipsis()
                 .text_size(theme::fs_12())
                 .child(shown)
@@ -922,8 +896,7 @@ impl Explorer {
         })
     }
 
-    /// What a tile says in its top-right corner: how the item compares with the other folder's,
-    /// and its cloud state or lock.
+    /// What a tile says in its top-right corner: how the item compares with the other folder's, and its cloud state or lock.
     pub(super) fn corner_marks(&self, ix: usize, entry: &Entry, decor: &Decoration) -> Option<Div> {
         let compared = super::super::compare::compare_badge(self.compare_mark(&entry.name));
         let state = decor.state_on_tile(ix);
@@ -958,8 +931,7 @@ impl Explorer {
     /// Rows of grid tiles: each row is a contiguous run of items (when grouped, a group's last row
     /// may be partial). `row_h` is how tall each tile is drawn: the tile's height, or in the
     /// grouped grid what its row's whole-pixel slots add up to (up to a few pixels less), so no
-    /// tile reaches into the row below, where a click would land on it and a marquee on the row
-    /// below.
+    /// tile reaches into the row below, where a click would land on it and a marquee on the row below.
     pub(in crate::explorer) fn render_tile_rows(
         &mut self,
         rows: Vec<Range<usize>>,
@@ -968,8 +940,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
         let mut out = Vec::with_capacity(rows.len());
-        // A collapsed group between two rows leaves a gap: its items, maybe thousands, aren't
-        // drawn and must not be looked up (#1420).
+        // A collapsed group between two rows leaves a gap: its items, maybe thousands, aren't drawn and must not be looked up (#1420).
         for run in rows.chunk_by(|row, next| row.end == next.start) {
             out.extend(self.render_tile_run(run, row_h, focused, cx));
         }
@@ -1081,8 +1052,7 @@ impl Explorer {
     }
 
     fn grid_list(&mut self, len: usize, focused: bool, cx: &mut Context<Self>) -> AnyElement {
-        // The list's width as it was laid out last (the preview pane and the paper's margin left
-        // out; the pane's width less the margin before the first layout).
+        // The list's width as it was laid out last (the preview pane and the paper's margin left out; the pane's width less the margin before the first layout).
         let laid_out = self.list_bounds.get().size.width;
         let width = if laid_out > px(0.) {
             laid_out
@@ -1099,8 +1069,7 @@ impl Explorer {
         {
             self.scroll_to_index(ix, gpui::ScrollStrategy::Center);
         }
-        // Grouped grid counts in cells (a header is one cell, a tile row several), see
-        // explorer/groups.rs.
+        // Grouped grid counts in cells (a header is one cell, a tile row several), see explorer/groups.rs.
         let (count, item_h) = self.grid_groups().map_or_else(
             || (len.div_ceil(self.measured.grid_cols), tile.h),
             |g| (g.slots.len(), super::super::groups::slot_height(tile.h)),
@@ -1125,8 +1094,7 @@ impl Explorer {
         self.with_scrollbar(list, &self.scroll)
     }
 
-    /// Details list (also the last column of the column view); when grouped, headers and items are
-    /// laid out together.
+    /// Details list (also the last column of the column view); when grouped, headers and items are laid out together.
     fn details_list(&mut self, len: usize, focused: bool, cx: &mut Context<Self>) -> AnyElement {
         let items = self.display_len(len) + tail_items(self.row_height());
         self.measured.laid_items = items;
@@ -1153,8 +1121,7 @@ impl Explorer {
         .track_scroll(&self.scroll)
         // A sideways swipe is back or forward (#70), not a scroll down the list.
         .map(sideways_is_not_down)
-        // Rows start a little in from the sidebar, so a marquee started beside it starts in
-        // empty space (#448).
+        // Rows start a little in from the sidebar, so a marquee started beside it starts in empty space (#448).
         .pl(theme::list_inset())
         .pr(theme::s_8() + layout::list_gutter())
         .flex_1();
@@ -1211,8 +1178,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// Empty state: large icon, one sentence, and what to do next. No match: also offers buttons to
-    /// widen the scope (subfolders, this PC).
+    /// Empty state: large icon, one sentence, and what to do next. No match: also offers buttons to widen the scope (subfolders, this PC).
     pub(in crate::explorer) fn no_match_state(
         &self,
         title: String,
@@ -1363,8 +1329,7 @@ impl Explorer {
 
     /// The page of a folder the user may get into (#1085), as File Explorer asks: not an error
     /// but a permission to ask for. A lock on a tile, what is needed, what Continue does, and
-    /// two buttons: Continue (with the UAC shield; greyed out while the system's prompt is up)
-    /// and Retry. Up and Edit path are on the bar above already.
+    /// two buttons: Continue (with the UAC shield; greyed out while the system's prompt is up) and Retry. Up and Edit path are on the bar above already.
     fn render_access_page(&self, name: &str, asking: bool, cx: &mut Context<Self>) -> AnyElement {
         let tile = div()
             .size(theme::scaled_px(56.))
@@ -1453,8 +1418,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// The buttons of the page of a folder that can't be opened, in one row: Retry (or Sign in,
-    /// Unlock), Up, Edit path.
+    /// The buttons of the page of a folder that can't be opened, in one row: Retry (or Sign in, Unlock), Up, Edit path.
     fn failed_actions(
         &self,
         first: AnyElement,
@@ -1540,8 +1504,7 @@ impl Explorer {
         // "Similar results" (#396) is a row between hits, not a hit.
         let similar = self.similar_row();
         let at = similar.map(|(at, _)| at);
-        // The hits on screen, as entries named by their path as the rows of expanded folders are:
-        // they are looked up and drawn like those.
+        // The hits on screen, as entries named by their path as the rows of expanded folders are: they are looked up and drawn like those.
         let entries: Vec<Entry> = range
             .clone()
             .filter_map(|row| results.hits.get(hit_at_row(row, at)?))
@@ -1594,8 +1557,7 @@ impl Explorer {
                 self.row_a11y_label(&name, entry, Some((hit, location.as_str())))
             })
             .map(|row| decor.dress(row))
-            // The Name column, as wide as the header's. A content match shows its line
-            // after the name.
+            // The Name column, as wide as the header's. A content match shows its line after the name.
             .child(
                 self.name_block()
                     .children(check)
@@ -1826,8 +1788,7 @@ impl Explorer {
                 MouseButton::Left,
                 cx.listener(|this, e: &MouseDownEvent, window, cx| {
                     window.focus(&this.list_focus, cx);
-                    // Double click on empty space goes up (setting, off by default); presses on
-                    // items are handled by the row.
+                    // Double click on empty space goes up (setting, off by default); presses on items are handled by the row.
                     let up = this.press.twice_on_empty(is_double_click(e.click_count))
                         && crate::settings::SettingsStore::global(cx)
                             .read(cx)
@@ -1842,8 +1803,7 @@ impl Explorer {
                 }),
             )
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_list_right_down))
-            // Not among search results, as in File Explorer: they come from many folders, and a
-            // drop on one went to the folder that was searched.
+            // Not among search results, as in File Explorer: they come from many folders, and a drop on one went to the folder that was searched.
             .when_some(
                 self.current_path()
                     .filter(|_| !self.search.mode)
@@ -1899,8 +1859,7 @@ impl Explorer {
             }))
             .child(body)
             .children(self.render_marquee(cx))
-            // A drag resting near the top or bottom scrolls the list; near either side in the
-            // List view, which scrolls sideways.
+            // A drag resting near the top or bottom scrolls the list; near either side in the List view, which scrolls sideways.
             .children(super::super::dnd::edge_scroller(
                 self.marquee_list().0.borrow().base_handle.clone(),
                 if self.flow_active() {
@@ -1916,8 +1875,7 @@ impl Explorer {
     }
 }
 
-/// Outlined button ("Retry", "Up" on the error screen). With `focus` the keyboard can be put on
-/// it; Space and Enter press it.
+/// Outlined button ("Retry", "Up" on the error screen). With `focus` the keyboard can be put on it; Space and Enter press it.
 fn outline_button(
     id: &'static str,
     focus: Option<&FocusHandle>,
@@ -1936,15 +1894,13 @@ fn outline_button(
 }
 
 /// Scrolls the list only along the axis of the gesture: a sideways swipe on a touchpad is back
-/// or forward (#70), and without this GPUI turns it into a scroll down a list that only scrolls
-/// vertically.
+/// or forward (#70), and without this GPUI turns it into a scroll down a list that only scrolls vertically.
 pub(in crate::explorer) fn sideways_is_not_down(mut list: gpui::UniformList) -> gpui::UniformList {
     list.style().restrict_scroll_to_axis = Some(true);
     list
 }
 
-/// The copy flash's serial for the `k`th item drawn, if it is one of the items just copied
-/// ([`Explorer::copy_flash_flags`]).
+/// The copy flash's serial for the `k`th item drawn, if it is one of the items just copied ([`Explorer::copy_flash_flags`]).
 pub(super) fn flash_at(flash: Option<&(u64, Vec<bool>)>, k: usize) -> Option<u64> {
     let (serial, flags) = flash?;
     flags.get(k).copied().unwrap_or(false).then_some(*serial)

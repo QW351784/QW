@@ -9,8 +9,7 @@ use crate::entry::Entry;
 use crate::service::Gen;
 use crate::sort::{SortSpec, TypeKeys};
 
-/// Current directory state held by the UI. `entries` is sorted by `sort` with hidden files
-/// filtered.
+/// Current directory state held by the UI. `entries` is sorted by `sort` with hidden files filtered.
 #[derive(Debug)]
 pub struct DirModel {
     /// Directory being shown.
@@ -19,8 +18,7 @@ pub struct DirModel {
     pub generation: Gen,
     /// Visible entries (hidden ones already filtered), sorted by `sorted_by`.
     pub entries: Arc<Vec<Entry>>,
-    /// Actual order of `entries`; may differ from the chosen sort until a background re-sort
-    /// finishes.
+    /// Actual order of `entries`; may differ from the chosen sort until a background re-sort finishes.
     pub sorted_by: SortSpec,
     /// Listing finished. While false, `entries` is a partial streaming snapshot.
     pub complete: bool,
@@ -155,8 +153,7 @@ const FREE_ASIDE_FROM: usize = 10_000;
 
 /// Lets go of a list the UI thread no longer shows. Freeing a big one means giving back several
 /// pieces of memory for every item, which takes longer than a frame, so a thread does it. It
-/// waits until nobody else has the list (what was drawn last has it until the next frame): whoever
-/// lets go last is the one that frees it.
+/// waits until nobody else has the list (what was drawn last has it until the next frame): whoever lets go last is the one that frees it.
 pub fn free_aside(list: Arc<Vec<Entry>>) {
     /// How often, and how many times, the thread looks whether it has the list to itself.
     const LOOK: Duration = Duration::from_millis(50);
@@ -181,8 +178,7 @@ pub fn free_aside(list: Arc<Vec<Entry>>) {
 }
 
 /// `entries` (sorted by `spec`) with `delta` applied, in one pass: O(n + k log k) for k changes
-/// where [`DirModel::apply_delta`] costs O(n·k). Same result as applying it there. Runs on a
-/// background thread for large folders.
+/// where [`DirModel::apply_delta`] costs O(n·k). Same result as applying it there. Runs on a background thread for large folders.
 pub fn merged(entries: &[Entry], delta: &Delta, spec: SortSpec) -> Vec<Entry> {
     // The last upsert of a name wins, as when applying them one after another.
     let mut upserts: HashMap<&str, &Entry> =
@@ -280,8 +276,7 @@ mod tests {
         assert!(!model.replace_merged(version, merged));
     }
 
-    /// A big list that is replaced goes to a thread that keeps it until nobody else has it, then
-    /// frees it; a small one is freed on the spot.
+    /// A big list that is replaced goes to a thread that keeps it until nobody else has it, then frees it; a small one is freed on the spot.
     #[test]
     fn a_replaced_big_list_is_freed_on_a_thread() {
         let spec = SortSpec::default();

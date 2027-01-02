@@ -9,8 +9,7 @@
 //! Until the user pins or unpins something from the dock itself, the middle island follows the apps pinned to the Windows taskbar (read
 //! only, as it always has). The first pin or unpin from the dock's own menu SEEDS this file once from what the taskbar has pinned at that
 //! moment, applies the change and from then on the file is the list: Windows' pins are not read for the island any more, and Windows'
-//! own stores (the taskbar's pin folder, `Taskband`) are never written. Not seeded = nothing changed for a user who never uses the
-//! menu.
+//! own stores (the taskbar's pin folder, `Taskband`) are never written. Not seeded = nothing changed for a user who never uses the menu.
 //!
 //! An entry holds what the island needs to show and start the app without asking Windows again: the name, the identities a running
 //! window is matched by, how to start it, and where its icon comes from. A file that exists and cannot be read is moved aside, never
@@ -158,8 +157,7 @@ fn app_id_of(key: &str, exe: &str) -> Option<String> {
     (!key.is_empty() && !program && !is_web_app(&key) && !is_uuid(&key)).then_some(key)
 }
 
-/// The pin for a dock app that is not pinned yet. `None` when the app cannot be started again (no known way to start it): a pin that
-/// does nothing is no pin.
+/// The pin for a dock app that is not pinned yet. `None` when the app cannot be started again (no known way to start it): a pin that does nothing is no pin.
 pub fn pin_from_app(app: &DockApp) -> Option<OwnPin> {
     let launch = app.launch.as_ref()?;
     let (launch_rec, exe, aumid) = match launch {
@@ -283,8 +281,7 @@ fn find_in(list: &[OwnPin], app: &DockApp) -> Option<usize> {
 
 /// The pin of `list` that starts exactly what the app starts: a pin's own app in the island carries the pin's way to start it.
 fn starts_in(list: &[OwnPin], app: &DockApp) -> Option<usize> {
-    // (not a browser's site window that is no pin's own: one that names nothing better starts as its browser does, and is not the
-    // browser's pin for that)
+    // (not a browser's site window that is no pin's own: one that names nothing better starts as its browser does, and is not the browser's pin for that)
     let key = app.key.to_lowercase();
     if !app.pinned && (is_web_app(&key) || is_uuid(&key)) {
         return None;
@@ -296,8 +293,7 @@ fn starts_in(list: &[OwnPin], app: &DockApp) -> Option<usize> {
 /// The pin of `list` that surely is this app's, for what must not land on a neighbour (a pin's screen, issue 3636).
 /// [`find_in`] goes by the program and takes the first pin with it: the second of three shortcuts to one program is the first to
 /// it, and a browser's site window is the browser. So, in this order: the pin that starts exactly what the app starts; the pin
-/// whose AppUserModelID is the app's key; what `find_in` says, but only when no other pin of the list starts that program and the
-/// key is no site of a browser.
+/// whose AppUserModelID is the app's key; what `find_in` says, but only when no other pin of the list starts that program and the key is no site of a browser.
 fn sure_in(list: &[OwnPin], app: &DockApp) -> Option<usize> {
     let key = app.key.to_lowercase();
     starts_in(list, app)
@@ -449,8 +445,7 @@ impl PinFile {
 
     /// Gives the app's pin to the dock of one monitor (`screen`: its device path) or back to every dock (`None`); an app that is not
     /// pinned is pinned first ([`pin_with`](Self::pin_with)). A launcher of the left island is given its screen where it is: it
-    /// stays a launcher. False when nothing changes, when the app cannot be pinned, or when its pin cannot be told from another one
-    /// (`sure_in`).
+    /// stays a launcher. False when nothing changes, when the app cannot be pinned, or when its pin cannot be told from another one (`sure_in`).
     pub fn pin_on(
         &mut self,
         app: &DockApp,
@@ -544,8 +539,7 @@ impl PinFile {
             return false;
         }
         match self.find(app) {
-            // (a site window not yet known by its shortcut starts as its browser does: the pin found by that program is the
-            // browser's, and it is not the one to move)
+            // (a site window not yet known by its shortcut starts as its browser does: the pin found by that program is the browser's, and it is not the one to move)
             Some(i)
                 if !app.pinned
                     && is_uuid(&app.key)
@@ -848,8 +842,7 @@ fn repair_link_pins(
 /// Points the pins whose program moved to a newer version folder ([`relocated`]) at it: the program it starts and the program a
 /// running window is matched by and the icon file when it was the program. It also repairs a Firefox pin saved with a taskbartabs
 /// site picture and a desktop shortcut pin saved with no program to match its window by (issue 3843). Writes the file when
-/// something changed. Blocks on disk so it belongs on a worker thread.
-/// Returns how many pins changed.
+/// something changed. Blocks on disk so it belongs on a worker thread. Returns how many pins changed.
 pub fn heal(path: &Path) -> usize {
     heal_with(path, |_| None, |_, _| None)
 }
@@ -1564,8 +1557,7 @@ mod tests {
             dock_app("B", r"c:\b.exe", None, true),
         );
         assert!(f.pin_on(&a, Some("left".into()), |_| true));
-        // (moving a pin changes no screen: it is on its screen's left island, and back in the middle on its screen's dock; a pin
-        // of every dock stays one)
+        // (moving a pin changes no screen: it is on its screen's left island, and back in the middle on its screen's dock; a pin of every dock stays one)
         assert!(f.pin_left_app(&a) && f.pin_left_app(&b));
         assert_eq!(
             f.left

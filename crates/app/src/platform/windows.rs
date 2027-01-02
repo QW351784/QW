@@ -1,6 +1,5 @@
 //! Windows glue: the `Shell` impl (known folders, drive letters, ShellExecuteExW, time formatting)
-//! and the Windows code that needs the app. The rest of the Windows code is arke-platform's
-//! `windows` module, re-exported here so the app names it as before.
+//! and the Windows code that needs the app. The rest of the Windows code is arke-platform's `windows` module, re-exported here so the app names it as before.
 
 pub(crate) mod folder_com;
 pub(crate) mod folder_continue;
@@ -38,8 +37,7 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{GUID, Interface, PCWSTR};
 
-// The Windows code that needs nothing of the app lives in the arke-platform crate; the rest of
-// the app reaches it through here.
+// The Windows code that needs nothing of the app lives in the arke-platform crate; the rest of the app reaches it through here.
 pub(crate) use arke_platform::windows::{
     animations_enabled, background_work_ok, connection_metered, dos_device, double_click_time,
     file_in_use, fixed_drive_roots, is_network_path, listed_drives, lower_io_priority,
@@ -76,8 +74,7 @@ pub(crate) struct WinShell;
 
 /// OFFLINE, RECALL_ON_OPEN, RECALL_ON_DATA_ACCESS: the content is in the cloud.
 const NOT_ON_DEVICE: u32 = 0x1000 | 0x4_0000 | 0x40_0000;
-/// The attribute bits SetFileAttributes accepts; the rest (folder, reparse point, ...) are not
-/// ours to set.
+/// The attribute bits SetFileAttributes accepts; the rest (folder, reparse point, ...) are not ours to set.
 const SETTABLE: u32 = 0x1 | 0x2 | 0x4 | 0x20 | 0x100 | 0x1000 | 0x2000;
 /// `FILE_ATTRIBUTE_NORMAL`: what a file with no attribute set is given.
 const NORMAL: u32 = 0x80;
@@ -134,8 +131,7 @@ fn volume_label(root: &[u16]) -> Option<String> {
     (!label.is_empty()).then_some(label)
 }
 
-/// The user's Start menu programs folder (`%APPDATA%\Microsoft\Windows\Start Menu\Programs`).
-/// Follows `%APPDATA%`, so tests with a temp profile stay in temp.
+/// The user's Start menu programs folder (`%APPDATA%\Microsoft\Windows\Start Menu\Programs`). Follows `%APPDATA%`, so tests with a temp profile stay in temp.
 fn start_menu_programs(appdata: &std::path::Path) -> PathBuf {
     appdata
         .join("Microsoft")
@@ -198,21 +194,17 @@ fn set_shortcut(path: &std::path::Path, on: bool, args: &str) -> Result<(), Shel
     let dir_w = exe.parent().map(|d| wide(d.as_os_str()));
     let path_w = wide(path.as_os_str());
     let args_w = wide(args);
-    // SAFETY: COM is initialized on this thread. ShellLink is a built-in Windows component, not a
-    // third-party extension.
+    // SAFETY: COM is initialized on this thread. ShellLink is a built-in Windows component, not a third-party extension.
     let link: IShellLinkW = unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }?;
     // SAFETY: a plain call on a valid link; exe_w is NUL-terminated and outlives the call.
     unsafe { link.SetPath(PCWSTR(exe_w.as_ptr())) }?;
     // SAFETY: as above, with args_w.
     unsafe { link.SetArguments(PCWSTR(args_w.as_ptr())) }?;
     if let Some(dir) = &dir_w {
-        // Ignored: a shortcut without a working directory still starts Arke, which doesn't
-        // depend on it.
-        // SAFETY: as above, with dir.
+        // Ignored: a shortcut without a working directory still starts Arke, which doesn't depend on it. SAFETY: as above, with dir.
         let _ = unsafe { link.SetWorkingDirectory(PCWSTR(dir.as_ptr())) };
     }
-    // Pinned from the Start menu, it shares the taskbar button of Arke's windows (#589). Logged:
-    // without it, the shortcut still starts Arke.
+    // Pinned from the Start menu, it shares the taskbar button of Arke's windows (#589). Logged: without it, the shortcut still starts Arke.
     if let Err(err) = app_id::set_for_link(&link, taskbar_identity().0) {
         log::info!("{} has no AppUserModelID: {err}", path.display());
     }
@@ -221,8 +213,7 @@ fn set_shortcut(path: &std::path::Path, on: bool, args: &str) -> Result<(), Shel
     Ok(unsafe { file.Save(PCWSTR(path_w.as_ptr()), true) }?)
 }
 
-/// Arke's AppUserModelID (`platform/src/windows/app_id.rs`: the installer's for the copy it put
-/// here, else one from where the exe is) and the exe. Read once.
+/// Arke's AppUserModelID (`platform/src/windows/app_id.rs`: the installer's for the copy it put here, else one from where the exe is) and the exe. Read once.
 fn taskbar_identity() -> (&'static str, &'static Path) {
     static IDENTITY: std::sync::OnceLock<(String, PathBuf)> = std::sync::OnceLock::new();
     let (id, exe) = IDENTITY.get_or_init(|| {
@@ -237,8 +228,7 @@ fn taskbar_identity() -> (&'static str, &'static Path) {
 
 /// Gives the user's pinned shortcuts to this exe Arke's AppUserModelID (#589,
 /// `platform/src/windows/app_id.rs`): the taskbar's pins, the shortcuts Windows made for pins, and
-/// Arke's Start menu shortcut. Follows `%APPDATA%`, so a test profile stays in its temp folder.
-/// Background thread.
+/// Arke's Start menu shortcut. Follows `%APPDATA%`, so a test profile stays in its temp folder. Background thread.
 fn update_pinned_shortcuts() -> Result<usize, ShellError> {
     let appdata = appdata()?;
     let [taskbar, implicit] = app_id::pin_folders(&appdata);
@@ -291,16 +281,14 @@ pub(crate) fn taskbar_app_id() -> &'static str {
 }
 
 /// Arke's identity on the taskbar for this process (#589): its windows and jump list go by Arke's
-/// AppUserModelID, and each window takes its taskbar properties off as it is destroyed. Before the
-/// first window and the jump list.
+/// AppUserModelID, and each window takes its taskbar properties off as it is destroyed. Before the first window and the jump list.
 pub(crate) fn take_taskbar_identity() {
     app_id::set_for_process(taskbar_identity().0);
     gpui_windows::set_destroy_handler(app_id::forget_window);
 }
 
 /// What the UI thread is busy with, as GPUI's message loop marks it
-/// (`third_party/gpui-pre-windows/src/ui_activity.rs`); `None` while the mark is being changed.
-/// Any thread.
+/// (`third_party/gpui-pre-windows/src/ui_activity.rs`); `None` while the mark is being changed. Any thread.
 pub(crate) fn ui_activity() -> Option<crate::ui_stall::UiSample> {
     use crate::ui_stall::UiWork;
     let read = gpui_windows::ui_activity()?;
@@ -317,8 +305,7 @@ pub(crate) fn ui_activity() -> Option<crate::ui_stall::UiSample> {
 }
 
 /// Marks `window` as Arke's on the taskbar, so that pinned it starts a plain `arke.exe` (#589),
-/// whatever the process that opened it was started with (`--background`). UI thread, as the window
-/// opens. Not in tests, whose windows aren't the system's.
+/// whatever the process that opened it was started with (`--background`). UI thread, as the window opens. Not in tests, whose windows aren't the system's.
 pub(crate) fn label_app_window(window: WindowRef) {
     if cfg!(test) {
         return;
@@ -342,8 +329,7 @@ pub(crate) fn pointer_is_touch_or_pen() -> bool {
     extra & SIGNATURE_MASK == MI_WP_SIGNATURE
 }
 
-/// Whether dropped paths stand for virtual files (`virtual_drop.rs`): GPUI hands such a drop
-/// over as a marker path.
+/// Whether dropped paths stand for virtual files (`virtual_drop.rs`): GPUI hands such a drop over as a marker path.
 pub(crate) fn is_virtual_drop(paths: &[PathBuf]) -> bool {
     gpui_windows::is_virtual_drop(paths)
 }
@@ -412,8 +398,7 @@ thread_local! {
         const { std::cell::Cell::new(None) };
 }
 
-/// What tests' drags last showed on the cursor (`Some(None)`: that a drop does nothing), and
-/// forgets it.
+/// What tests' drags last showed on the cursor (`Some(None)`: that a drop does nothing), and forgets it.
 #[cfg(test)]
 #[expect(
     clippy::option_option,
@@ -431,8 +416,7 @@ fn gpui_drop_effect(effect: crate::platform::DropEffect) -> gpui_windows::DropEf
     }
 }
 
-/// Shows what dropping the files dragged in from another program where the cursor is would do
-/// (`None`: nothing), while the drag move is handled (#609).
+/// Shows what dropping the files dragged in from another program where the cursor is would do (`None`: nothing), while the drag move is handled (#609).
 pub(crate) fn show_drop_effect(effect: Option<crate::platform::DropEffect>) {
     #[cfg(test)]
     SHOWN_DROP_EFFECT.with(|shown| shown.set(Some(effect)));
@@ -452,8 +436,7 @@ pub(crate) fn set_drop_allowed(allowed: Option<[bool; 3]>) {
     DROP_ALLOWED.with(|cell| cell.set(allowed));
 }
 
-/// Whether the source of the drag from another program under way allows `effect`; true when no
-/// such drag is under way.
+/// Whether the source of the drag from another program under way allows `effect`; true when no such drag is under way.
 pub(crate) fn drop_allows(effect: crate::platform::DropEffect) -> bool {
     #[cfg(test)]
     if let Some([copy, moves, link]) = DROP_ALLOWED.with(std::cell::Cell::get) {
@@ -472,15 +455,13 @@ thread_local! {
     static RIGHT_BUTTON_DROP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Tests: the drags from other programs on this thread are made with the right button (`true`)
-/// or the left, until told otherwise.
+/// Tests: the drags from other programs on this thread are made with the right button (`true`) or the left, until told otherwise.
 #[cfg(test)]
 pub(crate) fn set_right_button_drop(right: bool) {
     RIGHT_BUTTON_DROP.with(|r| r.set(right));
 }
 
-/// Whether the drag from another program under way is made with the right button (#667): its
-/// drop asks what to do. False when no such drag is under way.
+/// Whether the drag from another program under way is made with the right button (#667): its drop asks what to do. False when no such drag is under way.
 pub(crate) fn dropped_with_right_button() -> bool {
     #[cfg(test)]
     if RIGHT_BUTTON_DROP.with(std::cell::Cell::get) {
@@ -489,26 +470,22 @@ pub(crate) fn dropped_with_right_button() -> bool {
     gpui_windows::dragged_with_right_button()
 }
 
-/// Sets this thread up to read another program's dropped data and write out its files
-/// (multithreaded COM), until the guard drops.
+/// Sets this thread up to read another program's dropped data and write out its files (multithreaded COM), until the guard drops.
 pub(crate) fn drop_thread() -> virtual_drop::ComThread {
     virtual_drop::ComThread::init()
 }
 
-/// Sets this thread up for the clipboard's data, which may be a proxy to the program that copied
-/// it (OLE), until the guard drops.
+/// Sets this thread up for the clipboard's data, which may be a proxy to the program that copied it (OLE), until the guard drops.
 pub(crate) fn clipboard_thread() -> virtual_drop::ComThread {
     virtual_drop::ComThread::ole()
 }
 
-/// Asks the program that put files on the clipboard for them, until the result drops
-/// ([`virtual_drop::ask_for_files`]). On a [`clipboard_thread`].
+/// Asks the program that put files on the clipboard for them, until the result drops ([`virtual_drop::ask_for_files`]). On a [`clipboard_thread`].
 pub(crate) fn ask_for_clipboard_files() -> Option<virtual_drop::AskedFiles> {
     virtual_drop::ask_for_files()
 }
 
-/// Pastes the clipboard's data object itself into `dest` through the copy engine (#678, see
-/// [`fileops::perform_clipboard_paste`]). On a [`clipboard_thread`].
+/// Pastes the clipboard's data object itself into `dest` through the copy engine (#678, see [`fileops::perform_clipboard_paste`]). On a [`clipboard_thread`].
 pub(crate) fn paste_clipboard_object(
     dest: &std::path::Path,
     owner: Option<WindowRef>,
@@ -519,12 +496,10 @@ pub(crate) fn paste_clipboard_object(
 }
 
 /// Has a virtual machine's tools bring over the files the clipboard lists (`listed`, not there
-/// yet) for a paste into `dest` (#678): only the shell's own copy makes VMware's do it, so the
-/// clipboard goes to `dest`'s drop target in the menu host
+/// yet) for a paste into `dest` (#678): only the shell's own copy makes VMware's do it, so the clipboard goes to `dest`'s drop target in the menu host
 /// ([`crate::shell_host::bring_over_clipboard`]), which gives that copy up once they are there.
 /// Meanwhile what has come so far is shown as bytes (no total is known before), and a cancel
-/// stops waiting at once: the tools finish in their own folder, and nothing reaches `dest`.
-/// Background thread.
+/// stops waiting at once: the tools finish in their own folder, and nothing reaches `dest`. Background thread.
 pub(crate) fn bring_over_files(
     listed: &[PathBuf],
     dest: &Path,
@@ -596,8 +571,7 @@ fn bytes_under(dir: &Path) -> u64 {
 /// `--pick-file`, a Browse button's file dialog in its own process (`picker.rs`), and
 /// `--com-check`, whether the shell reaches Arke's folder-open COM class (`folder_com.rs`), and
 /// `--register-elevated` / `--unregister-elevated`, the short elevated run that registers that
-/// class for programs running as administrator (`machine_class.rs`). `None` for any other command
-/// line.
+/// class for programs running as administrator (`machine_class.rs`). `None` for any other command line.
 pub(crate) fn run_helper(args: &[String]) -> Option<std::process::ExitCode> {
     if let Some(code) = machine_class::run_cli(args) {
         return Some(code);
@@ -616,8 +590,7 @@ pub(crate) fn run_helper(args: &[String]) -> Option<std::process::ExitCode> {
 }
 
 /// What Windows needs before Arke's process ends: Arke's windows leave the shell's window
-/// list (#319), and clipboard formats nobody asked for yet are made now, or they die with
-/// Arke.
+/// list (#319), and clipboard formats nobody asked for yet are made now, or they die with Arke.
 pub(crate) fn before_quit() {
     folder_visit::end_all();
     fileops::render_clipboard_on_quit();
@@ -625,8 +598,7 @@ pub(crate) fn before_quit() {
     remote_clip::clear_on_quit();
 }
 
-/// Re-reads the Windows settings the widgets follow: "Animation effects" and "Always show
-/// scrollbars". Tests keep the scrollbars' default (dynamic).
+/// Re-reads the Windows settings the widgets follow: "Animation effects" and "Always show scrollbars". Tests keep the scrollbars' default (dynamic).
 pub(crate) fn refresh_ui_settings() {
     crate::motion::set_system_setting(animations_enabled());
     if !cfg!(test) {
@@ -635,8 +607,7 @@ pub(crate) fn refresh_ui_settings() {
 }
 
 /// [`refresh_ui_settings`], and the animation setting applied to GPUI, so every `with_animation`
-/// (including ones that don't check `motion::enabled`) skips to its end state when animations are
-/// off. Called at startup and whenever a window is activated.
+/// (including ones that don't check `motion::enabled`) skips to its end state when animations are off. Called at startup and whenever a window is activated.
 pub(crate) fn sync_ui_settings(cx: &mut gpui::App) {
     refresh_ui_settings();
     cx.set_reduce_motion(!crate::motion::enabled());
@@ -664,8 +635,7 @@ fn looks_like_floppy(letter: char, device: Option<&str>) -> bool {
     })
 }
 
-/// Logs the removable drives left out for having no disk, once per change (the list reloads
-/// often), so a missing drive in a report can be explained (#125).
+/// Logs the removable drives left out for having no disk, once per change (the list reloads often), so a missing drive in a report can be explained (#125).
 fn log_hidden_drives(mask: u32) {
     use std::sync::atomic::{AtomicU32, Ordering};
     static LAST: AtomicU32 = AtomicU32::new(0);
@@ -682,8 +652,7 @@ fn log_hidden_drives(mask: u32) {
     );
 }
 
-/// Whether the drive `letter` is a removable one that is not a floppy drive: one that may hold a
-/// disk, and is asked what it holds ([`Media`]).
+/// Whether the drive `letter` is a removable one that is not a floppy drive: one that may hold a disk, and is asked what it holds ([`Media`]).
 fn removable_disk(letter: char) -> bool {
     let root_w = wide(format!("{letter}:\\"));
     // SAFETY: root_w is NUL-terminated. GetDriveTypeW reads local mount info only.
@@ -691,8 +660,7 @@ fn removable_disk(letter: char) -> bool {
     drive_type == DRIVE_REMOVABLE && !looks_like_floppy(letter, dos_device(letter).as_deref())
 }
 
-/// Logs the removable drives listed though they can't be read, once per change (the list reloads
-/// often), so a drive in a report can be explained (#1516).
+/// Logs the removable drives listed though they can't be read, once per change (the list reloads often), so a drive in a report can be explained (#1516).
 fn log_unreadable_drives(mask: u32) {
     use std::sync::atomic::{AtomicU32, Ordering};
     static LAST: AtomicU32 = AtomicU32::new(0);
@@ -745,8 +713,7 @@ enum Media {
     Locked,
     /// An empty slot, or a disk with nothing to read.
     None,
-    /// A disk that is there and can't be read (not formatted, damaged), or that didn't answer in
-    /// time: File Explorer lists it, and says why on opening it (#1516).
+    /// A disk that is there and can't be read (not formatted, damaged), or that didn't answer in time: File Explorer lists it, and says why on opening it (#1516).
     Unreadable,
 }
 
@@ -762,8 +729,7 @@ fn media_of(space: windows::core::Result<Option<(u64, u64)>>) -> Media {
 }
 
 /// Whether `code`, the answer of a space query, is what a drive without a disk says. Anything
-/// else is a disk that is there and fails. File Explorer's "Hide empty drives" (on unless the user
-/// turns it off) hides the first kind only.
+/// else is a disk that is there and fails. File Explorer's "Hide empty drives" (on unless the user turns it off) hides the first kind only.
 fn no_disk(code: windows::core::HRESULT) -> bool {
     use windows::Win32::Foundation::{
         ERROR_DEVICE_NOT_CONNECTED, ERROR_FILE_NOT_FOUND, ERROR_INVALID_DRIVE,
@@ -805,9 +771,7 @@ fn query_space_quiet(root: &[u16]) -> windows::core::Result<Option<(u64, u64)>> 
         unsafe { SetThreadErrorMode(SEM_FAILCRITICALERRORS, Some(&raw mut previous)) }.is_ok();
     let space = query_space(root);
     if changed {
-        // Ignored: putting back the mode just read can't reasonably fail, and there is nothing
-        // else to restore if it did.
-        // SAFETY: restores the previous mode.
+        // Ignored: putting back the mode just read can't reasonably fail, and there is nothing else to restore if it did. SAFETY: restores the previous mode.
         let _ = unsafe { SetThreadErrorMode(previous, None) };
     }
     space
@@ -849,8 +813,7 @@ fn optical_space(root: &[u16]) -> Option<(u64, u64)> {
 
 /// Asks every job at once, each on a thread of its own, and gives the answers in the order of the
 /// jobs: `None` for one that didn't answer within `wait` of the start (its thread finishes by
-/// itself). A failing drive can take many seconds to answer; it must hold up neither the others nor
-/// the list for longer than that (#1516).
+/// itself). A failing drive can take many seconds to answer; it must hold up neither the others nor the list for longer than that (#1516).
 fn probe_within<K, T>(
     jobs: Vec<K>,
     wait: std::time::Duration,
@@ -915,8 +878,7 @@ pub(crate) fn profile_label(path: &Path) -> String {
         .unwrap_or_else(|| t!("place.profile").into_owned())
 }
 
-/// (free, total) bytes for a drive root. Meant for fixed drives; network and removable drives
-/// can block.
+/// (free, total) bytes for a drive root. Meant for fixed drives; network and removable drives can block.
 fn disk_space(root: &[u16]) -> Option<(u64, u64)> {
     query_space(root).ok().flatten()
 }
@@ -936,8 +898,7 @@ fn query_space(root: &[u16]) -> windows::core::Result<Option<(u64, u64)>> {
     Ok((total > 0).then_some((free, total)))
 }
 
-/// Bytes this user may still write on the drive holding the existing folder `dir` (quotas
-/// included). Can block on a network drive: not for the UI thread.
+/// Bytes this user may still write on the drive holding the existing folder `dir` (quotas included). Can block on a network drive: not for the UI thread.
 pub(crate) fn free_space(dir: &Path) -> Option<u64> {
     let dir = arke_core::wide(dir.as_os_str());
     let mut free = 0u64;
@@ -947,23 +908,20 @@ pub(crate) fn free_space(dir: &Path) -> Option<u64> {
 }
 
 /// The ProgID of the program `path` opens with by default, for its extension and the user's
-/// choice. `None` without an extension or an association. Reads the registry; not for the UI
-/// thread.
+/// choice. `None` without an extension or an association. Reads the registry; not for the UI thread.
 fn handler_progid(path: &Path) -> Option<String> {
     use windows::Win32::UI::Shell::ASSOCSTR_PROGID;
     handler_string(path, ASSOCSTR_PROGID)
 }
 
 /// The program file `path` opens with by default, for its extension and the user's choice.
-/// `None` as for [`handler_progid`], and for a handler that is no program file (a packaged app, a
-/// COM handler). Reads the registry; not for the UI thread.
+/// `None` as for [`handler_progid`], and for a handler that is no program file (a packaged app, a COM handler). Reads the registry; not for the UI thread.
 fn handler_exe(path: &Path) -> Option<PathBuf> {
     use windows::Win32::UI::Shell::ASSOCSTR_EXECUTABLE;
     handler_string(path, ASSOCSTR_EXECUTABLE).map(PathBuf::from)
 }
 
-/// Before `path` goes to a program the user picked: for an archive that may be File Explorer, whose
-/// window "Open folders in Arke" must leave alone.
+/// Before `path` goes to a program the user picked: for an archive that may be File Explorer, whose window "Open folders in Arke" must leave alone.
 fn note_archive_opened(path: &Path) {
     let name = path.file_name().map(|name| name.to_string_lossy());
     if name.is_some_and(|name| arke_core::archive::archive_kind(&name).is_some()) {
@@ -1064,8 +1022,7 @@ impl Shell for WinShell {
         }));
 
         let mask = listed_drives();
-        // The removable drives are asked what they hold all at once, with a limit: a failing one
-        // can take many seconds, and must not hold up the others (#1516).
+        // The removable drives are asked what they hold all at once, with a limit: a failing one can take many seconds, and must not hold up the others (#1516).
         let removable: Vec<u8> = (0..26u8)
             .filter(|&i| mask & (1 << i) != 0 && removable_disk(char::from(b'A' + i)))
             .collect();
@@ -1093,15 +1050,13 @@ impl Shell for WinShell {
             let root_w = wide(&root);
             // SAFETY: root_w is NUL-terminated. GetDriveTypeW reads local mount info only.
             let drive_type = unsafe { GetDriveTypeW(PCWSTR(root_w.as_ptr())) };
-            // Floppy drives are listed like Explorer does, disk or not, and never read: asking a
-            // floppy for its free space spins the drive (#125).
+            // Floppy drives are listed like Explorer does, disk or not, and never read: asking a floppy for its free space spins the drive (#125).
             let floppy = drive_type == DRIVE_REMOVABLE
                 && looks_like_floppy(letter, dos_device(letter).as_deref());
             // Skip empty removable slots (card readers, USB): opening them only gives "device not
             // ready", and Explorer hides them too. Empty slots answer without a disk prompt.
             // A locked BitLocker stick is no empty slot: Explorer lists it, to unlock it (#1450).
-            // One that is there and can't be read is listed too, as Explorer lists it, and opening
-            // it says why (#1516).
+            // One that is there and can't be read is listed too, as Explorer lists it, and opening it says why (#1516).
             let mut unreadable = false;
             let removable_space = if let Some(answer) = asked[usize::from(i)] {
                 match answer {
@@ -1121,8 +1076,7 @@ impl Shell for WinShell {
                 None
             };
             // Labels for fixed drives, and for removable ones that just answered with their media
-            // (an empty slot was left out above, so reading it asks for nothing, #315); network
-            // or optical drives can block or ask for media.
+            // (an empty slot was left out above, so reading it asks for nothing, #315); network or optical drives can block or ask for media.
             let (label, remote) = match drive_type {
                 DRIVE_REMOVABLE if floppy => (t!("drive.floppy").into_owned(), false),
                 DRIVE_FIXED => (
@@ -1185,8 +1139,7 @@ impl Shell for WinShell {
             !arke_core::fs::is_ui_thread(),
             "open must not run on the UI thread"
         );
-        // Past `MAX_PATH` ShellExecuteEx cuts the path, and `…\abcdefg.zip` was opened as `…\ab`
-        // (#645): it gets a form short enough that keeps the file's own name.
+        // Past `MAX_PATH` ShellExecuteEx cuts the path, and `…\abcdefg.zip` was opened as `…\ab` (#645): it gets a form short enough that keeps the file's own name.
         let shown = long_path::shell_form(path);
         let file = wide(shown.as_os_str());
         // SAFETY: initializes STA on this dedicated background thread; ShellExecuteEx needs COM.
@@ -1201,10 +1154,8 @@ impl Shell for WinShell {
             .filter(|_| item.is_none())
             .map(|p| wide(p.as_os_str()));
         // The folder view it is opened from, so Photos and the like can step through the folder
-        // in this order (`platform/src/windows/viewsite.rs`). Packaged apps only: handed a folder view, Windows
-        // Photo Viewer stays on "Loading..." (#412).
-        // How long each step took, for the log line below: an open slow in one folder only
-        // (#1059) shows which step it waited in.
+        // in this order (`platform/src/windows/viewsite.rs`). Packaged apps only: handed a folder view, Windows Photo Viewer stays on "Loading..." (#412).
+        // How long each step took, for the log line below: an open slow in one folder only (#1059) shows which step it waited in.
         let started = std::time::Instant::now();
         let mut handler = None;
         let site = sort
@@ -1223,8 +1174,7 @@ impl Shell for WinShell {
             .flatten();
         let mut info = SHELLEXECUTEINFOW {
             cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
-            // NOASYNC: return only when done, since this thread exits right after.
-            // LOG_USAGE: this open is the user's own, so the Shell may count it as usage.
+            // NOASYNC: return only when done, since this thread exits right after. LOG_USAGE: this open is the user's own, so the Shell may count it as usage.
             fMask: SEE_MASK_NOASYNC
                 | SEE_MASK_FLAG_LOG_USAGE
                 | if site.is_some() {
@@ -1260,8 +1210,7 @@ impl Shell for WinShell {
                 .map_or_else(HINSTANCE::default, |s| HINSTANCE(s.as_raw())),
             ..Default::default()
         };
-        // SAFETY: the string pointers in info live until the end of the function, and so does
-        // the site, which the shell only borrows for the call.
+        // SAFETY: the string pointers in info live until the end of the function, and so does the site, which the shell only borrows for the call.
         let result = unsafe { ShellExecuteExW(&raw mut info) };
         let executed = started.elapsed();
         drop(site);
@@ -1273,8 +1222,7 @@ impl Shell for WinShell {
                 Some(item) => (SHARD_PIDL.0, item.as_ptr().cast()),
                 None => (SHARD_PATHW.0, file.as_ptr().cast()),
             };
-            // SAFETY: file is a NUL-terminated wide path, and the item an ID list, that live past
-            // the call.
+            // SAFETY: file is a NUL-terminated wide path, and the item an ID list, that live past the call.
             unsafe { SHAddToRecentDocs(kind as u32, Some(what)) };
         }
         let done = started.elapsed();
@@ -1308,8 +1256,7 @@ impl Shell for WinShell {
     fn opens_with_arke(&self, path: &Path) -> bool {
         // "Open with › Arke" (or "Always") makes the type's program `Applications\arke.exe`'s
         // command; a type Windows opens with anything else names another program, or none. By
-        // name: another copy of Arke (an older install, a portable one) hands the file to this
-        // one all the same.
+        // name: another copy of Arke (an older install, a portable one) hands the file to this one all the same.
         let Some(program) = handler_exe(path) else {
             return false;
         };
@@ -1335,8 +1282,7 @@ impl Shell for WinShell {
             "open_many must not run on the UI thread"
         );
         // Files that open with the same program, in one folder, go to it in one call (#747). What
-        // starts by itself (programs, scripts, shortcuts), and paths past `MAX_PATH` (which
-        // `open` shortens), open one by one as before.
+        // starts by itself (programs, scripts, shortcuts), and paths past `MAX_PATH` (which `open` shortens), open one by one as before.
         let groups = crate::shell::open_groups(paths, |path| {
             if crate::shell::runs_itself(path) || path.as_os_str().len() >= 240 {
                 return None;
@@ -1363,8 +1309,7 @@ impl Shell for WinShell {
                     }
                 }
                 Err(error) => {
-                    // No default verb for all of them (or the Shell refused): one by one, as
-                    // before, so each gets its own error or "Open with" prompt.
+                    // No default verb for all of them (or the Shell refused): one by one, as before, so each gets its own error or "Open with" prompt.
                     log::debug!("open together failed, opening one by one: {error:?}");
                     for path in &group {
                         if let Err(error) = self.open(path, sort) {
@@ -1495,8 +1440,7 @@ impl Shell for WinShell {
     }
 
     fn can_elevate(&self, paths: &[PathBuf]) -> bool {
-        // An Arke already running as administrator (UAC off, the built-in Administrator) has
-        // nothing more to ask for.
+        // An Arke already running as administrator (UAC off, the built-in Administrator) has nothing more to ask for.
         static UNELEVATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *UNELEVATED.get_or_init(|| !elevation::is_elevated())
             && !paths
@@ -1660,8 +1604,7 @@ impl Shell for WinShell {
         let back = items
             .iter()
             .map(|item| {
-                // The original folder may be gone; recreate it, as Explorer's restore does, and
-                // tell Explorer windows about it.
+                // The original folder may be gone; recreate it, as Explorer's restore does, and tell Explorer windows about it.
                 if let Err(error) = shell_notify::make_folders(&item.from) {
                     log::debug!("restore: {} can't be made: {error}", item.from.display());
                 }
@@ -1793,8 +1736,7 @@ impl Shell for WinShell {
         debug_assert!(!arke_core::fs::is_ui_thread());
         // OneDrive makes an online-only file's thumbnail from its server, as File Explorer shows
         // it (asked 2026-12: about a second for a file not seen before, which stays online-only);
-        // other sync clients may download the whole file to make one, so for theirs only what
-        // the thumbnail cache already holds.
+        // other sync clients may download the whole file to make one, so for theirs only what the thumbnail cache already holds.
         let onedrive = in_onedrive(path);
         if LOGGED.first(if onedrive { "asked" } else { "cached" }) {
             let from = if onedrive {
@@ -1820,8 +1762,7 @@ impl Shell for WinShell {
     }
 
     fn open_video(&self, path: &Path, max: (u32, u32)) -> Option<crate::video_host::VideoSession> {
-        // An unknown adapter (no window has rendered yet) makes the host report an error, and
-        // Quick Look shows the poster frame.
+        // An unknown adapter (no window has rendered yet) makes the host report an error, and Quick Look shows the poster frame.
         let adapter = gpui_windows::adapter_luid().unwrap_or(0);
         Some(crate::video_host::open(path, adapter, max))
     }
@@ -2165,8 +2106,7 @@ impl Shell for WinShell {
             Some(Err(reason)) => return Err(ShellError::Host(reason)),
             Some(Ok(())) => {}
         }
-        // The dialog is Windows' own and stays open after the verb is started: the drive is
-        // looked at until it lists, as it does once unlocked.
+        // The dialog is Windows' own and stays open after the verb is started: the drive is looked at until it lists, as it does once unlocked.
         let deadline = Instant::now() + WAIT;
         while Instant::now() < deadline {
             std::thread::sleep(EVERY);
@@ -2213,8 +2153,7 @@ impl Shell for WinShell {
             unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
         // Windows 10 treated the Unknown class's openas as a file nobody can open and showed its
         // old "No program is associated" dialog instead (#239): it asks OpenWith.exe itself.
-        // With no form short enough, both would get the path cut at `MAX_PATH`: the item's own
-        // "openas", as File Explorer's "Choose another app" (#712).
+        // With no form short enough, both would get the path cut at `MAX_PATH`: the item's own "openas", as File Explorer's "Choose another app" (#712).
         let item = arke_core::path::over_max_path(&long_path::shell_form(path))
             .then(|| long_path::shell_item(path))
             .flatten();
@@ -2244,14 +2183,12 @@ impl Shell for WinShell {
             !arke_core::fs::is_ui_thread(),
             "type_apps must not run on the UI thread"
         );
-        // Read in the menu host (Arke creates none of the shell's handler objects); a host that
-        // fails or doesn't answer leaves the submenu with "Choose another app".
+        // Read in the menu host (Arke creates none of the shell's handler objects); a host that fails or doesn't answer leaves the submenu with "Choose another app".
         let apps = crate::shell_host::open_with_apps(path).unwrap_or_else(|e| {
             log::warn!("can't read the apps for {}: {e}", path.display());
             Vec::new()
         });
-        // Their icons are read here as data from the files the host named: the icons' own
-        // resources, nothing in the files runs (`icons::resource_icon`).
+        // Their icons are read here as data from the files the host named: the icons' own resources, nothing in the files runs (`icons::resource_icon`).
         apps.into_iter()
             .map(|app| crate::shell::TypeApp {
                 icon: app.icon.and_then(|(file, index)| {
@@ -2281,8 +2218,7 @@ impl Shell for WinShell {
         // SAFETY: initializes STA on this dedicated background thread, as `choose_app` does.
         let com =
             unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
-        // On Windows 10 (#1019), and on Windows 11 by now (#1865), the documented dialog only says to
-        // go to Settings.
+        // On Windows 10 (#1019), and on Windows 11 by now (#1865), the documented dialog only says to go to Settings.
         let result = ask_launcher(
             path,
             owner,
@@ -2567,8 +2503,7 @@ impl Shell for WinShell {
         );
         let _com = crate::platform::windows::fileops::Com::init()?;
         let mut made = Vec::new();
-        // The shortcuts made, told to Explorer windows and the desktop when this returns, also
-        // after a failure part way.
+        // The shortcuts made, told to Explorer windows and the desktop when this returns, also after a failure part way.
         let mut told = shell_notify::Pending::default();
         for source in sources {
             let path = crate::shell::shortcut_path(source, dest, Path::exists);
@@ -2581,9 +2516,7 @@ impl Shell for WinShell {
             unsafe { link.SetPath(PCWSTR(target.as_ptr())) }?;
             if let Some(dir) = source.parent() {
                 let dir = wide(dir.as_os_str());
-                // Ignored: the working directory is a convenience; the shortcut opens its target
-                // without one, as the user asked.
-                // SAFETY: as above, with dir.
+                // Ignored: the working directory is a convenience; the shortcut opens its target without one, as the user asked. SAFETY: as above, with dir.
                 let _ = unsafe { link.SetWorkingDirectory(PCWSTR(dir.as_ptr())) };
             }
             let file: IPersistFile = link.cast()?;
@@ -2610,8 +2543,7 @@ impl Shell for WinShell {
         };
         use windows::core::Owned;
         debug_assert!(!arke_core::fs::is_ui_thread());
-        // The menu items are hidden without the Cloud Files API; this is the backstop, so a
-        // delayed load can't fail.
+        // The menu items are hidden without the Cloud Files API; this is the backstop, so a delayed load can't fail.
         if !crate::platform::windows::cloud::available() {
             return Err(ShellError::CloudPin {
                 failed: paths
@@ -2641,8 +2573,7 @@ impl Shell for WinShell {
             // Verbatim: paths of 260 characters and more aren't found otherwise (#1010).
             let path = arke_core::path::verbatim(path);
             let name = wide(path.as_os_str());
-            // Attribute rights only, so opening doesn't read content and won't trigger a download.
-            // Directories need BACKUP_SEMANTICS.
+            // Attribute rights only, so opening doesn't read content and won't trigger a download. Directories need BACKUP_SEMANTICS.
             // SAFETY: name is NUL-terminated; the handle is closed by the Owned below.
             let handle = unsafe {
                 CreateFileW(
@@ -2656,8 +2587,7 @@ impl Shell for WinShell {
                 )
             };
             handle.and_then(|handle| {
-                // SAFETY: CreateFileW just opened this handle for us; Owned closes it once, when
-                // this closure returns.
+                // SAFETY: CreateFileW just opened this handle for us; Owned closes it once, when this closure returns.
                 let handle = unsafe { Owned::new(handle) };
                 let flags = if path.is_dir() {
                     CF_SET_PIN_FLAG_RECURSE
@@ -2669,8 +2599,7 @@ impl Shell for WinShell {
             })
         };
         let denied = windows::Win32::Foundation::ERROR_ACCESS_DENIED.to_hresult();
-        // A sync program busy with the folder may refuse for a moment (#1035): the files it
-        // refuses are tried again, with at most this many waits for all of them.
+        // A sync program busy with the folder may refuse for a moment (#1035): the files it refuses are tried again, with at most this many waits for all of them.
         let mut waits = 4;
         let mut failed = Vec::new();
         for path in paths {
@@ -2964,8 +2893,7 @@ fn regional_month_day(local: &SYSTEMTIME) -> Option<String> {
     Some(String::from_utf16_lossy(&buf[..n - 1]))
 }
 
-/// `local`'s time of day in the user's short time pattern (with seconds when that pattern has
-/// them, as set in Windows' regional settings).
+/// `local`'s time of day in the user's short time pattern (with seconds when that pattern has them, as set in Windows' regional settings).
 fn regional_time(local: &SYSTEMTIME) -> Option<String> {
     use windows::Win32::Globalization::{
         GetLocaleInfoEx, GetTimeFormatEx, LOCALE_SSHORTTIME, TIME_FORMAT_FLAGS,
@@ -3007,14 +2935,12 @@ fn local_time(time: SystemTime) -> Option<SYSTEMTIME> {
     Some(local)
 }
 
-/// Restores the window (GPUI only exposes maximize). `ShowWindowAsync` doesn't wait, so it's
-/// fine on the UI thread.
+/// Restores the window (GPUI only exposes maximize). `ShowWindowAsync` doesn't wait, so it's fine on the UI thread.
 pub(crate) fn restore_window(window: WindowRef) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{SW_RESTORE, ShowWindowAsync};
     let hwnd = window.raw();
-    // Ignored: the answer only says whether the request was queued; a window that isn't restored
-    // stays as it was, and there is nothing else to try.
+    // Ignored: the answer only says whether the request was queued; a window that isn't restored stays as it was, and there is nothing else to try.
     // SAFETY: hwnd is Arke's own live window.
     let _ = unsafe { ShowWindowAsync(HWND(hwnd as *mut _), SW_RESTORE) };
 }
@@ -3023,8 +2949,7 @@ pub(crate) fn restore_window(window: WindowRef) {
 /// place of the shell's is opened past Arke's folder verb ([`to_explorer`]); a path, or a place
 /// the shell can't read by its name, is given to `explorer.exe`. Should a target still come
 /// straight back to Arke (#913), the callers stop handing it over after a few rounds
-/// (`open_request::hand_back`). Runs before any other initialization (the folder handler path of
-/// `arke.exe`).
+/// (`open_request::hand_back`). Runs before any other initialization (the folder handler path of `arke.exe`).
 pub(crate) fn open_in_explorer(target: &str) -> bool {
     use windows::Win32::UI::Shell::SEE_MASK_FLAG_NO_UI;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -3034,8 +2959,7 @@ pub(crate) fn open_in_explorer(target: &str) -> bool {
     let file = wide("explorer.exe");
     let params = wide(format!("\"{target}\""));
     // Ignored: ShellExecuteEx is tried either way, and its result is what is returned.
-    // SAFETY: initializes STA on this thread; ShellExecuteEx needs COM. The process ends soon after,
-    // so there is no matching CoUninitialize.
+    // SAFETY: initializes STA on this thread; ShellExecuteEx needs COM. The process ends soon after, so there is no matching CoUninitialize.
     let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
@@ -3068,8 +2992,7 @@ pub(crate) fn bring_to_front(window: WindowRef, also: Option<u32>) {
 }
 
 /// Moves Arke's window `hwnd` so its content is at `bounds`, in the logical pixels gpui gives
-/// windows on the monitor `monitor` (whose bounds in those pixels are `screen`). Neither activates
-/// it nor changes which window is in front.
+/// windows on the monitor `monitor` (whose bounds in those pixels are `screen`). Neither activates it nor changes which window is in front.
 pub(crate) fn move_window(
     window: WindowRef,
     monitor: u64,
@@ -3087,8 +3010,7 @@ pub(crate) fn move_window(
         cbSize: u32::try_from(std::mem::size_of::<MONITORINFO>()).unwrap_or_default(),
         ..Default::default()
     };
-    // SAFETY: a monitor handle gpui got from Windows (a monitor unplugged since fails
-    // harmlessly); info is a local.
+    // SAFETY: a monitor handle gpui got from Windows (a monitor unplugged since fails harmlessly); info is a local.
     if !unsafe { GetMonitorInfoW(target, &raw mut info) }.as_bool() {
         return;
     }
@@ -3104,8 +3026,7 @@ pub(crate) fn move_window(
         return;
     }
     // Moved onto another monitor, the window took Windows' suggested size for that monitor's DPI
-    // on top of the size already converted for it, and its frame changed (#466). Placed again
-    // from there it lands exactly, with no further DPI change.
+    // on top of the size already converted for it, and its frame changed (#466). Placed again from there it lands exactly, with no further DPI change.
     if was_on != target {
         set_window_rect(hwnd, bounds, scale);
     }
@@ -3154,8 +3075,7 @@ fn set_window_rect(
 }
 
 /// Stacks Arke's windows as `front_to_back` lists them, each right behind the one before it,
-/// without activating any (#1730): restored windows open in their taskbar order, so each new one
-/// came in front of the others.
+/// without activating any (#1730): restored windows open in their taskbar order, so each new one came in front of the others.
 pub(crate) fn stack_windows(front_to_back: &[WindowRef]) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -3204,8 +3124,7 @@ fn raise(hwnd: isize, also: Option<u32>) -> bool {
     let target = HWND(hwnd as *mut _);
     // SAFETY: a plain Win32 call on Arke's own window.
     if unsafe { IsIconic(target) }.as_bool() {
-        // Ignored: whether the window came to the front is read back at the end.
-        // SAFETY: as above.
+        // Ignored: whether the window came to the front is read back at the end. SAFETY: as above.
         let _ = unsafe { ShowWindowAsync(target, SW_RESTORE) };
         // The restore is carried out by the window's own thread, a moment later. Activating the
         // window before that leaves it minimized behind the foreground program with a flashing
@@ -3306,8 +3225,7 @@ fn take_foreground(target: windows::Win32::Foundation::HWND, also: Option<u32>) 
     let me = unsafe { GetCurrentThreadId() };
     let mut threads: Vec<u32> = Vec::new();
     if !front.0.is_null() {
-        // SAFETY: front came from GetForegroundWindow; a window closed since gives 0, dropped
-        // below.
+        // SAFETY: front came from GetForegroundWindow; a window closed since gives 0, dropped below.
         threads.push(unsafe { GetWindowThreadProcessId(front, None) });
     }
     threads.extend(also);
@@ -3316,19 +3234,15 @@ fn take_foreground(target: windows::Win32::Foundation::HWND, also: Option<u32>) 
     threads.dedup();
     let attached: Vec<u32> = threads
         .into_iter()
-        // SAFETY: thread ids only used for AttachThreadInput, which fails harmlessly for a thread
-        // that is gone; every attach is detached again below.
+        // SAFETY: thread ids only used for AttachThreadInput, which fails harmlessly for a thread that is gone; every attach is detached again below.
         .filter(|&t| unsafe { AttachThreadInput(me, t, true) }.as_bool())
         .collect();
-    // Ignored, both: whether the window came to the front is read back at the end, and the
-    // caller logs it.
-    // SAFETY: a plain Win32 call on Arke's own window.
+    // Ignored, both: whether the window came to the front is read back at the end, and the caller logs it. SAFETY: a plain Win32 call on Arke's own window.
     let _ = unsafe { BringWindowToTop(target) };
     // SAFETY: as above.
     let _ = unsafe { SetForegroundWindow(target) };
     for thread in attached {
-        // Ignored: a detach fails only for a thread that is gone, which leaves nothing attached.
-        // SAFETY: undoes an attach made above, with the same thread ids.
+        // Ignored: a detach fails only for a thread that is gone, which leaves nothing attached. SAFETY: undoes an attach made above, with the same thread ids.
         let _ = unsafe { AttachThreadInput(me, thread, false) };
     }
     // SAFETY: no arguments.
@@ -3336,8 +3250,7 @@ fn take_foreground(target: windows::Win32::Foundation::HWND, also: Option<u32>) 
     now == target
 }
 
-/// What `SHFormatDrive` answered: a cancelled dialog is not a failure, the other special
-/// codes are; anything else is the drive's format result (success).
+/// What `SHFormatDrive` answered: a cancelled dialog is not a failure, the other special codes are; anything else is the drive's format result (success).
 fn format_drive_result(code: u32) -> Result<(), ShellError> {
     const SHFMT_ERROR: u32 = 0xFFFF_FFFF;
     const SHFMT_NOFORMAT: u32 = 0xFFFF_FFFD;
@@ -3378,8 +3291,7 @@ mod tests {
         assert_eq!(media_of(Ok(Some((1, 2)))), Media::Space(1, 2));
     }
 
-    /// A stick that is not formatted, or damaged, is listed: only a drive that says "no disk" is an
-    /// empty slot (#1516).
+    /// A stick that is not formatted, or damaged, is listed: only a drive that says "no disk" is an empty slot (#1516).
     #[test]
     fn a_damaged_stick_is_no_empty_slot() {
         use windows::Win32::Foundation::WIN32_ERROR;
@@ -3404,8 +3316,7 @@ mod tests {
         assert_eq!(failed(0x8031_0000), None);
     }
 
-    /// Two drives that take seconds to answer cost the list one wait together, and the drive that
-    /// answers at once is not held up by them (#1516).
+    /// Two drives that take seconds to answer cost the list one wait together, and the drive that answers at once is not held up by them (#1516).
     #[test]
     fn slow_drives_do_not_hold_each_other_up() {
         let started = std::time::Instant::now();
@@ -3502,8 +3413,7 @@ mod tests {
     fn formats_time() {
         let t = UNIX_EPOCH + Duration::from_secs(1_700_000_000);
         let s = WinShell.format_time(t);
-        // The regional format varies (order, separators, 12 or 24 hours), but it always has the
-        // year and a time of day.
+        // The regional format varies (order, separators, 12 or 24 hours), but it always has the year and a time of day.
         assert!(s.contains("2023") || s.contains("23"), "{s}");
         assert!(s.contains(' '), "{s}");
         assert!(!WinShell.format_time_long(t).is_empty());
@@ -3548,8 +3458,7 @@ mod tests {
 
 /// The file type (`.pdf`) to open a file of a share's previous version as
 /// (`\\nas\share\@GMT-...\plan.pdf`, #1125): Windows takes such a path for a folder and hands it
-/// to the folders' program (Arke, when it opens folders), which can't list it, so its type's
-/// program is named instead. `None` for any other file.
+/// to the folders' program (Arke, when it opens folders), which can't list it, so its type's program is named instead. `None` for any other file.
 fn previous_version_class(path: &Path) -> Option<Vec<u16>> {
     if !arke_core::index::in_previous_version(path) {
         return None;
@@ -3567,8 +3476,7 @@ fn records_as_recent(path: &Path) -> bool {
 }
 
 /// Whether `path` is under Arke's folders in `temp`: `Arke` (holds the remote cache, see
-/// `paths::remote_cache_dir`) or `Arke drops` ([`arke_core::path::key`]), not the folder itself.
-/// Pure.
+/// `paths::remote_cache_dir`) or `Arke drops` ([`arke_core::path::key`]), not the folder itself. Pure.
 fn in_arke_temp(path: &Path, temp: &Path) -> bool {
     let path = arke_core::path::key(path);
     [crate::paths::APP_DIR, "Arke drops"].iter().any(|name| {
@@ -3597,8 +3505,7 @@ fn open_as(
     let file = wide(long_path::shell_form(path).as_os_str());
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
-        // CLASSNAME: use the Unknown class's verb whatever app the file type has.
-        // NOASYNC: return only once OpenWith.exe is started, since this thread exits after.
+        // CLASSNAME: use the Unknown class's verb whatever app the file type has. NOASYNC: return only once OpenWith.exe is started, since this thread exits after.
         fMask: SEE_MASK_NOASYNC | SEE_MASK_CLASSNAME | SEE_MASK_FLAG_NO_UI,
         hwnd: owner.unwrap_or_default(),
         lpVerb: PCWSTR(verb.as_ptr()),
@@ -3631,8 +3538,7 @@ fn open_item_as(
     unsafe { ShellExecuteExW(&raw mut info) }
 }
 
-/// Windows' own window for `ask` (#1004 #1019 #1865), and how it ended; `None` when it can't be
-/// asked, with nothing shown.
+/// Windows' own window for `ask` (#1004 #1019 #1865), and how it ended; `None` when it can't be asked, with nothing shown.
 fn ask_launcher(
     path: &Path,
     owner: Option<windows::Win32::Foundation::HWND>,
@@ -3647,8 +3553,7 @@ fn ask_launcher(
     }
 }
 
-/// `SHOpenWithDialog`, "Just once" only (see [`open_as`]). Blocks until the dialog closes;
-/// Cancel is not an error.
+/// `SHOpenWithDialog`, "Just once" only (see [`open_as`]). Blocks until the dialog closes; Cancel is not an error.
 fn open_with_dialog(
     path: &Path,
     owner: Option<windows::Win32::Foundation::HWND>,
@@ -3736,16 +3641,14 @@ const TERMINAL_APPS: [&str; 2] = [
     "Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe!App",
 ];
 
-/// Windows Terminal's argument to start in `dir` (`-d "dir"`). A trailing backslash (`C:\`) is
-/// doubled: alone it would escape the closing quote.
+/// Windows Terminal's argument to start in `dir` (`-d "dir"`). A trailing backslash (`C:\`) is doubled: alone it would escape the closing quote.
 fn terminal_folder(dir: &Path) -> String {
     let dir = dir.to_string_lossy().replace(';', "\\;");
     let end = if dir.ends_with('\\') { "\\" } else { "" };
     format!("-d \"{dir}{end}\"")
 }
 
-/// A bare program name that is not on PATH is looked up in the registry's `App Paths` keys,
-/// using the same executable names Windows tries (`wt` -> `wt.exe`).
+/// A bare program name that is not on PATH is looked up in the registry's `App Paths` keys, using the same executable names Windows tries (`wt` -> `wt.exe`).
 fn resolve_app_path(program: &str) -> String {
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     if arke_core::addrcmd::has_dir_part(program) {
@@ -3776,8 +3679,7 @@ fn resolve_app_path(program: &str) -> String {
     program.to_string()
 }
 
-/// Splits a command line into program and arguments. The program may be quoted to contain
-/// spaces; the rest is passed through as is.
+/// Splits a command line into program and arguments. The program may be quoted to contain spaces; the rest is passed through as is.
 fn split_command(line: &str) -> (&str, &str) {
     let line = line.trim();
     if let Some(rest) = line.strip_prefix('"')
@@ -3835,8 +3737,7 @@ mod command_tests {
     }
 }
 
-/// For a copy or a move to another drive: totals the size in the background (for the speed)
-/// without holding the operation up.
+/// For a copy or a move to another drive: totals the size in the background (for the speed) without holding the operation up.
 fn count_size(op: &FileOp, progress: &Arc<crate::shell::OpProgress>) {
     let sources = match op {
         FileOp::Copy { sources, .. } => Some(sources.clone()),
@@ -3891,8 +3792,7 @@ fn total_size(sources: &[PathBuf]) -> Option<u64> {
     Some(total)
 }
 
-/// Replaces the taskbar's jump list with the pinned and the recent folders, and the task that
-/// opens a new window. Call from a background thread.
+/// Replaces the taskbar's jump list with the pinned and the recent folders, and the task that opens a new window. Call from a background thread.
 pub(crate) fn update_jump_list(pinned: &[PathBuf], recent: &[PathBuf]) -> Result<(), ShellError> {
     let labels = jumplist::Labels {
         favorites: &t!("sidebar.favorites"),
@@ -3969,8 +3869,7 @@ fn in_onedrive(path: &Path) -> bool {
 mod onedrive_live {
     use std::path::Path;
 
-    /// Against this PC's own OneDrive (`ARKE_LIVE_ONEDRIVE_FILE`, a file in it): it is known as
-    /// OneDrive's, a system file isn't (#1317).
+    /// Against this PC's own OneDrive (`ARKE_LIVE_ONEDRIVE_FILE`, a file in it): it is known as OneDrive's, a system file isn't (#1317).
     #[test]
     #[ignore = "needs a signed-in OneDrive and ARKE_LIVE_ONEDRIVE_FILE"]
     fn files_in_onedrive_are_known_as_its() {
@@ -3980,8 +3879,7 @@ mod onedrive_live {
     }
 }
 
-/// Which cloud folders came from where, for reports like #93. Every tab loads the places, so only
-/// when it changes.
+/// Which cloud folders came from where, for reports like #93. Every tab loads the places, so only when it changes.
 fn log_cloud_folders(
     roots: &[crate::cloud_places::SyncRoot],
     pinned: &[crate::cloud_places::Pinned],
@@ -4080,8 +3978,7 @@ fn wsl_place(name: String) -> Place {
 
 /// Installed WSL distros, read from the registry where WSL keeps them (`Lxss\{id}`,
 /// `DistributionName`). No process is started: running `wsl.exe` on every drive listing made
-/// behavior-based antivirus flag Arke (#734), and it cost up to 3 seconds when WSL was slow.
-/// Called from a background thread.
+/// behavior-based antivirus flag Arke (#734), and it cost up to 3 seconds when WSL was slow. Called from a background thread.
 fn wsl_distros() -> Vec<String> {
     use windows::Win32::System::Registry::HKEY_CURRENT_USER;
     const LXSS: &str = r"Software\Microsoft\Windows\CurrentVersion\Lxss";
@@ -4095,8 +3992,7 @@ fn wsl_distros() -> Vec<String> {
 }
 
 /// The names of the installed distros among `(DistributionName, State)` pairs: `State` 1 is
-/// installed (others are being installed, converted or removed); a missing state counts as
-/// installed. Names that can't be a share name are left out.
+/// installed (others are being installed, converted or removed); a missing state counts as installed. Names that can't be a share name are left out.
 fn wsl_names(distros: impl IntoIterator<Item = (Option<String>, Option<u32>)>) -> Vec<String> {
     distros
         .into_iter()
@@ -4369,8 +4265,7 @@ pub(crate) fn read_shortcut(path: &Path) -> Option<(PathBuf, bool)> {
     read_shortcut_record(path).map(|(target, folder)| (target, folder.unwrap_or(false)))
 }
 
-/// What the shortcut at `path` points to, and whether it recorded that as a folder: `None` when it
-/// has no attributes of its target. Reads the `.lnk` only.
+/// What the shortcut at `path` points to, and whether it recorded that as a folder: `None` when it has no attributes of its target. Reads the `.lnk` only.
 fn read_shortcut_record(path: &Path) -> Option<(PathBuf, Option<bool>)> {
     use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_DIRECTORY, WIN32_FIND_DATAW};
     use windows::Win32::System::Com::{
@@ -4382,8 +4277,7 @@ fn read_shortcut_record(path: &Path) -> Option<(PathBuf, Option<bool>)> {
     let path_w = wide(path.as_os_str());
     let mut buf = vec![0u16; 32_768];
     let mut data = WIN32_FIND_DATAW::default();
-    // Only the .lnk is read; no Resolve, so no UI.
-    // SAFETY: COM is initialized on this thread. ShellLink is built in.
+    // Only the .lnk is read; no Resolve, so no UI. SAFETY: COM is initialized on this thread. ShellLink is built in.
     let link: IShellLinkW =
         unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }.ok()?;
     let file: IPersistFile = link.cast().ok()?;
@@ -4405,8 +4299,7 @@ fn read_shortcut_record(path: &Path) -> Option<(PathBuf, Option<bool>)> {
 mod shortcut_tests {
     use super::*;
 
-    /// A shortcut to a server holds no path, only a shell item (#938); one to This PC is no
-    /// server and stays unread.
+    /// A shortcut to a server holds no path, only a shell item (#938); one to This PC is no server and stays unread.
     #[test]
     fn a_shortcut_to_a_server_is_read() {
         use windows::Win32::System::Com::{
@@ -4457,16 +4350,14 @@ fn network_shortcuts() -> Vec<Place> {
 
 /// Makes the network location `name` for `share` in the network locations folder `root`, as File
 /// Explorer's "Add a network location" does: a folder with a `desktop.ini` that makes it a folder
-/// shortcut, and a `target.lnk` that `write_link(lnk, share)` writes. A name that is taken gets
-/// " (2)" and so on; the folder made is returned (#1291).
+/// shortcut, and a `target.lnk` that `write_link(lnk, share)` writes. A name that is taken gets " (2)" and so on; the folder made is returned (#1291).
 fn make_network_location(
     root: &Path,
     name: &str,
     share: &Path,
     write_link: impl Fn(&Path, &Path) -> std::io::Result<()>,
 ) -> std::io::Result<PathBuf> {
-    // Not in a folder's name: its separators, the characters Windows forbids, and the dots and
-    // spaces it can't end with.
+    // Not in a folder's name: its separators, the characters Windows forbids, and the dots and spaces it can't end with.
     let clean: String = name
         .chars()
         .map(|c| {
@@ -4512,8 +4403,7 @@ fn fill_network_location(
     write_link: &impl Fn(&Path, &Path) -> std::io::Result<()>,
 ) -> std::io::Result<()> {
     use windows::Win32::Storage::FileSystem::{FILE_FLAGS_AND_ATTRIBUTES, SetFileAttributesW};
-    /// Attribute bits: read-only (what makes the shell read the folder's `desktop.ini`), hidden
-    /// and system.
+    /// Attribute bits: read-only (what makes the shell read the folder's `desktop.ini`), hidden and system.
     const READ_ONLY: u32 = 0x1;
     const HIDDEN_SYSTEM: u32 = 0x2 | 0x4;
     let ini = folder.join("desktop.ini");
@@ -4522,8 +4412,7 @@ fn fill_network_location(
         "[.ShellClassInfo]\r\nCLSID2={0AFACED1-E828-11D1-9187-B532F1E9575D}\r\nFlags=2\r\n",
     )?;
     write_link(&folder.join("target.lnk"), share)?;
-    // Without them the shell shows a plain folder, and the file where it shouldn't be. Only
-    // asked for: a folder that stays plain is still listed here.
+    // Without them the shell shows a plain folder, and the file where it shouldn't be. Only asked for: a folder that stays plain is still listed here.
     for (path, bits) in [(ini.as_path(), HIDDEN_SYSTEM), (folder, READ_ONLY)] {
         let name = wide(path.as_os_str());
         // SAFETY: name is NUL-terminated and outlives the call.
@@ -4551,8 +4440,7 @@ fn write_share_link(lnk: &Path, share: &Path) -> Result<(), ShellError> {
     Ok(unsafe { file.Save(PCWSTR(save_to.as_ptr()), true) }?)
 }
 
-/// What File Explorer calls a network location it makes for `share` (`\\server\share`):
-/// "share on server".
+/// What File Explorer calls a network location it makes for `share` (`\\server\share`): "share on server".
 fn network_location_name(share: &Path) -> String {
     let text = share.to_string_lossy();
     let mut parts = text.trim_start_matches('\\').split('\\');
@@ -4640,8 +4528,7 @@ mod floppy_tests {
 mod network_shortcut_tests {
     use super::*;
 
-    /// A network location made here is read back as one, and a name that is taken is not
-    /// overwritten (#1291).
+    /// A network location made here is read back as one, and a name that is taken is not overwritten (#1291).
     #[test]
     fn a_network_location_made_here_is_listed_by_its_name() {
         let dir = tempfile::tempdir().unwrap();
@@ -4782,8 +4669,7 @@ mod vmware_staging_tests {
         assert_eq!(vmware_staging(&[], temp, "felix"), None);
     }
 
-    /// What has come is counted in every batch folder below, and a folder not there yet counts
-    /// as nothing.
+    /// What has come is counted in every batch folder below, and a folder not there yet counts as nothing.
     #[test]
     fn bytes_under_counts_files_in_subfolders() {
         let dir = tempfile::tempdir().unwrap();

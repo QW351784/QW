@@ -11,8 +11,7 @@ fn older() -> Undo {
     Undo::Remove(vec![PathBuf::from("older")])
 }
 
-/// A real, empty folder shown in a view whose list says it holds `names`, after another
-/// operation that can be undone.
+/// A real, empty folder shown in a view whose list says it holds `names`, after another operation that can be undone.
 fn open<'a>(
     cx: &'a mut TestAppContext,
     shell: &Arc<FakeShell>,
@@ -57,8 +56,7 @@ fn made_shortcuts_are_undone(cx: &mut TestAppContext) {
     assert_eq!(*shell.undone.lock(), [Undo::Remove(made.to_vec())]);
 }
 
-/// The items go back and the folder made for them goes, unless something else was put in it;
-/// redone, it is there again.
+/// The items go back and the folder made for them goes, unless something else was put in it; redone, it is there again.
 #[gpui::test]
 fn move_to_new_folder_is_undone_whole(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());

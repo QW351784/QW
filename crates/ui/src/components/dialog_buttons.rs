@@ -6,11 +6,9 @@ use super::{Button, ButtonSize, ButtonVariant};
 use crate::theme;
 
 /// A dialog's buttons, at its bottom right: Cancel outlined, then OK filled with the accent (or
-/// the danger color for a dialog that deletes or removes), both at the dialog size and both Tab
-/// stops, with the ring while one has the keyboard.
+/// the danger color for a dialog that deletes or removes), both at the dialog size and both Tab stops, with the ring while one has the keyboard.
 ///
-/// Children given with `.child(...)` go at the start of the row, on the left (a link to another
-/// way of signing in).
+/// Children given with `.child(...)` go at the start of the row, on the left (a link to another way of signing in).
 #[derive(IntoElement)]
 #[must_use]
 pub struct DialogButtons {
@@ -24,8 +22,7 @@ pub struct DialogButtons {
 }
 
 impl DialogButtons {
-    /// The row with `cancel` and `ok`, made with [`Button::new`] and their handlers; their
-    /// variant and size are set here.
+    /// The row with `cancel` and `ok`, made with [`Button::new`] and their handlers; their variant and size are set here.
     pub fn new(cancel: Button, ok: Button) -> Self {
         Self {
             cancel,
@@ -52,19 +49,14 @@ impl DialogButtons {
     }
 
     /// Cancel is the default button, which the pointer goes to with Windows' "move the pointer to
-    /// the default button" on ([`super::dialog::SnapToDefault`]): for a dialog where OK does what
-    /// nobody should do by reflex.
+    /// the default button" on ([`super::dialog::SnapToDefault`]): for a dialog where OK does what nobody should do by reflex.
     pub fn default_cancel(mut self, default_cancel: bool) -> Self {
         self.default_cancel = default_cancel;
         self
     }
 }
 
-impl Styled for DialogButtons {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(DialogButtons);
 
 impl ParentElement for DialogButtons {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
@@ -100,8 +92,7 @@ impl RenderOnce for DialogButtons {
         let mut el = div()
             // Enter on a focused button presses that button, not the dialog's default one.
             .key_context(super::dialog::BUTTONS_CONTEXT)
-            // Where the default button (OK, the last one, or Cancel, the first) is, for the dialog
-            // that moves the pointer to it. Only noted when the app asked for that.
+            // Where the default button (OK, the last one, or Cancel, the first) is, for the dialog that moves the pointer to it. Only noted when the app asked for that.
             .on_children_prepainted(move |bounds, _, cx| {
                 if cx.has_global::<super::dialog::SnapToDefault>() {
                     let from_end = if default_cancel {
@@ -171,8 +162,7 @@ mod tests {
         }
     }
 
-    /// Three answers with no room side by side: each is whole, inside the row, and OK comes under
-    /// Cancel rather than past the edge.
+    /// Three answers with no room side by side: each is whole, inside the row, and OK comes under Cancel rather than past the edge.
     #[gpui::test]
     fn three_buttons_wrap_rather_than_being_cut(cx: &mut TestAppContext) {
         let cx = open(cx, || {

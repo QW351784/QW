@@ -1,6 +1,5 @@
 //! [`Portable`] over Windows Portable Devices (#292): the WPD API, Windows' own interface to
-//! phones and cameras over MTP. See `mtp.rs` for what it does and doesn't do, and `wpd/change.rs`
-//! for the changes (#737).
+//! phones and cameras over MTP. See `mtp.rs` for what it does and doesn't do, and `wpd/change.rs` for the changes (#737).
 //!
 //! WPD is COM. Everything runs on one thread of its own in the multithreaded apartment: MTP
 //! does one thing at a time anyway, and the opened devices and the object ids learnt so far live
@@ -205,8 +204,7 @@ impl Portable for Wpd {
         max: u64,
         sink: &dyn TransferSink,
     ) -> RemoteResult<u64> {
-        // The WPD thread reads and hands chunks over; dropping the receiver (cancel, timeout)
-        // stops it at its next chunk.
+        // The WPD thread reads and hands chunks over; dropping the receiver (cancel, timeout) stops it at its next chunk.
         let (tx, rx) = flume::bounded::<RemoteResult<Vec<u8>>>(4);
         let (device, path) = (device.to_owned(), path.to_owned());
         let sent = self.jobs.send(Box::new(move |state| {
@@ -260,8 +258,7 @@ impl Portable for Wpd {
         sink: &dyn TransferSink,
     ) -> Result<u64, WriteFailure> {
         // This thread reads the file and hands it over in chunks; the WPD thread writes them.
-        // Dropping `pieces` before `Piece::End` (cancel, a local read failing) has the WPD thread
-        // abandon the file.
+        // Dropping `pieces` before `Piece::End` (cancel, a local read failing) has the WPD thread abandon the file.
         let (pieces, taken) = flume::bounded::<change::Piece>(4);
         let (said, heard) = flume::bounded::<change::Said>(2);
         let (device, path) = (device.to_owned(), path.to_owned());
@@ -356,8 +353,7 @@ impl State {
     fn devices(&mut self) -> RemoteResult<Vec<Device>> {
         let manager = self.manager()?;
         let mut ids = Vec::new();
-        // The two-call pattern: count, then that many ids, each freed after copying.
-        // SAFETY: a COM call on the WPD thread.
+        // The two-call pattern: count, then that many ids, each freed after copying. SAFETY: a COM call on the WPD thread.
         unsafe { manager.RefreshDeviceList() }.map_err(wpd_error)?;
         let mut count = 0u32;
         // SAFETY: a null buffer only asks for the count, written to a valid out pointer.
@@ -370,8 +366,7 @@ impl State {
             if let Ok(text) = unsafe { id.to_string() } {
                 ids.push(text);
             }
-            // SAFETY: the id was allocated with CoTaskMemAlloc for this caller and is not used
-            // after this.
+            // SAFETY: the id was allocated with CoTaskMemAlloc for this caller and is not used after this.
             unsafe { CoTaskMemFree(Some(id.0.cast_const().cast())) };
         }
         let mut out = Vec::new();
@@ -391,8 +386,7 @@ impl State {
         Ok(out)
     }
 
-    /// Runs `f` on the opened device `key`, opening it first; a device that went away is
-    /// forgotten so the next request opens it afresh.
+    /// Runs `f` on the opened device `key`, opening it first; a device that went away is forgotten so the next request opens it afresh.
     fn on<T>(
         &mut self,
         key: &str,
@@ -557,8 +551,7 @@ impl Open {
                 if let Ok(text) = unsafe { id.to_string() } {
                     ids.push(text);
                 }
-                // SAFETY: the id was allocated with CoTaskMemAlloc for this caller and is not
-                // used after this.
+                // SAFETY: the id was allocated with CoTaskMemAlloc for this caller and is not used after this.
                 unsafe { CoTaskMemFree(Some(id.0.cast_const().cast())) };
             }
             hr.ok().map_err(wpd_error)?;
@@ -588,15 +581,13 @@ impl Open {
                 },
             };
             let full = child_path(path, &child.object.name);
-            // Two objects of one name (MTP allows it): the first one is the one shown. An id
-            // learnt before is replaced: the object may have been made anew on the device.
+            // Two objects of one name (MTP allows it): the first one is the one shown. An id learnt before is replaced: the object may have been made anew on the device.
             if seen.insert(full.clone()) {
                 self.ids.insert(full, child.id.clone());
             }
             out.push(child);
         }
-        // What was in the folder and isn't now (changed on the device itself) is forgotten, with
-        // what was in it: the listing is what the device holds.
+        // What was in the folder and isn't now (changed on the device itself) is forgotten, with what was in it: the listing is what the device holds.
         self.forget_gone(path, &seen);
         self.listed.insert(path.to_owned());
         if count >= bulk::WORTH_IT {
@@ -620,8 +611,7 @@ impl Open {
                 if !retry_plainer(err.code()) {
                     return Err(err);
                 }
-                // The id came from the device's own listing, and child_from falls back to the
-                // object's name, so both keys can go. Only asked after the failure.
+                // The id came from the device's own listing, and child_from falls back to the object's name, so both keys can go. Only asked after the failure.
                 // SAFETY: a COM call on the WPD thread; id_w outlives it.
                 unsafe { self.properties.GetValues(id_ptr, &self.plain_keys) }
             })
@@ -643,8 +633,7 @@ impl Open {
         let resources = unsafe { self.content.Transfer() }.map_err(wpd_error)?;
         let mut optimal = 0u32;
         let mut stream: Option<IStream> = None;
-        // SAFETY: a COM call on the WPD thread; id_w is NUL-terminated and outlives it, and the
-        // out pointers are valid.
+        // SAFETY: a COM call on the WPD thread; id_w is NUL-terminated and outlives it, and the out pointers are valid.
         unsafe {
             resources.GetStream(
                 PCWSTR(id_w.as_ptr()),
@@ -681,8 +670,7 @@ impl Open {
 
 impl Drop for Open {
     fn drop(&mut self) {
-        // Ignored: the device is let go of either way, and nothing is left to do.
-        // SAFETY: closes the device this struct opened.
+        // Ignored: the device is let go of either way, and nothing is left to do. SAFETY: closes the device this struct opened.
         let _ = unsafe { self.device.Close() };
     }
 }
@@ -693,8 +681,7 @@ fn text_value(values: &IPortableDeviceValues, key: &PROPERTYKEY) -> Option<Strin
     let raw = unsafe { values.GetStringValue(key) }.ok()?;
     // SAFETY: a NUL-terminated string the call allocated.
     let text = unsafe { raw.to_string() }.ok();
-    // SAFETY: the string was allocated with CoTaskMemAlloc for this caller and is not used after
-    // this.
+    // SAFETY: the string was allocated with CoTaskMemAlloc for this caller and is not used after this.
     unsafe { CoTaskMemFree(Some(raw.0.cast_const().cast())) };
     text.filter(|t| !t.is_empty())
 }
@@ -731,8 +718,7 @@ fn child_from(id: &str, values: &IPortableDeviceValues) -> Option<Child> {
                 // SAFETY: a VT_DATE value holds a date.
                 unsafe { tagged.Anonymous.date }
             });
-            // Ignored: the date is copied out already, and nothing is left to do.
-            // SAFETY: value is the PROPVARIANT the call filled in, cleared once.
+            // Ignored: the date is copied out already, and nothing is left to do. SAFETY: value is the PROPVARIANT the call filled in, cleared once.
             let _ = unsafe { PropVariantClear(&raw mut value) };
             date.and_then(ole_date)
         });
@@ -748,30 +734,26 @@ fn child_from(id: &str, values: &IPortableDeviceValues) -> Option<Child> {
     })
 }
 
-/// The device is full: MTP's "store full" (0x200C) as WPD hands it over, and Windows'
-/// `ERROR_DISK_FULL`, `ERROR_HANDLE_DISK_FULL`.
+/// The device is full: MTP's "store full" (0x200C) as WPD hands it over, and Windows' `ERROR_DISK_FULL`, `ERROR_HANDLE_DISK_FULL`.
 const FULL: [HRESULT; 3] = [
     HRESULT(0x8004_200C_u32.cast_signed()),
     HRESULT(0x8007_0070_u32.cast_signed()),
     HRESULT(0x8007_0027_u32.cast_signed()),
 ];
 
-/// The device won't change this: MTP's "store read-only" (0x200E), and Windows'
-/// `ERROR_WRITE_PROTECT`.
+/// The device won't change this: MTP's "store read-only" (0x200E), and Windows' `ERROR_WRITE_PROTECT`.
 const WRITE_PROTECTED: [HRESULT; 2] = [
     HRESULT(0x8004_200E_u32.cast_signed()),
     HRESULT(0x8007_0013_u32.cast_signed()),
 ];
 
-/// The device won't let this object go or change: MTP's "object write-protected" (0x200D) and
-/// "access denied" (0x200F).
+/// The device won't let this object go or change: MTP's "object write-protected" (0x200D) and "access denied" (0x200F).
 const OBJECT_PROTECTED: [HRESULT; 2] = [
     HRESULT(0x8004_200D_u32.cast_signed()),
     HRESULT(0x8004_200F_u32.cast_signed()),
 ];
 
-/// The device has no such command: MTP's "operation not supported" (0x2005), `E_NOTIMPL` and
-/// `ERROR_NOT_SUPPORTED`.
+/// The device has no such command: MTP's "operation not supported" (0x2005), `E_NOTIMPL` and `ERROR_NOT_SUPPORTED`.
 const NOT_SUPPORTED: [HRESULT; 3] = [
     HRESULT(0x8004_2005_u32.cast_signed()),
     HRESULT(0x8000_4001_u32.cast_signed()),

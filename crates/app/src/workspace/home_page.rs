@@ -30,8 +30,7 @@ pub(crate) fn home_on(cx: &App) -> bool {
 }
 
 /// The favorites as the sidebar's tiles show them (or would, shown as a list): same list and order,
-/// a name of its own first (#259), otherwise the place's (mapped drives keep their custom name) or
-/// the folder's; same icons.
+/// a name of its own first (#259), otherwise the place's (mapped drives keep their custom name) or the folder's; same icons.
 /// None while Home doesn't show them (#1551): nothing is built, nor are their icons asked for.
 fn sidebar_favorites(places: &[crate::shell::Place], cx: &mut App) -> Vec<Favorite> {
     let shown = SettingsStore::global(cx)
@@ -61,8 +60,7 @@ impl super::sidebar::Sidebar {
         let open = self.props.home_open;
         // Lined up with the first row beside it, under the title row both share (#574): the tab
         // strip with tabs on top in their own row, the pane's row of buttons with tabs in the
-        // sidebar or in the title bar. Centered on that row, so its text sits on the same line
-        // as the tabs' or the path bar's.
+        // sidebar or in the title bar. Centered on that row, so its text sits on the same line as the tabs' or the path bar's.
         let beside = if Workspace::strip_own_row(cx) {
             theme::h_bar()
         } else {
@@ -84,8 +82,7 @@ impl super::sidebar::Sidebar {
             // Among the places it is one of their rows, inside their padding.
             .when(!in_list, |d| {
                 d.mt(lead)
-                    // The places and tabs' left edge, so its icon and text line up with theirs
-                    // (#686).
+                    // The places and tabs' left edge, so its icon and text line up with theirs (#686).
                     .ml(theme::s_12())
                     .mr(theme::s_8())
                     .mb(theme::s_4())
@@ -104,8 +101,7 @@ impl super::sidebar::Sidebar {
             .child(crate::assets::tinted(Icon::KfHome, theme::icon(), theme::text()))
             .child(t!("home.title").into_owned())
             .on_click(self.on_window(move |this, e: &ClickEvent, window, cx| {
-                // Home while it is shown stays: closing it would close the tab that was
-                // opened for it (#581), and File Explorer's Home doesn't toggle either.
+                // Home while it is shown stays: closing it would close the tab that was opened for it (#581), and File Explorer's Home doesn't toggle either.
                 if !this.ctrl_clicked_page(super::pages::PageKind::Home, e.modifiers(), window, cx) {
                     this.open_home(false, window, cx);
                 }
@@ -164,8 +160,7 @@ impl Workspace {
     ) {
         use arke_core::takeover::Target;
         match target {
-            // With nothing to select the folder may be in already (`Self::list_in_first_frame`);
-            // with something it is still on its way.
+            // With nothing to select the folder may be in already (`Self::list_in_first_frame`); with something it is still on its way.
             Target::Folder(_) => {
                 self.active_view()
                     .update(cx, |explorer, _| explorer.select_on_arrival(select));
@@ -200,8 +195,7 @@ impl Workspace {
 
     /// Something was typed in Home's search box: Home gives way in this tab, even one opened for
     /// it (results show where the search began, as on File Explorer's Home), and the folder under
-    /// it searches `scope` with the keyboard in its box to go on typing (#559). Back returns to
-    /// Home.
+    /// it searches `scope` with the keyboard in its box to go on typing (#559). Back returns to Home.
     fn search_from_home(
         &mut self,
         scope: crate::explorer::scope::Scope,
@@ -229,8 +223,7 @@ impl Workspace {
     }
 
     /// Up from the root of `drive` (#878): Home opens in this tab, as the path bar's Home item
-    /// opens it, with the keyboard on the card of the drive that was left, so a screen reader
-    /// says where it landed.
+    /// opens it, with the keyboard on the card of the drive that was left, so a screen reader says where it landed.
     pub(super) fn open_home_from_drive(
         &mut self,
         drive: &std::path::Path,
@@ -252,8 +245,7 @@ impl Workspace {
         self.open_home_fresh(true, true, window, cx);
     }
 
-    /// [`Self::open_home`]; `start`: Home is where the tab starts (a new window or tab, or Home
-    /// at startup), so nothing comes before it in the history.
+    /// [`Self::open_home`]; `start`: Home is where the tab starts (a new window or tab, or Home at startup), so nothing comes before it in the history.
     pub(super) fn open_home_as(
         &mut self,
         new_tab: bool,
@@ -284,8 +276,7 @@ impl Workspace {
         self.open_home_fresh(new_tab, start || new_tab, window, cx);
     }
 
-    /// What opens instead of Home while it is off (`Settings::home_on`): the user folder, in a new
-    /// tab or the active one.
+    /// What opens instead of Home while it is off (`Settings::home_on`): the user folder, in a new tab or the active one.
     fn open_user_folder(&mut self, new_tab: bool, window: &mut Window, cx: &mut Context<Self>) {
         let folder = crate::app_windows::home_folder();
         if new_tab {
@@ -305,8 +296,7 @@ impl Workspace {
     }
 
     /// Shows Home in a new tab or the active one, whether or not another tab shows it. While Home
-    /// is off, a tab that starts on it starts in the user folder, and one that had it over its
-    /// folder (a tab that comes back) shows the folder.
+    /// is off, a tab that starts on it starts in the user folder, and one that had it over its folder (a tab that comes back) shows the folder.
     pub(super) fn open_home_fresh(
         &mut self,
         new_tab: bool,
@@ -332,8 +322,7 @@ impl Workspace {
         }
     }
 
-    /// Esc during a drag: a favorite card being dragged on a Home page goes back with the others
-    /// to where they were.
+    /// Esc during a drag: a favorite card being dragged on a Home page goes back with the others to where they were.
     pub(super) fn cancel_home_card_drags(&self, cx: &mut Context<Self>) {
         for home in &self.pages.homes {
             home.view
@@ -341,8 +330,7 @@ impl Workspace {
         }
     }
 
-    /// Shows the Home page over the active tab (`new_tab`: the tab was opened for it). The
-    /// history is the caller's: this only draws the page.
+    /// Shows the Home page over the active tab (`new_tab`: the tab was opened for it). The history is the caller's: this only draws the page.
     pub(super) fn show_home(&mut self, new_tab: bool, window: &mut Window, cx: &mut Context<Self>) {
         let shell = Arc::clone(&self.services.shell);
         // Its drives are those read last: one may have gone since without a notice (#1782).
@@ -436,8 +424,7 @@ impl Workspace {
         self.run_home_event(event, window, cx);
     }
 
-    /// What a pick on Home does (also from a recent file's menu): opens the folder, here or
-    /// elsewhere, or goes to the file.
+    /// What a pick on Home does (also from a recent file's menu): opens the folder, here or elsewhere, or goes to the file.
     pub(super) fn run_home_event(
         &mut self,
         event: &HomeEvent,
@@ -549,8 +536,7 @@ impl Workspace {
         true
     }
 
-    /// Home was turned off: the tabs that show it show the folder under it, and Back and Forward
-    /// don't lead to it any more.
+    /// Home was turned off: the tabs that show it show the folder under it, and Back and Forward don't lead to it any more.
     fn drop_home(&mut self, cx: &mut App) {
         self.pages.homes.clear();
         for pane in self.tabs.iter().flat_map(|t| &t.panes) {
@@ -665,8 +651,7 @@ impl Workspace {
         }
     }
 
-    /// Home's favorite card `path` during a drag: whether it is the one lifted, and where it
-    /// slides in from (`None` while closed).
+    /// Home's favorite card `path` during a drag: whether it is the one lifted, and where it slides in from (`None` while closed).
     #[cfg(test)]
     pub(crate) fn home_card_drag_for_test(
         &self,
@@ -724,8 +709,7 @@ impl Workspace {
         });
         Some(
             div()
-                // Each side's own: with Home in both, their elements would share IDs, and a
-                // screen reader would get only one of them.
+                // Each side's own: with Home in both, their elements would share IDs, and a screen reader would get only one of them.
                 .id(("home-side", pane))
                 .size_full()
                 .flex()
@@ -766,8 +750,7 @@ impl Workspace {
     }
 
     /// Home's own title row while the active side shows it and the tabs aren't in the title bar
-    /// (which has them then): Home's name, its search box where a folder's is (#559), and the
-    /// window's buttons.
+    /// (which has them then): Home's name, its search box where a folder's is (#559), and the window's buttons.
     pub(super) fn home_title_row(
         &self,
         window: &mut Window,
@@ -818,14 +801,12 @@ impl Workspace {
             .search_box()
             .filter(|_| in_title)
             .map(IntoElement::into_any_element);
-        // The path bar, where a folder's is (#479): the pane under Home draws it, and gives the
-        // keyboard back to the page when done.
+        // The path bar, where a folder's is (#479): the pane under Home draws it, and gives the keyboard back to the page when done.
         let focus = page.view.focus_handle(cx);
         let path_row = view.update(cx, |e, cx| {
             e.render_home_path_row(focus, in_row, window, cx)
         });
-        // The pane's notices, which Home covers: one about a drive ejected from its card, a
-        // favorite taken off, or anything else done from here shows on Home too.
+        // The pane's notices, which Home covers: one about a drive ejected from its card, a favorite taken off, or anything else done from here shows on Home too.
         let toasts = view.update(cx, |e, cx| e.render_toast_stack(cx));
         div()
             .relative()

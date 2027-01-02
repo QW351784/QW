@@ -51,8 +51,7 @@ fn transfer_both<'a>(
     (view, cx)
 }
 
-/// What runs again once the user agrees: only the item that was left out, into the same place,
-/// without its properties.
+/// What runs again once the user agrees: only the item that was left out, into the same place, without its properties.
 fn rerun_of_tagged(is_move: bool) -> SettledOp {
     let sources = vec![tagged()];
     let dest = PathBuf::from(USB);
@@ -72,8 +71,7 @@ fn rerun_of_tagged(is_move: bool) -> SettledOp {
 }
 
 /// The rest is copied; the item whose properties the destination can't keep is left out, and
-/// instead of an error toast Arke asks once. "Copy without them" runs just that item again,
-/// without them, and Ctrl+Z can undo it.
+/// instead of an error toast Arke asks once. "Copy without them" runs just that item again, without them, and Ctrl+Z can undo it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn properties_lost_asks_then_copies_just_that_without_them(cx: &mut TestAppContext) {
@@ -116,8 +114,7 @@ fn properties_lost_in_a_move_moves_just_that_without_them(cx: &mut TestAppContex
     assert_eq!(settled(&shell)[1], rerun_of_tagged(true));
 }
 
-/// Skip runs nothing more: the item stays out and is reported like any item the copy couldn't
-/// do.
+/// Skip runs nothing more: the item stays out and is reported like any item the copy couldn't do.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn skipping_leaves_the_item_out_and_reports_it(cx: &mut TestAppContext) {

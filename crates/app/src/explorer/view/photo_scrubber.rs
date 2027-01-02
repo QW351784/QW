@@ -130,8 +130,7 @@ fn paint(
         return;
     }
 
-    // Where the scrollbar's thumb stands (its middle) when the wall is scrolled to `y`, as
-    // `scrollbar.rs` draws it.
+    // Where the scrollbar's thumb stands (its middle) when the wall is scrolled to `y`, as `scrollbar.rs` draws it.
     let room = f32::from(track.size.height);
     let thumb = (room * (viewport / (viewport + max)))
         .max(f32::from(theme::scaled_px(24.)))
@@ -185,8 +184,7 @@ fn paint(
     );
 }
 
-/// Where and how a label is drawn: its right edge, its middle, its height, the bubble's look or
-/// a year's, and how far it has faded in.
+/// Where and how a label is drawn: its right edge, its middle, its height, the bubble's look or a year's, and how far it has faded in.
 struct Pill {
     right: Pixels,
     middle: f32,

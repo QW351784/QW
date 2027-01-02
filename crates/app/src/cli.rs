@@ -1,5 +1,4 @@
-//! The command line: the flags `arke.exe` reads, and the folder argument as the shell
-//! passes it. `lib.rs` has the usage.
+//! The command line: the flags `arke.exe` reads, and the folder argument as the shell passes it. `lib.rs` has the usage.
 
 use std::path::PathBuf;
 
@@ -41,8 +40,7 @@ pub(crate) struct Args {
     /// Started by COM for the folder verbs (`-Embedding`, `platform/windows/folder_com.rs`): like
     /// `--background`, and when another Arke is resident, pass the calls on to it
     pub(crate) embedding: bool,
-    /// Started by the installer (`--from-setup`, or an update's `--after-update 0`): starts again
-    /// through the desktop shell (#414)
+    /// Started by the installer (`--from-setup`, or an update's `--after-update 0`): starts again through the desktop shell (#414)
     pub(crate) from_setup: bool,
 }
 
@@ -75,8 +73,7 @@ pub(crate) fn parse_args() -> Args {
 
 /// The command line as text, for reading flags (`--indexd`, `--uninstall`, `--api`, the update
 /// hand-off). `std::env::args` panics on an argument that isn't valid Unicode, such as a folder
-/// whose name has a lone surrogate; here such an argument keeps U+FFFD in its place. The folder
-/// argument itself is read as an `OsString` ([`parse_args`]).
+/// whose name has a lone surrogate; here such an argument keeps U+FFFD in its place. The folder argument itself is read as an `OsString` ([`parse_args`]).
 pub(crate) fn text_args() -> Vec<String> {
     text_args_from(std::env::args_os())
 }
@@ -116,8 +113,7 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
             Some("--quit") => args.quit = true,
             Some("--background") => args.background = true,
             // Win+E's registration (platform/windows/folder_handler.rs). It used to open Home; now
-            // Win+E starts like Arke itself, last tabs included (#73). The name stays: it is in the
-            // registry.
+            // Win+E starts like Arke itself, last tabs included (#73). The name stays: it is in the registry.
             Some("--home") => {}
             Some("--restore-explorer") => args.restore_explorer = true,
             Some(NEW_WINDOW_ARG) => args.new_window = true,
@@ -129,12 +125,10 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
                     .map(|text| text.trim().to_owned())
                     .filter(|text| !text.is_empty());
             }
-            // Started again without RedirectionGuard (`platform/src/windows/redirection_guard.rs`):
-            // nothing to do.
+            // Started again without RedirectionGuard (`platform/src/windows/redirection_guard.rs`): nothing to do.
             Some(platform::sys::RELAUNCHED_ARG) => {}
             Some(platform::sys::FROM_SETUP_ARG) => args.from_setup = true,
-            // Just updated: the old process's pid follows (already waited for at the start of
-            // app_main); 0 from the installer, which started this copy.
+            // Just updated: the old process's pid follows (already waited for at the start of app_main); 0 from the installer, which started this copy.
             Some(update::AFTER_UPDATE_ARG) => {
                 if it.next().is_some_and(|pid| pid == "0") {
                     args.from_setup = true;
@@ -158,8 +152,7 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
 /// A folder argument as the shell passes it. The registered command is `"arke.exe" "%1"`, and for a
 /// drive root `%1` ends in a backslash (`"C:\"`), which the command line rules read as an escaped
 /// quote: the argument arrives as `C:"`, with whatever came after it on the line (PowerShell's
-/// `Start-Process` leaves a space there). No path has a quote in it, so it goes with the rest, and
-/// the backslash comes back.
+/// `Start-Process` leaves a space there). No path has a quote in it, so it goes with the rest, and the backslash comes back.
 #[cfg(windows)]
 pub(crate) fn path_arg(arg: &std::ffi::OsStr) -> PathBuf {
     let mut units: Vec<u16> = platform::sys::os_str_to_wide(arg);
@@ -173,8 +166,7 @@ pub(crate) fn path_arg(arg: &std::ffi::OsStr) -> PathBuf {
 }
 
 /// A folder argument: other systems pass arguments whole, with no quoting rules to undo, and its
-/// bytes stay as they are. On Linux a launcher may pass a `file://` URI (a desktop entry's `%U`,
-/// as when Arke opens folders): its path.
+/// bytes stay as they are. On Linux a launcher may pass a `file://` URI (a desktop entry's `%U`, as when Arke opens folders): its path.
 #[cfg(not(windows))]
 fn path_arg(arg: &std::ffi::OsStr) -> PathBuf {
     // The desktop entry's `%U` hands over `file://` URIs.

@@ -1,6 +1,5 @@
 //! Comparing the folders of the two panes: what the other folder lacks, which file is newer, which
-//! differs in size, and, when asked for, which files of the same size and time differ in their
-//! contents.
+//! differs in size, and, when asked for, which files of the same size and time differ in their contents.
 //!
 //! Only the two folders themselves are compared here: a folder that both sides have is equal,
 //! unless the caller knows from a walk of the subfolders ([`crate::treecompare`]) that something
@@ -20,8 +19,7 @@ use crate::Entry;
 /// copy on a USB stick would otherwise look older or newer than its original.
 pub const TIME_SLACK_MS: i64 = 2_000;
 
-/// What an item is, seen from the other folder. An item that the other folder has as it is gets
-/// no mark.
+/// What an item is, seen from the other folder. An item that the other folder has as it is gets no mark.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Mark {
     /// The other folder has no item of that name.
@@ -36,8 +34,7 @@ pub enum Mark {
     KindDiffers,
     /// Same size and time, other contents (known only after a contents check).
     ContentDiffers,
-    /// A folder both sides have, with something inside it that differs (known only when the
-    /// subfolders are compared).
+    /// A folder both sides have, with something inside it that differs (known only when the subfolders are compared).
     DiffersInside,
 }
 
@@ -46,8 +43,7 @@ impl Mark {
     /// not the same. An older file is not (copying it would replace the newer one), nor a file
     /// against a folder (neither can replace the other), nor a folder that differs inside:
     /// copying it whole would merge it into the other one, and the copy would ask about every
-    /// file both have, older ones included, where "replace all" puts an older file over a newer
-    /// one. Its differences are selected inside it.
+    /// file both have, older ones included, where "replace all" puts an older file over a newer one. Its differences are selected inside it.
     pub fn worth_copying(self) -> bool {
         !matches!(self, Self::Older | Self::KindDiffers | Self::DiffersInside)
     }
@@ -86,8 +82,7 @@ fn entry_modified_ms(time: Option<SystemTime>) -> i64 {
 
 /// The key two names meet on: the name in lower case, as Windows does not tell "Photo.JPG" from
 /// "photo.jpg" in one folder. Nothing else is folded: "kır.txt" and "kir.txt" are two files for
-/// Windows, and so are a composed and a decomposed "é" (NTFS keeps names as they were written,
-/// without normalizing them), so they are two here.
+/// Windows, and so are a composed and a decomposed "é" (NTFS keeps names as they were written, without normalizing them), so they are two here.
 pub fn name_key(name: &str) -> String {
     if name.is_ascii() {
         return name.to_ascii_lowercase();
@@ -95,8 +90,7 @@ pub fn name_key(name: &str) -> String {
     name.chars().flat_map(char::to_lowercase).collect()
 }
 
-/// A finished contents check of one pair of files, kept with the facts it was made on: once a
-/// file changes, it no longer counts.
+/// A finished contents check of one pair of files, kept with the facts it was made on: once a file changes, it no longer counts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ContentCheck {
     /// Size of both files when the check was made.
@@ -164,8 +158,7 @@ pub fn compare(left: &[Item], right: &[Item], checks: &ContentChecks) -> Compari
 }
 
 /// [`compare`], with `inside` saying by [`name_key`] which folders that both sides have differ
-/// inside (from a walk of the subfolders): those get [`Mark::DiffersInside`] on both sides
-/// instead of counting as equal.
+/// inside (from a walk of the subfolders): those get [`Mark::DiffersInside`] on both sides instead of counting as equal.
 pub fn compare_with_inside(
     left: &[Item],
     right: &[Item],
@@ -223,8 +216,7 @@ fn pair_marks(l: &Item, r: &Item, check: Option<&ContentCheck>) -> Option<(Mark,
         (true, false) | (false, true) => return Some((Mark::KindDiffers, Mark::KindDiffers)),
         (false, false) => {}
     }
-    // (an unknown time, as some network and phone folders give, says nothing: only the size is
-    // compared then)
+    // (an unknown time, as some network and phone folders give, says nothing: only the size is compared then)
     if l.modified_ms != 0 && r.modified_ms != 0 {
         let gap = l.modified_ms - r.modified_ms;
         if gap > TIME_SLACK_MS {
@@ -250,8 +242,7 @@ fn pair_marks(l: &Item, r: &Item, check: Option<&ContentCheck>) -> Option<(Mark,
     }
 }
 
-/// A pair of files whose contents are worth reading: same name, size and time, so nothing else
-/// tells them apart.
+/// A pair of files whose contents are worth reading: same name, size and time, so nothing else tells them apart.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContentPair {
     /// Key of both names, as [`name_key`] gives it.
@@ -280,8 +271,7 @@ impl ContentPair {
     }
 }
 
-/// The pairs a contents check reads, leaving out those already checked on the same facts. Empty
-/// files are equal without reading them.
+/// The pairs a contents check reads, leaving out those already checked on the same facts. Empty files are equal without reading them.
 pub fn content_pairs(left: &[Item], right: &[Item], checks: &ContentChecks) -> Vec<ContentPair> {
     let right_by_key: HashMap<String, &Item> =
         right.iter().map(|i| (name_key(i.name), i)).collect();
@@ -351,8 +341,7 @@ fn fill(r: &mut dyn Read, buf: &mut [u8]) -> std::io::Result<usize> {
     Ok(n)
 }
 
-/// Whether two files have the same contents (see [`same_reader`]). Files of other sizes are told
-/// apart without reading them.
+/// Whether two files have the same contents (see [`same_reader`]). Files of other sizes are told apart without reading them.
 pub fn same_content(
     a: &Path,
     b: &Path,
@@ -486,8 +475,7 @@ mod tests {
         assert_eq!(c.right.get("x"), Some(Mark::KindDiffers));
         assert_eq!(c.left.get("d"), None);
         assert_eq!(c.left.summary.differs, 1);
-        // a file cannot replace a folder, nor a folder a file: neither side is one to select for
-        // copying
+        // a file cannot replace a folder, nor a folder a file: neither side is one to select for copying
         assert!(!Mark::KindDiffers.worth_copying());
         assert!(Mark::Differs.worth_copying());
     }
@@ -537,8 +525,7 @@ mod tests {
 
     #[test]
     fn a_composed_and_a_decomposed_name_are_two_files() {
-        // NTFS keeps both in one folder: "é" composed on one side, decomposed (as a Mac writes it)
-        // on the other
+        // NTFS keeps both in one folder: "é" composed on one side, decomposed (as a Mac writes it) on the other
         let c = compare(
             &[file("résumé.pdf", 5, T)],
             &[file("re\u{301}sume\u{301}.pdf", 5, T)],
@@ -575,8 +562,7 @@ mod tests {
         assert_eq!(c.left.summary.differs, 1);
         // checked pairs are not read again
         assert!(content_pairs(&left, &right, &checks).is_empty());
-        // the file changed (same size, another time within the slack): the old answer no longer
-        // counts, and it is read again
+        // the file changed (same size, another time within the slack): the old answer no longer counts, and it is read again
         let left = [file("a.bin", 5, T + 1_000), file("b.bin", 5, T)];
         assert_eq!(compare(&left, &right, &checks).left.get("a.bin"), None);
         assert_eq!(content_pairs(&left, &right, &checks).len(), 1);

@@ -4,8 +4,7 @@ use super::*;
 use crate::explorer::PreviewBody;
 use gpui::px;
 
-/// A file with a long name, a type label longer than a narrow value column, a size and both
-/// dates.
+/// A file with a long name, a type label longer than a narrow value column, a size and both dates.
 fn long_file() -> Entry {
     let at = SystemTime::UNIX_EPOCH + Duration::from_secs(1_790_000_000);
     Entry::new(
@@ -18,8 +17,7 @@ fn long_file() -> Entry {
     .with_created(Some(at))
 }
 
-/// The preview pane's Info list as a screen reader reads it: each row's label and value, in
-/// order. A row is read as one line, "Size: 12 B".
+/// The preview pane's Info list as a screen reader reads it: each row's label and value, in order. A row is read as one line, "Size: 12 B".
 pub(super) fn info_rows(cx: &mut VisualTestContext) -> Vec<(String, String)> {
     screen::connect(cx);
     screen::Screen::read(cx)
@@ -51,8 +49,7 @@ fn labels(rows: &[(String, String)]) -> Vec<&str> {
 }
 
 /// A file lists its type, size and both dates, and a narrow pane (its narrowest, 220 px) shows
-/// all of each: the name takes a line of its own above the actions and wraps, and values wrap
-/// instead of ending in "…".
+/// all of each: the name takes a line of its own above the actions and wraps, and values wrap instead of ending in "…".
 #[gpui::test]
 fn narrow_preview_pane_shows_every_detail_in_full(cx: &mut TestAppContext) {
     let entry = long_file();
@@ -87,8 +84,7 @@ fn narrow_preview_pane_shows_every_detail_in_full(cx: &mut TestAppContext) {
     assert_eq!(rows[2].1, "2026-01-01 00:00");
     assert_eq!(rows[4].1, r"C:\p");
 
-    // The name is wider than the pane: it wraps over several lines, and the actions, which no
-    // longer fit beside it, sit on the line below.
+    // The name is wider than the pane: it wraps over several lines, and the actions, which no longer fit beside it, sit on the line below.
     let name = bounds(cx, "pane-name");
     assert!(
         name.size.height >= px(30.),
@@ -109,8 +105,7 @@ fn narrow_preview_pane_shows_every_detail_in_full(cx: &mut TestAppContext) {
     assert!(kind.right() <= name.right() + px(1.), "inside the pane");
 }
 
-/// A short window: the preview gives up height so the name and every detail below it stay inside
-/// the window (they were pushed off its bottom edge).
+/// A short window: the preview gives up height so the name and every detail below it stay inside the window (they were pushed off its bottom edge).
 #[gpui::test]
 fn a_short_window_keeps_the_details_on_screen(cx: &mut TestAppContext) {
     let at = SystemTime::UNIX_EPOCH + Duration::from_secs(1_790_000_000);
@@ -185,8 +180,7 @@ fn wide_preview_pane_keeps_the_name_beside_the_actions(cx: &mut TestAppContext) 
     assert!(!labels(&rows).contains(&t!("col.created").as_ref()));
 }
 
-/// A search hit that came without a creation time gets it from a stat off the UI thread (the
-/// fake file system asserts that), so its Info list has the row too.
+/// A search hit that came without a creation time gets it from a stat off the UI thread (the fake file system asserts that), so its Info list has the row too.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_search_hit_reads_its_creation_time(cx: &mut TestAppContext) {
@@ -228,8 +222,7 @@ fn a_search_hit_reads_its_creation_time(cx: &mut TestAppContext) {
     );
 }
 
-/// Quick Look keeps the whole card for the preview: no details list beside the stage; the title
-/// bar's line under the name carries type, size and modified.
+/// Quick Look keeps the whole card for the preview: no details list beside the stage; the title bar's line under the name carries type, size and modified.
 #[gpui::test]
 fn quick_look_keeps_the_whole_card_for_the_preview(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -245,8 +238,7 @@ fn quick_look_keeps_the_whole_card_for_the_preview(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("pane-info-value-0").is_none());
 }
 
-/// A video shows a frame in the preview pane, as in the icons view, without the frame's size as
-/// its dimensions.
+/// A video shows a frame in the preview pane, as in the icons view, without the frame's size as its dimensions.
 #[gpui::test]
 fn a_video_previews_a_frame(cx: &mut TestAppContext) {
     let dir = r"C:\clips";
@@ -403,8 +395,7 @@ fn a_jpeg_xl_picture_previews_with_its_own_size(cx: &mut TestAppContext) {
     assert_eq!(info_value(cx, &t!("preview.dimensions")), None);
 }
 
-/// Put a video into the loading state (past the grace period) and keep the real load from
-/// replacing it.
+/// Put a video into the loading state (past the grace period) and keep the real load from replacing it.
 fn video_loading(view: &Entity<Explorer>, cx: &mut VisualTestContext) {
     let preview = view.read_with(cx, |v, _| v.preview.clone());
     preview.update(cx, |p, cx| {
@@ -437,8 +428,7 @@ fn video_folder(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestCo
     (view, cx)
 }
 
-/// While a video's frame loads, the side pane shows the picture-style placeholder filling the
-/// media frame, not the text-line skeleton.
+/// While a video's frame loads, the side pane shows the picture-style placeholder filling the media frame, not the text-line skeleton.
 #[gpui::test]
 fn a_loading_video_shows_the_picture_placeholder_in_the_pane(cx: &mut TestAppContext) {
     let (view, cx) = video_folder(cx);
@@ -517,8 +507,7 @@ fn a_folder_keeps_its_details_beside_its_contents(cx: &mut TestAppContext) {
 }
 
 /// A previewed folder lists what its own listing would: dot names only while they don't count as
-/// hidden or hidden items are shown, and protected system files only with their own setting. It is
-/// listed again when the settings change.
+/// hidden or hidden items are shown, and protected system files only with their own setting. It is listed again when the settings change.
 #[gpui::test]
 fn a_previewed_folder_hides_what_the_list_would(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -621,8 +610,7 @@ fn a_previewed_folder_lists_its_total_size(cx: &mut TestAppContext) {
         vec![Entry::new("b.bin", EntryKind::File, 1000, None, 0)],
     );
     // Hung before the window opens: the list's own walk (on by default until it is turned off
-    // below) would otherwise have measured "docs" at once and left its size in the cache, which
-    // the pane's walk then takes without reading anything.
+    // below) would otherwise have measured "docs" at once and left its size in the cache, which the pane's walk then takes without reading anything.
     fs.hang(&sub);
     let (view, cx) = setup(cx, Arc::clone(&fs), Arc::new(FakeShell::default()), r"C:\p");
     wait_until(cx, &view, "load", loaded(r"C:\p"));
@@ -657,8 +645,7 @@ fn a_previewed_folder_lists_its_total_size(cx: &mut TestAppContext) {
         Some(arke_core::format::format_size(7).as_str()),
         "the folder's late result doesn't land on the file"
     );
-    // Back on the folder: worked out meanwhile (the list's walk, started before its sizes were
-    // turned off, went on once released), so it shows without asking.
+    // Back on the folder: worked out meanwhile (the list's walk, started before its sizes were turned off, went on once released), so it shows without asking.
     cx.simulate_keystrokes("up");
     wait_info(cx, &size, &arke_core::format::format_size(1005));
 }

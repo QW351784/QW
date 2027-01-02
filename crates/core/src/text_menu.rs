@@ -1,8 +1,7 @@
 //! Input-box context menu rules: whether each text command is offered for a box depends on
 //! whether it can be edited, whether it is masked, and whether it has a selection.
 //!
-//! Ported from RustyFiles `rf-app/src/text_menu.rs` (MIT). The GPUI menu, focus return and action
-//! dispatch stay in the app.
+//! Ported from RustyFiles `rf-app/src/text_menu.rs` (MIT). The GPUI menu, focus return and action dispatch stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -17,8 +16,7 @@ pub struct Offer {
     pub paste: bool,
 }
 
-/// What the menu offers for a box: whether it can be changed, whether it is masked, and whether
-/// it has a selection that may be copied.
+/// What the menu offers for a box: whether it can be changed, whether it is masked, and whether it has a selection that may be copied.
 #[must_use]
 pub fn offers(editable: bool, masked: bool, selected: bool) -> Offer {
     let copy = selected && !masked;

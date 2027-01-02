@@ -2,14 +2,11 @@
 //!
 //! Candidates are recent folders, known locations and open tabs, fuzzy-matched as paths
 //! (`arke_core::filter::rank_paths`, pure computation). When the query looks like a path (`:`, `\`,
-//! `%`, `~`, ...), the first row is "go to this path". The filesystem is never touched; navigation
-//! handles missing paths.
+//! `%`, `~`, ...), the first row is "go to this path". The filesystem is never touched; navigation handles missing paths.
 //!
-//! Enter opens a new tab (or switches to an already open one); Shift+Enter opens in a split beside
-//! the current tab; Esc closes.
+//! Enter opens a new tab (or switches to an already open one); Shift+Enter opens in a split beside the current tab; Esc closes.
 //!
-//! Finding files (including this PC) is the search box's job (`explorer/scope.rs`); this is
-//! locations only.
+//! Finding files (including this PC) is the search box's job (`explorer/scope.rs`); this is locations only.
 //!
 //! Ctrl+Shift+P opens the same box with ">" typed, which makes it search commands (`commands.rs`)
 //! instead; Enter runs the highlighted one. Deleting the ">" goes back to folders.
@@ -211,8 +208,7 @@ impl LocationPalette {
         self.command_mode
     }
 
-    /// Rebuilds the quick-jump rows from local candidates and the latest indexed hits, then
-    /// starts a background disk-index query for the typed text.
+    /// Rebuilds the quick-jump rows from local candidates and the latest indexed hits, then starts a background disk-index query for the typed text.
     fn refresh_quick(&mut self, query: &str, cx: &mut Context<Self>) {
         self.rebuild_quick(query, cx);
         self.search_seq = self.search_seq.wrapping_add(1);
@@ -459,8 +455,7 @@ impl LocationPalette {
             .gap(theme::s_12())
             .rounded(theme::r_8())
             .cursor_pointer()
-            // The panel owns the keyboard, so the highlighted row looks like a focused list's
-            // selection: the accent wash.
+            // The panel owns the keyboard, so the highlighted row looks like a focused list's selection: the accent wash.
             .when(on, |d| d.bg(theme::list_selection(true)))
             .when(!on, |d| d.hover(|s| s.bg(theme::wash())))
             .child(icon)
@@ -480,8 +475,7 @@ impl LocationPalette {
                             .child(name),
                     )
                     .children(parent.map(|parent| {
-                        // Parent folder: dimmer than the name and truncated first when space is
-                        // short (keeping the end).
+                        // Parent folder: dimmer than the name and truncated first when space is short (keeping the end).
                         div()
                             .flex_1()
                             .min_w_0()
@@ -560,8 +554,7 @@ impl LocationPalette {
     }
 }
 
-/// Row text: path split into bold name plus dim parent folder, so the folder is recognizable
-/// without scanning a long path.
+/// Row text: path split into bold name plus dim parent folder, so the folder is recognizable without scanning a long path.
 fn row_text(row: &Row, mark: HighlightStyle) -> (StyledText, Option<StyledText>) {
     let label = &row.candidate.label;
     if row.candidate.source == Source::Command {
@@ -584,8 +577,7 @@ fn row_text(row: &Row, mark: HighlightStyle) -> (StyledText, Option<StyledText>)
     )
 }
 
-/// Byte offset where the name starts and where the parent ends (separator excluded). Drive roots
-/// (`C:\`) and single-segment text are all name.
+/// Byte offset where the name starts and where the parent ends (separator excluded). Drive roots (`C:\`) and single-segment text are all name.
 fn split_label(label: &str) -> (usize, usize) {
     let trimmed = label.trim_end_matches(['\\', '/']);
     match trimmed.rfind(['\\', '/']) {

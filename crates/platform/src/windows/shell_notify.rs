@@ -4,8 +4,7 @@
 //! What Arke does itself (fast move, fast copy, fast recycle, permanent delete, renames and new
 //! items past `MAX_PATH`, folders a move emptied and removes, folders made back for an undo or a
 //! restore) is reported here with `SHChangeNotify`, once it is done, on the thread that did it: a
-//! file operation thread, never the UI thread. `SHCNF_FLUSHNOWAIT` hands each notice over without
-//! waiting for the windows to handle it.
+//! file operation thread, never the UI thread. `SHCNF_FLUSHNOWAIT` hands each notice over without waiting for the windows to handle it.
 //!
 //! Up to [`EACH_MAX`] items are reported one by one; past that each folder that changed is
 //! reported once (`SHCNE_UPDATEDIR`), so a batch of thousands costs a handful of calls.
@@ -18,8 +17,7 @@
 //! (`ReadDirectoryChangesW`) see only the change itself, as before. Arke hears two kinds back:
 //! `SHCNE_RENAMEFOLDER` everywhere (`devnotify.rs`, a tab following its folder), which a folder
 //! moved here sent before too, as the copy engine sends it; and, while a pane shows a cloud folder,
-//! the item notices about that one folder (`folder_visit.rs`), where a burst of them makes one
-//! relist, as an operation through the engine already did.
+//! the item notices about that one folder (`folder_visit.rs`), where a burst of them makes one relist, as an operation through the engine already did.
 
 use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
@@ -130,8 +128,7 @@ impl Notice {
     }
 }
 
-/// The notices that report `changes`: each item's own up to [`EACH_MAX`] items, else each folder
-/// they changed once, in the order first seen.
+/// The notices that report `changes`: each item's own up to [`EACH_MAX`] items, else each folder they changed once, in the order first seen.
 #[must_use]
 pub fn notices(changes: &[Change]) -> Vec<Notice> {
     if changes.len() > EACH_MAX {
@@ -203,8 +200,7 @@ pub fn tell(changes: &[Change]) {
     }
 }
 
-/// Changes collected while an operation runs, told to the shell ([`tell`]) when this is dropped,
-/// also when the operation stops early on an error.
+/// Changes collected while an operation runs, told to the shell ([`tell`]) when this is dropped, also when the operation stops early on an error.
 #[derive(Debug, Default)]
 pub struct Pending(Vec<Change>);
 
@@ -236,8 +232,7 @@ pub fn tell_updated(paths: &[PathBuf]) {
 }
 
 /// Makes the folder `path`, with any missing above it, and tells the shell about the topmost one
-/// made, so a window on the folder above it shows it. Nothing is done when `path` is there or
-/// can't be looked at. Background thread.
+/// made, so a window on the folder above it shows it. Nothing is done when `path` is there or can't be looked at. Background thread.
 pub fn make_folders(path: &Path) -> std::io::Result<()> {
     let missing = |p: &Path| {
         std::fs::symlink_metadata(verbatim(p))
@@ -273,8 +268,7 @@ fn send(notice: &Notice) {
         .new
         .as_deref()
         .map(|new| arke_core::wide(shell_form(new).as_os_str()));
-    // SAFETY: NUL-terminated paths that outlive the call; FLUSHNOWAIT returns without waiting
-    // for the windows told.
+    // SAFETY: NUL-terminated paths that outlive the call; FLUSHNOWAIT returns without waiting for the windows told.
     unsafe {
         SHChangeNotify(
             notice.event.id(),

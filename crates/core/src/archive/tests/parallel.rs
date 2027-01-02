@@ -1,10 +1,8 @@
-//! Zip extraction on several threads (`zip_parallel`): the same tree, summary and conflicts as
-//! entry by entry, and Cancel leaves no part of a file behind.
+//! Zip extraction on several threads (`zip_parallel`): the same tree, summary and conflicts as entry by entry, and Cancel leaves no part of a file behind.
 //!
 //! Every file written costs a create (and a virus scan) on a disk the whole test run shares, so
 //! the zips are only as big as the point needs: enough files for four threads
-//! (`FILES_PER_WORKER` each and more), and files bigger than one copy buffer where Cancel must
-//! land inside them.
+//! (`FILES_PER_WORKER` each and more), and files bigger than one copy buffer where Cancel must land inside them.
 
 use super::*;
 
@@ -32,8 +30,7 @@ fn make_zip_with(
     zip.finish().unwrap();
 }
 
-/// Everything under `root`: relative path (with `/`) and the file's bytes (`None` for a folder),
-/// sorted.
+/// Everything under `root`: relative path (with `/`) and the file's bytes (`None` for a folder), sorted.
 fn tree(root: &Path) -> Vec<(String, Option<Vec<u8>>)> {
     fn walk(root: &Path, dir: &Path, out: &mut Vec<(String, Option<Vec<u8>>)>) {
         for entry in fs::read_dir(dir).unwrap() {
@@ -138,8 +135,7 @@ fn many_small_files_extract_to_the_same_tree_on_several_threads() {
 fn cancelling_on_several_threads_leaves_only_whole_files() {
     let sb = Sandbox::new("unzip-parallel-cancel");
     let zip = sb.0.join("big.zip");
-    // Each file takes several 256 KB buffers, so Cancel lands inside files. Stored, so making
-    // the zip costs no compressing.
+    // Each file takes several 256 KB buffers, so Cancel lands inside files. Stored, so making the zip costs no compressing.
     let files: Vec<(String, Vec<u8>)> = (0..32u32)
         .map(|i| {
             let body: Vec<u8> = (0..600_000u32)

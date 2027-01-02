@@ -20,8 +20,7 @@ use super::{StageGuard, stage_dir};
 const UNREAD: Duration = Duration::from_secs(10);
 
 /// One pass over the archives the files are in. Each is ready as it comes out, so a program gets
-/// the first ones while the others are still being decoded. Stopped, and its files deleted, when
-/// this is dropped.
+/// the first ones while the others are still being decoded. Stopped, and its files deleted, when this is dropped.
 pub(super) struct Unpacking {
     shared: Arc<Shared>,
     folder: PathBuf,

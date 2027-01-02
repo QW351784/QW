@@ -1,5 +1,4 @@
-//! Command line for the background service on Linux: `arke --indexd <command>`, or the
-//! standalone `arke-indexd <command>` in development.
+//! Command line for the background service on Linux: `arke --indexd <command>`, or the standalone `arke-indexd <command>` in development.
 //!
 //! ```text
 //! arke-indexd install --user <uid>   install, or add a user (root)
@@ -29,8 +28,7 @@ fn value<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
-/// Runs one command. `prefix` is `--indexd` in Arke's own program (written into the unit on
-/// install), `None` for the standalone `arke-indexd`.
+/// Runs one command. `prefix` is `--indexd` in Arke's own program (written into the unit on install), `None` for the standalone `arke-indexd`.
 pub fn run(args: Vec<String>, prefix: Option<&'static str>) -> ExitCode {
     let Some(command) = args.first() else {
         return fail("usage: arke-indexd install --user <uid> | uninstall | console | unit");
@@ -81,8 +79,7 @@ pub fn run(args: Vec<String>, prefix: Option<&'static str>) -> ExitCode {
 
 /// Runs the service until systemd (or Ctrl+C) stops it, then saves the journals.
 fn serve(config: Config) -> ExitCode {
-    // Both before any thread: the mount namespace is the process's, and the signals are
-    // blocked in every thread, to be taken by this one alone.
+    // Both before any thread: the mount namespace is the process's, and the signals are blocked in every thread, to be taken by this one alone.
     if let Err(err) = service::own_mounts() {
         return fail(&format!("can't have mounts of its own: {err}"));
     }

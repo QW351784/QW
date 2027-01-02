@@ -10,8 +10,7 @@
 //! * letting go of Alt chooses.
 //!
 //! TWO MODES. `Held` is the real chord: the user holds Alt, so letting go chooses. `Sticky` is the
-//! switcher opened by a command or by a function call, with no Alt held: Tab, the arrows, Enter
-//! and Escape work without it and releasing Alt means nothing.
+//! switcher opened by a command or by a function call, with no Alt held: Tab, the arrows, Enter and Escape work without it and releasing Alt means nothing.
 //!
 //! WHAT THE HOOK MUST DO WITH AN ANSWER. `swallow` says the key must not reach the program in
 //! front. A modifier's release is never swallowed: the system would think the key is still down.
@@ -26,8 +25,7 @@
 pub enum Key {
     /// Tab.
     Tab,
-    /// The key above Tab (scan code 0x29, the back quote on a US keyboard; found by its place,
-    /// not by what the layout types on it): "windows of this app".
+    /// The key above Tab (scan code 0x29, the back quote on a US keyboard; found by its place, not by what the layout types on it): "windows of this app".
     Grave,
     /// Left arrow.
     Left,
@@ -42,8 +40,7 @@ pub enum Key {
     /// Escape.
     Escape,
     /// W or Delete: ask the selected window to close and stay open for the next. Delete is what
-    /// Windows' own switcher takes; W is the key of "close this tab", and Ctrl is not looked
-    /// at, so with Alt held both W and Ctrl+W do it.
+    /// Windows' own switcher takes; W is the key of "close this tab", and Ctrl is not looked at, so with Alt held both W and Ctrl+W do it.
     Close,
     /// Either Alt key.
     Alt,
@@ -73,8 +70,7 @@ pub struct KeyInput {
     pub shift: bool,
     /// Alt is down (the hook's `LLKHF_ALTDOWN`). Meaningless for the Alt key's own events.
     pub alt: bool,
-    /// The event was sent by a program (`LLKHF_INJECTED`), not typed: the chord ignores those
-    /// (it would answer its own taps).
+    /// The event was sent by a program (`LLKHF_INJECTED`), not typed: the chord ignores those (it would answer its own taps).
     pub injected: bool,
 }
 
@@ -143,8 +139,7 @@ pub enum Dir {
 /// What the chord asks the switcher to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Effect {
-    /// Show the switcher (the first step is part of it: forward selects the window used before,
-    /// backwards the oldest).
+    /// Show the switcher (the first step is part of it: forward selects the window used before, backwards the oldest).
     Open {
         /// Which windows to show.
         scope: Scope,
@@ -173,8 +168,7 @@ pub struct Reaction {
     pub swallow: bool,
     /// What the switcher does, if anything.
     pub effect: Option<Effect>,
-    /// Send one harmless key before releasing Alt: a lone Alt release lights up the front
-    /// program's menu bar after keys were swallowed under Alt.
+    /// Send one harmless key before releasing Alt: a lone Alt release lights up the front program's menu bar after keys were swallowed under Alt.
     pub mask_alt: bool,
 }
 
@@ -205,8 +199,7 @@ enum State {
 pub struct Chord {
     state: State,
     /// Keys whose press was swallowed, one bit each (see [`Key::bit`]): their release is swallowed
-    /// too (a release with no press confuses programs). A set of bits and not a list: pushing to
-    /// a list allocates, in a hook callback.
+    /// too (a release with no press confuses programs). A set of bits and not a list: pushing to a list allocates, in a hook callback.
     swallowed: u16,
     /// A key was swallowed while Alt was down: the next Alt release needs the mask key.
     tainted: bool,
@@ -241,14 +234,12 @@ impl Chord {
     }
 
     /// The switcher was closed by something else (a click on a card, losing the foreground): the
-    /// chord forgets it was open. The keys it swallowed stay in the set: their releases are
-    /// still swallowed (a release must follow its press).
+    /// chord forgets it was open. The keys it swallowed stay in the set: their releases are still swallowed (a release must follow its press).
     pub fn closed_elsewhere(&mut self) {
         self.state = State::Closed;
     }
 
-    /// The chord is open and the user is holding Alt (the real chord; not the sticky one a
-    /// command opens).
+    /// The chord is open and the user is holding Alt (the real chord; not the sticky one a command opens).
     #[must_use]
     pub fn is_open_held(&self) -> bool {
         matches!(self.state, State::Open { held: true })

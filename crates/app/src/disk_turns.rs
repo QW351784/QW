@@ -60,8 +60,7 @@ impl DiskTurns {
 
     /// The turn reads of the file at `path` take: its volume's, held around each read, when the
     /// disk seeks; `None` when reads there may run side by side (a solid-state disk, a volume not
-    /// known). Background thread: the first time a volume is seen, and a minute after, the system
-    /// is asked about its disk.
+    /// known). Background thread: the first time a volume is seen, and a minute after, the system is asked about its disk.
     pub(crate) fn turn(&self, path: &Path) -> Option<Arc<Mutex<()>>> {
         let root = {
             let state = self.state.lock();

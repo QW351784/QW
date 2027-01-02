@@ -1,14 +1,11 @@
-//! Photo EXIF: date taken, camera, lens, exposure. Reads only the fields the preview
-//! shows; not a full EXIF parser.
+//! Photo EXIF: date taken, camera, lens, exposure. Reads only the fields the preview shows; not a full EXIF parser.
 //!
 //! Input is raw TIFF-structured data (from `image`'s `exif_metadata()`; a JPEG
-//! `Exif\0\0` prefix is stripped). GPS is skipped on purpose so the preview never shows
-//! where a photo was taken. Corrupt fields are skipped, never a panic.
+//! `Exif\0\0` prefix is stripped). GPS is skipped on purpose so the preview never shows where a photo was taken. Corrupt fields are skipped, never a panic.
 //!
 //! The same reader finds what the photo wall needs (#289: [`summary`], the shape and the day a
 //! picture was taken) and where a camera's raw file keeps its JPEG previews (#333,
-//! [`jpeg_candidates`]). Camera raw files are TIFF files with their own signatures (Olympus `IIRO`,
-//! Panasonic `IIU`), which are read the same way.
+//! [`jpeg_candidates`]). Camera raw files are TIFF files with their own signatures (Olympus `IIRO`, Panasonic `IIU`), which are read the same way.
 
 /// Formatted capture info for the preview.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -71,8 +68,7 @@ pub struct CaptureDate {
 }
 
 impl CaptureDate {
-    /// EXIF's `2026:05:01 13:22:10` (or with dashes); `None` for a blank date (`0000:00:00`, as
-    /// cameras without a clock write) or one that can't be.
+    /// EXIF's `2026:05:01 13:22:10` (or with dashes); `None` for a blank date (`0000:00:00`, as cameras without a clock write) or one that can't be.
     pub fn parse(raw: &str) -> Option<Self> {
         let bytes = raw.as_bytes();
         if bytes.len() < 10 || !matches!(bytes[4], b':' | b'-') || !matches!(bytes[7], b':' | b'-')
@@ -87,16 +83,14 @@ impl CaptureDate {
     }
 }
 
-/// What a TIFF or EXIF block says about a picture's shape and day (#289): enough to lay it out
-/// before it is decoded.
+/// What a TIFF or EXIF block says about a picture's shape and day (#289): enough to lay it out before it is decoded.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Summary {
     /// EXIF orientation, 1 to 8 (5 to 8 turn the picture sideways).
     pub orientation: Option<u16>,
     /// The day it was taken.
     pub taken: Option<CaptureDate>,
-    /// Width and height as stored, before the orientation turns them: EXIF's pixel size, else
-    /// the largest picture the directories describe.
+    /// Width and height as stored, before the orientation turns them: EXIF's pixel size, else the largest picture the directories describe.
     pub size: Option<(u32, u32)>,
 }
 
@@ -265,8 +259,7 @@ fn find(fields: &[(u16, Field)], tag: u16) -> Option<Field> {
 pub fn parse(raw: &[u8]) -> Option<PhotoInfo> {
     let tiff = Tiff::open(raw)?;
     let ifd0 = tiff.ifd(tiff.first_ifd()?);
-    // A block holding the Exif fields themselves in its first directory (a Canon CR3's `CMT2`)
-    // has no pointer to them.
+    // A block holding the Exif fields themselves in its first directory (a Canon CR3's `CMT2`) has no pointer to them.
     let exif = if find(&ifd0, EXIF_IFD).is_some() {
         tiff.sub_ifd(&ifd0, EXIF_IFD)
     } else {
@@ -316,8 +309,7 @@ pub fn parse(raw: &[u8]) -> Option<PhotoInfo> {
     (!info.is_empty()).then_some(info)
 }
 
-/// The picture's orientation, day taken and stored size from a TIFF or EXIF block (#289);
-/// `None` when it isn't one. Fields that can't be read are left out.
+/// The picture's orientation, day taken and stored size from a TIFF or EXIF block (#289); `None` when it isn't one. Fields that can't be read are left out.
 pub fn summary(raw: &[u8]) -> Option<Summary> {
     let tiff = Tiff::open(raw)?;
     let ifd0 = tiff.ifd(tiff.first_ifd()?);
@@ -335,8 +327,7 @@ pub fn summary(raw: &[u8]) -> Option<Summary> {
         let h = find(fields, h).and_then(|f| tiff.short(f))?;
         (w > 0 && h > 0).then_some((w, h))
     };
-    // The largest picture the directories describe: a raw file's IFD0 may be a small preview,
-    // its full size in a SubIFD.
+    // The largest picture the directories describe: a raw file's IFD0 may be a small preview, its full size in a SubIFD.
     let largest = || {
         std::iter::once(pair(&ifd0, IMAGE_WIDTH, IMAGE_LENGTH))
             .chain(
@@ -360,8 +351,7 @@ pub fn summary(raw: &[u8]) -> Option<Summary> {
 /// Where a TIFF-structured file (a camera's raw file) keeps JPEG pictures, as (offset, length)
 /// in the file (#333): the JPEG fields and single JPEG strips of IFD0, the directories chained
 /// after it and their SubIFDs, and Panasonic's full-size preview. `head` is the file's start;
-/// directories past it are not seen. Which of them is a viewable preview (not the raw data in a
-/// lossless JPEG) is for the caller to check.
+/// directories past it are not seen. Which of them is a viewable preview (not the raw data in a lossless JPEG) is for the caller to check.
 pub fn jpeg_candidates(head: &[u8]) -> Vec<(u64, u64)> {
     let Some(tiff) = Tiff::open(head) else {
         return Vec::new();
@@ -402,8 +392,7 @@ pub fn jpeg_candidates(head: &[u8]) -> Vec<(u64, u64)> {
 /// The small JPEG a photo's EXIF block carries as its thumbnail (IFD1's `JPEGInterchangeFormat`
 /// and its length, about 160 px on its long side from cameras and phones), as bytes of `raw` (the
 /// block, its `Exif\0\0` prefix skipped or not). Only the directory after IFD0 is looked at, as
-/// EXIF has it. `None` when there is none, or its place lies outside `raw` (a damaged block, or
-/// one cut short) or doesn't start like a JPEG.
+/// EXIF has it. `None` when there is none, or its place lies outside `raw` (a damaged block, or one cut short) or doesn't start like a JPEG.
 pub fn preview_jpeg(raw: &[u8]) -> Option<&[u8]> {
     let tiff = Tiff::open(raw)?;
     let ifd1 = tiff.next_ifd(tiff.first_ifd()?)?;
@@ -460,8 +449,7 @@ pub mod fixtures {
         DATE_TAKEN, EXIF_IFD, EXPOSURE_TIME, F_NUMBER, FOCAL_35MM, ISO, LENS_MODEL, MAKE, MODEL,
     };
 
-    /// Builds a minimal big-endian EXIF: IFD0 with make, model and the Exif IFD pointer;
-    /// the Exif IFD with date, exposure etc.
+    /// Builds a minimal big-endian EXIF: IFD0 with make, model and the Exif IFD pointer; the Exif IFD with date, exposure etc.
     pub fn sample() -> Vec<u8> {
         struct W(Vec<u8>);
         impl W {

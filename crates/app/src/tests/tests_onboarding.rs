@@ -2,8 +2,7 @@
 //! first tab with the recommended values picked, Get started writing them at once and turning
 //! the tab into Home, leaving it changing nothing, each preset setting exactly its settings, the
 //! look applying as it is picked, folder handling and Quick access pins held until Get started,
-//! the keyboard, opening it again from the command palette and Settings, and the What's new
-//! entry after an update.
+//! the keyboard, opening it again from the command palette and Settings, and the What's new entry after an update.
 
 use std::time::{Duration, Instant};
 
@@ -55,8 +54,7 @@ fn click(cx: &mut VisualTestContext, id: &'static str) {
     cx.run_until_parked();
 }
 
-/// The settings without what the window itself records as it goes (its tabs, place and
-/// recent folders), which nothing on the page sets.
+/// The settings without what the window itself records as it goes (its tabs, place and recent folders), which nothing on the page sets.
 fn chosen(cx: &mut VisualTestContext) -> Settings {
     let mut s = settings(cx);
     s.session = crate::settings::Session::default();
@@ -66,8 +64,7 @@ fn chosen(cx: &mut VisualTestContext) -> Settings {
     s
 }
 
-/// `before` as Get started leaves it when nothing else was picked: the page is done, and the
-/// Start menu shortcut counts as offered.
+/// `before` as Get started leaves it when nothing else was picked: the page is done, and the Start menu shortcut counts as offered.
 fn done(mut before: Settings) -> Settings {
     before.onboarding_done = true;
     before.start_menu_offered = true;
@@ -115,8 +112,7 @@ fn wait_for(cx: &mut VisualTestContext, what: &str, done: impl Fn(&mut VisualTes
 }
 
 /// On a first run (and only then) the window's first and only tab is the welcome page, the
-/// keyboard on Get started; Enter writes the recommended values and turns that same tab into
-/// Home, with a note on where the page is found again.
+/// keyboard on Get started; Enter writes the recommended values and turns that same tab into Home, with a note on where the page is found again.
 #[gpui::test]
 fn a_first_run_starts_on_the_welcome_page_and_enter_gets_started(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -155,8 +151,7 @@ fn a_first_run_starts_on_the_welcome_page_and_enter_gets_started(cx: &mut TestAp
 }
 
 /// A first run opened on a folder (`arke <folder>`, another program's request) keeps that
-/// folder: the welcome page opens in a tab of its own beside it, and Get started closes that tab
-/// instead of turning the folder's into Home.
+/// folder: the welcome page opens in a tab of its own beside it, and Get started closes that tab instead of turning the folder's into Home.
 #[gpui::test]
 fn a_first_run_on_a_folder_keeps_the_folder(cx: &mut TestAppContext) {
     let (ws, cx) = start(cx);
@@ -234,8 +229,7 @@ fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
     );
 }
 
-/// Esc leaves the page changing nothing: the tab shows its folder, and the page isn't offered
-/// again.
+/// Esc leaves the page changing nothing: the tab shows its folder, and the page isn't offered again.
 #[gpui::test]
 fn leaving_it_changes_nothing(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -250,8 +244,7 @@ fn leaving_it_changes_nothing(cx: &mut TestAppContext) {
     assert_eq!(chosen(cx), done(before), "nothing else changes");
 }
 
-/// Tab goes down the page from Get started: Customize, then the sections it unfolds; Shift+Tab
-/// comes back up.
+/// Tab goes down the page from Get started: Customize, then the sections it unfolds; Shift+Tab comes back up.
 #[gpui::test]
 fn tab_goes_down_the_page(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -327,8 +320,7 @@ fn each_preset_applies_exactly_its_settings_on_get_started(cx: &mut TestAppConte
     }
 }
 
-/// The look applies as it is picked, as in Settings; a tab position picked here wins over the
-/// preset's (File Explorer's tabs on top).
+/// The look applies as it is picked, as in Settings; a tab position picked here wins over the preset's (File Explorer's tabs on top).
 #[gpui::test]
 fn the_look_applies_as_it_is_picked(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -348,8 +340,7 @@ fn the_look_applies_as_it_is_picked(cx: &mut TestAppContext) {
     assert_eq!(s.density, Density::Compact);
 }
 
-/// Folder handling, the Start menu shortcut and starting with Windows are only written by Get
-/// started, by the same rules as Settings › Integration.
+/// Folder handling, the Start menu shortcut and starting with Windows are only written by Get started, by the same rules as Settings › Integration.
 #[gpui::test]
 fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -379,8 +370,7 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
     assert!(s.autostart && s.start_menu && s.start_menu_offered);
 }
 
-/// Keep File Explorer: nothing is registered, and keeping Arke in the background can be turned
-/// off; it can't while Arke opens folders.
+/// Keep File Explorer: nothing is registered, and keeping Arke in the background can be turned off; it can't while Arke opens folders.
 #[gpui::test]
 fn keep_running_can_only_go_off_without_taking_over(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -472,8 +462,7 @@ fn opens_again_from_the_palette(cx: &mut TestAppContext) {
     assert_eq!(tab_names(cx).len(), 1, "its tab closed");
 }
 
-/// Settings › About › Welcome page opens it again with nothing picked; Get started then
-/// changes nothing, and the Settings tab comes back.
+/// Settings › About › Welcome page opens it again with nothing picked; Get started then changes nothing, and the Settings tab comes back.
 #[gpui::test]
 fn opens_again_from_settings_about(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -496,8 +485,7 @@ fn opens_again_from_settings_about(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), Some(t!("settings.title").into_owned()));
 }
 
-/// Someone who updates gets an entry in What's new, not the page itself; the entry opens it,
-/// and is gone once the page was left.
+/// Someone who updates gets an entry in What's new, not the page itself; the entry opens it, and is gone once the page was left.
 #[gpui::test]
 fn an_update_offers_the_page_in_whats_new(cx: &mut TestAppContext) {
     // Versions with highlights: their pages open by themselves.

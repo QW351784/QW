@@ -1,7 +1,6 @@
 //! Pure state rules for dock attention indicators (taskbar flashes).
 //!
-//! Ported from RustyFiles `rf-win/src/dock/attention.rs` (MIT). The shell hook
-//! thread, registry setting, window visibility checks and dock raise stay in
+//! Ported from RustyFiles `rf-win/src/dock/attention.rs` (MIT). The shell hook thread, registry setting, window visibility checks and dock raise stay in
 //! the app; the message state machine and timing rules are pure.
 
 #![forbid(unsafe_code)]
@@ -39,8 +38,7 @@ pub fn flash_counts(ignored: bool, windows: Option<u32>) -> bool {
 
 /// Applies one shell-hook message to the attention set; `true` when the set changed.
 ///
-/// A window already in front is already seen. A flash after a pause of [`RAISE_FOR`]
-/// starts a new request; one inside it only extends the previous request.
+/// A window already in front is already seen. A flash after a pause of [`RAISE_FOR`] starts a new request; one inside it only extends the previous request.
 pub fn apply<S: BuildHasher>(
     set: &mut std::collections::HashMap<isize, Asked, S>,
     code: usize,

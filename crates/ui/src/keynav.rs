@@ -1,6 +1,5 @@
 //! Moving through a page's controls with the keyboard (#322): Tab and Shift+Tab go from control
-//! to control in the order they are drawn, Space and Enter press the one with the focus, and a
-//! ring shows which one it is while the keyboard is in use.
+//! to control in the order they are drawn, Space and Enter press the one with the focus, and a ring shows which one it is while the keyboard is in use.
 //!
 //! A control joins with [`KeyStop::key_stop`]: it becomes a tab stop (GPUI keeps the order, see
 //! `Window::focus_next`), and GPUI presses it on Space or Enter. The page's Tab action calls
@@ -69,8 +68,7 @@ pub fn prev(window: &mut Window, cx: &mut App) {
     window.refresh();
 }
 
-/// Moves the focus to `handle` (a row of a list the arrow keys move along), and brings it into
-/// view.
+/// Moves the focus to `handle` (a row of a list the arrow keys move along), and brings it into view.
 pub fn focus(handle: &FocusHandle, window: &mut Window, cx: &mut App) {
     REVEAL.set(true);
     window.focus(handle, cx);
@@ -107,8 +105,7 @@ fn step_within(scope: &FocusHandle, forward: bool, window: &mut Window, cx: &mut
     window.refresh();
 }
 
-/// The control at `bounds` has the focus: scrolls the page just enough to show it, if the focus
-/// was moved by key.
+/// The control at `bounds` has the focus: scrolls the page just enough to show it, if the focus was moved by key.
 fn reveal(bounds: Bounds<Pixels>, window: &mut Window, _: &mut App) {
     if !REVEAL.replace(false) {
         return;
@@ -116,8 +113,7 @@ fn reveal(bounds: Bounds<Pixels>, window: &mut Window, _: &mut App) {
     show(bounds, window);
 }
 
-/// Scrolls the page being drawn just enough to show `bounds` (also a row a Settings search went
-/// to, #400). Call while the page is drawn (prepaint).
+/// Scrolls the page being drawn just enough to show `bounds` (also a row a Settings search went to, #400). Call while the page is drawn (prepaint).
 pub fn show(bounds: Bounds<Pixels>, window: &mut Window) {
     let Some(scroll) = VIEW.with_borrow(Clone::clone) else {
         return;
@@ -130,14 +126,12 @@ pub fn show(bounds: Bounds<Pixels>, window: &mut Window) {
         let max = scroll.max_offset().y;
         let y = (offset.y + shift).min(px(0.)).max(-max);
         scroll.set_offset(point(offset.x, y));
-        // This runs while the window draws, when a refresh is ignored: the next frame shows the
-        // page at its new place.
+        // This runs while the window draws, when a refresh is ignored: the next frame shows the page at its new place.
         window.on_next_frame(|window, _| window.refresh());
     }
 }
 
-/// How far to move the content (positive: down) so `item` is inside `view`, `margin` from its
-/// edges where there is room; 0 when it already is.
+/// How far to move the content (positive: down) so `item` is inside `view`, `margin` from its edges where there is room; 0 when it already is.
 pub fn shift_to_show(item: Bounds<Pixels>, view: Bounds<Pixels>, margin: Pixels) -> Pixels {
     let margin = margin.min((view.size.height - item.size.height).max(px(0.)) / 2.);
     if item.top() < view.top() + margin {

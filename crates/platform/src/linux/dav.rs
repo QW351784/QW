@@ -2,8 +2,7 @@
 //! that WinHTTP is on Windows, `arke-remote`'s `http.rs`). The distribution's certificate store and
 //! the environment's proxy apply; a certificate the system doesn't trust is
 //! [`RemoteError::Certificate`], which the app turns into its "allow this server" question, and
-//! plain `http` is sent when the layer above allows it for that place. Blocking; background
-//! threads only.
+//! plain `http` is sent when the layer above allows it for that place. Blocking; background threads only.
 
 use std::io::{self, Read, Write};
 use std::sync::Arc;
@@ -24,8 +23,7 @@ const MAX_REDIRECTS: usize = 5;
 
 /// Where a redirect from `from` to `location` (a URL, `//host/path` or a path on the server)
 /// goes, when it is followed: only within the same scheme, host and port, with the request as it
-/// was, login and all (Windows' `arke_remote::http::redirect_target`). `None` for another server,
-/// another scheme (https to http included) or a relative path.
+/// was, login and all (Windows' `arke_remote::http::redirect_target`). `None` for another server, another scheme (https to http included) or a relative path.
 fn same_server_redirect(from: &str, location: &str) -> Option<String> {
     use ureq::http::Uri;
     let origin: Uri = from.parse().ok()?;
@@ -119,8 +117,7 @@ impl Read for Upload<'_> {
         let want = usize::try_from(self.left).map_or(buf.len(), |left| left.min(buf.len()));
         let read = match self.reader.read(&mut buf[..want]) {
             Ok(0) => {
-                // The source ended before the length it promised: sending on would corrupt
-                // the file on the server.
+                // The source ended before the length it promised: sending on would corrupt the file on the server.
                 self.stopped = Some(RemoteError::Lost);
                 return Err(io::ErrorKind::UnexpectedEof.into());
             }
@@ -273,8 +270,7 @@ impl UreqTransport {
     }
 }
 
-/// The HTTP transport WebDAV uses: ureq with the system's certificates. `None` when it can't be
-/// had (logged).
+/// The HTTP transport WebDAV uses: ureq with the system's certificates. `None` when it can't be had (logged).
 #[must_use]
 pub fn webdav_transport() -> Option<Arc<dyn Transport>> {
     match UreqTransport::new() {
@@ -291,8 +287,7 @@ mod tests {
     use super::*;
     use std::io::{BufRead as _, BufReader};
 
-    /// A redirect is followed to a URL, `//host` or a path on the same scheme, host and port
-    /// only, as on Windows.
+    /// A redirect is followed to a URL, `//host` or a path on the same scheme, host and port only, as on Windows.
     #[test]
     fn redirects_are_followed_within_the_same_server_only() {
         let from = "https://nas.example.com/dav/a/";
@@ -331,8 +326,7 @@ mod tests {
     }
 
     /// A server on this machine answering each request with what `answer` says for its method and
-    /// path, the connection closed after each; the requests are recorded as `METHOD path
-    /// authorization`.
+    /// path, the connection closed after each; the requests are recorded as `METHOD path authorization`.
     fn serve(answer: fn(&str, &str) -> String) -> (String, Arc<parking_lot::Mutex<Vec<String>>>) {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
@@ -379,8 +373,7 @@ mod tests {
     }
 
     /// Against a real server: a redirect on the same server is followed with the login; one to
-    /// another server is the user's to allow (#381), and an upload's comes back as its status;
-    /// a loop stops after [`MAX_REDIRECTS`].
+    /// another server is the user's to allow (#381), and an upload's comes back as its status; a loop stops after [`MAX_REDIRECTS`].
     #[test]
     fn a_webdav_request_follows_redirects_on_its_own_server() {
         let (base, seen) = serve(|_, path| match path {

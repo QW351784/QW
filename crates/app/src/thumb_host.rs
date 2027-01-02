@@ -60,8 +60,7 @@ enum Kind {
     Pdf,
     /// A video's or audio file's details, from the property system; no picture.
     Details,
-    /// What Windows' thumbnail cache holds of an online-only cloud file, running no thumbnail
-    /// provider, so it isn't downloaded for it (#1317).
+    /// What Windows' thumbnail cache holds of an online-only cloud file, running no thumbnail provider, so it isn't downloaded for it (#1317).
     Cached,
     /// Such a file's, from the cache or its sync client's provider, which may still be getting it.
     Cloud,
@@ -95,8 +94,7 @@ struct Reply {
     pdf_missing: bool,
 }
 
-/// What the host says in `why` of a PDF it couldn't draw because Windows has no PDF component
-/// (`pdf_missing` is set from it, host side).
+/// What the host says in `why` of a PDF it couldn't draw because Windows has no PDF component (`pdf_missing` is set from it, host side).
 const PDF_MISSING_WHY: &str = "Windows has no PDF component (class not registered)";
 
 /// Why no answer came about the file itself.
@@ -109,8 +107,7 @@ pub(crate) enum HostError {
 
 // ───────────────────────── Host side ─────────────────────────
 
-/// Entry point of `arke.exe --thumb-host`: answers requests until Arke closes its input or none
-/// comes for [`IDLE`].
+/// Entry point of `arke.exe --thumb-host`: answers requests until Arke closes its input or none comes for [`IDLE`].
 pub(crate) fn run() {
     let (tx, rx) = flume::unbounded::<Request>();
     let _ = std::thread::Builder::new()
@@ -290,8 +287,7 @@ static STATE: OnceLock<Mutex<State>> = OnceLock::new();
 /// client that takes its time (no connection) never holds up the videos on the disk.
 static CLOUD_STATE: OnceLock<Mutex<State>> = OnceLock::new();
 /// The PDF hosts, one per PDF loader thread so PDFs render two at a time as they did in-process;
-/// separate from the video host, so a slow video never holds up PDFs and a stuck PDF never holds
-/// up videos.
+/// separate from the video host, so a slow video never holds up PDFs and a stuck PDF never holds up videos.
 static PDF_STATES: [OnceLock<Mutex<State>>; 2] = [const { OnceLock::new() }; 2];
 /// Which PDF host to wait for when both are busy.
 static PDF_NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -360,8 +356,7 @@ pub(crate) fn pdf_thumbnail(path: &Path, max_side: u32) -> Result<Option<Thumbna
 }
 
 /// A video's or audio file's details (frame size, length, bitrate) from the property system, read
-/// in the video host: a parser that hangs or crashes on the file costs only that file. `Ok(None)`
-/// when nothing is known.
+/// in the video host: a parser that hangs or crashes on the file costs only that file. `Ok(None)` when nothing is known.
 pub(crate) fn media_details(path: &Path) -> Result<Option<MediaDetails>, HostError> {
     let reply = exchange(
         &mut STATE.get_or_init(Mutex::default).lock(),
@@ -435,8 +430,7 @@ fn gave_up_note(kind: Kind, path: &Path, why: Option<&str>) -> (String, String) 
     )
 }
 
-/// Logs a file Windows made no thumbnail of ([`gave_up_note`]), once per run for each source and
-/// type: a folder of such files would otherwise fill the log.
+/// Logs a file Windows made no thumbnail of ([`gave_up_note`]), once per run for each source and type: a folder of such files would otherwise fill the log.
 fn note_gave_up(kind: Kind, path: &Path, why: Option<&str>) {
     let (case, line) = gave_up_note(kind, path, why);
     if GAVE_UP_LOGGED.first(&case) {
@@ -444,8 +438,7 @@ fn note_gave_up(kind: Kind, path: &Path, why: Option<&str>) {
     }
 }
 
-/// Sends one request and waits for its reply; `Ok(None)` when the host stalled on it (and was
-/// ended) or crashed on it twice.
+/// Sends one request and waits for its reply; `Ok(None)` when the host stalled on it (and was ended) or crashed on it twice.
 fn exchange(
     state: &mut State,
     kind: Kind,
@@ -522,8 +515,7 @@ fn exchange(
     Ok(None)
 }
 
-/// The command that starts a host: this exe with [`HOST_ARG`]; in tests the test binary running
-/// only `tests::host_child`.
+/// The command that starts a host: this exe with [`HOST_ARG`]; in tests the test binary running only `tests::host_child`.
 fn host_command() -> std::io::Result<Command> {
     let exe = std::env::current_exe()?;
     let mut command = Command::new(exe);
@@ -602,8 +594,7 @@ pub(crate) mod tests {
     )]
     fn host_child() {
         if std::env::var_os("ARKE_THUMB_HOST_CHILD").is_some() {
-            // The harness has printed "test ... " without a line break: replies start on a line of
-            // their own.
+            // The harness has printed "test ... " without a line break: replies start on a line of their own.
             println!();
             run();
             std::process::exit(0);
@@ -623,8 +614,7 @@ pub(crate) mod tests {
             .and_then(|s| s.lock().host.as_ref().map(|h| h.child.id()))
     }
 
-    /// A file with no thumbnail is logged once per source and type, naming the source and the
-    /// reason; another type, or another source, is another line.
+    /// A file with no thumbnail is logged once per source and type, naming the source and the reason; another type, or another source, is another line.
     #[test]
     fn a_gave_up_note_names_the_source_and_why() {
         let seen = arke_core::once::Seen::new();
@@ -656,8 +646,7 @@ pub(crate) mod tests {
         assert!(ask_for("slow.mp4").unwrap().is_some());
     }
 
-    /// A file the decoder hangs on: given up after the timeout, its host ended, and the next file
-    /// gets a new host.
+    /// A file the decoder hangs on: given up after the timeout, its host ended, and the next file gets a new host.
     #[test]
     fn a_hung_decoder_is_ended_and_the_next_file_still_works() {
         let _serial = SERIAL.lock();
@@ -673,8 +662,7 @@ pub(crate) mod tests {
         assert_ne!(host_pid(), Some(first));
     }
 
-    /// Online-only cloud files have a host of their own, and one whose thumbnail is on its way says
-    /// so, with the smaller one there is meanwhile.
+    /// Online-only cloud files have a host of their own, and one whose thumbnail is on its way says so, with the smaller one there is meanwhile.
     #[test]
     fn a_cloud_thumbnail_may_be_on_its_way() {
         let _serial = SERIAL.lock();
@@ -705,8 +693,7 @@ pub(crate) mod tests {
         assert!(pdf("b.pdf").unwrap().is_some(), "a new PDF host starts");
     }
 
-    /// A Windows without its PDF component is asked once: the first PDF finds out, the rest get no
-    /// request and no log line (#1729).
+    /// A Windows without its PDF component is asked once: the first PDF finds out, the rest get no request and no log line (#1729).
     #[test]
     fn a_windows_without_the_pdf_component_is_asked_once() {
         let _serial = SERIAL.lock();
@@ -750,8 +737,7 @@ pub(crate) mod tests {
         assert!(clip("holiday.mkv").unwrap().is_some(), "a new host answers");
     }
 
-    /// A file the decoder crashes on: tried once more in a new host, then it has none; other files
-    /// still work.
+    /// A file the decoder crashes on: tried once more in a new host, then it has none; other files still work.
     #[test]
     fn a_crashing_decoder_costs_only_that_file() {
         let _serial = SERIAL.lock();

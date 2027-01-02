@@ -1,5 +1,4 @@
-//! The organizer rule: what it watches, which files it matches, what it does with them.
-//! Ported from RustyFiles `rf-core/organize/rule.rs` (MIT).
+//! The organizer rule: what it watches, which files it matches, what it does with them. Ported from RustyFiles `rf-core/organize/rule.rs` (MIT).
 
 use std::path::{Component, Path, PathBuf};
 
@@ -14,8 +13,7 @@ pub const DAY_MS: i64 = 86_400_000;
 /// The variables a destination or rename template may use.
 pub const TEMPLATE_VARS: [&str; 6] = ["name", "ext", "kind", "year", "month", "day"];
 
-/// The coarse kind of a file. The caller decides it from the extension (the app uses its own
-/// file categories, so the organizer agrees with the icons).
+/// The coarse kind of a file. The caller decides it from the extension (the app uses its own file categories, so the organizer agrees with the icons).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum FileKind {
@@ -213,8 +211,7 @@ impl Default for Rule {
     }
 }
 
-/// What a file looks like to the rules. The caller collects these (one `stat` per file); the
-/// engine never touches the disk.
+/// What a file looks like to the rules. The caller collects these (one `stat` per file); the engine never touches the disk.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileFact {
     /// Full path of the file.
@@ -231,8 +228,7 @@ pub struct FileFact {
     pub kind: FileKind,
     /// Hidden or system: never touched.
     pub hidden: bool,
-    /// For a shortcut (.lnk): the folder or file it points to. A shortcut to a rule's own
-    /// destination stays where it is.
+    /// For a shortcut (.lnk): the folder or file it points to. A shortcut to a rule's own destination stays where it is.
     pub link_target: Option<PathBuf>,
 }
 
@@ -300,8 +296,7 @@ pub fn matches_patterns(text: &str, name: &str) -> bool {
         .any(|p| Wildcard::new(p).is_match(name))
 }
 
-/// The extension of a file name without the dot ("" for none); `.gitignore` and `name.` have
-/// none, as in the folder listing.
+/// The extension of a file name without the dot ("" for none); `.gitignore` and `name.` have none, as in the folder listing.
 pub fn ext_of(name: &str) -> &str {
     match name.rfind('.') {
         Some(i) if i > 0 && i + 1 < name.len() => &name[i + 1..],
@@ -503,8 +498,7 @@ impl Rule {
 
     /// A rule with an "older than N days" condition cannot run by itself: it is the folder
     /// watcher that would judge it, and a file that has just arrived (unpacked from a zip,
-    /// copied from another drive, moved in) keeps its old dates, so the rule would take files
-    /// the user has only just put there. Such a rule runs by hand only.
+    /// copied from another drive, moved in) keeps its old dates, so the rule would take files the user has only just put there. Such a rule runs by hand only.
     pub fn needs_manual_run(&self) -> bool {
         self.conditions.iter().any(|c| {
             matches!(

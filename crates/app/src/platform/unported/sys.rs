@@ -130,8 +130,7 @@ impl Portable for SystemPortable {
 
 // ─── Locale
 
-/// The UI language: `ARKE_LANG` when set, as on Windows, else English (the system's language
-/// isn't read here).
+/// The UI language: `ARKE_LANG` when set, as on Windows, else English (the system's language isn't read here).
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn ui_locale() -> String {
     std::env::var("ARKE_LANG").unwrap_or_else(|_| "en".to_owned())
@@ -186,8 +185,7 @@ pub(crate) fn pointer_is_touch_or_pen() -> bool {
     false
 }
 
-/// Re-reads the system's animation and scrollbar settings: none are read here, the widgets keep
-/// their defaults.
+/// Re-reads the system's animation and scrollbar settings: none are read here, the widgets keep their defaults.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn refresh_ui_settings() {}
 
@@ -265,8 +263,7 @@ pub(crate) fn label_app_window(_window: WindowRef) {}
 /// Takes Arke's taskbar identity for this process: none here.
 pub(crate) fn take_taskbar_identity() {}
 
-/// What the UI thread is busy with: GPUI's message loop keeps no mark here, so never known (and
-/// the stall log doesn't start).
+/// What the UI thread is busy with: GPUI's message loop keeps no mark here, so never known (and the stall log doesn't start).
 pub(crate) fn ui_activity() -> Option<crate::ui_stall::UiSample> {
     None
 }
@@ -279,8 +276,7 @@ pub(crate) fn background_work_ok() -> bool {
     true
 }
 
-/// The current time, for date filters in global search. The local time zone isn't read here,
-/// so times are UTC.
+/// The current time, for date filters in global search. The local time zone isn't read here, so times are UTC.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn clock() -> arke_core::index_query::Clock {
     let now = SystemTime::now()
@@ -414,8 +410,7 @@ impl NetProbe for SystemNetProbe {
     }
 }
 
-// ─── File operations and drags from other programs: no fast paths, and nothing a drop carries
-// but its paths
+// ─── File operations and drags from other programs: no fast paths, and nothing a drop carries but its paths
 
 /// Follows the "fast copy" setting: there is no fast path here.
 pub(crate) fn set_fast_copy(_on: bool) {}
@@ -441,8 +436,7 @@ pub(crate) fn drop_for_shell(
     None
 }
 
-/// Copies a program's placeholder folders through the shell's copy engine: no program drags them
-/// here, so the drop goes on as any other.
+/// Copies a program's placeholder folders through the shell's copy engine: no program drags them here, so the drop goes on as any other.
 pub(crate) fn copy_placeholders(
     _paths: &[PathBuf],
     _dest: &Path,
@@ -455,8 +449,7 @@ pub(crate) fn take_virtual_drop() -> Option<Result<VirtualDrop, ShellError>> {
     None
 }
 
-/// What a thread is set up as for reading dropped or copied data: nothing needs setting up
-/// here, so dropping it does nothing.
+/// What a thread is set up as for reading dropped or copied data: nothing needs setting up here, so dropping it does nothing.
 pub(crate) struct ThreadSetup;
 
 /// Sets this thread up for the clipboard's data: nothing to set up here.
@@ -469,8 +462,7 @@ pub(crate) fn ask_for_clipboard_files() -> Option<ThreadSetup> {
     None
 }
 
-/// Pastes the clipboard's data object through the copy engine (#678): no such engine here, so
-/// files the clipboard lists that aren't there can't be pasted.
+/// Pastes the clipboard's data object through the copy engine (#678): no such engine here, so files the clipboard lists that aren't there can't be pasted.
 pub(crate) fn paste_clipboard_object(
     _dest: &std::path::Path,
     _owner: Option<WindowRef>,
@@ -482,8 +474,7 @@ pub(crate) fn paste_clipboard_object(
     (Err(crate::shell::ShellError::ClipboardEmpty), None)
 }
 
-/// Has a virtual machine's tools bring over the files the clipboard lists (#678): there is no
-/// shell here to make them do it.
+/// Has a virtual machine's tools bring over the files the clipboard lists (#678): there is no shell here to make them do it.
 pub(crate) fn bring_over_files(
     _listed: &[std::path::PathBuf],
     _dest: &std::path::Path,
@@ -497,8 +488,7 @@ pub(crate) fn drop_thread() -> ThreadSetup {
     ThreadSetup
 }
 
-/// Whether the source of the drag from another program allows `effect`: true, as with no such
-/// drag (the source isn't asked here).
+/// Whether the source of the drag from another program allows `effect`: true, as with no such drag (the source isn't asked here).
 pub(crate) fn drop_allows(_effect: DropEffect) -> bool {
     true
 }
@@ -511,8 +501,7 @@ pub(crate) fn dropped_with_right_button() -> bool {
     false
 }
 
-/// Runs `f` as the system's file operations need: nothing needs a thread of its own here, so it
-/// runs on this one.
+/// Runs `f` as the system's file operations need: nothing needs a thread of its own here, so it runs on this one.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn run_on_file_op_thread<T: Send>(f: impl FnOnce() -> T + Send) -> io::Result<T> {
     Ok(f())
@@ -571,12 +560,10 @@ pub(crate) fn start_unelevated(_plan: ElevationPlan) -> bool {
     false
 }
 
-/// Marks a copy started again without a mitigation; the same as on Windows, so it never reads
-/// as a path.
+/// Marks a copy started again without a mitigation; the same as on Windows, so it never reads as a path.
 pub(crate) const RELAUNCHED_ARG: &str = "--relaunched";
 
-/// The remembered RedirectionGuard policy setting: no such mitigation here, so it stays as
-/// stored.
+/// The remembered RedirectionGuard policy setting: no such mitigation here, so it stays as stored.
 pub(crate) fn remembered_redirection_policy(stored: bool) -> bool {
     stored
 }
@@ -613,8 +600,7 @@ pub(crate) fn memory_use() -> Option<(u64, u64, u64, u64)> {
     None
 }
 
-/// A crash about to end the process, as the Windows layer reports it (Linux's makes one from what
-/// its signal handler reads, without the stack).
+/// A crash about to end the process, as the Windows layer reports it (Linux's makes one from what its signal handler reads, without the stack).
 pub(crate) struct Crash<'a> {
     pub(crate) code: u32,
     pub(crate) address: usize,
@@ -656,8 +642,7 @@ impl Crash<'_> {
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn on_crash(_handler: fn(&Crash<'_>)) {}
 
-/// Whether the process `pid` still runs: not told here, so it counts as running and nothing of
-/// it is cleaned up.
+/// Whether the process `pid` still runs: not told here, so it counts as running and nothing of it is cleaned up.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
 pub(crate) fn process_running(_pid: u32) -> bool {
     true
@@ -687,8 +672,7 @@ pub(crate) fn without_console(command: &mut Command) -> &mut Command {
     command
 }
 
-// ─── Video in Quick Look: no player here. `Shell::open_video` finds none, and `arke
-// --video-host` plays nothing.
+// ─── Video in Quick Look: no player here. `Shell::open_video` finds none, and `arke --video-host` plays nothing.
 
 /// Closes a texture handle a video host gave: none are given here.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/sys.rs`.
@@ -699,8 +683,7 @@ pub(crate) fn precise_video_timer() {}
 
 // ─── Arke's own pipe: no resident Arke here, so every launch runs on its own
 
-/// Holding it makes this process the resident Arke: never held here, so there is no value of
-/// this type.
+/// Holding it makes this process the resident Arke: never held here, so there is no value of this type.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/instance.rs`.
 pub(crate) enum Listener {}
 
@@ -749,8 +732,7 @@ pub(crate) fn serve<R: Into<Reply>>(
     match listener {}
 }
 
-// ─── OS strings as 16-bit units (protocols, the command line): through UTF-8 here, so bytes
-// that aren't UTF-8 come back replaced
+// ─── OS strings as 16-bit units (protocols, the command line): through UTF-8 here, so bytes that aren't UTF-8 come back replaced
 
 /// `s` as UTF-16 units.
 pub(crate) fn os_str_to_wide(s: &OsStr) -> Vec<u16> {

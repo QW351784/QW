@@ -1,13 +1,11 @@
-//! Making room in a full Recycle Bin the way Windows does (#379): the oldest items are deleted
-//! for good, without asking, until the new one fits.
+//! Making room in a full Recycle Bin the way Windows does (#379): the oldest items are deleted for good, without asking, until the new one fits.
 //!
 //! The fast Recycle Bin first puts the new item in (a rename that can still be undone), then
 //! deletes older items, oldest deletion time (from their `$I` records) first. Items the same
 //! delete put there are never taken. Each one goes like "Delete permanently" on the Recycle Bin
 //! page ([`crate::windows::purge::purge_bin`]): its `$R` data first, its `$I` record only once that is
 //! all gone, so an item that can't be deleted completely stays in the bin with what is left.
-//! Only a log line says what was deleted: names in the bin, never where the items came from (logs
-//! end up in issue reports).
+//! Only a log line says what was deleted: names in the bin, never where the items came from (logs end up in issue reports).
 
 use crate::fast::Set as HashSet;
 use std::path::Path;
@@ -55,8 +53,7 @@ impl Evictor {
     }
 
     /// Deletes items oldest first with `delete` (true when it is gone) until `need` bytes are
-    /// freed or none are left. Never one of `mine`. An item `delete` fails on is skipped, isn't
-    /// counted, and the next one is tried.
+    /// freed or none are left. Never one of `mine`. An item `delete` fails on is skipped, isn't counted, and the next one is tried.
     pub(crate) fn evict(
         &mut self,
         need: u64,
@@ -107,8 +104,7 @@ impl Evicted {
         self.short |= more.short;
     }
 
-    /// One log line for a delete's whole eviction on `bin`: how many, how much, how old, and
-    /// their names in the bin (no original paths).
+    /// One log line for a delete's whole eviction on `bin`: how many, how much, how old, and their names in the bin (no original paths).
     pub(crate) fn log(&self, bin: &Path, now: i64) {
         if self.items.is_empty() && self.failed == 0 && !self.short {
             return;

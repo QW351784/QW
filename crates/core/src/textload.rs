@@ -1,6 +1,5 @@
 //! Text file loading: encoding detection (BOM, UTF-16, UTF-8, legacy code pages with chardetng)
-//! and a line index for large files (the file is read in chunks, only the lines asked for are
-//! decoded).
+//! and a line index for large files (the file is read in chunks, only the lines asked for are decoded).
 //!
 //! Ported from RustyFiles `rf-core/textload.rs` (MIT).
 
@@ -66,8 +65,7 @@ pub fn detect_and_decode(bytes: &[u8]) -> (String, &'static str) {
     (s.into_owned(), enc.name())
 }
 
-/// A text file read line by line. Line breaks are indexed in the background; every indexed line
-/// can be read at once.
+/// A text file read line by line. Line breaks are indexed in the background; every indexed line can be read at once.
 pub struct TextFile {
     path: PathBuf,
     /// Read at positions (no shared cursor): the indexer's big reads never hold up a line.
@@ -189,8 +187,7 @@ impl TextFile {
         while self.index_chunk() {}
     }
 
-    /// The number of indexed lines (an empty line after a trailing line break at the end of the
-    /// file is not counted).
+    /// The number of indexed lines (an empty line after a trailing line break at the end of the file is not counted).
     pub fn line_count(&self) -> usize {
         let s = self.starts.read();
         let n = s.len();

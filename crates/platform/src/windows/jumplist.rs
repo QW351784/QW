@@ -1,8 +1,7 @@
 //! Taskbar jump list: favorite and recent folders that open in Arke, plus a "New window" task.
 //!
 //! Uses `ICustomDestinationList`; Windows stores the list in the Recent folder, no registry
-//! writes. Each entry is a shortcut to arke.exe with the folder as argument. Entries the user
-//! removed from the list are never added back.
+//! writes. Each entry is a shortcut to arke.exe with the folder as argument. Entries the user removed from the list are never added back.
 
 use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
@@ -81,12 +80,10 @@ unsafe fn link(
     // SAFETY: as above.
     unsafe { link.SetArguments(PCWSTR(args_w.as_ptr())) }.ok()?;
     let tip_w = wide(tip);
-    // Ignored: a link without its tooltip works the same.
-    // SAFETY: as above.
+    // Ignored: a link without its tooltip works the same. SAFETY: as above.
     let _ = unsafe { link.SetDescription(PCWSTR(tip_w.as_ptr())) };
     let icon_w = wide(icon.0);
-    // Ignored: a link without its icon shows the exe's.
-    // SAFETY: as above.
+    // Ignored: a link without its icon shows the exe's. SAFETY: as above.
     let _ = unsafe { link.SetIconLocation(PCWSTR(icon_w.as_ptr()), icon.1) };
     let store: IPropertyStore = link.cast().ok()?;
     let value = string_variant(title)?;
@@ -142,9 +139,7 @@ pub fn update(
     let exe = std::env::current_exe()?;
     let _com = crate::windows::fileops::Com::init()?;
     let folder_icon = (r"%SystemRoot%\System32\imageres.dll", 3);
-    // Every COM call below runs on this thread, where COM is initialized; all interfaces are
-    // created and used here.
-    // SAFETY: as above.
+    // Every COM call below runs on this thread, where COM is initialized; all interfaces are created and used here. SAFETY: as above.
     let list: ICustomDestinationList =
         unsafe { CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER) }?;
     let mut slots = 0u32;
@@ -170,8 +165,7 @@ pub fn update(
             // SAFETY: as above.
             let made = unsafe { link(&exe, &args, &title_for(folder), &tip, folder_icon) };
             if let Some(link) = made {
-                // Ignored: the entry is left out; the rest of the list still goes in.
-                // SAFETY: as above.
+                // Ignored: the entry is left out; the rest of the list still goes in. SAFETY: as above.
                 let _ = unsafe { col.AddObject(&link) };
                 added += 1;
             }
@@ -180,20 +174,16 @@ pub fn update(
     };
     if let Some(arr) = category(pinned, &[]) {
         let name = wide(labels.favorites);
-        // A removed entry makes the whole category fail. They are skipped above; if it
-        // still fails, the category is left out.
+        // A removed entry makes the whole category fail. They are skipped above; if it still fails, the category is left out.
         // SAFETY: as above; name outlives the call.
         let _ = unsafe { list.AppendCategory(PCWSTR(name.as_ptr()), &arr) };
     }
     if let Some(arr) = category(recent, pinned) {
         let name = wide(labels.recent);
-        // Ignored: as above, a category that fails is left out.
-        // SAFETY: as above; name outlives the call.
+        // Ignored: as above, a category that fails is left out. SAFETY: as above; name outlives the call.
         let _ = unsafe { list.AppendCategory(PCWSTR(name.as_ptr()), &arr) };
     }
-    // Task: new window (handed to the running instance when Arke stays resident), a window
-    // even in single window mode.
-    // SAFETY: as above.
+    // Task: new window (handed to the running instance when Arke stays resident), a window even in single window mode. SAFETY: as above.
     let tasks: IObjectCollection =
         unsafe { CoCreateInstance(&EnumerableObjectCollection, None, CLSCTX_INPROC_SERVER) }?;
     let exe_icon = exe.display().to_string();
@@ -202,13 +192,11 @@ pub fn update(
     // SAFETY: as above.
     let made = unsafe { link(&exe, args, title, title, (&exe_icon, 0)) };
     if let Some(new_window) = made {
-        // Ignored: the list goes in without the task.
-        // SAFETY: as above.
+        // Ignored: the list goes in without the task. SAFETY: as above.
         let _ = unsafe { tasks.AddObject(&new_window) };
     }
     let tasks: IObjectArray = tasks.cast()?;
-    // Ignored: the list goes in without its tasks.
-    // SAFETY: as above.
+    // Ignored: the list goes in without its tasks. SAFETY: as above.
     let _ = unsafe { list.AddUserTasks(&tasks) };
     // SAFETY: as above.
     Ok(unsafe { list.CommitList() }?)
@@ -223,8 +211,7 @@ pub fn clear(app_id: &str) -> Result<(), crate::error::PlatformError> {
     let list: ICustomDestinationList =
         unsafe { CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER) }?;
     // Ignored: there may be no list under the derived ID. A null ID is this process's own: the
-    // derived one, as the uninstaller starts Arke before it takes its ID.
-    // SAFETY: as above.
+    // derived one, as the uninstaller starts Arke before it takes its ID. SAFETY: as above.
     let _ = unsafe { list.DeleteList(PCWSTR::null()) };
     let id = wide(app_id);
     // SAFETY: as above; id is NUL-terminated and outlives the call.

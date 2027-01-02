@@ -36,8 +36,7 @@ use crate::sec::OwnedHandle;
 
 /// Timeout for connecting, including asking the system to start the service.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
-/// Wait for the first listing batch. The service reads the whole MFT first, which takes a while
-/// for large volumes on spinning disks.
+/// Wait for the first listing batch. The service reads the whole MFT first, which takes a while for large volumes on spinning disks.
 const LIST_FIRST_TIMEOUT: Duration = Duration::from_secs(180);
 /// Wait for each later batch.
 const LIST_NEXT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -82,8 +81,7 @@ pub fn installed_version() -> Option<String> {
     product_version(&crate::install::install_path()?)
 }
 
-/// `ProductVersion` from a program's version resource, in the first language it declares (system
-/// programs are often localized), else US English.
+/// `ProductVersion` from a program's version resource, in the first language it declares (system programs are often localized), else US English.
 pub fn product_version(path: &Path) -> Option<String> {
     arke_core::version_resource::string(path, "ProductVersion")
 }
@@ -121,8 +119,7 @@ enum ConnectError {
 }
 
 fn try_open(name: &[u16]) -> windows::core::Result<OwnedHandle> {
-    // SAFETY: name is NUL-terminated and valid for the call. Asks for read and write data only,
-    // not the right to create pipe instances.
+    // SAFETY: name is NUL-terminated and valid for the call. Asks for read and write data only, not the right to create pipe instances.
     let handle = unsafe {
         CreateFileW(
             PCWSTR(name.as_ptr()),
@@ -155,8 +152,7 @@ fn connect(custom: Option<&str>) -> Result<OwnedHandle, ConnectError> {
             Ok(pipe) => break pipe,
             Err(err) if err.code() == ERROR_PIPE_BUSY.to_hresult() => {
                 waiting = "a free pipe instance";
-                // Ignored: the loop tries to open the pipe again either way, until the timeout.
-                // SAFETY: name is NUL-terminated and valid for the call.
+                // Ignored: the loop tries to open the pipe again either way, until the timeout. SAFETY: name is NUL-terminated and valid for the call.
                 let _ = unsafe { WaitNamedPipeW(PCWSTR(name.as_ptr()), 1000) };
             }
             Err(err) if err.code() == ERROR_FILE_NOT_FOUND.to_hresult() => {
@@ -254,8 +250,7 @@ fn session(custom: Option<&str>) -> Option<OwnedHandle> {
     }
 }
 
-/// Runs `f` on a helper thread and waits at most `timeout`. If the service hangs, the helper is
-/// left behind and the caller moves on.
+/// Runs `f` on a helper thread and waits at most `timeout`. If the service hangs, the helper is left behind and the caller moves on.
 fn with_timeout<T: Send + 'static>(
     timeout: Duration,
     f: impl FnOnce() -> Option<T> + Send + 'static,
@@ -271,8 +266,7 @@ fn with_timeout<T: Send + 'static>(
 }
 
 /// [`with_timeout`] that also asks `wanted` every [`LIST_ASK_EVERY`] whether the answer is still
-/// wanted: `Err(Interrupted)` at once when it isn't, so a caller that has stopped needn't wait
-/// for the service to start or answer.
+/// wanted: `Err(Interrupted)` at once when it isn't, so a caller that has stopped needn't wait for the service to start or answer.
 fn with_timeout_while<T: Send + 'static>(
     timeout: Duration,
     wanted: &mut dyn FnMut() -> bool,
@@ -369,8 +363,7 @@ impl Journal for ServiceJournal {
             Some(pipe)
         })?
         .ok_or_else(|| io::Error::other("Arke index service unavailable"))?;
-        // Receive on another thread so a stuck service times out here (falling back to a walk)
-        // instead of stalling the index build.
+        // Receive on another thread so a stuck service times out here (falling back to a walk) instead of stalling the index build.
         let pipe = Arc::new(pipe);
         // Leaving early (stopped, timed out) cancels the pending read: the reader thread then
         // ends and closes the pipe, and the service stops reading the MFT for nobody. Dropping
@@ -383,8 +376,7 @@ impl Journal for ServiceJournal {
                 loop {
                     let reply = receive(&pipe);
                     let last = !matches!(reply, Ok(Reply::Listing(_)));
-                    // Receiver gone (cancelled, timed out): close the pipe, the service stops when
-                    // it can't send.
+                    // Receiver gone (cancelled, timed out): close the pipe, the service stops when it can't send.
                     if tx.send(reply).is_err() || last {
                         return;
                     }
@@ -470,8 +462,7 @@ impl Journal for ServiceJournal {
                             on_event(JournalEvent::Lost);
                             return;
                         }
-                        // The service stopped or is being updated; the journal itself goes on, so
-                        // following again from the last position misses nothing (#343).
+                        // The service stopped or is being updated; the journal itself goes on, so following again from the last position misses nothing (#343).
                         Err(_) => {
                             on_event(JournalEvent::Disconnected);
                             return;
@@ -520,8 +511,7 @@ impl Drop for FollowGuard {
 mod list_tests {
     use super::*;
 
-    /// A listing given up while still connecting (no service answers on the pipe) ends at once,
-    /// not after the connect timeout.
+    /// A listing given up while still connecting (no service answers on the pipe) ends at once, not after the connect timeout.
     #[test]
     fn giving_up_while_connecting_ends_the_listing() {
         let pipe = format!(r"\\.\pipe\arke-indexd-test.nobody.{}", std::process::id());

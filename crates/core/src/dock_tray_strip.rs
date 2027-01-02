@@ -128,8 +128,7 @@ pub fn cell_box_with_chevron(j: usize, chevron: bool) -> [f32; 4] {
     b[0] += cells_x_for(chevron, chevron_left());
     b
 }
-/// The cell's click target spans the island's cross-axis padding. Adjacent
-/// rows divide that space at their midpoint.
+/// The cell's click target spans the island's cross-axis padding. Adjacent rows divide that space at their midpoint.
 pub fn hit_cell_box_for(j: usize, rows: usize, cell_w: f32) -> [f32; 4] {
     let r = rows.max(1);
     let h = crate::dock_layout::SIDE_HEIGHT / r as f32;
@@ -183,8 +182,7 @@ pub const SEP_GAP: f32 = 8.0;
 /// Width of the thin separator after the strip.
 pub const SEP_W: f32 = 1.0;
 
-/// How wide the strip block may be on a screen `work_width` logical px wide: a quarter of the screen, at most [`MAX_STRIP_W`], at
-/// least the chevron.
+/// How wide the strip block may be on a screen `work_width` logical px wide: a quarter of the screen, at most [`MAX_STRIP_W`], at least the chevron.
 pub fn strip_limit(work_width: f32) -> f32 {
     MAX_STRIP_W.min(work_width * 0.25).max(CHEVRON_W)
 }
@@ -194,8 +192,7 @@ pub fn strip_limit(work_width: f32) -> f32 {
 /// the overflow panel (see `layout`).
 pub const UNCAPPED: f32 = f32::INFINITY;
 
-/// How many cells fit a block at most `limit` logical px wide (the chevron takes its cell first). An [`UNCAPPED`] limit holds every
-/// cell there is.
+/// How many cells fit a block at most `limit` logical px wide (the chevron takes its cell first). An [`UNCAPPED`] limit holds every cell there is.
 pub fn capacity(limit: f32) -> usize {
     if limit.is_infinite() {
         return usize::MAX;
@@ -223,8 +220,7 @@ impl Layout {
             + if self.chevron { CHEVRON_W } else { 0.0 }
     }
 
-    /// What the strip adds to the right island's width: the block and the separator after it. Nothing without a strip (no icons and no
-    /// chevron).
+    /// What the strip adds to the right island's width: the block and the separator after it. Nothing without a strip (no icons and no chevron).
     pub fn extra_width(&self) -> f32 {
         if self.chevron || !self.visible.is_empty() {
             self.block_width() + 2.0 * SEP_GAP + SEP_W
@@ -413,8 +409,7 @@ pub fn drop_target(g: &Geometry, cursor: (i32, i32)) -> DropTarget {
         let raw = if rows == 1 {
             ((x - origin) as f32 / cell as f32 + 0.5).floor().max(0.0) as usize
         } else {
-            // two rows: the cell under the pointer (its column, and the upper or lower half of the block), before it or after it by
-            // the nearer side
+            // two rows: the cell under the pointer (its column, and the upper or lower half of the block), before it or after it by the nearer side
             let block_top = g.glass.top + (g.glass.height() - px(strip_h(), g.scale)) / 2;
             let col = ((x - origin).max(0) / cell) as usize;
             let row = usize::from(y >= block_top + px(CELL_H2, g.scale));
@@ -433,8 +428,7 @@ pub fn drop_target(g: &Geometry, cursor: (i32, i32)) -> DropTarget {
 }
 
 /// The place in the strip's list a dragged icon is inserted at, from the gap the pointer is at (`raw`, counted in the cells as they are
-/// now) and the icon's own cell (`src`, `None` for an icon that comes from the overflow): the icon is taken out first, so the gaps after
-/// it are one less.
+/// now) and the icon's own cell (`src`, `None` for an icon that comes from the overflow): the icon is taken out first, so the gaps after it are one less.
 pub fn reorder_index(src: Option<usize>, raw: usize) -> usize {
     match src {
         Some(s) if s < raw => raw - 1,
@@ -471,8 +465,7 @@ pub fn drop_move(
         DropTarget::Overflow if in_overflow => None,
         // An icon dragged OUT of the panel and let go on the chevron is meant for the strip: it becomes the strip's last cell. Since
         // new icons start in the panel the strip is often empty, and an empty strip is only its padding wide: without this there was
-        // no place to drop the first icon (icons could not be brought from the panel to the bar).
-        // (the rest of the island likewise: see `DropTarget::Island`)
+        // no place to drop the first icon (icons could not be brought from the panel to the bar). (the rest of the island likewise: see `DropTarget::Island`)
         DropTarget::Chevron | DropTarget::Island if in_overflow => {
             let at = visible.len();
             Some((Dest::Strip, if cap > 0 { at.min(cap - 1) } else { at }))
@@ -580,8 +573,7 @@ mod picture_size_tests {
         );
     }
 
-    /// Issue 1964: a single left click leaves the panel up for the second half of a double click; the double click and every other
-    /// choice put it away.
+    /// Issue 1964: a single left click leaves the panel up for the second half of a double click; the double click and every other choice put it away.
     #[test]
     fn only_a_single_left_click_keeps_the_panel_up() {
         assert!(keeps_panel_open(pointer_click(PointerButton::Left, 1)));
@@ -627,8 +619,7 @@ pub struct OvfLimits {
     /// The panel is at least this wide (0: as wide as its cells). It grows out of the right island's glass, which is as wide as
     /// the island: a panel narrower than that left the grown glass empty at one side (a user's picture: two rows of four icons at
     /// the right, nothing at the left). With this the panel has as many columns as that width holds, whatever the number of icons:
-    /// the cells keep their size and their places, and more icons make the panel HIGHER (the icons' size is fixed,
-    /// the height grows with their number).
+    /// the cells keep their size and their places, and more icons make the panel HIGHER (the icons' size is fixed, the height grows with their number).
     pub min_w: f32,
 }
 
@@ -688,8 +679,7 @@ impl OvfLimits {
 }
 
 /// The grid of the panel: its columns and rows, and how many icons it can show (all of them, unless the screen is so small that even
-/// the widest grid the limits allow cannot hold them; for the host's most, 256 icons, that is a screen below about 1100 x 660
-/// logical px).
+/// the widest grid the limits allow cannot hold them; for the host's most, 256 icons, that is a screen below about 1100 x 660 logical px).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OvfGrid {
     /// Column count.
@@ -997,8 +987,7 @@ pub enum PointerButton {
 
 /// What the program is to be told. The tray host's click engine turns it into the program's messages (the layout of those depends on the
 /// version the program asked for); a click from the keyboard carries the icon's top left corner as its place, and the host makes
-/// `NIN_KEYSELECT` and `WM_CONTEXTMENU` of the two key kinds.
-/// Kind of interaction reported for a tray icon.
+/// `NIN_KEYSELECT` and `WM_CONTEXTMENU` of the two key kinds. Kind of interaction reported for a tray icon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClickKind {
     /// Single left click.

@@ -4,8 +4,7 @@
 //! sidebar, a card or a recent file on Home, a folder of the path bar; [`PlaceMenu`]) is a menu
 //! as the list's are. The window says which rows it has and runs them
 //! ([`ExplorerEvent::SideMenu`]); the rest is the list's: the icons, the rows turned off and the
-//! order of Settings › Context menu, "More options" or the Windows menu's items in its place, and
-//! the commands pinned from them.
+//! order of Settings › Context menu, "More options" or the Windows menu's items in its place, and the commands pinned from them.
 //!
 //! The window's other menus (a heading's, a bar's, a tab's) are its own
 //! (`workspace/sidebar/menu.rs`), a single level each. A submenu of one is a menu here whose first
@@ -40,8 +39,7 @@ pub(crate) struct SideMenu {
     pub(crate) row: Rc<dyn Fn() -> Option<Bounds<Pixels>>>,
     /// What has that menu's keys: the keyboard goes back there.
     pub(crate) focus: FocusHandle,
-    /// Set as the pointer comes onto a row of the submenu: a row of the window's menu it crossed
-    /// on its way doesn't close it.
+    /// Set as the pointer comes onto a row of the submenu: a row of the window's menu it crossed on its way doesn't close it.
     pub(crate) entered: Rc<Cell<bool>>,
     /// Set when the submenu closed to go back to that menu (Left, Esc), which then stays open.
     pub(crate) back: Rc<Cell<bool>>,
@@ -52,8 +50,7 @@ pub(crate) struct SideRow {
     pub(crate) label: SharedString,
     /// The command of the file list's menus that does the same: the row's icon, its switch in
     /// Settings › Context menu and the rows of Windows' it stands for come with it.
-    /// [`MenuCommand::MoreOptions`]: the Windows menu goes here. [`MenuCommand::Side`]: a row of
-    /// the window's own.
+    /// [`MenuCommand::MoreOptions`]: the Windows menu goes here. [`MenuCommand::Side`]: a row of the window's own.
     pub(crate) command: MenuCommand,
     pub(crate) access: Option<Access>,
     /// The icon of a row of the window's own.
@@ -95,8 +92,7 @@ fn kept(text: &str) -> &'static str {
 }
 
 /// The commands that are icon buttons in a menu, as in the list's, with the name of their letter:
-/// together, in the menu of a folder that can be deleted. A menu with Copy alone of them has it as
-/// a row.
+/// together, in the menu of a folder that can be deleted. A menu with Copy alone of them has it as a row.
 const BUTTONS: [(MenuCommand, &str); 4] = [
     (MenuCommand::Cut, "cut"),
     (MenuCommand::Copy, "copy"),
@@ -106,8 +102,7 @@ const BUTTONS: [(MenuCommand, &str); 4] = [
 
 /// Windows' rows never shown in the menu of a place, whether the menu has a row for them or not.
 /// Open is a click there. The others change the place itself, and the menu has Arke's own where
-/// that is offered: Windows' would run without Arke's undo and questions, for a drive or a
-/// favorite too.
+/// that is offered: Windows' would run without Arke's undo and questions, for a drive or a favorite too.
 const LEFT_OUT: [MenuCommand; 6] = [
     MenuCommand::Open,
     MenuCommand::Cut,
@@ -119,8 +114,7 @@ const LEFT_OUT: [MenuCommand; 6] = [
 
 impl Explorer {
     /// Opens the submenu of row `label` of the window's menu `side`, holding `rows`. `by_key`:
-    /// opened from the keyboard, so its first row is picked and the access keys are underlined.
-    /// `position` is where that menu was opened.
+    /// opened from the keyboard, so its first row is picked and the access keys are underlined. `position` is where that menu was opened.
     pub(crate) fn open_side_menu(
         &mut self,
         side: SideMenu,
@@ -236,8 +230,7 @@ impl Explorer {
         self.show_menu(menu, window, cx);
     }
 
-    /// Whether there is something to paste into the folder `dest` (a format check only), as
-    /// `can_paste_here` says for the folder shown.
+    /// Whether there is something to paste into the folder `dest` (a format check only), as `can_paste_here` says for the folder shown.
     pub(crate) fn can_paste_into(&self, dest: &Path) -> bool {
         let shell = &self.services.shell;
         match site_of(dest) {
@@ -269,8 +262,7 @@ impl Explorer {
     }
 
     /// Renames the folder `path` to what was `typed` for it outside the list, by the operation the
-    /// list's rename runs. The same name, or none, leaves it alone; one it can't have is refused,
-    /// saying why.
+    /// list's rename runs. The same name, or none, leaves it alone; one it can't have is refused, saying why.
     pub(crate) fn rename_folder(
         &mut self,
         path: &Path,
@@ -320,8 +312,7 @@ impl Explorer {
                 .is_some_and(|popup| popup.state.opens_left())
     }
 
-    /// What an open submenu of the window's menu keeps in the window (`render_context_menu`),
-    /// drawn by the window beside its menu: this pane may be under a page.
+    /// What an open submenu of the window's menu keeps in the window (`render_context_menu`), drawn by the window beside its menu: this pane may be under a page.
     pub(crate) fn render_side_menu(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.side_menu()?;
         self.render_menu_keys(cx)
@@ -334,8 +325,7 @@ impl Explorer {
         }
     }
 
-    /// Left or Esc in the submenu's first level: back to the window's menu, which takes the
-    /// keyboard. `false` elsewhere.
+    /// Left or Esc in the submenu's first level: back to the window's menu, which takes the keyboard. `false` elsewhere.
     pub(super) fn leave_side_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let first_level = self
             .context_menu
@@ -351,8 +341,7 @@ impl Explorer {
     }
 
     /// The keyboard leaves `menu`: to the window's menu for a submenu of it and to where it was
-    /// before the menu of a place (unless something else took it meanwhile), else to the file
-    /// list.
+    /// before the menu of a place (unless something else took it meanwhile), else to the file list.
     pub(super) fn give_back_keys(
         &self,
         menu: &ContextMenu,

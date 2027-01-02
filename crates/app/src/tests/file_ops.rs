@@ -21,8 +21,7 @@ fn delete_after_filtering_never_hits_hidden_items(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx, fs, Arc::clone(&shell), r"C:\s");
     wait_until(cx, &view, "load", loaded(r"C:\s"));
 
-    // beta selected, then a filter that hides it: nothing is selected any more and Delete does
-    // nothing.
+    // beta selected, then a filter that hides it: nothing is selected any more and Delete does nothing.
     cx.simulate_keystrokes("down down");
     assert_eq!(view.update(cx, |v, _| selected_names(v)), ["beta.txt"]);
     cx.dispatch_action(FocusFilter);
@@ -142,8 +141,7 @@ fn copy_cut_paste_through_clipboard(cx: &mut TestAppContext) {
     );
 }
 
-/// A paste right after a copy that isn't on the clipboard yet (slow for a server's files) waits
-/// for it, instead of pasting what was copied before.
+/// A paste right after a copy that isn't on the clipboard yet (slow for a server's files) waits for it, instead of pasting what was copied before.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_paste_waits_for_the_copy_before_it(cx: &mut TestAppContext) {
@@ -229,8 +227,7 @@ fn a_folders_menu_pastes_into_that_folder(cx: &mut TestAppContext) {
 }
 
 /// A folder isn't pasted into itself or a folder inside it, cut or copied, as a drop there isn't
-/// offered: nothing is handed to the copy engine, the error says why, and what was cut is still
-/// on the clipboard for another folder.
+/// offered: nothing is handed to the copy engine, the error says why, and what was cut is still on the clipboard for another folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_is_not_pasted_into_itself(cx: &mut TestAppContext) {
@@ -473,8 +470,7 @@ fn deleting_several_in_a_grouped_list_selects_the_item_after_them(cx: &mut TestA
 }
 
 /// A delete where one item is open in another program: the rest go, the toast names the file and
-/// the program, only what went can be undone, and Retry (toast and operation center) tries just
-/// the failed item again.
+/// the program, only what went can be undone, and Retry (toast and operation center) tries just the failed item again.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn failed_delete_names_the_program_and_retries_only_what_failed(cx: &mut TestAppContext) {
@@ -552,8 +548,7 @@ fn failed_delete_names_the_program_and_retries_only_what_failed(cx: &mut TestApp
         assert_eq!(v.notice.text.as_deref(), Some(&*tn!("notice.recycled", 1)));
     });
 
-    // Undo goes back one step at a time: the retried file, then exactly the two that went the
-    // first time (not the one that failed).
+    // Undo goes back one step at a time: the retried file, then exactly the two that went the first time (not the one that failed).
     cx.simulate_keystrokes("ctrl-z");
     wait_until(cx, &view, "undo retry", |_| shell.undone.lock().len() == 1);
     cx.simulate_keystrokes("ctrl-z");
@@ -595,8 +590,7 @@ fn a_confirmation_blocks_the_list_behind_it(cx: &mut TestAppContext) {
 }
 
 /// Items on a drive without a Recycle Bin are never deleted silently: Arke asks like a
-/// permanent delete and says why. (Items on other drives still go to the Recycle Bin; see
-/// `split_by_recycle_bin` in `explorer/ops.rs`.)
+/// permanent delete and says why. (Items on other drives still go to the Recycle Bin; see `split_by_recycle_bin` in `explorer/ops.rs`.)
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn deleting_where_there_is_no_recycle_bin_asks_first(cx: &mut TestAppContext) {
@@ -644,8 +638,7 @@ fn deleting_where_there_is_no_recycle_bin_asks_first(cx: &mut TestAppContext) {
     );
 }
 
-/// The subfolder search doesn't watch for changes: a hit deleted from the results leaves them
-/// at once and stays out while the query is refined.
+/// The subfolder search doesn't watch for changes: a hit deleted from the results leaves them at once and stays out while the query is refined.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn deleting_a_search_hit_removes_it_from_the_results(cx: &mut TestAppContext) {
@@ -848,8 +841,7 @@ fn asks_before_recycling_and_before_changing_extensions(cx: &mut TestAppContext)
     });
     assert!(view.update(cx, |v, _| v.confirm_title().is_none()));
 
-    // Changing the extension asks first; Esc keeps it.
-    // F2 selects only the stem; select all before typing to change the extension.
+    // Changing the extension asks first; Esc keeps it. F2 selects only the stem; select all before typing to change the extension.
     cx.simulate_keystrokes("home f2 ctrl-a");
     cx.simulate_input("report.pdf");
     cx.simulate_keystrokes("enter");
@@ -1066,8 +1058,7 @@ fn shortcut_names_follow_windows_and_never_overwrite() {
     );
 }
 
-/// "Move to new folder": creates a uniquely named folder, moves the selection into it, then starts
-/// renaming it.
+/// "Move to new folder": creates a uniquely named folder, moves the selection into it, then starts renaming it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn move_selection_into_a_new_folder(cx: &mut TestAppContext) {
@@ -1108,8 +1099,7 @@ fn move_selection_into_a_new_folder(cx: &mut TestAppContext) {
     );
 }
 
-/// Ctrl+Y and Ctrl+Shift+Z redo what Ctrl+Z undid, the progress center offers Redo on the undo,
-/// and a new operation clears what could be redone.
+/// Ctrl+Y and Ctrl+Shift+Z redo what Ctrl+Z undid, the progress center offers Redo on the undo, and a new operation clears what could be redone.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_y_redoes_the_last_undo_until_something_new_happens(cx: &mut TestAppContext) {
@@ -1313,8 +1303,7 @@ fn operations_in_a_wsl_folder_update_the_list_without_events(cx: &mut TestAppCon
     });
 }
 
-/// Where change notifications work, a finished operation does not read the folder again: the
-/// watcher shows the result (no extra work on local disks).
+/// Where change notifications work, a finished operation does not read the folder again: the watcher shows the result (no extra work on local disks).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn operations_in_a_local_folder_do_not_relist(cx: &mut TestAppContext) {

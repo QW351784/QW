@@ -1,5 +1,4 @@
-//! Drawing the window: the frame with the sidebar column, the page or the panes, the overlays over
-//! them, and the tabs on top.
+//! Drawing the window: the frame with the sidebar column, the page or the panes, the overlays over them, and the tabs on top.
 
 use gpui::{
     AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, MouseUpEvent, Window, div,
@@ -32,20 +31,17 @@ impl Render for Workspace {
         self.publish_api_state(window, cx);
         self.drop_stale_menu();
         let place_menu = self.render_place_menu(cx);
-        // Tooltips stay hidden under a menu and while the layout editor is open (its layer
-        // takes the pointer, so a tooltip shown as it opened would never go).
+        // Tooltips stay hidden under a menu and while the layout editor is open (its layer takes the pointer, so a tooltip shown as it opened would never go).
         let menu_open = self.menu.is_some() || place_menu.is_some();
         note_menu_open(window, menu_open || self.edit.is_some());
         let sidebar_menu = self.render_sidebar_menu(window, cx);
-        // After the menu: one that just closed gives the keyboard back to the sidebar this frame,
-        // which has to hold it now, or nothing does (#795).
+        // After the menu: one that just closed gives the keyboard back to the sidebar this frame, which has to hold it now, or nothing does (#795).
         {
             let sidebar = self.sidebar.read(cx);
             sidebar.keys.focused.set(sidebar.focus.is_focused(window));
         }
         // The settings dropdown's list shown last frame draws again after this one: with the rows
-        // the page draws now, or not at all once its dropdown (or the page) closed, and its window
-        // goes.
+        // the page draws now, or not at all once its dropdown (or the page) closed, and its window goes.
         if let Some(popup) = self.dropdown_window.take() {
             App::defer(cx, move |cx| {
                 let _ = popup.update(cx, |_, window, _| window.refresh());
@@ -87,25 +83,21 @@ impl Render for Workspace {
             }
         }
         let rows_h = Self::top_rows_height(cx);
-        // What the sidebar draws from the window, as of this frame: it redraws only if that
-        // changed.
+        // What the sidebar draws from the window, as of this frame: it redraws only if that changed.
         let props = self.sidebar_props(cx);
         self.sidebar.update(cx, |s, cx| s.set_props(props, cx));
         self.begin_layout_frame(cx);
         let body = self.render_body(start_clock, window, cx);
-        // The layout editor, while it is open, over the window as it is drawn (`edit_layout.rs`);
-        // nothing of it is built otherwise.
+        // The layout editor, while it is open, over the window as it is drawn (`edit_layout.rs`); nothing of it is built otherwise.
         let editor = self.render_layout_editor(window, cx);
         let root = div().id("workspace").key_context("Workspace");
-        // Where no place under the pointer takes a drop, the drag card and the cursor of a drag
-        // from another program say so.
+        // Where no place under the pointer takes a drop, the drag card and the cursor of a drag from another program say so.
         crate::explorer::report_nothing(root, crate::explorer::drop_policy::Target::Nothing)
             .relative()
             .size_full()
             .flex()
             .flex_col()
-            // Under a translucent material the frame is drawn with a grain instead, which keeps
-            // the material's gradient from showing as bands (`grain.rs`, #1164).
+            // Under a translucent material the frame is drawn with a grain instead, which keeps the material's gradient from showing as bands (`grain.rs`, #1164).
             .when(!theme::mica(), |d| d.bg(theme::frame()))
             .text_color(theme::text())
             .ui_font()
@@ -177,8 +169,7 @@ impl Render for Workspace {
                 this.page_key(window, cx, |e, window, cx| e.focus_search(a, window, cx));
             }))
             .on_action(cx.listener(|this, a: &crate::explorer::FocusFilter, window, cx| {
-                // A page with a search box of its own (the Recycle Bin, Home) keeps the key
-                // (#559); otherwise the page steps aside for the folder under it (#77).
+                // A page with a search box of its own (the Recycle Bin, Home) keeps the key (#559); otherwise the page steps aside for the folder under it (#77).
                 if !this.focus_page_search(window, cx) {
                     this.page_key(window, cx, |e, window, cx| e.focus_filter(a, window, cx));
                 }
@@ -207,8 +198,7 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &GoHome, window, cx| {
                 this.open_home(false, window, cx);
             }))
-            // Back and forward on a page, as the mouse buttons there: the pane steps through its
-            // history, pages included.
+            // Back and forward on a page, as the mouse buttons there: the pane steps through its history, pages included.
             .on_action(cx.listener(|this, a: &crate::explorer::GoBack, window, cx| {
                 let view = this.active_view().clone();
                 view.update(cx, |e, cx| e.go_back(a, window, cx));
@@ -281,12 +271,10 @@ impl Render for Workspace {
             .child(body)
             .child(Self::watch_pointer_exit(cx))
             .children(self.render_split_drop_zone(cx))
-            // Horizontal tabs: the pin zone floats under the start of the strip, where the pinned
-            // tabs are, without moving the tabs.
+            // Horizontal tabs: the pin zone floats under the start of the strip, where the pinned tabs are, without moving the tabs.
             .when(horizontal, |d| {
                 d.children(self.pin_drop_zone(cx).map(|zone| {
-                    // An opaque card under the accent wash, since it covers the panes (and keeps
-                    // the drop from reaching what is under it). The strip is under the title row
+                    // An opaque card under the accent wash, since it covers the panes (and keeps the drop from reaching what is under it). The strip is under the title row
                     // (or in it), right of the sidebar.
                     div()
                         .occlude()
@@ -327,8 +315,7 @@ impl Render for Workspace {
                     .flex_col()
                     .items_center()
                     .pt(crate::theme::scaled_px(96.))
-                    // A light scrim over the whole window (sidebar and title bar too), like
-                    // Quick Look; it occludes so the list underneath shows no hover.
+                    // A light scrim over the whole window (sidebar and title bar too), like Quick Look; it occludes so the list underneath shows no hover.
                     .occlude()
                     .bg(theme::scrim())
                     .on_mouse_down(
@@ -389,8 +376,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        // Left column: title row (window drag area) and sidebar, or the column of icons it
-        // collapses to. The sidebar draws itself, as a view of its own.
+        // Left column: title row (window drag area) and sidebar, or the column of icons it collapses to. The sidebar draws itself, as a view of its own.
         let left = div()
             .id("sidebar-column")
             .debug_selector(|| "sidebar-column".to_owned())
@@ -449,8 +435,7 @@ impl Workspace {
         } else {
             content
         };
-        // While the layout editor is open, its dock under the content, which it pushes up
-        // (`edit_layout.rs`).
+        // While the layout editor is open, its dock under the content, which it pushes up (`edit_layout.rs`).
         let content = match self.render_layout_dock(window, cx) {
             Some(dock) => div()
                 .flex()
@@ -464,8 +449,7 @@ impl Workspace {
             None => content,
         };
         // With nothing to show the sidebar's column isn't drawn (`theme::sidebar_gone`): the
-        // window leaves the gap before the paper it leaves after it, its top a drag area as the
-        // title row's.
+        // window leaves the gap before the paper it leaves after it, its top a drag area as the title row's.
         let gone = theme::sidebar_gone();
         let left = if gone {
             div()
@@ -493,8 +477,7 @@ impl Workspace {
     /// element at the window's bottom-left corner and looks for a status bar among it and its
     /// parents; the panes' own rows start right of the sidebar, so it never found one. It reaches
     /// past the edges (the corner NVDA uses may be the window's outer one) and is 2 px tall
-    /// inside, takes no pointer and draws nothing. Only while a screen reader is attached, and
-    /// none while a page (Home, Settings, the Recycle Bin) is shown.
+    /// inside, takes no pointer and draws nothing. Only while a screen reader is attached, and none while a page (Home, Settings, the Recycle Bin) is shown.
     fn render_status_line(&self, cx: &App) -> Option<AnyElement> {
         if !crate::a11y::active() || self.page_focus(cx).is_some() {
             return None;
@@ -518,8 +501,7 @@ impl Workspace {
 impl Workspace {
     /// Horizontal tabs: tabs on the top row like a browser, caption buttons on the far right.
     /// Tabs on top: the strip under the title row (of the panes, or of the page shown instead).
-    /// None with the tabs in the title bar, where the window's title row has them
-    /// (`title_bar.rs`).
+    /// None with the tabs in the title bar, where the window's title row has them (`title_bar.rs`).
     pub(super) fn tab_strip_under_bar(
         &self,
         window: &Window,
@@ -529,8 +511,7 @@ impl Workspace {
     }
 
     /// While tabs closed with the mouse keep their widths (#488): watches the window's pointer
-    /// and lets them go once it is off the strip. The tabs over the strip take its hover, so the
-    /// strip's own hover can't tell.
+    /// and lets them go once it is off the strip. The tabs over the strip take its hover, so the strip's own hover can't tell.
     fn strip_leave_watch(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.strip.hold.get()?;
         let ws = cx.entity().downgrade();
@@ -553,8 +534,7 @@ impl Workspace {
 
     /// The tabs on top: in a row of their own under the title row, with "+", the drag area, the
     /// Workspaces button and the tab layout button; or (`in_title`) just the tabs, for the title
-    /// row that has the rest (`title_bar.rs`), where they shrink further before the "All tabs"
-    /// list takes over from the scroll buttons.
+    /// row that has the rest (`title_bar.rs`), where they shrink further before the "All tabs" list takes over from the scroll buttons.
     #[expect(
         clippy::too_many_lines,
         reason = "the strip's parts left to right, as on screen"
@@ -570,8 +550,7 @@ impl Workspace {
         self.sidebar.read(cx).tabs_glide.target(active.as_ref());
         let tabs: Vec<AnyElement> = (0..self.tabs.len())
             .map(|ix| {
-                // Pinned tabs are as wide as their title needs and don't shrink, like a
-                // browser's (#1513).
+                // Pinned tabs are as wide as their title needs and don't shrink, like a browser's (#1513).
                 let pinned = self.tabs[ix].pinned;
                 let pinned_w = if pinned && !in_title {
                     Some(self.pinned_tab_width(ix, window, cx))
@@ -580,15 +559,13 @@ impl Workspace {
                 };
                 div()
                     .when_some(pinned_w, |d, w| d.w(w).flex_none())
-                    // Down to a width that keeps the titles apart (#533); past that the strip
-                    // scrolls.
+                    // Down to a width that keeps the titles apart (#533); past that the strip scrolls.
                     .when(!pinned && !in_title, |d| {
                         d.w(self.unpinned_tab_width())
                             .min_w(crate::theme::scaled_px(tabstrip::TAB_MIN_W))
                             .flex_shrink(1.)
                     })
-                    // In the title bar every tab gives way, down to its icon, before the "All
-                    // tabs" list shows (U-2-4).
+                    // In the title bar every tab gives way, down to its icon, before the "All tabs" list shows (U-2-4).
                     .when(in_title, |d| {
                         d.w(if pinned {
                             crate::theme::scaled_px(tabstrip::PINNED_TAB_W)
@@ -661,8 +638,7 @@ impl Workspace {
                 crate::explorer::ScrollAxis::Horizontal,
                 cx,
             ))
-            // Too many tabs to fit: they scroll sideways (the wheel scrolls them too) instead of
-            // the last ones being cut off.
+            // Too many tabs to fit: they scroll sideways (the wheel scrolls them too) instead of the last ones being cut off.
             .child(
                 div()
                     .id("tab-strip-tabs")
@@ -708,8 +684,7 @@ impl Workspace {
             .into_any_element()
     }
 
-    /// What the strip's own row has after the tabs: "+", the drag area, the saved workspace's
-    /// name with the Workspaces button, and the tab layout button.
+    /// What the strip's own row has after the tabs: "+", the drag area, the saved workspace's name with the Workspaces button, and the tab layout button.
     fn strip_row_end(
         &self,
         edges: tabstrip::StripEdges,

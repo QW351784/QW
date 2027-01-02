@@ -15,8 +15,7 @@ use crate::settings::{CopyPathStyle, SettingsStore};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme;
 
-/// "Show More options in the menu itself": the switch that puts the Windows and other programs'
-/// items in the main menu.
+/// "Show More options in the menu itself": the switch that puts the Windows and other programs' items in the main menu.
 pub(super) fn expand_more(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Menu,

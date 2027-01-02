@@ -1,5 +1,4 @@
-//! Local time, from the C library: it reads `TZ` and `/etc/localtime`, daylight saving time
-//! included.
+//! Local time, from the C library: it reads `TZ` and `/etc/localtime`, daylight saving time included.
 
 /// A moment as the local wall clock shows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,8 +19,7 @@ pub struct LocalTime {
     pub utc_offset: i32,
 }
 
-/// `unix_secs` (seconds since 1970 UTC) on the local clock; `None` when the C library can't place
-/// it (far outside its range).
+/// `unix_secs` (seconds since 1970 UTC) on the local clock; `None` when the C library can't place it (far outside its range).
 pub fn local_time(unix_secs: i64) -> Option<LocalTime> {
     let time = libc::time_t::try_from(unix_secs).ok()?;
     // SAFETY: `tm` is plain data; all zeros is a valid value, overwritten below.

@@ -6,8 +6,7 @@
 //! this week. Items whose weight has faded below [`FORGET_BELOW`] are dropped, and the store keeps
 //! at most [`MAX_ITEMS`] (the weakest go first), so the saved file stays small.
 //!
-//! Pure data and arithmetic; the app records visits, saves the file and passes a
-//! [`FrecencySnapshot`] to the ranking (`crate::rank`).
+//! Pure data and arithmetic; the app records visits, saves the file and passes a [`FrecencySnapshot`] to the ranking (`crate::rank`).
 
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
@@ -20,8 +19,7 @@ pub const HALF_LIFE: u64 = 14 * 24 * 60 * 60;
 pub const MAX_ITEMS: usize = 500;
 /// Weight under which an item is forgotten (a single visit fades below it after about two months).
 pub const FORGET_BELOW: f64 = 0.05;
-/// Visits to the same item closer together than this count once (back and forward, a refresh,
-/// opening a file twice in a row).
+/// Visits to the same item closer together than this count once (back and forward, a refresh, opening a file twice in a row).
 pub const REPEAT_GAP: u64 = 30;
 
 /// One remembered item.

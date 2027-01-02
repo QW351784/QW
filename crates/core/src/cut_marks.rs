@@ -1,8 +1,7 @@
 //! Items cut to the clipboard (Ctrl+X), remembered until pasted or until the clipboard changes.
 //!
 //! Ported from RustyFiles `rf-app/src/cut_marks.rs` (MIT). The Windows clipboard sequence number
-//! and clipboard clearing stay in the app; this module keeps the cut set and the rule that the
-//! clipboard must still hold exactly those files as a move.
+//! and clipboard clearing stay in the app; this module keeps the cut set and the rule that the clipboard must still hold exactly those files as a move.
 
 #![forbid(unsafe_code)]
 
@@ -73,8 +72,7 @@ impl CutMarks {
             .map(|marks| marks.paths.into_iter().collect())
     }
 
-    /// A paste moved `paths`. The marks go; returns whether the app should empty the clipboard
-    /// if it still holds exactly this cut. A copy does nothing.
+    /// A paste moved `paths`. The marks go; returns whether the app should empty the clipboard if it still holds exactly this cut. A copy does nothing.
     pub fn pasted(&mut self, kind: Transfer, paths: &[PathBuf]) -> bool {
         if kind != Transfer::Move {
             return false;

@@ -17,8 +17,7 @@
 //! folder, a level above it only once it comes on screen; a level that stays on the path keeps its
 //! listing (moving among the folders it lists costs nothing). It is listed again on F5 and when
 //! hidden items are toggled, and its watch stops once it is off the path or the column view is
-//! left. A listing that fails says why in the column and is tried again on the next navigation or
-//! F5.
+//! left. A listing that fails says why in the column and is tried again on the next navigation or F5.
 //!
 //! The levels and the current column can be sized like Finder's: drag the divider on a column's
 //! right edge (the current column's is the preview's edge), double-click it to fit the column to
@@ -66,8 +65,7 @@ type Told = Rc<Cell<bool>>;
 pub(super) fn parent_w() -> gpui::Pixels {
     crate::theme::scaled_px(240.)
 }
-/// Fitting measures at most this many names, the longest by character count: enough to find the
-/// widest one without shaping every name of a huge folder.
+/// Fitting measures at most this many names, the longest by character count: enough to find the widest one without shaping every name of a huge folder.
 const FIT_CANDIDATES: usize = 256;
 
 /// Tells a parent listing's events apart from an earlier one's.
@@ -85,11 +83,9 @@ pub(crate) enum ParentLevel {
 /// A level of the path above the current folder: the parent's column, or one above it.
 pub(crate) struct ParentColumn {
     pub(crate) level: ParentLevel,
-    /// What the path goes on to from here, marked in the column: the next column's folder, or
-    /// for the parent the current folder.
+    /// What the path goes on to from here, marked in the column: the next column's folder, or for the parent the current folder.
     marked: PathBuf,
-    /// The folder's live listing: `None` for the drives, which are the sidebar's places, and for
-    /// a level that wasn't on screen yet.
+    /// The folder's live listing: `None` for the drives, which are the sidebar's places, and for a level that wasn't on screen yet.
     listing: Option<ParentListing>,
     pub(crate) scroll: UniformListScrollHandle,
     /// The marked item has been scrolled into view.
@@ -159,8 +155,7 @@ fn parent_level(here: &Path) -> Option<ParentLevel> {
     }
 }
 
-/// Every level above the folder `here`, the topmost first and its parent last, each with what
-/// the path goes on to from there.
+/// Every level above the folder `here`, the topmost first and its parent last, each with what the path goes on to from there.
 fn levels_above(here: &Path) -> Vec<(ParentLevel, PathBuf)> {
     let mut levels = Vec::new();
     let mut below = here.to_path_buf();
@@ -180,8 +175,7 @@ fn levels_above(here: &Path) -> Vec<(ParentLevel, PathBuf)> {
 }
 
 /// Which of the `above` columns before the parent's, `step` wide each, are on screen when the
-/// strip is scrolled `at` from its start in a list `view_w` wide. A column reaching in by less than
-/// a pixel (rounding) isn't.
+/// strip is scrolled `at` from its start in a list `view_w` wide. A column reaching in by less than a pixel (rounding) isn't.
 fn on_screen(at: Pixels, view_w: Pixels, step: Pixels, above: usize) -> Range<usize> {
     if above == 0 || step <= px(0.) {
         return above..above;
@@ -206,8 +200,7 @@ pub(super) struct ColumnView {
     strip_bar: ScrollbarDrag,
     /// Bring the strip's end, the current column and its parent, into view on the next frame.
     follow: Cell<bool>,
-    /// A level's column as drawn, in whole device pixels, so the strip's end is where the columns
-    /// add up to at any scale.
+    /// A level's column as drawn, in whole device pixels, so the strip's end is where the columns add up to at any scale.
     step: Pixels,
     /// How far the strip scrolls: to the parent's column at the list's left edge.
     end: Pixels,
@@ -217,11 +210,9 @@ pub(super) struct ColumnView {
     drawn: bool,
     /// A column was dragged but its width is not saved yet (saved on release).
     resized: Option<ViewColumn>,
-    /// Pressed on a divider: which column, where (x), and the column's width then (until
-    /// released).
+    /// Pressed on a divider: which column, where (x), and the column's width then (until released).
     pub(super) drag: Option<(ViewColumn, Pixels, Pixels)>,
-    /// The level whose divider was pressed last, and where its left edge was then, from the
-    /// list's: the edge stays there while the shared width changes.
+    /// The level whose divider was pressed last, and where its left edge was then, from the list's: the edge stays there while the shared width changes.
     sized: (usize, Pixels),
 }
 
@@ -292,15 +283,13 @@ impl ColumnView {
 }
 
 impl Explorer {
-    /// In the column view (not showing search results). Its preview is its own last column, so
-    /// a split tab draws no shared preview for this side (#806).
+    /// In the column view (not showing search results). Its preview is its own last column, so a split tab draws no shared preview for this side (#806).
     pub(crate) fn columns_active(&self) -> bool {
         self.view_mode == ViewMode::Columns && !self.search.mode
     }
 
     /// Called on every render: in column view, the columns follow the folder shown, and the ones
-    /// on screen that weren't yet are listed. Nothing to list while the path stays the same and
-    /// the strip isn't scrolled.
+    /// on screen that weren't yet are listed. Nothing to list while the path stays the same and the strip isn't scrolled.
     pub(super) fn sync_levels(&mut self, window: &Window) {
         self.column_view.drawn = false;
         if self.view_mode != ViewMode::Columns {
@@ -350,8 +339,7 @@ impl Explorer {
         view.follow.set(true);
     }
 
-    /// `level` is on screen: listed if it wasn't yet, and again if that failed and the user went
-    /// to another folder since.
+    /// `level` is on screen: listed if it wasn't yet, and again if that failed and the user went to another folder since.
     fn open_level(&mut self, level: usize) {
         let Some(column) = self.column_view.levels.get(level) else {
             return;
@@ -387,8 +375,7 @@ impl Explorer {
         }
     }
 
-    /// The columns show `target`: it is one of the levels, or in one that has been on screen.
-    /// Going there is browsing in the columns, as going into a folder is.
+    /// The columns show `target`: it is one of the levels, or in one that has been on screen. Going there is browsing in the columns, as going into a folder is.
     pub(super) fn columns_show(&self, target: &Path) -> bool {
         let target_key = folder_key(target);
         let parent = arke_core::path::parent(target).map(|p| folder_key(&p));
@@ -415,8 +402,7 @@ impl Explorer {
         if let Some(probe) = self.services.shell.net_probe() {
             service = service.with_probe(probe);
         }
-        // Sorted like the middle column (folders first, case-insensitive natural order, current
-        // sort column).
+        // Sorted like the middle column (folders first, case-insensitive natural order, current sort column).
         let generation = service.navigate(dir.clone(), self.tree_list_options());
         ParentListing {
             id,
@@ -545,8 +531,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The drives the column above a drive root lists: the ones under This PC, mapped network
-    /// drives included (each is a drive root too).
+    /// The drives the column above a drive root lists: the ones under This PC, mapped network drives included (each is a drive root too).
     fn column_drives(&self) -> impl Iterator<Item = &Place> {
         self.places
             .iter()
@@ -556,8 +541,7 @@ impl Explorer {
     /// Row `ix` of `level`'s column, drawn as the current column's rows are: as high, so the rows
     /// of all columns line up, as wide as its column, and with their highlight
     /// ([`row_wash`](super::view::cells::row_wash)). `marked`: what the path goes on to, in the
-    /// neutral selection color, for the focus is in the current column. `told` says whether the
-    /// highlight shows a drag over it ([`accept_drops`]).
+    /// neutral selection color, for the focus is in the current column. `told` says whether the highlight shows a drag over it ([`accept_drops`]).
     fn level_row(
         &self,
         level: usize,
@@ -585,8 +569,7 @@ impl Explorer {
             .child(wash)
     }
 
-    /// Asks for the side column's icons (queued after the middle column's) and returns the ones
-    /// already loaded.
+    /// Asks for the side column's icons (queued after the middle column's) and returns the ones already loaded.
     fn side_images(
         &mut self,
         keys: &[Option<MediaKey>],
@@ -656,8 +639,7 @@ impl Explorer {
             images: self.level_images(&entries, &dir, range.clone(), cx),
             targets: self.link_targets(Some(&dir), &entries, range.clone(), cx),
             known: self.known_folders(Some(&dir), &entries, range.clone(), cx),
-            // Items cut from the level stay faded here after going into a folder beside them, as
-            // in the list.
+            // Items cut from the level stay faded here after going into a folder beside them, as in the list.
             cut: self.level_cut_flags(&entries, &dir, range.clone(), cx),
             // The icons are too small for an app's badge, and the cloud states aren't read here.
             ..Marks::default()
@@ -798,8 +780,7 @@ impl Explorer {
     }
 
     /// The columns before the preview: the levels of the path and, filling the room from the
-    /// parent's on, `current`, the folder's own list. They scroll sideways; only the levels on
-    /// screen are drawn, with blank in place of the others.
+    /// parent's on, `current`, the folder's own list. They scroll sideways; only the levels on screen are drawn, with blank in place of the others.
     pub(super) fn render_strip(
         &mut self,
         current: AnyElement,
@@ -809,8 +790,7 @@ impl Explorer {
         let view = &self.column_view;
         let (parent, shown, step) = (view.above(), view.shown.clone(), view.step);
         let blank = |levels: usize| div().flex_none().w(step * levels as f32);
-        // What the list showed with three columns: it is as wide as the list, whatever is before
-        // it.
+        // What the list showed with three columns: it is as wide as the list, whatever is before it.
         let end = div()
             .flex()
             .flex_none()
@@ -863,8 +843,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// How far the levels above push the current column to the right of where it is with the
-    /// strip at its end.
+    /// How far the levels above push the current column to the right of where it is with the strip at its end.
     pub(super) fn strip_back(&self) -> Pixels {
         let view = &self.column_view;
         if view.drawn {
@@ -879,8 +858,7 @@ impl Explorer {
         self.column_view.drawn.then_some(&self.column_view.strip)
     }
 
-    /// Brings the current column, and its parent beside it, back into view: the keyboard moved in
-    /// it, or a rename box opened there.
+    /// Brings the current column, and its parent beside it, back into view: the keyboard moved in it, or a rename box opened there.
     pub(super) fn follow_current(&self) {
         self.column_view.follow.set(true);
     }
@@ -910,8 +888,7 @@ impl Explorer {
         let (column, len) = match (&shown.listing, &shown.level) {
             (Some(listing), _) => {
                 let dir = &listing.model.path;
-                // The empty space takes drops for the folder the column shows, like the list's
-                // own.
+                // The empty space takes drops for the folder the column shows, like the list's own.
                 let me = cx.entity();
                 let column = accept_drops(column, dir.clone(), Role::Column, Look::Not, &me);
                 if let Some(failed) = &listing.failed {
@@ -930,8 +907,7 @@ impl Explorer {
             (None, ParentLevel::Drives) => (column, self.column_drives().count()),
             (None, ParentLevel::Folder(_)) => return level_loading(column),
         };
-        // With a scrollbar along the bottom, a blank row after the last keeps it clear of it, as
-        // the current column's does.
+        // With a scrollbar along the bottom, a blank row after the last keeps it clear of it, as the current column's does.
         let rows = len + usize::from(self.column_view.end > px(0.));
         column
             .aria_size_of_set(len)
@@ -946,8 +922,7 @@ impl Explorer {
                 .track_scroll(&shown.scroll)
                 // Sideways moves the strip, not this list.
                 .map(super::view::list::sideways_is_not_down)
-                // The left margin of the current column's rows on both sides: the blank strip right of
-                // those is there to start a marquee on, which there is none of here.
+                // The left margin of the current column's rows on both sides: the blank strip right of those is there to start a marquee on, which there is none of here.
                 .px(theme::list_inset())
                 .flex_1(),
             )
@@ -984,8 +959,7 @@ impl Explorer {
         Self::column_row_tail_shown(entry).then(|| chevron().into_any_element())
     }
 
-    /// Width of the parent column, and of each level above it: what the user gave it, or the
-    /// default.
+    /// Width of the parent column, and of each level above it: what the user gave it, or the default.
     pub(super) fn parent_column_width() -> Pixels {
         crate::prefs::view_column_width(ViewColumn::Parent).unwrap_or_else(parent_w)
     }
@@ -998,8 +972,7 @@ impl Explorer {
             .parent_w
     }
 
-    /// How wide `col` is drawn (the current column: what the parent left of the list at the last
-    /// paint, so also while it fills the room).
+    /// How wide `col` is drawn (the current column: what the parent left of the list at the last paint, so also while it fills the room).
     pub(super) fn view_column_shown_width(&self, col: ViewColumn) -> Pixels {
         let parent = self.parent_column_drawn();
         match col {
@@ -1017,8 +990,7 @@ impl Explorer {
         }
     }
 
-    /// A divider moved during a drag: size `col` to `width`, kept between the minimum and what
-    /// the pane leaves. Saved on release (see `before_render`).
+    /// A divider moved during a drag: size `col` to `width`, kept between the minimum and what the pane leaves. Saved on release (see `before_render`).
     pub(super) fn drag_view_column(
         &mut self,
         col: ViewColumn,
@@ -1032,8 +1004,7 @@ impl Explorer {
     }
 
     /// A divider was double-clicked: fit `col` to its longest name (within the fit bounds and
-    /// what the pane leaves), and save it. The levels, which share their width, fit the one whose
-    /// divider it was.
+    /// what the pane leaves), and save it. The levels, which share their width, fit the one whose divider it was.
     pub(super) fn fit_view_column(
         &mut self,
         col: ViewColumn,
@@ -1109,8 +1080,7 @@ impl Explorer {
         w
     }
 
-    /// Which of the current column's rows in `range` cut their name off (they get a tooltip with
-    /// the whole name). Empty outside the column view.
+    /// Which of the current column's rows in `range` cut their name off (they get a tooltip with the whole name). Empty outside the column view.
     pub(super) fn column_name_tips(&self, range: Range<usize>, window: &Window) -> Vec<bool> {
         if !self.columns_active() {
             return Vec::new();
@@ -1144,15 +1114,13 @@ impl Explorer {
         entry.is_dir_like() && arke_core::filetype::file_kind(entry) == FileKind::Folder
     }
 
-    /// `level`'s divider was pressed: its column's left edge stays where it is while the width
-    /// changes ([`Self::hold_level`]).
+    /// `level`'s divider was pressed: its column's left edge stays where it is while the width changes ([`Self::hold_level`]).
     fn press_level_divider(&mut self, level: usize) {
         let view = &mut self.column_view;
         view.sized = (level, view.step * level as f32 - view.at());
     }
 
-    /// The levels' width changed by the divider pressed last: the strip scrolls so that its
-    /// column stays where it was and the divider follows the pointer.
+    /// The levels' width changed by the divider pressed last: the strip scrolls so that its column stays where it was and the divider follows the pointer.
     fn hold_level(&mut self, window: &Window) {
         let step = window.pixel_snap(self.parent_column_drawn());
         let view = &mut self.column_view;
@@ -1163,8 +1131,7 @@ impl Explorer {
     }
 
     /// `level`'s divider, over its column's right border (drawn above the next column, whose left
-    /// padding it covers, so rows on either side keep their clicks): drag to size the levels'
-    /// columns, double-click to fit them to this one's names.
+    /// padding it covers, so rows on either side keep their clicks): drag to size the levels' columns, double-click to fit them to this one's names.
     fn render_level_divider(&self, level: usize, cx: &mut Context<Self>) -> Stateful<Div> {
         // A press on the strip's scrollbar is the scrollbar's.
         let bottom = if self.column_view.end > px(0.) {
@@ -1196,8 +1163,7 @@ impl Explorer {
         };
         Splitter::new(id, gpui::CursorStyle::ResizeColumn)
             .dragging(dragging)
-            // Like the preview's edge: the drag moves the divider by as much as the cursor moved
-            // since the press, so it neither jumps nor lags.
+            // Like the preview's edge: the drag moves the divider by as much as the cursor moved since the press, so it neither jumps nor lags.
             .on_start(cx.listener(move |this, e: &MouseDownEvent, _, cx| {
                 this.activate_on_press(cx);
                 this.press_level_divider(level);
@@ -1252,8 +1218,7 @@ pub(super) fn accept_drops<E: InteractiveElement>(
     d.drop_target(place.look(look))
 }
 
-/// What tests find a part of a level's column by: the parent's is `parent-…`, one `up` levels above
-/// it `ancestor-{up}-…`.
+/// What tests find a part of a level's column by: the parent's is `parent-…`, one `up` levels above it `ancestor-{up}-…`.
 fn level_selector(up: usize, part: &str) -> String {
     if up == 0 {
         format!("parent-{part}")
@@ -1299,8 +1264,7 @@ fn level_failed(column: Stateful<Div>, up: usize, dir: &Path, reason: &str) -> A
         .into_any_element()
 }
 
-/// A level's column when its folder lists nothing (all hidden, or a server without shares), like
-/// the list's empty state.
+/// A level's column when its folder lists nothing (all hidden, or a server without shares), like the list's empty state.
 fn level_empty(column: Stateful<Div>, dir: &Path) -> AnyElement {
     let state = if super::view::cells::lists_shares(Some(dir)) {
         Explorer::empty_state(
@@ -1327,8 +1291,7 @@ fn level_empty(column: Stateful<Div>, dir: &Path) -> AnyElement {
         .into_any_element()
 }
 
-/// Room a level's row takes besides its name: the column's border, the margins beside the row,
-/// its padding, the icon, and the folder arrow (`chevron`).
+/// Room a level's row takes besides its name: the column's border, the margins beside the row, its padding, the icon, and the folder arrow (`chevron`).
 fn parent_row_chrome(chevron: bool) -> Pixels {
     let margins = theme::list_inset() * 2.;
     let mut w = px(1.) + margins + theme::s_8() * 2. + theme::icon() + theme::s_8();
@@ -1370,8 +1333,7 @@ impl Explorer {
             .map_or(FileKind::Other, arke_core::filetype::file_kind)
     }
 
-    /// Which of a level's items in `range` (of `entries`, the listing of `dir`) are cut and
-    /// pending paste: drawn faded, as in the list.
+    /// Which of a level's items in `range` (of `entries`, the listing of `dir`) are cut and pending paste: drawn faded, as in the list.
     fn level_cut_flags(
         &self,
         entries: &[Entry],
@@ -1427,8 +1389,7 @@ impl Explorer {
             .collect()
     }
 
-    /// The drives the parent column lists at a drive root, and which of them is current; `None`
-    /// when it lists a folder.
+    /// The drives the parent column lists at a drive root, and which of them is current; `None` when it lists a folder.
     pub(crate) fn parent_column_drives(&self) -> Option<(Vec<PathBuf>, Option<usize>)> {
         let column = self.column_view.parent()?;
         if column.level != ParentLevel::Drives {
@@ -1499,8 +1460,7 @@ mod level_tests {
         assert!(levels(r"\\server").is_empty());
     }
 
-    /// At its end the strip shows none of the levels before the parent's, whatever the rounding;
-    /// scrolled, those it reaches and no others.
+    /// At its end the strip shows none of the levels before the parent's, whatever the rounding; scrolled, those it reaches and no others.
     #[test]
     fn only_the_levels_scrolled_to_are_on_screen() {
         let shown = |at: f32, view_w: f32| on_screen(px(at), px(view_w), px(240.), 4);

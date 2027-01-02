@@ -15,19 +15,16 @@ use super::{IMAGE_SIDE, PageTurn, Preview, PreviewBody};
 
 /// Quick Look zoom: fit to window by default; the wheel zooms around the pointer, a click toggles
 /// actual size (one image pixel per screen pixel), and a drag pans. Everything else (text,
-/// documents, listings, PDF pages) zooms in steps with Ctrl+wheel, kept from item to item until
-/// Quick Look closes.
+/// documents, listings, PDF pages) zooms in steps with Ctrl+wheel, kept from item to item until Quick Look closes.
 pub(super) struct Zoom {
     /// Step in [`DOC_ZOOMS`] for everything but images
     pub(super) doc: usize,
-    /// Wheel notches not yet turned into a document zoom step or a page turn (touchpads send
-    /// fractions)
+    /// Wheel notches not yet turned into a document zoom step or a page turn (touchpads send fractions)
     pub(super) wheel: f32,
     pub(super) on: bool,
     /// Displayed size relative to actual size (1.0 = 100%) while `on`.
     pub(super) scale: f32,
-    /// Full-resolution image (long side up to [`ZOOM_SIDE`]); until loaded, the preview image is
-    /// scaled up
+    /// Full-resolution image (long side up to [`ZOOM_SIDE`]); until loaded, the preview image is scaled up
     pub(super) full: Option<Arc<RenderImage>>,
     pub(super) generation: u64,
     /// Image top-left relative to the image area's top-left
@@ -243,8 +240,7 @@ impl PreviewPane {
         cx.notify();
     }
 
-    /// The preview image is at most `IMAGE_SIDE` on the long side; when zoomed, load a sharp one
-    /// in the background if the original is larger.
+    /// The preview image is at most `IMAGE_SIDE` on the long side; when zoomed, load a sharp one in the background if the original is larger.
     pub(super) fn load_full_image(&mut self, path: PathBuf, width: u32, height: u32) {
         if self.previewer.zoom.full.is_none() && width.max(height) > IMAGE_SIDE {
             self.previewer.zoom.generation += 1;
@@ -257,8 +253,7 @@ impl PreviewPane {
                     .extension()
                     .and_then(|ext| ext.to_str())
                     .map_or_default(str::to_ascii_lowercase);
-                // A picture only Windows can decode (JPEG XL: the one of these whose size is the
-                // file's, so the only one that gets here) is asked for at the zoom's size.
+                // A picture only Windows can decode (JPEG XL: the one of these whose size is the file's, so the only one that gets here) is asked for at the zoom's size.
                 if arke_core::filetype::is_shell_image_extension(&extension) {
                     let picture = shell.video_thumbnail(&path, ZOOM_SIDE).ok().flatten();
                     let image = picture.and_then(crate::media::to_render_image);
@@ -339,8 +334,7 @@ impl PreviewPane {
         DOC_ZOOMS[self.previewer.zoom.doc.min(DOC_ZOOMS.len() - 1)]
     }
 
-    /// Ctrl+wheel in Quick Look: `notches` (positive = in) zoom an image around `at`, or step the
-    /// document zoom once per whole notch.
+    /// Ctrl+wheel in Quick Look: `notches` (positive = in) zoom an image around `at`, or step the document zoom once per whole notch.
     pub(super) fn look_zoom_wheel(
         &mut self,
         at: Point<Pixels>,
@@ -379,8 +373,7 @@ impl PreviewPane {
         }
     }
 
-    /// Ctrl+= / Ctrl+- (`Some(±1)`) and Ctrl+0 (`None`) while Quick Look is open; otherwise the
-    /// keys pass on.
+    /// Ctrl+= / Ctrl+- (`Some(±1)`) and Ctrl+0 (`None`) while Quick Look is open; otherwise the keys pass on.
     pub(in crate::explorer) fn look_zoom_key(
         &mut self,
         steps: Option<i32>,
@@ -418,8 +411,7 @@ impl PreviewPane {
     }
 
     /// Plain wheel over a PDF or slides in Quick Look: scrolls the page while it can (zoomed in),
-    /// then turns to the next or previous one, landing on its top or bottom so reading flows on.
-    /// Returns whether the wheel was used for a page turn.
+    /// then turns to the next or previous one, landing on its top or bottom so reading flows on. Returns whether the wheel was used for a page turn.
     pub(super) fn look_wheel_pages(
         &mut self,
         delta: Point<Pixels>,
@@ -594,8 +586,7 @@ mod zoom_tests {
     }
 
     /// Dragging an edge of the centered card changes that side by twice the move (so the edge
-    /// follows the pointer), within the smallest card and the window, and leaves the other side
-    /// as it was.
+    /// follows the pointer), within the smallest card and the window, and leaves the other side as it was.
     #[test]
     fn dragging_a_card_edge_sizes_one_side() {
         use super::super::quick_look::{LookEdge, dragged_look, look_card_sized};

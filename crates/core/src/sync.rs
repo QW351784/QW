@@ -7,8 +7,7 @@
 //! Symbolic links and junctions are never followed, copied or deleted: a path that is a link on
 //! the writing side fails its step instead of being written through. Copies go to a `.qwpart`
 //! file next to the destination and are renamed into place only when complete, so a cancelled or
-//! crashed run never leaves a half-written destination file and the next run continues from the
-//! bytes already in the `.qwpart` file.
+//! crashed run never leaves a half-written destination file and the next run continues from the bytes already in the `.qwpart` file.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{OsStr, OsString};
@@ -72,8 +71,7 @@ pub enum SyncMode {
 }
 
 impl SyncMode {
-    /// For the one-way modes: the side copied from, the side written to, and whether
-    /// destination-only entries are deleted. `None` for [`SyncMode::TwoWay`].
+    /// For the one-way modes: the side copied from, the side written to, and whether destination-only entries are deleted. `None` for [`SyncMode::TwoWay`].
     pub const fn one_way(self) -> Option<(Side, Side, bool)> {
         match self {
             Self::UpdateLeftToRight => Some((Side::Left, Side::Right, false)),
@@ -109,8 +107,7 @@ pub enum PairState {
     LeftNewer,
     /// A file on both sides; the right copy was modified later.
     RightNewer,
-    /// A file on both sides with the same (or unknown) time but a different size, or the same
-    /// size with a different content when the content check found it.
+    /// A file on both sides with the same (or unknown) time but a different size, or the same size with a different content when the content check found it.
     Differ,
     /// A folder on one side and a file with the same name on the other.
     TypeMismatch,
@@ -121,8 +118,7 @@ pub enum PairState {
 pub struct SyncOptions {
     /// What the sync does.
     pub mode: SyncMode,
-    /// Also compare equal-size files by SHA-256, not just by time (slower, catches edits that
-    /// kept the size).
+    /// Also compare equal-size files by SHA-256, not just by time (slower, catches edits that kept the size).
     pub check_content: bool,
 }
 
@@ -139,8 +135,7 @@ impl SyncOptions {
 /// One relative path, its state on both sides, and what the comparison found.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SyncEntry {
-    /// Relative path as shown to the user (the left folder's spelling, or the right's when only
-    /// the right folder has it).
+    /// Relative path as shown to the user (the left folder's spelling, or the right's when only the right folder has it).
     pub rel: PathBuf,
     /// How the two sides compare.
     pub state: PairState,
@@ -251,8 +246,7 @@ impl SyncPlan {
     }
 }
 
-/// One folder's listing: case-insensitive relative path key (`a/b.txt`) to its actual spelling
-/// and stamp.
+/// One folder's listing: case-insensitive relative path key (`a/b.txt`) to its actual spelling and stamp.
 struct Scanned {
     rel: PathBuf,
     stamp: Stamp,
@@ -334,8 +328,7 @@ pub fn build_plan(left: &Path, right: &Path, options: &SyncOptions) -> io::Resul
                 (Some(s), Some(d)) => match (s.stamp.is_dir, d.stamp.is_dir) {
                     (true, true) => {}
                     (true, false) => {
-                        // A folder on the source, a file on the destination: delete the file,
-                        // make the folder; the files inside follow as their own entries.
+                        // A folder on the source, a file on the destination: delete the file, make the folder; the files inside follow as their own entries.
                         let set = set_for(dst_side, &mut removed_left, &mut removed_right);
                         push_remove(&mut removes, set, dst_side, key, &d.rel, false);
                         makes.push(SyncStep::MakeDir {
@@ -344,8 +337,7 @@ pub fn build_plan(left: &Path, right: &Path, options: &SyncOptions) -> io::Resul
                         });
                     }
                     (false, true) => {
-                        // A file on the source, a folder on the destination: remove the folder
-                        // tree, then copy the file into its place.
+                        // A file on the source, a folder on the destination: remove the folder tree, then copy the file into its place.
                         let set = set_for(dst_side, &mut removed_left, &mut removed_right);
                         push_remove(&mut removes, set, dst_side, key, &d.rel, true);
                         copies.push(copy_step(src_side, &s.rel, &d.rel, s.stamp));
@@ -629,8 +621,7 @@ fn same_content(left: &Path, right: &Path) -> io::Result<bool> {
     Ok(a.sha256 == b.sha256)
 }
 
-/// Lowercase relative path key with `/` separators, matching Windows' case-insensitive names on
-/// every platform.
+/// Lowercase relative path key with `/` separators, matching Windows' case-insensitive names on every platform.
 fn rel_key(rel: &Path) -> String {
     let mut key = String::new();
     for part in rel.components() {
@@ -759,8 +750,7 @@ impl SyncProgress {
         Self::for_journal(&SyncJournal::new(plan.clone()))
     }
 
-    /// Progress seeded with the steps `journal` already finished, so a resumed run starts where
-    /// the last one stopped.
+    /// Progress seeded with the steps `journal` already finished, so a resumed run starts where the last one stopped.
     pub fn for_journal(journal: &SyncJournal) -> Self {
         let steps_total = journal.plan.steps.len() as u64;
         let mut bytes_total = 0u64;
@@ -1111,8 +1101,7 @@ fn verify_source(path: &Path, size: u64, modified_ms: u64) -> io::Result<()> {
     Ok(())
 }
 
-/// Copies `source` to `dest` through `<dest>.qwpart`, continuing from bytes already in that
-/// partial file. Returns how many bytes this call wrote.
+/// Copies `source` to `dest` through `<dest>.qwpart`, continuing from bytes already in that partial file. Returns how many bytes this call wrote.
 fn copy_one(
     source: &Path,
     dest: &Path,
@@ -1218,8 +1207,7 @@ pub struct SyncJob {
 
 impl SyncJob {
     /// Starts running `plan` on a background thread. When `journal_path` names an existing
-    /// journal whose plan equals `plan`, that journal is resumed; otherwise a fresh journal is
-    /// started and written there.
+    /// journal whose plan equals `plan`, that journal is resumed; otherwise a fresh journal is started and written there.
     pub fn start(plan: SyncPlan, journal_path: Option<PathBuf>) -> Self {
         let journal = match &journal_path {
             Some(path) => match SyncJournal::load(path) {
@@ -1268,8 +1256,7 @@ impl SyncJob {
         self.result.lock().take()
     }
 
-    /// Stops the job at the next chunk or step boundary; unfinished copies keep their
-    /// `.qwpart` file so a later run can resume.
+    /// Stops the job at the next chunk or step boundary; unfinished copies keep their `.qwpart` file so a later run can resume.
     pub fn cancel(&self) {
         self.cancel.store(true, Ordering::Relaxed);
         self.progress.cancelled.store(true, Ordering::Relaxed);

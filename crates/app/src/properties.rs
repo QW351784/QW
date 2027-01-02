@@ -10,8 +10,7 @@
 //!
 //! Nothing here reads file contents unasked: sizes, times and attributes come from listings and
 //! `GetCompressedFileSize`, so a cloud file that is not on this device is never downloaded. The
-//! only reads are the picture of an image or video (never of a cloud file) and a checksum the
-//! user asks for.
+//! only reads are the picture of an image or video (never of a cloud file) and a checksum the user asks for.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -190,8 +189,7 @@ enum Msg {
 
 pub(crate) struct Properties {
     services: Services,
-    /// The search index, which answers a folder's space at once when it follows its drive live
-    /// (`IndexService::usage_below`); otherwise the folder is walked.
+    /// The search index, which answers a folder's space at once when it follows its drive live (`IndexService::usage_below`); otherwise the folder is walked.
     index: Option<Arc<arke_core::index_service::IndexService>>,
     /// How long reading each drive's file table took before (`Settings::mft_list`).
     table_times: std::collections::BTreeMap<String, crate::settings::TableTime>,
@@ -215,8 +213,7 @@ pub(crate) struct Properties {
     cancel: Arc<AtomicBool>,
     hash: HashState,
     hash_cancel: Arc<AtomicBool>,
-    /// The checksum row's control (Calculate, Cancel, Copy): one handle, so the keyboard stays
-    /// on the row as they replace each other (#795).
+    /// The checksum row's control (Calculate, Cancel, Copy): one handle, so the keyboard stays on the row as they replace each other (#795).
     hash_focus: FocusHandle,
     /// Attribute changes on a folder reach what is inside too.
     recursive: bool,
@@ -394,8 +391,7 @@ impl Properties {
             }),
             cx.observe_window_bounds(window, |this, window, cx| this.bounds_changed(window, cx)),
             // A control that goes away with the keyboard on it (Unblock once done, Stop once the
-            // count ends) leaves nothing focused, and then Tab has nowhere to start: the window
-            // takes the keyboard back (#795).
+            // count ends) leaves nothing focused, and then Tab has nowhere to start: the window takes the keyboard back (#795).
             cx.on_focus_lost(window, |this, window, cx| {
                 crate::workspace::focus_lost(window);
                 window.focus(&this.focus, cx);
@@ -445,8 +441,7 @@ impl Properties {
         };
         cx.spawn(async move |this, cx| {
             while let Ok(first) = rx.recv_async().await {
-                // Whatever piled up while the window was busy (or the machine was) is handled
-                // as one: a count's snapshot makes the ones before it worthless.
+                // Whatever piled up while the window was busy (or the machine was) is handled as one: a count's snapshot makes the ones before it worthless.
                 let mut batch = vec![first];
                 batch.extend(rx.try_iter());
                 for msg in coalesce(batch) {

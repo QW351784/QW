@@ -1,6 +1,5 @@
 //! What the index status shows (#884): which folders changed the most in the last hour, and what
-//! each root holds and when it last changed. Counted as changes are recorded, read without
-//! touching the disk.
+//! each root holds and when it last changed. Counted as changes are recorded, read without touching the disk.
 
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
@@ -41,8 +40,7 @@ impl Counts {
     }
 }
 
-/// Changes per folder over the last window (an hour): a small table, [`HOT_FOLDERS_KEPT`]
-/// folders at most, updated with one hash lookup per recorded change.
+/// Changes per folder over the last window (an hour): a small table, [`HOT_FOLDERS_KEPT`] folders at most, updated with one hash lookup per recorded change.
 #[derive(Debug)]
 pub(super) struct HotFolders {
     start: Instant,
@@ -113,8 +111,7 @@ impl HotFolders {
         self.folders.len()
     }
 
-    /// The folders with more than `threshold` changes in the window ending at `at`, the most
-    /// changed first, at most `max`.
+    /// The folders with more than `threshold` changes in the window ending at `at`, the most changed first, at most `max`.
     pub(super) fn busiest(&self, threshold: u32, max: usize, at: Instant) -> Vec<(PathBuf, u32)> {
         let now = self.slice_of(at);
         let mut over: Vec<(PathBuf, u32)> = self
@@ -138,14 +135,12 @@ pub struct RootStatus {
     /// Items under it in the current index (changes since the last merge not counted); `None`
     /// until counted for this index (done in the background; `on_change` is called after).
     pub items: Option<usize>,
-    /// When the index last changed under it: the last recorded change or when its walk began,
-    /// whichever is later; `None` before the first index.
+    /// When the index last changed under it: the last recorded change or when its walk began, whichever is later; `None` before the first index.
     pub changed_at: Option<SystemTime>,
 }
 
 impl Shared {
-    /// Counts the changes in one batch (each path once) for the hot folders table and notes
-    /// which roots they were under.
+    /// Counts the changes in one batch (each path once) for the hot folders table and notes which roots they were under.
     pub(super) fn count_changes(&self, paths: &[(PathBuf, bool)]) {
         if paths.is_empty() {
             return;
@@ -179,8 +174,7 @@ impl Shared {
 
 impl IndexService {
     /// Folders with more than `threshold` recorded changes in the last hour, the most changed
-    /// first, at most `max`. Reads a small table: no disk access, fine on the UI thread.
-    /// Folders the user excluded never show up: their changes aren't recorded.
+    /// first, at most `max`. Reads a small table: no disk access, fine on the UI thread. Folders the user excluded never show up: their changes aren't recorded.
     pub fn hot_folders(&self, threshold: u32, max: usize) -> Vec<(PathBuf, u32)> {
         self.hot_folders_at(threshold, max, Instant::now())
     }

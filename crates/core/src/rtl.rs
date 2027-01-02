@@ -2,13 +2,11 @@
 //! adjacent Arabic segments do not swap around separators, capacity and size lines that keep
 //! numbers with their units, and stripping only the isolate pair the rename box added.
 //!
-//! Ported from RustyFiles `rf-app/src/rtl.rs` (MIT). GPUI column-edge placement and input state
-//! updates stay in the app.
+//! Ported from RustyFiles `rf-app/src/rtl.rs` (MIT). GPUI column-edge placement and input state updates stay in the app.
 
 #![forbid(unsafe_code)]
 
-/// Whether `text` contains any right-to-left character (Arabic, Hebrew, Syriac, Thaana, NKo,
-/// presentation forms and RTL historic scripts).
+/// Whether `text` contains any right-to-left character (Arabic, Hebrew, Syriac, Thaana, NKo, presentation forms and RTL historic scripts).
 #[must_use]
 pub fn has_rtl(text: &str) -> bool {
     text.chars().any(is_rtl_char)
@@ -30,8 +28,7 @@ fn is_rtl_char(c: char) -> bool {
 }
 
 /// Whether the first strong character of `text` is right-to-left. Digits, punctuation and
-/// whitespace are skipped; a Latin/Greek/Cyrillic letter is strong left-to-right; no strong
-/// character at all answers false.
+/// whitespace are skipped; a Latin/Greek/Cyrillic letter is strong left-to-right; no strong character at all answers false.
 #[must_use]
 pub fn first_strong_is_rtl(text: &str) -> bool {
     for c in text.chars() {
@@ -45,8 +42,7 @@ pub fn first_strong_is_rtl(text: &str) -> bool {
     false
 }
 
-/// Isolate each component only in the displayed copy. Adjacent Arabic folder names otherwise
-/// swap places around neutral separators in a single text run.
+/// Isolate each component only in the displayed copy. Adjacent Arabic folder names otherwise swap places around neutral separators in a single text run.
 #[must_use]
 pub fn display_path(path: &str) -> String {
     if !has_rtl(path) || !path.contains(['\\', '/']) {
@@ -65,8 +61,7 @@ pub fn display_path(path: &str) -> String {
     out
 }
 
-/// Wraps `text` in a right-to-left isolate when its first strong character is RTL; text already
-/// wrapped in one is returned unchanged.
+/// Wraps `text` in a right-to-left isolate when its first strong character is RTL; text already wrapped in one is returned unchanged.
 #[must_use]
 pub fn display_text(text: &str) -> String {
     if text.starts_with('\u{2067}') && text.ends_with('\u{2069}') {
@@ -79,8 +74,7 @@ pub fn display_text(text: &str) -> String {
     }
 }
 
-/// The text a rename box holds for `name` and the byte offset of the name inside it. The box
-/// holds the same isolate the committed row shows the name in.
+/// The text a rename box holds for `name` and the byte offset of the name inside it. The box holds the same isolate the committed row shows the name in.
 #[must_use]
 pub fn edit_text(name: &str) -> (String, usize) {
     if first_strong_is_rtl(name) {
@@ -91,8 +85,7 @@ pub fn edit_text(name: &str) -> (String, usize) {
 }
 
 /// `text` from a rename box with the isolate pair of [`edit_text`] taken out. The pair guides the
-/// layout only and must never reach the file name itself; isolate marks that are part of the
-/// name stay.
+/// layout only and must never reach the file name itself; isolate marks that are part of the name stay.
 #[must_use]
 pub fn strip_edit_marks(text: &str) -> String {
     let mut name = text.to_owned();
@@ -153,8 +146,7 @@ pub fn capacity_line(free: &str, free_word: &str, total: &str) -> String {
     }
 }
 
-/// A size for a line that opens with a Latin path or name. An RTL size is embedded right-to-left
-/// (U+202B, U+202C) so an Arabic unit stays with its number.
+/// A size for a line that opens with a Latin path or name. An RTL size is embedded right-to-left (U+202B, U+202C) so an Arabic unit stays with its number.
 #[must_use]
 pub fn size_after_name(size: &str) -> String {
     if first_strong_is_rtl(size) {

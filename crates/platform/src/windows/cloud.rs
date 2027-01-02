@@ -1,5 +1,4 @@
-//! Per-item cloud sync state from the Cloud Files API (OneDrive, Dropbox, iCloud and any other
-//! provider built on it).
+//! Per-item cloud sync state from the Cloud Files API (OneDrive, Dropbox, iCloud and any other provider built on it).
 //!
 //! - Sync root: `CfGetSyncRootInfoByPath` on the folder, which also finds roots that aren't listed
 //!   in the sidebar (a provider that didn't register with `StorageProviderSyncRootManager`).
@@ -64,8 +63,7 @@ pub(crate) fn in_sync_root(dir: &Path) -> bool {
 }
 
 /// The name of the sync client whose root `dir` is in and the root's population policy
-/// (`CF_POPULATION_POLICY_PRIMARY`: 2 the cloud filter asks the client when a folder is listed, 3
-/// it never does), for the log. Reads the registration only.
+/// (`CF_POPULATION_POLICY_PRIMARY`: 2 the cloud filter asks the client when a folder is listed, 3 it never does), for the log. Reads the registration only.
 pub(crate) fn sync_root_provider(dir: &Path) -> Option<(String, u16)> {
     if !available() {
         return None;
@@ -95,8 +93,7 @@ pub(crate) fn sync_root_provider(dir: &Path) -> Option<(String, u16)> {
     ))
 }
 
-/// Whether the placeholder at `path` is marked not in sync. `None` if it can't be opened or isn't
-/// a placeholder.
+/// Whether the placeholder at `path` is marked not in sync. `None` if it can't be opened or isn't a placeholder.
 fn not_in_sync(path: &Path, buffer: &mut [u64]) -> Option<bool> {
     if !available() {
         return None;
@@ -187,8 +184,7 @@ pub fn verify(dir: &Path, plain: Vec<Arc<str>>) -> (Vec<Arc<str>>, Vec<Arc<str>>
 }
 
 /// What a `System.StorageProviderState` value says of an item beyond its attributes: what File
-/// Explorer draws its mark from. Windows doesn't document the values; these were measured on a
-/// real OneDrive (Windows 11, December 2026):
+/// Explorer draws its mark from. Windows doesn't document the values; these were measured on a real OneDrive (Windows 11, December 2026):
 ///
 /// | value | file | folder |
 /// |---|---|---|
@@ -210,8 +206,7 @@ const fn provider_sync(state: u32, folder: bool) -> Option<CloudSync> {
     }
 }
 
-/// `System.StorageProviderState` of the item at `path`, through the shell's property store. COM
-/// must be initialized on this thread.
+/// `System.StorageProviderState` of the item at `path`, through the shell's property store. COM must be initialized on this thread.
 fn provider_state(path: &Path) -> Option<u32> {
     use windows::Win32::Storage::EnhancedStorage::PKEY_StorageProviderState;
     use windows::Win32::UI::Shell::{IShellItem2, SHCreateItemFromParsingName};
@@ -331,8 +326,7 @@ mod tests {
         assert_eq!(scan(&dir, &[Arc::from("a.txt")]), CloudScan::default());
     }
 
-    /// Without `cldapi.dll` nothing reaches the Cloud Files API: no sync root, no status, and the
-    /// scan is empty.
+    /// Without `cldapi.dll` nothing reaches the Cloud Files API: no sync root, no status, and the scan is empty.
     #[test]
     fn a_missing_cloud_api_means_no_cloud_status() {
         crate::windows::dll::assert_not_loaded(&[CLDAPI], "before the test");

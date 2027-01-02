@@ -12,8 +12,7 @@
 //! A press that does not move more than the system's drag distance stays a click ([`moved_enough`]).
 //!
 //! WHAT IS NOT BUILT: dropping at a CHOSEN PLACE among the dock's icons (a drop on the island appends to the end of the dock's pinned
-//! part), a drag from a result of the search, and moving a pin to another PAGE of the grid (the drop slots are the cells of the page on
-//! the screen).
+//! part), a drag from a result of the search, and moving a pin to another PAGE of the grid (the drop slots are the cells of the page on the screen).
 #![forbid(unsafe_code)]
 #![allow(
     dead_code,
@@ -114,8 +113,7 @@ pub enum Item {
     Recommended,
     /// A folder of the pinned grid (issue 88): it moves in the grid and goes nowhere else.
     Folder,
-    /// An app inside an open folder of the pinned grid (issue 3990): it reorders inside the folder and leaves it when dropped outside
-    /// the folder's card.
+    /// An app inside an open folder of the pinned grid (issue 3990): it reorders inside the folder and leaves it when dropped outside the folder's card.
     FolderApp,
 }
 
@@ -305,8 +303,7 @@ pub fn drop_for(item: Item, at: Where, from: Option<usize>, system_ok: bool) -> 
 }
 
 /// Whether a point (screen device px; `None` when the pointer could not be read) is over the dock's middle island. For a drag the
-/// SYSTEM runs (an app's shortcut taken out of the panel): the island is lit while the pointer is over it, and a drop that ends there is
-/// a drop on the dock.
+/// SYSTEM runs (an app's shortcut taken out of the panel): the island is lit while the pointer is over it, and a drop that ends there is a drop on the dock.
 pub fn dropped_on_island(at: Option<(i32, i32)>, island: Option<Rect>) -> bool {
     at.zip(island).is_some_and(|((x, y), r)| r.contains(x, y))
 }
@@ -340,8 +337,7 @@ pub fn feedback(item: Item, at: Where, from: Option<usize>, system_ok: bool) -> 
 // ---------------------------------------------------------------- the order of the pins
 
 /// The order of `len` tiles after the tile `from` is dropped at slot `to`: `order[cell]` is the tile (by its old position) that stands
-/// in that cell. The others make room: those between shift by one place. An out-of-range `from` or `to` is the last place, nothing at
-/// all for an empty list.
+/// in that cell. The others make room: those between shift by one place. An out-of-range `from` or `to` is the last place, nothing at all for an empty list.
 pub fn move_to(len: usize, from: usize, to: usize) -> Vec<usize> {
     let mut order: Vec<usize> = (0..len).collect();
     if len == 0 || from >= len {
@@ -560,8 +556,7 @@ pub fn tidy_folders(pins: &mut [Pin]) {
     }
 }
 
-/// Takes the pin at file position `pos` out of its folder: it stands right after the folder. A folder left with one pin is no folder
-/// any more.
+/// Takes the pin at file position `pos` out of its folder: it stands right after the folder. A folder left with one pin is no folder any more.
 pub fn take_out_of_folder(pins: &mut Vec<Pin>, pos: usize) {
     let Some(name) = pins.get_mut(pos).and_then(|p| p.folder.take()) else {
         return;
@@ -844,8 +839,7 @@ pub(crate) fn pick_confirmed(
         }
         return Some(best);
     }
-    // One shortcut starts the program and only its arguments are in doubt. It is the app own shortcut. Several would mean
-    // guessing so none is picked.
+    // One shortcut starts the program and only its arguments are in doubt. It is the app own shortcut. Several would mean guessing so none is picked.
     (by_target.len() == 1).then(|| by_target[0].clone())
 }
 
@@ -944,8 +938,7 @@ fn collect_shortcuts(dir: &Path, depth: u32, out: &mut Vec<Listed>) {
 
 /// The Start menu shortcut of an app if it has one. A packaged app has none. It is started by its AppUserModelID and there is
 /// no file to hand to a folder or the desktop. A classic app is found by its name when one shortcut carries that name. A name
-/// carried by none or by several is settled by the target each shortcut starts (issue 2889). Reads the disk and may ask the
-/// shell: a worker thread.
+/// carried by none or by several is settled by the target each shortcut starts (issue 2889). Reads the disk and may ask the shell: a worker thread.
 pub fn shortcut_of(app: &App) -> Option<PathBuf> {
     if looks_packaged(&app.id) {
         return None;
@@ -1130,8 +1123,7 @@ pub fn already_on_dock(file: &PinFile, p: &PinnedApp) -> bool {
     app.key.is_empty() || find_on_dock(file, p).is_some()
 }
 
-/// Whether this app is on the middle island's pin list or the left island's launchers.
-/// Unlike [`already_on_dock`], a pin with no identity returns `false`.
+/// Whether this app is on the middle island's pin list or the left island's launchers. Unlike [`already_on_dock`], a pin with no identity returns `false`.
 pub fn on_dock_lists(pins: &[PinnedApp], left: &[PinnedApp], p: &PinnedApp) -> bool {
     let file = PinFile {
         version: 1,

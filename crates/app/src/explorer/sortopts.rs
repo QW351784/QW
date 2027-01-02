@@ -4,28 +4,24 @@
 //! current choice that opens a submenu. "Group by" holds not grouped, by the sort's column, the
 //! columns, and folders as a group of their own (#995). Icons and Columns have no column headers,
 //! so this is how they are sorted; in Details it is the same as the headers. The background menu's
-//! "Sort by" submenu offers the same choices, with "Group by" as a submenu of it
-//! (`explorer/menu/build.rs`).
+//! "Sort by" submenu offers the same choices, with "Group by" as a submenu of it (`explorer/menu/build.rs`).
 //!
 //! A sort goes through [`Explorer::set_sort`], as a header click does: the list resorts and the
 //! sort is remembered for the folder; so are where folders go and the grouping. The flyout stays
 //! open, so a column and a direction can be picked in a row, and so does a submenu after a pick;
-//! clicking outside closes it, and Esc closes the submenu, then the flyout. It is only built while
-//! open.
+//! clicking outside closes it, and Esc closes the submenu, then the flyout. It is only built while open.
 //!
 //! Its parts line up: the heading, the names, the direction buttons and the two rows' labels start
 //! at one edge, with the check marks left of it; the direction buttons and the chevrons end at
 //! one edge; the two values start together after the longer label. Its width follows the longest
-//! of these in the language shown, between [`FLYOUT_W`]'s ends; what still doesn't fit ends in
-//! "…" and shows whole in a tooltip.
+//! of these in the language shown, between [`FLYOUT_W`]'s ends; what still doesn't fit ends in "…" and shows whole in a tooltip.
 //!
 //! A submenu opens beside its row once the pointer rests there, after the context menu's delay, or
 //! at once on a click; on the side with room, inside the window. It is drawn in the flyout's own
 //! element, so it is in the flyout's dialog for screen readers and the flyout keeps the keys.
 //! From the keyboard it works as `explorer/toolbar.rs` says (#322): Up and Down go through the
 //! rows, with the two directions one row, entered on the one in use; Left and Right go between
-//! the directions, and into and out of a submenu, which Enter and Space open too, on its current
-//! choice.
+//! the directions, and into and out of a submenu, which Enter and Space open too, on its current choice.
 
 use std::borrow::Cow;
 use std::cell::Cell;
@@ -57,8 +53,7 @@ const SUBMENU_W: (f32, f32) = (190., 320.);
 const LABEL_MAX_W: f32 = 170.;
 
 /// The empty part of the chevron's box right of its arrow, as a share of the box: the box reaches
-/// past the edge by this much, so the arrow ends where the direction buttons do
-/// (`chevron-right.svg` draws it up to 11.15 of 16).
+/// past the edge by this much, so the arrow ends where the direction buttons do (`chevron-right.svg` draws it up to 11.15 of 16).
 const CHEVRON_BLANK: f32 = 4.85 / 16.;
 
 /// Where the names start in a row: after its padding, the check mark and the gap.
@@ -101,8 +96,7 @@ const fn folder_order_key(order: FolderOrder) -> &'static str {
     }
 }
 
-/// The columns offered, in the order of the Files app's menu and then the extra ones. Link target
-/// has nothing to sort by (see `Col::sort_column`).
+/// The columns offered, in the order of the Files app's menu and then the extra ones. Link target has nothing to sort by (see `Col::sort_column`).
 pub(crate) const SORT_COLUMNS: [SortColumn; 9] = [
     SortColumn::Name,
     SortColumn::Modified,
@@ -147,8 +141,7 @@ const fn column_key(column: SortColumn) -> &'static str {
 }
 
 /// One entry of the "Group by" list (#402, #995). The flyout, its keyboard order and Settings'
-/// default grouping (#1748, #1749) all take their entries from [`group_picks`], so they offer
-/// the same and in the same order.
+/// default grouping (#1748, #1749) all take their entries from [`group_picks`], so they offer the same and in the same order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum GroupPick {
     /// Not grouped.
@@ -220,8 +213,7 @@ impl SortSubmenu {
     }
 }
 
-/// The flyout's choices in order: the `columns`, the two directions, and the rows that open the
-/// submenus.
+/// The flyout's choices in order: the `columns`, the two directions, and the rows that open the submenus.
 pub(super) fn sort_choices(columns: &[SortColumn]) -> Vec<Choice> {
     columns
         .iter()
@@ -269,8 +261,7 @@ struct OpenSubmenu {
     keys: bool,
 }
 
-/// The sort flyout's own state: whether it is open, its fade out and its submenu. Only this module
-/// changes it; the toolbar and tests ask whether it is open.
+/// The sort flyout's own state: whether it is open, its fade out and its submenu. Only this module changes it; the toolbar and tests ask whether it is open.
 pub(crate) struct SortOptions {
     open: bool,
     /// Just closed and fading out.
@@ -399,8 +390,7 @@ impl ChoiceRow {
 impl Explorer {
     /// The columns this folder can be sorted and grouped by, in the order of [`SORT_COLUMNS`].
     /// A server and an archive list no created time, no picture sizes and no lengths (reading
-    /// those would download or unpack every file), so there they are left out of the flyout, the
-    /// menus and the headers.
+    /// those would download or unpack every file), so there they are left out of the flyout, the menus and the headers.
     pub(crate) fn sort_columns(&self) -> Vec<SortColumn> {
         SORT_COLUMNS
             .into_iter()
@@ -417,8 +407,7 @@ impl Explorer {
             ))
     }
 
-    /// Opens or closes the flyout from the keyboard or a screen reader: open, it takes the focus
-    /// on the column sorted by.
+    /// Opens or closes the flyout from the keyboard or a screen reader: open, it takes the focus on the column sorted by.
     fn toggle_sort_options_by_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.toggle_sort_options(cx);
         let at = self
@@ -463,8 +452,7 @@ impl Explorer {
         self.close_sort_submenu(cx) || self.close_sort_options(cx)
     }
 
-    /// Closes the flyout's submenu, the keyboard going back to its row if it was in it; returns
-    /// whether one was open.
+    /// Closes the flyout's submenu, the keyboard going back to its row if it was in it; returns whether one was open.
     pub(super) fn close_sort_submenu(&mut self, cx: &mut Context<Self>) -> bool {
         if !self.sort_options.open || self.sort_options.submenu.is_none() {
             return false;
@@ -473,8 +461,7 @@ impl Explorer {
         true
     }
 
-    /// Opens submenu `of`: with the keyboard in it on its current choice (`keys`), or for the
-    /// pointer.
+    /// Opens submenu `of`: with the keyboard in it on its current choice (`keys`), or for the pointer.
     pub(super) fn open_sort_submenu(
         &mut self,
         of: SortSubmenu,
@@ -484,8 +471,7 @@ impl Explorer {
         self.show_sort_submenu(Some(of), keys, cx);
     }
 
-    /// Shows submenu `to`, or none. The keyboard leaves a submenu it was in for that submenu's
-    /// row, and goes into the new one with `keys`.
+    /// Shows submenu `to`, or none. The keyboard leaves a submenu it was in for that submenu's row, and goes into the new one with `keys`.
     fn show_sort_submenu(&mut self, to: Option<SortSubmenu>, keys: bool, cx: &mut Context<Self>) {
         self.sort_options.hover = None;
         let was = self.sort_options.submenu.take();
@@ -512,8 +498,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// A screen reader opened or closed submenu `of`: as Enter on its row and Esc in it do. The
-    /// flyout takes the keyboard if it hasn't it.
+    /// A screen reader opened or closed submenu `of`: as Enter on its row and Esc in it do. The flyout takes the keyboard if it hasn't it.
     fn toggle_sort_submenu_by_key(
         &mut self,
         of: SortSubmenu,
@@ -534,8 +519,7 @@ impl Explorer {
     }
 
     /// The pointer came onto a row that opens `want` (`None`: one that opens nothing): after the
-    /// context menu's delay its submenu opens, or the open one closes, so moving across to a
-    /// submenu over another row doesn't close it (`explorer/menu/keys.rs`).
+    /// context menu's delay its submenu opens, or the open one closes, so moving across to a submenu over another row doesn't close it (`explorer/menu/keys.rs`).
     fn hover_sort_row(&mut self, want: Option<SortSubmenu>, cx: &mut Context<Self>) {
         let open = self.sort_options.submenu.map(|open| open.of);
         if !self.sort_options.open || want == open {
@@ -566,8 +550,7 @@ impl Explorer {
         })
     }
 
-    /// The choices the keyboard goes through: the submenu's while it is in one, else the
-    /// flyout's.
+    /// The choices the keyboard goes through: the submenu's while it is in one, else the flyout's.
     pub(super) fn sort_flyout_choices(&self) -> Vec<Choice> {
         let columns = self.sort_columns();
         match self.sort_options.submenu.filter(|open| open.keys) {
@@ -620,8 +603,7 @@ impl Explorer {
         }
     }
 
-    /// Up or Down from choice `at` of `choices`: the two directions are one row, entered on the
-    /// one in use. The ends don't wrap round.
+    /// Up or Down from choice `at` of `choices`: the two directions are one row, entered on the one in use. The ends don't wrap round.
     pub(super) fn sort_flyout_step(&self, choices: &[Choice], at: usize, down: bool) -> usize {
         let last = choices.len().saturating_sub(1);
         let next = |ix: usize| {
@@ -643,8 +625,7 @@ impl Explorer {
         to
     }
 
-    /// Left or Right (`right`) on choice `on`: between the two directions, into a submenu from
-    /// its row, and out of a submenu back to its row.
+    /// Left or Right (`right`) on choice `on`: between the two directions, into a submenu from its row, and out of a submenu back to its row.
     pub(super) fn sort_flyout_sideways(&mut self, on: Choice, right: bool, cx: &mut Context<Self>) {
         match on {
             Choice::Submenu(of) if right => self.open_sort_submenu(of, true, cx),
@@ -659,8 +640,7 @@ impl Explorer {
         }
     }
 
-    /// The keyboard moved to another of `choices`: a submenu the pointer opened closes as it
-    /// moves on in the flyout, and the choice is scrolled into view.
+    /// The keyboard moved to another of `choices`: a submenu the pointer opened closes as it moves on in the flyout, and the choice is scrolled into view.
     pub(super) fn sort_flyout_moved(&mut self, choices: &[Choice], cx: &mut Context<Self>) {
         let in_submenu = self.sort_options.submenu.is_some_and(|open| open.keys);
         if !in_submenu {
@@ -679,8 +659,7 @@ impl Explorer {
     }
 
     /// A column picked in the flyout or the background menu: a plain click on its header (it
-    /// starts in its own direction, further keys are dropped). The column already sorted by keeps
-    /// its direction, which Ascending and Descending set.
+    /// starts in its own direction, further keys are dropped). The column already sorted by keeps its direction, which Ascending and Descending set.
     pub(super) fn pick_sort_column(&mut self, column: SortColumn, cx: &mut Context<Self>) {
         if self.sort.column == column {
             return;
@@ -689,8 +668,7 @@ impl Explorer {
         self.set_sort(sort, cx);
     }
 
-    /// Ascending or Descending picked: the primary key turns that way; any further keys stay, as
-    /// with Shift+click on the primary header.
+    /// Ascending or Descending picked: the primary key turns that way; any further keys stay, as with Shift+click on the primary header.
     pub(super) fn pick_sort_direction(&mut self, ascending: bool, cx: &mut Context<Self>) {
         if self.sort.ascending == ascending {
             return;
@@ -702,8 +680,7 @@ impl Explorer {
         self.set_sort(sort, cx);
     }
 
-    /// The Sort button with the open flyout under it. Beside the sort icon, a small arrow shows
-    /// the direction, as in the column headers.
+    /// The Sort button with the open flyout under it. Beside the sort icon, a small arrow shows the direction, as in the column headers.
     pub(super) fn render_sort_options(
         &self,
         window: &Window,
@@ -812,8 +789,7 @@ impl Explorer {
         root.into_any_element()
     }
 
-    /// The flyout, and its submenu when one is open. They are one dialog for screen readers, which
-    /// has the keys while the flyout has the keyboard.
+    /// The flyout, and its submenu when one is open. They are one dialog for screen readers, which has the keys while the flyout has the keyboard.
     fn sort_options_panel(
         &self,
         window: &Window,
@@ -871,8 +847,7 @@ impl Explorer {
     /// A choice in the flyout or a submenu: a check when it is the one in use, then its name,
     /// read as one of a group of choices, or as a check box for folders as a group of their own.
     /// `(claim, ring)`: the keyboard is on it (see `explorer/toolbar.rs`). A name longer than
-    /// `room` ends in "…" and shows whole in a tooltip. One that would change nothing is grey
-    /// ([`Self::sort_choice_usable`]).
+    /// `room` ends in "…" and shows whole in a tooltip. One that would change nothing is grey ([`Self::sort_choice_usable`]).
     fn choice_row(
         &self,
         row: ChoiceRow,
@@ -1088,8 +1063,7 @@ impl Explorer {
     }
 
     /// The open submenu, beside its row (`opener`) on the side of the flyout (`flyout`) that has
-    /// room, its names as far into it as the flyout's are. Placed as it is drawn, once its size
-    /// and its row's place are known.
+    /// room, its names as far into it as the flyout's are. Placed as it is drawn, once its size and its row's place are known.
     fn render_sort_submenu(
         &self,
         open: OpenSubmenu,
@@ -1146,8 +1120,7 @@ impl Explorer {
         )
         .a11y(gpui::Role::Group, open.of.label())
         .on_hover(cx.listener(|this, hovered: &bool, _, _| {
-            // The pointer made it into the submenu: the rows it crossed on the way don't
-            // close it.
+            // The pointer made it into the submenu: the rows it crossed on the way don't close it.
             if *hovered {
                 this.sort_options.hover = None;
             }
@@ -1208,8 +1181,7 @@ fn beside(panel: AnyElement, (flyout, opener): DrawnAt, opens_left: Rc<Cell<bool
     .into_any_element()
 }
 
-/// A panel of the flyout or of its submenu, `width` wide. Its rows scroll in `scroll` in a window
-/// too low for them.
+/// A panel of the flyout or of its submenu, `width` wide. Its rows scroll in `scroll` in a window too low for them.
 fn surface(
     id: &'static str,
     width: Pixels,

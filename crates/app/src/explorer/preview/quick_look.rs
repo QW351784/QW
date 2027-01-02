@@ -82,14 +82,12 @@ impl PreviewPane {
         let card = div()
             .id("quick-look")
             // An application, not a dialog or a document: NVDA stays in focus mode on it, so the
-            // arrows still reach the list (a document or dialog makes it switch to browse mode
-            // and eat them).
+            // arrows still reach the list (a document or dialog makes it switch to browse mode and eat them).
             .a11y_lazy(gpui::Role::Application, || preview.entry.name.to_string())
             .when_some(meta, gpui::StatefulInteractiveElement::aria_description)
             .a11y_announce(|| told)
             // The keys stay with the list (the arrows move its cursor and the card follows), but
-            // a screen reader reads the card while it is open, and the item under the cursor
-            // again once it closes (#795).
+            // a screen reader reads the card while it is open, and the item under the cursor again once it closes (#795).
             .when(
                 leaving.is_none(),
                 gpui::StatefulInteractiveElement::a11y_focus_override,
@@ -122,8 +120,7 @@ impl PreviewPane {
                 .fold(d, |d, edge| d.child(self.look_handle(edge, cx)))
             });
         if let Some(id) = leaving {
-            // Dismissed: veil and card fade out together. The veil lets clicks through to the list
-            // at once; only the card is covered.
+            // Dismissed: veil and card fade out together. The veil lets clicks through to the list at once; only the card is covered.
             let veil = div()
                 .w(viewport.width)
                 .h(viewport.height)
@@ -150,8 +147,7 @@ impl PreviewPane {
             ),
             size,
         );
-        // The veil covers the whole window (sidebar and title bar too) and occludes everything
-        // under it, so neither the wheel nor clicks reach the list behind.
+        // The veil covers the whole window (sidebar and title bar too) and occludes everything under it, so neither the wheel nor clicks reach the list behind.
         let veil = div()
             .id("quick-look-veil")
             .occlude()
@@ -161,8 +157,7 @@ impl PreviewPane {
             .items_center()
             .justify_center()
             .bg(theme::scrim_strong())
-            // The wheel belongs to Quick Look (it scrolls documents and zooms images); the list
-            // must not scroll underneath.
+            // The wheel belongs to Quick Look (it scrolls documents and zooms images); the list must not scroll underneath.
             .on_scroll(|_, _, cx| cx.stop_propagation())
             // Where the press was, against the card as it was then (dragging an edge resizes it
             // under the pointer); seen before the card's own handlers, which may stop it.
@@ -170,8 +165,7 @@ impl PreviewPane {
                 this.previewer.look_card_press = card_at.contains(&e.position);
             }))
             .on_click(cx.listener(|this, e: &ClickEvent, _, cx| {
-                // A press on the card that let go on the veil (a drag selecting the card's text,
-                // or one of its edges) is no click on the veil.
+                // A press on the card that let go on the veil (a drag selecting the card's text, or one of its edges) is no click on the veil.
                 let on_card = std::mem::take(&mut this.previewer.look_card_press);
                 if on_card && matches!(e, ClickEvent::Mouse(_)) {
                     return;
@@ -195,8 +189,7 @@ impl PreviewPane {
         )
     }
 
-    /// Between Quick Look's bars: the stage, all of the card's width (the preview is what Quick
-    /// Look is for; the details stay one line in the title bar).
+    /// Between Quick Look's bars: the stage, all of the card's width (the preview is what Quick Look is for; the details stay one line in the title bar).
     pub(super) fn quick_look_middle(
         &self,
         preview: &Preview,
@@ -222,8 +215,7 @@ impl PreviewPane {
             .child(Self::look_wheel_capture(cx))
     }
 
-    /// Document zoom chip ("150%"), shown only while zoomed; a click goes back to 100%. Images
-    /// have their own.
+    /// Document zoom chip ("150%"), shown only while zoomed; a click goes back to 100%. Images have their own.
     pub(super) fn doc_zoom_chip(
         &self,
         preview: &Preview,
@@ -266,8 +258,7 @@ impl PreviewPane {
         ))
     }
 
-    /// Quick Look's PDF page on the stage, with the page control. Zoomed past fitting, the page
-    /// sits in a scroll view: the wheel scrolls it, then turns the page.
+    /// Quick Look's PDF page on the stage, with the page control. Zoomed past fitting, the page sits in a scroll view: the wheel scrolls it, then turns the page.
     pub(super) fn pdf_look(&self, view: &PdfView, cx: &mut Context<Self>) -> AnyElement {
         let controls = (view.render.pages > 1).then(|| Self::page_controls(view, cx));
         if self.doc_zoom() <= 1. {
@@ -390,8 +381,7 @@ impl PreviewPane {
         )
     }
 
-    /// Image zoom chip: "Fit · 38%" or the zoom level; a click switches between fit and actual
-    /// size, like a click on the image.
+    /// Image zoom chip: "Fit · 38%" or the zoom level; a click switches between fit and actual size, like a click on the image.
     pub(super) fn zoom_chip(
         &self,
         width: u32,
@@ -442,8 +432,7 @@ impl PreviewPane {
     }
 
     /// Quick Look title bar: kind icon, name over a details line (type, size, modified...), then
-    /// Open, Open with, Show in folder (search results) and Close. A name too long for the bar
-    /// shows whole on hover.
+    /// Open, Open with, Show in folder (search results) and Close. A name too long for the bar shows whole on hover.
     pub(super) fn quick_look_header(
         &self,
         preview: &Preview,
@@ -510,8 +499,7 @@ impl PreviewPane {
                             }),
                         ))
                     })
-                    // In the folder itself the item is already selected behind the card; in search
-                    // results, go to it.
+                    // In the folder itself the item is already selected behind the card; in search results, go to it.
                     .when(self.props.search_mode, |d| {
                         d.child(super::super::ghost_button(
                             "ql-reveal",
@@ -543,8 +531,7 @@ impl PreviewPane {
             )
     }
 
-    /// The details line under the name: kind, size and what matters for this kind (dimensions,
-    /// pages, item count, encoding), then the modified date.
+    /// The details line under the name: kind, size and what matters for this kind (dimensions, pages, item count, encoding), then the modified date.
     pub(super) fn look_meta(&self, preview: &Preview) -> String {
         let entry = &preview.entry;
         let mut parts = vec![type_label(entry)];
@@ -601,8 +588,7 @@ impl PreviewPane {
         parts.join(" · ")
     }
 
-    /// Quick Look bottom bar: key hints on the left (when there's room), the item's position with
-    /// previous / next on the right.
+    /// Quick Look bottom bar: key hints on the left (when there's room), the item's position with previous / next on the right.
     pub(super) fn quick_look_footer(
         &self,
         preview: &Preview,
@@ -638,8 +624,7 @@ impl PreviewPane {
             .text_size(theme::fs_12())
             .text_color(theme::text_subtle_raised())
             .when(width >= look_hints_min_w(), |d| {
-                // Left and Right go to the previous and next item too, unless they turn pages or
-                // seek (below), which they do first.
+                // Left and Right go to the previous and next item too, unless they turn pages or seek (below), which they do first.
                 d.child(hint(
                     if pages || video {
                         &["↑", "↓"][..]
@@ -651,8 +636,7 @@ impl PreviewPane {
                 .when(pages, |d| {
                     d.child(hint(&["←", "→"], t!("preview.ql_key_pages").into_owned()))
                 })
-                // A video plays and pauses with K (Space still closes Quick Look) and seeks
-                // with the arrows; only a picture has a fullscreen.
+                // A video plays and pauses with K (Space still closes Quick Look) and seeks with the arrows; only a picture has a fullscreen.
                 .when(video, |d| {
                     d.child(hint(&["K"], t!("preview.ql_key_play").into_owned()))
                         .child(hint(&["←", "→"], t!("preview.ql_key_seek").into_owned()))
@@ -711,8 +695,7 @@ impl PreviewPane {
             )
     }
 
-    /// Ctrl+Shift+Enter while Quick Look is open on a file: the app chooser, as its Open with
-    /// button gives (#795). Anywhere else the key passes on.
+    /// Ctrl+Shift+Enter while Quick Look is open on a file: the app chooser, as its Open with button gives (#795). Anywhere else the key passes on.
     pub(in crate::explorer) fn look_open_with_key(&mut self, cx: &mut Context<Self>) {
         let path = self
             .preview
@@ -725,8 +708,7 @@ impl PreviewPane {
         }
     }
 
-    /// Quick Look's Open: enter a folder, or open a file with its default app; either way Quick
-    /// Look closes.
+    /// Quick Look's Open: enter a folder, or open a file with its default app; either way Quick Look closes.
     pub(super) fn look_open(&mut self, cx: &mut Context<Self>) {
         let Some((path, is_dir)) = self
             .preview
@@ -743,8 +725,7 @@ impl PreviewPane {
     }
 
     /// A strip along one edge of the card: drag it to size the card (it stays centered, so the
-    /// edge follows the pointer by half the size change); a double click puts that side back to
-    /// automatic. The size is kept app-wide.
+    /// edge follows the pointer by half the size change); a double click puts that side back to automatic. The size is kept app-wide.
     fn look_handle(&self, edge: LookEdge, cx: &mut Context<Self>) -> impl IntoElement {
         let grip = theme::scaled_px(6.);
         let (id, cursor) = match edge {
@@ -857,8 +838,7 @@ impl PreviewPane {
                 });
             },
         )
-        // Pinned to the corner: without insets an absolute box sits where it would flow, below
-        // the stage's content.
+        // Pinned to the corner: without insets an absolute box sits where it would flow, below the stage's content.
         .absolute()
         .top_0()
         .left_0()
@@ -867,8 +847,7 @@ impl PreviewPane {
     }
 
     /// Quick Look body: images fill the stage and zoom with the wheel, toggle actual size on click
-    /// and pan by drag; PDF pages sit on the stage with a page control; text reads like an editor;
-    /// items without a preview get a large icon and an Open button.
+    /// and pan by drag; PDF pages sit on the stage with a page control; text reads like an editor; items without a preview get a large icon and an Open button.
     #[expect(
         clippy::too_many_lines,
         reason = "The image's mouse handling is one chain; the other kinds return early above it"
@@ -1034,8 +1013,7 @@ impl PreviewPane {
                 let slides = self.slides_look(view, cx);
                 return self.selectable(slides, true, cx);
             }
-            // Pictures, video frames, PDFs and slides wait on the stage with the same pulsing
-            // frame as the side pane: bars would flash where the picture lands.
+            // Pictures, video frames, PDFs and slides wait on the stage with the same pulsing frame as the side pane: bars would flash where the picture lands.
             PreviewBody::Loading(since) if media_loading(&preview.path, &preview.entry) => {
                 return div()
                     .size_full()
@@ -1054,8 +1032,7 @@ impl PreviewPane {
                         *total,
                         Some(zoom),
                         &self.previewer.look_scroll,
-                        // Clickable as in the pane: a click enters the folder (Quick Look
-                        // closes with it).
+                        // Clickable as in the pane: a click enters the folder (Quick Look closes with it).
                         Some(cx),
                     ),
                     _ => Self::preview_body(
@@ -1105,8 +1082,7 @@ impl PreviewPane {
                 .h(content.height)
                 .into_any_element()
         } else {
-            // Compute the fit rect ourselves; GPUI's img sizes by the image ratio and crops
-            // portrait photos.
+            // Compute the fit rect ourselves; GPUI's img sizes by the image ratio and crops portrait photos.
             let area = Bounds::new(Point::default(), self.look_area());
             let fit = shown_rect(area, width, height, window.scale_factor());
             img(Arc::clone(image))
@@ -1161,8 +1137,7 @@ impl PreviewPane {
                 }),
             )
             // Wheel zooms around the pointer (like image viewers). Windows reports a wheel notch as
-            // three lines by default, so three lines (or the same distance in touchpad pixels)
-            // make one zoom step.
+            // three lines by default, so three lines (or the same distance in touchpad pixels) make one zoom step.
             .on_scroll(cx.listener(|this, e: &ScrollEvent, window, cx| {
                 let line = crate::theme::scaled_px(20.);
                 let notches = e.delta.pixel_delta(line).y / (line * 3.);
@@ -1179,8 +1154,7 @@ impl PreviewPane {
 }
 
 /// Quick Look card size for a window: most of it, keeping a margin on every side, and no larger
-/// than [`theme::ql_max_w()`] × [`theme::ql_max_h()`] on big screens; or the size the user dragged
-/// it to ([`crate::prefs::look_size`]).
+/// than [`theme::ql_max_w()`] × [`theme::ql_max_h()`] on big screens; or the size the user dragged it to ([`crate::prefs::look_size`]).
 pub(crate) fn look_card(viewport: gpui::Size<Pixels>) -> gpui::Size<Pixels> {
     look_card_sized(viewport, crate::prefs::look_size())
 }
@@ -1233,8 +1207,7 @@ pub(in crate::explorer) struct LookDrag {
 }
 
 /// The user's size after dragging `edge` by `delta` from a card of `start`. The card is centered, so
-/// its edge follows the pointer when the size changes by twice the move. Only the dragged side
-/// changes; the other keeps what `user` has.
+/// its edge follows the pointer when the size changes by twice the move. Only the dragged side changes; the other keeps what `user` has.
 pub(in crate::explorer) fn dragged_look(
     viewport: gpui::Size<Pixels>,
     start: gpui::Size<Pixels>,
@@ -1274,8 +1247,7 @@ pub(super) fn look_stage(viewport: gpui::Size<Pixels>) -> gpui::Size<Pixels> {
 }
 
 /// What sits behind Quick Look's content: the darker stage for images, PDFs and pages to read (so
-/// they read edge to edge, or as a sheet), paper for text and code, the card itself for lists and
-/// empty states.
+/// they read edge to edge, or as a sheet), paper for text and code, the card itself for lists and empty states.
 pub(super) fn look_backdrop(preview: &Preview) -> gpui::Rgba {
     match &preview.body {
         // Pages to read sit on the stage too, as a sheet (see the Markdown and document bodies).
@@ -1303,8 +1275,7 @@ pub(super) fn media_loading(path: &std::path::Path, entry: &Entry) -> bool {
     on_stage(entry) || known_kind(path, entry) == FileKind::Video
 }
 
-/// A pill floating at the bottom of Quick Look's stage (page control, zoom). It occludes, so
-/// clicks on it don't reach the image underneath.
+/// A pill floating at the bottom of Quick Look's stage (page control, zoom). It occludes, so clicks on it don't reach the image underneath.
 /// `end` puts it in the bottom-right corner instead of the middle.
 pub(super) fn floating(pill: gpui::Stateful<gpui::Div>, end: bool) -> AnyElement {
     div()
@@ -1332,8 +1303,7 @@ pub(super) fn floating(pill: gpui::Stateful<gpui::Div>, end: bool) -> AnyElement
         .into_any_element()
 }
 
-/// "Open" text button (Quick Look's title bar and its empty states); `primary` fills it with the
-/// accent.
+/// "Open" text button (Quick Look's title bar and its empty states); `primary` fills it with the accent.
 pub(super) fn open_button(
     id: &'static str,
     primary: bool,
@@ -1355,8 +1325,7 @@ pub(super) fn open_button(
         .on_click(on_click)
 }
 
-/// Quick Look's empty states: the kind icon large, a title, an optional detail line, and an Open
-/// button.
+/// Quick Look's empty states: the kind icon large, a title, an optional detail line, and an Open button.
 pub(super) fn look_empty(
     icon: AnyElement,
     detail: Option<SharedString>,

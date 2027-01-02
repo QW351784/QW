@@ -1,6 +1,5 @@
 //! [`Shell`] where Arke isn't ported: no places, system menus, icons or clipboard, and every
-//! action the user asks for fails as unsupported. What the trait answers by default (most of
-//! it: nothing found, or unsupported) stays as it is.
+//! action the user asks for fails as unsupported. What the trait answers by default (most of it: nothing found, or unsupported) stays as it is.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -113,8 +112,7 @@ impl Shell for SystemShell {
     }
 }
 
-/// `time` as `YYYY-MM-DD HH:MM` in UTC (the local time zone isn't read here, as in
-/// `sys::clock`); empty before 1970.
+/// `time` as `YYYY-MM-DD HH:MM` in UTC (the local time zone isn't read here, as in `sys::clock`); empty before 1970.
 fn utc_text(time: SystemTime) -> String {
     let Some(secs) = time
         .duration_since(UNIX_EPOCH)

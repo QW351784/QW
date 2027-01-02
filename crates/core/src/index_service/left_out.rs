@@ -1,6 +1,5 @@
 //! Roots the last build couldn't list (#1499): which and why, when to look at them again, and how
-//! long rebuilds wait after one that saved nothing, so that no root can keep the whole index from
-//! being built, or have it built over and over.
+//! long rebuilds wait after one that saved nothing, so that no root can keep the whole index from being built, or have it built over and over.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -13,8 +12,7 @@ use crate::index::RootFailure;
 /// What the last build couldn't list, and what waits because of it.
 #[derive(Debug, Default)]
 pub(super) struct LeftOut {
-    /// Why each root can't be listed, `None` if it can (same order as `opts.roots`; short until
-    /// the first failure).
+    /// Why each root can't be listed, `None` if it can (same order as `opts.roots`; short until the first failure).
     roots: Vec<Option<RootFailure>>,
     /// Builds and looks in a row that found a root still away: each doubles the wait.
     pub(super) failures: u32,
@@ -46,8 +44,7 @@ impl Shared {
             .collect()
     }
 
-    /// Whether `dir` is on a root that couldn't be listed last time: what the index has of it, if
-    /// anything, is from an earlier build.
+    /// Whether `dir` is on a root that couldn't be listed last time: what the index has of it, if anything, is from an earlier build.
     pub(super) fn is_left_out(&self, dir: &Path) -> bool {
         self.left_out_roots()
             .into_iter()
@@ -113,8 +110,7 @@ impl Shared {
         }
     }
 
-    /// As a build starts: looks again at the roots left out of the last one. One that is back is
-    /// watched again before the walk gets to it.
+    /// As a build starts: looks again at the roots left out of the last one. One that is back is watched again before the walk gets to it.
     pub(super) fn recheck_left_out(&self) {
         let mut back = false;
         for i in self.left_out_roots() {
@@ -147,8 +143,7 @@ impl Shared {
     }
 
     /// At startup, with the saved index loaded: looks again at the roots it was built without.
-    /// Whether one of them can be listed now, so it is worth a rebuild; the others stay left out
-    /// and are no reason for one.
+    /// Whether one of them can be listed now, so it is worth a rebuild; the others stay left out and are no reason for one.
     pub(super) fn recall_left_out(&self) -> bool {
         if self.index.read().is_none() {
             return false;
@@ -186,8 +181,7 @@ impl Shared {
     }
 
     /// After a build that saved nothing: it is tried again after `wait`, and other rebuilds wait
-    /// until then too, whatever asks for them (the changes keep coming in, so one would start
-    /// right away).
+    /// until then too, whatever asks for them (the changes keep coming in, so one would start right away).
     pub(super) fn hold_builds(&self, reason: Rebuild, wait: Duration) {
         let now = Instant::now();
         let until = now + wait;
@@ -196,8 +190,7 @@ impl Shared {
             left.hold = Some(until);
             left.look_at = None;
         }
-        // This one covers whatever else was scheduled, but what the user asked for while it ran
-        // still comes next.
+        // This one covers whatever else was scheduled, but what the user asked for while it ran still comes next.
         let before = self.scheduled.lock().take();
         self.schedule(reason, until);
         if let Some((asked, at)) =
@@ -214,8 +207,7 @@ impl Shared {
         retry_wait(left.failures)
     }
 
-    /// Rebuilds no longer wait. Returns the reason of the one [`Self::hold_builds`] put off, which
-    /// is no longer scheduled.
+    /// Rebuilds no longer wait. Returns the reason of the one [`Self::hold_builds`] put off, which is no longer scheduled.
     fn end_hold(&self) -> Option<Rebuild> {
         let hold = self.left_out.lock().hold.take()?;
         self.scheduled
@@ -224,8 +216,7 @@ impl Shared {
             .map(|(reason, _)| reason)
     }
 
-    /// A build saved its index: rebuilds no longer wait, and the roots that are away are looked at
-    /// again later.
+    /// A build saved its index: rebuilds no longer wait, and the roots that are away are looked at again later.
     pub(super) fn build_saved(&self) {
         self.end_hold();
         self.plan_look();
@@ -258,8 +249,7 @@ impl Shared {
     }
 
     /// Looks whether a root left out can be listed now, and rebuilds only then: a look costs one
-    /// listing per such root, a rebuild walks every drive. On a thread of its own: a drive that
-    /// is failing can take long to answer.
+    /// listing per such root, a rebuild walks every drive. On a thread of its own: a drive that is failing can take long to answer.
     fn look_again(self: &Arc<Self>) {
         if self.looking.swap(true, Ordering::AcqRel) {
             return;
@@ -290,8 +280,7 @@ impl Shared {
 
 impl IndexService {
     /// Drives came, went or were unlocked: looks now whether a root the index was built without
-    /// can be listed, and indexes it then. Nothing to do when none was left out. Only starts a
-    /// thread, so fine on the UI thread.
+    /// can be listed, and indexes it then. Nothing to do when none was left out. Only starts a thread, so fine on the UI thread.
     pub fn drives_changed(&self) {
         let shared = &self.shared;
         {
@@ -305,8 +294,7 @@ impl IndexService {
     }
 }
 
-/// The roots the saved index was built without, a path per line (`index.bin` -> `index.left`); no
-/// file when it has them all.
+/// The roots the saved index was built without, a path per line (`index.bin` -> `index.left`); no file when it has them all.
 fn left_out_path(cache: &Path) -> PathBuf {
     cache.with_extension("left")
 }

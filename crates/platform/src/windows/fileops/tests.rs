@@ -1,6 +1,5 @@
 //! File operations run for real in temp folders: copies, moves, renames, deletes, the Recycle
-//! Bin, undo, settled conflicts, paths past `MAX_PATH`, and what the progress sink counts and
-//! refuses.
+//! Bin, undo, settled conflicts, paths past `MAX_PATH`, and what the progress sink counts and refuses.
 
 use super::*;
 use arke_core::failure::FailReason;
@@ -80,8 +79,7 @@ fn a_cancel_stops_in_the_middle_of_a_big_file() {
     }
 }
 
-/// Temp folder under %TEMP%, deleted afterwards. Real file operations in tests happen only
-/// here, never on user files.
+/// Temp folder under %TEMP%, deleted afterwards. Real file operations in tests happen only here, never on user files.
 struct Sandbox(
     PathBuf,
     #[expect(dead_code, reason = "held for its Drop, which deletes the folder")] tempfile::TempDir,
@@ -221,8 +219,7 @@ fn junction(link: &Path, target: &Path) {
 }
 
 /// Copying and deleting a folder that holds a junction never follows it: the copy engine puts an
-/// empty plain folder in its place (the target's files are neither copied nor touched), and
-/// deleting removes the link only.
+/// empty plain folder in its place (the target's files are neither copied nor touched), and deleting removes the link only.
 #[test]
 fn copy_and_delete_leave_junction_targets_alone() {
     let sb = Sandbox::new("junction");
@@ -302,8 +299,7 @@ fn undo_puts_moved_renamed_and_recycled_items_back() {
     );
     assert_eq!(sb.names("src"), ["a.txt", "report.docx"]);
 
-    // Copy and new item: undo removes what was created, by its actual (possibly
-    // auto-renamed) name.
+    // Copy and new item: undo removes what was created, by its actual (possibly auto-renamed) name.
     let copied = run_undoable(&FileOp::Copy {
         sources: vec![a.clone()],
         dest: sb.0.join("src"),
@@ -319,8 +315,7 @@ fn undo_puts_moved_renamed_and_recycled_items_back() {
     });
     assert_eq!(created, Undo::Remove(vec![sb.0.join(r"dst\New folder")]));
 
-    // Recycle, then undo: restored with no leftover bin entry. The temp test file sits in
-    // the real Recycle Bin only briefly.
+    // Recycle, then undo: restored with no leftover bin entry. The temp test file sits in the real Recycle Bin only briefly.
     let recycled = run_undoable(&FileOp::Delete {
         paths: vec![b.clone()],
         recycle: true,
@@ -360,8 +355,7 @@ fn undo_puts_moved_renamed_and_recycled_items_back() {
 }
 
 /// Recycle Bin: lists freshly recycled temp files with name, origin, size and deletion
-/// time; purge removes only the given item; restore puts the other back. Only this test's
-/// own temp files are touched; everything else in the bin is read only.
+/// time; purge removes only the given item; restore puts the other back. Only this test's own temp files are touched; everything else in the bin is read only.
 #[test]
 fn recycle_bin_lists_purges_and_restores_temp_files() {
     // Clear leftovers from earlier failed runs (only this test's temp folders).
@@ -492,8 +486,7 @@ fn permanent_delete_does_not_wait_for_a_windows_prompt() {
     assert!(progress.done.load(std::sync::atomic::Ordering::Relaxed) >= 1);
 }
 
-/// Runs an operation the way the app does (Arke's progress, no Windows error UI), failing the
-/// test instead of hanging if Windows shows a dialog.
+/// Runs an operation the way the app does (Arke's progress, no Windows error UI), failing the test instead of hanging if Windows shows a dialog.
 fn tracked(op: FileOp) -> (Result<OpOutcome, PlatformError>, Option<Undo>) {
     tracked_with(op, &Arc::new(crate::types::OpProgress::default()))
 }
@@ -511,8 +504,7 @@ fn tracked_with(
         .expect("the operation did not finish: Windows may be showing a dialog")
 }
 
-/// Runs a settled operation the way the app does, failing the test instead of hanging if
-/// Windows shows a dialog.
+/// Runs a settled operation the way the app does, failing the test instead of hanging if Windows shows a dialog.
 fn settled(op: SettledOp) -> (Result<OpOutcome, PlatformError>, Option<Undo>) {
     let progress = Arc::new(crate::types::OpProgress::default());
     let (tx, rx) = std::sync::mpsc::channel();
@@ -699,8 +691,7 @@ fn a_large_settled_paste_never_waits_on_a_question() {
     assert_eq!(progress.done.load(Ordering::Relaxed), FILES as u64);
 }
 
-/// A folder whose path is past `MAX_PATH` (#645): `deep` under the sandbox, made by `\\?\`
-/// path, with `abcdefg.zip` in it.
+/// A folder whose path is past `MAX_PATH` (#645): `deep` under the sandbox, made by `\\?\` path, with `abcdefg.zip` in it.
 fn deep_folder(sb: &Sandbox) -> (PathBuf, PathBuf) {
     let deep =
         sb.0.join("a".repeat(arke_core::path::NAME_MAX))
@@ -790,8 +781,7 @@ fn long_paths_rename_undo_create_and_copy() {
 
 /// The same folder reached through a share (`\\localhost\C$`, #645), where the shell can't
 /// parse a path past `MAX_PATH` at all: its items are still handed to the engine, and a
-/// rename and its undo work. Skipped where the administrative share can't be reached or the
-/// volume keeps no 8.3 names.
+/// rename and its undo work. Skipped where the administrative share can't be reached or the volume keeps no 8.3 names.
 #[test]
 fn long_paths_on_a_share_rename_and_reach_the_shell() {
     let sb = Sandbox::new("long-share");
@@ -825,8 +815,7 @@ fn long_paths_on_a_share_rename_and_reach_the_shell() {
     assert_eq!(names_in(&deep), ["abcdefg.zip"]);
 }
 
-/// The sink finds a file the user chose to replace among thousands by its path, and the
-/// engine's 8.3 form of its folder still finds it (#642, #645).
+/// The sink finds a file the user chose to replace among thousands by its path, and the engine's 8.3 form of its folder still finds it (#642, #645).
 #[test]
 fn the_guard_finds_files_to_replace_by_path() {
     let sb = Sandbox::new("guard-index");
@@ -887,8 +876,7 @@ fn tracked_move_renames_and_undoes() {
 }
 
 /// #1131: a folder whose subfolder Arke watches (a tab still showing it) moves, renames and is
-/// put back, though the watch's handle keeps Windows from moving it otherwise. A folder still
-/// shown in its place is watched again once it is back.
+/// put back, though the watch's handle keeps Windows from moving it otherwise. A folder still shown in its place is watched again once it is back.
 #[test]
 fn folders_arke_watches_inside_move_and_come_back() {
     use arke_core::fs::{ChangeEvent, Fs as _, RealFs};
@@ -933,8 +921,7 @@ fn folders_arke_watches_inside_move_and_come_back() {
     drop(watch);
 }
 
-/// Items the fast path leaves alone (a junction) still go through the engine, and the undo of
-/// both kinds is one list.
+/// Items the fast path leaves alone (a junction) still go through the engine, and the undo of both kinds is one list.
 #[test]
 fn tracked_move_sends_what_it_cannot_rename_to_the_engine() {
     let sb = Sandbox::new("fast-move-mixed");
@@ -967,8 +954,7 @@ fn tracked_move_sends_what_it_cannot_rename_to_the_engine() {
     let _ = fs::remove_dir(&link);
 }
 
-/// Recycling two folders where one holds a file in use: the engine reports both, the failed one
-/// too, but only the folder that went to the bin counts as done.
+/// Recycling two folders where one holds a file in use: the engine reports both, the failed one too, but only the folder that went to the bin counts as done.
 #[test]
 fn recycle_progress_counts_only_the_selected_items() {
     use std::sync::atomic::Ordering;
@@ -1026,8 +1012,7 @@ fn delete_progress_counts_each_given_item_once() {
     ));
 }
 
-/// While the engine's conflict dialog is open its items are pending, and a skipped one is
-/// ignored: neither is "done" in the toast or the operation center.
+/// While the engine's conflict dialog is open its items are pending, and a skipped one is ignored: neither is "done" in the toast or the operation center.
 #[test]
 fn conflicting_items_count_only_once_settled() {
     use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, S_OK};
@@ -1069,8 +1054,7 @@ fn conflicting_items_count_only_once_settled() {
 /// whatever has an item's name, so before each item the progress sink stops the operation when
 /// the name was taken after Arke settled the conflicts, and lets through only free names, the
 /// item itself and a file the user chose to replace while it is still the one they saw. A
-/// cancel stops it before the next item the same way. The sink is called as the engine calls
-/// it.
+/// cancel stops it before the next item the same way. The sink is called as the engine calls it.
 #[test]
 fn the_sink_stops_before_overwriting_and_on_cancel() {
     let _com = Com::init().unwrap();
@@ -1214,8 +1198,7 @@ fn recycle_keeps_going_and_names_what_failed() {
     assert!(a.exists() && c.exists());
 }
 
-/// The copy engine gives up silently on a folder holding names like `x.` or `con`. That is
-/// reported as a failure saying why, not as "cancelled".
+/// The copy engine gives up silently on a folder holding names like `x.` or `con`. That is reported as a failure saying why, not as "cancelled".
 #[test]
 fn recycling_a_folder_with_unrecyclable_names_says_why() {
     let sb = Sandbox::new("recycle-names");
@@ -1247,8 +1230,7 @@ fn recycling_a_folder_with_unrecyclable_names_says_why() {
     assert!(!top.exists());
 }
 
-/// A file deep enough that its path is over 260 characters is recycled and put back under its
-/// real name, not its 8.3 short name.
+/// A file deep enough that its path is over 260 characters is recycled and put back under its real name, not its 8.3 short name.
 #[test]
 fn long_paths_recycle_and_undo_by_their_real_names() {
     let sb = Sandbox::new("recycle-long");
@@ -1290,8 +1272,7 @@ fn missing_source_is_an_error_not_a_panic() {
     assert!(result.is_err(), "{result:?}");
 }
 
-/// Timing for #9, not a check. Run with
-/// `cargo nextest run -p arke-app --run-ignored only bulk_delete_timing --no-capture`.
+/// Timing for #9, not a check. Run with `cargo nextest run -p arke-app --run-ignored only bulk_delete_timing --no-capture`.
 /// Uses this test's own temp folders; what it puts in the Recycle Bin is purged at the end.
 #[test]
 #[ignore = "benchmark: writes 3 x 20,000 files to %TEMP% and uses the Recycle Bin"]
@@ -1356,8 +1337,7 @@ fn bulk_delete_timing() {
         result.map_err(|e| e.to_string())
     );
 
-    // Only what this benchmark recycled, now or in an earlier interrupted run: items whose
-    // origin is one of its sandboxes.
+    // Only what this benchmark recycled, now or in an earlier interrupted run: items whose origin is one of its sandboxes.
     let mine: Vec<crate::types::RecycledItem> = crate::windows::recycle::list()
         .unwrap()
         .into_iter()

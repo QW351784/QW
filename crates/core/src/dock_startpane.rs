@@ -26,8 +26,7 @@ pub const LIST_W: f32 = 296.0;
 pub const ICON: f32 = 56.0;
 /// A row of the pane: an action, or a line of the app's jump list.
 pub const ROW_H: f32 = 34.0;
-/// The most lines of an app's jump list the pane shows (all its sections together): the pane is a glance, the whole list is the
-/// dock icon's menu.
+/// The most lines of an app's jump list the pane shows (all its sections together): the pane is a glance, the whole list is the dock icon's menu.
 pub const JUMP_MAX: usize = 7;
 
 /// What kind of thing the selected result is.
@@ -170,8 +169,7 @@ pub fn enter_act(ctrl: bool, shift: bool) -> Act {
     }
 }
 
-/// Whether an action is drawn apart from the ones before it (a thin line over it): the first that changes something lasting, and
-/// removal.
+/// Whether an action is drawn apart from the ones before it (a thin line over it): the first that changes something lasting, and removal.
 pub fn starts_group(actions: &[Act], ix: usize) -> bool {
     let lasting = |a: Act| {
         matches!(

@@ -1,13 +1,11 @@
 //! The trash, as the freedesktop.org Trash specification 1.0 lays it out (the Recycle Bin of
-//! Arke's pages), so what Arke deletes shows in the desktop's file manager and the other way
-//! round.
+//! Arke's pages), so what Arke deletes shows in the desktop's file manager and the other way round.
 //!
 //! The home trash is `$XDG_DATA_HOME/Trash`; a file on another file system goes to that file
 //! system's own trash, `$topdir/.Trash/$uid` or `$topdir/.Trash-$uid`, so that moving it is a
 //! rename: nothing is ever copied across file systems. Each trash holds `files/` (the items),
 //! `info/` (one `.trashinfo` file per item: where it came from and when it was deleted) and,
-//! in the cases the specification names, `directorysizes` (the sizes of folders, so they are
-//! not summed again for every listing).
+//! in the cases the specification names, `directorysizes` (the sizes of folders, so they are not summed again for every listing).
 
 use crate::fast::Map as HashMap;
 use std::ffi::{CString, OsStr, OsString};
@@ -55,8 +53,7 @@ pub struct TrashedItem {
     pub size: u64,
 }
 
-/// An item that could not be removed for good: the path (inside the item, or the item itself)
-/// and why.
+/// An item that could not be removed for good: the path (inside the item, or the item itself) and why.
 #[derive(Debug)]
 pub struct PurgeError {
     /// What could not be removed.
@@ -70,8 +67,7 @@ pub struct PurgeError {
 struct Bin {
     /// The trash folder itself (the one with `files` and `info` in it).
     root: PathBuf,
-    /// The top directory of the file system it serves, for those on other file systems than the
-    /// home trash's: their records hold paths relative to it.
+    /// The top directory of the file system it serves, for those on other file systems than the home trash's: their records hold paths relative to it.
     topdir: Option<PathBuf>,
 }
 
@@ -122,8 +118,7 @@ impl Bin {
     }
 }
 
-/// The top directory a trash folder serves: `$topdir/.Trash-$uid` and `$topdir/.Trash/$uid` have
-/// one, the home trash (and anything else) none.
+/// The top directory a trash folder serves: `$topdir/.Trash-$uid` and `$topdir/.Trash/$uid` have one, the home trash (and anything else) none.
 fn topdir_of(root: &Path) -> Option<PathBuf> {
     let parent = root.parent()?;
     if root.file_name()?.as_bytes().starts_with(b".Trash-") {
@@ -158,8 +153,7 @@ fn shared_is_usable(facts: Option<DirFacts>) -> bool {
     facts.is_some_and(|f| f.is_dir && !f.is_symlink && f.sticky)
 }
 
-/// The trash folder of user `uid` on the file system at `topdir`: in the shared `.Trash` when
-/// that is usable, else the user's own `.Trash-$uid`.
+/// The trash folder of user `uid` on the file system at `topdir`: in the shared `.Trash` when that is usable, else the user's own `.Trash-$uid`.
 fn volume_bin_root(topdir: &Path, uid: u32, shared_usable: bool) -> PathBuf {
     if shared_usable {
         topdir.join(".Trash").join(uid.to_string())
@@ -178,8 +172,7 @@ fn unsupported(why: &str) -> io::Error {
 }
 
 /// Makes the trash folder with its `files` and `info` (mode 0700). With `check_owner`, one that
-/// is already there must be a real folder of ours: on a file system others share, somebody else
-/// could have put a link or a folder of theirs where it goes.
+/// is already there must be a real folder of ours: on a file system others share, somebody else could have put a link or a folder of theirs where it goes.
 fn make_bin(bin: &Bin, check_owner: bool) -> io::Result<()> {
     if check_owner {
         match std::fs::symlink_metadata(&bin.root) {
@@ -207,8 +200,7 @@ fn home_bin() -> io::Result<Bin> {
 }
 
 /// The trash of the file system at `topdir`, made if it isn't there: `.Trash/$uid` when the
-/// shared `.Trash` is usable, else `.Trash-$uid`. `Unsupported` when neither can be had (a
-/// read-only file system, or a folder we may not write in).
+/// shared `.Trash` is usable, else `.Trash-$uid`. `Unsupported` when neither can be had (a read-only file system, or a folder we may not write in).
 fn volume_bin(topdir: &Path) -> io::Result<Bin> {
     let uid = current_uid();
     let facts = dir_facts(&topdir.join(".Trash"));
@@ -242,8 +234,7 @@ fn volume_bin(topdir: &Path) -> io::Result<Bin> {
     Ok(bin)
 }
 
-/// The mount `path`'s folder is on, when it is one that may have a trash: not a share (slow, and
-/// the files aren't ours to keep on another machine's disk).
+/// The mount `path`'s folder is on, when it is one that may have a trash: not a share (slow, and the files aren't ours to keep on another machine's disk).
 fn local_mount_of(parent: &Path) -> io::Result<Mount> {
     let real = std::fs::canonicalize(parent)?;
     let all = mounts::mounts();
@@ -253,12 +244,10 @@ fn local_mount_of(parent: &Path) -> io::Result<Mount> {
         .ok_or_else(|| unsupported("no trash on this file system"))
 }
 
-/// Moves `path` into the trash. A file on the home trash's file system goes to the home trash;
-/// one on another goes to that file system's own trash.
+/// Moves `path` into the trash. A file on the home trash's file system goes to the home trash; one on another goes to that file system's own trash.
 ///
 /// # Errors
-/// [`io::ErrorKind::Unsupported`] when the file system has no usable trash (nothing is
-/// deleted then); any other error is the system's own.
+/// [`io::ErrorKind::Unsupported`] when the file system has no usable trash (nothing is deleted then); any other error is the system's own.
 pub fn trash(path: &Path) -> io::Result<Trashed> {
     if !path.is_absolute() {
         return Err(io::Error::new(
@@ -296,8 +285,7 @@ pub fn trash(path: &Path) -> io::Result<Trashed> {
 }
 
 /// Writes the record and renames `path` into `bin`, under `name` or, when that is taken there,
-/// `name.2`, `name.3`... The record is made first, with `O_EXCL`, so two programs deleting files
-/// of the same name never pick the same one.
+/// `name.2`, `name.3`... The record is made first, with `O_EXCL`, so two programs deleting files of the same name never pick the same one.
 fn move_in(bin: &Bin, path: &Path, name: &OsStr, recorded: &Path) -> io::Result<PathBuf> {
     let text = info_text(recorded, &deletion_date(now_secs()));
     for attempt in 1..=MAX_TRIES {
@@ -354,13 +342,11 @@ fn stored_name(name: &OsStr, attempt: u32) -> OsString {
     OsString::from_vec(out)
 }
 
-/// `rename`, but never over something that is already there (it would be lost): `EEXIST`
-/// instead. File systems that don't know the flag get a look first.
+/// `rename`, but never over something that is already there (it would be lost): `EEXIST` instead. File systems that don't know the flag get a look first.
 fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
     let old = CString::new(from.as_os_str().as_bytes())?;
     let new = CString::new(to.as_os_str().as_bytes())?;
-    // SAFETY: both paths are NUL-terminated and live for the call; `AT_FDCWD` makes them relative
-    // to the working folder, as for `rename`.
+    // SAFETY: both paths are NUL-terminated and live for the call; `AT_FDCWD` makes them relative to the working folder, as for `rename`.
     let done = unsafe {
         libc::renameat2(
             libc::AT_FDCWD,
@@ -386,8 +372,7 @@ fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
 }
 
 /// Puts the item at `in_trash` (a path [`trash`] or [`list_each`] gave) back where it was
-/// deleted from, makes the folders on the way that are gone, and removes its record. Returns the
-/// path it has again.
+/// deleted from, makes the folders on the way that are gone, and removes its record. Returns the path it has again.
 ///
 /// # Errors
 /// [`io::ErrorKind::AlreadyExists`] when something is at the original path now;
@@ -424,8 +409,7 @@ pub fn restore(in_trash: &Path) -> io::Result<PathBuf> {
     Ok(original)
 }
 
-/// Whether `path` is an item of a trash (`<trash>/files/<name>`, with the trash's `info` beside
-/// `files`): what [`purge`] and [`restore`] take.
+/// Whether `path` is an item of a trash (`<trash>/files/<name>`, with the trash's `info` beside `files`): what [`purge`] and [`restore`] take.
 pub fn is_item(path: &Path) -> bool {
     Bin::of_item(path).is_ok_and(|(bin, _)| bin.info().is_dir())
 }
@@ -456,8 +440,7 @@ pub fn purge(in_trash: &Path, removed: &mut dyn FnMut() -> bool) -> Result<bool,
 }
 
 /// Removes `root` and all inside it, links as links (never what they point to), a folder
-/// without permission to write in it opened up first. Without recursion: a folder can be nested
-/// deeper than a stack allows.
+/// without permission to write in it opened up first. Without recursion: a folder can be nested deeper than a stack allows.
 fn remove_tree(root: &Path, removed: &mut dyn FnMut() -> bool) -> Result<bool, PurgeError> {
     let mut failure: Option<PurgeError> = None;
     let note = |failure: &mut Option<PurgeError>, path: PathBuf, error: io::Error| {
@@ -568,8 +551,7 @@ fn volume_bins(topdir: &Path, uid: u32) -> Vec<Bin> {
 
 /// Lists the items of all trashes (the home trash and those of every mounted file system),
 /// handing `found` a few at a time as they are read; `found` returns `false` to stop there.
-/// Read only (apart from keeping folders' sizes in `directorysizes`). Call from a background
-/// thread: it reads many folders, and a share can be slow.
+/// Read only (apart from keeping folders' sizes in `directorysizes`). Call from a background thread: it reads many folders, and a share can be slow.
 pub fn list_each(found: &mut dyn FnMut(Vec<TrashedItem>) -> bool) {
     for bin in bins() {
         if !list_bin(&bin, found) {
@@ -749,8 +731,7 @@ fn info_text(path: &Path, date: &str) -> String {
     )
 }
 
-/// What the record `bytes` says; `None` without a `Path`. Keys outside the `[Trash Info]` group
-/// are not looked at, and the first of a key wins.
+/// What the record `bytes` says; `None` without a `Path`. Keys outside the `[Trash Info]` group are not looked at, and the first of a key wins.
 fn parse_info(bytes: &[u8]) -> Option<Info> {
     let mut in_group = false;
     let mut path = None;
@@ -884,8 +865,7 @@ fn parse_date(text: &str) -> Option<Civil> {
 
 /// The moment the local clock showed `civil`.
 fn local_to_system(civil: Civil) -> Option<SystemTime> {
-    // SAFETY: `tm` is plain data (and, on glibc, a zone name pointer that all zeros leaves null);
-    // all zeros is a valid value, filled in below.
+    // SAFETY: `tm` is plain data (and, on glibc, a zone name pointer that all zeros leaves null); all zeros is a valid value, filled in below.
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };
     tm.tm_year = civil.year - 1900;
     tm.tm_mon = civil.month - 1;
@@ -902,8 +882,7 @@ fn local_to_system(civil: Civil) -> Option<SystemTime> {
 }
 
 // `directorysizes`: what each folder in the trash adds up to, so a listing needn't walk them.
-// One line per folder: `<size> <mtime of its record> <name as a URI path>`; a line whose time
-// is not the record's belongs to an older item of that name.
+// One line per folder: `<size> <mtime of its record> <name as a URI path>`; a line whose time is not the record's belongs to an older item of that name.
 
 fn read_sizes(bin: &Bin) -> HashMap<OsString, (u64, i64)> {
     let Ok(bytes) = std::fs::read(bin.sizes_file()) else {

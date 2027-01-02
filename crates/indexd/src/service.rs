@@ -122,7 +122,6 @@ pub(crate) fn run(config: Config) -> windows::core::Result<()> {
         },
         SERVICE_TABLE_ENTRYW::default(),
     ];
-    // SAFETY: table ends with an all-zero entry and outlives the call, which blocks until the
-    // service stops.
+    // SAFETY: table ends with an all-zero entry and outlives the call, which blocks until the service stops.
     unsafe { StartServiceCtrlDispatcherW(table.as_ptr()) }
 }

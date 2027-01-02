@@ -224,8 +224,7 @@ pub struct Redo {
     pub icons: bool,
 }
 
-/// One piece of work, in the order it is done in. What the dock performs is `Redo::steps`, so the table below is the code's own, not a
-/// comment beside it.
+/// One piece of work, in the order it is done in. What the dock performs is `Redo::steps`, so the table below is the code's own, not a comment beside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     /// Re-read the dock unit and glass radius.
@@ -419,8 +418,7 @@ impl Live {
 
     /// A timer asked for by an earlier [`Out::wake`] fired (it may have fired a little early or late; this is safe to call at any time).
     pub fn tick(&mut self, now: Instant) -> Out {
-        // (the timer that brought us here is spent, early or not; if another is still on its way the worst case is one more tick,
-        // which finds nothing to do)
+        // (the timer that brought us here is spent, early or not; if another is still on its way the worst case is one more tick, which finds nothing to do)
         self.armed = None;
         let mut acts = Vec::new();
         if self.layout_due(now) {

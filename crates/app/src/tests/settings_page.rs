@@ -3,8 +3,7 @@
 use super::*;
 
 /// Accent hex field: shows the current color, applies only complete codes, and follows changes
-/// made elsewhere. The actual color is process-wide and other tests run concurrently, so only the
-/// setting is checked here; conversion is tested in theme.
+/// made elsewhere. The actual color is process-wide and other tests run concurrently, so only the setting is checked here; conversion is tested in theme.
 #[gpui::test]
 fn accent_hex_field_applies_complete_codes(cx: &mut TestAppContext) {
     use crate::settings::{Accent, SettingsStore};
@@ -117,8 +116,7 @@ fn the_settings_icons_open_their_names_while_the_pointer_rests(cx: &mut TestAppC
 }
 
 /// The controls of the Settings page shown that leave their title less than a third of the row or
-/// stick out of their card, and how many titles were measured. Each is found by what a screen
-/// reader calls it, which is its row's title.
+/// stick out of their card, and how many titles were measured. Each is found by what a screen reader calls it, which is its row's title.
 fn squeezed_rows(cx: &mut VisualTestContext) -> (usize, Vec<String>) {
     use crate::theme;
     let screen = super::screen::Screen::read(cx);
@@ -168,8 +166,7 @@ fn squeezed_rows(cx: &mut VisualTestContext) -> (usize, Vec<String>) {
 
 /// #1825: at the window's narrowest with the sidebar open, every row's title keeps a third of it
 /// and its control stays in the card, on every page with rows, in the languages with the longest
-/// words, and with the interface at 150%. With the default size's slider beside the default view,
-/// and that row's "↺" (it isn't at its default).
+/// words, and with the interface at 150%. With the default size's slider beside the default view, and that row's "↺" (it isn't at its default).
 #[gpui::test]
 fn settings_rows_keep_their_titles_in_a_narrow_window(cx: &mut TestAppContext) {
     const PAGES: [&str; 9] = [
@@ -224,8 +221,7 @@ fn settings_rows_keep_their_titles_in_a_narrow_window(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
 
-/// The license line on the About page goes onto more lines in a narrow window instead of running
-/// out of it (#1825).
+/// The license line on the About page goes onto more lines in a narrow window instead of running out of it (#1825).
 #[gpui::test]
 fn the_license_line_stays_in_a_narrow_window(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -286,8 +282,7 @@ fn a_dropdown_narrows_with_its_row(cx: &mut TestAppContext) {
     assert!(short.width >= least - gpui::px(0.5), "{short:?}");
 }
 
-/// "Show in folder" of other programs only reaches Arke through the folder handler setting, so its
-/// description says so in every language (#215).
+/// "Show in folder" of other programs only reaches Arke through the folder handler setting, so its description says so in every language (#215).
 #[test]
 fn takeover_setting_mentions_show_in_folder() {
     for (locale, phrase) in [
@@ -404,16 +399,14 @@ fn settings_export_import_and_undo(cx: &mut TestAppContext) {
     assert_eq!(density(cx), Density::Comfortable);
 }
 
-/// Picks `path` in the file dialog that the backup card's Browse opens, and waits for the dialog
-/// (which runs off the UI thread) to be done.
+/// Picks `path` in the file dialog that the backup card's Browse opens, and waits for the dialog (which runs off the UI thread) to be done.
 fn browse_to_import(cx: &mut VisualTestContext, shell: &FakeShell, path: PathBuf) {
     shell.picks.lock().push(Some(path));
     press_as(cx, "Button", &t!("settings.browse"));
     wait_shell_in(cx, "the file dialog", || shell.picks.lock().is_empty());
 }
 
-/// Settings › Search: while "Search this PC" is off, the settings that depend on it are covered
-/// and clicks don't reach them; once it is on they work.
+/// Settings › Search: while "Search this PC" is off, the settings that depend on it are covered and clicks don't reach them; once it is on they work.
 #[gpui::test]
 fn search_settings_need_search_this_pc(cx: &mut TestAppContext) {
     use crate::settings::SettingsStore;
@@ -444,8 +437,7 @@ fn search_settings_need_search_this_pc(cx: &mut TestAppContext) {
     assert!(skip_build(cx), "works once whole-PC search is on");
 }
 
-/// Settings › Search with whole-PC search off: the dimmed sections ignore clicks, but the wheel
-/// over them still scrolls the page.
+/// Settings › Search with whole-PC search off: the dimmed sections ignore clicks, but the wheel over them still scrolls the page.
 #[gpui::test]
 fn the_wheel_over_dimmed_settings_scrolls_the_page(cx: &mut TestAppContext) {
     use gpui::{ScrollDelta, ScrollEvent, point, px};
@@ -481,8 +473,7 @@ fn the_wheel_over_dimmed_settings_scrolls_the_page(cx: &mut TestAppContext) {
     );
 }
 
-/// Settings › Search: a service installed by another version of Arke offers Update next to
-/// Remove, and says why; an up-to-date one shows only Remove.
+/// Settings › Search: a service installed by another version of Arke offers Update next to Remove, and says why; an up-to-date one shows only Remove.
 #[gpui::test]
 #[cfg_attr(
     not(any(windows, target_os = "linux")),
@@ -528,8 +519,7 @@ fn an_outdated_search_service_offers_an_update(cx: &mut TestAppContext) {
 }
 
 /// Settings › Search › Drives: part of a name finds folders (no files) to leave out of the search,
-/// Enter takes the first, and the box is empty and ready for the next. A full path works as
-/// well; what is inside a folder left out isn't offered.
+/// Enter takes the first, and the box is empty and ready for the next. A full path works as well; what is inside a folder left out isn't offered.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_to_exclude_is_found_by_name(cx: &mut TestAppContext) {
@@ -603,8 +593,7 @@ fn a_folder_to_exclude_is_found_by_name(cx: &mut TestAppContext) {
     assert_eq!(excluded, [PathBuf::from(r"C:\Games\steamapps")]);
     assert!(!found(cx, r"C:\Games\steamapps\steamcache"), "emptied");
 
-    // The keyboard is still in the box. What is inside the one left out isn't offered; a full
-    // path is.
+    // The keyboard is still in the box. What is inside the one left out isn't offered; a full path is.
     cx.simulate_input(r"C:\Games\steamapps\steamcache");
     cx.run_until_parked();
     assert!(!found(cx, r"C:\Games\steamapps\steamcache"));
@@ -618,8 +607,7 @@ fn a_folder_to_exclude_is_found_by_name(cx: &mut TestAppContext) {
 
 /// Settings › Integration: while "Open folders in Arke" is on and programs running as
 /// administrator still open File Explorer, the setting's row says so with "Fix", which asks for
-/// approval again (#451, #629). Not while the setting is off, not once they reach Arke, and "Fix"
-/// can't be pressed while a prompt is up.
+/// approval again (#451, #629). Not while the setting is off, not once they reach Arke, and "Fix" can't be pressed while a prompt is up.
 #[cfg(windows)]
 #[gpui::test]
 fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppContext) {
@@ -762,8 +750,7 @@ fn the_settings_file_is_shown_in_arke(cx: &mut TestAppContext) {
     );
 }
 
-/// Settings › About › Report a problem: Copy next to the e-mail address puts the address on the
-/// clipboard, off the UI thread.
+/// Settings › About › Report a problem: Copy next to the e-mail address puts the address on the clipboard, off the UI thread.
 #[gpui::test]
 fn the_report_card_copies_the_support_address(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -775,8 +762,7 @@ fn the_report_card_copies_the_support_address(cx: &mut TestAppContext) {
     cx.dispatch_action(crate::workspace::OpenSettings);
     cx.run_until_parked();
     settings_category(cx, &t!("settings.about"));
-    // The report is there already: written in the background, it would move the button when it
-    // comes in.
+    // The report is there already: written in the background, it would move the button when it comes in.
     cx.update(|_, cx| Workspace::set_report_text_for_test("report".to_owned(), cx));
     expand_card(cx, &t!("report.title"));
     let copy = cx
@@ -791,8 +777,7 @@ fn the_report_card_copies_the_support_address(cx: &mut TestAppContext) {
 }
 
 /// Settings › About › Report a problem: "Copy report" of a long one puts no more on the clipboard
-/// than a GitHub issue takes, its newest log lines (#1584). The card shows all of it, as the saved
-/// file has.
+/// than a GitHub issue takes, its newest log lines (#1584). The card shows all of it, as the saved file has.
 #[gpui::test]
 fn a_long_report_is_copied_as_far_as_it_fits(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -863,8 +848,7 @@ fn the_wheel_over_the_report_scrolls_the_report_first(cx: &mut TestAppContext) {
     };
     assert_eq!(offsets(cx), (px(0.), px(0.)));
 
-    // Above the report (still below the window's edge), the wheel scrolls the page, which brings
-    // the report into view.
+    // Above the report (still below the window's edge), the wheel scrolls the page, which brings the report into view.
     let above = point(preview(cx).origin.x, px(300.));
     wheel(cx, above, -400.);
     let (page, text) = offsets(cx);
@@ -892,8 +876,7 @@ fn the_wheel_over_the_report_scrolls_the_report_first(cx: &mut TestAppContext) {
     assert!(after < page, "then the page scrolls: {after:?}");
 }
 
-/// Browse buttons: the file dialog runs off the UI thread with a filter for the card, and the
-/// chosen file is applied; Cancel changes nothing.
+/// Browse buttons: the file dialog runs off the UI thread with a filter for the card, and the chosen file is applied; Cancel changes nothing.
 #[gpui::test]
 fn browse_buttons_apply_the_chosen_file(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -944,8 +927,7 @@ fn browse_buttons_apply_the_chosen_file(cx: &mut TestAppContext) {
     assert_eq!(request.patterns, "*.exe");
 }
 
-/// Settings › About › Remove Arke: the confirmation opens over the page, "Keep my settings"
-/// toggles, and Esc closes it without removing anything.
+/// Settings › About › Remove Arke: the confirmation opens over the page, "Keep my settings" toggles, and Esc closes it without removing anything.
 #[cfg(windows)]
 #[gpui::test]
 fn uninstall_asks_before_removing(cx: &mut TestAppContext) {
@@ -982,8 +964,7 @@ fn uninstall_asks_before_removing(cx: &mut TestAppContext) {
     );
 }
 
-/// Whether the Remove Arke confirmation is shown, as a screen reader finds it, and then whether
-/// its "Keep my settings" box is ticked.
+/// Whether the Remove Arke confirmation is shown, as a screen reader finds it, and then whether its "Keep my settings" box is ticked.
 #[cfg(windows)]
 fn uninstall_asked(cx: &mut VisualTestContext) -> Option<bool> {
     screen::connect(cx);
@@ -1040,8 +1021,7 @@ fn welcome_tip_stays_in_the_corner_with_motion_on(cx: &mut TestAppContext) {
 }
 
 /// Settings › File operations › Copy and move: the dropdown for a drag with no key held opens on
-/// the current choice, and picking the other one changes the setting (the store writes it to
-/// disk).
+/// the current choice, and picking the other one changes the setting (the store writes it to disk).
 #[gpui::test]
 fn the_drag_default_dropdown_shows_and_changes_the_setting(cx: &mut TestAppContext) {
     use crate::explorer::drop_policy::DragDefault;

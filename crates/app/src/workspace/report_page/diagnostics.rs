@@ -1,8 +1,7 @@
 //! The parts of a problem report that describe the PC, so a reporter isn't asked again: how Arke
 //! is installed and where (the path masked), its memory, the Windows version in full, the
 //! libraries in Arke's process that other companies made, the latest crash's module, the context
-//! menu extensions that held a menu up, how the monitors and the window are scaled, the security
-//! software, and the drives.
+//! menu extensions that held a menu up, how the monitors and the window are scaled, the security software, and the drives.
 //!
 //! - Read only while the report is prepared (the card opened, an option changed, Refresh), on the
 //!   report's background thread; never in the background or on a timer. The platform layer reads
@@ -50,8 +49,7 @@ impl ExePlace {
     }
 }
 
-/// The roots that make an [`ExePlace`], the variable each is shown as, and where it is on this PC
-/// (`None` when the variable isn't set).
+/// The roots that make an [`ExePlace`], the variable each is shown as, and where it is on this PC (`None` when the variable isn't set).
 fn exe_roots() -> Vec<(ExePlace, &'static str, Option<String>)> {
     let var = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
     vec![
@@ -136,8 +134,7 @@ pub(super) fn exe_place(
 }
 
 /// How this copy was installed, from what owns the exe: a package manager, the installer (for
-/// all users when it put Arke in Program Files), or nobody (a plain exe); and whether it keeps
-/// its files next to it (portable).
+/// all users when it put Arke in Program Files), or nobody (a plain exe); and whether it keeps its files next to it (portable).
 pub(super) fn install_method(
     manager: Option<PackageManager>,
     setup: bool,
@@ -175,8 +172,7 @@ fn install_line() -> String {
     )
 }
 
-/// The line that folders are listed the old way ([`arke_core::fs::old_listing`]); nothing when
-/// they aren't.
+/// The line that folders are listed the old way ([`arke_core::fs::old_listing`]); nothing when they aren't.
 pub(super) const fn listing_line(old: bool) -> &'static str {
     if old {
         "- Folder listing: the one before 0.14 (ARKE_OLD_LISTING is set)\n"
@@ -185,8 +181,7 @@ pub(super) const fn listing_line(old: bool) -> &'static str {
     }
 }
 
-/// The memory line of the Environment section, from (peak working set, working set, peak
-/// commit, commit) in bytes.
+/// The memory line of the Environment section, from (peak working set, working set, peak commit, commit) in bytes.
 pub(super) fn memory_line(memory: Option<(u64, u64, u64, u64)>) -> String {
     let size = |bytes| format_size_base(bytes, false);
     memory.map_or_else(
@@ -203,8 +198,7 @@ pub(super) fn memory_line(memory: Option<(u64, u64, u64, u64)>) -> String {
     )
 }
 
-/// A window as GPUI draws it, read on the UI thread when the report is prepared (the report's own
-/// thread can't ask GPUI).
+/// A window as GPUI draws it, read on the UI thread when the report is prepared (the report's own thread can't ask GPUI).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct ShownWindow {
     /// The size GPUI lays the window out in (logical pixels).
@@ -254,8 +248,7 @@ pub(super) fn modules_line(modules: &[LoadedModule]) -> String {
     format!("{LABEL} {}\n", listed.join(", "))
 }
 
-/// The line about the latest crash in `log`: the module it was in, by file name alone (the crash
-/// record has its folder), and the exception code and thread.
+/// The line about the latest crash in `log`: the module it was in, by file name alone (the crash record has its folder), and the exception code and thread.
 pub(super) fn crash_line(log: &str) -> String {
     const HEAD: &str = "[crash] exception ";
     let Some(line) = log.lines().rev().find(|line| line.starts_with(HEAD)) else {
@@ -284,8 +277,7 @@ fn counted(n: usize, what: &str) -> String {
 
 /// The line about the context menu extensions `log` says held a menu up or ended the host: how
 /// many reads were stuck (and the libraries on the stack of the host's thread then, most often
-/// first), hosts stopped for not answering, hosts that ended during a command. The lines are
-/// those `shell_host.rs` logs.
+/// first), hosts stopped for not answering, hosts that ended during a command. The lines are those `shell_host.rs` logs.
 pub(super) fn menu_trouble_line(log: &str) -> String {
     const LABEL: &str = "- Context menu extensions:";
     let (mut stuck, mut stopped, mut ended) = (0, 0, 0);

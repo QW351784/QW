@@ -1,9 +1,7 @@
 //! Renaming a mapped network drive, network place or saved remote location in place, in the
-//! sidebar or on Home. The name is kept in Arke's settings (`place_names.rs`) and nothing in
-//! Windows changes.
+//! sidebar or on Home. The name is kept in Arke's settings (`place_names.rs`) and nothing in Windows changes.
 //!
-//! A folder of the sidebar's tree is renamed in the same box, in its row, but it is the folder
-//! that gets the name, as by a rename in the file list.
+//! A folder of the sidebar's tree is renamed in the same box, in its row, but it is the folder that gets the name, as by a rename in the file list.
 
 use std::path::{Path, PathBuf};
 
@@ -25,8 +23,7 @@ pub(super) struct PlaceRename {
 }
 
 impl Workspace {
-    /// Starts renaming `path` if it is a place that can be (mapped drive, network place, saved
-    /// remote location); anything else is left alone.
+    /// Starts renaming `path` if it is a place that can be (mapped drive, network place, saved remote location); anything else is left alone.
     pub(super) fn start_place_rename(
         &mut self,
         path: &Path,
@@ -58,8 +55,7 @@ impl Workspace {
         let Some(name) = path.file_name().map(|n| n.to_string_lossy().into_owned()) else {
             return;
         };
-        // The tree is drawn in the full sidebar, which is open over the content while it is
-        // collapsed: it stays until the name is in.
+        // The tree is drawn in the full sidebar, which is open over the content while it is collapsed: it stays until the name is in.
         let collapsed = SettingsStore::global(cx)
             .read(cx)
             .settings
@@ -136,8 +132,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Renames the folder to what was typed. With a name it can't have the box stays, to put it
-    /// right, as in the list, and a notice says why.
+    /// Renames the folder to what was typed. With a name it can't have the box stays, to put it right, as in the list, and a notice says why.
     fn commit_folder_rename(
         &mut self,
         rename: PlaceRename,

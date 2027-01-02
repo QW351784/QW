@@ -74,8 +74,7 @@ impl TabLayoutCache {
     }
 
     /// The vertical list's room as last drawn: from under its heading to the bottom of the space
-    /// under its last tab. The same whether the tabs are listed or stacked, so the choice between
-    /// the two doesn't change what it is decided on.
+    /// under its last tab. The same whether the tabs are listed or stacked, so the choice between the two doesn't change what it is decided on.
     pub(super) fn list_room(&self) -> Option<Pixels> {
         self.drawn_room().or(self.room)
     }
@@ -123,8 +122,7 @@ pub(super) fn area_recorder(cache: &Rc<RefCell<TabLayoutCache>>, part: AreaPart)
     })
 }
 
-/// Where a tab dropped at `at` goes among tabs drawn at `slots` (in tab order): before the first
-/// one whose middle is past the cursor.
+/// Where a tab dropped at `at` goes among tabs drawn at `slots` (in tab order): before the first one whose middle is past the cursor.
 fn insert_index(slots: &[Bounds<Pixels>], at: Point<Pixels>, horizontal: bool) -> usize {
     slots
         .iter()
@@ -140,8 +138,7 @@ fn insert_index(slots: &[Bounds<Pixels>], at: Point<Pixels>, horizontal: bool) -
 
 /// Where a window torn off at `screen` (the cursor) goes: `grab` is where its first tab will be
 /// inside it, kept under the cursor, as long as the whole window stays on `screen_bounds`. Near
-/// an edge it moves in instead: a window whose middle is off every screen is opened by GPUI at the
-/// size of the whole screen.
+/// an edge it moves in instead: a window whose middle is off every screen is opened by GPUI at the size of the whole screen.
 fn torn_window_origin(
     screen: Point<Pixels>,
     grab: Point<Pixels>,
@@ -177,8 +174,7 @@ impl Workspace {
             canvas(
                 |_, _, _| (),
                 move |_, (), window, _| {
-                    // The mouse stays captured by this window during the drag, so moves past its
-                    // edge arrive here too: past it, the tab is drawn beside the pointer.
+                    // The mouse stays captured by this window during the drag, so moves past its edge arrive here too: past it, the tab is drawn beside the pointer.
                     let mover = workspace.clone();
                     window.on_mouse_event(move |e: &MouseMoveEvent, phase, window, cx| {
                         if phase != DispatchPhase::Bubble {
@@ -194,8 +190,7 @@ impl Workspace {
                         });
                     });
                     window.on_mouse_event(move |e: &MouseUpEvent, phase, window, cx| {
-                        // A cancelled press (`press_guard.rs`) is dispatched outside the window,
-                        // but it was released nowhere: the tab stays where it is.
+                        // A cancelled press (`press_guard.rs`) is dispatched outside the window, but it was released nowhere: the tab stays where it is.
                         if phase != DispatchPhase::Bubble
                             || e.button != MouseButton::Left
                             || crate::press_guard::is_cancel(e)
@@ -223,8 +218,7 @@ impl Workspace {
     }
 
     /// The dragged tab was released at `screen` (screen coordinates), outside this window: it moves
-    /// into the Arke window there, or into a new window of its own. The only tab of a window
-    /// dropped on no other Arke window stays: there is nothing to tear off.
+    /// into the Arke window there, or into a new window of its own. The only tab of a window dropped on no other Arke window stays: there is nothing to tear off.
     pub(super) fn drop_tab_outside(
         &mut self,
         screen: Point<Pixels>,
@@ -287,8 +281,7 @@ impl Workspace {
             .filter_map(|w| w.downcast::<Self>())
             .filter(|w| w.window_id() != me)
             .collect();
-        // The window Windows says is under the cursor: right with overlapping windows and with
-        // screens at different scales.
+        // The window Windows says is under the cursor: right with overlapping windows and with screens at different scales.
         if let Some((hwnd, (x, y))) = self.services.shell.window_at_cursor() {
             return others.into_iter().find_map(|w| {
                 let local = w
@@ -315,8 +308,7 @@ impl Workspace {
         })
     }
 
-    /// Where a window for a tab torn off at `screen` opens: this window's size, placed so its first
-    /// tab is under the cursor.
+    /// Where a window for a tab torn off at `screen` opens: this window's size, placed so its first tab is under the cursor.
     fn torn_window_bounds(
         &self,
         screen: Point<Pixels>,
@@ -340,8 +332,7 @@ impl Workspace {
         Bounds::new(torn_window_origin(screen, grab, size, screen_bounds), size)
     }
 
-    /// Where a tab dropped at `local` from another window goes: between the tabs under it, or at
-    /// the end when it isn't over the tabs.
+    /// Where a tab dropped at `local` from another window goes: between the tabs under it, or at the end when it isn't over the tabs.
     pub(super) fn drop_index(&self, local: Point<Pixels>, cx: &App) -> usize {
         let layout = self.tab_layout.borrow();
         if !layout.area().is_some_and(|a| a.contains(&local)) {
@@ -380,8 +371,7 @@ impl Workspace {
         })
     }
 
-    /// A tab from another window arrives at `at` (pinned ones at the end of the pinned group) and
-    /// becomes the active one.
+    /// A tab from another window arrives at `at` (pinned ones at the end of the pinned group) and becomes the active one.
     pub(super) fn adopt_tab(
         &mut self,
         moved: MovedTab,
@@ -464,8 +454,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Tab `id` moved to another window: it closes here without going to "Reopen closed tab". The
-    /// window closes with its last tab.
+    /// Tab `id` moved to another window: it closes here without going to "Reopen closed tab". The window closes with its last tab.
     fn detach_tab(&mut self, id: u64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ix) = self.tabs.iter().position(|t| t.id == id) else {
             return;

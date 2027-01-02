@@ -1,5 +1,4 @@
-//! Simple syntax coloring for previews: comments, strings, numbers and keywords,
-//! language picked by extension.
+//! Simple syntax coloring for previews: comments, strings, numbers and keywords, language picked by extension.
 //!
 //! Not a real parser (no nesting, string interpolation, regex literals); enough to see the
 //! structure at a glance, and fast: a few ms for 64 KB. Computed in the background.
@@ -525,8 +524,7 @@ mod tests {
         assert!(lang_for("txt").is_none());
     }
 
-    /// Highlighting piece by piece, each piece starting where the one before left off, colors the
-    /// same as highlighting the whole text at once.
+    /// Highlighting piece by piece, each piece starting where the one before left off, colors the same as highlighting the whole text at once.
     #[test]
     fn pieces_carry_open_comments_and_strings() {
         let lang = lang_for("js").expect("lang");
@@ -551,8 +549,7 @@ mod tests {
             carry = next;
             at += piece.len() + 1;
         }
-        // The whole text joins a comment or string cut by a piece's end into one range: compare
-        // byte by byte, without the line breaks between the pieces.
+        // The whole text joins a comment or string cut by a piece's end into one range: compare byte by byte, without the line breaks between the pieces.
         let bytes = whole.as_bytes();
         let flat = |marks: Vec<(Range<usize>, Token)>| -> Vec<(usize, Token)> {
             marks

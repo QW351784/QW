@@ -11,8 +11,7 @@ use crate::index_query::{NameMatch, Query};
 use nucleo::pattern::{CaseMatching, Normalization, Pattern};
 use nucleo::{Matcher, Utf32Str};
 
-/// Case is ignored, as in File Explorer, capitals typed or not (小眾軟體 #168): "Heronite"
-/// finds `heronite#2.0.0.zip`, in every way names are matched.
+/// Case is ignored, as in File Explorer, capitals typed or not (小眾軟體 #168): "Heronite" finds `heronite#2.0.0.zip`, in every way names are matched.
 #[test]
 fn a_term_with_capitals_finds_a_lowercase_name() {
     let mut matcher = Matcher::default();
@@ -69,8 +68,7 @@ fn ranks_highlights_hidden_and_folder_queries() {
         [r"C:\Users\me\Pictures\report-cover.png"]
     );
     assert!(find(&index, "", 10, false).is_empty());
-    // 1-2 chars must be contiguous ("co" matches only report-cover, not the spread-out c...o in
-    // Documents).
+    // 1-2 chars must be contiguous ("co" matches only report-cover, not the spread-out c...o in Documents).
     assert_eq!(
         paths(&find(&index, "co", 10, false)),
         [r"C:\Users\me\Pictures\report-cover.png"]
@@ -181,14 +179,12 @@ fn chinese_names_are_found_by_pinyin() {
 /// One item of [`generated`]: path, name, hidden, folder, size.
 type Truth = (String, String, bool, bool, u64);
 
-/// An index with repeated names, names of both prefix lengths, non-ASCII and hidden ones,
-/// and what it should hold.
+/// An index with repeated names, names of both prefix lengths, non-ASCII and hidden ones, and what it should hold.
 fn generated() -> (Index, Vec<Truth>) {
     let fs = FakeFs::new();
     let mut truth: Vec<Truth> = vec![(r"C:\".into(), r"C:\".into(), false, true, 0)];
     let long = "long".repeat(40);
-    // `insert_dir` adds each folder to its parent's listing itself (adding it again would list
-    // it twice).
+    // `insert_dir` adds each folder to its parent's listing itself (adding it again would list it twice).
     for i in 0..20u64 {
         let folder = format!("proj{i}");
         truth.push((format!(r"C:\{folder}"), folder.clone(), false, true, 0));
@@ -235,8 +231,7 @@ fn generated() -> (Index, Vec<Truth>) {
     (index, truth)
 }
 
-/// What a search must find: every name the pattern matches, with its score (computed here
-/// straight from the names, without the index).
+/// What a search must find: every name the pattern matches, with its score (computed here straight from the names, without the index).
 fn expected(truth: &[Truth], text: &str, show_hidden: bool) -> Vec<(u32, String, u64)> {
     let pattern = name_pattern(text, NameMatch::Any);
     let mut matcher = Matcher::new(nucleo::Config::DEFAULT.match_paths());
@@ -597,8 +592,7 @@ fn exact_and_similar_searches_split_the_fuzzy_matches() {
     assert_eq!(added(NameMatch::Similar), [r"C:\new\vxalidrive.zip"]);
 }
 
-/// Exact names are left out while scanning, not afterwards: many exact matches scoring
-/// better than the similar one don't take all the places kept.
+/// Exact names are left out while scanning, not afterwards: many exact matches scoring better than the similar one don't take all the places kept.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn similar_matches_leave_exact_names_out_while_scanning() {
@@ -774,8 +768,7 @@ fn cancel_stops_early() {
     assert_eq!(index.len(), 1);
 }
 
-/// Typing on: the caller cancels the previous query, which stops scanning and reports so
-/// (no partial results that look complete, nothing kept for narrowing).
+/// Typing on: the caller cancels the previous query, which stops scanning and reports so (no partial results that look complete, nothing kept for narrowing).
 #[test]
 fn cancelled_queries_stop_scanning() {
     let index = flat(200_000);
@@ -800,8 +793,7 @@ fn cancelled_queries_stop_scanning() {
     assert!(gave_up.hits.is_empty() && gave_up.matched.is_none());
 }
 
-/// Queries run on threads kept between them, each reusing its scratch space, instead of a
-/// fresh thread (and matcher) per core for every keystroke.
+/// Queries run on threads kept between them, each reusing its scratch space, instead of a fresh thread (and matcher) per core for every keystroke.
 #[test]
 fn queries_reuse_scan_threads() {
     let index = flat(100_000);

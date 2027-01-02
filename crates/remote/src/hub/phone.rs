@@ -1,5 +1,4 @@
-//! Changes on phones and other portable devices (#737), on top of the single steps of
-//! [`crate::mtp::Portable`]:
+//! Changes on phones and other portable devices (#737), on top of the single steps of [`crate::mtp::Portable`]:
 //!
 //! - What the device allows ([`Access`]) is asked before anything is begun, and what it doesn't
 //!   is refused then, never halfway. The answers are kept by storage ([`AccessBook`]), so the
@@ -29,8 +28,7 @@ impl Remotes {
         Arc::clone(&self.phones)
     }
 
-    /// What the device of `url` allows in the storage `url` is in, as it said when last asked;
-    /// `None` when it wasn't asked yet. Memory only: for the UI thread.
+    /// What the device of `url` allows in the storage `url` is in, as it said when last asked; `None` when it wasn't asked yet. Memory only: for the UI thread.
     pub fn phone_access(&self, url: &RemoteUrl) -> Option<Access> {
         self.phones.get(&url.host, &url.path)
     }
@@ -58,8 +56,7 @@ impl Remotes {
 
     /// After a listing of `url`: what the storages listed allow (at the device's top), or the
     /// storage of the folder listed, where that isn't known yet. One question per storage the
-    /// first time; nothing after, until the device goes away. A failure is only logged: the
-    /// listing stands.
+    /// first time; nothing after, until the device goes away. A failure is only logged: the listing stands.
     pub(super) fn learn_access(&self, url: &RemoteUrl, objects: &[Object]) {
         let storages: Vec<RemoteUrl> = if storage_of(&url.path).is_none() {
             objects
@@ -80,8 +77,7 @@ impl Remotes {
         }
     }
 
-    /// Whether items move between the folders of `url`'s device on the device itself; else a
-    /// move goes by way of the PC. Always for servers.
+    /// Whether items move between the folders of `url`'s device on the device itself; else a move goes by way of the PC. Always for servers.
     pub fn moves_on_device(&self, url: &RemoteUrl) -> RemoteResult<bool> {
         if !url.scheme.is_mtp() {
             return Ok(true);
@@ -89,8 +85,7 @@ impl Remotes {
         Ok(self.phone_access_now(url)?.moves)
     }
 
-    /// Free bytes where `url` is, as the device says now; `None` for servers and devices that
-    /// don't say.
+    /// Free bytes where `url` is, as the device says now; `None` for servers and devices that don't say.
     pub fn free_space(&self, url: &RemoteUrl) -> RemoteResult<Option<u64>> {
         if !url.scheme.is_mtp() {
             return Ok(None);
@@ -105,8 +100,7 @@ impl Remotes {
         self.portable.create_folder(&url.host, &url.path)
     }
 
-    /// Refuses a delete the device doesn't allow, before anything goes. A storage, or the device
-    /// itself, is never deleted.
+    /// Refuses a delete the device doesn't allow, before anything goes. A storage, or the device itself, is never deleted.
     pub(super) fn phone_may_delete(&self, url: &RemoteUrl) -> RemoteResult<()> {
         if parent_and_name(&url.path).is_none_or(|(folder, _)| folder == "/") {
             return Err(RemoteError::ReadOnly);
@@ -143,8 +137,7 @@ impl Remotes {
         }
     }
 
-    /// Removes what a failed write left at `url`. What is said: why it failed (`error`), or that
-    /// part of the file stayed.
+    /// Removes what a failed write left at `url`. What is said: why it failed (`error`), or that part of the file stayed.
     fn discard(&self, url: &RemoteUrl, error: RemoteError) -> RemoteError {
         match self.portable.delete(&url.host, &url.path) {
             Ok(()) | Err(RemoteError::NotFound) => error,
@@ -164,8 +157,7 @@ impl Remotes {
         }
     }
 
-    /// A rename in a folder of the device, or a move between two of its folders on the device
-    /// itself; never over an existing item, and never of a storage.
+    /// A rename in a folder of the device, or a move between two of its folders on the device itself; never over an existing item, and never of a storage.
     pub(super) fn phone_rename(&self, from: &RemoteUrl, to: &RemoteUrl) -> RemoteResult<()> {
         let (Some((from_folder, from_name)), Some((to_folder, to_name))) =
             (parent_and_name(&from.path), parent_and_name(&to.path))

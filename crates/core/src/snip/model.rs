@@ -97,8 +97,7 @@ impl Model {
         self.pointer = Some(p);
     }
 
-    /// The left button went down at `p`.
-    /// The left button went down at `p`.
+    /// The left button went down at `p`. The left button went down at `p`.
     pub fn press(&mut self, p: Pt) {
         self.pointer = Some(p);
         if self.mode == Mode::Region {
@@ -106,8 +105,7 @@ impl Model {
         }
     }
 
-    /// The left button came up at `p`: a finished drag, or a click.
-    /// The left button came up at `p`: a finished drag, or a click.
+    /// The left button came up at `p`: a finished drag, or a click. The left button came up at `p`: a finished drag, or a click.
     pub fn release(&mut self, p: Pt) -> Outcome {
         self.pointer = Some(p);
         match self.mode {

@@ -1,6 +1,5 @@
 //! Windows' "How do you want to open this file?" window as File Explorer shows it on Windows 10: with
-//! "Always use this app" (#1004), and for Properties "Change…" as "How do you want to open .txt
-//! files from now on?" (#1019).
+//! "Always use this app" (#1004), and for Properties "Change…" as "How do you want to open .txt files from now on?" (#1019).
 //!
 //! The documented `SHOpenWithDialog` offers neither on Windows 10: whatever its flags, it only opens
 //! the file once, and with `OAIF_FORCE_REGISTRATION` it says to go to Settings › Apps › Default apps
@@ -12,8 +11,7 @@
 //!
 //! The interface isn't documented. A Windows that changed it would give it another id, and then
 //! [`Launcher::start`] fails with nothing shown and the caller falls back to `SHOpenWithDialog`.
-//! Without a window of the caller's in front, Windows 11 shows nothing.
-//! The window is `OpenWith.exe`'s, so nothing else loads into Arke.
+//! Without a window of the caller's in front, Windows 11 shows nothing. The window is `OpenWith.exe`'s, so nothing else loads into Arke.
 
 use std::path::Path;
 
@@ -66,15 +64,13 @@ impl Ask {
 pub struct Launcher(IOpenWithLauncher);
 
 impl Launcher {
-    /// Starts it. Where this fails nothing was shown, so the caller may ask another way. A
-    /// background thread with COM initialized.
+    /// Starts it. Where this fails nothing was shown, so the caller may ask another way. A background thread with COM initialized.
     pub fn start() -> windows::core::Result<Self> {
         // SAFETY: COM is initialized on this thread; a part of Windows, in a process of its own.
         unsafe { CoCreateInstance(&LAUNCHER, None, CLSCTX_LOCAL_SERVER) }.map(Self)
     }
 
-    /// Shows the window for `path`, over `owner`. Blocks until it closes; closing it without a
-    /// choice is no error.
+    /// Shows the window for `path`, over `owner`. Blocks until it closes; closing it without a choice is no error.
     pub fn show(&self, path: &Path, owner: Option<HWND>, ask: Ask) -> windows::core::Result<()> {
         // Past `MAX_PATH`, by a form short enough (#645).
         let file = wide(long_path::shell_form(path).as_os_str());
@@ -83,8 +79,7 @@ impl Launcher {
             // SAFETY: the launcher is a valid interface; nothing is reserved.
             unsafe { CoAllowSetForegroundWindow(&launcher, None) }
         });
-        // SAFETY: `file` is NUL-terminated and outlives the call; owner is Arke's own window or
-        // none.
+        // SAFETY: `file` is NUL-terminated and outlives the call; owner is Arke's own window or none.
         let shown = unsafe {
             self.0.launch(
                 owner.unwrap_or_default(),

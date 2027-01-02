@@ -1,5 +1,4 @@
-//! Auto-update: look on GitHub Releases (`build_info::RELEASES_REPO`) for a newer version, download
-//! the single exe, swap it in and restart.
+//! Auto-update: look on GitHub Releases (`build_info::RELEASES_REPO`) for a newer version, download the single exe, swap it in and restart.
 //!
 //! - Channels: stable sees stable only; RC sees RC and stable; nightly sees everything. Versions
 //!   compare by SemVer (`0.2.0-nightly.20261110` < `0.2.0-rc.1` < `0.2.0`).
@@ -25,8 +24,7 @@ use sha2::{Digest, Sha256};
 
 use crate::build_info::{self, Channel};
 
-/// Argument for the new version's launch, followed by the old pid (waits for it to exit before
-/// taking over).
+/// Argument for the new version's launch, followed by the old pid (waits for it to exit before taking over).
 pub(crate) const AFTER_UPDATE_ARG: &str = "--after-update";
 
 // ───────────────────────── Version ─────────────────────────
@@ -76,8 +74,7 @@ impl PartialOrd for Version {
 impl Ord for Version {
     fn cmp(&self, other: &Self) -> Ordering {
         self.core.cmp(&other.core).then_with(|| {
-            // No pre-release tag ranks higher; otherwise compare segment by segment (numbers
-            // numerically).
+            // No pre-release tag ranks higher; otherwise compare segment by segment (numbers numerically).
             match (self.pre.is_empty(), other.pre.is_empty()) {
                 (true, true) => Ordering::Equal,
                 (true, false) => Ordering::Greater,
@@ -103,8 +100,7 @@ impl Ord for Version {
 
 // ───────────────────────── Releases ─────────────────────────
 
-/// Why checking, downloading or installing an update failed. Display is the text shown in
-/// Settings > About.
+/// Why checking, downloading or installing an update failed. Display is the text shown in Settings > About.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum UpdateError {
     /// This build has no release repository to check.
@@ -125,8 +121,7 @@ pub(crate) enum UpdateError {
     /// The download does not match its published SHA-256.
     #[error("{}", t!("update.bad_hash"))]
     BadHash,
-    /// The download has no signature from Arke's update key, or one for another file or version
-    /// (`update_sig.rs`): not installed.
+    /// The download has no signature from Arke's update key, or one for another file or version (`update_sig.rs`): not installed.
     #[error("{}", t!("update.bad_signature"))]
     BadSignature,
     /// The running exe could not be swapped for the new one.
@@ -154,8 +149,7 @@ pub(crate) struct Release {
     pub(crate) page: String,
 }
 
-/// Suffix of this build's release asset: `arke-<version>.exe` is x64, `arke-<version>-arm64.exe`
-/// is ARM64 (the names `cargo xtask build` gives them).
+/// Suffix of this build's release asset: `arke-<version>.exe` is x64, `arke-<version>-arm64.exe` is ARM64 (the names `cargo xtask build` gives them).
 pub(crate) const ARCH_SUFFIX: &str = if cfg!(target_arch = "aarch64") {
     "-arm64"
 } else {
@@ -183,8 +177,7 @@ pub(crate) fn is_tarball(path: &Path) -> bool {
         .is_some_and(|name| name.to_string_lossy().ends_with(TARBALL_EXTENSION))
 }
 
-/// Added to the asset name for the installer (`installer/arke.iss`): `arke-<version>-setup.exe`,
-/// `arke-<version>-arm64-setup.exe`.
+/// Added to the asset name for the installer (`installer/arke.iss`): `arke-<version>-setup.exe`, `arke-<version>-arm64-setup.exe`.
 const SETUP_SUFFIX: &str = "-setup";
 
 /// Pick from the GitHub releases list the newest one visible on this channel, newer than `current`,
@@ -284,8 +277,7 @@ pub(crate) fn check(channel: Channel) -> Result<Option<Release>, UpdateError> {
         &["Accept: application/vnd.github+json"],
     ) {
         Ok(json) => pick(&json, channel, &current),
-        // The API allows 60 requests an hour per address without signing in, soon used up
-        // where many people share one (a school, an office, a café) (#183).
+        // The API allows 60 requests an hour per address without signing in, soon used up where many people share one (a school, an office, a café) (#183).
         Err(crate::platform::http::HttpError::Status(403 | 429)) => {
             log::info!("update check: GitHub API limit reached, reading the releases feed");
             let feed = routed_text(&format!("https://github.com/{repo}/releases.atom"), &[])?;
@@ -319,8 +311,7 @@ fn with_signed_notes(mut release: Release, repo: &str) -> Release {
     release
 }
 
-/// The text at `url` (release asset `asset` of `version`), once its signature (`<url>.minisig`)
-/// checks out. Blocks on the network: background thread.
+/// The text at `url` (release asset `asset` of `version`), once its signature (`<url>.minisig`) checks out. Blocks on the network: background thread.
 pub(crate) fn signed_text(url: &str, asset: &str, version: &str) -> Result<String, UpdateError> {
     let text = routed_text(url, &[])?;
     let signature = signature_at(&format!("{url}.minisig"))?;
@@ -331,8 +322,7 @@ pub(crate) fn signed_text(url: &str, asset: &str, version: &str) -> Result<Strin
     Ok(text)
 }
 
-/// GETs `url` (a GitHub address) through the update route (`update_route.rs`), or from GitHub
-/// directly when that fails.
+/// GETs `url` (a GitHub address) through the update route (`update_route.rs`), or from GitHub directly when that fails.
 fn routed_text(url: &str, headers: &[&str]) -> Result<String, crate::platform::http::HttpError> {
     crate::update_route::fetch(url, |url, proxy| {
         crate::platform::http::get_text_via(url, headers, proxy)
@@ -397,8 +387,7 @@ fn pick_from_feed_for(
             .split_once("<content type=\"html\">")
             .and_then(|(_, rest)| rest.split_once("</content>"))
             .map_or("", |(content, _)| content);
-        // A release can ship for Windows alone (Linux is in RCs only until it leaves preview):
-        // a tarball is there only when the page's download table links it.
+        // A release can ship for Windows alone (Linux is in RCs only until it leaves preview): a tarball is there only when the page's download table links it.
         if suffix.ends_with(TARBALL_EXTENSION) && !content.contains(&exe_name) {
             continue;
         }
@@ -419,8 +408,7 @@ fn pick_from_feed_for(
 }
 
 /// The release notes from the feed (escaped HTML GitHub made from the Markdown) back as the
-/// Markdown the notes page reads: headings and list items as text, links and other markup
-/// dropped.
+/// Markdown the notes page reads: headings and list items as text, links and other markup dropped.
 fn notes_from_feed(content: &str) -> String {
     // Escaped twice: the HTML in the XML, and text in the HTML. `&amp;` last each time.
     let unescape = |s: &str| {
@@ -476,8 +464,7 @@ pub(crate) fn updates_dir() -> Option<PathBuf> {
     crate::paths::updates_dir()
 }
 
-/// The extension of the release asset `name` (or of the assets ending in `name`): what `.part`
-/// stands in for while it downloads.
+/// The extension of the release asset `name` (or of the assets ending in `name`): what `.part` stands in for while it downloads.
 fn asset_extension(name: &str) -> &'static str {
     if name.ends_with(TARBALL_EXTENSION) {
         TARBALL_EXTENSION
@@ -524,8 +511,7 @@ pub(crate) fn download_to(
             let _ = std::fs::remove_file(path);
         }
     }
-    // Through the route first; a route that hands out something else (a mirror's error page
-    // with status 200) gets one more try straight from GitHub.
+    // Through the route first; a route that hands out something else (a mirror's error page with status 200) gets one more try straight from GitHub.
     let mut direct = false;
     let (bytes, signature) = loop {
         {
@@ -583,8 +569,7 @@ pub(crate) fn download_to(
             return Err(UpdateError::BadHash);
         }
     }
-    // The signature stays with the file: it is checked again before the file goes in or runs
-    // ([`check_download`]), however long it waits here.
+    // The signature stays with the file: it is checked again before the file goes in or runs ([`check_download`]), however long it waits here.
     let _ = std::fs::remove_file(&target);
     std::fs::write(signature_path(&target), signature)?;
     std::fs::rename(&part, &target)?;
@@ -612,14 +597,12 @@ pub(crate) struct Checked {
 
 /// Checks the download `file` against the signature kept with it, right before it goes in or runs
 /// (and at startup, for one kept from before), as when it was downloaded: Arke's own, for the
-/// version its name says. A file that doesn't pass is deleted. Reads the whole file: background
-/// thread.
+/// version its name says. A file that doesn't pass is deleted. Reads the whole file: background thread.
 pub(crate) fn check_download(file: &Path) -> Result<Checked, UpdateError> {
     check_download_with(file, &asset_suffix(), &crate::update_sig::verify)
 }
 
-/// What [`crate::update_sig::verify`] does: whether a signature is for these bytes, asset and
-/// version.
+/// What [`crate::update_sig::verify`] does: whether a signature is for these bytes, asset and version.
 type Verify<'a> = &'a dyn Fn(&[u8], &str, &str, &str) -> Result<(), crate::update_sig::SigError>;
 
 /// [`check_download`] for downloads named with `suffix`, signatures checked by `verify`.
@@ -648,8 +631,7 @@ fn check_download_with(file: &Path, suffix: &str, verify: Verify) -> Result<Chec
     }
 }
 
-/// `file` open for reading, which others may do too (Windows does to run it), but not write,
-/// rename or delete it while it is open.
+/// `file` open for reading, which others may do too (Windows does to run it), but not write, rename or delete it while it is open.
 fn open_held(file: &Path) -> std::io::Result<std::fs::File> {
     let mut options = std::fs::OpenOptions::new();
     options.read(true);
@@ -663,8 +645,7 @@ fn open_held(file: &Path) -> std::io::Result<std::fs::File> {
     options.open(file)
 }
 
-/// Replace the running exe (background thread): `arke.exe` -> `arke.exe.old`, the new one becomes
-/// `arke.exe`. Returns the new exe's path.
+/// Replace the running exe (background thread): `arke.exe` -> `arke.exe.old`, the new one becomes `arke.exe`. Returns the new exe's path.
 pub(crate) fn install(new_exe: &Path) -> Result<PathBuf, UpdateError> {
     // The installer replaces the exe itself when it runs (`restart`), checked then.
     if is_setup(new_exe) {
@@ -688,8 +669,7 @@ pub(crate) fn put_in(new_exe: &Path) -> Result<PathBuf, UpdateError> {
 /// Puts `new_exe` where `exe` is, keeping the old one as `.old`. The slow copy goes to a file next
 /// to it first, so what's left between the two renames is a moment, not the copy: this also runs
 /// while Windows shuts down, which may end Arke at any point. A release tarball gives its program
-/// ([`TARBALL_PROGRAM`]) and the video host beside it ([`TARBALL_VIDEO_HOST`]); the rest of it
-/// (icons, menu entry, license texts) is install.sh's.
+/// ([`TARBALL_PROGRAM`]) and the video host beside it ([`TARBALL_VIDEO_HOST`]); the rest of it (icons, menu entry, license texts) is install.sh's.
 fn swap_in(new_exe: &Path, exe: &Path) -> Result<(), UpdateError> {
     let mut staged = exe.as_os_str().to_owned();
     staged.push(".new");
@@ -793,8 +773,7 @@ fn free_old(old: &Path) {
 }
 
 /// Deletes what earlier updates left of the program `exe`: `.old` and what [`free_old`] moved
-/// aside, and `.kept` by the installer (`installer/arke.iss`). What still runs stays until the
-/// next start.
+/// aside, and `.kept` by the installer (`installer/arke.iss`). What still runs stays until the next start.
 fn delete_old(exe: &Path) {
     let (Some(dir), Some(name)) = (exe.parent(), exe.file_name().and_then(|n| n.to_str())) else {
         return;
@@ -814,8 +793,7 @@ fn delete_old(exe: &Path) {
     }
 }
 
-/// At startup (background thread): delete the old programs beside this one ([`delete_old`]) and
-/// what the updates folder holds for
+/// At startup (background thread): delete the old programs beside this one ([`delete_old`]) and what the updates folder holds for
 /// this version or older (the update that ran, or one overtaken). Returns a download for a newer
 /// version, waiting to be installed (downloaded in the background before a restart).
 pub(crate) fn clean_up_old() -> Option<PathBuf> {
@@ -838,8 +816,7 @@ pub(crate) fn setup_failed_on(version: &str) -> bool {
     FAILED_SETUPS.lock().iter().any(|v| v == version)
 }
 
-/// The version a mark in the updates folder says the installer failed on: the download's name and
-/// `.failed` (`installer/arke.iss`, `AfterFailure`).
+/// The version a mark in the updates folder says the installer failed on: the download's name and `.failed` (`installer/arke.iss`, `AfterFailure`).
 fn failed_number<'a>(name: &'a str, suffix: &str) -> Option<&'a str> {
     downloaded_number(name.strip_suffix(".failed")?, suffix)
 }
@@ -873,8 +850,7 @@ pub(crate) fn asset_suffix() -> String {
     }
 }
 
-/// The version a finished download in the updates folder is for, if it is one for this copy
-/// (`arke-<version><suffix>`).
+/// The version a finished download in the updates folder is for, if it is one for this copy (`arke-<version><suffix>`).
 pub(crate) fn downloaded_version(name: &str, suffix: &str) -> Option<Version> {
     downloaded_number(name, suffix).and_then(Version::parse)
 }
@@ -956,8 +932,7 @@ pub(crate) fn start_handled() {
     JUST_UPDATED.store(false, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// New version launched by the old one: wait for the old process to exit (up to 15 s) before taking
-/// over residency and single instance.
+/// New version launched by the old one: wait for the old process to exit (up to 15 s) before taking over residency and single instance.
 pub(crate) fn wait_for_previous(args: &[String]) {
     let Some(pid) = args
         .windows(2)
@@ -984,8 +959,7 @@ pub(crate) enum PackageManager {
     Zypper,
     /// An Arch Linux package (`.pkg.tar.zst`, or the AUR's `arke-bin`)
     Pacman,
-    /// A Nix package in a user's profile (`nix profile`, NixOS or Nix elsewhere): its program is
-    /// in the read-only Nix store
+    /// A Nix package in a user's profile (`nix profile`, NixOS or Nix elsewhere): its program is in the read-only Nix store
     Nix,
     /// A Nix package of NixOS's system configuration
     NixOs,
@@ -1085,8 +1059,7 @@ pub(crate) fn repository_missing() -> bool {
     })
 }
 
-/// Whether `manager`'s configuration under `root` names Arke's package repositories, as their
-/// instructions add them. `true` for a manager they don't serve.
+/// Whether `manager`'s configuration under `root` names Arke's package repositories, as their instructions add them. `true` for a manager they don't serve.
 fn has_repository(manager: PackageManager, root: &Path) -> bool {
     let names = |file: &Path| {
         std::fs::read_to_string(file).is_ok_and(|text| text.contains("arke-packages"))
@@ -1140,18 +1113,15 @@ fn nix_install(exe: &Path, nixos: bool, profiles: &[PathBuf]) -> PackageManager 
 
 /// Set when Arke is compiled for a distribution's own package (`ARKE_PACKAGED_BY=rpm cargo build
 /// ...`): its updates come from that package manager, never from Arke. The packages Arke's
-/// releases have carry the same program as the tarball and say so with [`PACKAGED_BY_FILE`]
-/// instead. One of the words [`package_manager_named`] reads.
+/// releases have carry the same program as the tarball and say so with [`PACKAGED_BY_FILE`] instead. One of the words [`package_manager_named`] reads.
 const PACKAGED_BY: Option<&str> = option_env!("ARKE_PACKAGED_BY");
 
 /// The file a package puts next to its program's `share` folder to name its kind
-/// (`/usr/share/arke/packaged-by` for `/usr/bin/arke`; `packaging/linux/nfpm.yaml` writes it).
-/// A tarball install has none and updates itself.
+/// (`/usr/share/arke/packaged-by` for `/usr/bin/arke`; `packaging/linux/nfpm.yaml` writes it). A tarball install has none and updates itself.
 const PACKAGED_BY_FILE: &str = "share/arke/packaged-by";
 
 /// The package manager for `exe` on Linux: the one Arke was compiled for (`built`), else the one
-/// named in the [`PACKAGED_BY_FILE`] of its prefix. `zypper` tells openSUSE's `.rpm` from
-/// Fedora's.
+/// named in the [`PACKAGED_BY_FILE`] of its prefix. `zypper` tells openSUSE's `.rpm` from Fedora's.
 fn packaged_by(exe: &Path, built: Option<&str>, zypper: bool) -> Option<PackageManager> {
     if let Some(word) = built {
         return package_manager_named(word, zypper);
@@ -1165,8 +1135,7 @@ fn packaged_by(exe: &Path, built: Option<&str>, zypper: bool) -> Option<PackageM
     package_manager_named(&word, zypper)
 }
 
-/// The package manager a package kind (`deb`, `rpm`, `archlinux`, as nFPM names them) or a tool
-/// (`apt`, `dnf`, `zypper`, `pacman`) stands for.
+/// The package manager a package kind (`deb`, `rpm`, `archlinux`, as nFPM names them) or a tool (`apt`, `dnf`, `zypper`, `pacman`) stands for.
 fn package_manager_named(word: &str, zypper: bool) -> Option<PackageManager> {
     match word.trim() {
         "deb" | "apt" => Some(PackageManager::Apt),
@@ -1213,11 +1182,9 @@ pub(crate) enum UpdateState {
     Downloading(Release, u64, u64),
     /// Downloaded and swapped; "Restart" switches to the new version
     Ready(Release, PathBuf),
-    /// The downloaded installer stopped before installing (the Windows approval prompt was
-    /// declined or timed out). It is kept: "Try again" runs it again.
+    /// The downloaded installer stopped before installing (the Windows approval prompt was declined or timed out). It is kept: "Try again" runs it again.
     Canceled(Release, PathBuf),
-    /// What went wrong, as shown to the user (the typed error is turned into text here, where
-    /// it reaches the UI).
+    /// What went wrong, as shown to the user (the typed error is turned into text here, where it reaches the UI).
     Failed(String),
 }
 
@@ -1237,8 +1204,7 @@ impl UpdateState {
         Self::set(cx, state);
     }
 
-    /// A new version is available (whether the sidebar shows a hint). Not while it downloads in
-    /// the background: nothing to do until it is ready.
+    /// A new version is available (whether the sidebar shows a hint). Not while it downloads in the background: nothing to do until it is ready.
     pub(crate) fn has_news(cx: &App) -> bool {
         matches!(
             Self::get(cx),
@@ -1306,8 +1272,7 @@ pub(crate) fn checked(
     });
 }
 
-/// Download and swap in the new version in the background; progress and result go to
-/// [`UpdateState`].
+/// Download and swap in the new version in the background; progress and result go to [`UpdateState`].
 pub(crate) fn start_download(release: Release, cx: &mut App) {
     // Chosen by hand: a background download or its next try stops.
     crate::update_quiet::stop(cx);
@@ -1354,8 +1319,7 @@ pub(crate) fn start_download(release: Release, cx: &mut App) {
 }
 
 /// Restart into the new version: launch the new exe (it waits for this process to exit), then quit.
-/// An installer is handled by [`run_setup`], a background download by `update_quiet.rs`. Waits
-/// for the running file operations.
+/// An installer is handled by [`run_setup`], a background download by `update_quiet.rs`. Waits for the running file operations.
 pub(crate) fn restart(exe: &Path, cx: &mut App) {
     if crate::update_quiet::owns(exe, cx) {
         crate::update_quiet::restart_now(cx);
@@ -1376,8 +1340,7 @@ fn restart_into(exe: &Path, cx: &mut App) {
         .spawn();
     match spawned {
         Ok(_) => crate::update_quiet::quit(crate::update_quiet::QuitReason::Update, cx),
-        // The exe was already swapped: put the old one back, or Arke's next start (or the next
-        // folder opened) would run what can't start.
+        // The exe was already swapped: put the old one back, or Arke's next start (or the next folder opened) would run what can't start.
         Err(e) => {
             let message = match roll_back(exe) {
                 Ok(()) => t!("update.rolled_back", error = e.to_string()).into_owned(),
@@ -1389,8 +1352,7 @@ fn restart_into(exe: &Path, cx: &mut App) {
     }
 }
 
-/// Whether an installer started by [`run_setup`] is still running, so a second click doesn't
-/// start another.
+/// Whether an installer started by [`run_setup`] is still running, so a second click doesn't start another.
 static SETUP_RUNNING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Marks an installer as running; `false` if one already is.
@@ -1448,8 +1410,7 @@ pub(crate) const SETUP_SILENT: [&str; 3] = ["/VERYSILENT", "/SUPPRESSMSGBOXES", 
 /// With [`SETUP_SILENT`] for a per-user install: no RedirectionGuard. Inno Setup would pass it on
 /// to the Arke it starts, which then couldn't open junctions a standard user made (#406), and a
 /// Setup that runs as the user without approval has nothing for it to guard. An all-users install's
-/// Setup runs elevated and keeps it (Inno Setup 6.7.4 doesn't pass it on to the Arke it starts as
-/// the user).
+/// Setup runs elevated and keeps it (Inno Setup 6.7.4 doesn't pass it on to the Arke it starts as the user).
 pub(crate) const SETUP_NO_REDIRECTION_GUARD: &str = "/NOREDIRECTIONGUARD";
 
 /// What [`run_setup`] and a background update pass the installer: [`SETUP_SILENT`], and
@@ -1469,8 +1430,7 @@ pub(crate) const SETUP_BACKGROUND: &str = "/BACKGROUND";
 /// An installer's exit code once it ends, from a background thread.
 pub(crate) type SetupExit = flume::Receiver<std::io::Result<Option<i32>>>;
 
-/// Waits for `child` on a background thread, holding its file (`checked`, none in tests) until it
-/// ends: the installer reads itself while it runs.
+/// Waits for `child` on a background thread, holding its file (`checked`, none in tests) until it ends: the installer reads itself while it runs.
 pub(crate) fn wait_for_setup(
     mut child: std::process::Child,
     checked: Option<Checked>,
@@ -1484,8 +1444,7 @@ pub(crate) fn wait_for_setup(
     rx
 }
 
-/// Waits for the installer [`run_setup`] started, holding its file. Normally this copy is closed
-/// before it exits.
+/// Waits for the installer [`run_setup`] started, holding its file. Normally this copy is closed before it exits.
 pub(crate) fn watch_setup(child: std::process::Child, checked: Option<Checked>, cx: &mut App) {
     watch_installer(wait_for_setup(child, checked), cx);
 }
@@ -1506,8 +1465,7 @@ pub(crate) fn watch_installer(rx: SetupExit, cx: &mut App) {
                 }
                 Ok(code) => {
                     log::warn!("update: the installer exited with {code:?} before installing");
-                    // Keep the downloaded installer, the notice and the badge, so the user sees
-                    // why nothing happened and can try again.
+                    // Keep the downloaded installer, the notice and the badge, so the user sees why nothing happened and can try again.
                     let state = match UpdateState::get(cx) {
                         UpdateState::Ready(release, exe) | UpdateState::Canceled(release, exe) => {
                             UpdateState::Canceled(release, exe)
@@ -1582,8 +1540,7 @@ pub(crate) fn channel_changed(channel: Channel, cx: &mut App) {
 }
 
 /// "Update automatically" was just flipped in Settings. Turning it on looks for an update right
-/// away (not at the next hourly round), so the card shows what there is: found, then
-/// downloading in the background.
+/// away (not at the next hourly round), so the card shows what there is: found, then downloading in the background.
 pub(crate) fn auto_changed(cx: &mut App) {
     let settings = crate::settings::SettingsStore::global(cx)
         .read(cx)
@@ -1597,8 +1554,7 @@ pub(crate) fn auto_changed(cx: &mut App) {
 
 /// The version a pre-release will become (`0.12.0` for `0.12.0-rc.2`), when `current` is a
 /// pre-release and `channel` is Stable: a stable check found nothing newer, so this test version
-/// is ahead of the stable releases, and Arke has no downgrade to offer (it follows the stable
-/// channel again once that release is out).
+/// is ahead of the stable releases, and Arke has no downgrade to offer (it follows the stable channel again once that release is out).
 pub(crate) fn ahead_of_stable(channel: Channel, current: &str) -> Option<String> {
     let version = Version::parse(current)?;
     if channel != Channel::Stable || version.channel() == Channel::Stable {
@@ -1614,8 +1570,7 @@ pub(crate) fn ahead_of_stable(channel: Channel, current: &str) -> Option<String>
 /// many people share one address the API limit falls back to the releases feed (`check`).
 const CHECK_EVERY_SECS: u64 = 50 * 60;
 
-/// Automatic check after startup and on the hourly timer: when enabled and at least
-/// [`CHECK_EVERY_SECS`] since the last check.
+/// Automatic check after startup and on the hourly timer: when enabled and at least [`CHECK_EVERY_SECS`] since the last check.
 pub(crate) fn auto_check(cx: &mut App) {
     let settings = crate::settings::SettingsStore::global(cx)
         .read(cx)
@@ -1634,8 +1589,7 @@ pub(crate) fn auto_check(cx: &mut App) {
 }
 
 /// Whether an automatic check is due at `now`, the last one having been at `last` (Unix seconds).
-/// A last check in the future means the clock was set back: due, or checks would wait for the
-/// clock to catch up.
+/// A last check in the future means the clock was set back: due, or checks would wait for the clock to catch up.
 fn check_due(last: Option<u64>, now: u64) -> bool {
     last.is_none_or(|at| now < at || now - at >= CHECK_EVERY_SECS)
 }
@@ -1667,8 +1621,7 @@ mod tests {
         );
     }
 
-    /// A test version newer than the stable release says so on the stable channel; a stable build,
-    /// or any other channel, says nothing.
+    /// A test version newer than the stable release says so on the stable channel; a stable build, or any other channel, says nothing.
     #[test]
     fn a_prerelease_ahead_of_stable_names_the_release_it_becomes() {
         assert_eq!(
@@ -1831,8 +1784,7 @@ mod tests {
             rc.exe_url,
             "https://github.com/o/r/releases/download/v0.6.2-rc.1/arke-0.6.2-rc.1-arm64-setup.exe"
         );
-        // A tarball only where the page's download table links it: 0.6.1 shipped for Windows
-        // alone, 0.6.2-rc.1 for Linux too.
+        // A tarball only where the page's download table links it: 0.6.1 shipped for Windows alone, 0.6.2-rc.1 for Linux too.
         let linux = "-linux-x86_64.tar.gz";
         let feed = format!(
             "<feed>\n{}{}</feed>",
@@ -1888,8 +1840,7 @@ mod tests {
         }
     }
 
-    /// Right after an update the first window brings back the last tabs, whatever the setting;
-    /// after that the setting applies again.
+    /// Right after an update the first window brings back the last tabs, whatever the setting; after that the setting applies again.
     #[test]
     fn the_start_after_an_update_restores_tabs() {
         use crate::settings::StartLocation;
@@ -1910,8 +1861,7 @@ mod tests {
         );
     }
 
-    /// Against the real releases: `cargo nextest run -p arke-app --run-ignored only live_`.
-    /// The feed picks what the API picks, with the same files.
+    /// Against the real releases: `cargo nextest run -p arke-app --run-ignored only live_`. The feed picks what the API picks, with the same files.
     #[test]
     #[ignore = "network"]
     fn live_channels() {
@@ -2111,8 +2061,7 @@ mod tests {
     fn this_copy_updates_from_its_own_kind_of_file() {
         let suffix = asset_suffix();
         if cfg!(windows) {
-            // As a whole name: the x64 exe's suffix is `.exe` alone, which Path reads as a hidden
-            // name without an extension.
+            // As a whole name: the x64 exe's suffix is `.exe` alone, which Path reads as a hidden name without an extension.
             assert_eq!(
                 Path::new(&format!("arke-0.14.0{suffix}")).extension(),
                 Some("exe".as_ref()),
@@ -2268,8 +2217,7 @@ mod tests {
         assert!(has_repository(PackageManager::Nix, root));
     }
 
-    /// On NixOS an Arke from the store is the system configuration's, unless a user's profile
-    /// runs it; elsewhere Nix installs only into profiles.
+    /// On NixOS an Arke from the store is the system configuration's, unless a user's profile runs it; elsewhere Nix installs only into profiles.
     #[cfg(unix)]
     #[test]
     fn nixos_tells_a_profile_from_the_system() {
@@ -2288,8 +2236,7 @@ mod tests {
         assert_eq!(nix_profiles(None), Vec::<PathBuf>::new());
     }
 
-    /// A tarball update puts only its program and video host in place, executable, keeping the
-    /// old program as `.old` like the exe swap.
+    /// A tarball update puts only its program and video host in place, executable, keeping the old program as `.old` like the exe swap.
     #[test]
     fn swaps_in_the_program_of_a_release_tarball() {
         let tmp_dir = tempfile::tempdir().unwrap();

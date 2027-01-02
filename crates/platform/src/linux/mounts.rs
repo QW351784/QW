@@ -1,6 +1,5 @@
 //! Mounted file systems, from `/proc/self/mountinfo`: which of them the user browses (the root,
-//! disks under `/media`, `/run/media` and `/mnt`, mounts in the home folder), which are on the
-//! network, and their space (`statvfs`).
+//! disks under `/media`, `/run/media` and `/mnt`, mounts in the home folder), which are on the network, and their space (`statvfs`).
 
 use std::ffi::{CString, OsStr, OsString};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
@@ -13,8 +12,7 @@ pub struct Mount {
     pub point: PathBuf,
     /// Its type (`ext4`, `nfs4`, `fuse.sshfs`).
     pub fs_type: String,
-    /// What is mounted: a device (`/dev/sda1`), a share (`//nas/media`, `nas:/export`), or a
-    /// name the file system picks.
+    /// What is mounted: a device (`/dev/sda1`), a share (`//nas/media`, `nas:/export`), or a name the file system picks.
     pub source: String,
     /// The mount's options, with those of its file system (`ro`, `x-gvfs-show`).
     pub options: Vec<String>,
@@ -28,8 +26,7 @@ impl Mount {
 
     /// Whether a file manager lists it beside the places, as GVfs decides for GNOME: the root;
     /// disks the system mounts for the user (`/media`, `/run/media`) and those mounted in `/mnt`
-    /// or the home folder; any mount marked `x-gvfs-show`. Never the system's own (`/proc`, a
-    /// snap's image, `/boot`) nor a hidden folder.
+    /// or the home folder; any mount marked `x-gvfs-show`. Never the system's own (`/proc`, a snap's image, `/boot`) nor a hidden folder.
     pub fn is_listed(&self, home: &Path) -> bool {
         if self.options.iter().any(|o| o == "x-gvfs-hide") || is_system_type(&self.fs_type) {
             return false;
@@ -49,14 +46,12 @@ impl Mount {
     }
 }
 
-/// The file systems mounted now, in the order they were mounted (a later mount over the same
-/// point hides the earlier). Empty when `/proc` can't be read.
+/// The file systems mounted now, in the order they were mounted (a later mount over the same point hides the earlier). Empty when `/proc` can't be read.
 pub fn mounts() -> Vec<Mount> {
     std::fs::read("/proc/self/mountinfo").map_or_else(|_| Vec::new(), |text| parse(&text))
 }
 
-/// The mount `path` is on: the one at the longest point that contains it. `path` should be
-/// absolute and without symbolic links.
+/// The mount `path` is on: the one at the longest point that contains it. `path` should be absolute and without symbolic links.
 pub fn mount_of<'a>(mounts: &'a [Mount], path: &Path) -> Option<&'a Mount> {
     // The last mount at a point is the one in use.
     mounts
@@ -98,8 +93,7 @@ pub(super) fn parse(text: &[u8]) -> Vec<Mount> {
     text.split(|&b| b == b'\n').filter_map(parse_line).collect()
 }
 
-/// One line: `36 35 98:0 /mnt1 /mnt2 rw,noatime master:1 - ext3 /dev/root rw,errors=continue`;
-/// the optional fields before `-` vary in number.
+/// One line: `36 35 98:0 /mnt1 /mnt2 rw,noatime master:1 - ext3 /dev/root rw,errors=continue`; the optional fields before `-` vary in number.
 fn parse_line(line: &[u8]) -> Option<Mount> {
     let fields: Vec<&[u8]> = line.split(|&b| b == b' ').collect();
     let dash = fields.iter().position(|f| *f == b"-")?;

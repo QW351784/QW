@@ -1,10 +1,8 @@
 //! Rules that run by themselves: which folders need a watcher, what changed in each and is waiting
-//! to be planned, and which destinations a recent automatic run produced (so a chain of rules
-//! cannot go round in circles).
+//! to be planned, and which destinations a recent automatic run produced (so a chain of rules cannot go round in circles).
 //!
 //! The folder watcher, the timer, the background planning task and the status center stay in the
-//! app. Ported from RustyFiles `rf-app/src/organizer/auto.rs` (MIT), keeping the pure scheduling
-//! decisions.
+//! app. Ported from RustyFiles `rf-app/src/organizer/auto.rs` (MIT), keeping the pure scheduling decisions.
 
 #![forbid(unsafe_code)]
 
@@ -25,12 +23,10 @@ pub const RETRY_AFTER: Duration = Duration::from_secs(12);
 pub const ATTEMPTS: u8 = 20;
 /// What a capped run left is looked at again after this.
 pub const CONTINUE_AFTER: Duration = Duration::from_secs(2);
-/// Files a run made are left alone by the watcher for this long (a chain of rules cannot go round
-/// in circles).
+/// Files a run made are left alone by the watcher for this long (a chain of rules cannot go round in circles).
 pub const PRODUCED_FOR: Duration = Duration::from_secs(600);
 
-/// One folder to watch: its normalized path (the key), the path, and whether the tree below is
-/// watched too.
+/// One folder to watch: its normalized path (the key), the path, and whether the tree below is watched too.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Want {
     /// Normalised folder key, unique per watched folder.
@@ -97,8 +93,7 @@ pub fn wanted_and_missing(
     (out, missing)
 }
 
-/// One change message from a watcher or a retry: the watched folder's key, the changed paths and
-/// whether the whole folder must be scanned.
+/// One change message from a watcher or a retry: the watched folder's key, the changed paths and whether the whole folder must be scanned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Msg {
     /// Normalised folder key ([`Want::key`]).
@@ -123,8 +118,7 @@ pub struct Pending {
 }
 
 impl Pending {
-    /// Merges a message into what already waits: paths accumulate, rescan sticks and the attempt
-    /// number is the highest seen.
+    /// Merges a message into what already waits: paths accumulate, rescan sticks and the attempt number is the highest seen.
     pub fn merge(&mut self, m: Msg) {
         self.rescan |= m.rescan;
         self.paths.extend(m.paths);
@@ -161,8 +155,7 @@ impl Produced {
         self.entries.push_back((now, dest.to_string()));
     }
 
-    /// The destinations still inside [`PRODUCED_FOR`] at `now`: what the planner is told to leave
-    /// alone.
+    /// The destinations still inside [`PRODUCED_FOR`] at `now`: what the planner is told to leave alone.
     pub fn skip_set(&mut self, now: Instant) -> HashSet<String> {
         self.prune(now);
         self.entries.iter().map(|(_, d)| d.clone()).collect()
@@ -179,8 +172,7 @@ impl Produced {
     }
 }
 
-/// The state of one folder's waiting work in a map keyed by [`Want::key`]: merges messages and
-/// drops buckets of folders that are no longer watched.
+/// The state of one folder's waiting work in a map keyed by [`Want::key`]: merges messages and drops buckets of folders that are no longer watched.
 #[derive(Debug, Default, Clone)]
 pub struct Pendings {
     map: HashMap<String, Pending>,

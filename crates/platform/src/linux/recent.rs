@@ -1,6 +1,5 @@
 //! The recent files list GTK programs, Firefox and the desktop share: `recently-used.xbel` in
-//! `$XDG_DATA_HOME`, an XBEL file with one `<bookmark href="file:///...">` for each file, with
-//! the times it was added, modified and visited.
+//! `$XDG_DATA_HOME`, an XBEL file with one `<bookmark href="file:///...">` for each file, with the times it was added, modified and visited.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -42,8 +41,7 @@ pub fn enabled() -> bool {
     }
 }
 
-/// The files of the list, most recently used first, at most `limit`: ones that are still there
-/// and aren't folders.
+/// The files of the list, most recently used first, at most `limit`: ones that are still there and aren't folders.
 pub fn files(limit: usize) -> Vec<Recent> {
     let Some(text) = list_path().and_then(|p| std::fs::read_to_string(p).ok()) else {
         return Vec::new();
@@ -91,8 +89,7 @@ pub(super) fn parse(xml: &str) -> Vec<Recent> {
 }
 
 /// Takes `path` off the list: its `<bookmark>` goes, everything else stays byte for byte, and the
-/// list is written whole to a file beside it and moved over it, so a program reading it never
-/// sees half of it. Nothing is written when `path` isn't on it.
+/// list is written whole to a file beside it and moved over it, so a program reading it never sees half of it. Nothing is written when `path` isn't on it.
 pub fn remove(path: &Path) -> std::io::Result<()> {
     let Some(list) = list_path() else {
         return Ok(());
@@ -148,8 +145,7 @@ const EMPTY_LIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 const APP_NAME: &str = "Arke";
 
 /// `xml` with `path` opened at `now` with `exec`: its old `<bookmark>`s cut ([`without`]) and a
-/// new one added at the end, which keeps the earliest `added` and the other programs' records.
-/// `None` when `xml` isn't a list (no `</xbel>`).
+/// new one added at the end, which keeps the earliest `added` and the other programs' records. `None` when `xml` isn't a list (no `</xbel>`).
 pub(super) fn with_opened(
     xml: &str,
     path: &Path,
@@ -353,8 +349,7 @@ fn attribute(e: &BytesStart, name: &str) -> Option<String> {
         .map(std::borrow::Cow::into_owned)
 }
 
-/// An ISO 8601 time (`2024-05-01T10:20:30Z`, with fractions of a second or an offset
-/// `+02:00`); `None` for anything else.
+/// An ISO 8601 time (`2024-05-01T10:20:30Z`, with fractions of a second or an offset `+02:00`); `None` for anything else.
 pub(super) fn parse_time(text: &str) -> Option<SystemTime> {
     let text = text.trim();
     let (date, rest) = text.split_once(['T', ' '])?;

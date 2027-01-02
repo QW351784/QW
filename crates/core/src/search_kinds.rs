@@ -5,8 +5,7 @@
 //! extensions (`ext:mp4,mov,...`, see [`crate::namefilter`]), which the filter of the open
 //! folder, the name index and the walk of the disk all understand: it works in every folder.
 //! The keyword and the kind are known in English and in a handful of other languages (Windows'
-//! own localized keywords among them: German `art:`, Turkish `tür:`), with or without the `=`
-//! Windows writes after the colon.
+//! own localized keywords among them: German `art:`, Turkish `tür:`), with or without the `=` Windows writes after the colon.
 //!
 //! Ported from RustyFiles `rf-app/src/search_kinds.rs` (MIT), on QW's [`FileKind`] categories.
 
@@ -85,8 +84,7 @@ fn kinds_of(word: &str) -> &'static [FileKind] {
     }
 }
 
-/// `key:value` or `key:=value` with a key of [`KEYS`] and a value that names a kind: its
-/// extensions. `None` for any other word.
+/// `key:value` or `key:=value` with a key of [`KEYS`] and a value that names a kind: its extensions. `None` for any other word.
 fn kind_word(word: &str) -> Option<Vec<&'static str>> {
     let (key, value) = word.split_once(':')?;
     let key = key.to_lowercase();

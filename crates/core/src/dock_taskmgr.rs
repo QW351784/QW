@@ -1,8 +1,6 @@
-//! Pure logic for starting Windows Task Manager from the dock: path choice
-//! and the one-start-at-a-time gate.
+//! Pure logic for starting Windows Task Manager from the dock: path choice and the one-start-at-a-time gate.
 //!
-//! Ported from RustyFiles `rf-win/src/dock/taskmgr.rs` (MIT). Known-folder
-//! lookup, shell launch and Windows error translation stay in the app.
+//! Ported from RustyFiles `rf-win/src/dock/taskmgr.rs` (MIT). Known-folder lookup, shell launch and Windows error translation stay in the app.
 
 #![forbid(unsafe_code)]
 

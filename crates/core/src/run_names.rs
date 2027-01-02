@@ -1,9 +1,7 @@
-//! Program names for the search: the second name a classic app is found by, and the strict
-//! bare-name test used before a Run-box lookup.
+//! Program names for the search: the second name a classic app is found by, and the strict bare-name test used before a Run-box lookup.
 //!
 //! Ported from RustyFiles `rf-app/src/run_names.rs` (MIT). The Win32 `runfind` lookup is
-//! injected by the caller; this module keeps the validation, id parsing and the bounded memo
-//! with its expiry.
+//! injected by the caller; this module keeps the validation, id parsing and the bounded memo with its expiry.
 
 #![forbid(unsafe_code)]
 
@@ -15,8 +13,7 @@ pub const REMEMBER_MS: u64 = 300_000;
 /// The most answers remembered; past this the memory is emptied.
 pub const MOST: usize = 256;
 
-/// A bare program name: 2 to 64 ASCII letters, digits, dots, dashes and underscores, beginning
-/// with a letter or digit. No space, path, quote or wildcard.
+/// A bare program name: 2 to 64 ASCII letters, digits, dots, dashes and underscores, beginning with a letter or digit. No space, path, quote or wildcard.
 ///
 /// This only ever compares names; nothing typed is run as a command line.
 #[must_use]
@@ -30,8 +27,7 @@ pub fn is_bare_name(q: &str) -> bool {
 }
 
 /// The program's file name without its extension, lower case, from the AppsFolder id of a
-/// classic app (`{GUID}\cmd.exe`, `C:\Program Files\App\app.exe`). `None` for a packaged app's
-/// id and for anything that does not end in `.exe`.
+/// classic app (`{GUID}\cmd.exe`, `C:\Program Files\App\app.exe`). `None` for a packaged app's id and for anything that does not end in `.exe`.
 #[must_use]
 pub fn app_file_stem(id: &str) -> Option<String> {
     let file = id.rsplit(['\\', '/']).next()?;
@@ -50,8 +46,7 @@ pub fn known_names(id: &str) -> &'static [&'static str] {
     }
 }
 
-/// The file name a bare name stands for, lower case: the name with any `.exe` suffix removed,
-/// so `cmd` and `cmd.exe` mean the same program.
+/// The file name a bare name stands for, lower case: the name with any `.exe` suffix removed, so `cmd` and `cmd.exe` mean the same program.
 #[must_use]
 pub fn stem_of(q: &str) -> String {
     let lower = q.to_ascii_lowercase();

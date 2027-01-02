@@ -1,6 +1,5 @@
 //! Arke's COM class for programs running as administrator (#451, #629): the machine-wide
-//! registration (`arke_core::folder_handler::machine`) for every copy the installer didn't install
-//! for all users, written with administrator approval.
+//! registration (`arke_core::folder_handler::machine`) for every copy the installer didn't install for all users, written with administrator approval.
 //!
 //! - Turning "Open folders in Arke" on asks once for approval (UAC) when the machine-wide class
 //!   doesn't reach this Arke. Declined, the setting is on all the same; only programs running as
@@ -107,8 +106,7 @@ pub(crate) const fn job_after(last: Option<bool>, now: bool) -> Option<Job> {
 }
 
 /// Does `job`, asking for approval only when it changes something. Returns whether programs
-/// running as administrator still miss this Arke afterwards, and "Fix" would change that.
-/// Blocking.
+/// running as administrator still miss this Arke afterwards, and "Fix" would change that. Blocking.
 pub(crate) fn run_job(machine: &dyn MachineClass, job: Job) -> bool {
     let now = machine.status();
     let ask = match job {
@@ -133,15 +131,13 @@ pub(crate) struct Status {
 }
 
 impl Status {
-    /// Whether the setting's row says that programs running as administrator still open File
-    /// Explorer, with "Fix": only while the setting is on.
+    /// Whether the setting's row says that programs running as administrator still open File Explorer, with "Fix": only while the setting is on.
     pub(crate) const fn shows_line(self, setting_on: bool) -> bool {
         setting_on && self.missing
     }
 }
 
-/// The worker's state in the app: what Settings shows (following it, `redraw.rs`), and where
-/// "Fix" sends its job.
+/// The worker's state in the app: what Settings shows (following it, `redraw.rs`), and where "Fix" sends its job.
 pub(crate) struct State {
     status: Status,
     jobs: flume::Sender<Job>,
@@ -274,8 +270,7 @@ pub(crate) fn parse(args: &[String], own: &Path, portable: bool) -> Result<Eleva
 }
 
 /// Does what `job` says in `reg` (the machine-wide registry in the elevated run). The exit code:
-/// 0 done (or nothing to do, such as the installer's registration), [`FAILED`] when a registry
-/// call failed.
+/// 0 done (or nothing to do, such as the installer's registration), [`FAILED`] when a registry call failed.
 fn perform(reg: &dyn Registry, job: &Elevated) -> u8 {
     let exists = |path: &Path| path.exists();
     let done = match job {
@@ -369,8 +364,7 @@ pub(super) mod tests {
         );
     }
 
-    /// The elevated run writes the class for its exe and removes it again; the registry here is
-    /// a fake standing in for the machine-wide one.
+    /// The elevated run writes the class for its exe and removes it again; the registry here is a fake standing in for the machine-wide one.
     #[test]
     fn the_elevated_run_registers_and_unregisters() {
         let reg = MemoryRegistry::default();
@@ -431,8 +425,7 @@ pub(super) mod tests {
     }
 
     /// Turning on asks once; declined, programs running as administrator still miss Arke (the
-    /// line shows), and approved, they don't. Turning off asks once to remove it. A check never
-    /// asks, and nothing is asked when there is nothing to change.
+    /// line shows), and approved, they don't. Turning off asks once to remove it. A check never asks, and nothing is asked when there is nothing to change.
     #[test]
     fn asks_only_when_something_changes() {
         let fake = FakeMachine::new(false);
@@ -456,8 +449,7 @@ pub(super) mod tests {
         assert_eq!(fake.reg.text(SERVER, ""), None);
     }
 
-    /// An all-users install's registration (the installer's) is never asked about: not when
-    /// turning on, not when turning off.
+    /// An all-users install's registration (the installer's) is never asked about: not when turning on, not when turning off.
     #[test]
     fn leaves_an_all_users_install_alone() {
         let fake = FakeMachine::new(true);
@@ -485,8 +477,7 @@ pub(super) mod tests {
         assert!(!Status::default().shows_line(true));
     }
 
-    /// The worker runs a job and Settings' status follows: busy while it runs, then whether
-    /// programs running as administrator still miss Arke.
+    /// The worker runs a job and Settings' status follows: busy while it runs, then whether programs running as administrator still miss Arke.
     #[gpui::test]
     fn the_status_follows_the_worker(cx: &mut gpui::TestAppContext) {
         // The worker is a real thread; its statuses wake the app from outside the test executor.

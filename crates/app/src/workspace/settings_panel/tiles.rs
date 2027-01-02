@@ -56,8 +56,7 @@ impl TileLook {
 /// Theme tiles: preview area width and height.
 pub(super) const THEME_TILE: (f32, f32) = (120., 80.);
 
-/// A mini window (frame, sidebar, paper with a selected row, text lines and an on switch),
-/// `width` wide and as tall as the tile's preview area.
+/// A mini window (frame, sidebar, paper with a selected row, text lines and an on switch), `width` wide and as tall as the tile's preview area.
 pub(super) fn mini_window(look: TileLook, width: f32) -> gpui::Div {
     let bar = |width: f32, color: gpui::Rgba| {
         div()
@@ -124,8 +123,7 @@ pub(super) fn mini_window(look: TileLook, width: f32) -> gpui::Div {
 }
 
 /// What picking a tile sets, shared by its click and the arrow keys of its group; whether it is
-/// read as focused (its group has the focus and it is the picked one); whether it shows the
-/// ring (that, by keyboard).
+/// read as focused (its group has the focus and it is the picked one); whether it shows the ring (that, by keyboard).
 pub(super) type Pick = (Apply, bool, bool);
 
 /// Sets what a tile stands for.
@@ -134,8 +132,7 @@ pub(super) type Apply = Rc<dyn Fn(&mut Settings)>;
 /// Whether a tile group has the focus, and whether by keyboard.
 pub(in crate::workspace) type Held = (bool, bool);
 
-/// What picking a tile does, when it is not a setting of its own (the setup guide's choices,
-/// held until a step is confirmed).
+/// What picking a tile does, when it is not a setting of its own (the setup guide's choices, held until a step is confirmed).
 pub(in crate::workspace) type OnPick = Rc<dyn Fn(&mut App)>;
 
 /// [`Pick`] for a tile setting `apply`, picked or not, in a group `held` as given.
@@ -203,8 +200,7 @@ pub(in crate::workspace) fn radio_group_with(
         .children(tiles)
 }
 
-/// Tile shared by the theme, accent and tint options: `preview` on top (`size` is its width and
-/// height), the label below, an accent border when selected.
+/// Tile shared by the theme, accent and tint options: `preview` on top (`size` is its width and height), the label below, an accent border when selected.
 fn tile(
     id: (&'static str, usize),
     label: String,
@@ -221,8 +217,7 @@ fn tile(
     tile_with(id, label, selected, size, preview, (*claim, *ring), on_pick)
 }
 
-/// [`tile`] that does `on_pick` when picked; `(claim, ring)`: read as focused, and showing the
-/// keyboard ring (see [`Pick`]).
+/// [`tile`] that does `on_pick` when picked; `(claim, ring)`: read as focused, and showing the keyboard ring (see [`Pick`]).
 pub(in crate::workspace) fn tile_with(
     id: (&'static str, usize),
     label: String,
@@ -287,8 +282,7 @@ pub(in crate::workspace) fn tile_with(
         .into_any_element()
 }
 
-/// The theme tiles at `size` (preview width and height), which the setup guide draws smaller:
-/// Light, Dark, Dark gray and System.
+/// The theme tiles at `size` (preview width and height), which the setup guide draws smaller: Light, Dark, Dark gray and System.
 pub(in crate::workspace) fn theme_tiles(
     s: &Settings,
     focus: &FocusHandle,
@@ -309,8 +303,7 @@ pub(super) fn mode_tiles(
     themes(s, focus, held, size, false)
 }
 
-/// The theme tiles; `shades`: Dark and Dark gray as tiles of their own (the setup guide), else
-/// one Dark tile that leaves the dark style as it is.
+/// The theme tiles; `shades`: Dark and Dark gray as tiles of their own (the setup guide), else one Dark tile that leaves the dark style as it is.
 fn themes(
     s: &Settings,
     focus: &FocusHandle,
@@ -466,8 +459,7 @@ pub(super) fn swatch(
             let apply = Rc::clone(&apply);
             set(cx, move |s| apply(s));
         });
-    // The keyboard's ring outside the picked one's, its room taken back with a negative margin
-    // as the tiles' is, so nothing moves.
+    // The keyboard's ring outside the picked one's, its room taken back with a negative margin as the tiles' is, so nothing moves.
     let room = px(2. * SWATCH_RING);
     div()
         .flex_none()

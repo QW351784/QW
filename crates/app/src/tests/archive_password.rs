@@ -5,8 +5,7 @@ use super::screen::{self, Screen};
 use super::*;
 
 /// A real folder under %TEMP% (extraction writes to disk) with `secret.zip`: AES-256, password
-/// "secret", holding `a.txt`. Made by 7-Zip: tests never encrypt anything, since anti-ransomware
-/// tools quarantine a test process that does.
+/// "secret", holding `a.txt`. Made by 7-Zip: tests never encrypt anything, since anti-ransomware tools quarantine a test process that does.
 /// The guard deletes the folder when dropped.
 fn sandbox_with_secret(tag: &str) -> (PathBuf, tempfile::TempDir) {
     let guard = tempfile::Builder::new()

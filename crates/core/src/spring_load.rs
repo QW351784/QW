@@ -1,10 +1,8 @@
-//! Spring-loaded folders: files dragged over a folder and held still there open that folder, so
-//! the drop can go deeper. Off by default in settings.
+//! Spring-loaded folders: files dragged over a folder and held still there open that folder, so the drop can go deeper. Off by default in settings.
 //!
 //! [`SpringMachine`] is the timing and nothing else (which target is rested on, since when, where
 //! the pointer was), with the clock passed in so it is tested without waiting. GPUI drag events,
-//! timers and cues stay in the app. Ported from RustyFiles `rf-app/src/spring_load.rs` (MIT),
-//! using numeric surface ids instead of GPUI entity ids.
+//! timers and cues stay in the app. Ported from RustyFiles `rf-app/src/spring_load.rs` (MIT), using numeric surface ids instead of GPUI entity ids.
 
 #![forbid(unsafe_code)]
 
@@ -12,8 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// Identifies the specific drop-target surface/row that owns a spring-load rest, so an off-hover
-/// copy of the same folder (sidebar pin, tree row, breadcrumb, other pane) cannot cancel the
-/// hovered copy's rest.
+/// copy of the same folder (sidebar pin, tree row, breadcrumb, other pane) cannot cancel the hovered copy's rest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Slot {
     /// A folder row inside a specific folder-view pane.
@@ -76,8 +73,7 @@ fn parts(p: &Path) -> Vec<String> {
         .collect()
 }
 
-/// True when `a` and `b` name the same path (case-insensitively and regardless of a trailing
-/// separator), checked by text so Windows paths work on any host.
+/// True when `a` and `b` name the same path (case-insensitively and regardless of a trailing separator), checked by text so Windows paths work on any host.
 #[must_use]
 pub fn same_path(a: &Path, b: &Path) -> bool {
     parts(a) == parts(b)
@@ -168,8 +164,7 @@ impl SpringMachine {
         }
     }
 
-    /// How far (0 to 1) the wait on `target` in `slot` has come, for the cue; `None` when it is
-    /// not waited on.
+    /// How far (0 to 1) the wait on `target` in `slot` has come, for the cue; `None` when it is not waited on.
     #[must_use]
     pub fn progress(&self, slot: Slot, target: &Path, now: Instant) -> Option<f32> {
         let r = self
@@ -288,8 +283,7 @@ mod tests {
         assert_eq!(m.progress(s, Path::new(r"C:\b"), at(350, t0)), None);
     }
 
-    /// A folder shown in more than one place at once must not have its off-hover copies cancel
-    /// or flicker the hovered copy's rest on every drag-move event.
+    /// A folder shown in more than one place at once must not have its off-hover copies cancel or flicker the hovered copy's rest on every drag-move event.
     #[test]
     fn off_hover_copies_of_the_same_folder_do_not_cancel_the_active_rest() {
         let (mut m, t0) = (SpringMachine::default(), Instant::now());

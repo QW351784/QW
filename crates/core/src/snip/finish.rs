@@ -1,11 +1,7 @@
-//! Finishing a snip: cut the region out of the captured pictures, encode the
-//! three clipboard formats, write them through a clipboard trait, and
-//! optionally save the PNG into a folder — all over injected clipboard,
-//! folder and clock arguments so tests touch neither the clipboard nor user
-//! folders.
+//! Finishing a snip: cut the region out of the captured pictures, encode the three clipboard formats, write them through a clipboard trait, and
+//! optionally save the PNG into a folder — all over injected clipboard, folder and clock arguments so tests touch neither the clipboard nor user folders.
 //!
-//! Ported from RustyFiles `rf-app/src/snip_finish.rs` (MIT). Thread spawning,
-//! the real Win32 clipboard, Pictures lookup and the local clock stay in the app.
+//! Ported from RustyFiles `rf-app/src/snip_finish.rs` (MIT). Thread spawning, the real Win32 clipboard, Pictures lookup and the local clock stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -59,8 +55,7 @@ impl Made {
 
 /// The steps of finishing a snip.
 ///
-/// `save_dir`: `Some` writes the PNG there too (the setting that saves every
-/// snip); `stem` is the localized prefix of the saved file name.
+/// `save_dir`: `Some` writes the PNG there too (the setting that saves every snip); `stem` is the localized prefix of the saved file name.
 pub fn process(
     parts: &[Part<'_>],
     region: Rect,

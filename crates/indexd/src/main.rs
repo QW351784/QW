@@ -1,5 +1,4 @@
-//! `arke-indexd`: standalone binary for the background service, for development. Release
-//! builds run the service as `arke.exe --indexd` (see `cli.rs`).
+//! `arke-indexd`: standalone binary for the background service, for development. Release builds run the service as `arke.exe --indexd` (see `cli.rs`).
 
 use std::process::ExitCode;
 

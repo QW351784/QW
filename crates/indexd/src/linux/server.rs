@@ -111,8 +111,7 @@ fn serve(service: &Service, mut stream: UnixStream) -> io::Result<()> {
     }
 }
 
-/// Sends the changes after `from`, says when they're all sent, then sends new ones as they
-/// come, until Arke hangs up or the journal starts anew.
+/// Sends the changes after `from`, says when they're all sent, then sends new ones as they come, until Arke hangs up or the journal starts anew.
 ///
 /// The mount `root` is on when following starts is its boundary. Once that changes (the disk at
 /// `root` was unmounted, or one was mounted there), Arke loses its place: what it indexed there

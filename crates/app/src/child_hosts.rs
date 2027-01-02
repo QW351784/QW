@@ -1,6 +1,5 @@
 //! The hidden helper processes `arke.exe` also runs as: the menu, video thumbnail and
-//! video player hosts. The menu and thumbnail hosts keep shell extensions and decoders out of
-//! Arke on Windows; other systems have neither host.
+//! video player hosts. The menu and thumbnail hosts keep shell extensions and decoders out of Arke on Windows; other systems have neither host.
 
 #[cfg(windows)]
 use std::time::Duration;
@@ -9,8 +8,7 @@ use crate::video_host;
 #[cfg(windows)]
 use crate::{platform, shell_host, thumb_host};
 
-/// `arke.exe --thumb-host`: the video thumbnail process (see `thumb_host.rs`). No window, no
-/// residency or settings.
+/// `arke.exe --thumb-host`: the video thumbnail process (see `thumb_host.rs`). No window, no residency or settings.
 #[cfg(windows)]
 pub(crate) fn run_thumb_host() -> bool {
     if std::env::args_os()
@@ -23,8 +21,7 @@ pub(crate) fn run_thumb_host() -> bool {
     true
 }
 
-/// `arke.exe --video-host`: plays Quick Look's videos (see `video_host.rs`). No window, no
-/// residency or settings.
+/// `arke.exe --video-host`: plays Quick Look's videos (see `video_host.rs`). No window, no residency or settings.
 pub(crate) fn run_video_host() -> bool {
     if std::env::args_os()
         .nth(1)
@@ -36,8 +33,7 @@ pub(crate) fn run_video_host() -> bool {
     true
 }
 
-/// `arke.exe --shell-host`: the menu process. No window, no residency or settings; only serves menu
-/// requests from Arke.
+/// `arke.exe --shell-host`: the menu process. No window, no residency or settings; only serves menu requests from Arke.
 #[cfg(windows)]
 pub(crate) fn run_shell_host() -> bool {
     if std::env::args_os()
@@ -51,8 +47,7 @@ pub(crate) fn run_shell_host() -> bool {
     true
 }
 
-/// Start the "More options" menu process early (it reads the menu once) so the first right-click
-/// doesn't wait.
+/// Start the "More options" menu process early (it reads the menu once) so the first right-click doesn't wait.
 #[cfg(windows)]
 pub(crate) fn prewarm_shell_host() {
     let _ = std::thread::Builder::new()
@@ -63,8 +58,7 @@ pub(crate) fn prewarm_shell_host() {
         });
 }
 
-/// Whether the kinds of items right-clicked last may be kept for the next start, when the menu
-/// process warms up with them.
+/// Whether the kinds of items right-clicked last may be kept for the next start, when the menu process warms up with them.
 #[cfg(windows)]
 pub(crate) fn keep_menu_kinds(keep: bool) {
     shell_host::keep_kinds(keep);

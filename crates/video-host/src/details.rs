@@ -1,6 +1,5 @@
 //! `--details <file>`: a video's or audio file's details from GStreamer's discoverer, printed as
-//! the subset of `ffprobe -print_format json -show_format -show_streams` Arke reads
-//! (`arke_platform`'s `linux/ffprobe.rs`), so one parser reads either.
+//! the subset of `ffprobe -print_format json -show_format -show_streams` Arke reads (`arke_platform`'s `linux/ffprobe.rs`), so one parser reads either.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -109,8 +108,7 @@ fn probe_json(video: &[Stream], audio: &[Stream], duration: Option<f64>, size: u
 mod tests {
     use super::*;
 
-    /// The JSON has what `ffprobe`'s parser reads, as it reads it: a video's size, the length
-    /// and the file's bitrate; an audio file's cover marked as such.
+    /// The JSON has what `ffprobe`'s parser reads, as it reads it: a video's size, the length and the file's bitrate; an audio file's cover marked as such.
     #[test]
     fn details_read_as_ffprobe_gives_them() {
         let video = [Stream {

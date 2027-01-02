@@ -59,8 +59,7 @@ const SOUND_SAVE_AFTER: Duration = Duration::from_millis(300);
 const STALL: Duration = Duration::from_secs(5);
 /// How often a playing video's progress is checked.
 const WATCH_EVERY: Duration = Duration::from_secs(1);
-/// While the controls show, the pane renders again when the position moved this far (the time and
-/// the seek bar); frames alone never render it.
+/// While the controls show, the pane renders again when the position moved this far (the time and the seek bar); frames alone never render it.
 const POSITION_STEP: f64 = 0.25;
 
 /// The id of the next ring of textures (a video that changes size gets a new ring).
@@ -96,14 +95,12 @@ struct Controls {
     active_at: Instant,
     /// The pointer is over the controls themselves.
     hovered: bool,
-    /// The task that hides them once they've been left alone long enough, and whether it still
-    /// runs.
+    /// The task that hides them once they've been left alone long enough, and whether it still runs.
     hide: Option<gpui::Task<()>>,
     hide_pending: bool,
 }
 
-/// A thin bar the pointer drags: where it was drawn, whether it is held, and where the pointer
-/// is over it (0 to 1).
+/// A thin bar the pointer drags: where it was drawn, whether it is held, and where the pointer is over it (0 to 1).
 #[derive(Default)]
 struct Track {
     bounds: Cell<Bounds<Pixels>>,
@@ -132,8 +129,7 @@ struct Playback {
     drawn_position: f64,
     duration: Option<f64>,
     has_audio: bool,
-    /// An audio file: no picture, no textures, no frames; the stage shows its icon and the bar
-    /// always shows.
+    /// An audio file: no picture, no textures, no frames; the stage shows its icon and the bar always shows.
     audio_only: bool,
     state: PlayState,
     /// The last frame or move of the position (executor time).
@@ -191,8 +187,7 @@ impl Default for Sound {
     }
 }
 
-/// Whether Quick Look plays this item, if it has it on the disk: a video or audio file with
-/// content (an online-only file isn't downloaded by looking at it).
+/// Whether Quick Look plays this item, if it has it on the disk: a video or audio file with content (an online-only file isn't downloaded by looking at it).
 fn plays(path: &Path, entry: &Entry) -> bool {
     // A `.ts` recording once its preview has read it (D703).
     matches!(known_kind(path, entry), FileKind::Video | FileKind::Audio)
@@ -206,8 +201,7 @@ fn clock(seconds: f64) -> String {
     arke_core::media_info::format_duration((seconds.max(0.) * 1000.) as u64)
 }
 
-/// A new ring of textures from a host's handles; its first frame is texture 0. On Linux the one
-/// handle is the ring's shared memory, mapped here.
+/// A new ring of textures from a host's handles; its first frame is texture 0. On Linux the one handle is the ring's shared memory, mapped here.
 fn ring(handles: Vec<u64>, width: u32, height: u32) -> crate::platform::SharedTexture {
     let id = NEXT_RING.fetch_add(1, Ordering::Relaxed);
     let handles: Arc<[u64]> = Arc::from(handles);
@@ -257,8 +251,7 @@ fn picture(texture: &crate::platform::SharedTexture) -> AnyElement {
 
 impl PreviewPane {
     /// Called on every render: starts the video Quick Look shows, or closes the one it no longer
-    /// shows, and makes the window's fullscreen follow the player's. Compares two paths when
-    /// nothing changed.
+    /// shows, and makes the window's fullscreen follow the player's. Compares two paths when nothing changed.
     pub(in crate::explorer) fn sync_video(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let wanted = self
             .preview
@@ -279,8 +272,7 @@ impl PreviewPane {
         self.sync_fullscreen(window);
     }
 
-    /// The window goes fullscreen while the player is asked to be, and comes back (as it was)
-    /// once it isn't, or once there's no video to show.
+    /// The window goes fullscreen while the player is asked to be, and comes back (as it was) once it isn't, or once there's no video to show.
     fn sync_fullscreen(&mut self, window: &mut Window) {
         let ready = self.props.look_open && self.video_ready();
         let full = &mut self.previewer.full;
@@ -385,8 +377,7 @@ impl PreviewPane {
         self.video_activity(cx);
     }
 
-    /// Reports from session `id`, in order. Renders the pane only for what it shows; returns
-    /// whether a new frame needs only a present.
+    /// Reports from session `id`, in order. Renders the pane only for what it shows; returns whether a new frame needs only a present.
     #[expect(
         clippy::too_many_lines,
         reason = "each report in one match, so the order they act in reads top to bottom"
@@ -530,8 +521,7 @@ impl PreviewPane {
         }
         if failed {
             view.status = Status::Failed;
-            // Closes it in the host (if it still runs) and its textures here. The reports end
-            // with it.
+            // Closes it in the host (if it still runs) and its textures here. The reports end with it.
             view.session = None;
             notify = true;
         }
@@ -551,8 +541,7 @@ impl PreviewPane {
         present && !notify
     }
 
-    /// The watchdog's check of session `id`: a playing video that made no progress for
-    /// [`STALL`] is given up like a crash. Returns whether to keep watching.
+    /// The watchdog's check of session `id`: a playing video that made no progress for [`STALL`] is given up like a crash. Returns whether to keep watching.
     fn video_watch(&mut self, id: u64, cx: &mut Context<Self>) -> bool {
         let now = cx.background_executor().now();
         let Some(view) = self
@@ -604,8 +593,7 @@ impl PreviewPane {
         Some((view.session.as_ref()?, play))
     }
 
-    /// The pointer moved over the picture, a key or a click went to the player: the controls
-    /// show, and hide again after [`HIDE_AFTER`] of quiet while it plays.
+    /// The pointer moved over the picture, a key or a click went to the player: the controls show, and hide again after [`HIDE_AFTER`] of quiet while it plays.
     fn video_activity(&mut self, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
         let Some(view) = self.previewer.video.as_mut() else {
@@ -632,8 +620,7 @@ impl PreviewPane {
         }
     }
 
-    /// The hide timer went off: hides the controls if they've been left alone long enough, else
-    /// says how much longer to wait (`None`: done).
+    /// The hide timer went off: hides the controls if they've been left alone long enough, else says how much longer to wait (`None`: done).
     fn video_maybe_hide(&mut self, cx: &mut Context<Self>) -> Option<Duration> {
         let now = cx.background_executor().now();
         let full = self.previewer.full.active;
@@ -686,8 +673,7 @@ impl PreviewPane {
         None
     }
 
-    /// K, the play button and a click on the picture: plays or pauses (from the start again
-    /// after the end). Returns whether there was a video to do it to.
+    /// K, the play button and a click on the picture: plays or pauses (from the start again after the end). Returns whether there was a video to do it to.
     pub(in crate::explorer) fn video_toggle_play(&mut self, cx: &mut Context<Self>) -> bool {
         let now = cx.background_executor().now();
         let Some((session, play)) = self.playing_video() else {
@@ -741,8 +727,7 @@ impl PreviewPane {
         cx.notify();
     }
 
-    /// F, the fullscreen button and a double click on the picture: in or out of fullscreen.
-    /// Returns whether there was a video to do it to.
+    /// F, the fullscreen button and a double click on the picture: in or out of fullscreen. Returns whether there was a video to do it to.
     pub(in crate::explorer) fn video_toggle_fullscreen(&mut self, cx: &mut Context<Self>) -> bool {
         // No picture to enlarge in an audio file.
         if !self.props.look_open
@@ -840,8 +825,7 @@ impl PreviewPane {
         }
     }
 
-    /// Whether Quick Look shows the player for `preview` (its keys in the bottom bar, its black
-    /// stage, its time instead of the details' length).
+    /// Whether Quick Look shows the player for `preview` (its keys in the bottom bar, its black stage, its time instead of the details' length).
     pub(super) fn video_keys_shown(&self, preview: &Preview) -> bool {
         self.ready_video(preview).is_some()
     }
@@ -853,8 +837,7 @@ impl PreviewPane {
     }
 
     /// The stage while the video plays: its frame, letterboxed in black, and the controls over
-    /// its bottom. `None` before the first frame and when it isn't played, so the poster frame
-    /// shows.
+    /// its bottom. `None` before the first frame and when it isn't played, so the poster frame shows.
     pub(super) fn video_player(
         &self,
         preview: &Preview,
@@ -900,8 +883,7 @@ impl PreviewPane {
                 .on_mouse_move(cx.listener(|this, _: &MouseMoveEvent, _, cx| {
                     this.video_activity(cx);
                 }))
-                // A click plays or pauses; a double click switches fullscreen (and puts the
-                // first click's pause back).
+                // A click plays or pauses; a double click switches fullscreen (and puts the first click's pause back).
                 .on_click(cx.listener(|this, e: &ClickEvent, _, cx| {
                     this.video_toggle_play(cx);
                     if e.click_count() == 2 {
@@ -1129,8 +1111,7 @@ impl PreviewPane {
     }
 }
 
-/// The seek bar over the player's buttons, with the time under the pointer above it while the
-/// pointer is on it or drags it.
+/// The seek bar over the player's buttons, with the time under the pointer above it while the pointer is on it or drags it.
 fn video_seek_row(view: &VideoView, play: &Playback, this: WeakEntity<PreviewPane>) -> Div {
     let duration = play.duration.filter(|d| *d > 0.);
     let fraction = duration.map_or(0., |d| (play.position / d) as f32);

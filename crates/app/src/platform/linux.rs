@@ -1,6 +1,5 @@
 //! Linux's glue: what is ported so far ([`shell`], [`sys`]), over the stand-ins of
-//! `unported.rs` for everything else, under the same names. As more is ported, the stand-ins
-//! taken from there give way to modules of Linux's own.
+//! `unported.rs` for everything else, under the same names. As more is ported, the stand-ins taken from there give way to modules of Linux's own.
 
 mod admin;
 mod clipboard;

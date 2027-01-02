@@ -3,8 +3,7 @@
 //!
 //! TOP TO BOTTOM, like the taskbar's jump list: the sections the app's jump list has (Tasks, the app's own categories, Pinned, Recent
 //! or Frequent; the source orders and names them), then the FIXED part: the app's name (starts a new instance), "pin to the dock" or
-//! "remove from the dock" (the dock's own pin list, never Windows'), and, for a running app, "close the window" (one window) or "close
-//! all windows (n)".
+//! "remove from the dock" (the dock's own pin list, never Windows'), and, for a running app, "close the window" (one window) or "close all windows (n)".
 //!
 //! The menu opens at once with the fixed part; the sections are read on a worker thread and appear when they arrive
 //! ([`Menu::set_sections`]). A highlighted row stays highlighted when they do.
@@ -107,8 +106,7 @@ pub fn fixed_rows(
 }
 
 /// The fixed rows with Start's pin row put in, under the dock's own pin row (or under the first row when there is none). `start`:
-/// whether the app is pinned in rustyfiles' Start; `None` when it cannot be (Windows' own Start is in use, or the app is not in
-/// "All apps").
+/// whether the app is pinned in rustyfiles' Start; `None` when it cannot be (Windows' own Start is in use, or the app is not in "All apps").
 pub fn with_start_row(mut rows: Vec<Fixed>, start: Option<bool>) -> Vec<Fixed> {
     let Some(pinned) = start else { return rows };
     let row = if pinned {
@@ -377,8 +375,7 @@ impl Menu {
         rows
     }
 
-    /// The column, top to bottom: each section (its header when it has a title, its rows), a separator between sections and before the
-    /// fixed part, the fixed rows.
+    /// The column, top to bottom: each section (its header when it has a title, its rows), a separator between sections and before the fixed part, the fixed rows.
     pub fn items(&self) -> Vec<Item> {
         let mut items = Vec::new();
         for (s, shape) in self.shapes.iter().enumerate() {

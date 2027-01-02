@@ -52,12 +52,10 @@ use crate::shell::{
 
 /// Largest file opened from a server (it is downloaded first).
 const OPEN_MAX: u64 = 4 * 1024 * 1024 * 1024;
-/// Most bytes downloaded to put remote items on the clipboard when they can't go there as
-/// virtual files.
+/// Most bytes downloaded to put remote items on the clipboard when they can't go there as virtual files.
 pub(crate) const STAGE_MAX: u64 = 512 * 1024 * 1024;
 
-/// Where on which server `path` is. `None` doesn't make it a path on the disk: what goes on to
-/// the Windows shell asks [`on_disk`] or [`off_disk`].
+/// Where on which server `path` is. `None` doesn't make it a path on the disk: what goes on to the Windows shell asks [`on_disk`] or [`off_disk`].
 fn remote(path: &Path) -> Option<RemoteUrl> {
     RemoteUrl::from_path(path)
 }
@@ -169,8 +167,7 @@ fn upload_tree(
 
 /// Copies a remote file or folder to `local` (which must not exist yet). Names a server keeps
 /// apart can be one name here (`A.txt` and `a.txt`, `a:b` and `a?b`): each item in a folder gets
-/// a name of its own, so none is written over another. Whether nothing was left out, as for
-/// [`upload_tree`].
+/// a name of its own, so none is written over another. Whether nothing was left out, as for [`upload_tree`].
 fn download_tree(
     remotes: &Remotes,
     url: &RemoteUrl,
@@ -183,8 +180,7 @@ fn download_tree(
 
 /// [`download_tree`] for a move off a device: each file must come out of the size the device
 /// gives it, or it is removed and the move stops there, the original kept (#737). Only for a
-/// move: a device may hand a photo over in another format than it holds it in, which a copy
-/// takes as it comes.
+/// move: a device may hand a photo over in another format than it holds it in, which a copy takes as it comes.
 fn download_whole(
     remotes: &Remotes,
     url: &RemoteUrl,
@@ -244,8 +240,7 @@ fn same_size(local: &Path, size: u64) -> Result<(), RemoteError> {
 }
 
 /// Where the server's `entry` goes in the local folder `dir`: under a Windows name that isn't in
-/// `taken` (lowercase names), which it is added to, and that nothing there has (Windows may hold
-/// two names for one that differ in lowercase).
+/// `taken` (lowercase names), which it is added to, and that nothing there has (Windows may hold two names for one that differ in lowercase).
 fn own_place(entry: &Entry, dir: &Path, taken: &mut HashSet<String>) -> PathBuf {
     loop {
         let name = free_name(
@@ -263,8 +258,7 @@ fn own_place(entry: &Entry, dir: &Path, taken: &mut HashSet<String>) -> PathBuf 
 
 /// Copies a remote file or folder to `to` on a server (which must not exist yet), each file
 /// through the local folder `stage`, so every item keeps the name the server gave it. Whether
-/// nothing was left out, as for [`upload_tree`]. With `checked`, for a move off a device, each
-/// file must arrive in the stage whole first ([`download_whole`]).
+/// nothing was left out, as for [`upload_tree`]. With `checked`, for a move off a device, each file must arrive in the stage whole first ([`download_whole`]).
 fn copy_between(
     remotes: &Remotes,
     from: &RemoteUrl,
@@ -491,8 +485,7 @@ pub(crate) struct Top {
 pub(crate) struct Listing {
     pub(crate) items: Vec<VirtualItem>,
     pub(crate) tops: Vec<Top>,
-    /// The zone of the internet an archive they are in came from, for the program that takes them
-    /// to mark the files with.
+    /// The zone of the internet an archive they are in came from, for the program that takes them to mark the files with.
     #[cfg(windows)]
     pub(crate) zone: Option<u32>,
     /// Per item: a program read all of its bytes (folders: from the start).
@@ -532,8 +525,7 @@ impl Listing {
             .is_some_and(|read| read.load(Ordering::Relaxed))
     }
 
-    /// The items given on a server that a program read in full, all of what is under them
-    /// included: after it moved them, only these originals may be deleted.
+    /// The items given on a server that a program read in full, all of what is under them included: after it moved them, only these originals may be deleted.
     pub(crate) fn fully_read(&self) -> Vec<RemoteUrl> {
         self.tops
             .iter()
@@ -553,8 +545,7 @@ impl Listing {
         self.moved_out.load(Ordering::Relaxed)
     }
 
-    /// The items given that are read in full (as [`Self::fully_read`]) and not handed over for
-    /// deletion yet, with their paths; each is handed over once.
+    /// The items given that are read in full (as [`Self::fully_read`]) and not handed over for deletion yet, with their paths; each is handed over once.
     pub(crate) fn take_fully_read(&self) -> Vec<(Origin, PathBuf)> {
         self.tops
             .iter()
@@ -568,8 +559,7 @@ impl Listing {
 }
 
 /// Lists remote items as virtual files: each one, and everything under a folder. Folder links
-/// are not followed (they may loop); names too long for a descriptor are left out. Background
-/// thread.
+/// are not followed (they may loop); names too long for a descriptor are left out. Background thread.
 pub(crate) fn list_virtual(sites: Sites<'_>, sources: &[PathBuf]) -> Result<Listing, RemoteError> {
     let mut listing = Listing::default();
     let mut taken = HashSet::default();
@@ -658,8 +648,7 @@ fn list_tree(
 }
 
 /// Remote items copied, cut or dragged to other programs as virtual files (#529): listed when a
-/// program first asks what they are, read from the server only as it reads their bytes. Items in
-/// archives are copied and dragged the same way (#515).
+/// program first asks what they are, read from the server only as it reads their bytes. Items in archives are copied and dragged the same way (#515).
 pub(crate) struct RemoteItems {
     pub(crate) remotes: Arc<Remotes>,
     archives: Option<Arc<Archives>>,
@@ -703,8 +692,7 @@ impl RemoteItems {
         })
     }
 
-    /// The first of the items whose archive needs a password nobody has given yet: nothing of it
-    /// can be read. Background thread.
+    /// The first of the items whose archive needs a password nobody has given yet: nothing of it can be read. Background thread.
     pub(crate) fn locked(&self) -> Option<&PathBuf> {
         let archives = self.archives.as_ref()?;
         self.sources.iter().find(|path| {
@@ -712,8 +700,7 @@ impl RemoteItems {
         })
     }
 
-    /// Deletes `places`, which another program moved out of their zip. Links aren't given to it,
-    /// so a folder stays where there are any. Background thread.
+    /// Deletes `places`, which another program moved out of their zip. Links aren't given to it, so a folder stays where there are any. Background thread.
     #[cfg(windows)]
     pub(crate) fn delete_moved(&self, places: &[&ArchivePath]) -> Result<(), RemoteError> {
         use arke_core::archive::ZipChange;
@@ -763,8 +750,7 @@ impl RemoteItems {
         }
     }
 
-    /// The pass over the archives for all the files in `listing` that need one: started by the
-    /// first that is read, and again when nobody read for a while.
+    /// The pass over the archives for all the files in `listing` that need one: started by the first that is read, and again when nobody read for a while.
     #[cfg(any(windows, test))]
     fn unpacking(&self, listing: &Listing) -> Result<Arc<unpacking::Unpacking>, RemoteError> {
         let archives = self.archives.as_ref().ok_or(RemoteError::NotFound)?;
@@ -790,8 +776,7 @@ impl RemoteItems {
         Ok(started)
     }
 
-    /// The listing, made from the server on the first call (one caller lists, the others wait
-    /// for it). Background thread.
+    /// The listing, made from the server on the first call (one caller lists, the others wait for it). Background thread.
     #[expect(
         clippy::significant_drop_tightening,
         reason = "held while listing, so the other callers wait for this one instead of listing too"
@@ -823,8 +808,7 @@ impl RemoteItems {
     }
 }
 
-/// What is said about remote items downloaded for a program they were dropped on, which only
-/// takes files with a path (#1433).
+/// What is said about remote items downloaded for a program they were dropped on, which only takes files with a path (#1433).
 #[cfg_attr(
     not(windows),
     expect(dead_code, reason = "drags of remote items are Windows only (#529)")
@@ -840,8 +824,7 @@ pub(crate) enum DropCopy {
     expect(dead_code, reason = "drags of remote items are Windows only (#529)")
 )]
 impl RemoteItems {
-    /// A new staging folder and where the items' copies go in it; `None` without a listing or the
-    /// folder.
+    /// A new staging folder and where the items' copies go in it; `None` without a listing or the folder.
     pub(crate) fn drop_places(&self) -> Option<(PathBuf, Vec<PathBuf>)> {
         let listing = self.listed()?;
         let dir = stage_dir(&self.remotes)
@@ -857,8 +840,7 @@ impl RemoteItems {
         Some((dir, paths))
     }
 
-    /// Whether the items can be downloaded for a program that wants files: something is there,
-    /// and no more than a file opened from a server may have.
+    /// Whether the items can be downloaded for a program that wants files: something is there, and no more than a file opened from a server may have.
     pub(crate) fn fit_a_drop(&self) -> bool {
         self.listed().is_some_and(|listing| {
             let bytes: u64 = listing.items.iter().filter_map(|item| item.size).sum();
@@ -940,8 +922,7 @@ fn stage_dir(remotes: &Remotes) -> std::io::Result<PathBuf> {
     Ok(dir)
 }
 
-/// A staging folder that is deleted when this is dropped, unless [`Self::keep`] is called: a
-/// staging that fails partway leaves nothing behind (#529).
+/// A staging folder that is deleted when this is dropped, unless [`Self::keep`] is called: a staging that fails partway leaves nothing behind (#529).
 struct StageGuard(Option<PathBuf>);
 
 impl StageGuard {
@@ -963,8 +944,7 @@ impl Drop for StageGuard {
 }
 
 /// Downloads remote items into a new staging folder and returns their local copies, in order
-/// (local paths pass through). Refuses past `max` bytes in total. If anything fails, the
-/// staging folder is deleted again. Background thread.
+/// (local paths pass through). Refuses past `max` bytes in total. If anything fails, the staging folder is deleted again. Background thread.
 pub(crate) fn stage_local_copies(
     remotes: &Remotes,
     paths: &[PathBuf],
@@ -1007,8 +987,7 @@ const CACHE_MAX_AGE: Duration = Duration::from_hours(24);
 
 /// Deletes what earlier runs left in the download cache `dir` (#529): staging folders older
 /// than [`CACHE_MAX_AGE`] (copies made for the clipboard or a drag out), and downloaded copies
-/// (opened files, previews) not used for as long and not open in a program now. Only touches
-/// the folders Arke makes there. Background thread.
+/// (opened files, previews) not used for as long and not open in a program now. Only touches the folders Arke makes there. Background thread.
 pub(crate) fn prune_cache(dir: &Path, now: SystemTime) {
     let Ok(read) = std::fs::read_dir(dir) else {
         return;
@@ -1037,8 +1016,7 @@ fn is_fetch_folder(name: &str) -> bool {
     name.len() == 16 && name.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-/// When a staging folder was made, from its name (`<milliseconds since 1970>-<n>`, see
-/// [`stage_dir`]).
+/// When a staging folder was made, from its name (`<milliseconds since 1970>-<n>`, see [`stage_dir`]).
 fn staged_time(name: &str) -> Option<SystemTime> {
     let millis: u64 = name.split_once('-')?.0.parse().ok()?;
     Some(SystemTime::UNIX_EPOCH + Duration::from_millis(millis))
@@ -1074,8 +1052,7 @@ fn prune_fetched(folder: &Path, now: SystemTime) {
         let Ok(meta) = entry.metadata() else {
             continue;
         };
-        // Last used: downloaded (created), or found in the cache again (`Remotes::fetch` sets
-        // the access time then, as Windows may not keep it).
+        // Last used: downloaded (created), or found in the cache again (`Remotes::fetch` sets the access time then, as Windows may not keep it).
         let used = [meta.created().ok(), meta.accessed().ok()]
             .into_iter()
             .flatten()
@@ -1115,8 +1092,7 @@ impl arke_remote::dav::Transport for NoHttp {
     }
 }
 
-/// Windows' phones and other devices, or in a `demo-devices` build a made-up one
-/// ([`crate::demo_phone`]).
+/// Windows' phones and other devices, or in a `demo-devices` build a made-up one ([`crate::demo_phone`]).
 fn system_portable() -> Arc<dyn arke_remote::mtp::Portable> {
     let system: Arc<dyn arke_remote::mtp::Portable> =
         Arc::new(crate::platform::sys::SystemPortable::new());
@@ -1126,8 +1102,7 @@ fn system_portable() -> Arc<dyn arke_remote::mtp::Portable> {
 }
 
 /// The app's remote hub: host keys in `%APPDATA%\Arke\known_hosts`, downloads
-/// under `%TEMP%\Arke\remote`, passwords in Credential Manager. Applies the saved locations' key
-/// files. Touches no network.
+/// under `%TEMP%\Arke\remote`, passwords in Credential Manager. Applies the saved locations' key files. Touches no network.
 pub(crate) fn start(
     store: &gpui::Entity<crate::settings::SettingsStore>,
     cx: &gpui::App,
@@ -1190,8 +1165,7 @@ pub(crate) fn start(
 static CHANGED: std::sync::OnceLock<flume::Sender<PathBuf>> = std::sync::OnceLock::new();
 
 /// A remote folder changed outside Arke's own operations: a program moved cut items out of it
-/// (#529). Servers send no change notifications, so the panes showing it relist, as after an
-/// operation of Arke's. Any thread.
+/// (#529). Servers send no change notifications, so the panes showing it relist, as after an operation of Arke's. Any thread.
 #[cfg_attr(
     not(windows),
     expect(
@@ -1224,8 +1198,7 @@ pub(crate) fn revoke_insecure_http(remotes: &Remotes, path: &Path, cx: &mut gpui
     });
 }
 
-/// Lets the location of `path` be sent on to `server` from now on, as the user agreed (#381):
-/// followed without the sign-in, and remembered in the settings.
+/// Lets the location of `path` be sent on to `server` from now on, as the user agreed (#381): followed without the sign-in, and remembered in the settings.
 pub(crate) fn allow_redirect(remotes: &Remotes, path: &Path, server: &str, cx: &mut gpui::App) {
     let Some(url) = remote(path) else {
         return;
@@ -1327,8 +1300,7 @@ impl RemoteShell {
         }
     }
 
-    /// Local copies on the clipboard, downloaded first (up to [`STAGE_MAX`]): what other
-    /// programs get when the items can't go there as virtual files.
+    /// Local copies on the clipboard, downloaded first (up to [`STAGE_MAX`]): what other programs get when the items can't go there as virtual files.
     fn set_staged(&self, files: &ClipboardFiles) -> Result<u32, ShellError> {
         let mut paths = files.paths.clone();
         if paths.iter().any(|path| in_archive(path)) {
@@ -1356,8 +1328,7 @@ impl RemoteShell {
         Self::touches(op, |path| remote(path).is_some())
     }
 
-    /// Whether `op` has nothing to do with archives. One that has is `archive_ops`' business, and
-    /// refused whole where there are none as folders.
+    /// Whether `op` has nothing to do with archives. One that has is `archive_ops`' business, and refused whole where there are none as folders.
     fn outside_archives(&self, op: &FileOp) -> Result<bool, ShellError> {
         let outside = !Self::touches(op, in_archive);
         if !outside && self.archives.is_none() {
@@ -1392,8 +1363,7 @@ impl RemoteShell {
         let remotes = &*self.remotes;
         let sink = Sink(progress);
         match op {
-            // Not settled with the user: every item under its own name, and one whose name is
-            // taken is refused.
+            // Not settled with the user: every item under its own name, and one whose name is taken is refused.
             FileOp::Copy { .. } | FileOp::Move { .. } => {
                 self.transfer(&SettledOp::unchecked(op.clone()), owner, progress)
             }
@@ -1480,8 +1450,7 @@ impl RemoteShell {
             .iter()
             .cloned()
             .partition(|item| remote(&item.source).is_none() && remote(&item.folder).is_none());
-        // Totals first, so the progress bar is right from the start, and what goes onto a device
-        // is known to fit before anything is written.
+        // Totals first, so the progress bar is right from the start, and what goes onto a device is known to fit before anything is written.
         let mut going = Vec::new();
         for item in &items {
             let size = match remote(&item.source) {
@@ -1573,8 +1542,7 @@ impl RemoteShell {
                         continue;
                     }
                     // Between servers (or a copy on one server: SFTP has no server-side copy, and a
-                    // device's own isn't used, see `mtp.rs`): through a local staging folder. A
-                    // move off a device checks each file on its way.
+                    // device's own isn't used, see `mtp.rs`): through a local staging folder. A move off a device checks each file on its way.
                     let checked = is_move && from.scheme.is_mtp();
                     let stage = stage_dir(remotes)?;
                     let cleanup = StageGuard(Some(stage.clone()));
@@ -1590,8 +1558,7 @@ impl RemoteShell {
                     }
                 }
                 (Some(from), None, Some(entry)) => {
-                    // A file here is replaced once the new one is complete (`download_file`). One
-                    // moved off a device goes there only once its copy here is whole.
+                    // A file here is replaced once the new one is complete (`download_file`). One moved off a device goes there only once its copy here is whole.
                     let whole = if is_move && from.scheme.is_mtp() {
                         download_whole(remotes, &from, &entry, &target, &sink)?
                     } else {
@@ -1603,8 +1570,7 @@ impl RemoteShell {
                         failed.push(kept_for_links(&item.source));
                     }
                 }
-                // From here to here goes through the shell (`local`); a remote item that
-                // couldn't be read has failed above.
+                // From here to here goes through the shell (`local`); a remote item that couldn't be read has failed above.
                 _ => {}
             }
         }
@@ -1620,8 +1586,7 @@ impl RemoteShell {
             }
         }
         if !moved_local.is_empty() {
-            // Moved to a server: the local originals go to the Recycle Bin, so a mistake is
-            // recoverable.
+            // Moved to a server: the local originals go to the Recycle Bin, so a mistake is recoverable.
             self.inner.file_op(
                 &FileOp::Delete {
                     paths: moved_local,
@@ -1630,8 +1595,7 @@ impl RemoteShell {
                 owner,
             )?;
             // Folders here whose items were moved one by one into folders of the same names on
-            // the server; one that still holds anything stays. Folders on a server stay: a
-            // delete there takes everything in them.
+            // the server; one that still holds anything stays. Folders on a server stay: a delete there takes everything in them.
             for folder in op.emptied.iter().filter(|f| remote(f).is_none()) {
                 let _ = std::fs::remove_dir(folder);
             }
@@ -1691,8 +1655,7 @@ impl Shell for RemoteShell {
         paths: &[PathBuf],
         sort: Option<arke_core::SortSpec>,
     ) -> Vec<(PathBuf, ShellError)> {
-        // Remote files are downloaded and opened one by one. (Those in archives were unpacked all
-        // at once before: `local_copies`.)
+        // Remote files are downloaded and opened one by one. (Those in archives were unpacked all at once before: `local_copies`.)
         let (elsewhere, local): (Vec<PathBuf>, Vec<PathBuf>) =
             paths.iter().cloned().partition(|p| off_disk(p));
         let mut failed = if local.is_empty() {
@@ -1957,8 +1920,7 @@ impl Shell for RemoteShell {
             *self.clip.lock() = None;
             return self.inner.set_clipboard_files(files);
         }
-        // Other programs get virtual files, read from the server as they paste, or else local
-        // copies; inside Arke, a paste transfers the originals.
+        // Other programs get virtual files, read from the server as they paste, or else local copies; inside Arke, a paste transfers the originals.
         let seq = match self.set_virtual(files)? {
             Some(seq) => seq,
             None => self.set_staged(files)?,
@@ -2469,8 +2431,7 @@ impl Shell for RemoteShell {
         if off_disk(path) {
             return Ok(None);
         }
-        // The local shell renders it in the thumbnail host; the trait's default would render it
-        // in this process.
+        // The local shell renders it in the thumbnail host; the trait's default would render it in this process.
         self.inner.pdf_thumbnail(path, max_side)
     }
     fn cloud_scan(&self, dir: &Path, items: &[Arc<str>]) -> CloudScan {
@@ -2511,8 +2472,7 @@ impl Shell for RemoteShell {
 }
 
 /// The phones connected now, as last read ([`refresh_phones`]). Reading them takes WPD a moment
-/// (the first time, while it starts), so the sidebar never waits for it: it takes this list and
-/// is reloaded once a new one is in.
+/// (the first time, while it starts), so the sidebar never waits for it: it takes this list and is reloaded once a new one is in.
 static PHONES: parking_lot::Mutex<Vec<arke_remote::mtp::Device>> =
     parking_lot::Mutex::new(Vec::new());
 
@@ -2533,8 +2493,7 @@ fn phone_places() -> Vec<Place> {
 static PHONES_ASKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// How long after a notice of a portable device the phones are read again, one after the other: a
-/// phone changes its USB mode as it is plugged in and is gone from the list in between, and the
-/// last notice can come before it is back (#1713).
+/// phone changes its USB mode as it is plugged in and is gone from the list in between, and the last notice can come before it is back (#1713).
 const PHONES_AGAIN: [Duration; 2] = [Duration::from_secs(1), Duration::from_secs(4)];
 
 /// Reads which phones are connected at startup; see [`phones_changed`] for later.
@@ -2542,8 +2501,7 @@ pub(crate) fn refresh_phones(remotes: Arc<Remotes>, cx: &mut gpui::App) {
     read_phones(remotes, &[], cx);
 }
 
-/// Windows says a portable device came or went: reads the phones now and, as that can be too
-/// early or fail, twice more ([`PHONES_AGAIN`]).
+/// Windows says a portable device came or went: reads the phones now and, as that can be too early or fail, twice more ([`PHONES_AGAIN`]).
 pub(crate) fn phones_changed(remotes: Arc<Remotes>, cx: &mut gpui::App) {
     read_phones(remotes, &PHONES_AGAIN, cx);
 }
@@ -2596,8 +2554,7 @@ fn keep_phones(devices: Vec<arke_remote::mtp::Device>) -> bool {
     changed
 }
 
-/// The names of the phones connected since Arke started, by key: a tab on one that was pulled out
-/// keeps its name.
+/// The names of the phones connected since Arke started, by key: a tab on one that was pulled out keeps its name.
 static PHONE_NAMES: parking_lot::Mutex<std::collections::BTreeMap<String, String>> =
     parking_lot::Mutex::new(std::collections::BTreeMap::new());
 
@@ -2689,8 +2646,7 @@ pub(crate) mod tests {
         names
     }
 
-    /// Names a server keeps apart that are one name on Windows: every file arrives, under a name
-    /// of its own.
+    /// Names a server keeps apart that are one name on Windows: every file arrives, under a name of its own.
     #[test]
     fn names_that_are_one_on_windows_all_arrive() {
         let devices = Arc::new(FakeDevices::default());
@@ -2752,8 +2708,7 @@ pub(crate) mod tests {
         assert_eq!(name("sftp://pixel-8-pro-f519e4"), None);
     }
 
-    /// Replacing on a server or here keeps the old file until the new one is complete: a transfer
-    /// that fails leaves it as it was, and nothing beside it.
+    /// Replacing on a server or here keeps the old file until the new one is complete: a transfer that fails leaves it as it was, and nothing beside it.
     #[test]
     fn a_failed_replace_keeps_the_old_file() {
         let tmp = tempfile::tempdir().unwrap();
@@ -2832,8 +2787,7 @@ pub(crate) mod tests {
     }
 
     /// Remote items are listed for other programs as each item and everything under a folder,
-    /// folders first, with free Windows names and the files' sizes; only items read in full
-    /// (all under them) count as moved out (#529).
+    /// folders first, with free Windows names and the files' sizes; only items read in full (all under them) count as moved out (#529).
     #[test]
     fn remote_items_are_listed_with_relative_names_folders_and_sizes() {
         let (_devices, remotes, _cache) = phone();
@@ -2898,8 +2852,7 @@ pub(crate) mod tests {
         crate::platform::sys::set_file_times(path, when).unwrap();
     }
 
-    /// At start, old staging folders and old downloads go; recent ones, a download open in a
-    /// program and folders Arke doesn't make stay (#529).
+    /// At start, old staging folders and old downloads go; recent ones, a download open in a program and folders Arke doesn't make stay (#529).
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows creation times and sharing modes")]
     fn old_copies_are_pruned_and_recent_or_open_ones_kept() {
@@ -2983,8 +2936,7 @@ pub(crate) mod tests {
         assert!(phone_places().is_empty());
     }
 
-    /// Windows' last notice about a phone can come before the phone is in its list: it is read
-    /// again a little later, and gone again when it is pulled out (#1713).
+    /// Windows' last notice about a phone can come before the phone is in its list: it is read again a little later, and gone again when it is pulled out (#1713).
     #[gpui::test]
     fn a_phone_listed_only_after_the_notice_is_found(cx: &mut gpui::TestAppContext) {
         let (devices, remotes, _cache) = phone();
@@ -3004,8 +2956,7 @@ pub(crate) mod tests {
         assert!(phone_places().is_empty());
     }
 
-    /// Notices in quick succession are read side by side: the last one asked counts, whichever
-    /// answers last (the order differs from one iteration to the next).
+    /// Notices in quick succession are read side by side: the last one asked counts, whichever answers last (the order differs from one iteration to the next).
     #[gpui::test(iterations = 20)]
     fn an_older_read_of_the_phones_is_dropped(cx: &mut gpui::TestAppContext) {
         PHONES.lock().clear();

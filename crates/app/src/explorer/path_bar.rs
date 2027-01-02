@@ -19,8 +19,7 @@
 //! - The Home page has the bar too, reading "Home" (#479, `Explorer::render_home_path_row`): it
 //!   edits the same way, and Esc gives the keyboard back to the page.
 //!
-//! Folder listing always runs on a background thread; results carry a request id and stale ones are
-//! dropped.
+//! Folder listing always runs on a background thread; results carry a request id and stale ones are dropped.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -56,8 +55,7 @@ actions!(
     [PathUp, PathDown, PathAccept, PathClose, PathRecent]
 );
 
-/// Empty space kept at the end of the path bar so there's always somewhere to click to edit the
-/// path (the breadcrumbs collapse before eating into it).
+/// Empty space kept at the end of the path bar so there's always somewhere to click to edit the path (the breadcrumbs collapse before eating into it).
 fn path_blank_min() -> gpui::Pixels {
     crate::theme::scaled_px(40.)
 }
@@ -67,8 +65,7 @@ fn path_blank_tight() -> gpui::Pixels {
 }
 /// The path bar's fill and line (#646): the search box's (`components::search_field`), so both
 /// read as the same kind of field. At rest the light wash with a clear line, set apart from the
-/// buttons around it; while `editing`, the surface inside the accent's line, as the search box
-/// being typed in.
+/// buttons around it; while `editing`, the surface inside the accent's line, as the search box being typed in.
 fn path_field(editing: bool) -> (gpui::Rgba, gpui::Rgba) {
     crate::components::search_field(editing, false)
 }
@@ -148,8 +145,7 @@ fn recent_locations(recent: &[PathBuf]) -> Vec<PathBuf> {
 }
 
 /// Columns of text a recent location gets in the menu before its middle is left out (a wide
-/// character, as in Chinese, counts as two). The row still cuts what doesn't fit, so a font wider
-/// than this guesses only loses the end.
+/// character, as in Chinese, counts as two). The row still cuts what doesn't fit, so a font wider than this guesses only loses the end.
 const RECENT_COLUMNS: usize = 36;
 
 /// Width of `text` in columns: wide characters count as two.
@@ -161,8 +157,7 @@ fn columns(text: &str) -> usize {
 
 /// `text`, a path, with its middle left out when it is longer than `max` columns: the drive (or
 /// the first folder), "…" and the last folders that fit, so rows that start alike still tell their
-/// folders apart. The last folder is always there, cut in its own middle when it alone is too long.
-/// `None` when it fits as it is.
+/// folders apart. The last folder is always there, cut in its own middle when it alone is too long. `None` when it fits as it is.
 fn elide_path(text: &str, max: usize) -> Option<String> {
     if columns(text) <= max {
         return None;
@@ -236,8 +231,7 @@ impl PopupItem {
         }
     }
 
-    /// The archive the path goes through, when `current` is the top of one: a file among the
-    /// folders beside it, after them as in the list.
+    /// The archive the path goes through, when `current` is the top of one: a file among the folders beside it, after them as in the list.
     fn archive(current: &Path) -> Option<Self> {
         let place = ArchivePath::from_path(current).filter(ArchivePath::is_root)?;
         let mut item = Self::folder(place.name(), current.to_path_buf());
@@ -275,8 +269,7 @@ pub(super) struct PathBar {
     /// Set while the bar is drawn on the Home page shown over this pane rather than in the
     /// pane's own row (#479): the page's focus, where the keyboard goes back to instead of the
     /// list. The bar reads "Home" then, and a folder it opens goes through the workspace, which
-    /// closes the page as for a folder picked on it. Set by whichever row draws the bar, and by
-    /// Ctrl+L on Home.
+    /// closes the page as for a folder picked on it. Set by whichever row draws the bar, and by Ctrl+L on Home.
     pub(super) home: Option<FocusHandle>,
     /// Width of the title bar slot the bar fills.
     pub(super) slot: SlotWidth,
@@ -327,8 +320,7 @@ struct PathPopup {
     /// Opened with the mouse, the row under the pointer is the only one lit.
     keyboard: bool,
     menu: Menu,
-    /// Opened by a drag held over the "…": drawn in the pane, and its rows take the drop. Closes
-    /// when the drag ends.
+    /// Opened by a drag held over the "…": drawn in the pane, and its rows take the drop. Closes when the drag ends.
     drag: bool,
     request: u64,
     focus: FocusHandle,
@@ -354,16 +346,14 @@ struct Suggest {
     items: Vec<(String, PathBuf)>,
     highlighted: Option<usize>,
     /// Last listed folder, so typing doesn't reread on every keystroke. Whole entries are kept
-    /// (not just names) so the hidden rules are applied at match time and a "Show hidden items"
-    /// toggle while typing takes effect without relisting.
+    /// (not just names) so the hidden rules are applied at match time and a "Show hidden items" toggle while typing takes effect without relisting.
     listed: Option<(PathBuf, Arc<Vec<Entry>>)>,
     request: u64,
 }
 
 /// Path bar bounds after layout (menus align to it).
 type PathBounds = Rc<Cell<Bounds<Pixels>>>;
-/// Width of the title bar slot holding the path bar and the drag area after it, after layout (the
-/// breadcrumbs collapse to fit it).
+/// Width of the title bar slot holding the path bar and the drag area after it, after layout (the breadcrumbs collapse to fit it).
 pub(crate) type SlotWidth = Rc<Cell<Pixels>>;
 
 impl Suggest {
@@ -386,8 +376,7 @@ fn next_request() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
-/// Everything in `dir`, or a server's shares for `\\nas` (no folder there to list). Blocks; call
-/// from a background thread.
+/// Everything in `dir`, or a server's shares for `\\nas` (no folder there to list). Blocks; call from a background thread.
 pub(super) fn list_blocking(
     fs: &dyn arke_core::Fs,
     probe: Option<&dyn arke_core::net::NetProbe>,
@@ -528,8 +517,7 @@ impl Explorer {
         request
     }
 
-    /// A drag held over the "…" long enough: list the hidden `levels` as drop targets under the
-    /// pointer. Nothing is focused or navigated.
+    /// A drag held over the "…" long enough: list the hidden `levels` as drop targets under the pointer. Nothing is focused or navigated.
     pub(crate) fn open_levels_for_drag(
         &mut self,
         levels: Vec<(String, PathBuf)>,
@@ -571,8 +559,7 @@ impl Explorer {
         self.list_folders(dir, request);
     }
 
-    /// The first segment of the current path (the drive, or `\\server`). None on Home, which is
-    /// on no drive.
+    /// The first segment of the current path (the drive, or `\\server`). None on Home, which is on no drive.
     fn current_root(&self) -> Option<PathBuf> {
         if self.path_bar.on_home() {
             return None;
@@ -586,8 +573,7 @@ impl Explorer {
 
     /// The › before the first segment clicked (with the keys: `keys`): Home unless it is off,
     /// Documents, every drive with its free space, and the network shares opened before, the drive
-    /// the path is on in bold. All of it is already loaded (the sidebar's places), so nothing is
-    /// read here.
+    /// the path is on in bold. All of it is already loaded (the sidebar's places), so nothing is read here.
     pub(crate) fn show_roots(
         &mut self,
         at: Pixels,
@@ -669,8 +655,7 @@ impl Explorer {
         items
     }
 
-    /// Whether click `e` on the button of the menu (`menu`, `current`) releases the press that
-    /// just closed that same menu: then it stays closed.
+    /// Whether click `e` on the button of the menu (`menu`, `current`) releases the press that just closed that same menu: then it stays closed.
     fn reopens_dismissed(&mut self, menu: Menu, current: Option<&Path>, e: &ClickEvent) -> bool {
         let dismissed = self.path_bar.popup_dismissed.take();
         match (dismissed, e) {
@@ -694,8 +679,7 @@ impl Explorer {
         window.focus(focus, cx);
     }
 
-    /// Opens `target` picked or typed in the path bar: here, or on Home through the workspace,
-    /// which closes the page as for a folder picked on it (#479).
+    /// Opens `target` picked or typed in the path bar: here, or on Home through the workspace, which closes the page as for a folder picked on it (#479).
     pub(super) fn open_from_path_bar(&mut self, target: PathBuf, cx: &mut Context<Self>) {
         if self.path_bar.on_home() {
             cx.emit(ExplorerEvent::PathFromHome(target));
@@ -718,8 +702,7 @@ impl Explorer {
             .as_mut()
             .filter(|p| p.request == request)
         {
-            // Same rules as the list, so protected system folders and dot folders follow their
-            // settings here too.
+            // Same rules as the list, so protected system folders and dot folders follow their settings here too.
             let items: Vec<PopupItem> = folders
                 .iter()
                 .filter(|e| !e.concealed(show_hidden))
@@ -760,8 +743,7 @@ impl Explorer {
 
     /// The button at the bar's end (or Alt+Down, F4) opens the list of recent locations: the
     /// folders visited or typed lately, newest first, each once, with a row that forgets them.
-    /// While the path is being typed the typing ends: the list takes the keyboard, and choosing a
-    /// place goes there.
+    /// While the path is being typed the typing ends: the list takes the keyboard, and choosing a place goes there.
     pub(crate) fn show_recent(
         &mut self,
         at: Pixels,
@@ -780,8 +762,7 @@ impl Explorer {
             .into_iter()
             .map(|path| {
                 let name = shown_text(&path);
-                // A long path loses its middle, so the folders that look alike can be told apart;
-                // the whole path is the row's tooltip.
+                // A long path loses its middle, so the folders that look alike can be told apart; the whole path is the row's tooltip.
                 let short = elide_path(&name, RECENT_COLUMNS);
                 PopupItem {
                     short,
@@ -815,8 +796,7 @@ impl Explorer {
 
     // ───────────────────────── Autocomplete ─────────────────────────
 
-    /// Input changed: filter the cached listing right away, or list in the background if not
-    /// cached.
+    /// Input changed: filter the cached listing right away, or list in the background if not cached.
     pub(super) fn refresh_suggestions(&mut self, cx: &mut Context<Self>) {
         let text = self.path_bar.input.read(cx).text().to_owned();
         let expanded = self.services.shell.expand_env(&text);
@@ -924,8 +904,7 @@ impl Explorer {
         self.move_path_highlight(true, cx);
     }
 
-    /// Nothing was typed since the keyboard came to the box (whatever it showed), or no folder
-    /// matches what was typed.
+    /// Nothing was typed since the keyboard came to the box (whatever it showed), or no folder matches what was typed.
     fn nothing_to_complete(&self, cx: &Context<Self>) -> bool {
         self.path_bar.suggest.items.is_empty()
             || self.path_bar.input.read(cx).text() == self.path_bar.entry
@@ -939,8 +918,7 @@ impl Explorer {
     ) {
         match self.path_bar.popup.as_ref().and_then(|p| p.highlighted) {
             Some(ix) => self.popup_go(ix, window, cx),
-            // Nothing typed, or nothing to complete: Tab is the window's, and moves on to the
-            // next stop.
+            // Nothing typed, or nothing to complete: Tab is the window's, and moves on to the next stop.
             None if self.path_bar.popup.is_none() && self.nothing_to_complete(cx) => {
                 cx.emit(ExplorerEvent::StepStop(true));
             }
@@ -1032,8 +1010,7 @@ impl Explorer {
     }
 
     /// The path bar's room outside its breadcrumbs: the bar's line and padding, the leading and
-    /// trailing › and the blank area for clicking to edit, and with the search in the path box
-    /// (tabs in the title bar) its magnifier.
+    /// trailing › and the blank area for clicking to edit, and with the search in the path box (tabs in the title bar) its magnifier.
     fn path_chrome(&self) -> Pixels {
         let magnifier = if self.display.search_in_path {
             theme::h_ctl_xs()
@@ -1044,8 +1021,7 @@ impl Explorer {
         px(2.) + theme::s_4() * 2. + theme::s_20() * 3. + path_blank_min() + magnifier
     }
 
-    /// Segments to draw (index, name and path; None is the collapsed "…"), total count, the
-    /// collapsed segments, and the least blank end after them.
+    /// Segments to draw (index, name and path; None is the collapsed "…"), total count, the collapsed segments, and the least blank end after them.
     ///
     /// The whole path shows whenever it fits the bar; only when it doesn't do levels collapse
     /// into "…", from the middle outwards (see [`super::layout::collapse_crumbs`]), keeping the
@@ -1066,8 +1042,7 @@ impl Explorer {
     ) {
         let crumbs = self.display_crumbs();
         let total = crumbs.len();
-        // Too narrow even for "… › current folder" (a split pane in a small window): just the
-        // current folder. Up still goes up.
+        // Too narrow even for "… › current folder" (a split pane in a small window): just the current folder. Up still goes up.
         let slot = self.path_bar.slot.get();
         if compact && total > 1 && slot > px(0.) && slot < theme::scaled_px(140.) {
             let hidden = crumbs[..total - 1].to_vec();
@@ -1108,8 +1083,7 @@ impl Explorer {
 
     /// Levels to collapse so the breadcrumbs fit the path bar as laid out on the last frame
     /// (`None`: everything fits, or the bar hasn't been measured yet), and whether the blank end
-    /// gives them its room. `compact`: the bar is shrunk for the search box, so only the current
-    /// folder shows.
+    /// gives them its room. `compact`: the bar is shrunk for the search box, so only the current folder shows.
     fn crumbs_to_hide(
         &self,
         crumbs: &[(String, PathBuf)],
@@ -1125,8 +1099,7 @@ impl Explorer {
             return ((crumbs.len() > 1).then(|| 0..crumbs.len() - 1), true);
         }
         // The slot is the bar's share of the pane row and what the rest left over, the same in
-        // every folder (`Explorer::row_layout`, #528): the levels fold to fit it. Search results
-        // shown here take the room of their tag too (#562).
+        // every folder (`Explorer::row_layout`, #528): the levels fold to fit it. Search results shown here take the room of their tag too (#562).
         let avail = slot - self.path_chrome() - self.search_tag_width(window);
         let (widths, more) = Self::crumb_widths(crumbs, window);
         super::layout::fit_crumbs(&widths, avail, more, path_blank_min() - path_blank_tight())
@@ -1154,8 +1127,7 @@ impl Explorer {
         let slot = Rc::clone(&self.path_bar.slot);
         // The breadcrumbs collapse based on this width: when it changes, draw once more with the
         // new value (the slot's width doesn't depend on its content, so this settles at once).
-        // On the next frame: a refresh while drawing is dropped, which left the row a resize
-        // step behind (#528).
+        // On the next frame: a refresh while drawing is dropped, which left the row a resize step behind (#528).
         let capture = canvas(
             move |b, window, _| {
                 if slot.replace(b.size.width) != b.size.width {
@@ -1237,15 +1209,13 @@ impl Explorer {
             },
             |_, (), _, _| {},
         )
-        // Pinned to the corner: without insets it starts inside the bar's padding, and the
-        // suggestions under the bar sat that far right of it.
+        // Pinned to the corner: without insets it starts inside the bar's padding, and the suggestions under the bar sat that far right of it.
         .absolute()
         .top_0()
         .left_0()
         .size_full();
         // Always a field, as the search box is (#646): one box with the same fill, set apart from
-        // the buttons around it. Its line is there in every state, clear at rest, so nothing
-        // moves when it shows.
+        // the buttons around it. Its line is there in every state, clear at rest, so nothing moves when it shows.
         let (fill, line) = path_field(self.path_bar.editing);
         let bar = div()
             .id("path-bar")
@@ -1271,8 +1241,7 @@ impl Explorer {
                 .on_action(cx.listener(Self::path_accept))
                 .on_action(cx.listener(Self::path_recent))
                 // A press anywhere else ends editing, as clicking the list does, even on parts that
-                // don't take focus (header rows, the sidebar, the title row). Not while the input's
-                // own edit menu is open: that press is for the menu.
+                // don't take focus (header rows, the sidebar, the title row). Not while the input's own edit menu is open: that press is for the menu.
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
                     if this.path_bar.editing && !this.path_bar.input.read(cx).menu_open() {
                         this.stop_edit_path(window, cx);
@@ -1283,8 +1252,7 @@ impl Explorer {
                 .child(Self::recent_button(false, cx))
                 .into_any_element();
         }
-        // On Home (#479) the bar reads "Home": no folder, so no levels, no trailing › and no
-        // tag; the leading › still lists the drives and places to jump to.
+        // On Home (#479) the bar reads "Home": no folder, so no levels, no trailing › and no tag; the leading › still lists the drives and places to jump to.
         let on_home = self.path_bar.on_home();
         let (crumbs, blank) = if on_home {
             (vec![home_crumb()], path_blank_min())
@@ -1296,8 +1264,7 @@ impl Explorer {
             .filter(|_| !on_home)
             .map(Path::to_path_buf);
         let open_menu = self.path_bar.popup.as_ref().map(|p| p.menu);
-        // Leading ›: Home, Documents, the drives and network shares (left out while the bar is
-        // shrunk).
+        // Leading ›: Home, Documents, the drives and network shares (left out while the bar is shrunk).
         let lead = ((on_home || current_dir.is_some()) && !compact)
             .then(|| Self::roots_chevron(open_menu == Some(Menu::Roots), cx));
         // Search results shown in place of the folder: a tag saying so takes the place of the
@@ -1314,15 +1281,13 @@ impl Explorer {
         // Tabs in the title bar: the magnifier at the bar's end turns it into the search box.
         let magnifier =
             (self.display.search_in_path && !on_home).then(|| Self::path_search_magnifier(cx));
-        // The bar fills its slot. Pointed at, its hairline shows, as a text box's at rest; the
-        // crumbs light up inside it.
+        // The bar fills its slot. Pointed at, its hairline shows, as a text box's at rest; the crumbs light up inside it.
         bar.cursor_text()
             .hover(|s| s.border_color(theme::line()))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 this.start_edit_path(window, cx);
             }))
-            // Right click: copy address, copy path, edit address, clear history. Not on Home,
-            // which has no address to copy (and the menu is drawn with the pane's list).
+            // Right click: copy address, copy path, edit address, clear history. Not on Home, which has no address to copy (and the menu is drawn with the pane's list).
             .when(!on_home, |bar| {
                 bar.on_mouse_down(
                     gpui::MouseButton::Right,
@@ -1336,8 +1301,7 @@ impl Explorer {
             .child(div().flex().items_center().min_w_0().children(crumbs))
             .children(search_tag)
             .children(tail)
-            // The blank end: a click edits the path. Tooltip only here, so it doesn't cover the
-            // menus from segments and ›.
+            // The blank end: a click edits the path. Tooltip only here, so it doesn't cover the menus from segments and ›.
             .child(
                 div()
                     .id("path-blank")
@@ -1347,8 +1311,7 @@ impl Explorer {
                         "focus_path_bar",
                         cx,
                     ))
-                    // The bar's own press handling starts the edit; a screen reader's Enter
-                    // comes here.
+                    // The bar's own press handling starts the edit; a screen reader's Enter comes here.
                     .a11y_on_click(edit_path(cx.entity().downgrade()))
                     .flex_1()
                     .min_w(if compact { path_blank_tight() } else { blank })
@@ -1366,8 +1329,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// The button at the bar's end: the recent locations (Alt+Down, F4), its arrow turned down
-    /// while the list is open.
+    /// The button at the bar's end: the recent locations (Alt+Down, F4), its arrow turned down while the list is open.
     fn recent_button(open: bool, cx: &mut Context<Self>) -> AnyElement {
         crate::components::IconButton::new("path-recent", Icon::ChevronRight, t!("path.history"))
             .size(crate::components::IconButtonSize::Small)
@@ -1410,8 +1372,7 @@ impl Explorer {
             .enumerate()
             .map(|(pos, (i, crumb))| {
                 let is_last = i == last;
-                // The › before a segment lists the folders of the level to its left, with this one
-                // highlighted.
+                // The › before a segment lists the folders of the level to its left, with this one highlighted.
                 let here = crumb
                     .as_ref()
                     .map(|(_, p)| p.clone())
@@ -1445,13 +1406,10 @@ impl Explorer {
                         }
                     }))
                 });
-                // Every level can shrink, so a name too long for the bar truncates instead of
-                // running over what's next to it; the current folder gives way last. The "…"
-                // never shrinks: squeezed, it would leave a stray ›. Nor does the drive (the
-                // first level), which stays only while it fits whole (`collapse_crumbs`): the
+                // Every level can shrink, so a name too long for the bar truncates instead of running over what's next to it; the current folder gives way last. The "…"
+                // never shrinks: squeezed, it would leave a stray ›. Nor does the drive (the first level), which stays only while it fits whole (`collapse_crumbs`): the
                 // levels are decided from the bar's width on the frame before, so while the bar
-                // narrows (a resize, the preview pane sliding in) they come out a few pixels
-                // over, and the drive's short name, squeezed by them, blinked out (#538).
+                // narrows (a resize, the preview pane sliding in) they come out a few pixels over, and the drive's short name, squeezed by them, blinked out (#538).
                 let shrink = match crumb {
                     None => 0.,
                     Some(_) if is_last => 1.,
@@ -1500,8 +1458,7 @@ impl Explorer {
         None
     }
 
-    /// The › folder menu is drawn in a window of its own (`popup.rs`); what stays here is its
-    /// keys and focus, and closing it on a press anywhere in the window.
+    /// The › folder menu is drawn in a window of its own (`popup.rs`); what stays here is its keys and focus, and closing it on a press anywhere in the window.
     fn render_path_popup(
         &mut self,
         window: &mut Window,
@@ -1662,8 +1619,7 @@ impl Explorer {
                     line.into_iter().chain([row])
                 })),
                 )
-                // The same scrollbar as the sidebar's places (#427, #558), only while the list is
-                // longer than the menu.
+                // The same scrollbar as the sidebar's places (#427, #558), only while the list is longer than the menu.
                 .child(crate::scrollbar::scrollbar(
                     popup.scroll.clone(),
                     Rc::clone(&popup.scrollbar),
@@ -1711,8 +1667,7 @@ impl Explorer {
                     self.path_bar.suggest.highlighted == Some(ix),
                     false,
                 )
-                // Navigate on mouse down; on click the input has already lost focus and the list is
-                // gone.
+                // Navigate on mouse down; on click the input has already lost focus and the list is gone.
                 .on_mouse_down(
                     gpui::MouseButton::Left,
                     cx.listener(move |this, _: &MouseDownEvent, window, cx| {
@@ -1789,8 +1744,7 @@ fn tag_text_max() -> Pixels {
 }
 
 /// The tag after the breadcrumbs ([`Explorer::path_tag`]): the scope chip's look, so it reads as
-/// the search box's. A filter's (`filter`) brings the pane back to the box when clicked, and its
-/// × clears the filter.
+/// the search box's. A filter's (`filter`) brings the pane back to the box when clicked, and its × clears the filter.
 fn path_tag_element(label: String, filter: bool, cx: &mut Context<Explorer>) -> AnyElement {
     let tag = div()
         .id(if filter {
@@ -1871,8 +1825,7 @@ fn path_tag_element(label: String, filter: bool, cx: &mut Context<Explorer>) -> 
         .into_any_element()
 }
 
-/// Home's one breadcrumb (#479), drawn as the current folder's is. It is no link: a click on it
-/// edits the path, as on the bar's blank end.
+/// Home's one breadcrumb (#479), drawn as the current folder's is. It is no link: a click on it edits the path, as on the bar's blank end.
 fn home_crumb() -> AnyElement {
     div()
         .debug_selector(|| "crumb-home".to_owned())
@@ -1901,8 +1854,7 @@ fn crumb_piece(
     is_last: bool,
     cx: &mut Context<Explorer>,
 ) -> AnyElement {
-    // Takes drops into its folder, and a drag resting on it opens it (all but the last, which is
-    // open), as the drop policy says.
+    // Takes drops into its folder, and a drag resting on it opens it (all but the last, which is open), as the drop policy says.
     let place = DropPlace::folder(
         target.as_path(),
         Role::Crumb { current: is_last },
@@ -1983,8 +1935,7 @@ fn edit_path(view: gpui::WeakEntity<super::Explorer>) -> impl Fn(&mut Window, &m
     }
 }
 
-/// What a screen reader's expand and collapse do on a ›: list the folders in `dir` (the trailing
-/// ›), or next to `here` (the › before it), or close the list.
+/// What a screen reader's expand and collapse do on a ›: list the folders in `dir` (the trailing ›), or next to `here` (the › before it), or close the list.
 fn crumb_folders(
     view: gpui::WeakEntity<super::Explorer>,
     dir: Option<PathBuf>,
@@ -2005,8 +1956,7 @@ fn crumb_folders(
     }
 }
 
-/// What a screen reader's expand and collapse do on the leading ›: list the drives and places,
-/// or close the list.
+/// What a screen reader's expand and collapse do on the leading ›: list the drives and places, or close the list.
 fn crumb_roots(
     view: gpui::WeakEntity<super::Explorer>,
 ) -> impl Fn(bool, &mut Window, &mut App) + 'static {
@@ -2021,8 +1971,7 @@ fn crumb_roots(
     }
 }
 
-/// What a screen reader's expand and collapse do on the button of the recent locations: list
-/// them, or close the list.
+/// What a screen reader's expand and collapse do on the button of the recent locations: list them, or close the list.
 fn crumb_recent(
     view: gpui::WeakEntity<super::Explorer>,
 ) -> impl Fn(bool, &mut Window, &mut App) + 'static {
@@ -2044,8 +1993,7 @@ fn chevron_button(
     open: bool,
     of: Option<&Path>,
 ) -> gpui::Stateful<gpui::Div> {
-    // Every › reads differently: "Subfolders of Users" (#322).
-    // A drive root has no name of its own: "C:".
+    // Every › reads differently: "Subfolders of Users" (#322). A drive root has no name of its own: "C:".
     let name = of.map(|p| shown_name(p).trim_end_matches('\\').to_owned());
     let label = if let Some(name) = name {
         t!("a11y.subfolders_of", name = name)
@@ -2102,8 +2050,7 @@ fn folder_row(
         .highlighted(highlighted)
         .bold(current)
         .into_div()
-        // The keys stay in the path bar (or with what opened the menu), which isn't around the
-        // menu: a screen reader reads the row the arrows are on (#795).
+        // The keys stay in the path bar (or with what opened the menu), which isn't around the menu: a screen reader reads the row the arrows are on (#795).
         .when(highlighted, gpui::StatefulInteractiveElement::a11y_focus_override)
 }
 

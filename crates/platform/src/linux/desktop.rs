@@ -19,8 +19,7 @@ pub struct Fonts {
 
 /// The desktop's fonts as fontconfig draws them: the families its settings name ([`named_fonts`]),
 /// or what fontconfig puts in their place where they aren't installed, and fontconfig's own
-/// `sans-serif` and `monospace` without a desktop that names any. Asks the session bus and runs
-/// `fc-match`: not for the UI thread.
+/// `sans-serif` and `monospace` without a desktop that names any. Asks the session bus and runs `fc-match`: not for the UI thread.
 pub fn fonts() -> Fonts {
     let named = named_fonts();
     let drawn = |name: Option<String>, generic: &str| {
@@ -41,8 +40,7 @@ pub fn fontconfig_fonts() -> Fonts {
     }
 }
 
-/// The family fontconfig draws `family` in (`fc-match`): `family` itself where it is installed,
-/// else its substitute. `None` without fontconfig's tools.
+/// The family fontconfig draws `family` in (`fc-match`): `family` itself where it is installed, else its substitute. `None` without fontconfig's tools.
 fn fontconfig_family(family: &str) -> Option<String> {
     let output = std::process::Command::new("fc-match")
         .args(["-f", "%{family[0]}", "--", &fontconfig_pattern(family)])
@@ -55,8 +53,7 @@ fn fontconfig_family(family: &str) -> Option<String> {
     (output.status.success() && !found.is_empty()).then(|| found.to_owned())
 }
 
-/// `family` as a fontconfig pattern: its `-`, `:`, `,` and `\` escaped, which would otherwise
-/// start the size, the properties or the next family.
+/// `family` as a fontconfig pattern: its `-`, `:`, `,` and `\` escaped, which would otherwise start the size, the properties or the next family.
 fn fontconfig_pattern(family: &str) -> String {
     let mut pattern = String::with_capacity(family.len());
     for c in family.chars() {
@@ -68,8 +65,7 @@ fn fontconfig_pattern(family: &str) -> String {
     pattern
 }
 
-/// The fonts the desktop's settings name: GNOME's (and every desktop built on its settings:
-/// Cinnamon, Budgie...), else KDE's.
+/// The fonts the desktop's settings name: GNOME's (and every desktop built on its settings: Cinnamon, Budgie...), else KDE's.
 fn named_fonts() -> Fonts {
     let Ok(bus) = Connection::session() else {
         return Fonts::default();

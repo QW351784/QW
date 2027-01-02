@@ -6,8 +6,7 @@
 //! get compared with those there were when the user comes back to Arke, opens Home or fails to open
 //! a drive, and a moment after a dismount. Only which letters there are and what kind each is gets
 //! read ([`Shell::drives_now`]), on a background thread and at most once every [`MIN_GAP`]; while
-//! nothing changed nothing else happens. A drive that is slow or whose server is away keeps its
-//! letter, so it stays.
+//! nothing changed nothing else happens. A drive that is slow or whose server is away keeps its letter, so it stays.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -19,8 +18,7 @@ use crate::shell::Shell;
 
 /// The drives are read at most this often; asked sooner, they are read once this has passed.
 const MIN_GAP: Duration = Duration::from_secs(1);
-/// A dismounted drive loses its letter a little after the notice: how long after it, and again
-/// after that, the drives are read.
+/// A dismounted drive loses its letter a little after the notice: how long after it, and again after that, the drives are read.
 const AFTER_DISMOUNT: [Duration; 2] = [Duration::from_secs(1), Duration::from_secs(3)];
 
 /// The drives read last, and when.
@@ -43,8 +41,7 @@ pub(crate) fn check(shell: &Arc<dyn Shell>, cx: &mut App) {
     look(shell, false, cx);
 }
 
-/// A notice said that the drives changed, and the lists of drives read them again: only the tabs
-/// on a drive that is gone are left to see to.
+/// A notice said that the drives changed, and the lists of drives read them again: only the tabs on a drive that is gone are left to see to.
 pub(crate) fn noticed(shell: &Arc<dyn Shell>, cx: &mut App) {
     look(shell, true, cx);
 }
@@ -86,8 +83,7 @@ fn look(shell: &Arc<dyn Shell>, told: bool, cx: &mut App) {
     });
     let shell = Arc::clone(shell);
     cx.spawn(async move |cx| {
-        // An empty list is one Windows couldn't give: no drive is gone for it, and the list
-        // read before stays the one to compare with.
+        // An empty list is one Windows couldn't give: no drive is gone for it, and the list read before stays the one to compare with.
         let drives = rx
             .recv_async()
             .await

@@ -1,10 +1,8 @@
-//! Search box scope: **this folder** (live filter), **subfolders** (background walk),
-//! **this PC** (index).
+//! Search box scope: **this folder** (live filter), **subfolders** (background walk), **this PC** (index).
 //!
 //! This is the only place to find files; scopes differ only in reach (Ctrl+T is just "go to").
 //! While the box has focus the search panel shows below it: where to search, the filters
-//! (`explorer/filters.rs`) and, for "this PC", index status (building, live updates, rebuild,
-//! background service).
+//! (`explorer/filters.rs`) and, for "this PC", index status (building, live updates, rebuild, background service).
 //!
 //! Keyboard: Tab passes the panel by, from the box to the window's next stop, as in File
 //! Explorer (#795). Alt+Down, or Enter in the empty box, moves into it on the selected scope;
@@ -69,8 +67,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         // Tab in the filter box goes on to the window's next stop, past the search panel, as
         // File Explorer's search box does: the keyboard reaches the list without stopping in
         // the panel (#795). Alt+Down, the key that opens a drop-down, moves into the panel (and
-        // so does Enter in the empty box, `on_filter_event`). Shift+Tab goes to the previous
-        // stop (`workspace.rs`).
+        // so does Enter in the empty box, `on_filter_event`). Shift+Tab goes to the previous stop (`workspace.rs`).
         KeyBinding::new("tab", BoxNext, filter),
         KeyBinding::new("alt-down", PanelEnter, filter),
         KeyBinding::new("up", PanelUp, panel),
@@ -112,8 +109,7 @@ pub(super) struct SearchPanel {
     /// Whether that row is lit: only once a key moved it or the menu was opened with the keys.
     /// Opened with the mouse, the row under the pointer is the only one lit.
     pub(super) menu_keys: bool,
-    /// Keyboard focus inside the panel (Alt+Down from the box). Mouse use keeps focus in the box so
-    /// typing goes on there.
+    /// Keyboard focus inside the panel (Alt+Down from the box). Mouse use keeps focus in the box so typing goes on there.
     pub(super) focus: FocusHandle,
     /// Keyboard position in the panel.
     pub(super) cursor: PanelItem,
@@ -121,8 +117,7 @@ pub(super) struct SearchPanel {
     pub(super) geometry: Rc<RefCell<PanelGeometry>>,
     /// Esc closed the panel; it stays closed until the box is focused again or Alt+Down.
     pub(super) dismissed: bool,
-    /// The scope strip collapses once typing starts so it doesn't cover the list. Alt+Down or
-    /// the scope chip reopens it.
+    /// The scope strip collapses once typing starts so it doesn't cover the list. Alt+Down or the scope chip reopens it.
     pub(super) strip_open: bool,
 }
 
@@ -292,8 +287,7 @@ fn to_results(found: Found, generation: arke_core::service::Gen) -> SearchResult
 }
 
 /// The "this PC" scope's query against the index: its serial (stale results are dropped), the
-/// task waiting for it, the index size at the last query and the watch on the index. Only this
-/// module reads or changes it; others cancel the query in flight.
+/// task waiting for it, the index size at the last query and the watch on the index. Only this module reads or changes it; others cancel the query in flight.
 pub(super) struct PcQuery {
     serial: u64,
     task: Option<gpui::Task<()>>,
@@ -354,8 +348,7 @@ impl Explorer {
             cx.notify();
         }
         if scope == self.active_scope() {
-            // "Subfolders" again while searching one folder ("Search in this folder"): back to
-            // the whole folder shown.
+            // "Subfolders" again while searching one folder ("Search in this folder"): back to the whole folder shown.
             if scope == Scope::Subfolders && self.search.within.take().is_some() {
                 self.search.root = None;
                 self.refresh_placeholders(&rust_i18n::locale(), cx);
@@ -365,8 +358,7 @@ impl Explorer {
             return;
         }
         let global = scope == Scope::Computer;
-        // Similar results open (or shown because nothing matched as typed) in one scope stay
-        // closed in another until asked for there.
+        // Similar results open (or shown because nothing matched as typed) in one scope stay closed in another until asked for there.
         self.similar.close();
         if self.search.mode && global != self.search.global {
             // Subfolders <-> this PC: old results can't stay.
@@ -414,8 +406,7 @@ impl Explorer {
         self.focus_filter_input(window, cx);
     }
 
-    /// The folder "Search in this folder" searches, as its path below the folder shown
-    /// (`src\ui`), or its name when it isn't below it.
+    /// The folder "Search in this folder" searches, as its path below the folder shown (`src\ui`), or its name when it isn't below it.
     pub(crate) fn search_in_name(&self) -> Option<String> {
         let dir = self.search.within.as_ref()?;
         let below = self
@@ -433,8 +424,7 @@ impl Explorer {
         ))
     }
 
-    /// Keep focus in the box after a scope change (without selecting all, so typing doesn't
-    /// overwrite).
+    /// Keep focus in the box after a scope change (without selecting all, so typing doesn't overwrite).
     pub(crate) fn keep_filter_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let focus = self.filter_input.read(cx).focus_handle(cx);
         if !focus.is_focused(window) {
@@ -452,8 +442,7 @@ impl Explorer {
         }))
     }
 
-    /// Keyboard focus into the panel, on the selected scope (Alt+Down, or Enter in the empty
-    /// box).
+    /// Keyboard focus into the panel, on the selected scope (Alt+Down, or Enter in the empty box).
     pub(super) fn enter_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let at = PanelItem::Scope(self.scope());
         self.focus_panel(at, window, cx);
@@ -484,8 +473,7 @@ impl Explorer {
         rows
     }
 
-    /// The keyboard position, moved to a neighbour when its item went away (Clear filters after
-    /// clearing, index controls after leaving "this PC").
+    /// The keyboard position, moved to a neighbour when its item went away (Clear filters after clearing, index controls after leaving "this PC").
     pub(crate) fn panel_at(&self, rows: &[Vec<PanelItem>]) -> PanelItem {
         let at = self.panel.cursor;
         if rows.iter().any(|row| row.contains(&at)) {
@@ -731,8 +719,7 @@ impl Explorer {
         }));
     }
 
-    /// Subscribe to index status on first use of "this PC": requery when built or refreshed, redraw
-    /// on other changes (build progress).
+    /// Subscribe to index status on first use of "this PC": requery when built or refreshed, redraw on other changes (build progress).
     fn watch_global(&mut self, cx: &mut Context<Self>) {
         if self.pc_query.watch.is_some() {
             return;
@@ -760,8 +747,7 @@ impl Explorer {
     pub(super) fn computer_info(&self, cx: &App) -> Vec<String> {
         let mut parts = Vec::new();
         if let Some(r) = &self.search.results {
-            // The index returns only the top matches, so the total is unknown. Exact and similar
-            // matches are capped apart.
+            // The index returns only the top matches, so the total is unknown. Exact and similar matches are capped apart.
             let exact = r.hits.len() - r.similar;
             parts.push(
                 if exact >= MAX_COMPUTER_HITS || r.similar >= MAX_COMPUTER_HITS {
@@ -787,8 +773,7 @@ impl Explorer {
     }
 
     /// Whether "this PC" shows the "still indexing" state instead of results: the index is
-    /// incomplete ([`index_incomplete`]) and nothing has been found yet (a search that finished
-    /// empty would otherwise read as "no matches").
+    /// incomplete ([`index_incomplete`]) and nothing has been found yet (a search that finished empty would otherwise read as "no matches").
     pub(crate) fn shows_building_state(&self, cx: &App) -> bool {
         index_incomplete(cx)
             && self
@@ -798,8 +783,7 @@ impl Explorer {
                 .is_none_or(|r| r.hits.is_empty() && !r.searching)
     }
 
-    /// Placeholder for "this PC" when there's nothing to list yet (off, no text, still indexing);
-    /// `None` once there are results.
+    /// Placeholder for "this PC" when there's nothing to list yet (off, no text, still indexing); `None` once there are results.
     pub(super) fn computer_placeholder(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         if !Self::computer_enabled(cx) {
             return Some(Self::computer_off_state(cx));
@@ -933,8 +917,7 @@ impl Explorer {
 
     /// Small chip on the right of the box: shows the scope when it isn't "this folder", even
     /// without focus. Also shown while typing with the strip collapsed; click to reopen the strip.
-    /// The scope chip's text: the folder searched (this pane's, or the one searched with its
-    /// subfolders), or "This PC".
+    /// The scope chip's text: the folder searched (this pane's, or the one searched with its subfolders), or "This PC".
     pub(super) fn scope_chip_label(&self) -> String {
         let scope = self.scope();
         let folder = match scope {
@@ -946,8 +929,7 @@ impl Explorer {
     }
 
     /// While search results show in place of the folder (subfolders or this PC, with something
-    /// typed): where they come from, which the tab and the path bar name (#562). The folder
-    /// searched is named as its tab would be.
+    /// typed): where they come from, which the tab and the path bar name (#562). The folder searched is named as its tab would be.
     pub(crate) fn search_place(&self) -> Option<String> {
         if !self.search.mode || self.query.trim().is_empty() {
             return None;
@@ -960,8 +942,7 @@ impl Explorer {
         })
     }
 
-    /// A search Home started: this pane searches `scope` for `text`, with the keyboard in its box
-    /// to go on typing (#559).
+    /// A search Home started: this pane searches `scope` for `text`, with the keyboard in its box to go on typing (#559).
     pub(crate) fn search_from_page(
         &mut self,
         scope: Scope,
@@ -971,8 +952,7 @@ impl Explorer {
     ) {
         self.set_scope(scope, cx);
         self.write_query(text, None, true, window, cx);
-        // Typed text closes the scope strip, as typing in the folder's own box does; `write_query`
-        // opens it for the panel's own picks.
+        // Typed text closes the scope strip, as typing in the folder's own box does; `write_query` opens it for the panel's own picks.
         self.panel.strip_open = false;
     }
 
@@ -982,8 +962,7 @@ impl Explorer {
     }
 
     /// The search box's placeholder for the scope in use, always starting with the same verb:
-    /// "Search <folder> (Ctrl+F)", "Search subfolders of <folder>", "Search this PC". `short`
-    /// drops the folder's name, for a box too narrow for it.
+    /// "Search <folder> (Ctrl+F)", "Search subfolders of <folder>", "Search this PC". `short` drops the folder's name, for a box too narrow for it.
     pub(crate) fn filter_placeholder(&self, locale: &str, short: bool, cx: &App) -> String {
         let name = if short {
             None
@@ -1019,8 +998,7 @@ impl Explorer {
         .into_owned()
     }
 
-    /// `always`: the chip leading the search box in the path box (tabs in the title bar), shown
-    /// whatever the scope, with a ▾ saying it opens the search panel.
+    /// `always`: the chip leading the search box in the path box (tabs in the title bar), shown whatever the scope, with a ▾ saying it opens the search panel.
     pub(super) fn render_scope_chip(
         &self,
         focused: bool,
@@ -1133,11 +1111,9 @@ impl Explorer {
             .cursor_pointer()
             .text_size(theme::fs_12())
             .whitespace_nowrap()
-            // The shared segmented control: a rounded raised segment inset in the track, in the
-            // regular weight as every segmented control's chosen segment.
+            // The shared segmented control: a rounded raised segment inset in the track, in the regular weight as every segmented control's chosen segment.
             .map(|d| crate::components::segment(d, on, theme::text_muted()))
-            // The panel's keyboard cursor: the ring of a focused control, over the lift of the
-            // chosen segment.
+            // The panel's keyboard cursor: the ring of a focused control, over the lift of the chosen segment.
             .when(at, |d| {
                 d.shadow(if on {
                     [theme::elev_thumb(), theme::focus_ring()].concat()
@@ -1167,8 +1143,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// The keys that choose each scope, in the order of [`Scope::ALL`], as set in Settings
-    /// (`None`: cleared).
+    /// The keys that choose each scope, in the order of [`Scope::ALL`], as set in Settings (`None`: cleared).
     fn scope_keys(cx: &App) -> [Option<String>; 3] {
         let overrides = crate::settings::SettingsStore::try_global(cx)
             .map_or_else(Default::default, |s| s.read(cx).settings.shortcuts.clone());
@@ -1308,8 +1283,7 @@ impl Explorer {
 }
 
 /// The folder list and its search results, as the search box's interface sees them
-/// (`page_filter.rs`): the box filters the folder or searches the scope it names. Their box and
-/// matching are drawn and run in this module and `filters.rs`.
+/// (`page_filter.rs`): the box filters the folder or searches the scope it names. Their box and matching are drawn and run in this module and `filters.rs`.
 impl crate::page_filter::FilterPage for Explorer {
     fn filter_target(&self) -> Option<crate::page_filter::FilterTarget> {
         Some(crate::page_filter::FilterTarget::Items)
@@ -1329,14 +1303,12 @@ impl crate::page_filter::FilterPage for Explorer {
     }
 }
 
-/// Width of the search panel under a box `box_width` wide: its own width, or the box's when
-/// that is wider.
+/// Width of the search panel under a box `box_width` wide: its own width, or the box's when that is wider.
 pub(super) fn panel_width(box_width: Pixels) -> Pixels {
     box_width.max(theme::search_panel_w())
 }
 
-/// The search panel's place: under the box `box_width` wide, centered on it (lined up with it
-/// when the box is as wide), kept inside the window.
+/// The search panel's place: under the box `box_width` wide, centered on it (lined up with it when the box is as wide), kept inside the window.
 fn float_under_box(box_width: Pixels, panel: AnyElement) -> AnyElement {
     div()
         .absolute()
@@ -1356,8 +1328,7 @@ fn float_under_box(box_width: Pixels, panel: AnyElement) -> AnyElement {
 
 #[cfg(test)]
 impl Explorer {
-    /// The folder the subfolder search walks (`None` before the first walk), and whether the
-    /// search box has focus.
+    /// The folder the subfolder search walks (`None` before the first walk), and whether the search box has focus.
     pub(crate) fn search_walk_for_test(
         &self,
         window: &Window,

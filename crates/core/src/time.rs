@@ -59,8 +59,7 @@ pub fn system_time_from_filetime(ticks: u64) -> Option<SystemTime> {
     }
 }
 
-/// A `SystemTime` as FILETIME ticks (100 ns since 1601, UTC). `None` before 1601 or past the
-/// range of 64 bits.
+/// A `SystemTime` as FILETIME ticks (100 ns since 1601, UTC). `None` before 1601 or past the range of 64 bits.
 #[must_use]
 pub fn filetime_from_system_time(time: SystemTime) -> Option<u64> {
     let ticks = match time.duration_since(SystemTime::UNIX_EPOCH) {

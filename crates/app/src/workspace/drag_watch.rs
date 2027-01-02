@@ -1,5 +1,4 @@
-//! Drags across the window: handing the files to Windows drag and drop as they leave it, ending a
-//! drag on any release, and tidying up after one.
+//! Drags across the window: handing the files to Windows drag and drop as they leave it, ending a drag on any release, and tidying up after one.
 
 use std::sync::Arc;
 
@@ -30,8 +29,7 @@ impl Workspace {
                     let shell = Arc::clone(&shell);
                     let moved = Arc::clone(&shell);
                     window.on_mouse_event(move |e: &gpui::MouseMoveEvent, phase, window, cx| {
-                        // A finger's drag stays in Arke: Windows' drag loop reads the mouse
-                        // button, which a finger doesn't hold, and would drop at once (#378).
+                        // A finger's drag stays in Arke: Windows' drag loop reads the mouse button, which a finger doesn't hold, and would drop at once (#378).
                         if phase != gpui::DispatchPhase::Bubble
                             || e.pressed_button.is_none_or(|b| !drags(b, cx))
                             || cx.has_global::<crate::touch_hold::TouchPress>()
@@ -39,8 +37,7 @@ impl Workspace {
                             return;
                         }
                         let size = window.viewport_size();
-                        // Over another program's window on top of Arke (a launcher toolbar, an
-                        // always-on-top window) counts as outside: the drop is for it (#128).
+                        // Over another program's window on top of Arke (a launcher toolbar, an always-on-top window) counts as outside: the drop is for it (#128).
                         let in_view = e.position.x >= px(0.)
                             && e.position.y >= px(0.)
                             && e.position.x < size.width
@@ -62,12 +59,9 @@ impl Workspace {
                             hand_drag_to_windows(&moved, window, cx, false);
                         }
                     });
-                    // Another program took the mouse in the middle of the drag (Alt+Tab, #326):
-                    // the window is told the press is over (`handle_capture_changed_msg` in our
-                    // GPUI patch), though the button may still be down. Windows' drag goes on
-                    // across the switch, as File Explorer's does; Arke's own can't (GPUI ends it
-                    // on this release), so there is nothing to come back to. Arke, now in the
-                    // background, can't read the button (`GetAsyncKeyState` says up), so Windows'
+                    // Another program took the mouse in the middle of the drag (Alt+Tab, #326): the window is told the press is over (`handle_capture_changed_msg` in our
+                    // GPUI patch), though the button may still be down. Windows' drag goes on across the switch, as File Explorer's does; Arke's own can't (GPUI ends it
+                    // on this release), so there is nothing to come back to. Arke, now in the background, can't read the button (`GetAsyncKeyState` says up), so Windows'
                     // drag drops only once it has seen the button down itself.
                     window.on_mouse_event(move |e: &gpui::MouseUpEvent, phase, window, cx| {
                         let lost = e.click_count == 0 && e.position.x < px(-50_000.);
@@ -77,8 +71,7 @@ impl Workspace {
                             && cx.has_global::<crate::explorer::PendingDragOut>()
                             && !cx.has_global::<crate::touch_hold::TouchPress>()
                         {
-                            // Esc with Ctrl held is Start's key, so it comes as this: the drag is
-                            // cancelled, as Esc alone does.
+                            // Esc with Ctrl held is Start's key, so it comes as this: the drag is cancelled, as Esc alone does.
                             if shell.escape_pressed() {
                                 crate::explorer::stop_drag(window, cx);
                                 window.refresh();
@@ -118,9 +111,7 @@ impl Workspace {
                             if !cx.has_active_drag() {
                                 crate::explorer::clear_drop_hover(cx);
                                 pindrop::clear(cx);
-                                // A right drag let go where nothing took it, after its tab was
-                                // left for another (whose list doesn't end it): the next left
-                                // drag must not ask.
+                                // A right drag let go where nothing took it, after its tab was left for another (whose list doesn't end it): the next left drag must not ask.
                                 if cx.has_global::<crate::explorer::RightDrag>() {
                                     cx.remove_global::<crate::explorer::RightDrag>();
                                 }
@@ -136,8 +127,7 @@ impl Workspace {
         )
     }
 
-    /// Cleanup after a drag: clears drag state and undoes what spring-loaded places did if nothing
-    /// was dropped.
+    /// Cleanup after a drag: clears drag state and undoes what spring-loaded places did if nothing was dropped.
     pub(super) fn after_drag(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if crate::spring::needs_settle(cx) {
             window.defer(cx, crate::spring::settle);
@@ -146,8 +136,7 @@ impl Workspace {
             cx.defer(crate::explorer::end_list_drag);
         }
         if !cx.has_active_drag() {
-            // A favorite drag that ended with no drop (Esc, or the window losing the mouse): the
-            // favorites go back the way they were.
+            // A favorite drag that ended with no drop (Esc, or the window losing the mouse): the favorites go back the way they were.
             if self.sidebar.read(cx).favorite_drag.pin_dragging {
                 self.restore_pins(cx);
             }
@@ -163,8 +152,7 @@ impl Workspace {
     }
 
     /// Esc during a drag: every live reorder goes back to how it was when the drag started (the
-    /// tabs, Home's favorite cards, the menu's rows, the layout editor's pieces; the favorites go
-    /// back as the drag ends without a drop).
+    /// tabs, Home's favorite cards, the menu's rows, the layout editor's pieces; the favorites go back as the drag ends without a drop).
     pub(super) fn cancel_reorders(&mut self, cx: &mut Context<Self>) {
         self.restore_tabs_origin(cx);
         self.cancel_home_card_drags(cx);
@@ -173,8 +161,7 @@ impl Workspace {
 }
 
 /// Whether `button` is the one holding the current drag: the left button, or the right one for a
-/// right drag, which goes on into the program it is let go on: there File Explorer's own menu asks
-/// what to do, as Arke's does inside (#667).
+/// right drag, which goes on into the program it is let go on: there File Explorer's own menu asks what to do, as Arke's does inside (#667).
 fn drags(button: MouseButton, cx: &App) -> bool {
     button == MouseButton::Left
         || (button == MouseButton::Right && cx.has_global::<crate::explorer::RightDrag>())
@@ -215,8 +202,7 @@ fn hand_drag_to_windows(
     }
     // The page lists the bin again once the drag is over: what was let go on a folder is gone.
     let bin_page = pending.recycled.as_ref().map(|r| r.page.clone());
-    // What the program it ends in may do with the files: the drop policy's answer for a drag
-    // leaving the window, with the keys held as it leaves.
+    // What the program it ends in may do with the files: the drop policy's answer for a drag leaving the window, with the keys held as it leaves.
     let offers = pending
         .offers(window.modifiers())
         .map_or(crate::shell::DragOffers::ALL, |a| {
@@ -231,8 +217,7 @@ fn hand_drag_to_windows(
     window.refresh();
     let shell = Arc::clone(shell);
     let handle = window.window_handle();
-    // Enter the Windows drag loop only after this mouse event is handled, outside GPUI's event
-    // dispatch.
+    // Enter the Windows drag loop only after this mouse event is handled, outside GPUI's event dispatch.
     cx.spawn(async move |cx| {
         let end = match (&pending.recycled, &pending.remote) {
             (Some(recycled), _) => match &recycled.ids {
@@ -255,8 +240,7 @@ fn hand_drag_to_windows(
                 shell.drag_out_remote(items, pending.image.as_ref(), after_lost_press, &copies)
             }
             (None, None) => {
-                // Where the system's drag runs in the window's own event loop (Linux), it is
-                // started here and ends later; elsewhere `drag_out` runs it to its end.
+                // Where the system's drag runs in the window's own event loop (Linux), it is started here and ends later; elsewhere `drag_out` runs it to its end.
                 let started = cx
                     .update_window(handle, |_, window, cx| {
                         shell.start_drag_out(&pending.paths, offers, after_lost_press, window, cx)
@@ -288,8 +272,7 @@ fn hand_drag_to_windows(
                 cx.remove_global::<crate::explorer::DraggingOutside>();
             }
             if matches!(end, Ok(crate::shell::DragOutEnd::Returned)) && cx.has_active_drag() {
-                // Dragged back in: Arke's drag continues, and leaving again hands off to Windows
-                // again.
+                // Dragged back in: Arke's drag continues, and leaving again hands off to Windows again.
                 cx.set_global(pending);
             } else {
                 crate::explorer::stop_drag(window, cx);

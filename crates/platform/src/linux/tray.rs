@@ -2,8 +2,7 @@
 //! `com.canonical.dbusmenu` menu (what KDE Plasma, Cinnamon, XFCE, MATE, and GNOME with the
 //! AppIndicator extension, which Ubuntu ships, show), made by `ksni` on the same zbus the rest of
 //! the platform layer uses. The same as the Windows icon (`windows/tray.rs`): a click opens a
-//! window, the menu has "Open", the update that was found, the "Open folders in Arke" check mark
-//! and "Quit".
+//! window, the menu has "Open", the update that was found, the "Open folders in Arke" check mark and "Quit".
 //!
 //! Stock GNOME has no StatusNotifierWatcher and so no place for an icon: [`available`] says so.
 //! The icon is made all the same, and appears when a watcher comes (the extension turned on).
@@ -81,8 +80,7 @@ pub fn install(
 
 /// Whether the desktop has a place for the icon: some program owns the StatusNotifierWatcher's
 /// name on the session bus. Quick, for the UI thread to ask as it draws: the answer is the last
-/// one found, asked again (on a thread of its own) when it is a few seconds old; before the
-/// first is found, yes.
+/// one found, asked again (on a thread of its own) when it is a few seconds old; before the first is found, yes.
 pub fn available() -> bool {
     use std::time::{Duration, Instant};
     static LAST: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
@@ -127,8 +125,7 @@ fn watcher_exists() -> bool {
     .unwrap_or(false)
 }
 
-/// Shows or hides the icon. No-op if already in that state. `false` when it can't be made (no
-/// session bus).
+/// Shows or hides the icon. No-op if already in that state. `false` when it can't be made (no session bus).
 pub fn set_visible(visible: bool) -> bool {
     let Some(setup) = SETUP.get() else {
         return false;
@@ -148,8 +145,7 @@ pub fn set_visible(visible: bool) -> bool {
         takeover: shown.takeover,
         update: shown.update.clone(),
     };
-    // Without a watcher yet (a desktop that is still starting, GNOME's extension off) the icon
-    // is made all the same and appears when one comes.
+    // Without a watcher yet (a desktop that is still starting, GNOME's extension off) the icon is made all the same and appears when one comes.
     drop(shown);
     match item.assume_sni_available(true).spawn() {
         Ok(handle) => {
@@ -302,8 +298,7 @@ fn icon_installed(bases: &[std::path::PathBuf], name: &str) -> bool {
     })
 }
 
-/// `png` as the pixels a StatusNotifierItem takes: ARGB, one pixel after another, bytes in
-/// network order.
+/// `png` as the pixels a StatusNotifierItem takes: ARGB, one pixel after another, bytes in network order.
 fn pixmap(png: &[u8]) -> Option<ksni::Icon> {
     let image = image::load_from_memory(png).ok()?.into_rgba8();
     let (width, height) = image.dimensions();

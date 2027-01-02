@@ -24,8 +24,7 @@ pub enum Step<P> {
 /// Steps kept: older ones fall off, like the per-pane history.
 const MAX_STEPS: usize = 512;
 
-/// Steps in order, and how many of them are currently done (the rest can be redone with
-/// forward).
+/// Steps in order, and how many of them are currently done (the rest can be redone with forward).
 #[derive(Debug)]
 pub struct Timeline<P> {
     steps: Vec<Step<P>>,
@@ -88,8 +87,7 @@ impl<P: Copy + Eq> Timeline<P> {
     }
 
     /// `pane` went `count` folders back (or forward) in one jump instead of one at a time: its
-    /// `count` nearest navigations are undone (or redone) in one go, wherever they sit among
-    /// the other steps.
+    /// `count` nearest navigations are undone (or redone) in one go, wherever they sit among the other steps.
     pub fn shift(&mut self, pane: P, count: usize, back: bool) {
         if back {
             let ixs: Vec<usize> = (0..self.done)
@@ -121,8 +119,7 @@ impl<P: Copy + Eq> Timeline<P> {
         }
     }
 
-    /// Forgets every step that involves `pane` (closed). A switch to or from it can't be undone
-    /// anymore.
+    /// Forgets every step that involves `pane` (closed). A switch to or from it can't be undone anymore.
     pub fn forget(&mut self, pane: P) {
         let involves = |s: &Step<P>| match *s {
             Step::Nav(p) => p == pane,

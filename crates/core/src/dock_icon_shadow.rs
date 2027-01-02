@@ -1,5 +1,4 @@
-//! A soft shadow layer for an icon bitmap, drawn under the icon so a white or light grey icon still shows on light glass. Pure: a
-//! bitmap in, a bitmap out.
+//! A soft shadow layer for an icon bitmap, drawn under the icon so a white or light grey icon still shows on light glass. Pure: a bitmap in, a bitmap out.
 //!
 //! The layer is the icon with a [`margin`] of room on every side, black, and its alpha is the icon's alpha moved down and blurred, times
 //! [`STRENGTH`]. The pictures are straight alpha (as `resample` makes them), and black is the same straight or premultiplied, so the
@@ -22,8 +21,7 @@ pub struct Bgra {
 /// The shadow's darkest alpha, as a share of full.
 pub const STRENGTH: f32 = 0.35;
 
-/// How far the shadow falls and how far it is blurred, in px, for an icon `h` px tall: a 16 px tray icon 1 and 1, a 48 to 64 px
-/// dock icon 2 and 2.
+/// How far the shadow falls and how far it is blurred, in px, for an icon `h` px tall: a 16 px tray icon 1 and 1, a 48 to 64 px dock icon 2 and 2.
 fn reach(h: u32) -> usize {
     (((h + 16) / 32) as usize).max(1)
 }
@@ -54,8 +52,7 @@ fn blur_line(src: &[f32], dst: &mut [f32], r: usize) {
     }
 }
 
-/// The shadow of `src`: [`margin`] px bigger on every side, black, with the icon's alpha moved down and blurred (two box passes along
-/// each axis).
+/// The shadow of `src`: [`margin`] px bigger on every side, black, with the icon's alpha moved down and blurred (two box passes along each axis).
 pub fn shadow(src: &Bgra) -> Bgra {
     let (iw, ih) = (src.width as usize, src.height as usize);
     let m = margin(src.height) as usize;

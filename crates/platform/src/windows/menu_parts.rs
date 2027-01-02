@@ -9,8 +9,7 @@
 //! "Show more options". Next to it, the menu host can find the extensions that apply to an item
 //! ([`handlers`]) and load any of them on its own thread (`menu::query_handler`), all at the
 //! same time. Items the user pinned to the top of Arke's menu then show as soon as their own
-//! extension answers, instead of after the slowest one. How long each extension took is logged,
-//! so a slow one can be named.
+//! extension answers, instead of after the slowest one. How long each extension took is logged, so a slow one can be named.
 //!
 //! Which extensions apply follows the keys File Explorer reads them from: the file's class
 //! (the user's choice of app first), its extension, `SystemFileAssociations` for the extension and
@@ -61,8 +60,7 @@ pub(crate) enum Target {
     },
 }
 
-/// Keys under `HKEY_CLASSES_ROOT` whose `shellex\ContextMenuHandlers` apply, in File Explorer's
-/// order.
+/// Keys under `HKEY_CLASSES_ROOT` whose `shellex\ContextMenuHandlers` apply, in File Explorer's order.
 pub(crate) fn class_keys(target: &Target) -> Vec<String> {
     let fixed = |keys: &[&str]| keys.iter().map(ToString::to_string).collect();
     match target {
@@ -135,8 +133,7 @@ fn drop_keys(folder: &Path) -> Vec<String> {
     keys.iter().map(ToString::to_string).collect()
 }
 
-/// The extensions listed under `shellex\<kind>` of each of `keys`, in order, each once; ones an
-/// administrator blocked are left out.
+/// The extensions listed under `shellex\<kind>` of each of `keys`, in order, each once; ones an administrator blocked are left out.
 fn extensions(keys: &[String], kind: &str) -> Vec<MenuHandler> {
     let mut out: Vec<MenuHandler> = Vec::new();
     for key in keys {
@@ -175,8 +172,7 @@ fn extensions(keys: &[String], kind: &str) -> Vec<MenuHandler> {
 /// down (`ExtendedSubCommandsKey`: the key whose `shell` holds them, run with that key as their
 /// class). Left out: ones Windows decides on by itself (`AppliesTo`, `CommandStateHandler`),
 /// Windows' own cascades (`SubCommands`), hidden ones (`LegacyDisable`,
-/// `ProgrammaticAccessOnly`), and, for several items, ones run by command line (Windows runs
-/// those once per item, by rules of their own).
+/// `ProgrammaticAccessOnly`), and, for several items, ones run by command line (Windows runs those once per item, by rules of their own).
 fn verbs(target: &Target, items: usize) -> Vec<MenuHandler> {
     let mut out: Vec<MenuHandler> = Vec::new();
     for key in class_keys(target) {
@@ -232,8 +228,7 @@ fn verbs(target: &Target, items: usize) -> Vec<MenuHandler> {
     out
 }
 
-/// Whether the verb at registry path `at` can be read on its own: not one Windows decides on by
-/// itself, not Windows' own cascade, not hidden.
+/// Whether the verb at registry path `at` can be read on its own: not one Windows decides on by itself, not Windows' own cascade, not hidden.
 fn shown_alone(at: &str) -> bool {
     ![
         "AppliesTo",
@@ -418,8 +413,7 @@ mod tests {
         assert_eq!(drop_keys(Path::new(r"C:\")), ["Drive", "Folder"]);
     }
 
-    /// On this machine: the extensions for a text file include the ones registered for every
-    /// file, each class once.
+    /// On this machine: the extensions for a text file include the ones registered for every file, each class once.
     #[test]
     fn real_handlers_for_a_file() {
         let tmp_dir = tempfile::tempdir().unwrap();
@@ -450,8 +444,7 @@ mod tests {
 }
 
 /// By hand: `cargo test -p arke-app menu_extension_timing -- --ignored --nocapture`. Loads the
-/// extensions into the test process. Prints the whole menu's time next to each extension's alone
-/// and all of them at once.
+/// extensions into the test process. Prints the whole menu's time next to each extension's alone and all of them at once.
 #[cfg(test)]
 #[expect(clippy::print_stdout, reason = "a report printed for a run by hand")]
 mod timing {
@@ -460,8 +453,7 @@ mod timing {
     use super::*;
 
     fn time(paths: &[PathBuf], background: bool, label: &str) {
-        // One group per menu, as Arke asks: a newer group releases the older ones' menus, so a
-        // group per extension would expire all but the last.
+        // One group per menu, as Arke asks: a newer group releases the older ones' menus, so a group per extension would expire all but the last.
         static GROUP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1_000);
         let started = Instant::now();
         let whole = crate::windows::menu::query(paths, background, false);

@@ -1,5 +1,4 @@
-//! The notification area icon of the resident Arke (Windows: `windows/tray.rs`): what it can
-//! ask of Arke.
+//! The notification area icon of the resident Arke (Windows: `windows/tray.rs`): what it can ask of Arke.
 
 /// What the icon or its menu asks for; queued for the UI thread.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,7 +1,6 @@
 //! The organizer rules file (`organizer.json` in the settings folder): versioned JSON, written
 //! whole through a temporary file so a crash cannot leave half of it. A file that cannot be read
-//! is never replaced by an empty list: it is renamed aside and the caller is told.
-//! Ported from RustyFiles `rf-core/organize/store.rs` (MIT).
+//! is never replaced by an empty list: it is renamed aside and the caller is told. Ported from RustyFiles `rf-core/organize/store.rs` (MIT).
 
 use crate::fast::Set as HashSet;
 use std::io::ErrorKind;
@@ -46,8 +45,7 @@ pub enum LoadOutcome {
     Missing,
     /// The file was read and repaired (ids made unique and below `next_id`).
     Loaded(RulesFile),
-    /// The file is broken (or from a newer build): it was renamed to `moved_to` (None when the
-    /// rename failed too) and nothing was loaded.
+    /// The file is broken (or from a newer build): it was renamed to `moved_to` (None when the rename failed too) and nothing was loaded.
     Corrupt {
         /// Where the broken file was moved, when the rename worked.
         moved_to: Option<PathBuf>,

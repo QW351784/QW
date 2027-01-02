@@ -1,10 +1,8 @@
 //! Bell-panel notification model: panel height for what it shows, slide-out timing for dismissed
-//! notifications, stable app-group order across removals, keyboard cursor walking, and the short
-//! labels for age and missing access.
+//! notifications, stable app-group order across removals, keyboard cursor walking, and the short labels for age and missing access.
 //!
 //! Ported from RustyFiles `rf-app/src/dock/notif_model.rs` (MIT). Windows toast polling/removal
-//! (`rf_win::toasts`) and GPUI rendering stay in the app; this module owns local `Toast`/`Group`
-//! data models and translatable label sets.
+//! (`rf_win::toasts`) and GPUI rendering stay in the app; this module owns local `Toast`/`Group` data models and translatable label sets.
 
 #![forbid(unsafe_code)]
 
@@ -97,8 +95,7 @@ pub fn group(toasts: &[Toast]) -> Vec<Group> {
     groups
 }
 
-/// The age as the right end of a notification says it: "now", "5 min", "2 h", "yesterday", or the
-/// date already written in the user's own format.
+/// The age as the right end of a notification says it: "now", "5 min", "2 h", "yesterday", or the date already written in the user's own format.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ago {
     /// Less than a minute ago.
@@ -172,8 +169,7 @@ pub fn is_hidden_leaving(since_ms: i64) -> bool {
 }
 
 /// Keeps existing app group order steady across removals: groups with newly arrived notifications
-/// move to the top in `new_groups` order, while groups that only kept or lost items preserve their
-/// previous relative order from `prev_keys`.
+/// move to the top in `new_groups` order, while groups that only kept or lost items preserve their previous relative order from `prev_keys`.
 #[must_use]
 pub fn keep_group_order<S: BuildHasher>(
     prev_keys: &[String],
@@ -302,8 +298,7 @@ pub fn unknown_app(w: Words) -> &'static str {
     w.unknown_app
 }
 
-/// The cursor after an arrow key. No cursor yet: Down takes the first, Up the last. Ends hold
-/// (no wrapping).
+/// The cursor after an arrow key. No cursor yet: Down takes the first, Up the last. Ends hold (no wrapping).
 #[must_use]
 pub fn step_cursor(order: &[u32], cursor: Option<u32>, down: bool) -> Option<u32> {
     if order.is_empty() {

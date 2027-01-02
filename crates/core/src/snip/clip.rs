@@ -34,8 +34,7 @@ pub trait ClipApi {
 pub enum Written {
     /// Every format is on the clipboard.
     All,
-    /// Some formats are there and some were refused: the picture can still be pasted by
-    /// programs that read the formats present. Lists the formats that failed.
+    /// Some formats are there and some were refused: the picture can still be pasted by programs that read the formats present. Lists the formats that failed.
     Partly(Vec<Format>),
 }
 
@@ -43,8 +42,7 @@ pub enum Written {
 ///
 /// The clipboard is closed whenever it was opened. An error leaves the previous clipboard
 /// content in place only if opening failed; a failure after `empty` has already replaced it.
-/// Returns an error if the picture is incomplete, opening or emptying fails, or all three
-/// formats are refused.
+/// Returns an error if the picture is incomplete, opening or emptying fails, or all three formats are refused.
 pub fn write(api: &mut dyn ClipApi, f: &Formats) -> Result<Written, String> {
     if !f.is_complete() {
         return Err("the picture could not be encoded".to_string());

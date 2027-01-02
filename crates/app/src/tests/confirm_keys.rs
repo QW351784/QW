@@ -1,7 +1,6 @@
 //! GPUI tests for moving between the confirmation dialog's buttons with the keyboard
 //! (`explorer/confirm.rs`, #564). Like File Explorer's, the dialog opens on its confirm button;
-//! Left, Right, Tab and Shift+Tab move between the buttons, and Space and Enter press the one the
-//! keyboard is on. Right then Space used to delete permanently.
+//! Left, Right, Tab and Shift+Tab move between the buttons, and Space and Enter press the one the keyboard is on. Right then Space used to delete permanently.
 
 use super::dialog_keys::release;
 use super::*;

@@ -1,7 +1,6 @@
 //! The privacy decision for one clipboard change, made from the list of formats alone, before any
 //! data is read. Format names are from Microsoft's "Clipboard Formats" page (Cloud Clipboard and
-//! Clipboard History Formats), except `FORMAT_VIEWER_IGNORE`, which is an older convention that
-//! password managers follow and is NOT on a Microsoft page.
+//! Clipboard History Formats), except `FORMAT_VIEWER_IGNORE`, which is an older convention that password managers follow and is NOT on a Microsoft page.
 
 /// Any data in this format keeps all formats out of history and cloud sync.
 pub const FORMAT_EXCLUDE: &str = "ExcludeClipboardContentFromMonitorProcessing";
@@ -52,8 +51,7 @@ fn has(p: &Present, wanted: &str) -> bool {
 /// is enough to skip. `CanIncludeInClipboardHistory` on the clipboard with a value that could not
 /// be read is a skip too: the program said something about its history and we do not know what
 /// (a value rendered late, or a read that failed), and recording a password is the worse mistake.
-/// Without the format nothing is forbidden, and `CanUploadToCloudClipboard` = 0 alone still
-/// records (it is about sync).
+/// Without the format nothing is forbidden, and `CanUploadToCloudClipboard` = 0 alone still records (it is about sync).
 pub fn decide(p: &Present, own_write: bool) -> Verdict {
     if own_write {
         return Verdict::Skip(SkipReason::OurOwnWrite);

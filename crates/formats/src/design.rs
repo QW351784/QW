@@ -26,8 +26,7 @@ const MAX_RESOURCE_COUNT: usize = 4096;
 const THUMBNAIL: u16 = 1036;
 /// Image resource id of Photoshop 4's thumbnail: the same, but in BGR order.
 const THUMBNAIL_PS4: u16 = 1033;
-/// A thumbnail resource's header: format, width, height, row bytes, total size, compressed size,
-/// bits per pixel, planes.
+/// A thumbnail resource's header: format, width, height, row bytes, total size, compressed size, bits per pixel, planes.
 const THUMBNAIL_HEADER: usize = 28;
 /// The thumbnail resource's format for JPEG data (`kJpegRGB`); the other, raw RGB, isn't used.
 const JPEG_RGB: u32 = 1;
@@ -359,8 +358,7 @@ mod tests {
         assert_eq!(read(&v3), None);
     }
 
-    /// Cut anywhere, or with lengths that point past the end or overflow, a file reads as having
-    /// no thumbnail; nothing panics and nothing huge is allocated.
+    /// Cut anywhere, or with lengths that point past the end or overflow, a file reads as having no thumbnail; nothing panics and nothing huge is allocated.
     #[test]
     fn damaged_files_never_panic() {
         let file = psd(
@@ -422,8 +420,7 @@ mod tests {
         out
     }
 
-    /// Illustrator's XMP: the picture as an element, its base64 broken into lines by character
-    /// references; other packets write it as an attribute.
+    /// Illustrator's XMP: the picture as an element, its base64 broken into lines by character references; other packets write it as an attribute.
     #[test]
     fn the_xmp_thumbnail_is_read_from_an_element_or_an_attribute() {
         let encoded = b64(JPEG);

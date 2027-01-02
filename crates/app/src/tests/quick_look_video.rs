@@ -1,5 +1,4 @@
-//! GPUI tests for videos playing in Quick Look (#37), with a fake video host (`FakeVideoHost`):
-//! no process, no decoding, no graphics device.
+//! GPUI tests for videos playing in Quick Look (#37), with a fake video host (`FakeVideoHost`): no process, no decoding, no graphics device.
 
 use gpui::px;
 
@@ -7,8 +6,7 @@ use super::*;
 use crate::explorer::{PreviewBody, VideoShown};
 use crate::video_host::Command;
 
-/// A folder of videos (and a text file, which Quick Look doesn't play), Quick Look open on the
-/// first item.
+/// A folder of videos (and a text file, which Quick Look doesn't play), Quick Look open on the first item.
 fn look_at_videos<'a>(
     cx: &'a mut TestAppContext,
     names: &[&str],
@@ -41,8 +39,7 @@ fn commands_of(shell: &FakeShell, id: u64) -> Vec<Command> {
         .collect()
 }
 
-/// Waits until the fake host got `command` for session `id` `times` times, and the answer it
-/// sent first is taken in.
+/// Waits until the fake host got `command` for session `id` `times` times, and the answer it sent first is taken in.
 fn wait_for_command(
     cx: &mut VisualTestContext,
     view: &Entity<Explorer>,
@@ -72,8 +69,7 @@ fn playing(cx: &mut VisualTestContext, view: &Entity<Explorer>, shell: &FakeShel
     });
 }
 
-/// Quick Look on a video plays it at once, with sound: the player replaces the poster frame, the
-/// control bar is drawn, and nothing warns.
+/// Quick Look on a video plays it at once, with sound: the player replaces the poster frame, the control bar is drawn, and nothing warns.
 #[gpui::test]
 fn opening_a_video_shows_the_player(cx: &mut TestAppContext) {
     let (view, shell, cx) = look_at_videos(cx, &["trip.mp4"]);
@@ -92,8 +88,7 @@ fn opening_a_video_shows_the_player(cx: &mut TestAppContext) {
     );
 }
 
-/// K pauses and plays again (Space still closes Quick Look); Right and Left seek by 5 seconds and
-/// stay on the item; the play button does what K does.
+/// K pauses and plays again (Space still closes Quick Look); Right and Left seek by 5 seconds and stay on the item; the play button does what K does.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn player_keys_send_commands(cx: &mut TestAppContext) {
@@ -221,8 +216,7 @@ fn a_host_error_falls_back_to_the_poster(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("ql-video").is_none());
 }
 
-/// Moving to another item closes the video in the host and plays the next one; an item that
-/// isn't a video plays nothing.
+/// Moving to another item closes the video in the host and plays the next one; an item that isn't a video plays nothing.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn switching_items_closes_the_video(cx: &mut TestAppContext) {
@@ -248,8 +242,7 @@ fn switching_items_closes_the_video(cx: &mut TestAppContext) {
     assert!(commands_of(&shell, 3).is_empty(), "no third session");
 }
 
-/// The volume and mute a video was left at are kept in the settings, and the next one starts with
-/// what they hold, as after a restart (#1482).
+/// The volume and mute a video was left at are kept in the settings, and the next one starts with what they hold, as after a restart (#1482).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_volume_is_kept_for_the_next_video(cx: &mut TestAppContext) {
@@ -358,8 +351,7 @@ fn fullscreen(cx: &mut VisualTestContext) -> bool {
     cx.update(|window, _| window.is_fullscreen())
 }
 
-/// A double click at `at`, as the platform reports one: a click, then a press and release that
-/// count two.
+/// A double click at `at`, as the platform reports one: a click, then a press and release that count two.
 fn double_click(cx: &mut VisualTestContext, at: gpui::Point<gpui::Pixels>) {
     cx.simulate_click(at, gpui::Modifiers::none());
     cx.simulate_event(gpui::MouseDownEvent {
@@ -377,8 +369,7 @@ fn double_click(cx: &mut VisualTestContext, at: gpui::Point<gpui::Pixels>) {
     cx.run_until_parked();
 }
 
-/// F makes the window fullscreen with only the picture in it; Esc leaves fullscreen first, and a
-/// second Esc closes Quick Look.
+/// F makes the window fullscreen with only the picture in it; Esc leaves fullscreen first, and a second Esc closes Quick Look.
 #[gpui::test]
 fn f_and_esc_go_in_and_out_of_fullscreen(cx: &mut TestAppContext) {
     let (view, shell, cx) = look_at_videos(cx, &["trip.mp4"]);
@@ -419,8 +410,7 @@ fn f_and_esc_go_in_and_out_of_fullscreen(cx: &mut TestAppContext) {
 }
 
 /// A double click on the picture and the fullscreen button do what F does (the double click's
-/// first click doesn't leave it paused); moving to another item or closing Quick Look leaves
-/// fullscreen.
+/// first click doesn't leave it paused); moving to another item or closing Quick Look leaves fullscreen.
 #[gpui::test]
 fn double_click_and_the_button_toggle_fullscreen(cx: &mut TestAppContext) {
     let (view, shell, cx) = look_at_videos(cx, &["a.mp4", "b.mp4"]);
@@ -459,8 +449,7 @@ fn double_click_and_the_button_toggle_fullscreen(cx: &mut TestAppContext) {
     assert!(!fullscreen(cx), "closing Quick Look leaves fullscreen");
 }
 
-/// The controls hide after a while of quiet while the video plays, come back when the pointer
-/// moves over the picture, and stay while it is paused.
+/// The controls hide after a while of quiet while the video plays, come back when the pointer moves over the picture, and stay while it is paused.
 #[gpui::test]
 fn controls_hide_while_playing(cx: &mut TestAppContext) {
     let (view, shell, cx) = look_at_videos(cx, &["trip.mp4"]);
@@ -506,8 +495,7 @@ fn controls_hide_while_playing(cx: &mut TestAppContext) {
     );
 }
 
-/// A video that stops making progress while it plays is given up like a crash: its host is to be
-/// ended, and the poster frame comes back with the note.
+/// A video that stops making progress while it plays is given up like a crash: its host is to be ended, and the poster frame comes back with the note.
 #[gpui::test]
 fn a_stalled_video_falls_back_to_the_poster(cx: &mut TestAppContext) {
     let (view, shell, cx) = look_at_videos(cx, &["trip.mp4"]);
@@ -525,8 +513,7 @@ fn a_stalled_video_falls_back_to_the_poster(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("ql-video").is_none());
 }
 
-/// New frames only swap the texture the next present draws: the pane doesn't render for them. It
-/// renders again when the time it shows moves on.
+/// New frames only swap the texture the next present draws: the pane doesn't render for them. It renders again when the time it shows moves on.
 #[gpui::test]
 fn frames_do_not_render_the_pane(cx: &mut TestAppContext) {
     use crate::video_host::Report;

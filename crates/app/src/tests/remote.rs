@@ -1,6 +1,5 @@
 //! GPUI tests for remote locations, end to end against a real SFTP server on 127.0.0.1
-//! (`arke_remote::testing`): the add dialog with host key confirmation, browsing, new folder,
-//! permanent delete with confirmation, and upload by copying in.
+//! (`arke_remote::testing`): the add dialog with host key confirmation, browsing, new folder, permanent delete with confirmation, and upload by copying in.
 
 use super::network::{alerts, field_text, press, type_in};
 use super::screen::{self, Screen};
@@ -61,8 +60,7 @@ fn connect(cx: &mut VisualTestContext) {
     screen::connect(cx);
 }
 
-/// The host key the dialog asks about: whether it says so (and how), and the fingerprint it reads
-/// out.
+/// The host key the dialog asks about: whether it says so (and how), and the fingerprint it reads out.
 fn host_key(cx: &mut VisualTestContext) -> Option<(String, String)> {
     let titles = [t!("net.key_new_title"), t!("net.key_changed_title")];
     let title = alerts(cx)
@@ -211,8 +209,7 @@ fn adds_an_sftp_location_and_works_in_it(cx: &mut TestAppContext) {
 }
 
 /// An address typed without a user asks to sign in; after signing in with a user the pane
-/// reopens that folder as that user (the password is saved for the user, not for the bare
-/// address), instead of asking again.
+/// reopens that folder as that user (the password is saved for the user, not for the bare address), instead of asking again.
 #[gpui::test]
 fn signing_in_to_an_address_without_a_user_opens_the_folder(cx: &mut TestAppContext) {
     let (root, _root) = temp_dir("signin");
@@ -312,8 +309,7 @@ fn plain_http_sign_in_asks_before_sending_the_password(cx: &mut TestAppContext) 
 }
 
 /// FTP is a choice of the add dialog, with its own port, and sends nothing before the user said
-/// that the password and the files may go unencrypted (the address here is not this computer, and
-/// nothing is sent to it: the test stops at the warning).
+/// that the password and the files may go unencrypted (the address here is not this computer, and nothing is sent to it: the test stops at the warning).
 #[gpui::test]
 fn ftp_is_added_in_the_dialog_and_asks_before_going_unencrypted(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -354,8 +350,7 @@ fn ftp_is_added_in_the_dialog_and_asks_before_going_unencrypted(cx: &mut TestApp
 }
 
 /// #1169: an FTP address typed with its password, as File Explorer takes one, opens the server
-/// signed in with that password, and the password goes no further: the location and the path bar
-/// show the address without it.
+/// signed in with that password, and the password goes no further: the location and the path bar show the address without it.
 #[gpui::test]
 fn an_ftp_address_typed_with_its_password_signs_in_with_it(cx: &mut TestAppContext) {
     let (root, _guard) = temp_dir("ftp-typed");
@@ -420,8 +415,7 @@ fn unreachable_server_fails_fast_with_retry(cx: &mut TestAppContext) {
     }
 }
 
-/// The routing file system passes link targets (the Link target column) through to the local file
-/// system and refuses them on servers.
+/// The routing file system passes link targets (the Link target column) through to the local file system and refuses them on servers.
 #[test]
 fn routing_fs_reads_local_link_targets_only() {
     use arke_core::fs::Fs as _;
@@ -436,8 +430,7 @@ fn routing_fs_reads_local_link_targets_only() {
 }
 
 /// A whole URL in the Server field wins over the Port and folder fields: they show the URL's port
-/// and path instead (dimmed), keep what was typed for when the URL goes, and the location is the
-/// same as before.
+/// and path instead (dimmed), keep what was typed for when the URL goes, and the location is the same as before.
 #[gpui::test]
 fn a_url_in_the_server_field_shows_its_port_and_path(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -451,8 +444,7 @@ fn a_url_in_the_server_field_shows_its_port_and_path(cx: &mut TestAppContext) {
     });
     let dialog = ws.update(cx, |ws, _| ws.net_dialog_for_test()).unwrap();
     let (port, folder) = (t!("net.port"), t!("net.remote_path"));
-    // The Port and folder fields as shown: what they hold while they can be typed in, else the
-    // URL's values, dimmed in their place.
+    // The Port and folder fields as shown: what they hold while they can be typed in, else the URL's values, dimmed in their place.
     let shown = |cx: &mut VisualTestContext, value: &str| {
         Screen::read(cx).find(&format!("{port}, {value}")).is_some()
     };
@@ -529,8 +521,7 @@ impl Portable for CountingPhone {
 }
 
 /// Copying a phone's folder puts it on the clipboard (as virtual files, for other programs)
-/// without reading a byte from the phone or staging anything (#529); pasting it in Arke copies
-/// the originals straight from the phone, with progress in bytes.
+/// without reading a byte from the phone or staging anything (#529); pasting it in Arke copies the originals straight from the phone, with progress in bytes.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -593,8 +584,7 @@ fn copying_from_a_phone_downloads_nothing_and_pasting_downloads_with_progress() 
     assert!(items.listed().is_none(), "nor listed, until a program asks");
     assert!(shell.clipboard_has_files());
 
-    // Paste, as `paste_files` does it: what is on the clipboard, then a tracked copy into the
-    // folder (the job the progress center draws).
+    // Paste, as `paste_files` does it: what is on the clipboard, then a tracked copy into the folder (the job the progress center draws).
     let (files, got) = shell.clipboard_files().unwrap().unwrap();
     assert_eq!(got, seq);
     assert_eq!(files.paths, std::slice::from_ref(&dcim));
@@ -741,8 +731,7 @@ fn a_folder_changed_outside_arke_is_relisted_where_it_shows(cx: &mut TestAppCont
 }
 
 /// A remote file its server sends on to another server (#381, #1404) asks before going there:
-/// "Go there" allows that server for the location from now on (in the settings, and for the
-/// connection), and opens the file again; nothing is opened before.
+/// "Go there" allows that server for the location from now on (in the settings, and for the connection), and opens the file again; nothing is opened before.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_file_sent_to_another_server_asks_before_going_there(cx: &mut TestAppContext) {
@@ -791,8 +780,7 @@ fn a_file_sent_to_another_server_asks_before_going_there(cx: &mut TestAppContext
     assert_eq!(remotes.redirects_allowed(&url), [cdn]);
 }
 
-/// A folder on a server. The fake file system lists it like any other: only the path says it is
-/// remote, which is all the pane looks at.
+/// A folder on a server. The fake file system lists it like any other: only the path says it is remote, which is all the pane looks at.
 const SERVER: &str = "sftp://u@h/p";
 
 fn server_fs(names: &[&str]) -> Arc<FakeFs> {
@@ -802,8 +790,7 @@ fn server_fs(names: &[&str]) -> Arc<FakeFs> {
 }
 
 /// Thumbnails are never made on a server (they would download every picture), so the photo view
-/// has nothing to wait for there: its pictures show the type's icon and the name, not a blank
-/// tile for ever.
+/// has nothing to wait for there: its pictures show the type's icon and the name, not a blank tile for ever.
 #[gpui::test]
 fn pictures_on_a_server_are_not_left_blank_in_the_photo_view(cx: &mut TestAppContext) {
     let (view, cx) = setup(
@@ -817,8 +804,7 @@ fn pictures_on_a_server_are_not_left_blank_in_the_photo_view(cx: &mut TestAppCon
     assert!(unread, "a picture on a server is not waited for");
 }
 
-/// The menu has no Properties on a server (its window would walk folders and read pictures
-/// there), so Alt+Enter opens none either.
+/// The menu has no Properties on a server (its window would walk folders and read pictures there), so Alt+Enter opens none either.
 #[gpui::test]
 fn alt_enter_opens_no_properties_window_on_a_server(cx: &mut TestAppContext) {
     let (view, cx) = setup(
@@ -887,8 +873,7 @@ fn created_and_dimensions_are_not_offered_for_sorting_on_a_server(cx: &mut TestA
     }
 }
 
-/// Two panes on one server folder: a server sends no change notifications, so the pane that
-/// made a change relists itself and has to tell the other.
+/// Two panes on one server folder: a server sends no change notifications, so the pane that made a change relists itself and has to tell the other.
 #[gpui::test]
 fn a_change_in_one_pane_reaches_the_other_pane_on_the_same_server_folder(cx: &mut TestAppContext) {
     let fs = server_fs(&["a.txt", "b.txt"]);

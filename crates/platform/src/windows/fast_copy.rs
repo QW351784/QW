@@ -9,8 +9,7 @@
 //! first, each a job of its own, then the small ones taken from each folder in turn.
 //!
 //! Only what is plainly safe is copied here; every other top-level item goes to the Windows
-//! engine afterwards, exactly as before (`perform_tracked` in `windows/fileops.rs` splits the copy and
-//! merges failures and undo). An item is copied here when:
+//! engine afterwards, exactly as before (`perform_tracked` in `windows/fileops.rs` splits the copy and merges failures and undo). An item is copied here when:
 //!
 //! - Source and destination are on local drive letters (fixed or removable; not subst, shell
 //!   namespace or server paths), on solid-state drives, or on Windows (SMB) shares, by UNC path or
@@ -47,8 +46,7 @@
 //! copy them. A Linux symlink, socket or FIFO leaves it a 0-byte file it then retries under a new
 //! name ("a - Copy (2)", and so on) without end, and a name with a trailing dot or space reads as
 //! missing to it, so that file is left out without a word. Here the names are kept (`\\?\`
-//! paths), and the Linux special files, which Windows can't read, are reported as failed while
-//! everything else is copied.
+//! paths), and the Linux special files, which Windows can't read, are reported as failed while everything else is copied.
 //!
 //! A copy with an end on a share runs at most [`NETWORK_THREADS`] files at once, and asks for SMB
 //! compression (`COPY_FILE_REQUEST_COMPRESSED_TRAFFIC`, Windows 11 22H2 and later only) for each
@@ -64,8 +62,7 @@
 //! steadily. Big files report their bytes as they go. Cancel stops before the next file and in the
 //! middle of a big one, whose half-written copy `CopyFile2` removes; what is copied stays, as with
 //! Windows. Pause holds at the same places: no file starts, and a big one under way waits between
-//! two chunks with its files open, until resumed. A file that fails is reported with the others at
-//! the end while the rest go on. One that
+//! two chunks with its files open, until resumed. A file that fails is reported with the others at the end while the rest go on. One that
 //! is refused with "access denied" ([`Denied`]) is tried once more by the engine before that is
 //! reported (`perform.rs`): security software on managed PCs can refuse `CopyFile2` and let the
 //! engine through (#993). Undo removes the top-level copies, like the engine's undo.
@@ -122,11 +119,9 @@ const PACKED_EXTENSIONS: [&str; 47] = [
 ];
 /// Files from this size on are jobs of their own, started first, and report progress as they go.
 const BIG_FILE: u64 = 1 << 20;
-/// Files from this size on are copied past the cache (`COPY_FILE_NO_BUFFERING`), so one huge file
-/// doesn't push everything else out of memory.
+/// Files from this size on are copied past the cache (`COPY_FILE_NO_BUFFERING`), so one huge file doesn't push everything else out of memory.
 const UNBUFFERED_FILE: u64 = 256 << 20;
-/// Work a file or folder counts for besides its bytes, about what creating one costs, so progress
-/// through many small files is steady.
+/// Work a file or folder counts for besides its bytes, about what creating one costs, so progress through many small files is steady.
 const ITEM_WORK: u64 = 64 << 10;
 /// Space a file or folder takes at least (a cluster), for the free space check.
 const ITEM_SPACE: u64 = 4 << 10;
@@ -134,14 +129,12 @@ const ITEM_SPACE: u64 = 4 << 10;
 const ATTR_DIRECTORY: u32 = 0x10;
 const ATTR_REPARSE_POINT: u32 = 0x400;
 const ATTR_ENCRYPTED: u32 = 0x4000;
-/// What a plain folder made for a cloud folder keeps: read-only, hidden, system, archive and not
-/// content indexed.
+/// What a plain folder made for a cloud folder keeps: read-only, hidden, system, archive and not content indexed.
 const ATTR_KEPT: u32 = 0x1 | 0x2 | 0x4 | 0x20 | 0x2000;
 /// `IO_REPARSE_TAG_CLOUD`; `IO_REPARSE_TAG_CLOUD_1` to `_F` differ in the bits of the mask.
 const TAG_CLOUD: u32 = 0x9000_001A;
 const TAG_CLOUD_MASK: u32 = 0x0000_F000;
-/// What WSL shows a Linux symlink, socket, FIFO, character and block device as
-/// (`IO_REPARSE_TAG_LX_SYMLINK`, `_AF_UNIX`, `_LX_FIFO`, `_LX_CHR`, `_LX_BLK`).
+/// What WSL shows a Linux symlink, socket, FIFO, character and block device as (`IO_REPARSE_TAG_LX_SYMLINK`, `_AF_UNIX`, `_LX_FIFO`, `_LX_CHR`, `_LX_BLK`).
 const TAGS_LINUX: [u32; 5] = [
     0xA000_001D,
     0x8000_0023,
@@ -156,8 +149,7 @@ const FILE_NAMED_STREAMS: u32 = 0x0004_0000;
 const DRIVE_REMOVABLE: u32 = 2;
 const DRIVE_FIXED: u32 = 3;
 const DRIVE_REMOTE: u32 = 4;
-/// First Windows build whose `CopyFile2` takes [`COPY_FILE_REQUEST_COMPRESSED_TRAFFIC`]
-/// (Windows 11 22H2).
+/// First Windows build whose `CopyFile2` takes [`COPY_FILE_REQUEST_COMPRESSED_TRAFFIC`] (Windows 11 22H2).
 const COMPRESSION_MIN_BUILD: u32 = 22621;
 
 /// What [`copy`] did.
@@ -186,13 +178,11 @@ pub(crate) struct Denied {
     pub(crate) folder: PathBuf,
     /// What to report if the engine isn't asked.
     pub(crate) failure: ItemFailure,
-    /// The copied folder it goes into (`\\?\`) and the modified time that folder keeps, when it is
-    /// inside a source.
+    /// The copied folder it goes into (`\\?\`) and the modified time that folder keeps, when it is inside a source.
     dated: Option<(PathBuf, u64)>,
 }
 
-/// Copies what it can of `sources` into the folder `dest` (see the module docs); the rest is
-/// returned for the engine. Background thread.
+/// Copies what it can of `sources` into the folder `dest` (see the module docs); the rest is returned for the engine. Background thread.
 pub(crate) fn copy(sources: &[PathBuf], dest: &Path, progress: &OpProgress) -> Copied {
     copy_with(sources, dest, progress, true, enabled())
 }
@@ -203,8 +193,7 @@ pub(crate) fn takes(sources: &[PathBuf], on: bool) -> bool {
     on || sources.iter().any(|source| from_wsl(source))
 }
 
-/// Whether `path` is in a WSL distro: `\\wsl$\...` or `\\wsl.localhost\...`, `\\?\UNC\` or not.
-/// Path text only.
+/// Whether `path` is in a WSL distro: `\\wsl$\...` or `\\wsl.localhost\...`, `\\?\UNC\` or not. Path text only.
 pub(crate) fn from_wsl(path: &Path) -> bool {
     let Some(Component::Prefix(prefix)) = path.components().next() else {
         return false;
@@ -218,8 +207,7 @@ pub(crate) fn from_wsl(path: &Path) -> bool {
 }
 
 /// [`copy`]; `ssd_only: false` takes drives with a seek penalty too (tests, which may run on any
-/// disk). `local`: items on local drives are taken too (fast copy is on); items from WSL always
-/// are.
+/// disk). `local`: items on local drives are taken too (fast copy is on); items from WSL always are.
 pub(crate) fn copy_with(
     sources: &[PathBuf],
     dest: &Path,
@@ -227,8 +215,7 @@ pub(crate) fn copy_with(
     ssd_only: bool,
     local: bool,
 ) -> Copied {
-    // A cancel cuts short the I/O a thread is stuck in (`stuck_io.rs`): listing the tree on this
-    // one, copying on the workers.
+    // A cancel cuts short the I/O a thread is stuck in (`stuck_io.rs`): listing the tree on this one, copying on the workers.
     let io = IoThreads::default();
     crate::windows::stuck_io::watch(&progress.cancel, &io, || {
         let _entered = io.enter();
@@ -257,8 +244,7 @@ fn copy_watched(
         return out;
     }
     let mut volumes = Volumes::new(ssd_only);
-    // From WSL the destination may be any local drive: the engine can't copy those items at
-    // all, so a hard disk is no reason to leave them to it.
+    // From WSL the destination may be any local drive: the engine can't copy those items at all, so a hard disk is no reason to leave them to it.
     let target = if wsl && ssd_only {
         Target::find(dest, &mut Volumes::new(false))
     } else {
@@ -400,8 +386,7 @@ impl Copied {
     }
 
     /// Takes over the copies the engine made of [`Self::denied`] (`created`, as it recorded them):
-    /// those of sources count as made here, in their place among the others, and what is inside a
-    /// copy goes with it. Anything else it made is returned.
+    /// those of sources count as made here, in their place among the others, and what is inside a copy goes with it. Anything else it made is returned.
     pub(crate) fn adopt(&mut self, created: Vec<PathBuf>) -> Vec<PathBuf> {
         let key = arke_core::path::key;
         let keys: HashSet<String> = created.iter().map(|path| key(&long(path))).collect();
@@ -458,8 +443,7 @@ impl Volumes {
         }
     }
 
-    /// The volume holding `real` (a path with links resolved), if it is local and fast to write to
-    /// in parallel.
+    /// The volume holding `real` (a path with links resolved), if it is local and fast to write to in parallel.
     fn usable(&mut self, real: &Path) -> Option<Volume> {
         let root = volume_root(real)?;
         let ssd_only = self.ssd_only;
@@ -513,8 +497,7 @@ struct Admit {
     volumes: Volumes,
     /// Items on local drives may be copied here (fast copy is on); items from WSL always may.
     local: bool,
-    /// Source folders seen, with their real path when items in them may be copied here. Most
-    /// copies take many items from one folder.
+    /// Source folders seen, with their real path when items in them may be copied here. Most copies take many items from one folder.
     parents: HashMap<PathBuf, Option<PathBuf>>,
     /// Names already taken in the destination by this copy, lowercased.
     names: HashSet<String>,
@@ -550,8 +533,7 @@ impl Admit {
             return None;
         }
         let encryption_kept = target.encrypts || !entry.encrypted();
-        // A Linux special file is taken to be reported (see `Plan::add`): the engine never
-        // finishes one.
+        // A Linux special file is taken to be reported (see `Plan::add`): the engine never finishes one.
         let kind_kept = !entry.is_link() || (wsl && entry.is_linux_special());
         (kind_kept && encryption_kept).then_some((real, entry))
     }
@@ -560,8 +542,7 @@ impl Admit {
         if let Some(known) = self.parents.get(folder) {
             return known.clone();
         }
-        // A WSL folder as given, `\\?\UNC\`: Windows can't follow a Linux symlink, so a path it
-        // can list has none to resolve.
+        // A WSL folder as given, `\\?\UNC\`: Windows can't follow a Linux symlink, so a path it can list has none to resolve.
         let real = if from_wsl(folder) {
             Some(arke_core::path::verbatim(folder))
         } else if local_letter(folder) {
@@ -604,8 +585,7 @@ fn real_share_path(path: &Path) -> Option<PathBuf> {
 
 /// A path on a Windows (SMB) share: a UNC path or a mapped drive. Not WSL, which isn't SMB and has
 /// its own handling, nor WebDAV (`\\server@SSL\...`, `DavWWWRoot`), which keeps no named streams
-/// and is left to the engine; a mapped WebDAV drive is told apart by that later
-/// ([`Target::find`]). Path text and the drive type only.
+/// and is left to the engine; a mapped WebDAV drive is told apart by that later ([`Target::find`]). Path text and the drive type only.
 fn on_share(path: &Path) -> bool {
     if !is_network_path(path, drive_type_of) || from_wsl(path) {
         return false;
@@ -621,8 +601,7 @@ fn on_share(path: &Path) -> bool {
     }
 }
 
-/// A path on a fixed or removable drive letter that isn't a subst drive. Local mount information
-/// only, never the network.
+/// A path on a fixed or removable drive letter that isn't a subst drive. Local mount information only, never the network.
 pub(crate) fn local_letter(path: &Path) -> bool {
     let Some(Component::Prefix(prefix)) = path.components().next() else {
         return false;
@@ -660,8 +639,7 @@ pub(crate) fn volume_root(path: &Path) -> Option<PathBuf> {
 }
 
 /// The volume mounted at `root` when it is a fixed or removable drive (and solid state, with
-/// `ssd_only`), or a share. A share isn't asked about seeks: what is behind it is the server's,
-/// and its writes wait on the network more than on its disks.
+/// `ssd_only`), or a share. A share isn't asked about seeks: what is behind it is the server's, and its writes wait on the network more than on its disks.
 fn read_volume(root: &Path, ssd_only: bool) -> Option<Volume> {
     let wide = HSTRING::from(root.as_os_str());
     // SAFETY: wide is NUL-terminated.
@@ -687,8 +665,7 @@ fn read_volume(root: &Path, ssd_only: bool) -> Option<Volume> {
     })
 }
 
-/// Per volume (`\\?\Volume{GUID}\`), whether it is known to have no seek penalty. Asked once per
-/// volume while Arke runs: it is a property of the hardware.
+/// Per volume (`\\?\Volume{GUID}\`), whether it is known to have no seek penalty. Asked once per volume while Arke runs: it is a property of the hardware.
 static SOLID_STATE: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
 
 /// The volume is on a drive without a seek penalty (an SSD). `false` when that can't be read.
@@ -707,8 +684,7 @@ fn solid_state(volume: &str) -> bool {
     ssd
 }
 
-/// The local drive holding `path` is solid state (see [`solid_state`]); `false` for a network
-/// path or when that can't be read. Background thread.
+/// The local drive holding `path` is solid state (see [`solid_state`]); `false` for a network path or when that can't be read. Background thread.
 pub fn solid_state_at(path: &Path) -> bool {
     let Some(root) = volume_root(path) else {
         return false;
@@ -732,8 +708,7 @@ fn seek_penalty(volume: &str) -> Option<bool> {
         IOCTL_STORAGE_QUERY_PROPERTY, PropertyStandardQuery, STORAGE_PROPERTY_QUERY,
         StorageDeviceSeekPenaltyProperty,
     };
-    // The volume device itself, without the trailing backslash; no access rights are needed to
-    // ask about it.
+    // The volume device itself, without the trailing backslash; no access rights are needed to ask about it.
     let device = HSTRING::from(volume.trim_end_matches('\\'));
     // SAFETY: device is NUL-terminated.
     let handle = unsafe {
@@ -820,8 +795,7 @@ impl Entry {
         self.attributes & ATTR_ENCRYPTED != 0
     }
 
-    /// A reparse point that isn't a cloud placeholder: a symlink, a junction or anything else the
-    /// engine knows how to treat.
+    /// A reparse point that isn't a cloud placeholder: a symlink, a junction or anything else the engine knows how to treat.
     const fn is_link(&self) -> bool {
         self.attributes & ATTR_REPARSE_POINT != 0 && self.tag & !TAG_CLOUD_MASK != TAG_CLOUD
     }
@@ -837,8 +811,7 @@ fn find(pattern: &Path, mut each: impl FnMut(Entry)) -> windows::core::Result<()
     use windows::Win32::Foundation::ERROR_NO_MORE_FILES;
     let wide = HSTRING::from(pattern.as_os_str());
     let mut data = WIN32_FIND_DATAW::default();
-    // SAFETY: wide is NUL-terminated and the find data buffer outlives the call; the handle is
-    // closed below.
+    // SAFETY: wide is NUL-terminated and the find data buffer outlives the call; the handle is closed below.
     let handle = unsafe {
         FindFirstFileExW(
             &wide,
@@ -859,8 +832,7 @@ fn find(pattern: &Path, mut each: impl FnMut(Entry)) -> windows::core::Result<()
         }
     };
     // FindClose only fails for a handle that isn't a search handle, and the listing is done:
-    // nothing to do. (Not an `Owned` handle: that would close it with CloseHandle.)
-    // SAFETY: the search handle opened above, closed once.
+    // nothing to do. (Not an `Owned` handle: that would close it with CloseHandle.) SAFETY: the search handle opened above, closed once.
     let _ = unsafe { FindClose(handle) };
     result
 }
@@ -902,8 +874,7 @@ struct Item {
     /// Source and copy, `\\?\` with links resolved.
     src: PathBuf,
     dst: PathBuf,
-    /// The copy as the caller names it (the destination as given plus the name): for undo and
-    /// Explorer.
+    /// The copy as the caller names it (the destination as given plus the name): for undo and Explorer.
     shown: PathBuf,
     is_dir: bool,
     /// The copy exists: the file is copied, or the folder made (whatever happens inside it).
@@ -943,8 +914,7 @@ struct Plan {
     bytes: u64,
     /// Ask for SMB compression on each file (see [`wants_compression`]).
     compress: bool,
-    /// Linux special files of items from WSL (`\\?\`), reported as failed instead of copied
-    /// ([`Entry::is_linux_special`]).
+    /// Linux special files of items from WSL (`\\?\`), reported as failed instead of copied ([`Entry::is_linux_special`]).
     linux: Vec<PathBuf>,
 }
 
@@ -958,8 +928,7 @@ enum Walk {
 
 impl Plan {
     /// Adds the item at `real` (links resolved) with everything in it, unless something in it
-    /// leaves it to the engine. `wsl`: the item is in a WSL distro, where Linux special files are
-    /// noted to be reported instead.
+    /// leaves it to the engine. `wsl`: the item is in a WSL distro, where Linux special files are noted to be reported instead.
     fn add(
         &mut self,
         index: usize,
@@ -1021,8 +990,7 @@ impl Plan {
         walked
     }
 
-    /// Lists the tree under the folder `root`, adding its folders and files (and, `wsl`, its
-    /// Linux special files to [`Self::linux`]).
+    /// Lists the tree under the folder `root`, adding its folders and files (and, `wsl`, its Linux special files to [`Self::linux`]).
     fn walk(&mut self, root: usize, encrypts: bool, wsl: bool, cancel: &AtomicBool) -> Walk {
         let mut pending = vec![root];
         while let Some(at) = pending.pop() {
@@ -1110,8 +1078,7 @@ impl Plan {
     }
 
     /// The order files are taken in: big files first, largest first, each a job of its own; then
-    /// the small ones one from each folder in turn, so threads seldom add names to the same
-    /// folder at once.
+    /// the small ones one from each folder in turn, so threads seldom add names to the same folder at once.
     fn job_order(&self) -> Vec<usize> {
         let mut big: Vec<usize> = (0..self.files.len())
             .filter(|&at| self.files[at].size >= BIG_FILE)
@@ -1148,8 +1115,7 @@ impl Plan {
     }
 
     /// Makes the folders, copies the files, then dates the folders; returns what failed, and
-    /// apart from that what the engine should try ([`Denied`]). `sources`: what the items were
-    /// given as. The threads doing it are counted in `io` while they work.
+    /// apart from that what the engine should try ([`Denied`]). `sources`: what the items were given as. The threads doing it are counted in `io` while they work.
     fn run(
         &self,
         progress: &OpProgress,
@@ -1201,8 +1167,7 @@ impl Plan {
         (failed, denied)
     }
 
-    /// What failed, for the engine to try when it was refused with "access denied". Not from WSL:
-    /// the engine can't copy that.
+    /// What failed, for the engine to try when it was refused with "access denied". Not from WSL: the engine can't copy that.
     fn denied(&self, fail: &Fail, sources: &[PathBuf]) -> Option<Denied> {
         use arke_core::failure::FailReason;
         let item = &self.items[fail.item];
@@ -1305,8 +1270,7 @@ impl Plan {
 
 /// A file or folder that failed.
 struct Fail {
-    /// The top-level item it belongs to, and the folder in the plan it is in (`None`: it is that
-    /// item).
+    /// The top-level item it belongs to, and the folder in the plan it is in (`None`: it is that item).
     item: usize,
     parent: Option<usize>,
     /// Its source, `\\?\`.
@@ -1364,8 +1328,7 @@ impl State<'_> {
     }
 }
 
-/// The failure of a Linux symlink, socket, FIFO or device in WSL at `path` (`\\?\`): Windows can't
-/// read one ([`Entry::is_linux_special`]).
+/// The failure of a Linux symlink, socket, FIFO or device in WSL at `path` (`\\?\`): Windows can't read one ([`Entry::is_linux_special`]).
 fn linux_special_failure(path: &Path) -> ItemFailure {
     use windows::Win32::Foundation::ERROR_NOT_SUPPORTED;
     let error = windows::core::Error::from(ERROR_NOT_SUPPORTED.to_hresult());
@@ -1378,8 +1341,7 @@ fn linux_special_failure(path: &Path) -> ItemFailure {
 }
 
 /// Runs `work` on each of `items`, on up to `threads` threads (this one included), each taking
-/// the next item when it is done with one. The threads it starts are counted in `io` while they
-/// work (this one is already).
+/// the next item when it is done with one. The threads it starts are counted in `io` while they work (this one is already).
 fn parallel<T: Sync>(items: &[T], threads: usize, io: &IoThreads, work: impl Fn(&T) + Sync) {
     let counter = AtomicUsize::new(0);
     let (next, work) = (&counter, &work);
@@ -1425,8 +1387,7 @@ const fn threads_for(network: bool, local: usize) -> usize {
     }
 }
 
-/// Whether SMB compression is worth asking for `path`: not for a file already compressed (by its
-/// extension), which it would only spend the server's time on.
+/// Whether SMB compression is worth asking for `path`: not for a file already compressed (by its extension), which it would only spend the server's time on.
 fn worth_compressing(path: &Path) -> bool {
     !path.extension().is_some_and(|ext| {
         PACKED_EXTENSIONS
@@ -1437,8 +1398,7 @@ fn worth_compressing(path: &Path) -> bool {
 
 // ───────────────────────── Copying ─────────────────────────
 
-/// Part of a name that makes this engine, and only this one, refuse the item in tests, as security
-/// software does (#993).
+/// Part of a name that makes this engine, and only this one, refuse the item in tests, as security software does (#993).
 #[cfg(test)]
 pub(crate) const REFUSED: &str = "arke-refused";
 
@@ -1455,8 +1415,7 @@ fn refuse_for_test(src: &Path) -> windows::core::Result<()> {
     Ok(())
 }
 
-/// Part of a target's path that makes it a drive that refuses flags in tests, as one redirected
-/// over Remote Desktop does (#1804).
+/// Part of a target's path that makes it a drive that refuses flags in tests, as one redirected over Remote Desktop does (#1804).
 #[cfg(test)]
 const PLAIN_ONLY: &str = "arke-plain-only";
 
@@ -1486,8 +1445,7 @@ fn create_folder(folder: &Folder) -> windows::core::Result<()> {
         // SAFETY: both strings are NUL-terminated and outlive the call.
         return unsafe { CreateDirectoryExW(&src, &dst, None) };
     }
-    // A cloud folder: a plain folder with its attributes.
-    // SAFETY: dst is NUL-terminated and outlives the call.
+    // A cloud folder: a plain folder with its attributes. SAFETY: dst is NUL-terminated and outlives the call.
     unsafe { CreateDirectoryW(&dst, None) }?;
     let kept = folder.attributes & ATTR_KEPT;
     if kept != 0 {
@@ -1580,8 +1538,7 @@ const fn build_takes_compression(major: u32, build: u32) -> bool {
 
 /// A copy between `dest` and `sources` asks for SMB compression when the Windows build takes the
 /// flag and any end is on a share (WSL is not: it isn't SMB); each file then asks only when it is
-/// worth it ([`worth_compressing`]). The build is checked first, so older Windows does no more than
-/// read a cached flag.
+/// worth it ([`worth_compressing`]). The build is checked first, so older Windows does no more than read a cached flag.
 fn wants_compression(dest: &Path, sources: &[PathBuf]) -> bool {
     os_takes_compression()
         && std::iter::once(dest)
@@ -1635,8 +1592,7 @@ impl Refused {
 }
 
 /// Whether a copy that failed with `error` may have failed for a flag an end doesn't take: the
-/// errors a driver's "invalid parameter", "not supported" and "invalid device request" or "not
-/// implemented" arrive as.
+/// errors a driver's "invalid parameter", "not supported" and "invalid device request" or "not implemented" arrive as.
 fn refuses_flags(error: &windows::core::Error) -> bool {
     use windows::Win32::Foundation::{
         ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER, ERROR_NOT_SUPPORTED,
@@ -1679,8 +1635,7 @@ pub(crate) fn copy_one(
     let copied = copy_asking(src, dst, size, extra, chunks);
     match copied {
         // `CopyFile2` removes what it wrote before it fails; where something is at `dst` all the
-        // same, it stays and the failure is reported. What was counted isn't counted again:
-        // `on_chunk` adds only what goes beyond it.
+        // same, it stays and the failure is reported. What was counted isn't counted again: `on_chunk` adds only what goes beyond it.
         Err(error)
             if extra != COPYFILE_FLAGS(0)
                 && refuses_flags(&error)
@@ -1753,8 +1708,7 @@ unsafe extern "system" fn on_chunk(
     if message.Type == COPYFILE2_CALLBACK_CHUNK_FINISHED {
         // SAFETY: a chunk-finished message carries `ChunkFinished`.
         let total = unsafe { message.Info.ChunkFinished.uliTotalBytesTransferred };
-        // Alternate streams come after the file's data and count in the total; only the data is
-        // in the progress total.
+        // Alternate streams come after the file's data and count in the total; only the data is in the progress total.
         let now = total.min(chunks.size).max(chunks.sent.get());
         let added = now - chunks.sent.replace(now);
         chunks.progress.bytes.fetch_add(added, Ordering::Relaxed);
@@ -1792,8 +1746,7 @@ fn stamp(path: &Path, written: u64) -> windows::core::Result<()> {
 }
 
 /// Tells Explorer windows and the desktop about the new top-level items
-/// ([`shell_notify`](crate::windows::shell_notify): each one up to its limit, else the destination
-/// folder once).
+/// ([`shell_notify`](crate::windows::shell_notify): each one up to its limit, else the destination folder once).
 fn notify(made: &[&Item]) {
     use crate::windows::shell_notify::{Change, tell};
     let changes: Vec<Change> = made
@@ -1815,8 +1768,7 @@ mod tests {
     use super::*;
     use crate::types::{FileOp, OpOutcome};
 
-    /// A folder under %TEMP% named for this test and process, with `src` and `dst` in it; only it
-    /// is ever touched.
+    /// A folder under %TEMP% named for this test and process, with `src` and `dst` in it; only it is ever touched.
     struct Scratch(
         PathBuf,
         #[expect(dead_code, reason = "held for its Drop, which deletes the folder")]
@@ -1881,8 +1833,7 @@ mod tests {
     }
 
     /// The three places that ask whether a path is on the network (this one, the platform layer's
-    /// and the core's) say the same for the same path. These need no drive letter, which would
-    /// be asked of the machine the test runs on.
+    /// and the core's) say the same for the same path. These need no drive letter, which would be asked of the machine the test runs on.
     #[test]
     fn every_network_check_gives_the_same_answer() {
         let table = [
@@ -1917,8 +1868,7 @@ mod tests {
         }
     }
 
-    /// Windows shares are taken; WSL (not SMB) and WebDAV (no named streams) are not, nor local
-    /// paths.
+    /// Windows shares are taken; WSL (not SMB) and WebDAV (no named streams) are not, nor local paths.
     #[test]
     fn shares_are_smb_unc_paths_not_wsl_or_webdav() {
         assert!(on_share(Path::new(r"\\nas\photos\a.txt")));
@@ -1942,8 +1892,7 @@ mod tests {
         assert_eq!(threads_for(false, 1), 1);
     }
 
-    /// Files already compressed don't ask for SMB compression; the rest, without an extension
-    /// too, do.
+    /// Files already compressed don't ask for SMB compression; the rest, without an extension too, do.
     #[test]
     fn only_files_not_already_compressed_ask_for_compression() {
         for packed in [
@@ -2146,8 +2095,7 @@ mod tests {
     }
 
     /// #1804: a drive redirected over Remote Desktop refuses what a huge file is asked to be
-    /// copied with ("the parameter is incorrect"). The file is copied without it, counted once,
-    /// and the next file of the operation doesn't ask again.
+    /// copied with ("the parameter is incorrect"). The file is copied without it, counted once, and the next file of the operation doesn't ask again.
     #[test]
     fn a_drive_that_refuses_a_flag_gets_its_files_without_it() {
         let sb = Scratch::new("plain");
@@ -2162,8 +2110,7 @@ mod tests {
             encrypts: true,
             free: u64::MAX,
         };
-        // Asks for both flags, where this Windows and this disk take them: small files that say
-        // they are huge, with an end said to be on a share.
+        // Asks for both flags, where this Windows and this disk take them: small files that say they are huge, with an end said to be on a share.
         let mut plan = Plan {
             compress: true,
             ..Plan::default()
@@ -2215,8 +2162,7 @@ mod tests {
             .unwrap();
     }
 
-    /// Every file and folder under `root`, relative, with its bytes (folders: none) and
-    /// modified time.
+    /// Every file and folder under `root`, relative, with its bytes (folders: none) and modified time.
     fn snapshot(root: &Path) -> Vec<(PathBuf, Option<Vec<u8>>, SystemTime)> {
         let mut out = Vec::new();
         let mut pending = vec![root.to_path_buf()];
@@ -2500,8 +2446,7 @@ mod tests {
     }
 
     /// A tree copied to a real share (`ARKE_TEST_SHARE`, a UNC path the user can write to) is
-    /// taken whole and lands as it was: big text that compresses, random bytes that don't, small
-    /// files in a subfolder. Run by hand against a test machine's share.
+    /// taken whole and lands as it was: big text that compresses, random bytes that don't, small files in a subfolder. Run by hand against a test machine's share.
     #[test]
     #[ignore = "needs a share: set ARKE_TEST_SHARE to a writable UNC folder"]
     #[expect(clippy::print_stderr, reason = "a check run by hand prints its timing")]
@@ -2617,8 +2562,7 @@ mod tests {
             output[2..4].copy_from_slice(&24u16.to_le_bytes());
             let mut overlapped = Box::<windows::Win32::System::IO::OVERLAPPED>::default();
             // SAFETY: the buffers outlive the call; `overlapped` lives as long as the handle (the
-            // request completes into it when the oplock breaks). `output` is only written then,
-            // after this returns: leaked so it outlives that too.
+            // request completes into it when the oplock breaks). `output` is only written then, after this returns: leaked so it outlives that too.
             let granted = unsafe {
                 DeviceIoControl(
                     handle,
@@ -2654,14 +2598,12 @@ mod tests {
     /// cut short by Cancel: the open is cancelled and the copy returns at once. Run by hand: it
     /// depends on how `CopyFile2` opens its source, which differs between builds. Passed on x64
     /// Windows 11 build 26300 (back within 1 s of the cancel; 15 s without it); failed on the ARM
-    /// test machine (build 28000, x64 emulated), where a plain open is cut short but
-    /// `CopyFile2`'s isn't, so the app lets go of the job instead (`op_center.rs`).
+    /// test machine (build 28000, x64 emulated), where a plain open is cut short but `CopyFile2`'s isn't, so the app lets go of the job instead (`op_center.rs`).
     #[test]
     #[ignore = "depends on the Windows build's CopyFile2: run by hand"]
     fn a_copy_stuck_opening_a_file_returns_once_cancelled() {
         let sb = Scratch::new("stuck");
-        // Big enough to report its progress as it goes, as a big file does (another way through
-        // `CopyFile2`).
+        // Big enough to report its progress as it goes, as a big file does (another way through `CopyFile2`).
         let held = sb.file(r"in\held.bin", &vec![7u8; 4 << 20]);
         sb.file(r"in\a.txt", b"a");
         let holder = HeldOplock::hold(&held);

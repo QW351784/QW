@@ -1,15 +1,13 @@
 //! GPUI tests for selecting in search results (#413, `explorer/search_select.rs`): Ctrl+A,
 //! Ctrl and Shift clicks and keys, the marquee, and the actions on a selection from several
-//! folders (delete, copy, the menu, the shelf, drag); and for opening a hit's folder from its
-//! Location (#398).
+//! folders (delete, copy, the menu, the shelf, drag); and for opening a hit's folder from its Location (#398).
 
 use gpui::{Modifiers, MouseButton, point, px};
 
 use super::*;
 use crate::shelf::ShelfStore;
 
-/// Opens `C:\s` on `fs`, searches its subfolders for `query` and waits for `count` hits, then
-/// sorts them by name so they are in a known order.
+/// Opens `C:\s` on `fs`, searches its subfolders for `query` and waits for `count` hits, then sorts them by name so they are in a known order.
 fn search<'a>(
     cx: &'a mut TestAppContext,
     fs: Arc<FakeFs>,
@@ -31,8 +29,7 @@ fn search<'a>(
     (view, cx)
 }
 
-/// Four hits with different names, in three folders: by name `a\alpha_x.txt`, `b\beta_x.txt`,
-/// `b\deep\delta_x.txt`, `gamma_x.txt`.
+/// Four hits with different names, in three folders: by name `a\alpha_x.txt`, `b\beta_x.txt`, `b\deep\delta_x.txt`, `gamma_x.txt`.
 fn four_hits() -> Arc<FakeFs> {
     let fs = FakeFs::new();
     fs.insert_dir(
@@ -55,8 +52,7 @@ const BETA: &str = r"b\beta_x.txt";
 const DELTA: &str = r"b\deep\delta_x.txt";
 const GAMMA: &str = "gamma_x.txt";
 
-/// The same name in two folders, and one more hit: `docs\report.txt`, `notes\report.txt`,
-/// `report_top.txt`.
+/// The same name in two folders, and one more hit: `docs\report.txt`, `notes\report.txt`, `report_top.txt`.
 fn same_names() -> Arc<FakeFs> {
     let fs = FakeFs::new();
     fs.insert_dir(
@@ -138,8 +134,7 @@ fn ctrl_a_selects_every_result(cx: &mut TestAppContext) {
     assert_eq!(selected(&view, cx), rest);
 }
 
-/// D#1160: Ctrl+arrows move the cursor over the results without selecting, and Ctrl+Space picks
-/// hits that aren't next to each other.
+/// D#1160: Ctrl+arrows move the cursor over the results without selecting, and Ctrl+Space picks hits that aren't next to each other.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_arrows_move_over_results_without_selecting(cx: &mut TestAppContext) {
@@ -274,8 +269,7 @@ fn copy_and_delete_a_selection_from_two_folders(cx: &mut TestAppContext) {
     assert_eq!(sorted(back), both_reports());
 }
 
-/// Right-click inside a selection from two folders keeps it: the menu is for both, the Windows
-/// menu is read for both, and a drag from either takes both.
+/// Right-click inside a selection from two folders keeps it: the menu is for both, the Windows menu is read for both, and a drag from either takes both.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_menu_and_drag_take_a_selection_from_two_folders(cx: &mut TestAppContext) {
@@ -321,8 +315,7 @@ fn the_menu_and_drag_take_a_selection_from_two_folders(cx: &mut TestAppContext) 
     let other = view.update(cx, |v, _| v.drag_paths(top));
     assert_eq!(other, [PathBuf::from(r"C:\s\report_top.txt")]);
 
-    // The command closed the menu (an Esc now would leave the search). Right-click outside the
-    // selection selects only that hit.
+    // The command closed the menu (an Esc now would leave the search). Right-click outside the selection selects only that hit.
     assert!(view.update(cx, |v, _| v.context_menu.open.is_none()));
     right_click(&view, cx, Some(top));
     assert_eq!(selected(&view, cx), ["report_top.txt"]);

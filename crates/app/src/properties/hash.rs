@@ -1,5 +1,4 @@
-//! The SHA-256 checksum the user asks for: the file is read on one thread and hashed on
-//! another, so disk and CPU work overlap.
+//! The SHA-256 checksum the user asks for: the file is read on one thread and hashed on another, so disk and CPU work overlap.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -11,8 +10,7 @@ const HASH_BUFFER: usize = 1024 * 1024;
 /// Buffers passed between the thread that reads a file and the one that hashes it.
 const HASH_BUFFERS: usize = 3;
 
-/// SHA-256 of a file, in lowercase hex; `Ok(None)` when cancelled. `progress` gets the percent
-/// read whenever it changes. Background thread.
+/// SHA-256 of a file, in lowercase hex; `Ok(None)` when cancelled. `progress` gets the percent read whenever it changes. Background thread.
 pub(super) fn hash_file(
     fs: &dyn arke_core::Fs,
     path: &Path,

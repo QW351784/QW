@@ -1,6 +1,5 @@
 //! What comes out of an archive from the internet has the mark of the web, as File Explorer gives
-//! it: every file, whatever the format and the way it is read; no folder; nothing from an archive
-//! without one.
+//! it: every file, whatever the format and the way it is read; no folder; nothing from an archive without one.
 
 use super::formats::fixture;
 use super::tree::tree_of;
@@ -52,8 +51,7 @@ fn assert_marked(archive: &Path, marked: &Path, plain: &Path, what: &str) {
     for ((path, dir, date), (_, _, plain_date)) in marked_items.iter().zip(&plain_items) {
         let want = (!dir).then(|| given_by(archive));
         assert_eq!(mark_of(path), want, "{what}: {}", path.display());
-        // A folder's date is when it was made unless the archive holds one (tar.exe sets none),
-        // and the mark is only ever written on files.
+        // A folder's date is when it was made unless the archive holds one (tar.exe sets none), and the mark is only ever written on files.
         if !dir {
             assert_eq!(date, plain_date, "{what}: the date of {}", path.display());
         }
@@ -77,8 +75,7 @@ fn many_files(path: &Path) {
     write_zip(path, &entries);
 }
 
-/// `archive`, extracted the way `take` does it into a folder `name`, once without its mark and
-/// once with it.
+/// `archive`, extracted the way `take` does it into a folder `name`, once without its mark and once with it.
 fn both_ways(
     sb: &Sandbox,
     archive: &Path,

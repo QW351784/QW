@@ -1,5 +1,4 @@
-//! Arke answering for the desktop's file manager on the session bus: the
-//! `org.freedesktop.FileManager1` interface (`file_manager.rs` is Arke asking it), which
+//! Arke answering for the desktop's file manager on the session bus: the `org.freedesktop.FileManager1` interface (`file_manager.rs` is Arke asking it), which
 //! browsers' "Show in folder", mail programs and the desktops' own tools call. The app takes the
 //! name only while "Open folders in Arke" is on, and gets each call as an [`Asked`].
 
@@ -31,8 +30,7 @@ pub enum Call {
 pub struct Asked {
     /// What to show.
     pub call: Call,
-    /// The caller's startup id: an xdg-activation token on Wayland, a startup notification id on
-    /// X11; `None` when it passed none.
+    /// The caller's startup id: an xdg-activation token on Wayland, a startup notification id on X11; `None` when it passed none.
     pub startup_id: Option<String>,
 }
 
@@ -82,8 +80,7 @@ impl FileManager {
     }
 }
 
-/// Arke's file manager object on a session bus connection of its own; it answers once the
-/// connection owns [`NAME`] ([`Self::own`]).
+/// Arke's file manager object on a session bus connection of its own; it answers once the connection owns [`NAME`] ([`Self::own`]).
 pub struct Service {
     bus: Connection,
 }
@@ -105,8 +102,7 @@ impl Service {
     /// Takes the name; whether Arke has it now or waits for it. `passing_on`: for an Arke that
     /// only passes calls on to the resident one, which gives the name up to it, and doesn't wait
     /// for it when another program has it. Otherwise it is taken from an Arke passing calls on,
-    /// and with another file manager running the request waits in the bus's queue: the name
-    /// comes to Arke when that one quits.
+    /// and with another file manager running the request waits in the bus's queue: the name comes to Arke when that one quits.
     pub fn own(&self, passing_on: bool) -> zbus::Result<bool> {
         let flags = if passing_on {
             RequestNameFlags::AllowReplacement | RequestNameFlags::DoNotQueue
@@ -130,8 +126,7 @@ impl Service {
 }
 
 /// The process that answers for the file manager now; `None` when none does (a call would start
-/// the one whose activation file the bus finds first). Asks the session bus: not for the UI
-/// thread.
+/// the one whose activation file the bus finds first). Asks the session bus: not for the UI thread.
 pub fn owner_pid() -> zbus::Result<Option<u32>> {
     let bus = Connection::session()?;
     let dbus = zbus::blocking::fdo::DBusProxy::new(&bus)?;

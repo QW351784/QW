@@ -5,12 +5,10 @@
 //! names and its placeholder. The box ([`SearchBox`]) and its keys are shared: Ctrl+F reaches it,
 //! Esc clears it and goes back to the list, Down and Enter go to the list's first item. A page whose
 //! items the box filters ([`FilterItems`], the Recycle Bin) gives the fields to match, and
-//! [`ItemFilter`] matches them: at once for a short list, in the background for a long one, as a
-//! folder's filter does, so typing never waits on it.
+//! [`ItemFilter`] matches them: at once for a short list, in the background for a long one, as a folder's filter does, so typing never waits on it.
 //!
 //! The folder list and its search results answer [`FilterPage`] too. Their box and matching are
-//! still their own (`explorer/`): the query syntax (filters, content search) and the scopes are
-//! folder things.
+//! still their own (`explorer/`): the query syntax (filters, content search) and the scopes are folder things.
 
 use std::sync::Arc;
 
@@ -46,23 +44,19 @@ pub(crate) fn bind_keys(cx: &mut App) {
 pub(crate) enum FilterTarget {
     /// Filters the page's own items ([`FilterItems`]).
     Items,
-    /// The page has nothing to filter: what is typed searches from the folder under it, with this
-    /// scope.
+    /// The page has nothing to filter: what is typed searches from the folder under it, with this scope.
     Search(Scope),
 }
 
-/// A page the search box works on. The box, its keys and the matching are shared; the page only
-/// answers these.
+/// A page the search box works on. The box, its keys and the matching are shared; the page only answers these.
 pub(crate) trait FilterPage {
-    /// What the box does here; `None` while the page can't be filtered (Ctrl+F then goes to the
-    /// folder under it).
+    /// What the box does here; `None` while the page can't be filtered (Ctrl+F then goes to the folder under it).
     fn filter_target(&self) -> Option<FilterTarget>;
     /// The scope the box names, with its icon (the Recycle Bin, a folder, This PC).
     fn search_scope(&self) -> (Icon, SharedString);
     /// The box's text while empty.
     fn search_placeholder(&self, cx: &App) -> SharedString;
-    /// The page's box, for the title row to draw and Ctrl+F to focus. `None`: the page draws its
-    /// own (the folder list).
+    /// The page's box, for the title row to draw and Ctrl+F to focus. `None`: the page draws its own (the folder list).
     fn search_box(&self) -> Option<Entity<SearchBox>>;
 }
 
@@ -73,8 +67,7 @@ pub(crate) enum SearchBoxEvent {
     Changed,
     /// Enter.
     Confirm,
-    /// The keyboard goes back to the page's list: Down (`select_first`), or Esc and × after
-    /// clearing the box.
+    /// The keyboard goes back to the page's list: Down (`select_first`), or Esc and × after clearing the box.
     ToList { select_first: bool },
 }
 
@@ -97,8 +90,7 @@ type FieldRows = Arc<[Box<[String]>]>;
 pub(crate) struct SearchBox {
     input: Entity<TextInput>,
     labels: LabelsOf,
-    /// The placeholder given to the text box last: it's only set again when the page's changes
-    /// (another language).
+    /// The placeholder given to the text box last: it's only set again when the page's changes (another language).
     placeholder: SharedString,
     _input: Subscription,
     /// The box draws what its page says (the scope, the placeholder), so it redraws when the
@@ -155,8 +147,7 @@ impl SearchBox {
 
     /// The pointer moved with a press that began while the box wasn't being typed in, in the
     /// window's title row (the tabs not in the title bar, so the page's row is the window's):
-    /// past the system's drag threshold it moves the window, as dragging a folder's search box
-    /// there does. Typing, a drag selects text instead.
+    /// past the system's drag threshold it moves the window, as dragging a folder's search box there does. Typing, a drag selects text instead.
     fn press_moved(
         &mut self,
         e: &gpui::MouseMoveEvent,
@@ -323,8 +314,7 @@ impl Render for SearchBox {
             .w_full()
             .overflow_hidden()
             .cursor_text()
-            // Whether the box was being typed in is read before the press reaches the text box,
-            // which takes the keyboard on it.
+            // Whether the box was being typed in is read before the press reaches the text box, which takes the keyboard on it.
             .capture_any_mouse_down(cx.listener(|this, e: &gpui::MouseDownEvent, window, cx| {
                 if e.button == gpui::MouseButton::Left {
                     let in_title_row = !crate::explorer::tabs_in_title_bar(cx);
@@ -344,8 +334,7 @@ impl Render for SearchBox {
                 gpui::MouseButton::Left,
                 cx.listener(|this, _: &gpui::MouseUpEvent, _, _| this.press = None),
             )
-            // A press on the magnifier or around the text: into the box (the text box takes
-            // presses on itself).
+            // A press on the magnifier or around the text: into the box (the text box takes presses on itself).
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 if std::mem::take(&mut this.moved_window) {
                     return;
@@ -378,8 +367,7 @@ impl Render for SearchBox {
 }
 
 /// A page's search box in its title row, as wide as the folder's at rest.
-/// Before a folder's title row was drawn (`workspace::title_bar`, `page_title_middle`); the box
-/// fills it.
+/// Before a folder's title row was drawn (`workspace::title_bar`, `page_title_middle`); the box fills it.
 pub(crate) fn title_slot(search: impl IntoElement) -> AnyElement {
     div()
         .flex_shrink(1.)
@@ -391,8 +379,7 @@ pub(crate) fn title_slot(search: impl IntoElement) -> AnyElement {
         .into_any_element()
 }
 
-/// A page whose own items the search box filters. The page keeps its items and their order; it
-/// gives the fields to match and shows the rows it's told to.
+/// A page whose own items the search box filters. The page keeps its items and their order; it gives the fields to match and shows the rows it's told to.
 pub(crate) trait FilterItems: FilterPage + Sized + 'static {
     /// How each field of a row matches: the name first (fuzzily, as in a folder), then the rest.
     const FIELDS: &'static [FieldMatch];
@@ -412,13 +399,11 @@ pub(crate) trait FilterItems: FilterPage + Sized + 'static {
     );
     /// Enter in the box.
     fn filter_confirm(&mut self, window: &mut Window, cx: &mut Context<Self>);
-    /// The keyboard goes from the box to the list; `select_first`: the first row is picked when
-    /// nothing is (Down).
+    /// The keyboard goes from the box to the list; `select_first`: the first row is picked when nothing is (Down).
     fn filter_to_list(&mut self, select_first: bool, window: &mut Window, cx: &mut Context<Self>);
 }
 
-/// The matching for a [`FilterItems`] page: its query, the fields it last matched, and the match
-/// running in the background.
+/// The matching for a [`FilterItems`] page: its query, the fields it last matched, and the match running in the background.
 #[derive(Default)]
 pub(crate) struct ItemFilter {
     query: String,

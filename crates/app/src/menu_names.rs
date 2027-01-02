@@ -1,6 +1,5 @@
 //! Names of files in the menu items other programs add, as in `Add to "report.zip"`: cut out of
-//! them, so an item is the same one for every file, and so what Arke keeps of a menu on disk
-//! holds no name of a file or folder the user has.
+//! them, so an item is the same one for every file, and so what Arke keeps of a menu on disk holds no name of a file or folder the user has.
 
 use std::path::Path;
 
@@ -24,8 +23,7 @@ pub(crate) fn without_quoted(label: &str) -> String {
     between(label, closing).trim().to_string()
 }
 
-/// The same for the other quotes there are. Not part of [`without_quoted`], which the commands
-/// users pinned are known by.
+/// The same for the other quotes there are. Not part of [`without_quoted`], which the commands users pinned are known by.
 fn without_other_quoted(label: &str) -> String {
     let closing = |open| match open {
         '«' => Some('»'),
@@ -50,8 +48,7 @@ fn without_other_quoted(label: &str) -> String {
     out
 }
 
-/// `label` with [`CUT`] for what is between two marks, the second of which `closing` gives for the
-/// first.
+/// `label` with [`CUT`] for what is between two marks, the second of which `closing` gives for the first.
 fn between(label: &str, closing: impl Fn(char) -> Option<char>) -> String {
     let mut out = String::with_capacity(label.len());
     let mut until: Option<char> = None;
@@ -74,8 +71,7 @@ fn between(label: &str, closing: impl Fn(char) -> Option<char>) -> String {
     out
 }
 
-/// The names `cut` looks for in the labels of a menu for `paths`: the items' own, with and without
-/// their extensions, and that of the folder they are in.
+/// The names `cut` looks for in the labels of a menu for `paths`: the items' own, with and without their extensions, and that of the folder they are in.
 pub(crate) fn of_items<'a>(paths: impl IntoIterator<Item = &'a Path>) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     let mut add = |name: Option<&std::ffi::OsStr>| {
@@ -116,8 +112,7 @@ pub(crate) fn cut(label: &str, names: &[String]) -> String {
     text.into_iter().collect::<String>().trim().to_owned()
 }
 
-/// Where `name` is in `text`, from `from` on, whatever the case, as a word of its own (`whole`) or
-/// as the start of one.
+/// Where `name` is in `text`, from `from` on, whatever the case, as a word of its own (`whole`) or as the start of one.
 fn find(text: &[char], name: &[char], from: usize, whole: bool) -> Option<usize> {
     let last = text.len().checked_sub(name.len())?;
     (from..=last).find(|&at| {
@@ -132,8 +127,7 @@ fn same(a: char, b: char) -> bool {
     a == b || a.to_lowercase().eq(b.to_lowercase())
 }
 
-/// Whether a word may end between `a` and `b`. Only plain Latin letters and digits run on:
-/// Chinese, Japanese and Korean labels have no spaces around a name.
+/// Whether a word may end between `a` and `b`. Only plain Latin letters and digits run on: Chinese, Japanese and Korean labels have no spaces around a name.
 const fn parted(a: char, b: char) -> bool {
     !(a.is_ascii_alphanumeric() && b.is_ascii_alphanumeric())
 }
@@ -146,8 +140,7 @@ mod tests {
         names.iter().map(ToString::to_string).collect()
     }
 
-    /// A label is the same for every file once the names are out of it, quoted or not, whatever
-    /// else the program made of them.
+    /// A label is the same for every file once the names are out of it, quoted or not, whatever else the program made of them.
     #[test]
     fn a_files_name_is_cut_out_of_a_label() {
         let report = names(&["report.docx", "report", "work"]);
@@ -167,8 +160,7 @@ mod tests {
         assert_eq!(cut("加入到報告.zip", &cjk), "加入到….zip");
     }
 
-    /// What is in quotes goes even when it is none of the items' names: a program may name a file
-    /// picked before ("Compare to ..."). An apostrophe is no quote.
+    /// What is in quotes goes even when it is none of the items' names: a program may name a file picked before ("Compare to ..."). An apostrophe is no quote.
     #[test]
     fn another_files_name_in_quotes_is_cut_out() {
         for (label, cut_to) in [

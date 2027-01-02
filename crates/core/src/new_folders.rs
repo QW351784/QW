@@ -1,6 +1,5 @@
 //! "New › Folders from a list": one folder name per line, edges trimmed, blank lines skipped,
-//! case-insensitive duplicates made once. One bad line rejects the whole list so nothing is
-//! created from a list with a mistake in it.
+//! case-insensitive duplicates made once. One bad line rejects the whole list so nothing is created from a list with a mistake in it.
 //!
 //! Ported from RustyFiles `rf-app/src/new_folders.rs` (MIT), using QW's Windows name validation.
 

@@ -47,8 +47,7 @@ impl World {
         path
     }
 
-    /// Answers the questions for a password with `answers`, then with none. Returns what was
-    /// asked: whether the last answer was wrong.
+    /// Answers the questions for a password with `answers`, then with none. Returns what was asked: whether the last answer was wrong.
     fn answering(&self, answers: &[&str]) -> Arc<Mutex<Vec<bool>>> {
         let asked = Arc::new(Mutex::new(Vec::new()));
         let (seen, answers) = (Arc::clone(&asked), owned(answers));
@@ -169,8 +168,7 @@ fn a_tree_is_kept_until_the_file_changes() {
     assert_eq!(world.archives.kept(), 1, "the old one is gone");
 }
 
-/// A listing tells whether the file on the disk has changed since, also after somebody else has
-/// listed it anew, and of an archive in another too.
+/// A listing tells whether the file on the disk has changed since, also after somebody else has listed it anew, and of an archive in another too.
 #[test]
 fn a_listing_knows_when_it_is_outdated() {
     let world = World::new();
@@ -202,8 +200,7 @@ fn only_the_last_few_are_kept_and_not_for_ever() {
             world.names(&place(&zip, ""));
         }
     };
-    // The oldest goes just after the last one read has answered, so it may still be there for a
-    // moment.
+    // The oldest goes just after the last one read has answered, so it may still be there for a moment.
     let until = |world: &World, most: usize| {
         let deadline = Instant::now() + Duration::from_secs(10);
         while world.archives.kept() > most {
@@ -221,8 +218,7 @@ fn only_the_last_few_are_kept_and_not_for_ever() {
     until(&world, 0);
 }
 
-/// An archive without a list of contents: the items come while it is read, each once, and whoever
-/// has enough of it isn't kept waiting.
+/// An archive without a list of contents: the items come while it is read, each once, and whoever has enough of it isn't kept waiting.
 #[test]
 fn a_compressed_tar_is_listed_as_it_is_read() {
     let world = World::new();
@@ -261,8 +257,7 @@ fn a_compressed_tar_is_listed_as_it_is_read() {
     assert_eq!(world.names(&root), ["d0", "d1"], "and read on for others");
 }
 
-/// The names of `aes.7z` are protected too: entering it asks, a wrong password asks again, and the
-/// right one is remembered.
+/// The names of `aes.7z` are protected too: entering it asks, a wrong password asks again, and the right one is remembered.
 #[test]
 fn entering_an_archive_with_hidden_names_asks_for_its_password() {
     let world = World::new();
@@ -294,8 +289,7 @@ fn saying_no_to_the_question_is_no_error_to_report() {
     assert_eq!(*asked.lock(), [false]);
 }
 
-/// The names in a protected zip are there for all to see; its files take the password, asked for
-/// once, and only by who may.
+/// The names in a protected zip are there for all to see; its files take the password, asked for once, and only by who may.
 #[test]
 fn taking_out_a_protected_file_asks_once() {
     for name in ["zipcrypto.zip", "aes.zip"] {
@@ -573,8 +567,7 @@ fn only_a_zip_on_the_disk_is_changed() {
     assert_eq!(facts.fixed, Some(Unchangeable::Nested));
 }
 
-/// A file goes into a protected zip with the zip's password or not at all; taking something away
-/// needs none.
+/// A file goes into a protected zip with the zip's password or not at all; taking something away needs none.
 #[test]
 fn a_protected_zip_takes_nothing_without_its_password() {
     let world = World::new();

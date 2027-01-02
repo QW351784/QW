@@ -5,8 +5,7 @@ use std::sync::atomic::Ordering;
 use super::*;
 use crate::fake::FakeFs;
 
-/// The items below a folder come with the changes seen since the build, and without hidden
-/// ones (or what's inside hidden folders) unless asked for.
+/// The items below a folder come with the changes seen since the build, and without hidden ones (or what's inside hidden folders) unless asked for.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn items_under_a_folder_include_changes_and_leave_out_hidden_ones() {
@@ -131,8 +130,7 @@ fn items_under_stream_and_stop_when_asked() {
     assert!(collect_under(&index, Path::new(r"C:\"), &overlay, false, &cancel).is_none());
 }
 
-/// What [`Index::items_under`] hands over below `dir`, sorted: each item's relative path with
-/// what its entry says, and the folders the index doesn't enter.
+/// What [`Index::items_under`] hands over below `dir`, sorted: each item's relative path with what its entry says, and the folders the index doesn't enter.
 fn under_sorted(
     index: &Index,
     dir: &str,
@@ -174,8 +172,7 @@ fn with_and_without_table(index: &Index) -> (Index, Index) {
 /// The children table changes the cost, nothing else: below every folder of generated trees
 /// (deep and shallow, hidden folders, links, build folders, snapshots), with and without
 /// changes since the build, in any letter case, and after the changes are merged in, the
-/// items and the folders not entered are the same through the table as through the full
-/// pass.
+/// items and the folders not entered are the same through the table as through the full pass.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -389,8 +386,7 @@ fn a_folder_is_found_through_the_table() {
 
 /// Changes go where they belong: an item inside a hidden folder stays hidden with it, a file
 /// replaced by a folder is a folder, and a folder gone since the build has nothing to list.
-/// Folders the index doesn't enter (build folders here) are handed back to be walked;
-/// snapshots aren't.
+/// Folders the index doesn't enter (build folders here) are handed back to be walked; snapshots aren't.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn items_under_follow_changes_and_name_what_is_not_indexed() {
@@ -457,8 +453,7 @@ fn items_under_follow_changes_and_name_what_is_not_indexed() {
 }
 
 /// The contents of several folders in one pass: names in any letter case find the folder,
-/// nested folders and the root work, and folders the index lacks (or holds only as a file or
-/// a link) are left out.
+/// nested folders and the root work, and folders the index lacks (or holds only as a file or a link) are left out.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn children_of_finds_each_folder_once() {

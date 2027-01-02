@@ -23,8 +23,7 @@ use windows::core::PCWSTR;
 
 use crate::windows::fileops::Com;
 
-/// The details Windows has for the file at `path`; `None` when it has none (not a media file, no
-/// property handler, or one that failed).
+/// The details Windows has for the file at `path`; `None` when it has none (not a media file, no property handler, or one that failed).
 pub fn media_details(path: &Path) -> Option<MediaDetails> {
     let _com = Com::init().ok()?;
     let w = wide(path.as_os_str());
@@ -53,8 +52,7 @@ pub fn media_details(path: &Path) -> Option<MediaDetails> {
     .map(&small)
     .find(|&rate| rate > 0)
     .unwrap_or(0);
-    // From the store opened above, like the others: the handler read the file once, so this is
-    // no more I/O.
+    // From the store opened above, like the others: the handler read the file once, so this is no more I/O.
     let details = MediaDetails::from_raw(
         small(PKEY_Video_FrameWidth),
         small(PKEY_Video_FrameHeight),

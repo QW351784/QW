@@ -1,7 +1,6 @@
 //! GPUI tests for quiet toasts (#266): finished operations say nothing (the operation center
 //! lists them), a progress toast shows only for operations that take a while, and the toasts that
-//! tell the user something they can't see otherwise stay: the Recycle Bin Undo, failures and
-//! "nothing happened" warnings.
+//! tell the user something they can't see otherwise stay: the Recycle Bin Undo, failures and "nothing happened" warnings.
 
 use std::time::Duration;
 
@@ -20,8 +19,7 @@ fn notice_toast(cx: &mut VisualTestContext) -> bool {
     cx.debug_bounds("toast-notice-action-0").is_some()
 }
 
-/// Makes the fake shell's file operations wait for a message, like a big copy. Returns the sender
-/// that lets them finish.
+/// Makes the fake shell's file operations wait for a message, like a big copy. Returns the sender that lets them finish.
 pub(super) fn hold_operations(shell: &FakeShell) -> flume::Sender<()> {
     let (tx, gate) = flume::unbounded::<()>();
     *shell.on_op.lock() = Some(Box::new(move |_| {
@@ -83,8 +81,7 @@ fn a_quick_copy_shows_no_toast_at_any_point(cx: &mut TestAppContext) {
     );
 }
 
-/// An operation still running after the delay gets the progress toast, with Cancel, which goes
-/// when it ends. Finishing says nothing.
+/// An operation still running after the delay gets the progress toast, with Cancel, which goes when it ends. Finishing says nothing.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_long_operation_shows_the_progress_toast_after_two_seconds(cx: &mut TestAppContext) {

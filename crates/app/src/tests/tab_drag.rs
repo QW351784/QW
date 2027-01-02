@@ -1,7 +1,6 @@
 //! GPUI tests for dragging tabs and folders around the sidebar: a tab dragged out of the window
 //! becomes a window of its own or moves into another one (`workspace/tabmove.rs`), files dropped
-//! on a tab go into its folder (#32), and tabs and folders dragged onto the favorites or the
-//! pinned list are added there (`workspace/pindrop.rs`).
+//! on a tab go into its folder (#32), and tabs and folders dragged onto the favorites or the pinned list are added there (`workspace/pindrop.rs`).
 
 use gpui::{ExternalPaths, FileDropEvent, Modifiers, MouseButton, Point, point, px, size};
 
@@ -86,8 +85,7 @@ pub(super) fn release_at(
 }
 
 /// A tab dragged out of the window and released becomes a window of its own there, with its
-/// history; the session then has both windows. Single window mode (on) doesn't turn it back into a
-/// tab. The only tab of a window has nothing to tear off.
+/// history; the session then has both windows. Single window mode (on) doesn't turn it back into a tab. The only tab of a window has nothing to tear off.
 #[gpui::test]
 fn dragging_a_tab_out_of_the_window_opens_it_in_a_new_window(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -152,8 +150,7 @@ fn dragging_a_tab_out_of_the_window_opens_it_in_a_new_window(cx: &mut TestAppCon
     assert_eq!(firsts, [vec![p(r"C:\a")], vec![p(r"C:\c")]]);
 }
 
-/// A tab drag whose release went to another program ends on the next move with no button down:
-/// the tab stays in its window, and no window is torn off.
+/// A tab drag whose release went to another program ends on the next move with no button down: the tab stays in its window, and no window is torn off.
 #[gpui::test]
 fn a_tab_drag_whose_release_was_lost_tears_off_nothing(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -229,8 +226,7 @@ fn a_tab_dragged_past_the_edge_is_drawn_beside_the_pointer(cx: &mut TestAppConte
     );
 }
 
-/// A tab dropped on another Arke window's tabs moves into it, between the tabs under the cursor;
-/// its first window closes with its last tab.
+/// A tab dropped on another Arke window's tabs moves into it, between the tabs under the cursor; its first window closes with its last tab.
 #[gpui::test]
 fn dropping_a_tab_on_another_windows_tabs_moves_it_there(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -282,8 +278,7 @@ fn dropping_a_tab_on_another_windows_tabs_moves_it_there(cx: &mut TestAppContext
         "the moved tab is the active one"
     );
 
-    // The last tab of the first window, dropped on the other one away from its tabs: at the end,
-    // and the first window closes.
+    // The last tab of the first window, dropped on the other one away from its tabs: at the end, and the first window closes.
     start_tab_drag(cx, "tab-0");
     release_at(cx, origin + point(px(700.), px(500.)), Modifiers::none());
     let windows = workspaces(cx);
@@ -429,8 +424,7 @@ fn left_edge(cx: &mut VisualTestContext, tile: &'static str) -> Point<gpui::Pixe
 }
 
 /// A folder dragged from the list onto the edge of a tile is added to the favorites there, with
-/// a mark showing where; its middle still drops into the tile's folder. A tab dropped on a tile
-/// adds its folder. Files are not added.
+/// a mark showing where; its middle still drops into the tile's folder. A tab dropped on a tile adds its folder. Files are not added.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn folders_and_tabs_dragged_onto_the_favorites_are_added_where_the_mark_shows(
@@ -603,8 +597,7 @@ fn folders_from_explorer_dropped_on_the_favorites_are_added(cx: &mut TestAppCont
     assert_eq!(favorites(cx).map(|f| f.len()), Some(2));
 }
 
-/// A folder dragged onto the "Pinned" heading goes first in the list; onto the lower edge of a
-/// pinned row, below it.
+/// A folder dragged onto the "Pinned" heading goes first in the list; onto the lower edge of a pinned row, below it.
 #[gpui::test]
 fn folders_dragged_onto_the_pinned_list_are_pinned_there(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -646,8 +639,7 @@ fn folders_dragged_onto_the_pinned_list_are_pinned_there(cx: &mut TestAppContext
     assert_eq!(favorites(cx), Some(vec![p(r"C:\a")]));
 }
 
-/// Starts a drag of `paths` from Explorer at `at` and moves it a little, so the favorites report
-/// where it would go in.
+/// Starts a drag of `paths` from Explorer at `at` and moves it a little, so the favorites report where it would go in.
 fn explorer_drag(cx: &mut VisualTestContext, paths: &[&str], at: Point<gpui::Pixels>) {
     let paths = ExternalPaths(paths.iter().map(|p| PathBuf::from(*p)).collect());
     cx.simulate_event(FileDropEvent::Entered {
@@ -664,8 +656,7 @@ fn explorer_move(cx: &mut VisualTestContext, at: Point<gpui::Pixels>) {
     cx.run_until_parked();
 }
 
-/// Waits, without moving the drag, until the hover check has answered "no folders": the
-/// insertion mark and the "Add to favorites" slot are both gone.
+/// Waits, without moving the drag, until the hover check has answered "no folders": the insertion mark and the "Add to favorites" slot are both gone.
 fn wait_for_no_mark(cx: &mut VisualTestContext) {
     let deadline = Instant::now() + Duration::from_secs(20);
     loop {
@@ -684,8 +675,7 @@ fn wait_for_no_mark(cx: &mut VisualTestContext) {
 }
 
 /// Files dragged in from Explorer are not favorites. Dropped on the edge of a tile they are moved
-/// into its folder as on its middle, during the drop: before the hover check has answered, or once
-/// it has shown there is no folder among them.
+/// into its folder as on its middle, during the drop: before the hover check has answered, or once it has shown there is no folder among them.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn files_from_explorer_dropped_on_a_tile_edge_go_into_it(cx: &mut TestAppContext) {
@@ -782,8 +772,7 @@ fn files_from_explorer_dropped_on_a_pinned_row_edge_go_into_it(cx: &mut TestAppC
 }
 
 /// Folders from Explorer keep their insertion mark after the check and are added where it shows.
-/// Among files they aren't added: the drop at the edge goes into the tile's folder, as on its
-/// middle (the drop policy adds only when every item is a folder).
+/// Among files they aren't added: the drop at the edge goes into the tile's folder, as on its middle (the drop policy adds only when every item is a folder).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn folders_from_explorer_dropped_on_a_tile_edge_are_still_added(cx: &mut TestAppContext) {

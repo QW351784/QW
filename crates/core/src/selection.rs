@@ -1,5 +1,4 @@
-//! Multi-selection. Tracks selected names, so re-sorting, watcher deltas and filtering
-//! never shift the selection onto other items.
+//! Multi-selection. Tracks selected names, so re-sorting, watcher deltas and filtering never shift the selection onto other items.
 //!
 //! - `cursor`: keyboard cursor (last touched item); arrow keys move from here.
 //! - `anchor`: start of a Shift range selection.
@@ -13,8 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use crate::entry::Entry;
 
 /// Source of [`Selection::revision`] values, shared by every selection: a selection replaced by
-/// a new one (`Selection::default()`) never comes back with a number an earlier state had, so a
-/// cache keyed on the revision can't mistake one for the other.
+/// a new one (`Selection::default()`) never comes back with a number an earlier state had, so a cache keyed on the revision can't mistake one for the other.
 static REVISIONS: AtomicU64 = AtomicU64::new(1);
 
 /// Selected names plus keyboard cursor and range anchor (see the module docs).
@@ -45,8 +43,7 @@ fn same_ignoring_case(a: &str, b: &str) -> bool {
 impl Selection {
     /// Changes whenever the selection does (names, cursor or anchor), so what is derived from it
     /// (e.g. the selection's total size) can be kept until then. Two selections with the same
-    /// revision are the same: values are unique across all selections, and a clone keeps its
-    /// original's until either changes.
+    /// revision are the same: values are unique across all selections, and a clone keeps its original's until either changes.
     pub const fn revision(&self) -> u64 {
         self.revision
     }
@@ -148,16 +145,14 @@ impl Selection {
         changed
     }
 
-    /// Sets cursor and anchor without changing the selection (e.g. pre-pointing at a folder after
-    /// navigation).
+    /// Sets cursor and anchor without changing the selection (e.g. pre-pointing at a folder after navigation).
     pub fn set_cursor_name(&mut self, name: Option<Arc<str>>) {
         self.anchor.clone_from(&name);
         self.cursor = name;
         self.bump_revision();
     }
 
-    /// Takes the cursor off the items (it went to a row that isn't one). The selection and the
-    /// anchor stay, so a range can go on past that row.
+    /// Takes the cursor off the items (it went to a row that isn't one). The selection and the anchor stay, so a range can go on past that row.
     pub fn leave_cursor(&mut self) {
         if self.cursor.take().is_some() {
             self.bump_revision();
@@ -169,8 +164,7 @@ impl Selection {
         self.cursor.as_ref()
     }
 
-    /// Cursor position in the list. `hint` is the last known position, checked before a linear
-    /// scan.
+    /// Cursor position in the list. `hint` is the last known position, checked before a linear scan.
     pub fn cursor_index(&self, entries: &[Entry], hint: Option<usize>) -> Option<usize> {
         position(entries, self.cursor.as_deref()?, hint)
     }
@@ -196,8 +190,7 @@ impl Selection {
         self.bump_revision();
     }
 
-    /// Ctrl+arrow: puts the cursor on `ix` and leaves the selection and the range anchor as they
-    /// are.
+    /// Ctrl+arrow: puts the cursor on `ix` and leaves the selection and the range anchor as they are.
     pub fn move_cursor(&mut self, entries: &[Entry], ix: usize) {
         let Some(entry) = entries.get(ix) else { return };
         self.cursor = Some(Arc::clone(&entry.name));
@@ -234,8 +227,7 @@ impl Selection {
         self.bump_revision();
     }
 
-    /// "Invert selection" (#879): selects the items of `entries` that aren't selected and
-    /// deselects the ones that are. The cursor and anchor stay.
+    /// "Invert selection" (#879): selects the items of `entries` that aren't selected and deselects the ones that are. The cursor and anchor stay.
     pub fn invert(&mut self, entries: &[Entry]) {
         let rest: HashSet<Arc<str>> = entries
             .iter()
@@ -261,8 +253,7 @@ impl Selection {
     }
 
     /// Keeps only items in `entries` (the list on screen, e.g. after a filter), dropping the cursor
-    /// and range anchor too when their item isn't there. Nothing hidden stays selected, so actions
-    /// on the selection can't reach an item the user can't see.
+    /// and range anchor too when their item isn't there. Nothing hidden stays selected, so actions on the selection can't reach an item the user can't see.
     pub fn retain_visible(&mut self, entries: &[Entry]) {
         if self.names.is_empty() && self.cursor.is_none() && self.anchor.is_none() {
             return;
@@ -446,8 +437,7 @@ mod tests {
         assert_eq!(sel.revision(), before);
     }
 
-    /// Invert selection: what was selected isn't, the rest is, and a name the list no longer
-    /// has drops out.
+    /// Invert selection: what was selected isn't, the rest is, and a name the list no longer has drops out.
     #[test]
     fn invert_swaps_selected_and_unselected() {
         let list = entries(&["a", "b", "c", "d"]);

@@ -8,8 +8,7 @@
 //! it. Others watch the drives for a folder of that name to turn up. Either way the folder has to
 //! go through the shell's copy engine, from where the program put it (the hook knows it by that
 //! path), into the folder it was let go on, before the drop returns. Arke's own transfer, run after
-//! the drop, told them nothing: they said they couldn't tell where it was dropped, and an empty
-//! folder was left there.
+//! the drop, told them nothing: they said they couldn't tell where it was dropped, and an empty folder was left there.
 //!
 //! A drop is taken for one by what it carries, whatever program it comes from: nothing but empty
 //! folders, at most [`MOST`], from a program that doesn't let shortcuts be made to them (File
@@ -40,8 +39,7 @@ const MOST: usize = 16;
 /// it takes milliseconds; one that hangs mustn't hold Arke's window longer than this.
 const PATIENCE: Duration = Duration::from_secs(10);
 
-/// What `SHFileOperationW` answers when a copy hook cancelled the copy: `ERROR_CANCELLED`, and
-/// the older `DE_OPCANCELLED`.
+/// What `SHFileOperationW` answers when a copy hook cancelled the copy: `ERROR_CANCELLED`, and the older `DE_OPCANCELLED`.
 const CANCELLED: [i32; 2] = [1223, 0x75];
 
 /// Copies of placeholders: what was copied, and into which folder.
@@ -50,13 +48,11 @@ type Copies = Vec<(Vec<PathBuf>, PathBuf)>;
 
 #[cfg(test)]
 thread_local! {
-    /// Tests: the copies of placeholders asked for on this thread, while they are recorded instead
-    /// of made.
+    /// Tests: the copies of placeholders asked for on this thread, while they are recorded instead of made.
     static RECORDED: RefCell<Option<Copies>> = const { RefCell::new(None) };
 }
 
-/// Tests: the copies of placeholders asked for on this thread are recorded instead of made, from
-/// now on.
+/// Tests: the copies of placeholders asked for on this thread are recorded instead of made, from now on.
 #[cfg(test)]
 pub(crate) fn record_placeholder_copies() {
     RECORDED.with(|recorded| *recorded.borrow_mut() = Some(Vec::new()));
@@ -79,8 +75,7 @@ struct Copied {
     code: i32,
     /// The engine says it skipped or cancelled something: a copy hook turned a folder down.
     aborted: bool,
-    /// How many of the folders are in the folder they were let go on afterwards; a copy hook took
-    /// the others.
+    /// How many of the folders are in the folder they were let go on afterwards; a copy hook took the others.
     landed: usize,
 }
 
@@ -97,8 +92,7 @@ enum Looked {
 /// When the dropped `paths` are a program's placeholders (see the module docs), copies them into
 /// `dest` through the shell's copy engine, and returns once that is done, at most [`PATIENCE`]
 /// later. `None` when they aren't: the drop goes on as any other. UI thread, while the drop is
-/// handled, since the program looks for the answer as soon as the drop returns; the disk is only
-/// looked at on a thread of its own.
+/// handled, since the program looks for the answer as soon as the drop returns; the disk is only looked at on a thread of its own.
 pub(crate) fn copy_placeholders(paths: &[PathBuf], dest: &Path) -> Option<Result<(), ShellError>> {
     if paths.is_empty() || paths.len() > MOST {
         return None;
@@ -174,8 +168,7 @@ fn all_empty_folders(paths: &[PathBuf]) -> bool {
 
 /// Copies `sources` into `dest` with `SHFileOperationW`, whose engine asks each folder's copy
 /// hooks first, and waits for it. The paths go as they were dropped: a hook knows its folder by
-/// that very path. No window and no question (the folders are empty, so nothing can be replaced);
-/// a name taken gets a new one. A thread of its own.
+/// that very path. No window and no question (the folders are empty, so nothing can be replaced); a name taken gets a new one. A thread of its own.
 fn copy_through_shell(sources: &[PathBuf], dest: &Path) -> Copied {
     // Both are lists, which end with a second NUL.
     let mut from: Vec<u16> = sources.iter().flat_map(wide).collect();
@@ -216,8 +209,7 @@ fn copy_through_shell(sources: &[PathBuf], dest: &Path) -> Copied {
 mod tests {
     use super::*;
 
-    /// Only empty folders are placeholders: not a folder that holds something, a file, or what
-    /// isn't there.
+    /// Only empty folders are placeholders: not a folder that holds something, a file, or what isn't there.
     #[test]
     fn only_empty_folders_are_placeholders() {
         let base = tempfile::tempdir().unwrap();
@@ -232,8 +224,7 @@ mod tests {
     }
 
     /// The shell's copy has put the folder where it was let go by the time it returns, for a
-    /// program that watches for it to turn up there, and leaves the program's own where it was.
-    /// Done again where the name is taken, it replaces nothing.
+    /// program that watches for it to turn up there, and leaves the program's own where it was. Done again where the name is taken, it replaces nothing.
     #[test]
     fn the_shells_copy_is_there_when_it_returns() {
         let base = tempfile::tempdir().unwrap();

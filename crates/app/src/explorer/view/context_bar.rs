@@ -1,6 +1,5 @@
 //! The pane row's controls: the search box the top bar places, and the context bar's folder and
-//! selection actions, view switcher, Copy/Move to the other pane, what folds into "⋯", and the
-//! info text about the folder or selection.
+//! selection actions, view switcher, Copy/Move to the other pane, what folds into "⋯", and the info text about the folder or selection.
 
 use rust_i18n::t;
 use std::path::{Path, PathBuf};
@@ -64,8 +63,7 @@ impl Explorer {
         let focused = state == layout::SearchBox::Typing;
         let active = !self.query.is_empty() || self.search.mode || self.search.waiting.is_some();
         let collapsed = !in_path && width <= theme::h_ctl();
-        // Not in use but holding text: it shows from its start and ends in "…"; the tooltip has
-        // all of it.
+        // Not in use but holding text: it shows from its start and ends in "…"; the tooltip has all of it.
         let summary = !focused && !collapsed && !self.query.is_empty();
         // The text after the tokens, and a sum when that text is arithmetic (`calc.rs`).
         let typed_text = self.filter_input.read(cx).text().to_owned();
@@ -190,10 +188,8 @@ impl Explorer {
             .when(!in_path, |d| d.flex_none().w(width).min_w(theme::h_ctl()))
             .child(filter_box)
             // While the box has focus, the scope strip shows below (this folder / subfolders / this
-            // PC). It collapses once typing starts so it doesn't cover the list (Alt+Down or the
-            // scope chip reopens it).
-            // Not while the box's edit menu is open (right-click on the empty box): the menu is
-            // what was asked for.
+            // PC). It collapses once typing starts so it doesn't cover the list (Alt+Down or the scope chip reopens it).
+            // Not while the box's edit menu is open (right-click on the empty box): the menu is what was asked for.
             .when(
                 focused
                     && !self.panel.dismissed
@@ -234,8 +230,7 @@ impl Explorer {
             .child(self.info_probe())
             .flex()
             .min_w_0()
-            // Squeezed past its buttons (a small window at a large scale): cut off, rather than
-            // drawn over the view buttons.
+            // Squeezed past its buttons (a small window at a large scale): cut off, rather than drawn over the view buttons.
             .overflow_hidden()
             .items_center()
             .gap(theme::s_4())
@@ -263,8 +258,7 @@ impl Explorer {
             .is_some_and(|here| self.fixed_archive(here).is_some())
     }
 
-    /// What the device the folder shown is on said it allows there (#737); `None` off devices,
-    /// and before it was asked.
+    /// What the device the folder shown is on said it allows there (#737); `None` off devices, and before it was asked.
     fn device_allows_here(&self) -> Option<Access> {
         let here = self.current_path()?;
         crate::remote_shell::device_allows(&self.services.remotes, here)
@@ -293,8 +287,7 @@ impl Explorer {
         }
     }
 
-    /// The pane bar's actions drawn now, before the user's arrangement leaves any out: the
-    /// selection's, or paste and new folder.
+    /// The pane bar's actions drawn now, before the user's arrangement leaves any out: the selection's, or paste and new folder.
     pub(in crate::explorer) fn actions_present(&self) -> Vec<Item> {
         if !self.search.mode && !self.selection.is_empty() {
             let mut items: Vec<Item> = self.selection_acts().map(Act::item).collect();
@@ -308,8 +301,7 @@ impl Explorer {
             .collect()
     }
 
-    /// The folder's info that never folds: the comparison's chip, paste and new folder (in the
-    /// order arranged, unless hidden), measured for the row (#474).
+    /// The folder's info that never folds: the comparison's chip, paste and new folder (in the order arranged, unless hidden), measured for the row (#474).
     fn render_folder_buttons(&self, compact: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let (can_paste, can_new) = self.folder_buttons();
         let mut buttons: Vec<AnyElement> = Vec::new();
@@ -332,8 +324,7 @@ impl Explorer {
                     ),
                     cx,
                 )),
-                // Regular button, not accent: new folder isn't common enough to be the loudest
-                // thing on screen.
+                // Regular button, not accent: new folder isn't common enough to be the loudest thing on screen.
                 Item::NewFolder if can_new => buttons.push(self.bar_item(
                     Item::NewFolder,
                     action_button(
@@ -368,8 +359,7 @@ impl Explorer {
     /// the hidden ones (`layout.rs`). Sort, the switcher and the dual pane toggles fold as `fold`
     /// says (#474): the switcher gives way to the view options button alone, Sort and the toggles
     /// move into "⋯" (the selection's, or one here with nothing selected), which stays first. The
-    /// preview and split toggles never fold; they are measured with the rest
-    /// ([`Self::row_layout`] counts them in).
+    /// preview and split toggles never fold; they are measured with the rest ([`Self::row_layout`] counts them in).
     pub(in crate::explorer) fn render_view_controls(
         &self,
         fold: &RowLayout,
@@ -378,8 +368,7 @@ impl Explorer {
     ) -> impl IntoElement {
         let bar = &self.display.bar;
         // Split panes are half width: the switcher is always folded into the view options button
-        // there (the flyout has the same choices), leaving room for Copy to/Move to. Hidden, View
-        // options stands in for it too.
+        // there (the flyout has the same choices), leaving room for Copy to/Move to. Hidden, View options stands in for it too.
         let switcher = fold.switcher() && !self.pane.split && bar.shows(Item::View);
         let mut tools: Vec<AnyElement> = Vec::new();
         if fold.tools_more() {
@@ -448,11 +437,9 @@ impl Explorer {
         .id("view-tools")
     }
 
-    /// Details, List, Icons, Columns and the photo wall, with the view options flyout's chevron at
-    /// the end.
+    /// Details, List, Icons, Columns and the photo wall, with the view options flyout's chevron at the end.
     fn render_view_switcher(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // The shared segmented control, as the search scope strip: a recessed track with the
-        // current view raised in it.
+        // The shared segmented control, as the search scope strip: a recessed track with the current view raised in it.
         crate::components::Segmented::new()
             .into_div()
             .debug_selector(|| "view-switcher".to_owned())
@@ -577,8 +564,7 @@ impl Explorer {
         .into_any_element()
     }
 
-    /// The selection's buttons in the order they move into "⋯" ([`hide_order`]): of items in an
-    /// archive that can't be changed, only the ones that leave it alone.
+    /// The selection's buttons in the order they move into "⋯" ([`hide_order`]): of items in an archive that can't be changed, only the ones that leave it alone.
     fn selection_acts(&self) -> impl Iterator<Item = Act> + use<> {
         let fixed = self.in_fixed_archive();
         let allows = self.device_allows_here();
@@ -597,8 +583,7 @@ impl Explorer {
     }
 
     /// One of the selection's regular buttons: Open, Cut, Copy, Rename or Delete. Next to Copy
-    /// to/Move to there are no Open, Cut, Copy and Rename buttons: Enter, Ctrl+X, Ctrl+C, F2 and
-    /// the context menu still work.
+    /// to/Move to there are no Open, Cut, Copy and Rename buttons: Enter, Ctrl+X, Ctrl+C, F2 and the context menu still work.
     #[expect(
         clippy::unused_self,
         reason = "called like the pane bar's other parts, on the pane"
@@ -662,8 +647,7 @@ impl Explorer {
     }
 
     /// The widths the selection's layouts are made of (see [`fold`]), from the tokens they are
-    /// drawn with: the buttons in `order` and, in split view (`peer`), what Copy to/Move to's
-    /// labels add.
+    /// drawn with: the buttons in `order` and, in split view (`peer`), what Copy to/Move to's labels add.
     fn selection_parts(
         &self,
         order: &[Act],
@@ -738,8 +722,7 @@ impl Explorer {
         let bar = &self.display.bar;
         // A toggle (synchronized browsing, compare, preview, split): 28 px, and the gap before it.
         let toggle = theme::s_6() * 2. + theme::icon() + theme::s_4();
-        // Synchronized browsing and compare (the last pane of a split tab), unless hidden. A
-        // pinned tab has no synchronized browsing.
+        // Synchronized browsing and compare (the last pane of a split tab), unless hidden. A pinned tab has no synchronized browsing.
         let toggles = if self.pane.pair_toggles {
             let sync = self.pane.syncable && bar.shows(Item::Sync);
             let n = u8::from(sync) + u8::from(bar.shows(Item::Compare));
@@ -753,8 +736,7 @@ impl Explorer {
         // The view options button: padding, the view's icon, a gap and the chevron.
         let view = theme::s_6() * 2. + theme::icon() + theme::s_2() + theme::icon_sm();
         let parts = RowParts {
-            // Padding, Details, List, Icons, Columns and Photos, the chevron, 2 px apart; View
-            // options alone in a split pane or with the switcher hidden.
+            // Padding, Details, List, Icons, Columns and Photos, the chevron, 2 px apart; View options alone in a split pane or with the switcher hidden.
             switcher: f32::from(
                 (if self.pane.split || !bar.shows(Item::View) {
                     view
@@ -821,8 +803,7 @@ impl Explorer {
         px(self.path_bar_share())
     }
 
-    /// Tests: the pane row's slots and what its layout was decided from, to say why a row came
-    /// out as it did.
+    /// Tests: the pane row's slots and what its layout was decided from, to say why a row came out as it did.
     #[cfg(test)]
     pub(crate) fn row_debug_for_test(&self) -> String {
         format!(
@@ -835,21 +816,18 @@ impl Explorer {
     }
 
     /// Records the width of the pane row's info (the folder's or the selection's buttons) for
-    /// [`Self::row_layout`], drawing once more when it changed, as the path bar's slot does
-    /// (they change together, so this adds no frame of its own).
+    /// [`Self::row_layout`], drawing once more when it changed, as the path bar's slot does (they change together, so this adds no frame of its own).
     fn info_probe(&self) -> impl IntoElement + use<> {
         slot_probe(&self.row_slots.info)
     }
 
-    /// Records the width of the view tools that fold ("⋯", Sort, the view switcher or button) for
-    /// [`Self::row_layout`], as [`Self::info_probe`] does.
+    /// Records the width of the view tools that fold ("⋯", Sort, the view switcher or button) for [`Self::row_layout`], as [`Self::info_probe`] does.
     fn tools_probe(&self) -> impl IntoElement + use<> {
         slot_probe(&self.row_slots.tools)
     }
 
     /// The selection's "⋯" or the view tools' was pressed: the menu it opens has what the row
-    /// folded into it. The selection's menu gets "Sort by" while Sort is folded (#474); the
-    /// folder's background menu has it anyway.
+    /// folded into it. The selection's menu gets "Sort by" while Sort is folded (#474); the folder's background menu has it anyway.
     pub(super) fn open_more_menu(
         &mut self,
         position: gpui::Point<Pixels>,
@@ -935,8 +913,7 @@ impl Explorer {
     /// one). A folder takes drops itself, and so does a zip, into it (#1490). A file inside a
     /// folder expanded in the list passes them to that folder, which is where it sits (#260):
     /// dropped on the folder's own file, a file stays put instead of moving up a level. Other
-    /// files take none (the list's folder does). Among search results only a folder or a zip
-    /// found takes them; nothing else there does.
+    /// files take none (the list's folder does). Among search results only a folder or a zip found takes them; nothing else there does.
     pub(in crate::explorer) fn drop_dir(&self, ix: usize) -> Option<(PathBuf, bool)> {
         if self.search.mode {
             let (path, is_dir) = self.path_at(ix)?;
@@ -972,14 +949,12 @@ impl Explorer {
             .then(|| DropPlace::program(model.path.join(&*entry.name), Self::drop_tab(cx)))
     }
 
-    /// Total size of the selection: its files, and its folders whose size is known. Skipped
-    /// when too many are selected (see [`Self::selection_totals`]).
+    /// Total size of the selection: its files, and its folders whose size is known. Skipped when too many are selected (see [`Self::selection_totals`]).
     pub(crate) fn selected_size(&self) -> Option<u64> {
         self.selection_totals()?.size
     }
 
-    /// What the status row under the list says about the folder or the search: the item
-    /// count and the like (`explorer/status_chip.rs`).
+    /// What the status row under the list says about the folder or the search: the item count and the like (`explorer/status_chip.rs`).
     pub(crate) fn info_parts(&self, cx: &App) -> Vec<String> {
         let mut parts: Vec<String> = Vec::new();
         if self.search.global {
@@ -1098,8 +1073,7 @@ impl Act {
         }
     }
 
-    /// The regular button an item of the arrangement is; `None` for Copy to/Move to (drawn
-    /// together) and the folder's buttons.
+    /// The regular button an item of the arrangement is; `None` for Copy to/Move to (drawn together) and the folder's buttons.
     const fn of(item: Item) -> Option<Self> {
         Some(match item {
             Item::Open => Self::Open,
@@ -1114,8 +1088,7 @@ impl Act {
 
 /// The selection's buttons in the order they move into "⋯" as the pane row narrows (#528), the
 /// least used first: Open (Enter and a double click do it), Rename (F2), Cut, Copy, and Delete
-/// last. In split view Copy to/Move to the other side take the place of Open, Cut, Copy and
-/// Rename; Move to goes before Copy to, as Cut goes before Copy.
+/// last. In split view Copy to/Move to the other side take the place of Open, Cut, Copy and Rename; Move to goes before Copy to, as Cut goes before Copy.
 const fn hide_order(peer: bool, count: usize) -> &'static [Act] {
     match (peer, count) {
         (true, _) => &[Act::MoveToPeer, Act::CopyToPeer, Act::Delete],
@@ -1125,16 +1098,14 @@ const fn hide_order(peer: bool, count: usize) -> &'static [Act] {
 }
 
 /// "⋯", for what the pane row has no room for (`id`: the selection's, or the view tools' with
-/// nothing selected): it opens the selection's context menu under it, or the folder's, which
-/// have them all (see [`Explorer::open_more_menu`]).
+/// nothing selected): it opens the selection's context menu under it, or the folder's, which have them all (see [`Explorer::open_more_menu`]).
 fn more_button(id: &'static str, cx: &mut Context<Explorer>) -> impl IntoElement + use<> {
     crate::components::IconButton::new(id, Icon::More, t!("sel.more"))
         .size(crate::components::IconButtonSize::Medium)
         .quiet()
         .into_div()
         .tooltip_below(t!("sel.more").to_string())
-        // A screen reader's Enter and the keyboard in the pane row: opens where Shift+F10 would
-        // (#322).
+        // A screen reader's Enter and the keyboard in the pane row: opens where Shift+F10 would (#322).
         .a11y_on_click(open_selection_menu(cx.entity().downgrade()))
         .toolbar_menu(id, open_selection_menu(cx.entity().downgrade()))
         // Opens on press, like the other menus.
@@ -1160,8 +1131,7 @@ fn open_selection_menu(
     }
 }
 
-/// Records the width of the element it's drawn in into `slot`, drawing once more on the next
-/// frame when it changed: a refresh while drawing is dropped (#528).
+/// Records the width of the element it's drawn in into `slot`, drawing once more on the next frame when it changed: a refresh while drawing is dropped (#528).
 fn slot_probe(slot: &super::super::path_bar::SlotWidth) -> impl IntoElement + use<> {
     let slot = Rc::clone(slot);
     gpui::canvas(
@@ -1243,8 +1213,7 @@ fn split_button(
         t!("ctx.split_on")
     };
     crate::components::Toggle::new(
-        // Different ids per state so the old tooltip ("Split into two panes") doesn't linger
-        // after the click.
+        // Different ids per state so the old tooltip ("Split into two panes") doesn't linger after the click.
         if split { "toggle-split-off" } else { "toggle-split" },
         Icon::Split,
         label.clone(),

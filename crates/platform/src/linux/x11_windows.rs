@@ -1,13 +1,11 @@
 //! What a program may ask of its own windows under X11, through the window manager's protocol
 //! (EWMH): move and resize one, take it out of the maximized state, read the order the windows
 //! are stacked in. Each call opens a connection of its own to the X server, as these are asked
-//! rarely (a window placed as it opens, a button pressed, an API request) and GPUI's connection
-//! belongs to its event loop.
+//! rarely (a window placed as it opens, a button pressed, an API request) and GPUI's connection belongs to its event loop.
 //!
 //! Wayland has none of this: its protocol gives a client no way to place a window, restore it
 //! for itself or see other windows, so the app finds no window handle there to ask these for.
-//! Raising a window needs nothing here: GPUI sends `_NET_ACTIVE_WINDOW` itself when a window is
-//! activated.
+//! Raising a window needs nothing here: GPUI sends `_NET_ACTIVE_WINDOW` itself when a window is activated.
 
 use x11rb::connection::Connection as _;
 use x11rb::protocol::xproto::{
@@ -97,8 +95,7 @@ pub fn screen_size() -> Option<(u32, u32)> {
     Some((u32::from(geometry.width), u32::from(geometry.height)))
 }
 
-/// The windows the window manager manages, front to back (`_NET_CLIENT_LIST_STACKING`, which
-/// lists them bottom to top); none when it keeps no such list.
+/// The windows the window manager manages, front to back (`_NET_CLIENT_LIST_STACKING`, which lists them bottom to top); none when it keeps no such list.
 pub fn front_to_back() -> Vec<u32> {
     let Some(server) = Server::connect() else {
         return Vec::new();

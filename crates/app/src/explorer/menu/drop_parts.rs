@@ -1,6 +1,5 @@
 //! The folder's own items in the drop menu: what its drag-and-drop handlers add, as File Explorer
-//! adds them to the menu of a drop with the right button (an archiver's "Extract here", a link
-//! tool's "Drop as hardlink").
+//! adds them to the menu of a drop with the right button (an archiver's "Extract here", a link tool's "Drop as hardlink").
 //!
 //! The handlers (`shellex\DragDropHandlers`) are third-party shell extensions, so they are found,
 //! loaded and run only in the menu host (`shell_host.rs`, `platform/src/windows/menu.rs`), each
@@ -9,8 +8,7 @@
 //! another program's, whose drag is over by the time the menu shows. Arke's own items (move, copy,
 //! shortcuts) show at once; each handler's rows follow, after a separator and in the folder's
 //! order, as it answers, drawn like Arke's own rows. A handler that adds nothing adds no row.
-//! Virtual files, servers, phones and archives get none: the shell has nothing there to hand a
-//! handler.
+//! Virtual files, servers, phones and archives get none: the shell has nothing there to hand a handler.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -27,8 +25,7 @@ use crate::shell::{ShellError, ShellMenu};
 pub(crate) type DropPartResult = Result<(ShellMenu, Duration), ShellError>;
 
 impl Explorer {
-    /// The drop menu `menu` is about to show for `drop`: reads, in the menu host, what the
-    /// drag-and-drop handlers of the folder dropped on add.
+    /// The drop menu `menu` is about to show for `drop`: reads, in the menu host, what the drag-and-drop handlers of the folder dropped on add.
     pub(super) fn request_drop_parts(&self, menu: &mut ContextMenu, drop: &PendingDrop) {
         let Some(dest) = drop.dest.clone() else {
             return;
@@ -72,8 +69,7 @@ impl Explorer {
         });
     }
 
-    /// One drag-and-drop handler's menu is in: its rows go in the drop menu if that is still
-    /// open, else it is let go.
+    /// One drag-and-drop handler's menu is in: its rows go in the drop menu if that is still open, else it is let go.
     pub(super) fn handle_drop_part(
         &mut self,
         request: u64,
@@ -105,8 +101,7 @@ impl Explorer {
             .map(|e| MenuEntry::from_shell_in(e, &[], Some(part.session)))
             .collect();
         without_pins(&mut rows);
-        // Kept with the menu's other Windows menus, so it is let go with them; its rows are the
-        // drop menu's own (not a pinned command's source).
+        // Kept with the menu's other Windows menus, so it is let go with them; its rows are the drop menu's own (not a pinned command's source).
         menu.parts.push((part.session, Vec::new()));
         if rows.iter().all(|row| matches!(row, MenuEntry::Separator)) {
             return;
@@ -118,8 +113,7 @@ impl Explorer {
 
 impl ContextMenu {
     /// Puts the `rows` of the drag-and-drop handler at `order` in the folder's list in, among the
-    /// other handlers' rows by that order: after Arke's own items and a separator, before the
-    /// separator above Cancel.
+    /// other handlers' rows by that order: after Arke's own items and a separator, before the separator above Cancel.
     fn add_drop_rows(&mut self, order: usize, rows: Vec<MenuEntry>) {
         // Arke's items, then [separator, handlers' rows], then the separator and Cancel.
         let Some(cancel_line) = self.entries.len().checked_sub(2) else {
@@ -143,8 +137,7 @@ impl ContextMenu {
         self.insert_rows(start + before, rows);
     }
 
-    /// Inserts `rows` in the top level at `at`, keeping the open submenu and the highlight on
-    /// the rows they were on.
+    /// Inserts `rows` in the top level at `at`, keeping the open submenu and the highlight on the rows they were on.
     fn insert_rows(&mut self, at: usize, rows: Vec<MenuEntry>) {
         let n = rows.len();
         let after = self.entries.split_off(at);
@@ -211,8 +204,7 @@ mod tests {
         )
     }
 
-    /// The handlers' rows go between Arke's items and Cancel, after a separator of their own, in
-    /// the folder's order of the handlers whatever order they answer in.
+    /// The handlers' rows go between Arke's items and Cancel, after a separator of their own, in the folder's order of the handlers whatever order they answer in.
     #[gpui::test]
     fn handler_rows_follow_arkes_items_in_the_folders_order(cx: &mut gpui::TestAppContext) {
         let mut menu = cx.update(|cx| {

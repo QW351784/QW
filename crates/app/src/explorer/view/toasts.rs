@@ -57,15 +57,13 @@ pub(in crate::explorer) fn bind_keys(cx: &mut App) {
     ]);
 }
 
-/// The keyboard's way to the error toast (#795): its buttons' focus handles, and whether the
-/// error just shown takes the keyboard.
+/// The keyboard's way to the error toast (#795): its buttons' focus handles, and whether the error just shown takes the keyboard.
 ///
 /// An operation that fails while the keyboard is in the file list (Delete on a file in use) puts
 /// the keyboard on the toast, on Retry (or Sign in) when it offers one and Close otherwise, as
 /// File Explorer's "File In Use" dialog takes it; Escape goes back to the list. The keyboard is
 /// left alone anywhere else (a text box, a menu, a dialog, another pane), so a failure never
-/// interrupts typing, and other errors (a folder that can't be listed) don't take it: F6 reaches
-/// any error toast.
+/// interrupts typing, and other errors (a folder that can't be listed) don't take it: F6 reaches any error toast.
 pub(crate) struct ErrorKeys {
     details: FocusHandle,
     action: FocusHandle,
@@ -90,8 +88,7 @@ impl ErrorKeys {
     }
 }
 
-/// The error toast's buttons for the keyboard: their focus handles in the order drawn, and what
-/// a screen reader reads after a button's name (the error).
+/// The error toast's buttons for the keyboard: their focus handles in the order drawn, and what a screen reader reads after a button's name (the error).
 struct ToastKeys {
     handles: Vec<FocusHandle>,
     about: String,
@@ -114,8 +111,7 @@ impl Explorer {
             return;
         }
         // The same notice still counting down: let it. A notice set again, even with the same
-        // words (a second delete within the time: "Moved to Recycle Bin"), is a new string, and
-        // counts down from the start, so its Undo gets its whole time (#887).
+        // words (a second delete within the time: "Moved to Recycle Bin"), is a new string, and counts down from the start, so its Undo gets its whole time (#887).
         let id = Self::notice_id(self.notice.text.as_ref());
         if self
             .notice
@@ -161,8 +157,7 @@ impl Explorer {
         text.map_or(0, |text| text.as_ptr() as usize)
     }
 
-    /// Running file operation: current item, progress bar, cancel. Also drawn by other views
-    /// that run an operation of their own (the Recycle Bin page).
+    /// Running file operation: current item, progress bar, cancel. Also drawn by other views that run an operation of their own (the Recycle Bin page).
     pub(crate) fn op_toast<V: 'static>(
         progress: &Arc<crate::shell::OpProgress>,
         verb: &'static str,
@@ -254,8 +249,7 @@ impl Explorer {
     }
 
     /// [`Self::op_toast`] that opens the list of file operations when clicked: the jobs waiting
-    /// and "Pause queue" are there. The keyboard and screen readers have the list's own button. No
-    /// tooltip: it would cover the text.
+    /// and "Pause queue" are there. The keyboard and screen readers have the list's own button. No tooltip: it would cover the text.
     fn own_op_toast(
         progress: &Arc<crate::shell::OpProgress>,
         verb: &'static str,
@@ -315,8 +309,7 @@ impl Explorer {
                 cx.notify();
             })),
         ));
-        // The countdown to close waits while the pointer is on the toast (see
-        // `schedule_notice_dismiss`).
+        // The countdown to close waits while the pointer is on the toast (see `schedule_notice_dismiss`).
         div()
             .id("toast-notice-hover")
             .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
@@ -375,8 +368,7 @@ impl Explorer {
                 )],
             ));
         }
-        // Operations of this pane whose card asks to run items as administrator (#586), or waits
-        // on the system's prompt after Continue.
+        // Operations of this pane whose card asks to run items as administrator (#586), or waits on the system's prompt after Continue.
         let admin: Vec<(u64, AdminAsk, Arc<crate::shell::OpProgress>, &'static str)> =
             crate::op_center::OpCenter::jobs(cx)
                 .iter()
@@ -512,8 +504,7 @@ impl Explorer {
                 .flex_col()
                 .gap(theme::s_8())
                 // The toasts take their presses: what is under them (the list, its sideways scroll
-                // bar) doesn't hear them. The buttons run first, as the stack's listener is the
-                // outermost.
+                // bar) doesn't hear them. The buttons run first, as the stack's listener is the outermost.
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .children(toasts)
@@ -521,8 +512,7 @@ impl Explorer {
         )
     }
 
-    /// The notice toast as drawn now: its text and whether it offers Undo. Only shown while no
-    /// operation runs (the progress toast takes its place).
+    /// The notice toast as drawn now: its text and whether it offers Undo. Only shown while no operation runs (the progress toast takes its place).
     fn shown_notice(&self, cx: &App) -> Option<(String, bool)> {
         let notice = self
             .notice
@@ -557,8 +547,7 @@ impl Explorer {
         ToastDelays::track(cx, EXTRACT_TOAST, !self.archives.jobs.is_empty());
     }
 
-    /// The error toast's buttons as drawn, in order: the list of failed items, the action (Retry,
-    /// Sign in...), Close. None while there is no error.
+    /// The error toast's buttons as drawn, in order: the list of failed items, the action (Retry, Sign in...), Close. None while there is no error.
     fn error_buttons(&self) -> Vec<FocusHandle> {
         let Some(error) = &self.error else {
             return Vec::new();
@@ -595,8 +584,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Puts the keyboard on the error toast: on its action (Retry, Sign in...) when it offers one,
-    /// else on Close. False when there is no error.
+    /// Puts the keyboard on the error toast: on its action (Retry, Sign in...) when it offers one, else on Close. False when there is no error.
     pub(crate) fn focus_error_toast(
         &mut self,
         window: &mut Window,
@@ -627,8 +615,7 @@ impl Explorer {
     }
 
     /// Each frame: an operation's failure takes the keyboard from the list (see [`ErrorKeys`]),
-    /// and the keyboard left on a button that is gone (the toast closed, Retry ran) goes back to
-    /// the list, or to Close while the toast is still up.
+    /// and the keyboard left on a button that is gone (the toast closed, Retry ran) goes back to the list, or to Close while the toast is still up.
     pub(super) fn sync_error_keys(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let take = std::mem::take(&mut self.error_keys.take);
         let keys = &self.error_keys;
@@ -659,8 +646,7 @@ impl Explorer {
     }
 
     /// The faded-out notice, where it was. Drawn only when no other toast is up, so it never
-    /// overlaps one. Its buttons are drawn (inert) so the text wraps, and the buttons sit beside
-    /// or below it, as they did.
+    /// overlaps one. Its buttons are drawn (inert) so the text wraps, and the buttons sit beside or below it, as they did.
     fn render_leaving_notice(&self) -> Option<AnyElement> {
         let ghost = self.notice.toast.closing.as_ref()?;
         let (text, undo) = &ghost.value;
@@ -716,8 +702,7 @@ enum Progress {
 }
 
 /// An error toast with Close, for views outside the file list (the Recycle Bin page). The
-/// keyboard can be put on Close with `close`, and a screen reader reads the message after its
-/// name (#795).
+/// keyboard can be put on Close with `close`, and a screen reader reads the message after its name (#795).
 pub(crate) fn error_toast_keyed(
     id: &'static str,
     text: String,
@@ -809,8 +794,7 @@ fn admin_card(id: u64, ask: &AdminAsk, cx: &mut Context<Explorer>) -> AnyElement
                         .children(close),
                 )
                 .child(
-                    // The line under it, with the answers beside it; when the two don't fit side
-                    // by side, the answers go under it, at the right.
+                    // The line under it, with the answers beside it; when the two don't fit side by side, the answers go under it, at the right.
                     div()
                         .flex()
                         .flex_wrap()
@@ -1025,8 +1009,7 @@ fn toast_body(
         svg().path(icon.path()).text_color(theme::text_muted())
     };
     // Messages are read out when they appear; progress text changes too often for that, so a
-    // reader finds it by moving there (the bar below reports the percentage). The line under the
-    // text is read after it.
+    // reader finds it by moving there (the bar below reports the percentage). The line under the text is read after it.
     let spoken = match under.as_deref().map(str::trim) {
         Some(under) if !under.is_empty() => format!("{text}{}{under}", t!("ops.separator")),
         _ => text.clone(),
@@ -1089,9 +1072,7 @@ fn toast_body(
                         under,
                         lead,
                         actions,
-                        // Progress text changes as the job runs: its Cancel stays beside it
-                        // rather than jumping between lines whenever the text gets a little
-                        // longer or shorter.
+                        // Progress text changes as the job runs: its Cancel stays beside it rather than jumping between lines whenever the text gets a little longer or shorter.
                         matches!(progress, Progress::None),
                         keys,
                     ))
@@ -1101,8 +1082,7 @@ fn toast_body(
         .into_any_element()
 }
 
-/// A toast's progress bar: `fraction` of it filled (`known`: the share a screen reader hears),
-/// grey while the job is `paused`.
+/// A toast's progress bar: `fraction` of it filled (`known`: the share a screen reader hears), grey while the job is `paused`.
 fn progress_bar(fraction: f32, known: Option<f32>, paused: bool) -> gpui::Stateful<gpui::Div> {
     div()
         .id("toast-progress")
@@ -1171,8 +1151,7 @@ const TOAST_LINES: usize = 6;
 /// message that fits on one line next to them ("Copied", Close) and, when `wrap` is set and it
 /// doesn't, move to a line of their own below it, right-aligned, so the message gets the toast's
 /// whole width instead of a narrow column beside them. Without `wrap` (progress) the message stays
-/// on one line, ending in "…" when it is too long, so the icon, the text and Cancel stay lined
-/// up on its middle (the operation center shows the whole line).
+/// on one line, ending in "…" when it is too long, so the icon, the text and Cancel stay lined up on its middle (the operation center shows the whole line).
 ///
 /// `under` is a smaller, fainter line below the message, which also stays on one line (a progress
 /// toast's time left and speed): with it the message takes the toast's whole width and the
@@ -1188,8 +1167,7 @@ fn toast_row(
     keys: Option<&ToastKeys>,
 ) -> AnyElement {
     let buttons = toast_buttons(id, lead, actions, keys);
-    // Grows from the message's own width (not `flex_1`'s zero basis), so a message too wide to
-    // sit beside the buttons pushes them to the next line.
+    // Grows from the message's own width (not `flex_1`'s zero basis), so a message too wide to sit beside the buttons pushes them to the next line.
     let lead = div()
         .flex_auto()
         .min_w_0()
@@ -1244,8 +1222,7 @@ fn toast_row(
 
 /// One of a toast's buttons: quiet text that lights up on hover. With `key` (its focus handle and
 /// the toast's message) the keyboard can be put on it, Space and Enter press it, and a screen
-/// reader reads the message after its name. It is no Tab stop of the window: the toast's own keys
-/// move between its buttons.
+/// reader reads the message after its name. It is no Tab stop of the window: the toast's own keys move between its buttons.
 fn toast_button(
     id: &'static str,
     ix: usize,
@@ -1272,12 +1249,10 @@ fn toast_button(
 pub(crate) struct Notice {
     /// Status bar message, e.g. "Copied 3 items".
     pub(crate) text: Option<String>,
-    /// Undo offered on the notice: the notice text it belongs to and the undo id. Ignored once
-    /// the notice shows something else.
+    /// Undo offered on the notice: the notice text it belongs to and the undo id. Ignored once the notice shows something else.
     pub(crate) undo: Option<(String, u64)>,
     /// Other actions offered on the notice, in order (the sidebar's Undo for a removed favorite;
-    /// Retry and "Eject with Windows" for a drive in use): ignored once the notice shows
-    /// something else.
+    /// Retry and "Eject with Windows" for a drive in use): ignored once the notice shows something else.
     pub(crate) actions: Vec<super::super::NoticeAction>,
     /// The toast's timer and fade.
     pub(crate) toast: NoticeToast,

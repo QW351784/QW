@@ -143,8 +143,7 @@ impl Element for NameText {
     }
 }
 
-/// How much of `name`, in bytes, `shown` starts with: all of it, or what is left before the "…"
-/// of a name cut off.
+/// How much of `name`, in bytes, `shown` starts with: all of it, or what is left before the "…" of a name cut off.
 fn kept(shown: &str, name: &str) -> usize {
     shown
         .chars()
@@ -234,8 +233,7 @@ mod tests {
         let ltr = [0, 1, 2, 3, 4, 5];
         assert_eq!(marked(&ltr, &[0.], 6, 2..4), [(0, 20, 40)]);
         assert_eq!(marked(&ltr, &[0.], 6, 4..6), [(0, 40, 60)], "up to the end");
-        // Letters of two bytes drawn from right to left: the second of five is the fourth from
-        // the left.
+        // Letters of two bytes drawn from right to left: the second of five is the fourth from the left.
         let rtl = [8, 6, 4, 2, 0];
         assert_eq!(marked(&rtl, &[0.], 10, 2..4), [(0, 30, 40)]);
         assert_eq!(marked(&rtl, &[0.], 10, 0..4), [(0, 30, 50)]);

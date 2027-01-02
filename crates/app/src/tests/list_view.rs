@@ -1,7 +1,6 @@
 //! The List view (#364), as File Explorer's List: small icons and names running down a column and
 //! on into the next, the list scrolling sideways (the vertical wheel too), Left and Right between
-//! the columns, only the columns in view drawn, the marquee, dragging, and the view remembered per
-//! folder and offered as the default.
+//! the columns, only the columns in view drawn, the marquee, dragging, and the view remembered per folder and offered as the default.
 
 use super::*;
 use crate::explorer::ViewMode;
@@ -384,8 +383,7 @@ fn f2_renames_in_the_column(cx: &mut TestAppContext) {
     assert!(view.update(cx, |v, _| v.renaming.is_none()));
 }
 
-/// Ctrl+Shift+5 shows the List view, as in File Explorer; the folder remembers it, and it can be
-/// the default view of folders that remember none.
+/// Ctrl+Shift+5 shows the List view, as in File Explorer; the folder remembers it, and it can be the default view of folders that remember none.
 #[gpui::test]
 fn the_list_view_is_remembered_and_can_be_the_default(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

@@ -1,13 +1,11 @@
-//! The total size of the folder the preview shows: everything inside it, worked out in the
-//! background for that one folder only.
+//! The total size of the folder the preview shows: everything inside it, worked out in the background for that one folder only.
 //!
 //! With "Calculate folder sizes" on, the walk starts when the folder's contents arrive. With it
 //! off nothing is walked until asked (#991): a size the cache already has (a recent walk, an
 //! earlier ask) shows at once, otherwise the size row says "Calculate", and a click starts the
 //! walk. Either way it stops as soon as the preview moves to another item or goes, and the
 //! details say "Calculating…" meanwhile. It is the list's own walk (`explorer/sizes.rs`): a size
-//! computed there in the last few minutes is used at once, and what this finds on the way is
-//! kept for the list.
+//! computed there in the last few minutes is used at once, and what this finds on the way is kept for the list.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -24,14 +22,12 @@ pub(super) struct FolderTotal {
     total: Option<Total>,
     /// Stops the walk when dropped.
     walk: Option<TotalWalk>,
-    /// "Calculate folder sizes" was off at the last folder: kept from item to item, so the size
-    /// row of one whose contents are still read already says "Calculate".
+    /// "Calculate folder sizes" was off at the last folder: kept from item to item, so the size row of one whose contents are still read already says "Calculate".
     on_request: bool,
 }
 
 impl PreviewPane {
-    /// The folder's contents arrived: starts working out its size, or with "Calculate folder
-    /// sizes" off, looks for one already known.
+    /// The folder's contents arrived: starts working out its size, or with "Calculate folder sizes" off, looks for one already known.
     pub(super) fn start_folder_total(&mut self, cx: &mut gpui::Context<Self>) {
         if enabled(cx) {
             self.walk_folder_total(cx);
@@ -117,8 +113,7 @@ impl PreviewPane {
         cx.notify();
     }
 
-    /// The previewed folder and its size, once known: the list takes it over where it doesn't
-    /// work out sizes itself (`asked_sizes.rs`).
+    /// The previewed folder and its size, once known: the list takes it over where it doesn't work out sizes itself (`asked_sizes.rs`).
     pub(in crate::explorer) fn known_folder_total(&self) -> Option<(PathBuf, u64)> {
         match self.folder_total()? {
             Total::Known(bytes) => Some((self.folder_preview()?.path.clone(), bytes)),
@@ -126,8 +121,7 @@ impl PreviewPane {
         }
     }
 
-    /// The status row worked out the size of the folder at `path`: shown here too, when this is
-    /// the folder previewed and its size isn't known yet.
+    /// The status row worked out the size of the folder at `path`: shown here too, when this is the folder previewed and its size isn't known yet.
     pub(in crate::explorer) fn take_folder_total(
         &mut self,
         path: &Path,

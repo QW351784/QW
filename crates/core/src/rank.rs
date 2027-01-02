@@ -40,8 +40,7 @@ pub enum MatchClass {
     Exact,
 }
 
-/// Class of `name` for the name part of a query (`!` exclusions and `^'$` markers ignored,
-/// letter case ignored).
+/// Class of `name` for the name part of a query (`!` exclusions and `^'$` markers ignored, letter case ignored).
 #[must_use]
 pub fn match_class(name: &str, name_query: &str) -> MatchClass {
     let atoms: Vec<String> = name_query
@@ -83,14 +82,12 @@ const FRECENCY_SCALE: f32 = 24.0;
 pub const HOME_BONUS: i64 = 8;
 /// Items under Windows, Program Files, `ProgramData` or `AppData`.
 pub const SYSTEM_PENALTY: i64 = 16;
-/// Path depth (separators) that costs nothing; each level beyond costs 1, up to
-/// [`MAX_DEPTH_PENALTY`].
+/// Path depth (separators) that costs nothing; each level beyond costs 1, up to [`MAX_DEPTH_PENALTY`].
 const FREE_DEPTH: usize = 5;
 /// Largest depth penalty.
 pub const MAX_DEPTH_PENALTY: i64 = 8;
 
-/// Bonus for a frecency value (0 for never visited). Grows with the logarithm, so the hundredth
-/// visit adds little, and is capped.
+/// Bonus for a frecency value (0 for never visited). Grows with the logarithm, so the hundredth visit adds little, and is capped.
 #[must_use]
 pub fn frecency_bonus(value: f32) -> i64 {
     if value.is_nan() || value <= 0.0 {
@@ -113,8 +110,7 @@ pub struct RankSignals {
 }
 
 impl RankSignals {
-    /// Signals from the visit history, the profile folder and the system and program folders
-    /// (`C:\Windows`, `C:\Program Files`, `C:\ProgramData`, `...\AppData`).
+    /// Signals from the visit history, the profile folder and the system and program folders (`C:\Windows`, `C:\Program Files`, `C:\ProgramData`, `...\AppData`).
     #[must_use]
     pub fn new(
         frecency: Option<Arc<FrecencySnapshot>>,
@@ -185,8 +181,7 @@ pub fn rerank(hits: &mut [IndexHit], query: &Query, signals: &RankSignals) {
     hits.sort_by_cached_key(|hit| rank_key(hit, name_part, signals));
 }
 
-/// Merges index hits with `extra` ones (visited items, [`frecent_hits`]), drops duplicates (any
-/// letter case), reranks and keeps the best `limit`.
+/// Merges index hits with `extra` ones (visited items, [`frecent_hits`]), drops duplicates (any letter case), reranks and keeps the best `limit`.
 #[must_use]
 pub fn merge(
     hits: Vec<IndexHit>,

@@ -9,8 +9,7 @@ use std::borrow::Cow;
 
 use gpui::{AssetSource, Result, SharedString};
 
-/// GPUI's asset source for Arke: the icons (`icons/<name>.svg`) and the progress ring's arcs
-/// (`ring/...`).
+/// GPUI's asset source for Arke: the icons (`icons/<name>.svg`) and the progress ring's arcs (`ring/...`).
 pub struct Assets;
 
 macro_rules! icons {
@@ -119,8 +118,7 @@ icons![
     NetDriveFill => "net-drive-fill",
     TerminalFill => "terminal-fill",
     PhoneFill => "phone-fill",
-    // Known folders' glyphs on the folder's front in the file list (#915), solid so they read at
-    // 16 px (`theme::folder_glyph_color`)
+    // Known folders' glyphs on the folder's front in the file list (#915), solid so they read at 16 px (`theme::folder_glyph_color`)
     KfGlyphDesktop => "kf-glyph-desktop",
     KfGlyphDownload => "kf-glyph-download",
     KfGlyphDocuments => "kf-glyph-documents",
@@ -163,8 +161,7 @@ icons![
     Info => "info",
     // What only administrators may change (#586)
     Lock => "lock",
-    // The UAC shield on what runs as administrator, as Windows marks it (#586): a light edge,
-    // then its blue and gold quarters (see `components::uac_shield`)
+    // The UAC shield on what runs as administrator, as Windows marks it (#586): a light edge, then its blue and gold quarters (see `components::uac_shield`)
     UacShieldBase => "uac-shield-base",
     UacShieldBlue => "uac-shield-blue",
     UacShieldGold => "uac-shield-gold",
@@ -215,8 +212,7 @@ impl Icon {
         })
     }
 
-    /// The glyph a known folder's place icon wears on the folder's front in the file list
-    /// (#915), if it has one.
+    /// The glyph a known folder's place icon wears on the folder's front in the file list (#915), if it has one.
     pub const fn folder_glyph(self) -> Option<Self> {
         Some(match self {
             Self::KfDesktop => Self::KfGlyphDesktop,
@@ -242,8 +238,7 @@ pub fn ring_arc(sweep: f32) -> String {
     format!("ring/arc-{}.svg", steps.clamp(1, RING_STEPS))
 }
 
-/// The SVG for a [`RING_TRACK`] or [`ring_arc`] path: a 2-unit stroke of radius 7 on the 16-unit
-/// grid, like the icons.
+/// The SVG for a [`RING_TRACK`] or [`ring_arc`] path: a 2-unit stroke of radius 7 on the 16-unit grid, like the icons.
 fn ring_svg(path: &str) -> Option<String> {
     let shape = if path == RING_TRACK {
         r#"<circle cx="8" cy="8" r="7"/>"#.to_owned()

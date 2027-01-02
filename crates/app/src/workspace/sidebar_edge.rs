@@ -1,6 +1,5 @@
 //! The sidebar's dividers: its right edge, dragged to resize it, to collapse it to its column of
-//! icons and open it again (#772), or double-clicked back to the default width, and the places'
-//! height the line above the tabs was dragged to.
+//! icons and open it again (#772), or double-clicked back to the default width, and the places' height the line above the tabs was dragged to.
 
 use gpui::{Context, MouseDownEvent, MouseMoveEvent, Pixels, Window, div, prelude::*, px};
 
@@ -23,8 +22,7 @@ impl Workspace {
     }
 
     /// Saves the places' height the drag of the line above the tabs ended on (at 100% scale), as
-    /// tall as they were drawn: a drag past what the tabs leave stops where they stopped. A press
-    /// that didn't move saves nothing.
+    /// tall as they were drawn: a drag past what the tabs leave stops where they stopped. A press that didn't move saves nothing.
     pub(crate) fn finish_split_drag(&mut self, cx: &mut Context<Self>) {
         let Some((_, from, to)) = self.sidebar.update(cx, |s, _| s.places_divider.take()) else {
             return;
@@ -47,8 +45,7 @@ impl Workspace {
     }
 
     /// Drag handle on the sidebar's right edge: the full sidebar's, or the column of icons' it
-    /// collapses to (#772), which is dragged open; not while the full sidebar is open over the
-    /// column.
+    /// collapses to (#772), which is dragged open; not while the full sidebar is open over the column.
     pub(super) fn render_sidebar_edge(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let collapsed = theme::sidebar_collapsed();
         if collapsed && !self.dividers.sidebar && self.sidebar.read(cx).peek.covers() {
@@ -90,8 +87,7 @@ impl Workspace {
     /// The sidebar's edge dragged to `x`: the sidebar takes that width, within its limits. Past
     /// halfway down to the column of icons it collapses to the column, keeping the width it had
     /// when the drag began; the column's edge dragged past the same point expands it again, as
-    /// wide as the pointer is (#772). The settings page's categories turn to icons the same way,
-    /// with the window's width.
+    /// wide as the pointer is (#772). The settings page's categories turn to icons the same way, with the window's width.
     fn drag_sidebar_edge(&mut self, x: Pixels, window: &mut Window, cx: &mut Context<Self>) {
         let base = f32::from(x) * 100. / theme::scale_pct() as f32;
         let collapse = base < theme::SIDEBAR_COLLAPSE_BELOW;
@@ -106,8 +102,7 @@ impl Workspace {
             }
             self.collapse_sidebar(collapse, false, window, cx);
             if !collapse {
-                // The setting just changed applies the saved width again: give it the pointer's,
-                // which the drag's end saves anyway.
+                // The setting just changed applies the saved width again: give it the pointer's, which the drag's end saves anyway.
                 theme::set_sidebar_base(base);
                 let width = theme::sidebar_base();
                 SettingsStore::global(cx).update(cx, |s, cx| {

@@ -29,8 +29,7 @@ fn set_drives(shell: &FakeShell, letters: &[char]) {
     *shell.drives.lock() = Some(drives.collect());
 }
 
-/// Comes back to Arke from another program, well after the last time, and lets a look at the
-/// drives that starts then end.
+/// Comes back to Arke from another program, well after the last time, and lets a look at the drives that starts then end.
 fn come_back(cx: &mut VisualTestContext, shell: &FakeShell) {
     cx.deactivate_window();
     cx.executor().advance_clock(Duration::from_secs(5));
@@ -85,8 +84,7 @@ fn a_drive_gone_without_a_notice_leaves_with_its_tabs_on_coming_back(cx: &mut Te
     wait_until(cx, &view, "its tab is off the drive", loaded(&home));
 }
 
-/// A drive that can't be read now (slow, or its server is away) still has its letter: it and its
-/// tabs stay.
+/// A drive that can't be read now (slow, or its server is away) still has its letter: it and its tabs stay.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_drive_that_only_fails_to_answer_stays(cx: &mut TestAppContext) {
@@ -130,8 +128,7 @@ fn a_list_of_drives_that_cant_be_read_takes_nothing_away(cx: &mut TestAppContext
     assert!(view.update(cx, |v, _| loaded(r"Z:\films")(v)), "tab stays");
 }
 
-/// A folder deleted by another program on a drive that is there goes up to the nearest folder
-/// left, as before: the drive check has no part in it.
+/// A folder deleted by another program on a drive that is there goes up to the nearest folder left, as before: the drive check has no part in it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_folder_deleted_on_a_drive_that_is_there_goes_up(cx: &mut TestAppContext) {
@@ -209,8 +206,7 @@ fn the_drives_are_read_at_most_once_a_second(cx: &mut TestAppContext) {
     );
 }
 
-/// An image another program ejects says only that it is being dismounted; its letter goes a
-/// moment later.
+/// An image another program ejects says only that it is being dismounted; its letter goes a moment later.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_dismounted_drive_is_looked_for_once_its_letter_had_time_to_go(cx: &mut TestAppContext) {

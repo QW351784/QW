@@ -1,6 +1,5 @@
 //! What a Properties window shows that a folder listing doesn't have: the last access time and
-//! the space a file takes on disk, from `statx`; and the read-only attribute, which is the file's
-//! write permission here.
+//! the space a file takes on disk, from `statx`; and the read-only attribute, which is the file's write permission here.
 
 use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt;
@@ -95,8 +94,7 @@ const READONLY: u32 = 0x1;
 /// Applies the attribute bits `set` and `clear` to each of `paths`. Read-only is the write
 /// permission: setting it takes every write bit away, clearing it gives the owner write back.
 /// Hidden, system and archive have no place in a Unix file's mode (a hidden file starts with a
-/// dot, its name), so they are left as they are and the call still succeeds. Stops at the first
-/// item that fails.
+/// dot, its name), so they are left as they are and the call still succeeds. Stops at the first item that fails.
 pub fn set_attributes(paths: &[std::path::PathBuf], set: u32, clear: u32) -> std::io::Result<()> {
     for path in paths {
         let mode = std::fs::metadata(path)?.permissions().mode();

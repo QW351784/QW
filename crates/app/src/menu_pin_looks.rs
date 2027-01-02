@@ -40,8 +40,7 @@ pub(crate) fn is_submenu(key: &str) -> bool {
     LOOKS.lock().get(key).is_some_and(|l| l.submenu)
 }
 
-/// Notes how pinned row `key` looks now (an icon left out keeps the one it had); saved a moment
-/// later when that changed anything.
+/// Notes how pinned row `key` looks now (an icon left out keeps the one it had); saved a moment later when that changed anything.
 pub(crate) fn remember(key: &str, icon: Option<&Arc<RenderImage>>, submenu: bool) {
     if note(&mut LOOKS.lock(), key, icon, submenu) {
         save_soon();
@@ -72,14 +71,12 @@ fn note(
     true
 }
 
-/// The same picture: the same image, or the same size and pixels (each menu read makes new
-/// images; the one already drawn is kept).
+/// The same picture: the same image, or the same size and pixels (each menu read makes new images; the one already drawn is kept).
 pub(crate) fn same(a: &Arc<RenderImage>, b: &Arc<RenderImage>) -> bool {
     Arc::ptr_eq(a, b) || (a.size(0) == b.size(0) && a.as_bytes(0) == b.as_bytes(0))
 }
 
-/// The width, height and pixels of `icon` as they are written down; `None` when a side is longer
-/// than `most`.
+/// The width, height and pixels of `icon` as they are written down; `None` when a side is longer than `most`.
 pub(crate) fn pixels(icon: &RenderImage, most: u16) -> Option<(u16, u16, &[u8])> {
     let size = icon.size(0);
     let within = |len: i32| u16::try_from(len).ok().filter(|&len| len <= most);
@@ -102,8 +99,7 @@ fn file() -> Option<PathBuf> {
     crate::paths::menu_icons_file()
 }
 
-/// Reads what was saved, for the commands still in `pinned`, keeping anything noted meanwhile.
-/// Background thread, at startup.
+/// Reads what was saved, for the commands still in `pinned`, keeping anything noted meanwhile. Background thread, at startup.
 pub(crate) fn load(pinned: &[String]) {
     if cfg!(test) || pinned.is_empty() {
         return;
@@ -134,8 +130,7 @@ fn save_soon() {
     });
 }
 
-/// `MAGIC`, then per row: key length (u16 LE), key (UTF-8), flags (1: submenu, 2: icon), and with
-/// an icon its width and height (u16 LE) and BGRA pixels.
+/// `MAGIC`, then per row: key length (u16 LE), key (UTF-8), flags (1: submenu, 2: icon), and with an icon its width and height (u16 LE) and BGRA pixels.
 fn encode(looks: &HashMap<String, Look>) -> Vec<u8> {
     let mut out = MAGIC.to_vec();
     for (key, look) in looks {

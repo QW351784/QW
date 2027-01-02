@@ -16,13 +16,11 @@ use super::{AppEvent, ErrorAction, Explorer, spawn_thread};
 use crate::op_center::OpCenter;
 use crate::shell::{OpOutcome, OpProgress, Shell, ShellError};
 
-/// An unpacking that takes longer is listed in the operation center, where it can be paused and
-/// cancelled.
+/// An unpacking that takes longer is listed in the operation center, where it can be paused and cancelled.
 const SHOW_AFTER: Duration = Duration::from_millis(700);
 
 impl Explorer {
-    /// Opens the files `paths`, which are in archives, with their programs. Arke goes into the
-    /// archives among them as it does outside of one (`enter.rs`).
+    /// Opens the files `paths`, which are in archives, with their programs. Arke goes into the archives among them as it does outside of one (`enter.rs`).
     pub(super) fn open_packed(&self, paths: Vec<PathBuf>, cx: &mut App) {
         self.with_copies(
             paths,
@@ -98,8 +96,7 @@ impl Explorer {
     }
 
     /// Unpacks the files `paths`, asking for a password if it takes one, and gives their copies to
-    /// `then`, in the background. What goes wrong is told as for opening them. `enter`: archives
-    /// Arke opens as folders are gone into instead.
+    /// `then`, in the background. What goes wrong is told as for opening them. `enter`: archives Arke opens as folders are gone into instead.
     fn with_copies(
         &self,
         paths: Vec<PathBuf>,
@@ -172,8 +169,7 @@ impl Explorer {
         .detach();
     }
 
-    /// Has the user asked for the password of the archive `path` is in, for a preview or a drag
-    /// that stopped for it.
+    /// Has the user asked for the password of the archive `path` is in, for a preview or a drag that stopped for it.
     pub(super) fn give_password(&self, path: PathBuf) {
         let shell = Arc::clone(&self.services.shell);
         let tx = self.events_tx.clone();
@@ -203,8 +199,7 @@ impl Explorer {
     }
 }
 
-/// The folder a new file for items of `folder` goes into: that folder, and for one in an archive
-/// the one the archive is in.
+/// The folder a new file for items of `folder` goes into: that folder, and for one in an archive the one the archive is in.
 pub(super) fn folder_on_disk(folder: &Path) -> PathBuf {
     if !in_archive(folder) {
         return folder.to_path_buf();
@@ -213,8 +208,7 @@ pub(super) fn folder_on_disk(folder: &Path) -> PathBuf {
     file.parent().map_or_default(Path::to_path_buf)
 }
 
-/// What is said the first time in a run that a file in an archive is opened: changes to it don't
-/// end up in the archive.
+/// What is said the first time in a run that a file in an archive is opened: changes to it don't end up in the archive.
 fn say_once_that_copies_stay_copies() -> Option<String> {
     static SAID: AtomicBool = AtomicBool::new(false);
     (!SAID.swap(true, Ordering::Relaxed)).then(|| t!("archive.opened_copy").into_owned())

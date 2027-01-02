@@ -1,6 +1,5 @@
 //! GPUI tests for the folder tree in the sidebar (`workspace/sidebar.rs`): double-clicking a row
-//! expands it, as in File Explorer's navigation pane; the tree follows the current folder (#241);
-//! This PC collapses to its heading.
+//! expands it, as in File Explorer's navigation pane; the tree follows the current folder (#241); This PC collapses to its heading.
 
 use std::sync::Arc;
 
@@ -21,8 +20,7 @@ fn fs() -> Arc<FakeFs> {
     fs
 }
 
-/// A window on `start`, with the drive `C:` under This PC and the tree following the folder
-/// (off by default since #416, these tests are about it).
+/// A window on `start`, with the drive `C:` under This PC and the tree following the folder (off by default since #416, these tests are about it).
 fn window_at<'a>(
     cx: &'a mut TestAppContext,
     fs: Arc<FakeFs>,
@@ -31,8 +29,7 @@ fn window_at<'a>(
     window_following(cx, fs, start, true)
 }
 
-/// A window on `start`, with the drive `C:` under This PC, with the tree following the folder or
-/// not from the first frame.
+/// A window on `start`, with the drive `C:` under This PC, with the tree following the folder or not from the first frame.
 fn window_following<'a>(
     cx: &'a mut TestAppContext,
     fs: Arc<FakeFs>,
@@ -66,8 +63,7 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext
     window_at(cx, fs(), r"C:\work")
 }
 
-/// Draws frames until `done`: the tree follows the folder after a frame and lists folders in the
-/// background.
+/// Draws frames until `done`: the tree follows the folder after a frame and lists folders in the background.
 fn settle(
     cx: &mut VisualTestContext,
     what: &str,
@@ -106,8 +102,7 @@ fn marked(cx: &mut VisualTestContext) -> Vec<String> {
         .collect()
 }
 
-/// A click on the chevron drawn as `selector` (`chev-<depth>-<path>`, `fchev-` under the
-/// favorites list), once the row is drawn.
+/// A click on the chevron drawn as `selector` (`chev-<depth>-<path>`, `fchev-` under the favorites list), once the row is drawn.
 fn click_chevron(cx: &mut VisualTestContext, selector: &str) {
     let selector: &'static str = selector.to_owned().leak();
     settle(cx, selector, |cx| cx.debug_bounds(selector).is_some());
@@ -256,8 +251,7 @@ fn the_tree_follows_the_current_folder(cx: &mut TestAppContext) {
     assert!(!shows(cx, "2026"));
 }
 
-/// A branch the tree opened by itself and the user then closed stays closed while the folder
-/// doesn't change, and is the user's from then on.
+/// A branch the tree opened by itself and the user then closed stays closed while the folder doesn't change, and is the user's from then on.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn closing_a_followed_branch_is_left_alone(cx: &mut TestAppContext) {
@@ -273,8 +267,7 @@ fn closing_a_followed_branch_is_left_alone(cx: &mut TestAppContext) {
     );
 }
 
-/// The This PC heading collapses the section (remembered); while it is collapsed the tree doesn't
-/// follow, and expanded again it catches up.
+/// The This PC heading collapses the section (remembered); while it is collapsed the tree doesn't follow, and expanded again it catches up.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn this_pc_collapses_and_stops_following(cx: &mut TestAppContext) {
@@ -479,8 +472,7 @@ fn follow_setting(cx: &mut VisualTestContext) -> bool {
 }
 
 /// #416: a new install doesn't open the tree to the current folder; the menu of the sidebar's
-/// empty space has the item, unchecked, and choosing it turns following on, opens the tree to
-/// the folder and saves the setting.
+/// empty space has the item, unchecked, and choosing it turns following on, opens the tree to the folder and saves the setting.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn the_tree_does_not_follow_until_the_menu_turns_it_on(cx: &mut TestAppContext) {
@@ -674,8 +666,7 @@ fn a_favorite_and_its_twin_under_this_pc_open_on_their_own(cx: &mut TestAppConte
 }
 
 /// #673: a drive's usage bar stays inside its row at every density. A compact row was shorter
-/// than the line, the gap and the bar, so the bar hung below the row and the last drive's was cut
-/// off where the places end.
+/// than the line, the gap and the bar, so the bar hung below the row and the last drive's was cut off where the places end.
 #[gpui::test]
 fn a_drives_usage_bar_stays_inside_its_row(cx: &mut TestAppContext) {
     use crate::settings::Density;

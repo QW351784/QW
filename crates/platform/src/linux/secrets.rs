@@ -41,12 +41,10 @@ const PROMPT_WAIT: Duration = Duration::from_mins(2);
 /// The user dismissed the keyring's unlock dialog: it isn't shown again.
 static DISMISSED: AtomicBool = AtomicBool::new(false);
 
-/// A secret as the API carries it: the session, its parameters (none for `plain`), the value and
-/// its content type.
+/// A secret as the API carries it: the session, its parameters (none for `plain`), the value and its content type.
 type Secret = (OwnedObjectPath, Vec<u8>, Vec<u8>, String);
 
-/// The desktop's keyring. Every call talks to it over D-Bus and may wait for the user to unlock
-/// it: not on the UI thread.
+/// The desktop's keyring. Every call talks to it over D-Bus and may wait for the user to unlock it: not on the UI thread.
 pub struct SecretService;
 
 impl SecretStore for SecretService {
@@ -113,8 +111,7 @@ impl Session {
         Ok(Self { bus, path })
     }
 
-    /// Arke's items for `host` and `user`, unlocked when they can be (the user may be asked);
-    /// the locked ones are left out.
+    /// Arke's items for `host` and `user`, unlocked when they can be (the user may be asked); the locked ones are left out.
     fn find(&self, host: &str, user: &str) -> zbus::Result<Vec<OwnedObjectPath>> {
         let reply = self.bus.call_method(
             Some(SERVICE),
@@ -131,8 +128,7 @@ impl Session {
         Ok(unlocked)
     }
 
-    /// Unlocks `objects`, asking the user when the keyring wants to; the ones that are unlocked
-    /// after.
+    /// Unlocks `objects`, asking the user when the keyring wants to; the ones that are unlocked after.
     fn unlock(&self, objects: &[OwnedObjectPath]) -> zbus::Result<Vec<OwnedObjectPath>> {
         let reply = self.bus.call_method(
             Some(SERVICE),
@@ -149,8 +145,7 @@ impl Session {
         Ok(unlocked)
     }
 
-    /// Shows the keyring's dialog `prompt` (none when it is `/`) and waits for the user: its
-    /// result, `None` when there was no dialog or the user dismissed it.
+    /// Shows the keyring's dialog `prompt` (none when it is `/`) and waits for the user: its result, `None` when there was no dialog or the user dismissed it.
     fn prompt(&self, prompt: &ObjectPath<'_>) -> zbus::Result<Option<OwnedValue>> {
         if prompt.as_str() == "/" {
             return Ok(None);
@@ -236,8 +231,7 @@ fn load(host: &str, user: &str) -> zbus::Result<Option<String>> {
     Ok(found.flatten())
 }
 
-/// Saves `secret` as the password for `user` on `host` in the default keyring, over the one saved
-/// before.
+/// Saves `secret` as the password for `user` on `host` in the default keyring, over the one saved before.
 fn save(host: &str, user: &str, secret: &str) -> zbus::Result<()> {
     let session = Session::open()?;
     let properties: HashMap<&str, Value<'_>> = HashMap::from_iter([
@@ -307,8 +301,7 @@ mod tests {
     }
 
     /// Against a real keyring: run alone on a session bus of its own with an unlocked keyring
-    /// (`dbus-run-session`, then `gnome-keyring-daemon --unlock --components=secrets` under a
-    /// throwaway `HOME` and `XDG_RUNTIME_DIR`), never the desktop's.
+    /// (`dbus-run-session`, then `gnome-keyring-daemon --unlock --components=secrets` under a throwaway `HOME` and `XDG_RUNTIME_DIR`), never the desktop's.
     #[test]
     #[ignore = "needs a throwaway Secret Service on the session bus"]
     fn a_password_is_saved_read_replaced_and_forgotten() {

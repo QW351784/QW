@@ -16,10 +16,8 @@
 //! it go down a moment ago with no other key since: on one PC the hook got the Windows key and File Explorer opened, yet no Win+E
 //! was recognized (`win_seen`). It remembers only when a key last reached it, when a Windows key
 //! was pressed, and when an E right after one went on to Windows, with Shift, Ctrl or Alt or
-//! without, for one log line when File Explorer opens anyway (`Seen`), and what became of the last
-//! Win+E it took, for one line with each (`Took`). When Arke
-//! isn't running, or the foreground window belongs to an elevated program (Windows doesn't pass its
-//! keys to the hook), Win+E does what Windows does by itself.
+//! without, for one log line when File Explorer opens anyway (`Seen`), and what became of the last Win+E it took, for one line with each (`Took`). When Arke
+//! isn't running, or the foreground window belongs to an elevated program (Windows doesn't pass its keys to the hook), Win+E does what Windows does by itself.
 //!
 //! The hook runs on its own thread with a message loop (Windows calls it from there) and does
 //! nothing slow: it posts the request to the UI and returns. Windows silently removes a low-level
@@ -75,8 +73,7 @@ const VK_RWIN: u16 = 0x5C;
 const VK_SHIFT: u16 = 0x10;
 const VK_CONTROL: u16 = 0x11;
 const VK_MENU: u16 = 0x12;
-/// Unassigned virtual key: pressing it while Win is down tells the Start menu a shortcut was used,
-/// so releasing Win doesn't open Start.
+/// Unassigned virtual key: pressing it while Win is down tells the Start menu a shortcut was used, so releasing Win doesn't open Start.
 const VK_MASK: u16 = 0xE8;
 
 /// How long a Windows key the hook saw go down counts as held by that alone ([`win_seen`]).
@@ -88,11 +85,9 @@ const WIN_SEEN_MS: u32 = 1000;
 const LATE_MS: u32 = 200;
 /// No key event reaches a hook this late: Windows removes a hook that keeps it waiting for a few
 /// seconds at most. A time stamp further back than this is not lateness but a time stamp from
-/// elsewhere (a program that sends keys with a time of 0, which reads as late by the whole time
-/// since the PC started), and is not counted.
+/// elsewhere (a program that sends keys with a time of 0, which reads as late by the whole time since the PC started), and is not counted.
 const LATE_MAX_MS: u32 = 60_000;
-/// Installs at most this often for a late key or a request, so a PC so busy that every key is late
-/// doesn't reinstall (and log) on every key.
+/// Installs at most this often for a late key or a request, so a PC so busy that every key is late doesn't reinstall (and log) on every key.
 const MIN_GAP_MS: u64 = 10_000;
 /// The backstop: installs again this long after the last install, whatever happened.
 const PERIOD_MS: u64 = 5 * 60 * 1000;
@@ -102,14 +97,12 @@ const SESSION_INFO: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\
 /// File Explorer's direct launch handler, a value of a session's `DirectLaunchHandlers`.
 const EXPLORER_HANDLER: &str = "microsoft.windows.explorer";
 
-/// This process's session, whose `SessionInfo` subkey [`direct_launch_active`] reads; 0 when it
-/// can't be told, and the lookup just misses.
+/// This process's session, whose `SessionInfo` subkey [`direct_launch_active`] reads; 0 when it can't be told, and the lookup just misses.
 fn session() -> u32 {
     let mut session = 0u32;
     // SAFETY: no arguments; returns this process's ID.
     let pid = unsafe { GetCurrentProcessId() };
-    // Ignored: on failure session stays 0.
-    // SAFETY: valid out pointer.
+    // Ignored: on failure session stays 0. SAFETY: valid out pointer.
     let _ = unsafe { ProcessIdToSessionId(pid, &raw mut session) };
     session
 }
@@ -124,8 +117,7 @@ fn handlers_key(session: &str) -> String {
 pub fn direct_launch_active() -> bool {
     let key = wide(handlers_key(&session().to_string()));
     let value = wide(EXPLORER_HANDLER);
-    // SAFETY: both strings are NUL-terminated and outlive the call; no data is read back, only
-    // whether the value exists.
+    // SAFETY: both strings are NUL-terminated and outlive the call; no data is read back, only whether the value exists.
     let code = unsafe {
         RegGetValueW(
             HKEY_CURRENT_USER,
@@ -142,8 +134,7 @@ pub fn direct_launch_active() -> bool {
 
 /// What [`direct_launch_active`] read, for the log and a bug report (#1384): this session, the
 /// names of the direct launch handlers registered in it, and any other session whose handlers
-/// include File Explorer's. Names only, never their values. Read only, a few registry reads: call
-/// it when something is to be logged, not on a timer.
+/// include File Explorer's. Names only, never their values. Read only, a few registry reads: call it when something is to be logged, not on a timer.
 pub fn direct_launch_details() -> String {
     let session = session().to_string();
     let handlers = super::reg_value_names(HKEY_CURRENT_USER, &handlers_key(&session));
@@ -167,8 +158,7 @@ fn has_explorer(handlers: &[String]) -> bool {
         .any(|name| name.eq_ignore_ascii_case(EXPLORER_HANDLER))
 }
 
-/// The words of [`direct_launch_details`]: `handlers` are this session's, `elsewhere` the other
-/// sessions that have File Explorer's.
+/// The words of [`direct_launch_details`]: `handlers` are this session's, `elsewhere` the other sessions that have File Explorer's.
 pub(crate) fn describe_direct_launch(
     session: &str,
     handlers: &[String],
@@ -260,15 +250,13 @@ pub(crate) fn decide(
 pub(crate) struct KeyEvent {
     pub(crate) vk: u16,
     pub(crate) down: bool,
-    /// Its time stamp, in the milliseconds of `GetTickCount`; another program's key carries
-    /// whatever that program gave it.
+    /// Its time stamp, in the milliseconds of `GetTickCount`; another program's key carries whatever that program gave it.
     pub(crate) time: u32,
     /// Sent by a program, not a keyboard.
     pub(crate) injected: bool,
 }
 
-/// What the hook remembers from one key event to the next. It outlives the installed hook:
-/// installing it again in the middle of a press changes nothing here.
+/// What the hook remembers from one key event to the next. It outlives the installed hook: installing it again in the middle of a press changes nothing here.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Press {
     /// When a Windows key went down ([`win_seen`]).
@@ -295,8 +283,7 @@ pub(crate) fn step(
     now: u32,
     held: impl Fn(u16) -> bool,
 ) -> Step {
-    // Keys another program sends carry the time stamp it gave them, which says nothing of how
-    // late they reached the hook.
+    // Keys another program sends carry the time stamp it gave them, which says nothing of how late they reached the hook.
     let late = late_by(event.time, now).filter(|_| !event.injected);
     let seen = win_seen(event.vk, event.down, &mut press.win_at, now);
     let verdict = decide(event.vk, event.down, &held, seen, &mut press.e_taken);
@@ -309,8 +296,7 @@ pub(crate) fn step(
 
 /// How late a key event reached the hook, when late enough to matter: `event` is the event's
 /// time stamp and `now` the tick count when the hook got it, both in the milliseconds of
-/// `GetTickCount`, which wrap after 49 days. A time stamp after `now` is not late, nor one more
-/// than [`LATE_MAX_MS`] before it.
+/// `GetTickCount`, which wrap after 49 days. A time stamp after `now` is not late, nor one more than [`LATE_MAX_MS`] before it.
 pub(crate) fn late_by(event: u32, now: u32) -> Option<u32> {
     let delay = now.wrapping_sub(event);
     (LATE_MS..=LATE_MAX_MS).contains(&delay).then_some(delay)
@@ -319,8 +305,7 @@ pub(crate) fn late_by(event: u32, now: u32) -> Option<u32> {
 /// Why the hook thread installs the hook again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Reinstall {
-    /// A key event reached the hook late, or the hook answered one late (the hooks after it
-    /// included), so Windows may have removed it.
+    /// A key event reached the hook late, or the hook answered one late (the hooks after it included), so Windows may have removed it.
     Late,
     /// File Explorer opened at Home or This PC while the hook ran ([`refresh`]).
     Asked,
@@ -338,8 +323,7 @@ pub(crate) enum Plan {
 }
 
 /// Why a late key event made the hook thread install the hook again, for the log: `late_ms` how
-/// late one reached the hook, `slow_ms` how long the hook took to answer one, the hooks after it
-/// included; 0 for neither.
+/// late one reached the hook, `slow_ms` how long the hook took to answer one, the hooks after it included; 0 for neither.
 pub(crate) fn late_reason(late_ms: u32, slow_ms: u32) -> String {
     let late = (late_ms != 0).then(|| format!("a key event reached it {late_ms} ms late"));
     let slow = (slow_ms != 0).then(|| {
@@ -352,8 +336,7 @@ pub(crate) fn late_reason(late_ms: u32, slow_ms: u32) -> String {
 }
 
 /// Decides between key events whether to install the hook again: `since_ms` since the last
-/// install, `late` when a key event reached it late or was answered late since then, `asked` when
-/// [`refresh`] asked.
+/// install, `late` when a key event reached it late or was answered late since then, `asked` when [`refresh`] asked.
 pub(crate) fn plan(since_ms: u64, late: bool, asked: bool) -> Plan {
     let wait = |ms: u64| Plan::Wait(u32::try_from(ms).unwrap_or(u32::MAX));
     if late || asked {
@@ -379,18 +362,15 @@ static TARGET: OnceLock<Mutex<Option<flume::Sender<()>>>> = OnceLock::new();
 static E_TAKEN: AtomicBool = AtomicBool::new(false);
 /// When the hook saw a Windows key go down; 0 when none is ([`win_seen`]).
 static WIN_AT: AtomicU32 = AtomicU32::new(0);
-/// A Win+E was taken that only [`win_seen`] knew of: the hook thread logs it after the hook has
-/// answered.
+/// A Win+E was taken that only [`win_seen`] knew of: the hook thread logs it after the hook has answered.
 static BY_SEEN: AtomicBool = AtomicBool::new(false);
-/// The longest delay of a late key event since the hook was last installed; 0 when none was late.
-/// Only the time is kept, never which key.
+/// The longest delay of a late key event since the hook was last installed; 0 when none was late. Only the time is kept, never which key.
 static LATE_BY: AtomicU32 = AtomicU32::new(0);
 /// The longest time the hook took to answer a key event since it was last installed, when past
 /// [`LATE_MS`]; 0 when none was. Windows waits for the hooks after Arke's inside Arke's answer
 /// (`answer`), so a slow one there can get Arke's hook removed. Only the time is kept.
 static SLOW_BY: AtomicU32 = AtomicU32::new(0);
-/// Whether "Win+E opens Arke too" is on with Arke in the background, hook or not ([`set_wanted`]):
-/// with no hook running, [`refresh`] then logs why none runs.
+/// Whether "Win+E opens Arke too" is on with Arke in the background, hook or not ([`set_wanted`]): with no hook running, [`refresh`] then logs why none runs.
 static WANTED: AtomicBool = AtomicBool::new(false);
 /// Set by [`refresh`] while a hook runs; its thread installs the hook again when it next wakes.
 static REFRESH_ASKED: AtomicBool = AtomicBool::new(false);
@@ -412,8 +392,7 @@ struct Seen {
     key: AtomicU32,
     /// A Windows key pressed.
     win: AtomicU32,
-    /// An E with a Windows key held, or within [`WIN_SEEN_MS`] of one being pressed, left to
-    /// Windows.
+    /// An E with a Windows key held, or within [`WIN_SEEN_MS`] of one being pressed, left to Windows.
     passed: AtomicU32,
     /// The keys held with that one: 1 Shift, 2 Ctrl, 4 Alt.
     passed_with: AtomicU32,
@@ -456,8 +435,7 @@ impl Seen {
         }
     }
 
-    /// What was seen, for the log: `last key 80 ms ago, Windows key 200 ms ago, no Win+E left to
-    /// Windows`.
+    /// What was seen, for the log: `last key 80 ms ago, Windows key 200 ms ago, no Win+E left to Windows`.
     fn describe(&self, now: u32) -> String {
         let ago = |at: &AtomicU32| match at.load(Ordering::Relaxed) {
             0 => "never".to_owned(),
@@ -536,8 +514,7 @@ impl Took {
         }
     }
 
-    /// The words for `how` and `ms`: `took Win+E in 0 ms, the keyboard hooks after it let the E go
-    /// on, the key that keeps the Start menu closed went through`.
+    /// The words for `how` and `ms`: `took Win+E in 0 ms, the keyboard hooks after it let the E go on, the key that keeps the Start menu closed went through`.
     fn describe(how: u32, ms: u32) -> String {
         let has = |bit: u32| how & bit != 0;
         let sent = if has(Self::E_SENT) {
@@ -586,8 +563,7 @@ impl Took {
     }
 }
 
-/// How long Windows waits for a keyboard hook before it goes on without its answer, as set in the
-/// registry, for the log; most PCs have it not set.
+/// How long Windows waits for a keyboard hook before it goes on without its answer, as set in the registry, for the log; most PCs have it not set.
 fn hooks_timeout() -> String {
     const DESKTOP: &str = r"Control Panel\Desktop";
     const VALUE: &str = "LowLevelHooksTimeout";
@@ -609,8 +585,7 @@ fn hooks_timeout() -> String {
 /// `before`: the program in use before and whether it runs above Arke's level, so a report says why
 /// Win+E was missed (#34, #1410) or went to File Explorer as well (#1663). With no hook
 /// running while "Win+E opens Arke too" is on ([`set_wanted`]), logs instead what the direct launch
-/// check reads now (#1384): if that was a Win+E, Windows went past the registration without the
-/// sign the check looks for.
+/// check reads now (#1384): if that was a Win+E, Windows went past the registration without the sign the check looks for.
 pub fn refresh(before: impl FnOnce() -> String) {
     // A share of the event, so it stays open even if the hook stops meanwhile.
     let event = wake().lock().clone();
@@ -645,8 +620,7 @@ pub fn refresh(before: impl FnOnce() -> String) {
     }
 }
 
-/// Tells [`refresh`] whether "Win+E opens Arke too" is on with Arke in the background, whether or
-/// not a hook runs for it. Cheap; from any thread.
+/// Tells [`refresh`] whether "Win+E opens Arke too" is on with Arke in the background, whether or not a hook runs for it. Cheap; from any thread.
 pub fn set_wanted(wanted: bool) {
     WANTED.store(wanted, Ordering::Relaxed);
 }
@@ -655,8 +629,7 @@ pub fn set_wanted(wanted: bool) {
 pub struct Hook {
     stopped: Arc<AtomicBool>,
     /// Set on drop. The hook thread sleeps on it and on its message queue together, so stopping
-    /// doesn't depend on a message posted to a queue that may be full. Shared with the thread,
-    /// so it stays open until both are done with it.
+    /// doesn't depend on a message posted to a queue that may be full. Shared with the thread, so it stays open until both are done with it.
     stop: Arc<Event>,
 }
 
@@ -673,8 +646,7 @@ impl Event {
     fn new(manual: bool) -> Option<Arc<Self>> {
         // SAFETY: an unnamed event, not set; no pointers.
         let event = unsafe { CreateEventW(None, manual, false, PCWSTR::null()) }.ok()?;
-        // SAFETY: CreateEventW returned a new handle that only this holds; closed when the
-        // last share of the Arc goes.
+        // SAFETY: CreateEventW returned a new handle that only this holds; closed when the last share of the Arc goes.
         Some(Arc::new(Self(unsafe { Owned::new(event) })))
     }
 }
@@ -715,8 +687,7 @@ impl Drop for Hook {
 }
 
 /// Keeps the hook thread answering at once while the rest of Arke waits in the background: out of
-/// EcoQoS, which the process may be in (`process::set_background_priority`), and at time-critical
-/// priority. Both are hints; the hook runs either way.
+/// EcoQoS, which the process may be in (`process::set_background_priority`), and at time-critical priority. Both are hints; the hook runs either way.
 fn keep_responsive() {
     use windows::Win32::System::Threading::{
         GetCurrentThread, SetThreadInformation, SetThreadPriority,
@@ -725,15 +696,13 @@ fn keep_responsive() {
     };
     // SAFETY: GetCurrentThread returns a pseudo handle that needs no closing.
     let thread = unsafe { GetCurrentThread() };
-    // The control bit set with the state bit clear: explicitly not throttled, whatever the
-    // process asks for.
+    // The control bit set with the state bit clear: explicitly not throttled, whatever the process asks for.
     let state = THREAD_POWER_THROTTLING_STATE {
         Version: THREAD_POWER_THROTTLING_CURRENT_VERSION,
         ControlMask: THREAD_POWER_THROTTLING_EXECUTION_SPEED,
         StateMask: 0,
     };
-    // SAFETY: thread is this thread's pseudo handle; state is a valid
-    // THREAD_POWER_THROTTLING_STATE of the size passed.
+    // SAFETY: thread is this thread's pseudo handle; state is a valid THREAD_POWER_THROTTLING_STATE of the size passed.
     let unthrottled = unsafe {
         SetThreadInformation(
             thread,
@@ -758,8 +727,7 @@ fn install() -> windows::core::Result<Owned<HHOOK>> {
     // SAFETY: `on_key` matches HOOKPROC and stays valid; the hook is removed on this thread.
     let hook =
         unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(on_key), module.map(Into::into), 0) }?;
-    // SAFETY: the hook was just installed and only the caller holds it; `run` removes it on this
-    // thread, where it was installed.
+    // SAFETY: the hook was just installed and only the caller holds it; `run` removes it on this thread, where it was installed.
     Ok(unsafe { Owned::new(hook) })
 }
 
@@ -784,11 +752,9 @@ fn run(stop: &Event, refresh: &Event, stopped: &AtomicBool) {
     let mut msg = MSG::default();
     // Whether a failed wait was logged already.
     let mut wait_failed = false;
-    // `Hook::drop` sets `stopped` before the event, so a drop at any point is seen here: before
-    // the first wait, or when the set event ends one.
+    // `Hook::drop` sets `stopped` before the event, so a drop at any point is seen here: before the first wait, or when the set event ends one.
     while !stopped.load(Ordering::SeqCst) {
-        // Windows calls `on_key` from inside PeekMessageW. Nothing on this thread has a window,
-        // so the messages themselves need no dispatching.
+        // Windows calls `on_key` from inside PeekMessageW. Nothing on this thread has a window, so the messages themselves need no dispatching.
         // SAFETY: msg is a valid out pointer; reads this thread's own queue.
         while unsafe { PeekMessageW(&raw mut msg, None, 0, 0, PM_REMOVE) }.as_bool() {}
         if BY_SEEN.swap(false, Ordering::Relaxed) {
@@ -814,8 +780,7 @@ fn run(stop: &Event, refresh: &Event, stopped: &AtomicBool) {
                 continue;
             }
         };
-        // Sleeps until a key event, a message, the stop or a refresh request arrives, or until
-        // the plan's time is up.
+        // Sleeps until a key event, a message, the stop or a refresh request arrives, or until the plan's time is up.
         // SAFETY: both events are valid handles while this thread runs (it holds a share).
         let waited = unsafe {
             MsgWaitForMultipleObjectsEx(Some(&handles), wait_ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE)
@@ -914,8 +879,7 @@ unsafe extern "system" fn on_key(code: i32, wparam: WPARAM, lparam: LPARAM) -> L
             later = unsafe { CallNextHookEx(None, code, wparam, lparam) };
             later
         });
-        // How long Windows waited for this answer, mostly for the hooks after Arke's: only the
-        // time, the thread reinstalls the hook after this returns.
+        // How long Windows waited for this answer, mostly for the hooks after Arke's: only the time, the thread reinstalls the hook after this returns.
         // SAFETY: plain Win32 call; reads the tick count.
         let done = unsafe { GetTickCount() };
         if let Some(took) = late_by(now, done) {
@@ -950,8 +914,7 @@ pub(crate) fn answer(verdict: Verdict, later_hooks: impl FnOnce() -> LRESULT) ->
 }
 
 /// Presses and releases an unassigned key so releasing Win after Win+E doesn't open Start: Windows
-/// never gets the E, so without it the Start menu would see the Windows key go down and up alone.
-/// Whether Windows accepted the key.
+/// never gets the E, so without it the Start menu would see the Windows key go down and up alone. Whether Windows accepted the key.
 fn mask_start_menu() -> bool {
     let key = |flags| INPUT {
         r#type: INPUT_KEYBOARD,
@@ -969,8 +932,7 @@ fn mask_start_menu() -> bool {
         reason = "size_of::<INPUT>() is a few dozen bytes"
     )]
     let size = std::mem::size_of::<INPUT>() as i32;
-    // When the input is blocked, releasing Win may open Start, and that is all.
-    // SAFETY: two fully initialised keyboard inputs.
+    // When the input is blocked, releasing Win may open Start, and that is all. SAFETY: two fully initialised keyboard inputs.
     let sent = unsafe { SendInput(&inputs, size) };
     sent == 2
 }
@@ -996,8 +958,7 @@ mod tests {
         }
     }
 
-    /// The real hook on this desktop: presses Win+E once and checks the hook took it. It sends a
-    /// real key press, so it only runs on request:
+    /// The real hook on this desktop: presses Win+E once and checks the hook took it. It sends a real key press, so it only runs on request:
     /// `cargo test -p arke-app live_hook_takes_win_e -- --ignored`.
     #[test]
     #[ignore = "presses Win+E on the real desktop"]
@@ -1034,8 +995,7 @@ mod tests {
             .collect()
     }
 
-    /// The key events as the hook gets them (when, key, pressed) on a PC where Windows never says
-    /// a Windows key is held; `held` are other keys it does.
+    /// The key events as the hook gets them (when, key, pressed) on a PC where Windows never says a Windows key is held; `held` are other keys it does.
     fn run_seen(events: &[(u32, u16, bool)], held: &[u16]) -> Vec<Verdict> {
         let (mut at, mut taken) = (0, false);
         events
@@ -1088,8 +1048,7 @@ mod tests {
     /// A Windows key whose release went unseen doesn't turn a typed E into Win+E.
     #[test]
     fn a_lost_release_leaves_typing_alone() {
-        // Win+L: the release goes to the lock screen. Back at the desktop, E is a letter, at once
-        // too.
+        // Win+L: the release goes to the lock screen. Back at the desktop, E is a letter, at once too.
         let lock = [
             (5_000, VK_LWIN, true),
             (5_050, 0x4C, true),
@@ -1275,8 +1234,7 @@ mod tests {
     }
 
     /// Installed again between the E going down and coming up, the hook goes on where it was. A
-    /// key event that goes through the new hook and the old one, both in place for a moment, opens
-    /// Arke once, and Windows gets neither the E nor its release.
+    /// key event that goes through the new hook and the old one, both in place for a moment, opens Arke once, and Windows gets neither the E nor its release.
     #[test]
     fn a_reinstall_in_the_middle_of_a_press_opens_once() {
         use Verdict::{Open, Pass, Swallow};
@@ -1363,8 +1321,7 @@ mod tests {
         }
     }
 
-    /// Key events (when, key, pressed, injected) through Arke's hook first, then the launcher's:
-    /// what Windows gets for each, and how often the launcher opened.
+    /// Key events (when, key, pressed, injected) through Arke's hook first, then the launcher's: what Windows gets for each, and how often the launcher opened.
     fn arke_then_launcher(events: &[(u32, u16, bool, bool)]) -> (Vec<LRESULT>, u32) {
         let (mut at, mut taken, mut launcher) = (0, false, LoneWin::default());
         let answers: Vec<LRESULT> = events
@@ -1379,8 +1336,7 @@ mod tests {
     }
 
     /// #1143: Arke's hook, installed again every few minutes, comes before a launcher that opens
-    /// on the Windows key alone. The launcher still sees the E, so Win+E isn't the Windows key
-    /// alone to it.
+    /// on the Windows key alone. The launcher still sees the E, so Win+E isn't the Windows key alone to it.
     #[test]
     fn a_launcher_after_arke_sees_win_e_is_no_lone_windows_key() {
         let (on, blocked) = (LRESULT(0), LRESULT(1));
@@ -1459,8 +1415,7 @@ mod tests {
     }
 
     /// #1663, #1599: File Explorer or the Start menu came up though Arke took the key. The log
-    /// tells a program that acts on the key as well, or keeps the one that masks the Start menu,
-    /// from a Windows that doesn't go by the hooks.
+    /// tells a program that acts on the key as well, or keeps the one that masks the Start menu, from a Windows that doesn't go by the hooks.
     #[test]
     fn the_log_says_what_became_of_a_win_e_it_took() {
         let event = |vk, down, injected| KeyEvent {

@@ -1,6 +1,5 @@
 //! The relay's decisions, pure. A window of class `Shell_TrayWnd` that sits in front of Explorer's (the tray spy, and later the tray host
-//! beside Explorer) must pass every message on to the real one, unchanged, and must never be the cause of a message being lost.
-//! Rules, each with tests:
+//! beside Explorer) must pass every message on to the real one, unchanged, and must never be the cause of a message being lost. Rules, each with tests:
 //!
 //! * **Which window is the real one**: a top-level window of class `Shell_TrayWnd` (checked by class name: a Windows 11 21H2 bug made
 //!   `FindWindow` return it for classes that do not exist) that is not ours, not owned by our process and not owned by a program with
@@ -23,8 +22,7 @@ use super::{TRAY_CLASS, TrayRequest, WireError, parse_copydata};
 pub struct WindowInfo {
     /// The window handle.
     pub hwnd: isize,
-    /// Its class name as `GetClassNameW` returned it, not as the search asked for it.
-    /// Its class name as `GetClassNameW` returned it.
+    /// Its class name as `GetClassNameW` returned it, not as the search asked for it. Its class name as `GetClassNameW` returned it.
     pub class: String,
     /// Process id of the owning window.
     pub pid: u32,
@@ -280,8 +278,7 @@ pub enum Outcome {
     Posted,
 }
 
-/// The value the relay's window procedure returns to the sender for a forwarded message: the target's own answer when there is one, 0
-/// (failure) otherwise.
+/// The value the relay's window procedure returns to the sender for a forwarded message: the target's own answer when there is one, 0 (failure) otherwise.
 pub fn reply_for(outcome: Outcome) -> isize {
     match outcome {
         Outcome::Delivered(r) => r,

@@ -1,8 +1,7 @@
 //! The preview as an entity of its own: what it shows, its reads, Quick Look's zoom and video,
 //! and the side pane it draws. The pane it belongs to (an `Explorer`) keeps its
 //! [`PreviewProps`] current, tells it which item to show ([`PreviewPane::show`]), and does what
-//! it asks through [`PreviewEvent`]s: opening the item, moving to another one, closing Quick Look,
-//! saving the boundary the user dragged.
+//! it asks through [`PreviewEvent`]s: opening the item, moving to another one, closing Quick Look, saving the boundary the user dragged.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -33,8 +32,7 @@ use crate::scrollbar::ScrollbarDrag;
 use crate::splitter::{DragEnd, Splitter};
 use crate::theme;
 
-/// What the preview draws from its pane's state, which the pane keeps current
-/// ([`PreviewPane::set_props`]).
+/// What the preview draws from its pane's state, which the pane keeps current ([`PreviewPane::set_props`]).
 #[derive(Clone, Default, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -51,8 +49,7 @@ pub(crate) struct PreviewProps {
     pub(crate) width: Pixels,
     /// The preview is the wide pane under the list, not the column at the right.
     pub(crate) bottom: bool,
-    /// The side preview is the pane's own, with a line along its left edge (a split tab's shared
-    /// one sits on its own paper instead).
+    /// The side preview is the pane's own, with a line along its left edge (a split tab's shared one sits on its own paper instead).
     pub(crate) bordered: bool,
     /// The list shows search results: the item's folder isn't the one on screen.
     pub(crate) search_mode: bool,
@@ -95,8 +92,7 @@ impl PartialEq for PreviewIcon {
     }
 }
 
-/// How big the preview draws an item's own icon (#1138): about File Explorer's preview, which
-/// shows a program's largest icon.
+/// How big the preview draws an item's own icon (#1138): about File Explorer's preview, which shows a program's largest icon.
 pub(in crate::explorer) fn preview_icon_size() -> Pixels {
     crate::theme::scaled_px(128.)
 }
@@ -106,11 +102,9 @@ pub(in crate::explorer) fn nothing_icon_size() -> Pixels {
     crate::theme::scaled_px(64.)
 }
 
-/// What the preview asks of the pane it belongs to: the list, navigation and the item's commands
-/// are the pane's. The Explorer subscribes to these.
+/// What the preview asks of the pane it belongs to: the list, navigation and the item's commands are the pane's. The Explorer subscribes to these.
 pub(crate) enum PreviewEvent {
-    /// Open the item: enter a folder, or open a file with its default app. Quick Look closes
-    /// first when `close_look`.
+    /// Open the item: enter a folder, or open a file with its default app. Quick Look closes first when `close_look`.
     Open {
         path: PathBuf,
         is_dir: bool,
@@ -131,13 +125,11 @@ pub(crate) enum PreviewEvent {
     /// Quick Look's Close, or a click on the veil around it.
     CloseLook,
     /// A press on the boundary under the preview's frame, which goes no further: what a press
-    /// anywhere in the preview does (it leaves the path and filter boxes, and in split view the
-    /// side becomes the active one).
+    /// anywhere in the preview does (it leaves the path and filter boxes, and in split view the side becomes the active one).
     Pressed,
     /// The boundary under the frame was dragged or reset: its share is to be saved.
     SplitMoved,
-    /// A right click on the previewed text, at `position` (window coordinates): the menu with
-    /// Copy and Select all.
+    /// A right click on the previewed text, at `position` (window coordinates): the menu with Copy and Select all.
     TextMenu { position: Point<Pixels> },
 }
 
@@ -148,8 +140,7 @@ pub(crate) struct PreviewPane {
     pub(super) props: PreviewProps,
     /// The file system and the shell, which the reads go through.
     pub(super) services: Services,
-    /// Where background reads send their results: the pane's channel, whose events the pane hands
-    /// on to the preview (`Explorer::preview_result`).
+    /// Where background reads send their results: the pane's channel, whose events the pane hands on to the preview (`Explorer::preview_result`).
     pub(super) events_tx: flume::Sender<AppEvent>,
     /// The item shown, and what was read of it.
     pub(crate) preview: Option<Preview>,
@@ -160,8 +151,7 @@ pub(crate) struct PreviewPane {
     /// The item Quick Look opened on, while it is open: once the arrows move it to another one,
     /// screen readers are told that one's details too, not only its name (#795).
     pub(super) look_first: std::cell::RefCell<Option<PathBuf>>,
-    /// Redraws when the display preferences it draws from change: the boundary's place, dates
-    /// and size units.
+    /// Redraws when the display preferences it draws from change: the boundary's place, dates and size units.
     _redraw: Vec<gpui::Subscription>,
 }
 
@@ -230,8 +220,7 @@ impl PreviewPane {
 
     /// Nothing to show: the item goes, and with it its pictures on the GPU.
     pub(in crate::explorer) fn clear(&mut self, cx: &mut Context<Self>) {
-        // Called on every render of a pane with nothing to show: only a preview that goes
-        // redraws, or the pane would be asked to draw again each frame.
+        // Called on every render of a pane with nothing to show: only a preview that goes redraws, or the pane would be asked to draw again each frame.
         if self.preview.is_some() {
             self.set_preview(None, cx);
             cx.notify();
@@ -245,8 +234,7 @@ impl PreviewPane {
         self.clear(cx);
     }
 
-    /// Quick Look is closed (and done fading): back to normal zoom, and the item goes unless the
-    /// side preview shows it (`keep`).
+    /// Quick Look is closed (and done fading): back to normal zoom, and the item goes unless the side preview shows it (`keep`).
     pub(in crate::explorer) fn after_look(&mut self, keep: bool, cx: &mut Context<Self>) {
         self.previewer.look_select.clear();
         self.reset_zoom(cx);
@@ -283,8 +271,7 @@ pub(crate) struct Previewer {
     /// Bumped by every read; a result of an older one is dropped when it arrives.
     pub(crate) generation: u64,
     pub(super) task: Option<gpui::Task<()>>,
-    /// The unpacking of a file in an archive for the read in flight: it stops when that isn't
-    /// wanted any more.
+    /// The unpacking of a file in an archive for the read in flight: it stops when that isn't wanted any more.
     pub(super) unpacking: Arc<crate::shell::OpProgress>,
     /// A file in an archive that was previewed from a copy on the disk, and the copy.
     pub(super) unpacked: Option<(PathBuf, PathBuf)>,
@@ -294,18 +281,15 @@ pub(crate) struct Previewer {
     pub(super) pdf_cache: PdfCache,
     /// The previewed video's or audio file's details, and the read they came from.
     pub(super) media: Option<(u64, arke_core::media_info::MediaDetails)>,
-    /// The video Quick Look plays (#37), its sound, and the change to the sound about to be
-    /// written to the settings.
+    /// The video Quick Look plays (#37), its sound, and the change to the sound about to be written to the settings.
     pub(super) video: Option<super::video::VideoView>,
     pub(super) sound: super::video::Sound,
     pub(super) sound_save: Option<gpui::Task<()>>,
     /// The video's fullscreen: asked for, and carried out on the window.
     pub(super) full: super::video::FullScreen,
-    /// Height the pane's frame got at the last layout (less than asked for in a short window), so
-    /// a PDF's pages fit what is shown.
+    /// Height the pane's frame got at the last layout (less than asked for in a short window), so a PDF's pages fit what is shown.
     pub(super) frame_h: Rc<Cell<Option<Pixels>>>,
-    /// Where the pane's content frame and column were drawn, and the drag of the boundary between
-    /// the frame and the details below it.
+    /// Where the pane's content frame and column were drawn, and the drag of the boundary between the frame and the details below it.
     pub(super) split: Rc<Cell<PaneSplit>>,
     /// The pane's details, which scroll (with a scrollbar) in a window too short for them.
     pub(super) info_scroll: (gpui::ScrollHandle, ScrollbarDrag),
@@ -364,8 +348,7 @@ impl Previewer {
         }
     }
 
-    /// Starts a new generation, so results of the reads before it are dropped, and returns it.
-    /// The folder size being worked out for the item before stops.
+    /// Starts a new generation, so results of the reads before it are dropped, and returns it. The folder size being worked out for the item before stops.
     pub(super) fn next_generation(&mut self) -> u64 {
         self.generation += 1;
         self.stop_folder_total();
@@ -413,8 +396,7 @@ pub(super) struct PaneSplit {
     pub(super) top: Pixels,
     /// Height of the whole pane column, padding included.
     pub(super) column: Pixels,
-    /// How far below the frame's bottom edge the press landed, so the edge doesn't jump to the
-    /// cursor.
+    /// How far below the frame's bottom edge the press landed, so the edge doesn't jump to the cursor.
     pub(super) grab: Pixels,
     /// Dragged or reset but not saved yet (saved when the mouse is released).
     pub(super) unsaved: bool,
@@ -428,15 +410,13 @@ pub(super) struct PaneSplit {
 }
 /// Pane frame for PDFs: height to width, a little squatter than A4 so details still fit
 pub(super) const PDF_FRAME_RATIO: f32 = 1.3;
-/// The least height the side preview's frame keeps when the window is short (it gives up the rest
-/// so the name and details stay on screen).
+/// The least height the side preview's frame keeps when the window is short (it gives up the rest so the name and details stay on screen).
 pub(super) fn pane_frame_min_h() -> gpui::Pixels {
     crate::theme::scaled_px(96.)
 }
 /// The tallest frame the layout gives: `screen_h` with the details folded away (the frame takes
 /// the column), else the height the user dragged the boundary to, else the `auto` one. Never less
-/// than the least height: a window tool can roll the window up to its title bar, and a part of
-/// that is less (#1625).
+/// than the least height: a window tool can roll the window up to its title bar, and a part of that is less (#1625).
 pub(super) fn frame_cap_h(
     auto: gpui::Pixels,
     screen_h: gpui::Pixels,
@@ -510,8 +490,7 @@ impl PreviewPane {
         )
     }
 
-    /// Pixel size of what the body draws as one picture (images, SVG, video thumbnails, a
-    /// single-page PDF); `None` for everything else, which fills its frame.
+    /// Pixel size of what the body draws as one picture (images, SVG, video thumbnails, a single-page PDF); `None` for everything else, which fills its frame.
     pub(super) const fn content_size(body: &PreviewBody) -> Option<(u32, u32)> {
         match body {
             PreviewBody::Image { width, height, .. } => Some((*width, *height)),
@@ -522,14 +501,12 @@ impl PreviewPane {
         }
     }
 
-    /// Height of the pane's frame for images and text: the image ratio, but in a pane dragged
-    /// wide it stops growing so the name and details stay on screen.
+    /// Height of the pane's frame for images and text: the image ratio, but in a pane dragged wide it stops growing so the name and details stay on screen.
     pub(super) fn image_frame_h(&self, width: Pixels) -> Pixels {
         (width / PANE_IMAGE_RATIO).min(self.props.screen.0.height * 0.45)
     }
 
-    /// The PDF page on screen, centered in `area` (logical pixels): with a hairline edge in the
-    /// pane, `raised` like a sheet on Quick Look's stage.
+    /// The PDF page on screen, centered in `area` (logical pixels): with a hairline edge in the pane, `raised` like a sheet on Quick Look's stage.
     pub(super) fn pdf_page_view(
         render: &PdfPage,
         area: gpui::Size<Pixels>,
@@ -596,8 +573,7 @@ impl PreviewPane {
             .gap_x(theme::s_12())
             .gap_y(theme::s_6())
             .child(
-                // Grows from the name's own width (not `flex_1`'s zero basis), so a name too wide
-                // to sit next to the actions pushes them to the next line.
+                // Grows from the name's own width (not `flex_1`'s zero basis), so a name too wide to sit next to the actions pushes them to the next line.
                 div()
                     .flex_grow_1()
                     .flex_shrink_1()
@@ -749,8 +725,7 @@ impl PreviewPane {
                             d.child(value)
                         }
                     });
-                // A label column of fixed width with the value right after it, so the eye doesn't
-                // cross the pane to pair them.
+                // A label column of fixed width with the value right after it, so the eye doesn't cross the pane to pair them.
                 div()
                     .id(("pane-info-row", ix))
                     .when_some(spoken, |d, spoken| d.a11y_text(move || spoken))
@@ -772,8 +747,7 @@ impl PreviewPane {
                                     .flex_none()
                                     .text_color(subtle)
                             }))
-                            // Wraps inside the column when a label is longer than it was sized
-                            // for, instead of running over the value (#597).
+                            // Wraps inside the column when a label is longer than it was sized for, instead of running over the value (#597).
                             .child(div().flex_1().min_w_0().child(key)),
                     )
                     .child(div().flex_1().min_w_0().map(|d| {
@@ -804,8 +778,7 @@ impl PreviewPane {
             .into_any_element()
     }
 
-    /// "Calculate" in the size row (#991): works out the folder's size on a click. Underlined at
-    /// rest too, or among plain values it would read as one.
+    /// "Calculate" in the size row (#991): works out the folder's size on a click. Underlined at rest too, or among plain values it would read as one.
     fn calculate_link(value: gpui::Div, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         value
             .id("pane-calculate-size")
@@ -819,8 +792,7 @@ impl PreviewPane {
 
     /// The size row's value: a file's size, or everything inside a folder, worked out for this
     /// one folder in the background; "Calculating…" meanwhile, also while the contents are still
-    /// being read, so the details don't move when they come in (#290). "Calculate" when it waits
-    /// to be asked for (`folder_total.rs`). `None`: no row.
+    /// being read, so the details don't move when they come in (#290). "Calculate" when it waits to be asked for (`folder_total.rs`). `None`: no row.
     fn size_row(&self, preview: &Preview) -> Option<String> {
         if !preview.entry.is_dir_like() {
             return Some(format_size(preview.entry.size));
@@ -960,8 +932,7 @@ impl PreviewPane {
         )
     }
 
-    /// Text that can be selected and copied (#273): text and code, Markdown, Word documents and
-    /// slides' text. (A sheet's cells are a grid, not running text.)
+    /// Text that can be selected and copied (#273): text and code, Markdown, Word documents and slides' text. (A sheet's cells are a grid, not running text.)
     pub(super) const fn has_text(body: &PreviewBody) -> bool {
         matches!(
             body,
@@ -972,8 +943,7 @@ impl PreviewPane {
         )
     }
 
-    /// Text that is a table (CSV, TSV): lines stay whole and the preview scrolls sideways instead
-    /// of wrapping, so the columns stay lined up.
+    /// Text that is a table (CSV, TSV): lines stay whole and the preview scrolls sideways instead of wrapping, so the columns stay lined up.
     pub(super) fn is_table_text(preview: &Preview) -> bool {
         matches!(preview.body, PreviewBody::Text { .. })
             && std::path::Path::new(preview.entry.name.as_ref())
@@ -990,8 +960,7 @@ impl PreviewPane {
         Self::with_preview_scrollbars(body, scroll, drag, None)
     }
 
-    /// [`Self::with_preview_scrollbar`], plus a sideways bar along the bottom for content that can
-    /// be wider than its frame.
+    /// [`Self::with_preview_scrollbar`], plus a sideways bar along the bottom for content that can be wider than its frame.
     pub(super) fn with_preview_scrollbars(
         body: AnyElement,
         scroll: &gpui::ScrollHandle,
@@ -1049,8 +1018,7 @@ impl PreviewPane {
         )
     }
 
-    /// `frame_ratio`: width over height of the frame the body is drawn in. Text is selectable on
-    /// `select`'s surface.
+    /// `frame_ratio`: width over height of the frame the body is drawn in. Text is selectable on `select`'s surface.
     pub(super) fn preview_body(
         preview: &Preview,
         scroll: &gpui::ScrollHandle,
@@ -1060,8 +1028,7 @@ impl PreviewPane {
     ) -> AnyElement {
         match &preview.body {
             // Give the element the frame's aspect ratio; otherwise GPUI sizes by the image's own
-            // ratio and portrait photos overflow (and a frame hugging a wide picture would cut
-            // it off).
+            // ratio and portrait photos overflow (and a frame hugging a wide picture would cut it off).
             PreviewBody::Image { image, .. } => img(Arc::clone(image))
                 .size_full()
                 .aspect_ratio(frame_ratio)
@@ -1210,8 +1177,7 @@ impl PreviewPane {
         }
     }
 
-    /// Folder contents. With `cx` the entries are clickable: enter that folder and select the
-    /// clicked item.
+    /// Folder contents. With `cx` the entries are clickable: enter that folder and select the clicked item.
     pub(super) fn folder_list(
         dir: &Path,
         entries: &Arc<Vec<Entry>>,
@@ -1222,8 +1188,7 @@ impl PreviewPane {
         Self::folder_list_at(dir, entries, total, None, scroll, cx)
     }
 
-    /// [`folder_list`](Self::folder_list); `zoom` is Quick Look's text scale (`None` in the
-    /// pane, which keeps the text size around it).
+    /// [`folder_list`](Self::folder_list); `zoom` is Quick Look's text scale (`None` in the pane, which keeps the text size around it).
     pub(super) fn folder_list_at(
         dir: &Path,
         entries: &Arc<Vec<Entry>>,
@@ -1322,8 +1287,7 @@ impl PreviewPane {
         Self::archive_list_at(listing, None, scroll)
     }
 
-    /// [`archive_list`](Self::archive_list); `zoom` is Quick Look's text scale (`None` in the
-    /// pane, which keeps the text size around it).
+    /// [`archive_list`](Self::archive_list); `zoom` is Quick Look's text scale (`None` in the pane, which keeps the text size around it).
     pub(super) fn archive_list_at(
         listing: &ArchiveListing,
         zoom: Option<f32>,
@@ -1447,8 +1411,7 @@ impl PreviewPane {
             }))
     }
 
-    /// The frame height from the share the user dragged the boundary to (`None`: automatic, or the
-    /// column isn't measured yet).
+    /// The frame height from the share the user dragged the boundary to (`None`: automatic, or the column isn't measured yet).
     pub(super) fn dragged_frame_h(&self) -> Option<Pixels> {
         let share = crate::prefs::preview_split()?;
         let column = self.previewer.split.get().column;
@@ -1508,12 +1471,10 @@ impl PreviewPane {
     }
 
     /// A strip along the bottom of the preview content: drag it to give the content more or less
-    /// of the pane's height (kept as a share of it, app-wide), double click for the automatic
-    /// height again.
+    /// of the pane's height (kept as a share of it, app-wide), double click for the automatic height again.
     pub(super) fn preview_split_handle(&self, cx: &mut Context<Self>) -> impl IntoElement {
         // Its own row between the frame and the title, taking no height: the negative margin
-        // cancels the column's gap above it. It lies in the gap under the frame, so it never
-        // covers the content's scrollbars at the frame's bottom edge.
+        // cancels the column's gap above it. It lies in the gap under the frame, so it never covers the content's scrollbars at the frame's bottom edge.
         div()
             .h_0()
             .mt(-theme::s_12())
@@ -1526,8 +1487,7 @@ impl PreviewPane {
         let line = div().absolute().left_0().right_0().top_0().h(px(2.));
         Splitter::new("preview-split", gpui::CursorStyle::ResizeRow)
             .dragging(self.previewer.split.get().held)
-            // Where the press landed relative to the frame's bottom edge: the drag then moves the
-            // edge by as much as the cursor moved.
+            // Where the press landed relative to the frame's bottom edge: the drag then moves the edge by as much as the cursor moved.
             .on_start(cx.listener(|this, e: &MouseDownEvent, _, cx| {
                 cx.emit(PreviewEvent::Pressed);
                 let mut split = this.previewer.split.get();
@@ -1558,8 +1518,7 @@ impl PreviewPane {
             .render(hit, line)
     }
 
-    /// The boundary moved during a drag, to `y`: the frame's bottom edge follows the cursor, kept
-    /// as a share of the pane's height within the limits in `prefs`.
+    /// The boundary moved during a drag, to `y`: the frame's bottom edge follows the cursor, kept as a share of the pane's height within the limits in `prefs`.
     pub(super) fn drag_preview_split(&mut self, y: Pixels, cx: &mut Context<Self>) {
         let mut split = self.previewer.split.get();
         if !split.held || split.column <= px(0.) {
@@ -1572,8 +1531,7 @@ impl PreviewPane {
         cx.notify();
     }
 
-    /// After dragging the boundary (or resetting it): the window saves the share to settings
-    /// (all windows).
+    /// After dragging the boundary (or resetting it): the window saves the share to settings (all windows).
     pub(super) fn save_preview_split(&mut self, cx: &mut Context<Self>) {
         let mut split = self.previewer.split.get();
         if !std::mem::take(&mut split.unsaved) {
@@ -1603,8 +1561,7 @@ impl PreviewPane {
                 .into_any_element();
         };
         // Folders and archives: name and summary, the contents filling the column, and the same
-        // details as a file's below. Loading has the same layout, so nothing jumps or disappears
-        // when the contents come in (#290).
+        // details as a file's below. Loading has the same layout, so nothing jumps or disappears when the contents come in (#290).
         let contents = match &preview.body {
             PreviewBody::Archive(_) | PreviewBody::Folder { .. } => true,
             PreviewBody::Loading(_) => {
@@ -1676,8 +1633,7 @@ impl PreviewPane {
                 .into_any_element();
         }
         // The pane's width follows the window or the user's drag, so the frame keeps the image
-        // ratio instead of a fixed height (a fixed 200 px let wide panes push the image over the
-        // name).
+        // ratio instead of a fixed height (a fixed 200 px let wide panes push the image over the name).
         let frame_w = self.pane_frame_w();
         // PDFs get a page-shaped frame from the start, so the layout doesn't jump once it renders.
         let paged = known_kind(&preview.path, &preview.entry) == FileKind::Pdf
@@ -1688,8 +1644,7 @@ impl PreviewPane {
         } else {
             self.image_frame_h(frame_w)
         };
-        // With the details folded away (#180) the frame takes all the height the column has, and
-        // there is no boundary to drag.
+        // With the details folded away (#180) the frame takes all the height the column has, and there is no boundary to drag.
         let info_hidden = crate::prefs::preview_info_hidden();
         // The height the user dragged the boundary to replaces the automatic one.
         let dragged = if info_hidden {
@@ -1706,8 +1661,7 @@ impl PreviewPane {
             hugged_frame_h(cap, frame_w, Self::content_size(&preview.body))
         };
         // The frame takes up to `frame_h` and gives height back in a short window, so the name and
-        // details below it stay on screen. PDF pages fit the height it got (measured at the last
-        // layout; drawn once more when that changes).
+        // details below it stay on screen. PDF pages fit the height it got (measured at the last layout; drawn once more when that changes).
         let shown = gpui::size(
             frame_w,
             self.previewer
@@ -1853,8 +1807,7 @@ impl PreviewPane {
     }
 
     /// The details under the preview, under their heading. Only in a window too short for the
-    /// rest: they scroll. The heading's button folds them away, and the preview takes their room
-    /// (#180); the choice is kept for every pane and window.
+    /// rest: they scroll. The heading's button folds them away, and the preview takes their room (#180); the choice is kept for every pane and window.
     pub(super) fn pane_info_block(&self, preview: &Preview, cx: &mut Context<Self>) -> AnyElement {
         let hidden = crate::prefs::preview_info_hidden();
         div()
@@ -1891,8 +1844,7 @@ impl PreviewPane {
     }
 
     /// "Info" over the details, with the button that folds them away or brings them back. Screen
-    /// readers read it as a button that expands the details; the command palette has the same
-    /// switch ("Show or hide the preview's details").
+    /// readers read it as a button that expands the details; the command palette has the same switch ("Show or hide the preview's details").
     fn info_heading(hidden: bool) -> impl IntoElement {
         use crate::workspace::TooltipBelowExt as _;
         let label = SharedString::from(if hidden {
@@ -1943,8 +1895,7 @@ pub(in crate::explorer) fn toggle_info(cx: &mut gpui::App) {
 
 /// The side preview draws itself, so a read that lands redraws it and not the pane around it.
 /// Its pane puts the entity where the preview goes (`Explorer::side_preview`) and draws a
-/// multiple selection's summary there instead; Quick Look is the pane's floating layer
-/// ([`PreviewPane::render_quick_look`]).
+/// multiple selection's summary there instead; Quick Look is the pane's floating layer ([`PreviewPane::render_quick_look`]).
 impl Render for PreviewPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::redraw::drawing(cx.entity_id());
@@ -2006,8 +1957,7 @@ pub(super) fn wrappable_path(path: &str) -> String {
     path.replace(' ', "\u{a0}").replace('\\', "\\\u{200b}")
 }
 
-/// The small icon in front of a detail in the preview pane's Info list, by the detail's (translated)
-/// label.
+/// The small icon in front of a detail in the preview pane's Info list, by the detail's (translated) label.
 pub(super) fn detail_icon(key: &str) -> Option<crate::assets::Icon> {
     use crate::assets::Icon;
     // One icon per row, so no two rows of one item look alike.
@@ -2038,8 +1988,7 @@ pub(super) fn detail_icon(key: &str) -> Option<crate::assets::Icon> {
         .map(|(_, icon)| icon)
 }
 
-/// A small icon button for actions next to content (the preview pane's title row): a quiet
-/// button whose icon lights up on a light wash under the mouse.
+/// A small icon button for actions next to content (the preview pane's title row): a quiet button whose icon lights up on a light wash under the mouse.
 pub(super) fn quiet_button(
     id: &'static str,
     icon: crate::assets::Icon,
@@ -2120,8 +2069,7 @@ pub(super) fn preview_icon(preview: &Preview, size: gpui::Pixels) -> AnyElement 
 }
 
 /// Loading a picture or a video frame: draw nothing for the first moment, then a blank pulsing
-/// frame that fills the media area, so the picture replaces it in place. A faint icon of the
-/// kind sits in the middle. No text.
+/// frame that fills the media area, so the picture replaces it in place. A faint icon of the kind sits in the middle. No text.
 pub(super) fn media_placeholder(
     since: std::time::Instant,
     path: &std::path::Path,

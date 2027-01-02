@@ -1,5 +1,4 @@
-//! GPUI tests for What's new (`workspace/whats_new_page.rs`) and the update notice: when the page
-//! opens by itself, what it lists, and the notice's buttons.
+//! GPUI tests for What's new (`workspace/whats_new_page.rs`) and the update notice: when the page opens by itself, what it lists, and the notice's buttons.
 
 use gpui::Modifiers;
 
@@ -13,8 +12,7 @@ fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Setti
     cx.run_until_parked();
 }
 
-/// Starts over as a release build of `version` (what a restart after an update does), with the
-/// settings the previous version left.
+/// Starts over as a release build of `version` (what a restart after an update does), with the settings the previous version left.
 fn restart_as(
     ws: &Entity<Workspace>,
     cx: &mut VisualTestContext,
@@ -22,8 +20,7 @@ fn restart_as(
     channel: Option<Channel>,
     first_run: bool,
 ) {
-    // A restart starts the window over: what had the keyboard before (the setup guide of a first
-    // run) is simply gone, which a real restart never shows.
+    // A restart starts the window over: what had the keyboard before (the setup guide of a first run) is simply gone, which a real restart never shows.
     crate::workspace::allow_focus_loss();
     cx.update(|_, cx| {
         SettingsStore::global(cx).update(cx, |s, _| s.set_first_run_for_test(first_run));
@@ -78,8 +75,7 @@ fn click(cx: &mut VisualTestContext, id: &'static str) {
     panic!("{id} should be drawn");
 }
 
-/// A changelog for the tests: 0.4.0 and 0.3.0 have highlights (0.4.0's first with a picture,
-/// `cards`), 0.3.1 and 0.2.0 don't.
+/// A changelog for the tests: 0.4.0 and 0.3.0 have highlights (0.4.0's first with a picture, `cards`), 0.3.1 and 0.2.0 don't.
 pub(super) const HIGHLIGHTS: &str = "# Changelog
 
 ## 0.4.0 (2026-12-10)
@@ -169,8 +165,7 @@ fn opens_once_after_an_update(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), None, "once per version");
 }
 
-/// Skipped versions are all listed, newest first: the newest as cards, the ones before folded
-/// until clicked, as lists without cards.
+/// Skipped versions are all listed, newest first: the newest as cards, the ones before folded until clicked, as lists without cards.
 #[gpui::test]
 fn lists_every_version_since_the_last_one_run(cx: &mut TestAppContext) {
     use_highlights();
@@ -339,8 +334,7 @@ fn cards_lead_and_the_other_changes_are_folded(cx: &mut TestAppContext) {
     assert_eq!(lines, ["Another feature", "Fix one", "Fix two"]);
 }
 
-/// An update to a version without highlights (a fix release) opens nothing: a notice in the
-/// corner says so, and its button opens the page.
+/// An update to a version without highlights (a fix release) opens nothing: a notice in the corner says so, and its button opens the page.
 #[gpui::test]
 fn a_fix_release_only_shows_a_notice(cx: &mut TestAppContext) {
     use_highlights();
@@ -452,8 +446,7 @@ fn the_notice_can_be_closed(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), None);
 }
 
-/// The page of an update read before installing it (from its notice) isn't opened again after
-/// restarting into it: only the notice says it was updated.
+/// The page of an update read before installing it (from its notice) isn't opened again after restarting into it: only the notice says it was updated.
 #[gpui::test]
 fn a_page_read_before_the_update_only_shows_the_notice(cx: &mut TestAppContext) {
     use_highlights();
@@ -505,8 +498,7 @@ fn picture() -> Vec<u8> {
 
 /// Four cards with pictures on a wide page: the first across it, the second tall beside the third
 /// and fourth, each picture the whole card. Narrower, the first stays so and the others are a row
-/// with their text under the picture; narrow, the first's text goes under its picture too. The
-/// layout editor's card opens it.
+/// with their text under the picture; narrow, the first's text goes under its picture too. The layout editor's card opens it.
 #[gpui::test]
 fn cards_with_pictures_follow_the_width(cx: &mut TestAppContext) {
     crate::whats_new::set_changelog_for_test(Some(
@@ -639,8 +631,7 @@ fn settings_about_shows_it_and_turns_it_off(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), Some(t!("whats_new.title").into_owned()));
     let versions = page_versions(cx).unwrap();
     let names: Vec<&str> = versions.iter().map(|(v, _)| v.as_str()).collect();
-    // Every released version, newest first: what the changelog has, down to the first release
-    // (not a fixed list, so a release doesn't break this test).
+    // Every released version, newest first: what the changelog has, down to the first release (not a fixed list, so a release doesn't break this test).
     let releases = crate::whats_new::releases("en");
     let on_top = usize::from(releases.first().is_some_and(crate::whats_new::highlighted));
     let folded: Vec<String> = releases
@@ -681,8 +672,7 @@ fn opened_urls(cx: &mut VisualTestContext) -> Vec<String> {
     cx.update(|_, cx| crate::workspace::update_page::opened_urls_for_test(cx))
 }
 
-/// Settings › About › "Star Arke on GitHub" only opens the repository in the browser, once:
-/// nothing is written to the settings.
+/// Settings › About › "Star Arke on GitHub" only opens the repository in the browser, once: nothing is written to the settings.
 #[gpui::test]
 fn the_about_star_button_only_opens_github(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -701,8 +691,7 @@ fn the_about_star_button_only_opens_github(cx: &mut TestAppContext) {
     assert_eq!(settings(cx), before, "no setting changes");
 }
 
-/// The line at the bottom of What's new only opens the repository in the browser, once:
-/// nothing is written to the settings.
+/// The line at the bottom of What's new only opens the repository in the browser, once: nothing is written to the settings.
 #[gpui::test]
 fn the_whats_new_star_line_only_opens_github(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -719,8 +708,7 @@ fn the_whats_new_star_line_only_opens_github(cx: &mut TestAppContext) {
     let before = settings(cx);
     assert_eq!(opened_urls(cx), Vec::<String>::new());
 
-    // The notes can be longer than the window: the line is pressed as a screen reader does,
-    // wherever it is.
+    // The notes can be longer than the window: the line is pressed as a screen reader does, wherever it is.
     press_as(cx, "Link", &t!("whats_new.star"));
     assert_eq!(opened_urls(cx), [crate::build_info::SOURCE_URL]);
     assert_eq!(settings(cx), before, "no setting changes");
@@ -785,8 +773,7 @@ fn update_notice_shows_the_notes_and_can_be_closed(cx: &mut TestAppContext) {
     );
 }
 
-/// The lines of the first notes the page shows, as a screen reader reads them: `(role, text)`,
-/// a heading or a line of text.
+/// The lines of the first notes the page shows, as a screen reader reads them: `(role, text)`, a heading or a line of text.
 fn first_notes(cx: &mut VisualTestContext) -> Vec<(String, String)> {
     let screen = screen::Screen::read(cx);
     let Some(notes) = screen
@@ -811,8 +798,7 @@ fn first_notes(cx: &mut VisualTestContext) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The notes the page shows first for an update to 0.4.0 in a Traditional Chinese UI, when the
-/// changelog fetch gives `fetched`, as [`first_notes`] reads them.
+/// The notes the page shows first for an update to 0.4.0 in a Traditional Chinese UI, when the changelog fetch gives `fetched`, as [`first_notes`] reads them.
 fn update_notes_with(cx: &mut TestAppContext, fetched: Option<&str>) -> Vec<(String, String)> {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\o", vec![file("a.txt", 1)]);
@@ -824,8 +810,7 @@ fn update_notes_with(cx: &mut TestAppContext, fetched: Option<&str>) -> Vec<(Str
     cx.run_until_parked();
     screen::connect(cx);
     click(cx, "update-notice-notes");
-    // The fetch runs on its own thread: give it time to answer. Without a translation nothing
-    // changes, so that case just waits the same while.
+    // The fetch runs on its own thread: give it time to answer. Without a translation nothing changes, so that case just waits the same while.
     let english = first_notes(cx);
     assert!(!english.is_empty(), "the page shows the notes");
     let deadline = std::time::Instant::now() + std::time::Duration::from_millis(500);
@@ -842,8 +827,7 @@ fn line(role: &str, text: &str) -> (String, String) {
     (role.to_owned(), text.to_owned())
 }
 
-/// The GitHub release body is English; with a translated UI the page swaps in that language's
-/// changelog section once it is fetched.
+/// The GitHub release body is English; with a translated UI the page swaps in that language's changelog section once it is fetched.
 #[gpui::test]
 fn an_update_shows_its_notes_in_the_ui_language(cx: &mut TestAppContext) {
     let zh = "# 變更記錄
@@ -1060,8 +1044,7 @@ fn a_declined_installer_keeps_the_notice_with_a_retry(cx: &mut TestAppContext) {
 }
 
 /// "Restart now" when the new exe can't start (here: not a program at all; on real PCs often
-/// antivirus): the previous exe goes back in place, so Arke keeps working after it quits, and
-/// the page says why.
+/// antivirus): the previous exe goes back in place, so Arke keeps working after it quits, and the page says why.
 #[gpui::test]
 fn a_new_version_that_cant_start_is_rolled_back(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

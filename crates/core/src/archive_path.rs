@@ -25,8 +25,7 @@
 //! Only an archive on this PC's file system (shares included) has such a path, not one on a server
 //! or a phone: only SFTP could read its list of contents without the rest, a phone and WebDAV
 //! would have to send the whole archive before its first folder shows, and none of them says when
-//! it changes. It is opened as any other file there, or copied here first. A name that isn't
-//! Unicode (a lone surrogate, other bytes on Linux) has none either.
+//! it changes. It is opened as any other file there, or copied here first. A name that isn't Unicode (a lone surrogate, other bytes on Linux) has none either.
 //!
 //! Text work only, but for [`ArchivePath::find`].
 
@@ -45,14 +44,12 @@ pub fn in_archive(path: &Path) -> bool {
         && matches!(&bytes[SCHEME.len() - 2..SCHEME.len()], b"//" | br"\\")
 }
 
-/// The path on the disk that holds `path`: the archive file for a place inside one (the outermost
-/// of archives in archives), `path` itself otherwise.
+/// The path on the disk that holds `path`: the archive file for a place inside one (the outermost of archives in archives), `path` itself otherwise.
 pub fn holding_file(path: &Path) -> PathBuf {
     ArchivePath::from_path(path).map_or_else(|| path.to_path_buf(), |place| place.file)
 }
 
-/// `archive://rest` -> `rest`. Also takes `archive:\\rest`, which Windows' path functions may make
-/// of it.
+/// `archive://rest` -> `rest`. Also takes `archive:\\rest`, which Windows' path functions may make of it.
 fn after_scheme(text: &str) -> Option<&str> {
     in_archive(Path::new(text)).then(|| &text[SCHEME.len()..])
 }
@@ -111,8 +108,7 @@ fn normalize_inner(raw: &str) -> String {
     names.join("/")
 }
 
-/// `path` as the archive file of a place: absolute, in its usual spelling. `None` for one that
-/// can't be (see the module docs).
+/// `path` as the archive file of a place: absolute, in its usual spelling. `None` for one that can't be (see the module docs).
 fn archive_file(path: &Path) -> Option<PathBuf> {
     let file = crate::path::normalize(&crate::path::unverbatim(path));
     let usable = file.is_absolute() && file.file_name().is_some() && file.to_str().is_some();
@@ -257,8 +253,7 @@ impl ArchivePath {
             .map_or_else(|| self.archive(), |up| up.to_path())
     }
 
-    /// The folder that lists this place, where Up goes: in the archive, and from its root the
-    /// folder the archive file is in.
+    /// The folder that lists this place, where Up goes: in the archive, and from its root the folder the archive file is in.
     pub fn folder_above(&self) -> Option<PathBuf> {
         match self.parent_inside() {
             Some(up) => Some(up.to_path()),
@@ -284,8 +279,7 @@ impl ArchivePath {
         })
     }
 
-    /// The same place in the archive file `file`: it was renamed or moved. `None` as for
-    /// [`Self::new`].
+    /// The same place in the archive file `file`: it was renamed or moved. `None` as for [`Self::new`].
     pub fn with_file(&self, file: &Path) -> Option<Self> {
         Some(Self {
             file: archive_file(file)?,
@@ -341,8 +335,7 @@ impl ArchivePath {
     /// The place the shown path `shown` names, when one of the names in it is an archive file:
     /// `C:\docs\pack.zip\photos`, or `C:\docs\pack.zip` itself. `None` when none is (a folder may
     /// be called `pack.zip` too). Whether there is such a place in the archive isn't asked, except
-    /// to tell an archive in it from a folder. Reads the disk through `fs`, which has to list
-    /// places in archives as well: background threads only.
+    /// to tell an archive in it from a folder. Reads the disk through `fs`, which has to list places in archives as well: background threads only.
     pub fn find(fs: &dyn crate::Fs, shown: &Path) -> Option<Self> {
         let is_file = |path: &Path| fs.stat(path).is_ok_and(|entry| !entry.is_dir_like());
         let named_so = |path: &Path| {

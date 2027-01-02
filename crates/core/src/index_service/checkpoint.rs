@@ -25,8 +25,7 @@ impl Shared {
     /// runs. While changes are waiting to be stat'ed it saves the positions up to which they are
     /// in the overlay (`Shared::applied`): waiting for an empty queue instead, which a busy
     /// system drive hardly ever has, left the checkpoint where it was, and every start replayed
-    /// from the same old position (#1389). `now`: whenever anything changed since the last one,
-    /// not when [`CHECKPOINTS`] says (quitting).
+    /// from the same old position (#1389). `now`: whenever anything changed since the last one, not when [`CHECKPOINTS`] says (quitting).
     pub(super) fn save_checkpoint(&self, now: bool) {
         let Some(cache) = &self.opts.cache else {
             return;
@@ -34,8 +33,7 @@ impl Shared {
         // One at a time: the periodic one and the one at quit write the same files.
         let _saving = self.saving.lock();
         let watched = !self.opts.passive && self.has_unjournaled();
-        // Take positions before checking the queue: anything arriving later has a newer position
-        // and is replayed on restart, never lost.
+        // Take positions before checking the queue: anything arriving later has a newer position and is replayed on restart, never lost.
         let latest = self.latest.lock().clone();
         if !watched && latest.iter().all(Option::is_none) {
             return;
@@ -93,8 +91,7 @@ impl Shared {
             }
             overlay.seq()
         };
-        // The skipped folders changed since the index counted them: the journal isn't replayed
-        // from before this position again.
+        // The skipped folders changed since the index counted them: the journal isn't replayed from before this position again.
         {
             let skipped = self.skipped.lock();
             bytes.extend_from_slice(&(skipped.changed.len() as u32).to_le_bytes());
@@ -170,8 +167,7 @@ impl Shared {
         })();
         match parsed {
             Some((cursors, overlay, skipped)) => {
-                // How many roots have a position tells a report whether the journal was followed
-                // when it was written (none: the roots were watched).
+                // How many roots have a position tells a report whether the journal was followed when it was written (none: the roots were watched).
                 log::info!(
                     "resuming index from checkpoint ({} changes, journal positions for {} of {} \
                      roots)",
@@ -195,8 +191,7 @@ impl Shared {
     }
 }
 
-/// Journal checkpoint file name (`index.bin` -> `index.checkpoint`). Shared by both saved
-/// files; it records which index it belongs to.
+/// Journal checkpoint file name (`index.bin` -> `index.checkpoint`). Shared by both saved files; it records which index it belongs to.
 fn checkpoint_path(cache: &Path) -> PathBuf {
     cache.with_extension("checkpoint")
 }

@@ -1,6 +1,5 @@
 //! The tab's event loop: results from the background (listings, watcher changes, places,
-//! search, folder sizes...) handled on the UI thread, and arriving at a folder once its listing
-//! is in.
+//! search, folder sizes...) handled on the UI thread, and arriving at a folder once its listing is in.
 
 use rust_i18n::t;
 use std::path::{Path, PathBuf};
@@ -309,11 +308,9 @@ impl Explorer {
                         self.metrics.listing_ready = true;
                         self.metrics.listed.get_or_insert_with(Instant::now);
                     }
-                    // Full content replaced: drop selections that no longer exist (nested tree
-                    // rows included, so the whole list).
+                    // Full content replaced: drop selections that no longer exist (nested tree rows included, so the whole list).
                     if let Some(view) = self.view() {
-                        // A selection that came with the navigation may name entries in another
-                        // case (#7): take their spelling before dropping what isn't there.
+                        // A selection that came with the navigation may name entries in another case (#7): take their spelling before dropping what isn't there.
                         if self.scroll_to_cursor.is_some() {
                             self.selection.adopt_case(&view);
                         }
@@ -403,8 +400,7 @@ impl Explorer {
     }
 
     /// Tells the window which entries `delta` took out of the folder shown and which folders it
-    /// brought, so the sidebar's tree follows (#914). Only names are collected: the window looks
-    /// at them only if its tree lists this folder.
+    /// brought, so the sidebar's tree follows (#914). Only names are collected: the window looks at them only if its tree lists this folder.
     fn announce_folders(&self, delta: &arke_core::Delta, cx: &mut Context<Self>) {
         let Some(dir) = self.current_path() else {
             return;
@@ -425,16 +421,14 @@ impl Explorer {
         });
     }
 
-    /// The watcher lost changes and the folder shown is listed again: so is its node in the
-    /// sidebar's tree (#914).
+    /// The watcher lost changes and the folder shown is listed again: so is its node in the sidebar's tree (#914).
     fn announce_rescan(&self, cx: &mut Context<Self>) {
         if let Some(dir) = self.current_path() {
             cx.emit(ExplorerEvent::FolderRescanned(dir.to_path_buf()));
         }
     }
 
-    /// The selected item named in `delta`'s upserts after it was deleted a moment ago (Word saves
-    /// that way, and a slow disk can split it across two batches).
+    /// The selected item named in `delta`'s upserts after it was deleted a moment ago (Word saves that way, and a slow disk can split it across two batches).
     fn selection_coming_back(&mut self, delta: &arke_core::Delta) -> Option<Arc<str>> {
         let (name, at) = self.vanished_selection.as_ref()?;
         if at.elapsed() > Duration::from_secs(2) {
@@ -459,8 +453,7 @@ impl Explorer {
         }
     }
 
-    /// Selects `back` again (see [`Self::selection_coming_back`]), unless the user picked
-    /// something else meanwhile.
+    /// Selects `back` again (see [`Self::selection_coming_back`]), unless the user picked something else meanwhile.
     fn reselect_returned(&mut self, back: Option<Arc<str>>) {
         let Some(name) = back else { return };
         if !self.selection.is_empty() {
@@ -552,19 +545,16 @@ impl Explorer {
         self.show_loading = false;
         self.loading_task = None;
         if self.model.is_none() {
-            // Nothing to go back to: the list shows an error page and the path bar keeps
-            // this location.
+            // Nothing to go back to: the list shows an error page and the path bar keeps this location.
             self.failed = Some(FailedNav {
                 path: path.clone(),
                 reason: error,
             });
         } else if kind == FailKind::Declined {
-            // The user said no to the question for an archive's password: everything stays as it
-            // was, and nothing went wrong.
+            // The user said no to the question for an archive's password: everything stays as it was, and nothing went wrong.
             self.error = None;
         } else if kind == FailKind::Offline {
-            // The reason names the server already; with the path in front as well, the toast
-            // runs past its four lines and gets cut off.
+            // The reason names the server already; with the path in front as well, the toast runs past its four lines and gets cut off.
             self.error = Some(error);
         } else {
             self.error =
@@ -591,13 +581,10 @@ impl Explorer {
             cx.emit(ExplorerEvent::PageBack(page));
         }
         // A drive that wouldn't list may be a locked BitLocker drive, which gets its own page
-        // (with Unlock) instead of the folder it was opened from: that is only known once asked,
-        // so the previous folder is relisted after the answer.
+        // (with Unlock) instead of the folder it was opened from: that is only known once asked, so the previous folder is relisted after the answer.
         let drive_failed = kind == FailKind::Other && arke_core::path::parent(&path).is_none();
         let ask_first = restore && drive_failed && self.model.is_some();
-        // Navigation failed: relist the previous folder to restore watching (the old
-        // watcher stopped when
-        // the generation changed).
+        // Navigation failed: relist the previous folder to restore watching (the old watcher stopped when the generation changed).
         if restore
             && !ask_first
             && let Some(back) = self.current_path().map(Path::to_path_buf)
@@ -609,8 +596,7 @@ impl Explorer {
         if kind == FailKind::Other && !drive_failed {
             self.ask_folder_access(path.clone());
         }
-        // A drive that wouldn't open may be gone without a notice: then it is listed no longer
-        // (#1782). A folder that failed goes its own way below, at once.
+        // A drive that wouldn't open may be gone without a notice: then it is listed no longer (#1782). A folder that failed goes its own way below, at once.
         if drive_failed {
             crate::drive_check::check(&self.services.shell, cx);
         }
@@ -629,8 +615,7 @@ impl Explorer {
 
     /// The folder shown couldn't be listed again: if it no longer exists (deleted, or moved away,
     /// here or by another program), the nearest folder above it that does is found in the
-    /// background and answered with [`AppEvent::FolderGone`]. A folder that is still there (no
-    /// access any more, a drive that stopped answering) is left as it is.
+    /// background and answered with [`AppEvent::FolderGone`]. A folder that is still there (no access any more, a drive that stopped answering) is left as it is.
     fn ask_if_gone(&self, path: PathBuf) {
         let fs = Arc::clone(&self.services.fs);
         let tx = self.events_tx.clone();
@@ -661,8 +646,7 @@ impl Explorer {
     }
 
     /// The folder shown was deleted (or moved away): go to `to`, the nearest folder above it that
-    /// is still there, as File Explorer does, instead of staying on a list that can't change any
-    /// more (split panes included: each pane does this on its own).
+    /// is still there, as File Explorer does, instead of staying on a list that can't change any more (split panes included: each pane does this on its own).
     fn leave_gone_folder(&mut self, gone: &Path, to: PathBuf, cx: &mut Context<Self>) {
         if self.current_path() != Some(gone) || self.pending.is_some() {
             return;
@@ -704,16 +688,14 @@ impl Explorer {
 
     /// `path` is a locked BitLocker drive: the page that says it couldn't be opened has Unlock,
     /// which shows Windows' own dialog. A drive opened from another folder (or from a page such as
-    /// This PC) lands on that page too, as File Explorer lands on its unlock prompt, instead of
-    /// staying where it was.
+    /// This PC) lands on that page too, as File Explorer lands on its unlock prompt, instead of staying where it was.
     fn drive_is_locked(&mut self, path: &Path, cx: &mut Context<Self>) {
         crate::locked_drives::set(path, true);
         let action = ErrorAction::Unlock(path.to_path_buf());
         self.drive_page(path, t!("error.drive_locked").into_owned(), action, cx);
     }
 
-    /// `path` is a drive Windows can't read (#1516): its page says why, with Try again and Format.
-    /// Reached as for a locked drive.
+    /// `path` is a drive Windows can't read (#1516): its page says why, with Try again and Format. Reached as for a locked drive.
     fn drive_is_broken(
         &mut self,
         path: &Path,
@@ -729,8 +711,7 @@ impl Explorer {
         self.drive_page(path, reason, action, cx);
     }
 
-    /// The page of a drive that can't be listed, with `reason` and `action`: on the page already, or
-    /// landed on from the folder the drive was opened from.
+    /// The page of a drive that can't be listed, with `reason` and `action`: on the page already, or landed on from the folder the drive was opened from.
     fn drive_page(
         &mut self,
         path: &Path,
@@ -789,8 +770,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The location opened was a file (a full path typed or pasted in the path bar, a command line
-    /// argument...). An archive may be one to go into.
+    /// The location opened was a file (a full path typed or pasted in the path bar, a command line argument...). An archive may be one to go into.
     fn arrived_at_file(&mut self, path: PathBuf, cx: &mut Context<Self>) {
         let refresh = self
             .pending
@@ -802,8 +782,7 @@ impl Explorer {
         }
     }
 
-    /// The location opened was a file to open with its default app; its folder shows with it
-    /// selected, like Explorer.
+    /// The location opened was a file to open with its default app; its folder shows with it selected, like Explorer.
     pub(super) fn arrived_at_plain_file(&mut self, path: PathBuf, cx: &mut Context<Self>) {
         let pending = self.pending.take();
         let kind = pending.as_ref().map_or(NavKind::New, |p| p.kind);
@@ -835,8 +814,7 @@ impl Explorer {
     }
 
     /// The folder navigated to is a Windows folder shortcut (`desktop.ini` + `target.lnk`):
-    /// resolve `target.lnk` in the background and open its target, or hand non-filesystem targets
-    /// (e.g. `ftp://`, `http://`) to the shell.
+    /// resolve `target.lnk` in the background and open its target, or hand non-filesystem targets (e.g. `ftp://`, `http://`) to the shell.
     fn arrived_at_folder_shortcut(&mut self, path: PathBuf, cx: &mut Context<Self>) {
         self.refresh_failed();
         let pending = self.pending.take();
@@ -914,15 +892,13 @@ impl Explorer {
             self.history = History::default();
         } else {
             self.history.commit(pending.kind, from, &to);
-            // A folder opened takes the place of the page over the pane. (The first folder
-            // listed under a page that opened first, and a refresh, leave it.)
+            // A folder opened takes the place of the page over the pane. (The first folder listed under a page that opened first, and a refresh, leave it.)
             if pending.kind != NavKind::Refresh && previous.is_some() {
                 self.page = None;
             }
         }
         if pending.kind != NavKind::Refresh {
-            // Going up selects the folder we came from (not from a page, Home: the folder under
-            // it was not entered from); "Open file location" selects the given item.
+            // Going up selects the folder we came from (not from a page, Home: the folder under it was not entered from); "Open file location" selects the given item.
             let mut keep = pending.select;
             if keep.is_empty()
                 && let Some(came_from) = previous
@@ -945,8 +921,7 @@ impl Explorer {
             self.cursor = None;
             self.tree_clear();
         } else if !pending.select.is_empty() {
-            // A "Show in folder" came while the refresh was listing: it asked to select these
-            // once they're shown, so they are, over the selection a refresh keeps.
+            // A "Show in folder" came while the refresh was listing: it asked to select these once they're shown, so they are, over the selection a refresh keeps.
             let keep = pending.select;
             let first = Arc::clone(&keep[0]);
             self.scroll_to_cursor = Some(ScrollStrategy::Center);
@@ -973,8 +948,7 @@ impl Explorer {
             return;
         };
         self.cursor = self.selection.cursor_index(&view, self.cursor);
-        // Still placing a selection that came with a navigation: its names may come from a path in
-        // another case than the folder's entries (#7).
+        // Still placing a selection that came with a navigation: its names may come from a path in another case than the folder's entries (#7).
         if self.cursor.is_none()
             && self.scroll_to_cursor.is_some()
             && self.selection.adopt_case(&view)
@@ -991,8 +965,7 @@ impl Explorer {
 }
 
 /// The item in `dir` on the way to `inner`: going up or back to any ancestor selects the folder
-/// you came from, as in File Explorer (#7). Paths compare ignoring case, like Windows does. Out of
-/// an archive it is the archive file.
+/// you came from, as in File Explorer (#7). Paths compare ignoring case, like Windows does. Out of an archive it is the archive file.
 fn child_toward(dir: &Path, inner: &Path) -> Option<Arc<str>> {
     if inner.parent() == Some(dir) {
         return inner
@@ -1004,8 +977,7 @@ fn child_toward(dir: &Path, inner: &Path) -> Option<Arc<str>> {
     }
     // Shown, what is in an archive is a path through the archive file.
     let (dir, inner) = (arke_core::path::shown(dir), arke_core::path::shown(inner));
-    // By names rather than text: `inner` may be spelled unlike `dir` (`/`, `\\?\`), and the
-    // prefix (drive, share) is no name.
+    // By names rather than text: `inner` may be spelled unlike `dir` (`/`, `\\?\`), and the prefix (drive, share) is no name.
     let depth = dir
         .components()
         .filter(|c| matches!(c, std::path::Component::Normal(_)))

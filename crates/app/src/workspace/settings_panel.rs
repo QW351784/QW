@@ -2,8 +2,7 @@
 //!
 //! Like Files and Windows 11 Settings it lives in the content area with the sidebar still visible.
 //! Categories on the left of the paper, the selected category on the right. Each setting is a card
-//! (icon, name and description, control on the right). Controls are a switch, a dropdown, or an
-//! expander for choices that need a preview.
+//! (icon, name and description, control on the right). Controls are a switch, a dropdown, or an expander for choices that need a preview.
 //!
 //! Every change applies immediately and autosaves (`SettingsStore`); there is no Apply button.
 //! Toggles found elsewhere (tab layout, density, preview pane, whole-PC search) are mirrored here.
@@ -88,8 +87,7 @@ actions!(
     ]
 );
 
-/// Max width of the card column, centered in the content area so wide windows don't leave one
-/// side empty.
+/// Max width of the card column, centered in the content area so wide windows don't leave one side empty.
 fn page_max_w() -> gpui::Pixels {
     crate::theme::scaled_px(1000.)
 }
@@ -109,8 +107,7 @@ pub(super) fn bind_keys(cx: &mut App) {
     reset::bind_keys(cx);
 }
 
-/// The Settings page open in a tab: which tab owns it (it closes if that tab's folder changes)
-/// and the view that draws it.
+/// The Settings page open in a tab: which tab owns it (it closes if that tab's folder changes) and the view that draws it.
 pub(super) struct SettingsPage {
     /// Settings is a tab, as in Files; this is the owning tab.
     pub(super) owner: super::pages::Owner,
@@ -121,13 +118,11 @@ pub(super) struct SettingsPage {
     _events: Subscription,
 }
 
-/// What the Settings page asks of the window it is in: what touches tabs, panes or the window's
-/// file picker. The workspace subscribes to these.
+/// What the Settings page asks of the window it is in: what touches tabs, panes or the window's file picker. The workspace subscribes to these.
 pub(super) enum SettingsEvent {
     /// Esc with nothing open on the page: leave it.
     Close,
-    /// Leave the page and show this file, selected, in the active tab (the settings file, an
-    /// export, the log).
+    /// Leave the page and show this file, selected, in the active tab (the settings file, an export, the log).
     Reveal(PathBuf),
     /// The Windows "Open" dialog for a Browse button.
     Browse(Browse),
@@ -137,8 +132,7 @@ pub(super) enum SettingsEvent {
     Export,
     /// A "Report a problem" button: copying and saving use the active tab's shell and folders.
     Report(super::report_page::ReportAction),
-    /// Appearance › Layout › "Edit layout": leave the page, so a folder's panes and bars are
-    /// drawn, and open the layout editor over them.
+    /// Appearance › Layout › "Edit layout": leave the page, so a folder's panes and bars are drawn, and open the layout editor over them.
     EditLayout,
 }
 
@@ -155,8 +149,7 @@ pub(crate) struct SettingsPanel {
     pub(super) focus: FocusHandle,
     /// The categories, one tab stop: Up and Down pick the category (#322).
     nav_focus: FocusHandle,
-    /// The categories with their names open over the page while the pointer rests on them as
-    /// icons (#772), as the collapsed sidebar opens over the content.
+    /// The categories with their names open over the page while the pointer rests on them as icons (#772), as the collapsed sidebar opens over the content.
     nav_flyout: NavFlyout,
     /// The theme tiles and the accent swatches, one tab stop each (#322).
     radios: [FocusHandle; 2],
@@ -178,8 +171,7 @@ pub(crate) struct SettingsPanel {
     /// Redraws the Search page now and then while it is open, so the index status follows the
     /// index (`search_page::index_status`). Dropped when another category is shown.
     index_watch: Option<gpui::Task<()>>,
-    /// The busiest folders as the Search page lists them, until another category is shown
-    /// (`search_page::keep_in_place`).
+    /// The busiest folders as the Search page lists them, until another category is shown (`search_page::keep_in_place`).
     hot_shown: RefCell<Vec<(std::path::PathBuf, u32)>>,
     /// The Search page's box that finds a folder to leave out.
     exclude_box: exclude_box::ExcludeBox,
@@ -191,8 +183,7 @@ pub(crate) struct SettingsPanel {
     alias_input: Entity<TextInput>,
     /// The keyboard on the rows of the "Open with" programs (#836).
     menu_rows: super::menuprefs::RowKeys,
-    /// Context menu › Customize menu order, while it is open: a page of its own over the Context
-    /// menu page (#1431).
+    /// Context menu › Customize menu order, while it is open: a page of its own over the Context menu page (#1431).
     pub(super) menu_editor: Option<super::menu_editor::Editor>,
     /// About › Updates: the download route (`update_route.rs`).
     route_input: Entity<TextInput>,
@@ -241,8 +232,7 @@ pub(crate) struct SettingsPanel {
     row_bounds: Rc<RefCell<HashMap<&'static str, Bounds<Pixels>>>>,
     /// The row whose menu is open (the dropdown `reset::ROW_MENU`).
     row_menu: Option<&'static registry::Row>,
-    /// "Reset all" (General › Settings data), "Reset this page" and the "Undo" after either:
-    /// the keyboard goes back to them.
+    /// "Reset all" (General › Settings data), "Reset this page" and the "Undo" after either: the keyboard goes back to them.
     reset_all_focus: FocusHandle,
     page_reset_focus: FocusHandle,
     undo_focus: FocusHandle,
@@ -253,8 +243,7 @@ pub(crate) struct SettingsPanel {
     reset_note: Option<reset::ResetNote>,
     /// Appearance › Layout: the arrangement before "Reset layout", for its "Undo".
     layout_undo: Option<crate::layout::Snapshot>,
-    /// "Edit layout", "Reset layout" and the "Undo" after it: the keyboard goes back to them when
-    /// the control it was on goes away.
+    /// "Edit layout", "Reset layout" and the "Undo" after it: the keyboard goes back to them when the control it was on goes away.
     layout_edit_focus: FocusHandle,
     layout_reset_focus: FocusHandle,
     layout_undo_focus: FocusHandle,
@@ -332,21 +321,18 @@ fn nav_line() -> AnyElement {
 struct NavFlyout {
     /// Shown over the page.
     open: bool,
-    /// Bumped by every move over the icons and by leaving them, so a pending open no longer
-    /// wanted drops.
+    /// Bumped by every move over the icons and by leaving them, so a pending open no longer wanted drops.
     rest: u64,
     /// A close is pending (the pointer is outside the open names).
     closing: bool,
-    /// Bumped when a close is asked for or the pointer comes back, so a pending close no longer
-    /// wanted drops.
+    /// Bumped when a close is asked for or the pointer comes back, so a pending close no longer wanted drops.
     close: u64,
 }
 
 /// How the categories are drawn.
 #[derive(Clone, Copy)]
 enum NavLook {
-    /// The list itself: icons only (`compact`); `held` while it has the keyboard, `ring` with
-    /// its focus ring shown.
+    /// The list itself: icons only (`compact`); `held` while it has the keyboard, `ring` with its focus ring shown.
     List {
         compact: bool,
         held: bool,
@@ -356,8 +342,7 @@ enum NavLook {
     Flyout,
 }
 
-/// The categories' column: the list, or its flyout over the page laid out the same way, so each
-/// name's row is where its icon is.
+/// The categories' column: the list, or its flyout over the page laid out the same way, so each name's row is where its icon is.
 fn nav_column(column: gpui::Stateful<gpui::Div>) -> gpui::Stateful<gpui::Div> {
     column
         .h_full()
@@ -368,8 +353,7 @@ fn nav_column(column: gpui::Stateful<gpui::Div>) -> gpui::Stateful<gpui::Div> {
 }
 
 /// One category's row: its icon, and its name unless the list is icons only. As tall as the
-/// sidebar's rows, with the same gap between icon and name and the same plain selection, so the
-/// two lists read as one design (#772).
+/// sidebar's rows, with the same gap between icon and name and the same plain selection, so the two lists read as one design (#772).
 fn nav_category(
     ix: usize,
     def: &PageDef,
@@ -400,8 +384,7 @@ fn nav_category(
                 move || title.to_string()
             })
             .aria_selected(on)
-            // Read as focused while the categories have the focus, not while a control on the
-            // page under them does.
+            // Read as focused while the categories have the focus, not while a control on the page under them does.
             .when(
                 on && held,
                 gpui::StatefulInteractiveElement::aria_active_descendant,
@@ -449,14 +432,12 @@ fn nav_category(
         .into_any_element()
 }
 
-/// A focus handle Tab stops at (#322): a tracked handle is a tab stop by its own setting, not
-/// the element's.
+/// A focus handle Tab stops at (#322): a tracked handle is a tab stop by its own setting, not the element's.
 fn stop_handle(cx: &mut App) -> FocusHandle {
     cx.focus_handle().tab_index(0).tab_stop(true)
 }
 
-/// What a page draws from: the settings, the panel's state, the dropdowns' context and the
-/// window.
+/// What a page draws from: the settings, the panel's state, the dropdowns' context and the window.
 pub(super) struct Page<'a> {
     pub(super) s: &'a Settings,
     pub(super) panel: &'a SettingsPanel,
@@ -464,8 +445,7 @@ pub(super) struct Page<'a> {
     pub(super) window: &'a Window,
 }
 
-/// The General page, where the settings' backup is: the "Import Arke settings" context menu
-/// opens it.
+/// The General page, where the settings' backup is: the "Import Arke settings" context menu opens it.
 pub(super) const GENERAL: usize = 0;
 
 /// A category's name in the UI language.
@@ -476,8 +456,7 @@ fn page_title(def: &PageDef) -> SharedString {
 /// The Settings row at the bottom of the sidebar.
 impl super::sidebar::Sidebar {
     /// Sidebar Settings button at the bottom; clicking it again closes Settings. While open its
-    /// text darkens but it gets no accent bar: the category list on the page is the one place
-    /// that shows where you are, and the tab already says Settings.
+    /// text darkens but it gets no accent bar: the category list on the page is the one place that shows where you are, and the tab already says Settings.
     pub(super) fn render_settings_button(&self, cx: &App) -> gpui::Stateful<gpui::Div> {
         let open = self.props.settings_open;
         div()
@@ -557,8 +536,7 @@ impl Workspace {
         self.show_settings(window, cx);
     }
 
-    /// Opens Settings on the page that says what Home shows (the button of a Home with every part
-    /// hidden, #1551).
+    /// Opens Settings on the page that says what Home shows (the button of a Home with every part hidden, #1551).
     pub(super) fn open_settings_for_home(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_settings(&OpenSettings, window, cx);
         if let Some(page) = &self.pages.settings {
@@ -568,8 +546,7 @@ impl Workspace {
         }
     }
 
-    /// Draws the Settings page over the active tab, which was opened for it (a new tab, or one the
-    /// last session had it in).
+    /// Draws the Settings page over the active tab, which was opened for it (a new tab, or one the last session had it in).
     pub(super) fn show_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let workspace = cx.entity().downgrade();
         let fs = Arc::clone(&self.services.fs);
@@ -614,8 +591,7 @@ impl Workspace {
         }
     }
 
-    /// Browse button: the Windows "Open" dialog (in its own process, owned by this window) on a
-    /// background thread; the chosen file is applied when it closes.
+    /// Browse button: the Windows "Open" dialog (in its own process, owned by this window) on a background thread; the chosen file is applied when it closes.
     pub(super) fn browse(&mut self, what: Browse, window: &mut Window, cx: &mut Context<Self>) {
         let settings = SettingsStore::global(cx).read(cx).settings.clone();
         let downloads = self
@@ -683,8 +659,7 @@ impl Workspace {
         }
     }
 
-    /// Closes Settings and shows `path`, selected, in the active tab (not in File Explorer:
-    /// someone who opens folders in Arke expects Arke here too).
+    /// Closes Settings and shows `path`, selected, in the active tab (not in File Explorer: someone who opens folders in Arke expects Arke here too).
     fn reveal_in_tab(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
         let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
             return;
@@ -848,8 +823,7 @@ impl SettingsPanel {
                 this.on_command_input(input, event, |s| &mut s.external_preview_switch, window, cx);
             },
         ));
-        // The settings change from anywhere (the swatches, an image's context menu, another
-        // window): the boxes follow and the page redraws.
+        // The settings change from anywhere (the swatches, an image's context menu, another window): the boxes follow and the page redraws.
         let store = SettingsStore::global(cx);
         subscriptions.push(cx.observe_in(&store, window, |this, _, window, cx| {
             this.sync_accent_input(window, cx);
@@ -858,8 +832,7 @@ impl SettingsPanel {
             cx.notify();
         }));
         // What the pages show of the rest of the app: the update and the problem report (About),
-        // why the global shortcut isn't registered (Shortcuts), the search history and the index
-        // (Search), the views remembered per folder (Sorting).
+        // why the global shortcut isn't registered (Shortcuts), the search history and the index (Search), the views remembered per folder (Sorting).
         subscriptions.extend(crate::redraw::follow(
             Stores::UPDATE
                 | Stores::REPORT
@@ -903,8 +876,7 @@ impl SettingsPanel {
             report_scroll: ScrollHandle::new(),
             report_scrollbar: ScrollbarDrag::default(),
             accent_input,
-            // Everything starts collapsed to keep the page short, but a color of the user's own
-            // shows its hue strip and code.
+            // Everything starts collapsed to keep the page short, but a color of the user's own shows its hue strip and code.
             expanded: if appearance::custom_accent(settings.accent) {
                 HashSet::from_iter([appearance::CUSTOM])
             } else {
@@ -969,8 +941,7 @@ impl SettingsPanel {
         cx.notify();
     }
 
-    /// Esc: an open dropdown closes first, then the menu order's page goes back to Context menu,
-    /// then the page is left.
+    /// Esc: an open dropdown closes first, then the menu order's page goes back to Context menu, then the page is left.
     fn close(&mut self, _: &CloseSettings, window: &mut Window, cx: &mut Context<Self>) {
         if self.close_dropdown(cx) {
             return;
@@ -1017,16 +988,14 @@ impl SettingsPanel {
     }
 
     /// Before the page draws: the open dropdown's list is shown in a window of its own under its
-    /// button (`popup.rs`), drawn with what the page draws now. The workspace draws the window
-    /// shown last frame again first (see `dropdown_window`).
+    /// button (`popup.rs`), drawn with what the page draws now. The workspace draws the window shown last frame again first (see `dropdown_window`).
     fn sync_dropdown_popup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.dropdown_shown
             .set(self.dropdown.as_ref().map_or(0, |d| d.popup.serial()));
         let Some(dropdown) = self.dropdown.as_mut() else {
             return;
         };
-        // A row's menu opened by a right-click opens at the pointer; the rest under their button
-        // (a row's menu from the keyboard, under the row).
+        // A row's menu opened by a right-click opens at the pointer; the rest under their button (a row's menu from the keyboard, under the row).
         let anchor = if let Some(at) = dropdown.at {
             let (x, y) = crate::popup::to_screen(window, at);
             crate::popup::Anchor::At(x, y)
@@ -1069,8 +1038,7 @@ impl SettingsPanel {
     /// Arrow keys move and Enter selects while a dropdown is open.
     fn dropdown_move(&mut self, down: bool, window: &Window, cx: &mut Context<Self>) {
         let Some(dropdown) = self.dropdown.as_mut() else {
-            // No list open: the arrow moves through the search's hits, or is for the control with
-            // the focus (#322).
+            // No list open: the arrow moves through the search's hits, or is for the control with the focus (#322).
             if !self.settings_search_move(down, window, cx) {
                 cx.propagate();
             }
@@ -1185,8 +1153,7 @@ impl SettingsPanel {
         }));
     }
 
-    /// Up and Down on the categories (Home and End too): selects that category and shows its
-    /// page, as Windows Settings does.
+    /// Up and Down on the categories (Home and End too): selects that category and shows its page, as Windows Settings does.
     fn nav_key(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
         let last = PAGES.len() - 1;
         let at = self.category.min(last);
@@ -1202,8 +1169,7 @@ impl SettingsPanel {
     }
 
     /// Room under the title row for the window's tab strip, while the tabs are on top: the
-    /// workspace draws the strip over it (`Workspace::render_settings_page`), as tall as the
-    /// title row.
+    /// workspace draws the strip over it (`Workspace::render_settings_page`), as tall as the title row.
     fn strip_room(cx: &App) -> Option<gpui::Div> {
         Workspace::strip_own_row(cx).then(|| div().h(theme::h_bar()).flex_none())
     }
@@ -1240,8 +1206,7 @@ impl SettingsPanel {
             .child(crate::explorer::caption_buttons(window))
     }
 
-    /// The category list on the left of the paper. As icons (`compact`), resting the pointer on
-    /// it opens the list with the names over the page (#772).
+    /// The category list on the left of the paper. As icons (`compact`), resting the pointer on it opens the list with the names over the page (#772).
     fn render_nav(&self, compact: bool, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let nav_held = self.nav_focus.is_focused(window);
         // The ring goes on the selected category rather than round the whole column.
@@ -1312,8 +1277,7 @@ impl SettingsPanel {
     }
 
     /// While the names are open, every move in the window says whether the pointer is still over
-    /// them, and the pointer leaving the window closes them: a move straight out of them can be
-    /// the first one they see, which their own hover wouldn't report.
+    /// them, and the pointer leaving the window closes them: a move straight out of them can be the first one they see, which their own hover wouldn't report.
     fn flyout_watch(cx: &mut Context<Self>) -> AnyElement {
         let this = cx.weak_entity();
         gpui::canvas(
@@ -1375,8 +1339,7 @@ impl SettingsPanel {
         .detach();
     }
 
-    /// The pointer moved while the names are open (`inside` them or not): out, they close after
-    /// a moment, unless it comes back first.
+    /// The pointer moved while the names are open (`inside` them or not): out, they close after a moment, unless it comes back first.
     fn nav_flyout_moved(&mut self, inside: bool, cx: &mut Context<Self>) {
         let flyout = &mut self.nav_flyout;
         if inside {
@@ -1545,8 +1508,7 @@ impl Render for SettingsPanel {
         if !compact {
             self.nav_flyout.open = false;
         }
-        // The control with the focus went (a row's button that closed with what it did): the page
-        // takes the focus, so the keys keep working (#322).
+        // The control with the focus went (a row's button that closed with what it did): the page takes the focus, so the keys keep working (#322).
         if window.focused(cx).is_none() {
             let focus = self.focus.clone();
             cx.defer_in(window, move |_, window, cx| {

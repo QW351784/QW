@@ -1,11 +1,9 @@
-//! GPUI tests for the favorites on the Home page (#173): the same list, order and names as the
-//! sidebar tiles, following edits made there.
+//! GPUI tests for the favorites on the Home page (#173): the same list, order and names as the sidebar tiles, following edits made there.
 
 use super::*;
 use crate::settings::{Settings, SettingsStore};
 
-/// The favorite cards Home shows, in order, as `(folder, name)`: the name a screen reader reads,
-/// the folder from the card's id (`home-quick-<path>`).
+/// The favorite cards Home shows, in order, as `(folder, name)`: the name a screen reader reads, the folder from the card's id (`home-quick-<path>`).
 fn listed(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<(PathBuf, String)> {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -33,8 +31,7 @@ fn listed(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<(PathBuf, 
         .collect()
 }
 
-/// Home lists the sidebar's favorites in its order with the names given to them, and follows
-/// edits made in the sidebar without reopening.
+/// Home lists the sidebar's favorites in its order with the names given to them, and follows edits made in the sidebar without reopening.
 #[gpui::test]
 fn home_lists_the_sidebar_favorites(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -233,8 +230,7 @@ fn home_cards_follow_the_single_click_setting(cx: &mut TestAppContext) {
     cx.update(|_, cx| crate::prefs::apply(&Settings::default(), cx));
 }
 
-/// Hiding the sidebar's Favorites section takes Home's favorite cards with it (#539), showing it
-/// again brings them back, and collapsing it keeps them.
+/// Hiding the sidebar's Favorites section takes Home's favorite cards with it (#539), showing it again brings them back, and collapsing it keeps them.
 #[gpui::test]
 fn home_follows_hidden_favorites(cx: &mut TestAppContext) {
     use crate::settings::SidebarSection;
@@ -264,8 +260,7 @@ fn home_follows_hidden_favorites(cx: &mut TestAppContext) {
 }
 
 /// Each part of Home hides on its own (#1551): a hidden part draws nothing and reads nothing. With
-/// nothing to show (the only part left is the list Windows turned off) the page says so, and its
-/// button opens Settings.
+/// nothing to show (the only part left is the list Windows turned off) the page says so, and its button opens Settings.
 #[gpui::test]
 fn home_parts_hide_on_their_own(cx: &mut TestAppContext) {
     use crate::settings::HomePart;
@@ -320,8 +315,7 @@ fn home_parts_hide_on_their_own(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), Some(t!("settings.title").into_owned()));
 }
 
-/// A right click on a part's heading hides that part, as its switch in Settings does, or goes to
-/// that switch.
+/// A right click on a part's heading hides that part, as its switch in Settings does, or goes to that switch.
 #[gpui::test]
 fn a_heading_s_menu_hides_its_part(cx: &mut TestAppContext) {
     use crate::settings::HomePart;
@@ -359,8 +353,7 @@ fn a_heading_s_menu_hides_its_part(cx: &mut TestAppContext) {
 }
 
 /// Home turned off, by its own switch or with its last part (they are the same to everything
-/// here): the page that is open closes onto its folder, Back doesn't lead to it, and what would
-/// open it opens the user folder.
+/// here): the page that is open closes onto its folder, Back doesn't lead to it, and what would open it opens the user folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn home_that_is_off_opens_nowhere(cx: &mut TestAppContext) {
@@ -436,8 +429,7 @@ fn home_that_is_off_opens_nowhere(cx: &mut TestAppContext) {
 }
 
 /// Home's cards drag with the sidebar tiles' reorder (`arke_ui::reorder`): the card taken leaves
-/// its cell empty, the card it passes slides over into its new cell, and let go, it glides from
-/// under the pointer into its own.
+/// its cell empty, the card it passes slides over into its new cell, and let go, it glides from under the pointer into its own.
 #[gpui::test]
 fn home_cards_reorder_like_the_tiles(cx: &mut TestAppContext) {
     use gpui::{Modifiers, MouseButton, point, px};
@@ -604,8 +596,7 @@ fn the_collapsed_sidebar_shows_a_favorites_custom_icon(cx: &mut TestAppContext) 
 
 /// Ejecting a USB drive from its card on Home: when the drive is in use the notice says so on
 /// Home itself, which covers the folder's list where notices otherwise show. It offers Retry, by
-/// Arke again, and "Eject with Windows", by the shell's own eject, which asks Windows whether to
-/// force it: Arke never does.
+/// Arke again, and "Eject with Windows", by the shell's own eject, which asks Windows whether to force it: Arke never does.
 #[gpui::test]
 fn a_failed_eject_from_home_is_said_on_home(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

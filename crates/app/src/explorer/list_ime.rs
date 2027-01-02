@@ -5,8 +5,7 @@
 //!
 //! Keys the list binds keep working: an input method passes them through while nothing is being
 //! composed. A letter typed without one is taken by `on_list_key_down`, which stops the key, so
-//! Windows never turns it into a character for this handler too; only a key the list leaves
-//! (a letter typed with AltGr) reaches the type-ahead from here.
+//! Windows never turns it into a character for this handler too; only a key the list leaves (a letter typed with AltGr) reaches the type-ahead from here.
 
 use std::cell::Cell;
 use std::ops::Range;
@@ -25,8 +24,7 @@ use crate::theme;
 pub(super) struct ListIme {
     /// What the input method is composing (its marked text); empty while nothing is.
     marked: String,
-    /// The cursor item's bounds on the last frame (window coordinates), drawn while the list had
-    /// the keyboard.
+    /// The cursor item's bounds on the last frame (window coordinates), drawn while the list had the keyboard.
     anchor: Rc<Cell<Option<Bounds<Pixels>>>>,
     /// The list's bounds on the last frame (window coordinates).
     area: Rc<Cell<Option<Bounds<Pixels>>>>,
@@ -50,8 +48,7 @@ fn box_height() -> Pixels {
 }
 
 /// Where the composition box goes (window coordinates): under the cursor item `anchor`, or over
-/// it when there is no room below, inside the list `area`; without a cursor item on screen, at
-/// the list's top left.
+/// it when there is no room below, inside the list `area`; without a cursor item on screen, at the list's top left.
 fn box_origin(anchor: Option<Bounds<Pixels>>, area: Bounds<Pixels>) -> Point<Pixels> {
     let height = box_height();
     match anchor.filter(|a| a.intersects(&area)) {
@@ -85,8 +82,7 @@ fn utf16_len(text: &str) -> usize {
 
 impl Explorer {
     /// Whether the list takes an input method's text now: where typed letters do type-ahead.
-    /// Not while searching or filtering (the keys go to the search box) nor under a dialog over
-    /// the list; there the input method stays off in the list, as before.
+    /// Not while searching or filtering (the keys go to the search box) nor under a dialog over the list; there the input method stays off in the list, as before.
     fn takes_composed_text(&self) -> bool {
         self.model.is_some()
             && !self.search.mode
@@ -109,11 +105,9 @@ impl Explorer {
         .into_any_element()
     }
 
-    /// Over the list while it has the keyboard: its text input for input methods, and the box
-    /// with what one is composing.
+    /// Over the list while it has the keyboard: its text input for input methods, and the box with what one is composing.
     pub(super) fn render_list_ime(&self, focused: bool, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        // Where the cursor item was on the last frame; this frame's rows note it again (a cursor
-        // item scrolled out of the list notes nothing).
+        // Where the cursor item was on the last frame; this frame's rows note it again (a cursor item scrolled out of the list notes nothing).
         let anchor = self.list_ime.anchor.take();
         if !focused {
             return Vec::new();
@@ -207,8 +201,7 @@ impl EntityInputHandler for Explorer {
         }
     }
 
-    /// Committed text (or a character Windows made of a key the list left): the type-ahead,
-    /// as for typed letters.
+    /// Committed text (or a character Windows made of a key the list left): the type-ahead, as for typed letters.
     fn replace_text_in_range(
         &mut self,
         _range: Option<Range<usize>>,
@@ -225,11 +218,9 @@ impl EntityInputHandler for Explorer {
             return;
         }
         // A space that comes as a character rather than a key: remote desktop tools send what is
-        // typed as characters (VK_PACKET), so the Space key's binding (Quick Look) never saw it.
-        // Outside a name being typed it is the key, bound as the user set it.
+        // typed as characters (VK_PACKET), so the Space key's binding (Quick Look) never saw it. Outside a name being typed it is the key, bound as the user set it.
         // A key an input method took (a Chinese one takes Space) gives no key event, only this
-        // text, after the key message: whether that message was the keyboard repeating a held key
-        // is what the window knows (`last_key_down_repeated`).
+        // text, after the key message: whether that message was the keyboard repeating a held key is what the window knows (`last_key_down_repeated`).
         let repeated = window.last_key_down_repeated();
         if text == " " && !self.typeahead.is_typing(std::time::Instant::now()) {
             if self.list_ime.forwarding_space.get() {

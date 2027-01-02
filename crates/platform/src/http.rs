@@ -1,5 +1,4 @@
-//! What an HTTPS GET of the system's HTTP stack fails with (Windows: WinHTTP,
-//! `windows/http.rs`).
+//! What an HTTPS GET of the system's HTTP stack fails with (Windows: WinHTTP, `windows/http.rs`).
 
 /// Why an HTTPS GET failed. Display is the text shown in Settings > About.
 #[derive(Debug, thiserror::Error)]
@@ -33,8 +32,7 @@ pub enum HttpError {
     Stopped,
 }
 
-/// A WinHTTP call failed (no network, TLS, proxy, timeout, ...): its text, which the system
-/// message table doesn't have for WinHTTP's own codes.
+/// A WinHTTP call failed (no network, TLS, proxy, timeout, ...): its text, which the system message table doesn't have for WinHTTP's own codes.
 #[cfg(windows)]
 impl From<windows::core::Error> for HttpError {
     fn from(error: windows::core::Error) -> Self {
@@ -52,8 +50,7 @@ pub(crate) trait Body {
     fn write(&mut self, chunk: &[u8]) -> Result<(), HttpError>;
 }
 
-/// GETs `url` into `out`, shared by the platform HTTP stacks. `fetch` performs the platform
-/// request and feeds the body sink.
+/// GETs `url` into `out`, shared by the platform HTTP stacks. `fetch` performs the platform request and feeds the body sink.
 pub(crate) fn get_via_with(
     fetch: fn(&str, &str, &[&str], &mut dyn Body, Option<&str>) -> Result<(), HttpError>,
     agent: &str,
@@ -98,8 +95,7 @@ pub(crate) fn get_via_with(
     )
 }
 
-/// Continues a download after what `file` already holds (206 appends, 200 starts over, 416
-/// means complete). Shared by both platform stacks.
+/// Continues a download after what `file` already holds (206 appends, 200 starts over, 416 means complete). Shared by both platform stacks.
 pub(crate) fn get_resumed_via_with(
     fetch: fn(&str, &str, &[&str], &mut dyn Body, Option<&str>) -> Result<(), HttpError>,
     agent: &str,

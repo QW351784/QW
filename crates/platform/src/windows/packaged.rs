@@ -4,8 +4,7 @@
 //! the whole Windows menu (its canonical verb) and then reads that one app's manifest: the
 //! package that registered the class (`HKCR\PackagedCom\ClassIndex`), its folder, and
 //! `AppxManifest.xml` there, or inside the `.appx` an app installed as a sparse package keeps
-//! in its own folder (VS Code, Zed). Files and the registry are only read; nothing of the app
-//! runs. Background thread.
+//! in its own folder (VS Code, Zed). Files and the registry are only read; nothing of the app runs. Background thread.
 //!
 //! The commands under a packaged command's own submenu (NanaZip's, WinRAR's) have no canonical
 //! verb in the Windows menu, so for those every packaged command is listed instead ([`commands`]:
@@ -33,8 +32,7 @@ pub fn activate(app: &str, args: &str) -> Result<(), crate::error::PlatformError
     // SAFETY: COM is initialized on this thread; a built-in Windows component.
     let manager: IApplicationActivationManager =
         unsafe { CoCreateInstance(&ApplicationActivationManager, None, CLSCTX_LOCAL_SERVER) }?;
-    // Ignored: without it the app's window may open behind Arke's.
-    // SAFETY: manager is a valid interface; nothing is reserved.
+    // Ignored: without it the app's window may open behind Arke's. SAFETY: manager is a valid interface; nothing is reserved.
     let _ = unsafe { CoAllowSetForegroundWindow(&manager, None) };
     // SAFETY: both strings are NUL-terminated and outlive the call.
     unsafe { manager.ActivateApplication(PCWSTR(app.as_ptr()), PCWSTR(args.as_ptr()), AO_NONE) }?;
@@ -92,12 +90,10 @@ pub fn commands() -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// How long [`commands_kept`] keeps the list before it reads the manifests again (an app
-/// installed meanwhile shows from then on).
+/// How long [`commands_kept`] keeps the list before it reads the manifests again (an app installed meanwhile shows from then on).
 const KEPT_FOR: std::time::Duration = std::time::Duration::from_secs(600);
 
-/// [`commands`], kept for a while: every menu asks for it (#809), and reading every package's
-/// manifest each time would be wasted. Background thread.
+/// [`commands`], kept for a while: every menu asks for it (#809), and reading every package's manifest each time would be wasted. Background thread.
 pub fn commands_kept() -> std::sync::Arc<[(String, Vec<String>)]> {
     type Kept = Option<(std::time::Instant, std::sync::Arc<[(String, Vec<String>)]>)>;
     static KEPT: parking_lot::Mutex<Kept> = parking_lot::Mutex::new(None);
@@ -124,8 +120,7 @@ pub(crate) struct PackagedNew {
 }
 
 /// Every file type the user's packaged apps register for "New", with its package's full name and
-/// folder. A package's full name has its version, so each manifest is read once while Arke runs,
-/// however often this is asked. Background thread.
+/// folder. A package's full name has its version, so each manifest is read once while Arke runs, however often this is asked. Background thread.
 pub(crate) fn new_types() -> Vec<(String, PathBuf, PackagedNew)> {
     const PACKAGES: &str =
         r"Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
@@ -225,8 +220,7 @@ pub(crate) fn resource_name(package: &str, name: &str) -> String {
     format!("@{{{package}?ms-resource://{identity}/{at}}}")
 }
 
-/// The context menu commands in a manifest (`{...}`, as written there plus braces), each with
-/// the `Type` of every `ItemType` it is under.
+/// The context menu commands in a manifest (`{...}`, as written there plus braces), each with the `Type` of every `ItemType` it is under.
 pub(crate) fn manifest_commands(xml: &str) -> Vec<(String, Vec<String>)> {
     if !xml.contains("FileExplorerContextMenus") {
         return Vec::new();
@@ -301,8 +295,7 @@ fn manifest_in_package(package: &Path) -> Option<String> {
     Some(xml)
 }
 
-/// The `Type` of each `ItemType` holding a `Verb` with class id `clsid` (any namespace prefix,
-/// braces and case ignored), each once.
+/// The `Type` of each `ItemType` holding a `Verb` with class id `clsid` (any namespace prefix, braces and case ignored), each once.
 pub(crate) fn manifest_item_types(xml: &str, clsid: &str) -> Vec<String> {
     let want = bare(clsid);
     let mut reader = Reader::from_str(xml);
@@ -394,8 +387,7 @@ mod tests {
         assert!(manifest_commands("<Package/>").is_empty());
     }
 
-    /// The types for "New", as Paint, Python and Notepad register them; a type without a
-    /// template is only one the app opens (#702).
+    /// The types for "New", as Paint, Python and Notepad register them; a type without a template is only one the app opens (#702).
     #[test]
     fn lists_the_types_for_new() {
         let xml = r#"<Package xmlns:uap="u" xmlns:uap4="u4"><uap:SupportedFileTypes>

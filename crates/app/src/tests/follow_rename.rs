@@ -15,8 +15,7 @@ fn back_of(cx: &mut VisualTestContext, view: &Entity<Explorer>) -> Option<Locati
     view.update(cx, |v, _| v.history.back_target().cloned())
 }
 
-/// The folder shown is renamed: the tab, its path bar and its way back follow it, and the new
-/// folder's own contents are listed.
+/// The folder shown is renamed: the tab, its path bar and its way back follow it, and the new folder's own contents are listed.
 #[gpui::test]
 fn a_shown_folder_that_is_renamed_is_followed(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -41,8 +40,7 @@ fn a_shown_folder_that_is_renamed_is_followed(cx: &mut TestAppContext) {
     assert_eq!(back_of(cx, &view), Some(Location::Folder(r"C:\a".into())));
 }
 
-/// A folder above the one shown is renamed: the tab keeps the rest of its path, and so does
-/// every entry of its history that was under the folder.
+/// A folder above the one shown is renamed: the tab keeps the rest of its path, and so does every entry of its history that was under the folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_renamed_ancestor_is_followed(cx: &mut TestAppContext) {
@@ -96,8 +94,7 @@ fn every_tab_showing_the_folder_follows(cx: &mut TestAppContext) {
 }
 
 /// A folder that is deleted is not a rename: the tab doesn't follow an unrelated rename, and the
-/// refresh that finds it gone goes up to the nearest folder still there, as any deleted folder
-/// shown does.
+/// refresh that finds it gone goes up to the nearest folder still there, as any deleted folder shown does.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_deleted_folder_is_not_followed(cx: &mut TestAppContext) {
@@ -123,8 +120,7 @@ fn a_deleted_folder_is_not_followed(cx: &mut TestAppContext) {
 
 /// However a folder is renamed in Arke (in the list, with several others, as administrator, or
 /// by undoing or redoing that), a pinned tab behind that shows it follows, and so does the
-/// favorite, with the name the user gave it. The system's notices, which tests don't have, only
-/// tell of some of these, and of none to the favorites.
+/// favorite, with the name the user gave it. The system's notices, which tests don't have, only tell of some of these, and of none to the favorites.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn every_rename_is_followed_by_tabs_and_favorites(cx: &mut TestAppContext) {

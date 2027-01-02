@@ -3,8 +3,7 @@
 //! a [`FakeShell`], which must get copies on the disk and never a place in an archive.
 //!
 //! Nothing here encrypts anything, since anti-ransomware tools quarantine a test process that
-//! does: the protected archives are copies of ones made with 7-Zip (password "secret", holding
-//! `a.txt`).
+//! does: the protected archives are copies of ones made with 7-Zip (password "secret", holding `a.txt`).
 
 use std::io::Write as _;
 
@@ -76,8 +75,7 @@ impl World {
         root.to_path()
     }
 
-    /// The service without anybody to ask for a password. Items have a date once the shell has a
-    /// clock, as in a window.
+    /// The service without anybody to ask for a password. Items have a date once the shell has a clock, as in a window.
     pub(super) fn archives(&self) -> Arc<Archives> {
         let shell = Arc::clone(&self.shell);
         Archives::new(ArchiveConfig {
@@ -224,8 +222,7 @@ fn the_shelf_copies_out_of_an_archive(cx: &mut TestAppContext) {
     assert_unpacked(&out);
 }
 
-/// A file that has the name already is replaced only when the user chose that for this file, and a
-/// copy that isn't settled leaves it as it is.
+/// A file that has the name already is replaced only when the user chose that for this file, and a copy that isn't settled leaves it as it is.
 #[test]
 fn a_file_is_replaced_only_as_agreed() {
     let world = World::new();
@@ -347,8 +344,7 @@ fn an_archive_in_an_archive_opens_as_a_folder(cx: &mut TestAppContext) {
     assert!(world.opened().is_empty());
 }
 
-/// Items in an archive are zipped into the folder the archive is in, under a name that is free
-/// there, and named as the archive is.
+/// Items in an archive are zipped into the folder the archive is in, under a name that is free there, and named as the archive is.
 #[gpui::test]
 fn compressing_in_an_archive_makes_the_zip_beside_it(cx: &mut TestAppContext) {
     let world = World::new();
@@ -416,8 +412,7 @@ fn answer(cx: &mut VisualTestContext, password: &str) {
 }
 
 /// The question comes when something is taken out, not for a preview by itself: that says that a
-/// password is needed. A wrong one asks again, cancelling leaves things as they were, and the
-/// right one is asked for once.
+/// password is needed. A wrong one asks again, cancelling leaves things as they were, and the right one is asked for once.
 #[gpui::test]
 fn a_password_is_asked_for_when_something_is_taken_out(cx: &mut TestAppContext) {
     let world = World::new();
@@ -495,8 +490,7 @@ fn entering_an_archive_with_hidden_names_asks_for_its_password(cx: &mut TestAppC
     assert_eq!(view.update(cx, |v, _| view_names(v)), ["a.txt"]);
 }
 
-/// What another program does with files copied in an archive: it reads what they are called, then
-/// their bytes, in whatever order it likes.
+/// What another program does with files copied in an archive: it reads what they are called, then their bytes, in whatever order it likes.
 #[test]
 fn other_programs_read_files_out_of_an_archive() {
     let world = World::new();

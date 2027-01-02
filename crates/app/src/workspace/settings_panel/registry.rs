@@ -54,8 +54,7 @@ pub(super) struct PageDef {
     pub(super) icon: Icon,
 }
 
-/// The categories, in the order the list shows them; a line goes before the last one, which is
-/// about Arke rather than a setting.
+/// The categories, in the order the list shows them; a line goes before the last one, which is about Arke rather than a setting.
 pub(super) const PAGES: [PageDef; 11] = [
     PageDef {
         id: PageId::General,
@@ -153,8 +152,7 @@ pub(super) enum GroupId {
 pub(super) enum Look {
     /// Its rows in one box with hairlines between them, under its heading.
     Boxed,
-    /// Its rows as they are, one under the other: one that draws its own boxes (the "Open with"
-    /// programs, the shortcuts), a header, a note.
+    /// Its rows as they are, one under the other: one that draws its own boxes (the "Open with" programs, the shortcuts), a header, a note.
     Bare,
 }
 
@@ -165,8 +163,7 @@ pub(super) struct GroupDef {
     pub(super) title: Option<&'static str>,
     pub(super) note: Option<&'static str>,
     pub(super) look: Look,
-    /// Dimmed, and clicks don't reach it, unless this says it matters (Search's groups need
-    /// "Search this PC").
+    /// Dimmed, and clicks don't reach it, unless this says it matters (Search's groups need "Search this PC").
     pub(super) needs: Option<fn(&Settings) -> bool>,
 }
 
@@ -295,8 +292,7 @@ pub(super) static GROUPS: &[GroupDef] = &[
     )
     .note("settings.search_network_desc")
     .needs(global_search_on),
-    // Not behind "Search this PC": the history is kept, and can be turned off, whether or not
-    // the whole-PC search is on (#977).
+    // Not behind "Search this PC": the history is kept, and can be turned off, whether or not the whole-PC search is on (#977).
     GroupDef::boxed(
         GroupId::Ranking,
         PageId::Search,
@@ -333,8 +329,7 @@ pub(super) static GROUPS: &[GroupDef] = &[
 /// What a row draws.
 pub(super) type Draw = fn(&Page<'_>, &mut Context<SettingsPanel>) -> AnyElement;
 
-/// Whether a row is shown here and now (Windows 11's material, the Start menu row of a copy that
-/// wasn't installed, the portable copy's note).
+/// Whether a row is shown here and now (Windows 11's material, the Start menu row of a copy that wasn't installed, the portable copy's note).
 pub(super) type Shown = fn(&Page<'_>) -> bool;
 
 /// How a row's setting is compared with its default and put back.
@@ -342,8 +337,7 @@ pub(super) type Shown = fn(&Page<'_>) -> bool;
 pub(super) struct Value {
     /// Whether the first settings' value differs from the second's (the defaults).
     pub(super) differs: fn(&Settings, &Settings) -> bool,
-    /// Copies the value from the second settings into the first (a reset copies the defaults
-    /// in; an undo, the settings from before).
+    /// Copies the value from the second settings into the first (a reset copies the defaults in; an undo, the settings from before).
     pub(super) copy: fn(&mut Settings, &Settings),
     /// The value in words, as the row shows it ("Off", "1024 bytes"), for "Reset to default".
     pub(super) words: fn(&Settings) -> Cow<'static, str>,
@@ -354,11 +348,9 @@ pub(super) struct Value {
 pub(super) enum Holds {
     /// Nothing stored: a button, a status, a link.
     Nothing,
-    /// A setting: marked while it differs from the default, reset by its "↺", "Reset this page"
-    /// and "Reset all".
+    /// A setting: marked while it differs from the default, reset by its "↺", "Reset this page" and "Reset all".
     Value(Value),
-    /// The user's own lists (favorites, the context menu, the shortcuts, search exclusions):
-    /// "Reset all" keeps them.
+    /// The user's own lists (favorites, the context menu, the shortcuts, search exclusions): "Reset all" keeps them.
     UserData,
 }
 
@@ -374,8 +366,7 @@ pub(super) struct Row {
     pub(super) sub: bool,
     /// Its name (a locale key), for the resets' words.
     pub(super) title: &'static str,
-    /// More words the search finds it by, besides its name and second line; one that is a locale
-    /// key (`settings.…`) stands for its words in the UI language.
+    /// More words the search finds it by, besides its name and second line; one that is a locale key (`settings.…`) stands for its words in the UI language.
     pub(super) keywords: &'static [&'static str],
     pub(super) holds: Holds,
     /// Changes Windows itself (registry, shortcuts, what runs at sign-in): "Reset all" leaves it
@@ -599,8 +590,7 @@ pub(super) static ROWS: &[Row] = &[
     .holds(plain!(accent, |s| Cow::Owned(appearance::accent_label(
         s.accent
     )))),
-    // The window background: the material (Windows 11), and the tint as its line, or the card's
-    // own row where there is no material.
+    // The window background: the material (Windows 11), and the tint as its line, or the card's own row where there is no material.
     Row::new(
         (P::Appearance, G::Colors, 40),
         "material",
@@ -1355,8 +1345,7 @@ pub(super) static ROWS: &[Row] = &[
         &context_menu::copy_path_options(),
         &s.copy_path_style
     ))),
-    // The order of the menus, their lines and what they leave out, arranged on a page of its own
-    // (#1431, #823).
+    // The order of the menus, their lines and what they leave out, arranged on a page of its own (#1431, #823).
     Row::new(
         (P::ContextMenu, G::Menu, 8),
         "menu-order",
@@ -1547,8 +1536,7 @@ pub(super) fn copy_rows(rows: &[&'static Row], to: &mut Settings, from: &Setting
 
 /// A group's rows put in cards, from each row's sub-row mark and what it drew (`None`: not shown
 /// here). A sub-row joins the card of the row before it, unless that row isn't shown: then it
-/// starts a card of its own (the tint, on Windows 10 where there is no material), and the
-/// sub-rows after it join that.
+/// starts a card of its own (the tint, on Windows 10 where there is no material), and the sub-rows after it join that.
 fn into_cards<T>(rows: impl IntoIterator<Item = (bool, Option<T>)>) -> Vec<Vec<T>> {
     let mut cards: Vec<Vec<T>> = Vec::new();
     // Whether the last card is the one a sub-row here belongs to.
@@ -1654,8 +1642,7 @@ mod tests {
     }
 
     /// Each row is on the page of its group, the table runs page by page and group by group in
-    /// the order the groups are listed, with the orders rising in a group, and no key is used
-    /// twice.
+    /// the order the groups are listed, with the orders rising in a group, and no key is used twice.
     #[test]
     fn rows_are_declared_in_the_order_drawn() {
         let group_at = |id: GroupId| GROUPS.iter().position(|g| g.id == id).unwrap_or(usize::MAX);
@@ -1677,8 +1664,7 @@ mod tests {
     }
 
     /// The status bar is a row of its own, not a line under "Show check boxes"; What's new hangs
-    /// under the update card, and the route, the settings file and removal are plain rows of
-    /// their own group.
+    /// under the update card, and the route, the settings file and removal are plain rows of their own group.
     #[test]
     fn rows_that_read_as_options_of_another_are_placed_on_purpose() {
         let by_key = |key: &str| find(key).expect("the row exists");
@@ -1692,8 +1678,7 @@ mod tests {
         }
     }
 
-    /// Nothing differs from the defaults in the defaults, and copying the defaults into changed
-    /// settings makes each row equal again.
+    /// Nothing differs from the defaults in the defaults, and copying the defaults into changed settings makes each row equal again.
     #[test]
     fn a_reset_puts_every_value_back() {
         let defaults = Settings::default();
@@ -1729,8 +1714,7 @@ mod tests {
         assert!(changed(&s, None).is_empty());
     }
 
-    /// The theme and the dark style are rows of their own: each is marked and reset on its own,
-    /// and resetting one leaves the other.
+    /// The theme and the dark style are rows of their own: each is marked and reset on its own, and resetting one leaves the other.
     #[test]
     fn theme_and_dark_style_reset_apart() {
         use crate::settings::{DarkShade, ThemeMode};

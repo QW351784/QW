@@ -13,8 +13,7 @@ use crate::text_input::{InputEvent, TextInput};
 
 /// What File Explorer is to be given for `typed` when it names one of the shell's own places by
 /// prefix (`shell:Downloads`, `::{CLSID}`, `shell:::{CLSID}`) and Arke has no page for it (#504);
-/// `None` for anything else, and for the few places Arke does show (Home, the Recycle Bin), which
-/// go the way they did.
+/// `None` for anything else, and for the few places Arke does show (Home, the Recycle Bin), which go the way they did.
 fn namespace_argument(typed: &str) -> Option<String> {
     let typed = arke_core::path::unquote(typed);
     let lower = typed.to_ascii_lowercase();
@@ -160,8 +159,7 @@ impl Explorer {
             return;
         }
         // Explorer's address-field rules: tidy drive/UNC separators, expand a leading `~` against
-        // the user's folder, then `%NAME%` variables; the shell expander below keeps its own
-        // platform handling for anything left.
+        // the user's folder, then `%NAME%` variables; the shell expander below keeps its own platform handling for anything left.
         let text = arke_core::addrcmd::tidy_typed_path(&text);
         let mut book = arke_core::aliases::AliasBook::new();
         book.set(
@@ -182,8 +180,7 @@ impl Explorer {
             crate::workspace::update_page::open_url(&page, cx);
             return;
         }
-        // Not a path (cmd, powershell, wt, `code .`, ...): run it in the current folder, like
-        // Explorer.
+        // Not a path (cmd, powershell, wt, `code .`, ...): run it in the current folder, like Explorer.
         if let Some(command) = self.command_in_path_bar(&text) {
             // `Control Panel\Network and Internet`: the first word has no path character, but
             // the text may be a place of the shell's own, which only the shell can tell (#504).
@@ -220,15 +217,13 @@ impl Explorer {
             .display_path()
             .map_or_else(|| PathBuf::from("C:\\"), Path::to_path_buf);
         if let Some(mut target) = arke_core::path::resolve_input(&base, &expanded) {
-            // `C:\docs\pack.zip\` asks for the archive as a folder, whatever opens the file: the
-            // separator says so on the way there (`path::ends_with_separator`).
+            // `C:\docs\pack.zip\` asks for the archive as a folder, whatever opens the file: the separator says so on the way there (`path::ends_with_separator`).
             if super::enter::typed_as_folder(&expanded, &target) {
                 target.push("");
             }
             // A relative path that starts with no name in this folder may be a Control Panel page
             // typed as Explorer shows it (`Control Panel\Network and Internet`): the shell says,
-            // off the UI thread, and Explorer opens it (#504). Typing a name that is here, or
-            // anything absolute, never asks.
+            // off the UI thread, and Explorer opens it (#504). Typing a name that is here, or anything absolute, never asks.
             if self.may_be_namespace_path(&expanded, &target) {
                 self.open_namespace_or_folder(expanded, target, cx);
                 return;
@@ -248,8 +243,7 @@ impl Explorer {
         }
     }
 
-    /// The web page the path bar's `text` is the address of, see
-    /// [`crate::settings::Settings::web_page`].
+    /// The web page the path bar's `text` is the address of, see [`crate::settings::Settings::web_page`].
     pub(super) fn typed_web_page(&self, text: &str, cx: &mut App) -> Option<String> {
         let settings = &crate::settings::SettingsStore::global(cx).read(cx).settings;
         settings.web_page(text, self.display_path())
@@ -261,8 +255,7 @@ impl Explorer {
     /// other routes, and never for a remote location or one in an archive.
     fn may_be_namespace_path(&self, typed: &str, target: &Path) -> bool {
         let typed = arke_core::path::unquote(typed);
-        // Places that can only be paths (drive roots, a trailing separator, shell: addresses,
-        // aliases and web addresses) never need the shell's namespace check.
+        // Places that can only be paths (drive roots, a trailing separator, shell: addresses, aliases and web addresses) never need the shell's namespace check.
         if arke_core::addrcmd::is_plain_place(typed) {
             return false;
         }
@@ -308,8 +301,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The path bar holds a command rather than a path. Core
-    /// [`arke_core::addrcmd::decide`] tries the text as a place in this folder first (a file or
+    /// The path bar holds a command rather than a path. Core [`arke_core::addrcmd::decide`] tries the text as a place in this folder first (a file or
     /// folder with that name always wins over a program), then reads it as a command line.
     fn command_in_path_bar(&self, text: &str) -> Option<String> {
         // A path pasted from "Copy as path" comes in quotes; it's still a path.
@@ -337,8 +329,7 @@ impl Explorer {
         }
     }
 
-    /// Asks the shell, off the UI thread, whether `typed` is one of its own places: File Explorer
-    /// opens it then, else it runs as a command in this folder.
+    /// Asks the shell, off the UI thread, whether `typed` is one of its own places: File Explorer opens it then, else it runs as a command in this folder.
     fn run_or_open_namespace(&mut self, typed: String, cx: &mut Context<Self>) {
         let Some(dir) = self.current_path().map(Path::to_path_buf) else {
             return;

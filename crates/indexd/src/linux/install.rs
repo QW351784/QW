@@ -1,5 +1,4 @@
-//! Installing the service (`arke --indexd install --user <uid>`, as root through `pkexec`) and
-//! removing it (`uninstall`).
+//! Installing the service (`arke --indexd install --user <uid>`, as root through `pkexec`) and removing it (`uninstall`).
 //!
 //! - The program systemd starts as root must be one only root can change, or whoever could
 //!   change it would run what they like as root at the next boot. A package's `/usr/bin/arke`
@@ -165,8 +164,7 @@ fn not_nixos() -> io::Result<()> {
     }
 }
 
-/// The program for systemd to run: this one where only root can change it and it is in a folder
-/// of programs, a copy otherwise (see the module docs).
+/// The program for systemd to run: this one where only root can change it and it is in a folder of programs, a copy otherwise (see the module docs).
 fn program() -> io::Result<PathBuf> {
     let this = std::env::current_exe()?.canonicalize()?;
     if in_place(&this) {

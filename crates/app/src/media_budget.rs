@@ -1,5 +1,4 @@
-//! The rules of the decoded-image cache (`media.rs`), kept apart from GPUI so they are tested on
-//! their own.
+//! The rules of the decoded-image cache (`media.rs`), kept apart from GPUI so they are tested on their own.
 //!
 //! - [`Decoded`]: images under a byte budget. Least recently used go first, never a pinned one;
 //!   once only pinned ones are left, the cache stays over budget rather than free what is shown.
@@ -87,8 +86,7 @@ impl<K: Clone + Eq + Hash, V> Decoded<K, V> {
 
     /// Stores `value` (`None`: loading failed), whose pixels take `pixels` bytes, as the most
     /// recently used. A key that already has an image keeps it: the copy on screen is never
-    /// swapped for an equal one, which would upload it again while the GPU atlas kept the old one.
-    /// Returns the value not kept, if any.
+    /// swapped for an equal one, which would upload it again while the GPU atlas kept the old one. Returns the value not kept, if any.
     pub(crate) fn insert(&mut self, key: K, value: Option<V>, pixels: usize) -> Option<V> {
         let bytes = pixels + ENTRY_BYTES;
         let tick = self.next_tick();
@@ -132,8 +130,7 @@ impl<K: Clone + Eq + Hash, V> Decoded<K, V> {
         }
     }
 
-    /// Frees the least recently used entries that aren't `pinned` until the cache is within its
-    /// budget (or only pinned ones are left). Returns the freed images.
+    /// Frees the least recently used entries that aren't `pinned` until the cache is within its budget (or only pinned ones are left). Returns the freed images.
     pub(crate) fn evict(&mut self, pinned: impl Fn(&K) -> bool) -> Vec<V> {
         let mut over = self.bytes.saturating_sub(self.budget);
         if over == 0 {
@@ -211,8 +208,7 @@ struct Frame<K, C, W> {
     views: Vec<(C, Wishes<K, W>)>,
 }
 
-/// Which images the views on screen want; those are never evicted (see the module docs).
-/// `C` names a view, `W` a window.
+/// Which images the views on screen want; those are never evicted (see the module docs). `C` names a view, `W` a window.
 pub(crate) struct Pins<K, C, W> {
     views: HashMap<C, Wishes<K, W>>,
     /// Views in the order they last drew, latest frame first: the loaders' priority.
@@ -253,8 +249,7 @@ impl<K: Clone + Eq + Hash, C: Copy + Eq + Hash, W: Copy + Eq> Pins<K, C, W> {
         &mut frame.views[ix].1
     }
 
-    /// `view` draws in `window` this frame: what it asks for until the frame ends replaces what it
-    /// wanted before, and asking for nothing unpins all of it.
+    /// `view` draws in `window` this frame: what it asks for until the frame ends replaces what it wanted before, and asking for nothing unpins all of it.
     pub(crate) fn drawing(&mut self, window: W, view: C) {
         self.frame_view(view).window = Some(window);
         if let Some(frame) = &mut self.frame
@@ -277,8 +272,7 @@ impl<K: Clone + Eq + Hash, C: Copy + Eq + Hash, W: Copy + Eq> Pins<K, C, W> {
         }
     }
 
-    /// Ends the frame: each view that asked or drew replaces its wishes, and views of a window
-    /// that drew without them are dropped. Whether what is wanted changed.
+    /// Ends the frame: each view that asked or drew replaces its wishes, and views of a window that drew without them are dropped. Whether what is wanted changed.
     pub(crate) fn end_frame(&mut self) -> bool {
         let Some(frame) = self.frame.take() else {
             return false;
@@ -336,8 +330,7 @@ impl<K: Clone + Eq + Hash, C: Copy + Eq + Hash, W: Copy + Eq> Pins<K, C, W> {
     }
 
     /// Everything wanted, for the loaders, each key once: every view's main lists, the views in
-    /// the order they last drew and each view's longest list first (GPUI's one-row measuring
-    /// lists go last), then the side columns.
+    /// the order they last drew and each view's longest list first (GPUI's one-row measuring lists go last), then the side columns.
     pub(crate) fn wanted(&self) -> Vec<K> {
         let views: Vec<&Wishes<K, W>> = self
             .order

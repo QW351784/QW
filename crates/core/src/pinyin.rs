@@ -3,13 +3,11 @@
 //! A name with Han characters is also matched as its spellings: each Han character replaced by
 //! its reading (full pinyin, `baogao.docx`) or by the reading's first letter (initials,
 //! `bg.docx`), everything else kept as it is. A character read more than one way gives a few
-//! more spellings (银行: `yinxing`, `yinhang`). Simplified and Traditional characters each have
-//! their own readings, so both are found the same way.
+//! more spellings (银行: `yinxing`, `yinhang`). Simplified and Traditional characters each have their own readings, so both are found the same way.
 //!
 //! A match of the name itself always counts first: spellings are only tried when the name doesn't
 //! match, and score a quarter lower ([`spelled_score`]), so `bg.png` ranks above 报告.docx for
-//! `bg`. Names without Han characters never get here (one check of the name's bytes, or of the
-//! index's char mask, which the index already has).
+//! `bg`. Names without Han characters never get here (one check of the name's bytes, or of the index's char mask, which the index already has).
 //!
 //! The readings: `data/pinyin.txt` (every character of U+4E00-U+9FFF, generated from the Unicode
 //! CLDR Han-Latin transform by `tools/gen-pinyin.ps1`) and `data/pinyin-more.txt` (characters read
@@ -21,8 +19,7 @@ use std::sync::LazyLock;
 use nucleo::pattern::Pattern;
 use nucleo::{Matcher, Utf32Str};
 
-/// The characters with readings: CJK Unified Ideographs, which hold every Han character of
-/// everyday Simplified and Traditional Chinese.
+/// The characters with readings: CJK Unified Ideographs, which hold every Han character of everyday Simplified and Traditional Chinese.
 const FIRST: u32 = 0x4E00;
 const LAST: u32 = 0x9FFF;
 
@@ -44,8 +41,7 @@ const IN_MORE: u16 = 0x8000;
 struct Table {
     /// Every reading once.
     syllables: Vec<&'static str>,
-    /// Per character from [`FIRST`]: its reading's place in `syllables` plus one (0: none),
-    /// with [`IN_MORE`] when it has more readings.
+    /// Per character from [`FIRST`]: its reading's place in `syllables` plus one (0: none), with [`IN_MORE`] when it has more readings.
     first: Vec<u16>,
     /// The characters with more readings and all their readings, by character.
     more: Vec<(char, Vec<&'static str>)>,
@@ -120,8 +116,7 @@ impl Table {
 }
 
 /// The first letter of `c`'s most likely reading, uppercase (报 and 報: `B`); `None` for
-/// anything but a Han character. Grouping by name files a Chinese name under it (#1403), the
-/// letter the name's initials search for (#217).
+/// anything but a Han character. Grouping by name files a Chinese name under it (#1403), the letter the name's initials search for (#217).
 pub(crate) fn initial(c: char) -> Option<char> {
     slot(c)?;
     TABLE
@@ -147,14 +142,12 @@ pub(crate) fn has_han(name: &str) -> bool {
 pub(crate) struct Spelling {
     /// The name with its Han characters spelled out.
     pub(crate) text: String,
-    /// For each char of `text`, which char of the name it comes from (only from
-    /// [`spellings_with_origins`]).
+    /// For each char of `text`, which char of the name it comes from (only from [`spellings_with_origins`]).
     pub(crate) from: Vec<u32>,
 }
 
 /// The pinyin spellings of `name` (none when it has no Han character), at most
-/// [`MAX_SPELLINGS`], none twice: full pinyin, then initials, for each way of reading it
-/// ([`choices`]).
+/// [`MAX_SPELLINGS`], none twice: full pinyin, then initials, for each way of reading it ([`choices`]).
 pub(crate) fn spellings(name: &str) -> Vec<String> {
     spell(name, false).into_iter().map(|s| s.text).collect()
 }
@@ -212,8 +205,7 @@ fn spell(name: &str, origins: bool) -> Vec<Spelling> {
 
 /// Which reading each char takes in each spelling (0: the most likely), at most
 /// [`MAX_CHOICES`]: the most likely reading of every char first. With one char read more than
-/// one way, each of its readings; with two, every pair of their first two; with more, each of
-/// the first few read its second way alone.
+/// one way, each of its readings; with two, every pair of their first two; with more, each of the first few read its second way alone.
 fn choices(readings: &[&[&str]]) -> Vec<Vec<u8>> {
     let several: Vec<usize> = readings
         .iter()
@@ -254,8 +246,7 @@ fn choices(readings: &[&[&str]]) -> Vec<Vec<u8>> {
     out
 }
 
-/// What a match of a spelling scores: a quarter below the same match of a name, so names that
-/// match as typed come first.
+/// What a match of a spelling scores: a quarter below the same match of a name, so names that match as typed come first.
 pub(crate) const fn spelled_score(score: u32) -> u32 {
     score - score / 4
 }
@@ -275,8 +266,7 @@ pub(crate) fn best_spelled<'a>(
 }
 
 /// `pattern`'s score on `name`, or failing that on its pinyin spellings (lower,
-/// [`spelled_score`]). For names spelled on the fly (a folder's listing, a search's walk); the
-/// index keeps each name's spellings instead.
+/// [`spelled_score`]). For names spelled on the fly (a folder's listing, a search's walk); the index keeps each name's spellings instead.
 pub(crate) fn name_score(
     pattern: &Pattern,
     name: &str,
@@ -381,8 +371,7 @@ mod tests {
         assert!(spellings("").is_empty());
     }
 
-    /// A character read more than one way gives a spelling for each reading, the likely first;
-    /// a name full of them stays at a few spellings.
+    /// A character read more than one way gives a spelling for each reading, the likely first; a name full of them stays at a few spellings.
     #[test]
     fn polyphonic_characters_are_spelled_each_way() {
         let bank = spellings("银行流水.pdf");

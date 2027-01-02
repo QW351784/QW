@@ -1,9 +1,7 @@
-//! The Photos layout: pictures in justified rows at their own shapes (none cropped), with a
-//! header per group (by default a month).
+//! The Photos layout: pictures in justified rows at their own shapes (none cropped), with a header per group (by default a month).
 //!
 //! Ported from RustyFiles `rf-app/src/folder_view/photos.rs` (MIT). The GPUI list and thumbnail
-//! lookup stay in the app; this module keeps the pure row justification, line layout, keyboard
-//! vertical movement and selection-rectangle hit testing.
+//! lookup stay in the app; this module keeps the pure row justification, line layout, keyboard vertical movement and selection-rectangle hit testing.
 
 #![forbid(unsafe_code)]
 
@@ -291,8 +289,7 @@ impl Layout {
             .min(self.lines.len().saturating_sub(1))
     }
 
-    /// The header the list shows at its unit `u` (the group the top of the view is in), for the
-    /// floating group label.
+    /// The header the list shows at its unit `u` (the group the top of the view is in), for the floating group label.
     pub fn header_at(&self, u: usize) -> Option<&str> {
         let at = self.line_at(u);
         self.lines
@@ -306,8 +303,7 @@ impl Layout {
     }
 
     /// The item under the item `vi` (`down`) or above it: the one of the next line of items
-    /// whose middle is nearest to its own middle, across headers. `vi` itself when there is no
-    /// such line.
+    /// whose middle is nearest to its own middle, across headers. `vi` itself when there is no such line.
     pub fn vertical(&self, vi: usize, down: bool) -> usize {
         let Some(&li) = self.line_of.get(vi).filter(|&&l| l != usize::MAX) else {
             return vi;
@@ -339,8 +335,7 @@ impl Layout {
         }
     }
 
-    /// The items a rectangle (`y` in list units' pixels, `x` from the row's left edge) touches,
-    /// for the selection box.
+    /// The items a rectangle (`y` in list units' pixels, `x` from the row's left edge) touches, for the selection box.
     pub fn hit(&self, y: Range<f32>, x: Range<f32>) -> Vec<usize> {
         let (u0, u1) = (
             (y.start.max(0.) / UNIT) as usize,

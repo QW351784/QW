@@ -41,8 +41,7 @@ fn held(focus: &FocusHandle, window: &Window) -> Held {
 /// The custom accent's hue strip and code are open (in `SettingsPanel::expanded`).
 pub(super) const CUSTOM: &str = "accent-custom";
 
-/// Whether `accent` is a color of the user's own rather than one of the swatches: the hue strip
-/// and code are open from the start then.
+/// Whether `accent` is a color of the user's own rather than one of the swatches: the hue strip and code are open from the start then.
 pub(super) fn custom_accent(accent: Accent) -> bool {
     matches!(
         accent,
@@ -70,8 +69,7 @@ pub(super) fn dark_style_options() -> [(DarkShade, Cow<'static, str>); 2] {
     ]
 }
 
-/// Which dark theme Dark and System use. It can be picked with Light too (for System later), and
-/// then says when it applies.
+/// Which dark theme Dark and System use. It can be picked with Light too (for System later), and then says when it applies.
 pub(super) fn dark_style(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     sub_row_with(
         t!("settings.dark_style"),
@@ -101,8 +99,7 @@ pub(super) fn material_shown(_: &Page<'_>) -> bool {
     theme::mica_available()
 }
 
-/// The window background card: the material of the sidebar and the top bar, with the tint as the
-/// line under it (`registry.rs`).
+/// The window background card: the material of the sidebar and the top bar, with the tint as the line under it (`registry.rs`).
 pub(super) fn material(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Window,
@@ -118,8 +115,7 @@ pub(super) fn material(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEleme
     )
 }
 
-/// The background tint: the line under the material, or the card's own row where there is no
-/// material (Windows 10).
+/// The background tint: the line under the material, or the card's own row where there is no material (Windows 10).
 pub(super) fn tint(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     let control = choice(
         "tint",
@@ -148,8 +144,7 @@ pub(super) fn tint_options(current: Tint) -> Vec<(Tint, Cow<'static, str>)> {
         (Tint::Accent, t!("tint.accent")),
         // The sidebar and top bar as the file list, for whoever reads best on it (#576).
         (Tint::Paper, t!("tint.paper")),
-        // The files area in pure white in the light theme, for whoever finds the near-white
-        // over the material gray.
+        // The files area in pure white in the light theme, for whoever finds the near-white over the material gray.
         (Tint::White, t!("tint.white")),
     ];
     options.extend(
@@ -373,8 +368,7 @@ fn accent_body(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
         .into_any_element()
 }
 
-/// "Custom": opens and closes the hue strip and code under the swatches; ringed while the accent
-/// is a color of the user's own.
+/// "Custom": opens and closes the hue strip and code under the swatches; ringed while the accent is a color of the user's own.
 fn custom_swatch(open: bool, picked: bool, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let label = t!("settings.custom").into_owned();
     // Hues, as the strip it opens.
@@ -539,8 +533,7 @@ fn background_summary(s: &Settings, page: &SettingsPanel) -> AnyElement {
 }
 
 /// Background image: thumbnail of the chosen file with Browse and Clear (or paste a path and
-/// press Enter), then opacity with a live preview of the file list paper. Can also be set from an
-/// image's context menu.
+/// press Enter), then opacity with a live preview of the file list paper. Can also be set from an image's context menu.
 #[expect(
     clippy::too_many_lines,
     reason = "The card's two parts (choosing the image, then how strongly it shows) are kept together"
@@ -756,8 +749,7 @@ fn background_body(
         .into_any_element()
 }
 
-/// Opacity slider, 0 to 100 %. Press anywhere on it to jump there, drag to adjust; the setting
-/// (and the list behind) follows while dragging.
+/// Opacity slider, 0 to 100 %. Press anywhere on it to jump there, drag to adjust; the setting (and the list behind) follows while dragging.
 fn opacity_slider(value: u8, dragging: std::rc::Rc<std::cell::Cell<bool>>) -> AnyElement {
     let value = value.min(100);
     let track = crate::slider::slider(
@@ -769,8 +761,7 @@ fn opacity_slider(value: u8, dragging: std::rc::Rc<std::cell::Cell<bool>>) -> An
         }),
     )
     .w(slider_w());
-    // A tab stop of its own: Left and Right move it by 5, Page Up and Page Down by 20, Home and
-    // End to either end, as a Windows slider (#322).
+    // A tab stop of its own: Left and Right move it by 5, Page Up and Page Down by 20, Home and End to either end, as a Windows slider (#322).
     div()
         .id("backdrop-opacity")
         .a11y(
@@ -850,8 +841,7 @@ fn hue_strip() -> impl IntoElement {
 }
 
 impl SettingsPanel {
-    /// Decodes the background image card's thumbnail on a background thread whenever the image
-    /// changes (Browse, the path field, the image context menu).
+    /// Decodes the background image card's thumbnail on a background thread whenever the image changes (Browse, the path field, the image context menu).
     pub(super) fn sync_backdrop_thumb(&mut self, cx: &mut Context<Self>) {
         let wanted = SettingsStore::global(cx)
             .read(cx)
@@ -956,8 +946,7 @@ impl SettingsPanel {
         self.sync_accent_input(window, cx);
     }
 
-    /// Keeps the hex input in sync when the accent changes elsewhere (swatches, hue strip). Left
-    /// alone while focused. Runs whenever the settings change.
+    /// Keeps the hex input in sync when the accent changes elsewhere (swatches, hue strip). Left alone while focused. Runs whenever the settings change.
     pub(super) fn sync_accent_input(&mut self, window: &Window, cx: &mut Context<Self>) {
         // Settings changed: the background image may be a new one.
         self.sync_backdrop_thumb(cx);

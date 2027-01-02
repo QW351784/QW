@@ -2,13 +2,11 @@
 //!
 //! Ported from RustyFiles `rf-app/src/shell/lost_guard.rs` (MIT). Applying an update can end
 //! every process running from the install folder, including the shell guard; the next plain user
-//! start must notice that the session lost its guard and start it again before anything else.
-//! Registry reads and starting the guard process stay in the app.
+//! start must notice that the session lost its guard and start it again before anything else. Registry reads and starting the guard process stay in the app.
 
 #![forbid(unsafe_code)]
 
-/// Whether the guard is to be started: the shell switch is on, neither Explorer's desktop nor its
-/// taskbar runs, and no guard watches the session.
+/// Whether the guard is to be started: the shell switch is on, neither Explorer's desktop nor its taskbar runs, and no guard watches the session.
 #[must_use]
 pub fn decide(switch_on: bool, explorer_up: bool, guard_running: bool) -> bool {
     switch_on && !explorer_up && !guard_running

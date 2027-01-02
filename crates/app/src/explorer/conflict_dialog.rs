@@ -6,8 +6,7 @@
 //! Like the confirmation dialog (`confirm.rs`) it covers the whole window and owns the keyboard
 //! while open: Enter goes on with the choices shown, Esc cancels (nothing runs), Up and Down move
 //! between items, Left and Right (or 1, 2, 3) change the item's choice, and Ctrl+1, 2, 3 set every
-//! item's. A click outside does nothing: the choices made so far stay. The list draws only the
-//! rows in view, so thousands of conflicts stay smooth.
+//! item's. A click outside does nothing: the choices made so far stay. The list draws only the rows in view, so thousands of conflicts stay smooth.
 //!
 //! Every button is a Tab stop, each row's choices too, and Enter and Space press the one with the
 //! keyboard as a click does: Enter on the press, Space on the release, as in the confirmation
@@ -16,8 +15,7 @@
 //! Every choice made is read out, for one item or for all, the same one again too; after a choice
 //! for all also that Continue starts it, and the keyboard goes to Continue, so the next Enter does.
 //! Left on the button pressed, Enter only set the same choice again, and a screen reader's user
-//! heard "press Continue" each time with nothing starting. Enter held down counts once, so it
-//! doesn't choose and start in one press.
+//! heard "press Continue" each time with nothing starting. Enter held down counts once, so it doesn't choose and start in one press.
 
 use crate::fast::Map as HashMap;
 use std::cell::RefCell;
@@ -90,8 +88,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
 
 /// A row's height: the name and a line for each side.
 fn row_h() -> gpui::Pixels {
-    // The name and two detail lines, with room above and below so that a row's last line
-    // doesn't read as the first of the next.
+    // The name and two detail lines, with room above and below so that a row's last line doesn't read as the first of the next.
     theme::scaled_px(76.)
 }
 
@@ -116,13 +113,11 @@ struct Dialog {
     title: SharedString,
     body: SharedString,
     focus: FocusHandle,
-    /// Each button's focus, so the keys know which one they press. The rows' are made as the rows
-    /// are drawn.
+    /// Each button's focus, so the keys know which one they press. The rows' are made as the rows are drawn.
     keys: RefCell<HashMap<Press, FocusHandle>>,
     /// The button Space went down on; it is pressed when Space comes up on it.
     space_down: Option<Press>,
-    /// What a screen reader is told about the last choice, and how many there were, so the same
-    /// choice again is read out again.
+    /// What a screen reader is told about the last choice, and how many there were, so the same choice again is read out again.
     said: (usize, Option<String>),
     scroll: UniformListScrollHandle,
     scrollbar: ScrollbarDrag,
@@ -174,8 +169,7 @@ impl Asks {
     }
 }
 
-/// The dialog's title and text for `ask`: which names are taken where, and a line saying that
-/// folders merge when some do.
+/// The dialog's title and text for `ask`: which names are taken where, and a line saying that folders merge when some do.
 fn question(ask: &Ask) -> (String, String) {
     let scan = &ask.scan;
     let dest = match &scan.op {
@@ -221,19 +215,16 @@ fn choice_label(choice: Choice) -> String {
 }
 
 impl Explorer {
-    /// A job asks about the names taken in its destination: the dialog opens on the next frame
-    /// (see [`Self::poll_conflict_ask`]), after any open before it.
+    /// A job asks about the names taken in its destination: the dialog opens on the next frame (see [`Self::poll_conflict_ask`]), after any open before it.
     pub(super) fn handle_conflict_ask(&mut self, ask: Box<Ask>, cx: &mut Context<Self>) {
         self.confirm_dialog.conflicts.waiting.push_back(ask);
-        // Drawn only while this pane is: in a tab in the background the job would wait unseen
-        // (its turn on the drive can come long after the paste, #642).
+        // Drawn only while this pane is: in a tab in the background the job would wait unseen (its turn on the drive can come long after the paste, #642).
         cx.emit(super::ExplorerEvent::ConflictAsked);
         cx.notify();
     }
 
     /// Opens the next question once no other dialog is open, and closes one whose job was
-    /// cancelled meanwhile (in the operation center). Called during render, since the dialog
-    /// takes focus.
+    /// cancelled meanwhile (in the operation center). Called during render, since the dialog takes focus.
     pub(super) fn poll_conflict_ask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering;
         let cancelled = self
@@ -335,8 +326,7 @@ impl Explorer {
     }
 
     /// Enter presses the button with the keyboard at once, Space when it comes up (#795). Before
-    /// the button's own handling, so neither presses it twice; Enter with no button focused is
-    /// the dialog's (Continue, `ConflictGo`).
+    /// the button's own handling, so neither presses it twice; Enter with no button focused is the dialog's (Continue, `ConflictGo`).
     fn conflict_key_down(
         &mut self,
         event: &KeyDownEvent,
@@ -403,8 +393,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Up, Down, Home and End move through the list: the keyboard goes to the dialog from a
-    /// button, so a screen reader reads the row they reach (#795).
+    /// Up, Down, Home and End move through the list: the keyboard goes to the dialog from a button, so a screen reader reads the row they reach (#795).
     fn keys_to_list(&self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(open) = self.confirm_dialog.conflicts.open.as_ref()
             && !open.focus.is_focused(window)
@@ -494,8 +483,7 @@ impl Explorer {
         }
     }
 
-    /// Every row takes `choice`; a row that doesn't allow it (Replace for a file against a
-    /// folder) keeps its own. The keyboard goes to Continue.
+    /// Every row takes `choice`; a row that doesn't allow it (Replace for a file against a folder) keeps its own. The keyboard goes to Continue.
     fn choose_all(&mut self, choice: Choice, window: &mut Window, cx: &mut Context<Self>) {
         let Some(open) = self.confirm_dialog.conflicts.open.as_mut() else {
             return;
@@ -526,8 +514,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The open dialog's rows and their choices (tests): the item's path from the destination,
-    /// whether it may be replaced, and its choice.
+    /// The open dialog's rows and their choices (tests): the item's path from the destination, whether it may be replaced, and its choice.
     #[cfg(test)]
     pub(crate) fn conflict_rows(&self) -> Option<Vec<(String, bool, Choice)>> {
         let open = self.confirm_dialog.conflicts.open.as_ref()?;
@@ -689,8 +676,7 @@ impl Explorer {
                 .flex_none(),
             );
         // The veil covers the whole window and takes every press, hover and wheel turn, so
-        // nothing behind it can be clicked or changed. A press on it does nothing (no
-        // `on_dismiss`): the choices made so far are worth keeping.
+        // nothing behind it can be clicked or changed. A press on it does nothing (no `on_dismiss`): the choices made so far are worth keeping.
         Some(
             deferred(anchored().position(point(px(0.), px(0.))).child(dialog))
                 .with_priority(2)
@@ -838,8 +824,7 @@ impl Explorer {
                     })
                     .when(!active && enabled, |d| {
                         let dialog = open.focus.clone();
-                        // As the buttons above the list: a click hands the keyboard back to the
-                        // dialog, so Enter then runs Continue.
+                        // As the buttons above the list: a click hands the keyboard back to the dialog, so Enter then runs Continue.
                         d.cursor_pointer().on_click(cx.listener(
                             move |this, event: &ClickEvent, window, cx| {
                                 this.choose_conflict(ix, choice, cx);

@@ -1,6 +1,5 @@
 //! The system's mounts (`/proc/self/mountinfo`) and what the service makes of them: which file
-//! system a root is on, whether it can follow it, and the path a changed item has where Arke sees
-//! it.
+//! system a root is on, whether it can follow it, and the path a changed item has where Arke sees it.
 //!
 //! fanotify names a changed item by its folder's handle; the service opens that handle through
 //! the mount it marked and reads the folder's path there. That path is turned into the item's
@@ -18,8 +17,7 @@ use std::path::{Path, PathBuf};
 pub(crate) struct Mount {
     /// The device number, `major:minor` (btrfs gives each subvolume its own).
     pub(crate) dev: String,
-    /// The folder of the file system this mount shows (`/` for all of it; a subvolume or a bind
-    /// mount's folder otherwise).
+    /// The folder of the file system this mount shows (`/` for all of it; a subvolume or a bind mount's folder otherwise).
     pub(crate) root: PathBuf,
     /// Where it is mounted.
     pub(crate) point: PathBuf,
@@ -39,8 +37,7 @@ impl Mount {
         })
     }
 
-    /// The same file system as `other`: for btrfs the same device (its subvolumes have device
-    /// numbers of their own), otherwise the same device number.
+    /// The same file system as `other`: for btrfs the same device (its subvolumes have device numbers of their own), otherwise the same device number.
     pub(crate) fn same_fs(&self, other: &Self) -> bool {
         if self.fstype == "btrfs" && other.fstype == "btrfs" {
             return self.source == other.source;
@@ -49,8 +46,7 @@ impl Mount {
     }
 
     /// A local disk's file system, which fanotify can follow with folder handles. Network and
-    /// FUSE file systems aren't (their changes happen on another machine, or in a program's
-    /// answers), nor the kernel's own.
+    /// FUSE file systems aren't (their changes happen on another machine, or in a program's answers), nor the kernel's own.
     pub(crate) fn followable(&self) -> bool {
         const LOCAL: &[&str] = &[
             "ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs", "bcachefs", "jfs", "reiserfs",
@@ -75,8 +71,7 @@ impl Mounts {
         Self(text.split(|b| *b == b'\n').filter_map(parse_line).collect())
     }
 
-    /// The mount `path` is on: the one with the longest mount point holding it (the last
-    /// mounted, when several are on the same point).
+    /// The mount `path` is on: the one with the longest mount point holding it (the last mounted, when several are on the same point).
     pub(crate) fn of(&self, path: &Path) -> Option<&Mount> {
         self.0
             .iter()
@@ -135,8 +130,7 @@ fn parse_line(line: &[u8]) -> Option<Mount> {
     })
 }
 
-/// mountinfo writes a space, tab, newline and backslash in a path as `\040`, `\011`, `\012`,
-/// `\134`.
+/// mountinfo writes a space, tab, newline and backslash in a path as `\040`, `\011`, `\012`, `\134`.
 fn unescape(field: &[u8]) -> PathBuf {
     let mut out = Vec::with_capacity(field.len());
     let mut i = 0;

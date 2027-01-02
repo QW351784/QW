@@ -28,8 +28,7 @@ use windows::core::{Owned, PCWSTR};
 use crate::env_sync::{Change, Var, parse_block, plan};
 
 /// Starts the thread that follows the system's variables. Each `()` sent on the returned channel
-/// says they may have changed; a notice sent while one is being handled is not lost, and several
-/// in a row are one refresh.
+/// says they may have changed; a notice sent while one is being handled is not lost, and several in a row are one refresh.
 pub(crate) fn start() -> flume::Sender<()> {
     let (tx, rx) = flume::bounded::<()>(1);
     crate::spawn_thread("env-sync", move || run(&rx));
@@ -77,8 +76,7 @@ fn apply(changes: &[Change]) {
     }
 }
 
-/// The variables the system holds for this user now (the machine's and the user's, expanded), or
-/// `None` when they can't be read.
+/// The variables the system holds for this user now (the machine's and the user's, expanded), or `None` when they can't be read.
 fn system_vars() -> Option<Vec<Var>> {
     let mut token = HANDLE::default();
     // SAFETY: plain call; the pseudo handle of this process needs no closing.
@@ -95,13 +93,11 @@ fn system_vars() -> Option<Vec<Var>> {
     // SAFETY: OpenProcessToken returned a new handle that only this function holds.
     let token = unsafe { Owned::new(token) };
     let mut block: *mut core::ffi::c_void = std::ptr::null_mut();
-    // SAFETY: `block` is an out pointer that lives through the call; not inheriting leaves out
-    // this process's own variables, so the block is the system's alone.
+    // SAFETY: `block` is an out pointer that lives through the call; not inheriting leaves out this process's own variables, so the block is the system's alone.
     unsafe { CreateEnvironmentBlock(&raw mut block, Some(*token), false) }.ok()?;
     let first = block.cast::<u16>().cast_const();
     let mut len = 0;
-    // SAFETY: the block is NUL-ended entries followed by one more NUL; the loop below stops at the
-    // first empty entry, and reads the second unit only after a NUL.
+    // SAFETY: the block is NUL-ended entries followed by one more NUL; the loop below stops at the first empty entry, and reads the second unit only after a NUL.
     let unit = |at: usize| unsafe { first.wrapping_add(at).read() };
     while unit(len) != 0 || unit(len + 1) != 0 {
         len += 1;

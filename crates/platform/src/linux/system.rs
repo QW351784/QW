@@ -20,8 +20,7 @@ use zbus::zvariant::{OwnedValue, Value};
 const IOPRIO_WHO_PROCESS: libc::c_long = 1;
 /// The class sits above this many bits of an I/O priority; the level is in the bits below.
 const IOPRIO_CLASS_SHIFT: u32 = 13;
-/// I/O priority classes: best effort (with levels 0 highest to 7 lowest), and idle (the disk
-/// serves it only when nothing else wants it).
+/// I/O priority classes: best effort (with levels 0 highest to 7 lowest), and idle (the disk serves it only when nothing else wants it).
 const IOPRIO_CLASS_BE: u32 = 2;
 const IOPRIO_CLASS_IDLE: u32 = 3;
 
@@ -44,16 +43,14 @@ const LOWEST_NICE: i32 = 19;
 /// How much nicer the whole process is made when it has no window.
 const PROCESS_NICE_STEP: i32 = 10;
 
-/// The calling thread's id, as the kernel knows it (the priority calls take that, not a
-/// pthread).
+/// The calling thread's id, as the kernel knows it (the priority calls take that, not a pthread).
 fn current_tid() -> u32 {
     // SAFETY: gettid takes no arguments and only reads the caller's id.
     let tid = unsafe { libc::syscall(libc::SYS_gettid) };
     u32::try_from(tid).unwrap_or(0)
 }
 
-/// Sets thread `tid`'s I/O priority to `value`. glibc has no wrapper, so the system call is made
-/// directly.
+/// Sets thread `tid`'s I/O priority to `value`. glibc has no wrapper, so the system call is made directly.
 fn set_io_priority(tid: u32, value: u32) -> io::Result<()> {
     let who = libc::c_long::from(tid);
     let value = libc::c_long::from(value);
@@ -84,8 +81,7 @@ fn set_nice(tid: u32, nice: i32) -> io::Result<()> {
 }
 
 /// The nice value in a `/proc/<pid>/task/<tid>/stat` line (its 19th field). The name in it is in
-/// parentheses and may hold spaces and parentheses itself, so the fields are counted from the
-/// last one.
+/// parentheses and may hold spaces and parentheses itself, so the fields are counted from the last one.
 fn nice_from_stat(stat: &str) -> Option<i32> {
     let rest = &stat[stat.rfind(')')? + 1..];
     // After the name: state is field 3, nice field 19.
@@ -158,12 +154,10 @@ static BACKGROUND: Mutex<Option<(i32, i32)>> = Mutex::new(None);
 /// Lowers the whole process's priority while it has no window, or gives it back. Linux keeps
 /// priorities per thread, so each thread the process has is set (a thread started in between
 /// inherits its parent's). Windows' version lowers the memory priority and turns on EcoQoS (the
-/// efficiency cores), which have no counterpart here; this one makes the threads nicer
-/// (+10) and their I/O best-effort at its lowest level.
+/// efficiency cores), which have no counterpart here; this one makes the threads nicer (+10) and their I/O best-effort at its lowest level.
 ///
 /// Going back needs the right to lower a nice value, which an ordinary user often doesn't have
-/// (`RLIMIT_NICE`): then the CPU priority is left alone in both directions, and only the I/O
-/// class (which anyone may set either way) changes.
+/// (`RLIMIT_NICE`): then the CPU priority is left alone in both directions, and only the I/O class (which anyone may set either way) changes.
 pub fn set_process_background(background: bool) {
     let mut state = BACKGROUND.lock();
     if background == state.is_some() {
@@ -233,8 +227,7 @@ fn parse_status(text: &str) -> Option<Status> {
 
 /// This process's memory in bytes, as Windows' counterpart answers: its peak resident set,
 /// resident set, peak private memory and private memory (what only it uses: anonymous memory,
-/// swapped out or not). Linux doesn't keep a peak of the private memory: it is the highest
-/// value seen at the calls so far.
+/// swapped out or not). Linux doesn't keep a peak of the private memory: it is the highest value seen at the calls so far.
 pub fn memory_use() -> Option<(u64, u64, u64, u64)> {
     static PEAK_PRIVATE: AtomicU64 = AtomicU64::new(0);
     let status = parse_status(&std::fs::read_to_string("/proc/self/status").ok()?)?;
@@ -244,8 +237,7 @@ pub fn memory_use() -> Option<(u64, u64, u64, u64)> {
     Some((status.peak_rss, status.rss, peak, status.private))
 }
 
-/// The two numbers of `/proc/meminfo` that tell whether memory is short, in KiB: `MemTotal` and
-/// `MemAvailable`.
+/// The two numbers of `/proc/meminfo` that tell whether memory is short, in KiB: `MemTotal` and `MemAvailable`.
 fn parse_meminfo(text: &str) -> Option<(u64, u64)> {
     let mut total = None;
     let mut available = None;
@@ -263,21 +255,18 @@ fn parse_meminfo(text: &str) -> Option<(u64, u64)> {
     Some((total?, available?))
 }
 
-/// Whether so little memory is left (below 4 % of it, or 256 MiB) that heavy background work
-/// should wait, as Windows' low-memory notification says.
+/// Whether so little memory is left (below 4 % of it, or 256 MiB) that heavy background work should wait, as Windows' low-memory notification says.
 fn memory_low(total_kib: u64, available_kib: u64) -> bool {
     total_kib > 0 && (available_kib < total_kib / 25 || available_kib < 256 * 1024)
 }
 
 // ─── Power and network
 
-/// Whether the battery counts as low: the level at which Windows turns battery saver on by
-/// itself.
+/// Whether the battery counts as low: the level at which Windows turns battery saver on by itself.
 const LOW_BATTERY_PERCENT: f64 = 20.0;
 
 /// Whether the system asks programs to save energy: the power-saver profile is chosen, or the
-/// computer runs on a battery at or below [`LOW_BATTERY_PERCENT`]. Windows' counterpart is its
-/// battery saver, which comes on in these two cases too.
+/// computer runs on a battery at or below [`LOW_BATTERY_PERCENT`]. Windows' counterpart is its battery saver, which comes on in these two cases too.
 fn saving_energy_for(profile: Option<&str>, on_battery: bool, percentage: Option<f64>) -> bool {
     profile == Some("power-saver")
         || (on_battery && percentage.is_some_and(|p| p <= LOW_BATTERY_PERCENT))
@@ -405,8 +394,7 @@ fn saving_energy() -> bool {
 
 /// Whether heavy background work (rebuilding the search index) is OK now: memory isn't short and
 /// the system isn't saving energy. As on Windows, which checks its low-memory notification and
-/// battery saver; here `/proc/meminfo` and the power profile and battery over the system bus.
-/// Called from a background thread (it may ask the bus).
+/// battery saver; here `/proc/meminfo` and the power profile and battery over the system bus. Called from a background thread (it may ask the bus).
 pub fn background_work_ok() -> bool {
     let memory = std::fs::read_to_string("/proc/meminfo")
         .ok()
@@ -422,8 +410,7 @@ const fn metered_value(value: u32) -> bool {
     matches!(value, 1 | 3)
 }
 
-/// Whether NetworkManager says the connection costs by the byte. False without NetworkManager.
-/// Asks the system bus: not for the UI thread.
+/// Whether NetworkManager says the connection costs by the byte. False without NetworkManager. Asks the system bus: not for the UI thread.
 pub fn connection_metered() -> bool {
     let Ok(bus) = Connection::system() else {
         return false;
@@ -441,8 +428,7 @@ pub fn connection_metered() -> bool {
 }
 
 /// Whether the system is shutting down or restarting, as logind's `PrepareForShutdown` signal
-/// said (it is sent before the sessions are ended). The first call starts a thread that follows
-/// the signal; until it is subscribed, the answer is no.
+/// said (it is sent before the sessions are ended). The first call starts a thread that follows the signal; until it is subscribed, the answer is no.
 pub fn shutting_down() -> bool {
     static SHUTTING_DOWN: AtomicBool = AtomicBool::new(false);
     static WATCHING: OnceLock<()> = OnceLock::new();
@@ -483,14 +469,12 @@ fn follow_shutdown(flag: &AtomicBool) {
 
 /// What the crash hook calls.
 static CRASH_HANDLER: OnceLock<fn(u32, usize, &str)> = OnceLock::new();
-/// The write end of the pipe a crashing thread tells the watcher thread through, and the read end
-/// of the one the watcher answers on.
+/// The write end of the pipe a crashing thread tells the watcher thread through, and the read end of the one the watcher answers on.
 static TRIGGER_WRITE: AtomicI32 = AtomicI32::new(-1);
 static ACK_READ: AtomicI32 = AtomicI32::new(-1);
 /// Set by the first thread that crashes.
 static CRASHING: AtomicBool = AtomicBool::new(false);
-/// The signals that are crashes, and the handlers and flags they had before ours (to hand the
-/// signal on to them: Rust's own handler reports a stack overflow).
+/// The signals that are crashes, and the handlers and flags they had before ours (to hand the signal on to them: Rust's own handler reports a stack overflow).
 const CRASH_SIGNALS: [libc::c_int; 5] = [
     libc::SIGSEGV,
     libc::SIGBUS,
@@ -567,8 +551,7 @@ fn install_crash_signal(at: usize, signal: libc::c_int) {
     OLD_FLAGS[at].store(old.sa_flags, Ordering::Release);
 }
 
-/// The handler of the crash signals. Only async-signal-safe calls: atomics, `write`, `poll` and
-/// `sigaction`; nothing allocates or locks.
+/// The handler of the crash signals. Only async-signal-safe calls: atomics, `write`, `poll` and `sigaction`; nothing allocates or locks.
 extern "C" fn on_signal(
     signal: libc::c_int,
     info: *mut libc::siginfo_t,
@@ -674,8 +657,7 @@ fn restore_signal(signal: libc::c_int) {
     unsafe { libc::sigaction(signal, &raw const action, std::ptr::null_mut()) };
 }
 
-/// The thread that reports crashes: reads what the signal handler wrote, calls `handler`, and
-/// answers so the crashed thread goes on.
+/// The thread that reports crashes: reads what the signal handler wrote, calls `handler`, and answers so the crashed thread goes on.
 fn watch_crashes(trigger_read: libc::c_int, ack_write: libc::c_int, handler: fn(u32, usize, &str)) {
     loop {
         let mut words = [0usize; 3];
@@ -701,13 +683,11 @@ fn watch_crashes(trigger_read: libc::c_int, ack_write: libc::c_int, handler: fn(
     }
 }
 
-/// The file (executable or library) holding `address` and the offset of `address` in it, as
-/// `path+0xOFFSET`; `?` when it is in none.
+/// The file (executable or library) holding `address` and the offset of `address` in it, as `path+0xOFFSET`; `?` when it is in none.
 fn module_at(address: usize) -> String {
     // SAFETY: Dl_info is plain data that all zeros is a valid value of.
     let mut info: libc::Dl_info = unsafe { std::mem::zeroed() };
-    // SAFETY: dladdr only looks the address up (it isn't read from); `info` is a valid out
-    // parameter.
+    // SAFETY: dladdr only looks the address up (it isn't read from); `info` is a valid out parameter.
     let found = unsafe { libc::dladdr(address as *const libc::c_void, &raw mut info) };
     if found == 0 || info.dli_fname.is_null() {
         return "?".into();
@@ -721,8 +701,7 @@ fn module_at(address: usize) -> String {
 
 /// The double-click time when the desktop doesn't say: what GNOME and KDE both ship.
 const DEFAULT_DOUBLE_CLICK_MS: u32 = 400;
-/// How long the pointer rests before it counts as hovering. No desktop on Linux has a setting
-/// for it (Windows' is Mouse settings), so it is fixed.
+/// How long the pointer rests before it counts as hovering. No desktop on Linux has a setting for it (Windows' is Mouse settings), so it is fixed.
 const MOUSE_HOVER_MS: u64 = 500;
 /// How long a read of the settings is kept.
 const SETTINGS_TTL_SECS: u64 = 30;
@@ -737,8 +716,7 @@ static READ_AT: AtomicU64 = AtomicU64::new(0);
 static READING: AtomicBool = AtomicBool::new(false);
 
 /// Reads the settings again on a thread of its own when they are older than
-/// [`SETTINGS_TTL_SECS`] (or never read): the portal and `gsettings` may be slow, and the
-/// answers are asked for on the UI thread.
+/// [`SETTINGS_TTL_SECS`] (or never read): the portal and `gsettings` may be slow, and the answers are asked for on the UI thread.
 fn refresh_settings_if_stale() {
     static START: OnceLock<Instant> = OnceLock::new();
     let now = START.get_or_init(Instant::now).elapsed().as_secs() + 1;
@@ -812,8 +790,7 @@ fn portal_value(bus: &Connection, namespace: &str, key: &str) -> Option<OwnedVal
     }
 }
 
-/// The portal's accent color: a structure of three doubles from 0 to 1, or values outside that
-/// when the user has chosen none.
+/// The portal's accent color: a structure of three doubles from 0 to 1, or values outside that when the user has chosen none.
 fn read_accent() -> Option<u32> {
     let bus = Connection::session().ok()?;
     let value = portal_value(&bus, "org.freedesktop.appearance", "accent-color")?;
@@ -910,8 +887,7 @@ fn kde_double_click() -> Option<u32> {
     })
 }
 
-/// The number `gsettings get` prints for a key (`400`, or `uint32 400`); `None` when there is
-/// no `gsettings`, or no such key.
+/// The number `gsettings get` prints for a key (`400`, or `uint32 400`); `None` when there is no `gsettings`, or no such key.
 fn gsettings_number(schema: &str, key: &str) -> Option<u32> {
     use std::process::{Command, Stdio};
     let output = Command::new("gsettings")
@@ -932,8 +908,7 @@ fn gsettings_number(schema: &str, key: &str) -> Option<u32> {
 
 // ─── Text in other encodings and command lines
 
-/// The character set a locale names (`zh_TW.Big5` gives `Big5`): from `LC_ALL`, else `LC_CTYPE`,
-/// else `LANG`, the first of them that is set.
+/// The character set a locale names (`zh_TW.Big5` gives `Big5`): from `LC_ALL`, else `LC_CTYPE`, else `LANG`, the first of them that is set.
 fn locale_charset(vars: [Option<String>; 3]) -> Option<String> {
     let locale = vars.into_iter().flatten().find(|v| !v.is_empty())?;
     let (_, rest) = locale.split_once('.')?;
@@ -941,8 +916,7 @@ fn locale_charset(vars: [Option<String>; 3]) -> Option<String> {
     (!charset.is_empty()).then(|| charset.to_owned())
 }
 
-/// The encoding for a character set name from a locale (`Big5`, `eucJP`, `ISO-8859-1`); `None`
-/// for UTF-8 and for names this doesn't know.
+/// The encoding for a character set name from a locale (`Big5`, `eucJP`, `ISO-8859-1`); `None` for UTF-8 and for names this doesn't know.
 fn encoding_of(charset: &str) -> Option<&'static encoding_rs::Encoding> {
     let label = charset.to_ascii_lowercase();
     // `eucJP` and `eucKR` are written without the dash locales use.
@@ -979,8 +953,7 @@ pub fn decode_ansi(bytes: &[u8]) -> String {
     }
 }
 
-/// A command line split into words as a POSIX shell does (quotes and backslashes undone); `None`
-/// when a quote doesn't close.
+/// A command line split into words as a POSIX shell does (quotes and backslashes undone); `None` when a quote doesn't close.
 pub fn split_command(line: &str) -> Option<Vec<OsString>> {
     super::file_actions::shell_words(line)
 }

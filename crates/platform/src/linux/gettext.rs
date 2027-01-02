@@ -1,6 +1,5 @@
 //! Translations from gettext catalogs (`.mo` files), for the names in `.desktop` files that
-//! Ubuntu and Mint move out of them into language packs: the entry has `Name=Image Viewer` and
-//! `X-Ubuntu-Gettext-Domain=eog`, and the Chinese is in
+//! Ubuntu and Mint move out of them into language packs: the entry has `Name=Image Viewer` and `X-Ubuntu-Gettext-Domain=eog`, and the Chinese is in
 //! `/usr/share/locale-langpack/zh_TW/LC_MESSAGES/eog.mo`.
 
 use crate::fast::Map as HashMap;
@@ -23,8 +22,7 @@ pub struct Catalog {
 
 impl Catalog {
     /// The catalog in `data`, a GNU `.mo` file of either byte order; `None` when it is not one
-    /// or is cut short. Entries with a context and entries that are not text are left out, a
-    /// plural entry counts by its first form.
+    /// or is cut short. Entries with a context and entries that are not text are left out, a plural entry counts by its first form.
     pub fn parse(data: &[u8]) -> Option<Self> {
         let big = match read_u32(data, 0, false)? {
             MAGIC => false,

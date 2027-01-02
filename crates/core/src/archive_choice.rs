@@ -2,8 +2,7 @@
 //! happens without a window, whether the answer leaves entries out (so an archive with skipped
 //! members is not sent to the Recycle Bin), and how the conflict list is summarized.
 //!
-//! Ported from RustyFiles `rf-app/src/archive_collision.rs` (MIT). GPUI prompt rendering and the
-//! archive extractor stay in the app.
+//! Ported from RustyFiles `rf-app/src/archive_collision.rs` (MIT). GPUI prompt rendering and the archive extractor stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -23,8 +22,7 @@ pub enum CollisionChoice {
     KeepLast,
 }
 
-/// The button pressed in the conflict prompt: 0 keep both, 1 first, 2 last. Anything else
-/// cancels.
+/// The button pressed in the conflict prompt: 0 keep both, 1 first, 2 last. Anything else cancels.
 #[must_use]
 pub fn choice(index: usize) -> Option<CollisionChoice> {
     match index {
@@ -35,8 +33,7 @@ pub fn choice(index: usize) -> Option<CollisionChoice> {
     }
 }
 
-/// Extraction cannot show the prompt when no main window is open: keep both and let extraction
-/// proceed (never a silent cancel).
+/// Extraction cannot show the prompt when no main window is open: keep both and let extraction proceed (never a silent cancel).
 #[must_use]
 pub fn choice_when_no_window() -> Option<CollisionChoice> {
     Some(CollisionChoice::KeepBoth)
@@ -49,8 +46,7 @@ pub fn choice_leaves_entries_out(answer: Option<CollisionChoice>) -> bool {
     answer != Some(CollisionChoice::KeepBoth)
 }
 
-/// Multi-line summary of the colliding name groups: each group joined with a two-way arrow, at
-/// most [`SHOWN`] groups followed by `… +N` when more remain.
+/// Multi-line summary of the colliding name groups: each group joined with a two-way arrow, at most [`SHOWN`] groups followed by `… +N` when more remain.
 #[must_use]
 pub fn conflict_summary(conflicts: &[Vec<String>]) -> String {
     let mut lines: Vec<String> = conflicts

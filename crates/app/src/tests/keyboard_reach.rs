@@ -68,8 +68,7 @@ fn desc(node: &Node<'_>) -> String {
     format!("{} {:?} ({})", node.role(), node.label(), node.source())
 }
 
-/// The window as a screen reader is given it, without what says where the focus is: two
-/// readings differ only when something other than the focus changed.
+/// The window as a screen reader is given it, without what says where the focus is: two readings differ only when something other than the focus changed.
 fn signature(cx: &mut VisualTestContext) -> String {
     let mut json = Screen::read(cx).json().clone();
     if let Some(map) = json.as_object_mut() {
@@ -79,8 +78,7 @@ fn signature(cx: &mut VisualTestContext) -> String {
     json.to_string()
 }
 
-/// What a screen reader speaks of by itself. A press that leaves all of it as it was is silent,
-/// whatever else it changed on screen.
+/// What a screen reader speaks of by itself. A press that leaves all of it as it was is silent, whatever else it changed on screen.
 #[derive(Debug, PartialEq)]
 struct Heard {
     /// The focused element and what is read of it: its name, its value and its states.
@@ -241,11 +239,9 @@ enum Kind {
     /// F6 goes round its areas and back; Tab never gets stuck.
     Page,
     /// Over the window with its keys left below it on purpose (Quick Look, which follows the
-    /// list's cursor): a screen reader is in it while it is open; Esc closes it. Its buttons are
-    /// keys of their own, the ones its bottom bar shows.
+    /// list's cursor): a screen reader is in it while it is open; Esc closes it. Its buttons are keys of their own, the ones its bottom bar shows.
     Overlay,
-    /// Results under a search box that keeps the keys: Down moves through them and a screen
-    /// reader reads the one it is on; Enter goes there.
+    /// Results under a search box that keeps the keys: Down moves through them and a screen reader reads the one it is on; Enter goes there.
     Results,
 }
 
@@ -259,8 +255,7 @@ struct Surface {
 }
 
 /// The window every surface opens from: `C:\w` with a folder and two files (a third `a.txt` in
-/// the folder, for a name conflict), a drive in the sidebar, a bin with one item, 1200 by 900,
-/// a screen reader connected.
+/// the folder, for a name conflict), a drive in the sidebar, a bin with one item, 1200 by 900, a screen reader connected.
 fn fixture(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\", vec![dir("w")]);
@@ -312,8 +307,7 @@ fn on_a_file(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
 /// The keyboard on the pane row's button named `name` (F6 from the list, then the arrows).
 fn row_to(ws: &Entity<Workspace>, cx: &mut VisualTestContext, name: &str) {
     on_a_file(ws, cx);
-    // F6 until the pane row, however many areas come before it (no sidebar tree when it is
-    // collapsed).
+    // F6 until the pane row, however many areas come before it (no sidebar tree when it is collapsed).
     for _ in 0..6 {
         cx.simulate_keystrokes("f6");
         cx.run_until_parked();
@@ -425,8 +419,7 @@ const SURFACES: &[Surface] = &[
     Surface {
         name: "reset settings",
         kind: Kind::Dialog,
-        // Settings › General › Reset all, with a setting changed so that there is something to
-        // reset.
+        // Settings › General › Reset all, with a setting changed so that there is something to reset.
         open: |_, cx| {
             cx.update(|_, cx| {
                 crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
@@ -528,8 +521,7 @@ const SURFACES: &[Surface] = &[
             cx.simulate_input(r"C:\w\");
             // The folders under what is typed are listed in the background: Down picks the first
             // once they are in, so it is pressed until the keyboard is in the menu. The menu can
-            // show up (the listing arriving during the press) before a Down has picked anything,
-            // so its mere presence is not the state to wait for.
+            // show up (the listing arriving during the press) before a Down has picked anything, so its mere presence is not the state to wait for.
             let deadline = Instant::now() + Duration::from_secs(20);
             loop {
                 cx.run_until_parked();
@@ -674,8 +666,7 @@ fn surface(name: &str) -> &'static Surface {
 enum Setup {
     /// As installed.
     Defaults,
-    /// The sidebar collapsed to its column of icons, horizontal tabs, the search box searching the
-    /// subfolders, compact rows and a single click opening items.
+    /// The sidebar collapsed to its column of icons, horizontal tabs, the search box searching the subfolders, compact rows and a single click opening items.
     Changed,
 }
 
@@ -683,12 +674,10 @@ enum Setup {
 const IN_THE_FULL_SIDEBAR: &[&str] = &["sidebar menu"];
 
 /// Pages that are nothing but their own controls (no search box, no path bar): with the sidebar
-/// collapsed they are the window's only area and F6 rightly stays put, so the changed settings
-/// keep the sidebar for them.
+/// collapsed they are the window's only area and F6 rightly stays put, so the changed settings keep the sidebar for them.
 const ONE_AREA_PAGES: &[&str] = &["welcome page"];
 
-/// Opens `surface` in a fresh window set up as `setup` says and checks its kind's rules; the
-/// problems found.
+/// Opens `surface` in a fresh window set up as `setup` says and checks its kind's rules; the problems found.
 fn check(surface: &Surface, cx: &mut TestAppContext, setup: Setup) -> Vec<String> {
     if setup == Setup::Changed && IN_THE_FULL_SIDEBAR.contains(&surface.name) {
         return Vec::new();
@@ -781,8 +770,7 @@ fn check_dialog(
         Ok(found) => found,
         Err(e) => return vec![e],
     };
-    // It takes the keyboard. (A read of the tree is costly in a window as big as Settings':
-    // one per step.)
+    // It takes the keyboard. (A read of the tree is costly in a window as big as Settings': one per step.)
     let screen = Screen::read(cx);
     let first = gpui_focus(&screen).or_else(|| screen.focused().map(|n| n.id()));
     // Where each Tab lands from the start, so a press goes back there without a read per Tab.
@@ -831,8 +819,7 @@ fn check_dialog(
         }
     }
     drop(screen);
-    // A flyout a press leaves open on the same choices: Enter and Space press them all in one
-    // window each.
+    // A flyout a press leaves open on the same choices: Enter and Space press them all in one window each.
     if STAYS_OPEN.contains(&surface.name) {
         close_all(cx);
         close_windows(&mut cx.cx);
@@ -844,8 +831,7 @@ fn check_dialog(
         }
         return problems;
     }
-    // Enter and Space press what Tab lands on, each in a window of its own (a press may change
-    // what the dialog opens on: Empty the Recycle Bin leaves it empty).
+    // Enter and Space press what Tab lands on, each in a window of its own (a press may change what the dialog opens on: Empty the Recycle Bin leaves it empty).
     let pressable: Vec<String> = controls
         .iter()
         .filter(|(d, within)| {
@@ -857,8 +843,7 @@ fn check_dialog(
     // window goes too: the open ones all draw on every step, and Settings' are large.
     close_all(cx);
     close_windows(&mut cx.cx);
-    // Every control with Enter, then every one with Space: a choice Enter made is another by the
-    // time Space comes to it.
+    // Every control with Enter, then every one with Space: a choice Enter made is another by the time Space comes to it.
     for key in ["enter", "space"] {
         for target in &pressable {
             let (ws, cx) = fixture(&mut cx.cx);
@@ -883,8 +868,7 @@ fn check_dialog(
 /// time; Tab by Tab up to `stops` more when an earlier press moved it, as picking a sort moves
 /// the radio group's stop) and presses `key` on it: what that did ([`Pressed::Heard`] too when it
 /// isn't there: an earlier press changed a setting the dialog shows, as Icons in the view options
-/// does to the density's buttons; and when it is the choice made already, which a press leaves as
-/// it is and a screen reader reads as chosen).
+/// does to the density's buttons; and when it is the choice made already, which a press leaves as it is and a screen reader reads as chosen).
 fn press_in(
     surface: &Surface,
     ws: &Entity<Workspace>,
@@ -933,8 +917,7 @@ fn press_in(
 const STAYS_OPEN: &[&str] = &["sort flyout"];
 
 /// What the keyboard is on: its description, whether a press leaves it as it is (the choice made
-/// already, which a screen reader reads as chosen, or a grey one, read as unavailable) and whether
-/// it opens a submenu.
+/// already, which a screen reader reads as chosen, or a grey one, read as unavailable) and whether it opens a submenu.
 fn focused_choice(cx: &mut VisualTestContext) -> Option<(String, bool, bool)> {
     let screen = Screen::read(cx);
     let node = screen.focused()?;
@@ -942,8 +925,7 @@ fn focused_choice(cx: &mut VisualTestContext) -> Option<(String, bool, bool)> {
     Some((desc(&node), chosen, node.expanded() == Some(false)))
 }
 
-/// Presses `key` on what the keyboard is on, `target`: a problem when that does nothing, or
-/// nothing a screen reader hears ([`Heard`]).
+/// Presses `key` on what the keyboard is on, `target`: a problem when that does nothing, or nothing a screen reader hears ([`Heard`]).
 fn press_heard(cx: &mut VisualTestContext, key: &'static str, target: &str) -> Option<String> {
     let before = (signature(cx), Heard::now(cx));
     press(cx, key);
@@ -960,8 +942,7 @@ fn press_heard(cx: &mut VisualTestContext, key: &'static str, target: &str) -> O
 
 /// Opens a flyout of [`STAYS_OPEN`] and presses `key` on its choices one after the other, as Tab
 /// comes to them; each press is heard, as [`press_in`] checks one. A choice made already is left,
-/// and pressed on the way round again, once another was made. A row that opens a submenu is
-/// pressed into it, the first time round ([`press_submenu`]).
+/// and pressed on the way round again, once another was made. A row that opens a submenu is pressed into it, the first time round ([`press_submenu`]).
 fn press_along(
     surface: &Surface,
     ws: &Entity<Workspace>,
@@ -1010,8 +991,7 @@ fn press_along(
 }
 
 /// In the submenu the keyboard just went into from its row `row`: Tab goes round all its
-/// choices, `key` presses each, heard, the one in use (where the keyboard came in) last; then Esc
-/// goes back to the row.
+/// choices, `key` presses each, heard, the one in use (where the keyboard came in) last; then Esc goes back to the row.
 fn press_submenu(cx: &mut VisualTestContext, key: &'static str, row: &str) -> Vec<String> {
     let (first, want) = {
         let screen = Screen::read(cx);
@@ -1086,8 +1066,7 @@ fn check_menu(
                 problems.push(format!("{} tells no access key", desc(item)));
             }
         }
-        // What the arrows must reach: the items without an access key, which reaches them too
-        // (the file menu's row of icons: Cut, Copy, Rename, Delete).
+        // What the arrows must reach: the items without an access key, which reaches them too (the file menu's row of icons: Cut, Copy, Rename, Delete).
         let items: BTreeSet<String> = all
             .iter()
             .filter(|n| access(n).is_none())
@@ -1167,8 +1146,7 @@ fn check_page(
     let mut problems = Vec::new();
     (surface.open)(ws, cx);
     cx.run_until_parked();
-    // F6 goes round its areas and comes back. An area is where F6 puts the keyboard, as a
-    // screen reader reads it.
+    // F6 goes round its areas and comes back. An area is where F6 puts the keyboard, as a screen reader reads it.
     let _ = ws;
     // From an area F6 goes to: where the page puts the keyboard first may be none of them.
     cx.simulate_keystrokes("f6");
@@ -1307,8 +1285,7 @@ macro_rules! keyboard_reach_tests {
             }
         )*
 
-        /// The same rules with settings far from the defaults ([`Setup::Changed`]): what works
-        /// only as installed slips through otherwise (#795).
+        /// The same rules with settings far from the defaults ([`Setup::Changed`]): what works only as installed slips through otherwise (#795).
         mod changed_settings {
             use super::*;
             $(
@@ -1366,8 +1343,7 @@ keyboard_reach_tests! {
 }
 
 /// What in the code makes a dialog, a menu or a list: `Dialog::new("id")` gives `dialog:id`, a
-/// `Role::Dialog` element `dialog-role:file`, a `Role::Menu` one `menu:file`, a `Role::ListBox`
-/// one `list:file`.
+/// `Role::Dialog` element `dialog-role:file`, a `Role::Menu` one `menu:file`, a `Role::ListBox` one `list:file`.
 fn sites_in_code() -> BTreeSet<String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut found = BTreeSet::new();
@@ -1423,8 +1399,7 @@ fn sites_in_code() -> BTreeSet<String> {
 }
 
 /// Every dialog, menu and list the code makes is listed in [`SURFACES`] (or in [`NOT_SURFACES`]
-/// with the reason), so the rules above hold for it; a listed one the code no longer makes is
-/// taken off. A new kind of dialog that isn't listed fails here.
+/// with the reason), so the rules above hold for it; a listed one the code no longer makes is taken off. A new kind of dialog that isn't listed fails here.
 #[test]
 fn every_surface_is_listed() {
     let in_code = sites_in_code();
@@ -1451,8 +1426,7 @@ fn focused_control(cx: &mut VisualTestContext) -> (String, String) {
 
 /// A failed operation's toast takes the keyboard (#795): Delete on a file in use puts it on the
 /// toast's Retry, which a screen reader reads with the message; Esc gives it back to the list and
-/// F6 reaches the toast again; Tab and the arrows go round its buttons, and Enter on Close closes
-/// it and hands the keyboard back to the list.
+/// F6 reaches the toast again; Tab and the arrows go round its buttons, and Enter on Close closes it and hands the keyboard back to the list.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_failed_operation_toast_takes_the_keyboard(cx: &mut TestAppContext) {

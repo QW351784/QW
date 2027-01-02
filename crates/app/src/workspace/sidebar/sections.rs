@@ -1,6 +1,5 @@
 //! The sidebar's sections: each one's heading, which collapses the section and hides it,
-//! the rows dropping in under a heading just expanded, and the menu of the sidebar's empty
-//! space that brings hidden sections back (#323).
+//! the rows dropping in under a heading just expanded, and the menu of the sidebar's empty space that brings hidden sections back (#323).
 
 use std::rc::Rc;
 
@@ -22,8 +21,7 @@ use crate::workspace::arrange;
 use crate::workspace::sidebar_keys::NavRow;
 
 impl Sidebar {
-    /// The rows of `section` from `start` on: just expanded by its heading, they drop in under it
-    /// like a folder's in the tree.
+    /// The rows of `section` from `start` on: just expanded by its heading, they drop in under it like a folder's in the tree.
     pub(in crate::workspace) fn drop_in(
         &self,
         section: SidebarSection,
@@ -93,8 +91,7 @@ impl Sidebar {
             .items_center()
             .rounded(theme::r_8())
             .cursor_pointer()
-            // The chevron follows the title, so the heading's buttons keep the right edge and
-            // line up across sections whether or not the chevron shows.
+            // The chevron follows the title, so the heading's buttons keep the right edge and line up across sections whether or not the chevron shows.
             .child(
                 div()
                     .flex_1()
@@ -151,8 +148,7 @@ impl Sidebar {
         )
     }
 
-    /// Collapses a section or expands it again (remembered). This PC expanded again catches up
-    /// with the current folder.
+    /// Collapses a section or expands it again (remembered). This PC expanded again catches up with the current folder.
     pub(super) fn toggle_section(&mut self, section: SidebarSection, cx: &mut Context<Self>) {
         self.section_cue.0 = Some(section);
         self.section_cue.1.fire();
@@ -163,8 +159,7 @@ impl Sidebar {
     }
 }
 
-/// Section heading: its icon, then its title, a row as tall as the sidebar's rows in every
-/// density. `id` names the icon's debug selector (`{id}-icon`).
+/// Section heading: its icon, then its title, a row as tall as the sidebar's rows in every density. `id` names the icon's debug selector (`{id}-icon`).
 pub(super) fn section_label(
     id: &'static str,
     icon: Icon,
@@ -180,8 +175,7 @@ pub(super) fn section_label(
         .px(theme::s_8())
         // Section heading (like Files): item size, semibold and full ink, so the groups read as
         // headings rather than captions; the weight alone sets them apart from the items. The
-        // icon is plain and muted, so it marks the group without competing with the colored
-        // place icons of the rows.
+        // icon is plain and muted, so it marks the group without competing with the colored place icons of the rows.
         .text_size(theme::fs_14())
         .font_weight(theme::FW_STRONG)
         .text_color(theme::text())
@@ -227,8 +221,7 @@ pub(super) fn section_id(section: SidebarSection) -> (&'static str, SharedString
     (id, title.into_owned().into())
 }
 
-/// The icon before a section's title: a pin for what was pinned, a drive for This PC, a globe
-/// for the network.
+/// The icon before a section's title: a pin for what was pinned, a drive for This PC, a globe for the network.
 const fn section_icon(section: SidebarSection) -> Icon {
     match section {
         SidebarSection::Home => Icon::KfHome,
@@ -259,8 +252,7 @@ fn heading_row(section: SidebarSection, collapsed: bool) -> NavRow {
 }
 
 /// The menu of a section's heading (or Home's row, or the Shelf's): Hide, Move up and Move down
-/// where it can (R-2), then the menu of the sidebar's empty space, so a hidden section can be
-/// brought back from any heading (#465).
+/// where it can (R-2), then the menu of the sidebar's empty space, so a hidden section can be brought back from any heading (#465).
 pub(in crate::workspace) fn section_menu(section: SidebarSection, cx: &App) -> Vec<SidebarRow> {
     item_menu(Item::of_section(section), cx)
 }
@@ -269,8 +261,7 @@ pub(in crate::workspace) fn section_menu(section: SidebarSection, cx: &App) -> V
 pub(in crate::workspace) fn item_menu(item: Item, cx: &App) -> Vec<SidebarRow> {
     let shown = arrange::sidebar_shown(cx);
     let mut items = Vec::new();
-    // The Favorites heading offers the compact list that was there all along but hard to find
-    // (#924, #829, #522): every favorite a row, checked while they are.
+    // The Favorites heading offers the compact list that was there all along but hard to find (#924, #829, #522): every favorite a row, checked while they are.
     if item == Item::Favorites
         && let Some(store) = SettingsStore::try_global(cx)
     {
@@ -279,8 +270,7 @@ pub(in crate::workspace) fn item_menu(item: Item, cx: &App) -> Vec<SidebarRow> {
             t!("sidebar.show_all_as_list"),
             SidebarAction::FavoritesAsList(settings.favorites_in_list()),
         ));
-        // Desktop, Downloads and the others, taken off by mistake or long ago, come back from
-        // here, where Windows has them (#1081).
+        // Desktop, Downloads and the others, taken off by mistake or long ago, come back from here, where Windows has them (#1081).
         if !crate::quick_access::default_folders_missing(settings, cx).is_empty() {
             items.push(row(
                 t!("sidebar.add_back_defaults"),
@@ -301,8 +291,7 @@ pub(in crate::workspace) fn section_hidden(section: SidebarSection, cx: &App) ->
 impl Workspace {
     /// The menu of the sidebar's empty space (#323): "Show hidden items ›" while a section is
     /// hidden and "Reset sidebar sections" while they aren't as built (R-12), then "Expand to open
-    /// folder" (#416). The Recycle Bin, a section of its own since 0.13 (#1026), comes back from
-    /// "Show hidden items" like the others (#308).
+    /// folder" (#416). The Recycle Bin, a section of its own since 0.13 (#1026), comes back from "Show hidden items" like the others (#308).
     pub(super) fn sidebar_space_menu(cx: &App) -> Vec<SidebarRow> {
         let mut items = arrange::area_rows(crate::layout::Area::Sidebar, cx);
         let follow =
@@ -314,8 +303,7 @@ impl Workspace {
         items
     }
 
-    /// Collapses a section or expands it again. This PC expanded again catches up with the
-    /// current folder.
+    /// Collapses a section or expands it again. This PC expanded again catches up with the current folder.
     fn toggle_section(&mut self, section: SidebarSection, cx: &mut Context<Self>) {
         self.sidebar
             .update(cx, |sidebar, cx| sidebar.toggle_section(section, cx));

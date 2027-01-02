@@ -49,33 +49,27 @@ pub(crate) struct PhotoWall {
     pub(super) headers: meta::Headers,
     /// The wall as last laid out.
     laid: RefCell<Option<Rc<Laid>>>,
-    /// A scroll to an item asked for before the wall was laid out (a new view, a folder that just
-    /// opened with an item to select).
+    /// A scroll to an item asked for before the wall was laid out (a new view, a folder that just opened with an item to select).
     pending_scroll: Cell<Option<(usize, ScrollStrategy)>>,
     /// That scroll only keeps the item in sight ([`Explorer::photo_keep_in_sight`]).
     pending_lenient: Cell<bool>,
-    /// The timeline's run the bar showed in the last render, so scrolling to another one draws
-    /// the bar again.
+    /// The timeline's run the bar showed in the last render, so scrolling to another one draws the bar again.
     pub(super) shown_run: Cell<Option<usize>>,
     /// The jump list (years and months) is open.
     pub(super) jump_open: bool,
-    /// Pictures sliding to their new places after a few came or went (a rename, a delete, a
-    /// copy), and the ones that just came fading in.
+    /// Pictures sliding to their new places after a few came or went (a rename, a delete, a copy), and the ones that just came fading in.
     pub(super) moves: RefCell<Moves>,
     /// The scrubber's state across frames (`view/photo_scrubber.rs`).
     pub(super) scrubber: Rc<super::view::ScrubberState>,
-    /// Where pictures that just went were (their column, the one over them), so one that comes
-    /// back (a delete undone) returns to its place.
+    /// Where pictures that just went were (their column, the one over them), so one that comes back (a delete undone) returns to its place.
     gone: RefCell<HashMap<Arc<str>, GoneFrom>>,
     /// The walls before the last few changes of the list, latest last: a list that is as it was
     /// (a delete undone) gets its wall back, the pictures that had filled its end included.
     before: RefCell<Vec<Rc<Laid>>>,
-    /// Pictures renamed in place, by their new name: what they were, so the old thumbnail shows
-    /// until the new name's is loaded, and they don't fade in as if new.
+    /// Pictures renamed in place, by their new name: what they were, so the old thumbnail shows until the new name's is loaded, and they don't fade in as if new.
     pub(super) renamed: RefCell<HashMap<Arc<str>, Entry>>,
     /// The shapes of thumbnails of items with no header to read (videos, documents), once
-    /// loaded, for the folder they were seen in: their tiles take them, so a phone's upright
-    /// video gets an upright tile.
+    /// loaded, for the folder they were seen in: their tiles take them, so a phone's upright video gets an upright tile.
     thumb_shapes: RefCell<ThumbShapes>,
     /// Counts changes of `thumb_shapes`, so the wall is laid out again.
     thumb_revision: Cell<u64>,
@@ -87,8 +81,7 @@ type ThumbShapes = (Option<std::path::PathBuf>, HashMap<Arc<str>, f32>);
 /// Where a picture was: its column, and the one over it (`None`: at the top).
 type GoneFrom = (usize, Option<Arc<str>>);
 
-/// At most this many new pictures go into the middle of the wall in place (each looks through
-/// the columns for its place); more, and the wall is laid out anew.
+/// At most this many new pictures go into the middle of the wall in place (each looks through the columns for its place); more, and the wall is laid out anew.
 const INTO_MIDDLE_AT_MOST: usize = 256;
 
 /// How many pictures that went the wall remembers the places of.
@@ -97,8 +90,7 @@ const GONE_AT_MOST: usize = 512;
 /// How many earlier walls are kept.
 const BEFORE_AT_MOST: usize = 4;
 
-/// At most this many pictures coming and going at once slide: more, and the wall is simply
-/// drawn anew (a folder refilled, a big paste).
+/// At most this many pictures coming and going at once slide: more, and the wall is simply drawn anew (a folder refilled, a big paste).
 const MOVES_AT_MOST: usize = 24;
 
 /// Pictures moving after the list changed under the wall.
@@ -108,8 +100,7 @@ pub(crate) struct Moves {
     appear: HashMap<Arc<str>, Instant>,
     /// Pictures that went, fading out where they were (drawn under the others).
     leaving: Vec<(Entry, layout::Cell, Instant)>,
-    /// Tests: how many pictures began to slide and to fade in. On a busy machine the moves
-    /// themselves are over before a test looks.
+    /// Tests: how many pictures began to slide and to fade in. On a busy machine the moves themselves are over before a test looks.
     #[cfg(test)]
     begun: (usize, usize),
 }
@@ -140,8 +131,7 @@ impl Moves {
         !self.slides.is_empty() || !self.appear.is_empty() || !self.leaving.is_empty()
     }
 
-    /// The pictures fading out with any part between `top` and `bottom`, and how far each has
-    /// faded (0 to 1).
+    /// The pictures fading out with any part between `top` and `bottom`, and how far each has faded (0 to 1).
     pub(crate) fn leaving_in(
         &self,
         top: f32,
@@ -174,8 +164,7 @@ fn wall_end(list: &[Entry], places: &[Place]) -> usize {
         .map_or(0, |k| k + 1)
 }
 
-/// What [`Laid`] was laid out with: the width, column and gap (as bits), and the headers'
-/// revision.
+/// What [`Laid`] was laid out with: the width, column and gap (as bits), and the headers' revision.
 type LayoutKey = (u32, u32, u32, u64);
 
 /// The wall as laid out for one list.
@@ -183,8 +172,7 @@ pub(crate) struct Laid {
     list: Arc<Vec<Entry>>,
     key: LayoutKey,
     pub(crate) wall: Wall,
-    /// Each item's tile has its picture's own shape (drawn filling it), or stands in for it
-    /// (drawn letterboxed in it).
+    /// Each item's tile has its picture's own shape (drawn filling it), or stands in for it (drawn letterboxed in it).
     pub(crate) exact: Vec<bool>,
     pub(crate) timeline: Option<Timeline>,
     /// Each run's label ("July 2024"), for the scrubber's bubble.
@@ -192,8 +180,7 @@ pub(crate) struct Laid {
     /// Each year and how far down the wall its first picture is, for the scrubber's marks.
     pub(crate) year_marks: Vec<(SharedString, f32)>,
     /// Pictures that don't run through time (sorted by name, say): the bar offers to sort them
-    /// by date instead, so it stays, and the wall doesn't move up when the order stops
-    /// following time.
+    /// by date instead, so it stays, and the wall doesn't move up when the order stops following time.
     pub(crate) sort_hint: bool,
     /// A picture's header wasn't read yet.
     waiting: bool,
@@ -210,8 +197,7 @@ impl Laid {
         last.map_or(0, |ix| ix + 1)
     }
 
-    /// The bar over the wall: the timeline, or the offer to sort by date; nothing for a list
-    /// with hardly any pictures.
+    /// The bar over the wall: the timeline, or the offer to sort by date; nothing for a list with hardly any pictures.
     pub(crate) fn bar_height(&self) -> Pixels {
         if self.timeline.is_some() || self.sort_hint {
             theme::h_photo_timeline()
@@ -235,8 +221,7 @@ impl Explorer {
     }
 
     /// The wall for `list` in a list `width` wide: the last one if nothing changed, else laid out
-    /// again, keeping the picture at the top of the screen where it was when only shapes or the
-    /// width changed.
+    /// again, keeping the picture at the top of the screen where it was when only shapes or the width changed.
     pub(crate) fn photo_wall(&mut self, list: &Arc<Vec<Entry>>, width: Pixels) -> Rc<Laid> {
         let frame = self.photo_frame(width);
         let key = (
@@ -320,8 +305,7 @@ impl Explorer {
     }
 
     /// The wall for `list`: laid out in place from `old` when only a little changed (a picture
-    /// came or went, renamed, a header read), so the columns that didn't change stay as they
-    /// were; else from scratch.
+    /// came or went, renamed, a header read), so the columns that didn't change stay as they were; else from scratch.
     fn lay_out_photos(
         &self,
         list: &Arc<Vec<Entry>>,
@@ -410,8 +394,7 @@ impl Explorer {
     /// [`Laid::settled`] for `list` laid out again from `old`. While a folder just opened reads its
     /// headers (the first ones first), the wall takes shape under a screen that shows no pictures
     /// yet, and nothing is kept, also when the folder is listed again meanwhile. What was on screen
-    /// is once the wall was scrolled or all its headers were read (a thumbnail on screen gave its
-    /// video a shape, more items came).
+    /// is once the wall was scrolled or all its headers were read (a thumbnail on screen gave its video a shape, more items came).
     fn photos_settled(
         &self,
         old: &Laid,
@@ -443,12 +426,10 @@ impl Explorer {
     }
 
     /// Where each item of `list` goes when the wall `old` is laid out again in place, or `None`
-    /// when the wall is to be laid out anew: another folder, the list sorted anew, or more new
-    /// pictures in the middle at once than [`INTO_MIDDLE_AT_MOST`].
+    /// when the wall is to be laid out anew: another folder, the list sorted anew, or more new pictures in the middle at once than [`INTO_MIDDLE_AT_MOST`].
     ///
     /// A picture that stays keeps its place. One renamed (gone, and a new one of the same size
-    /// and time between the same neighbors) keeps its place too; one that comes back after going
-    /// (a delete undone) returns to where it was.
+    /// and time between the same neighbors) keeps its place too; one that comes back after going (a delete undone) returns to where it was.
     fn photo_places(&self, old: &Laid, list: &[Entry]) -> Option<Vec<Place>> {
         let index: HashMap<&str, usize> = old
             .list
@@ -520,8 +501,7 @@ impl Explorer {
 
     /// Renames among the new items of `places` (a picture gone, and a new one of the same size
     /// and time): one still between the same neighbors keeps its place (`places` and `taken`
-    /// say so); one that went elsewhere goes there as new. Either shows its old thumbnail and
-    /// shape until its own are read ([`PhotoWall::renamed`]).
+    /// say so); one that went elsewhere goes there as new. Either shows its old thumbnail and shape until its own are read ([`PhotoWall::renamed`]).
     fn note_renames(&self, old: &Laid, list: &[Entry], places: &mut [Place], taken: &mut [bool]) {
         let mut renamed = self.photos.renamed.borrow_mut();
         if renamed.len() > GONE_AT_MOST {
@@ -577,8 +557,7 @@ impl Explorer {
     }
 
     /// The list changed under the wall (same width and sizes): when only a few pictures came or
-    /// went, the others slide from where they were and the new ones fade in. A list sorted anew or
-    /// another folder is simply drawn.
+    /// went, the others slide from where they were and the new ones fade in. A list sorted anew or another folder is simply drawn.
     fn note_moves(&self, old: &Laid, laid: &Laid) {
         if !crate::motion::enabled() {
             return;
@@ -672,8 +651,7 @@ impl Explorer {
     }
 
     /// Notes the shape of `entry`'s thumbnail (`width` × `height`) in folder `dir` when its tile
-    /// can't get one from a header (a video, a document): true when that changes the wall, which
-    /// is then laid out again (in place: only the tile's column moves).
+    /// can't get one from a header (a video, a document): true when that changes the wall, which is then laid out again (in place: only the tile's column moves).
     pub(crate) fn note_thumb_shape(
         &self,
         dir: &std::path::Path,
@@ -711,8 +689,7 @@ impl Explorer {
         })
     }
 
-    /// The timeline of `list`: pictures and videos by the day they were taken (EXIF), else last
-    /// modified.
+    /// The timeline of `list`: pictures and videos by the day they were taken (EXIF), else last modified.
     fn photo_timeline(&self, list: &[Entry]) -> Option<Timeline> {
         let offset = super::groups::day_buckets(self.services.shell.as_ref()).offset;
         let marks: Vec<Mark> = list
@@ -747,8 +724,7 @@ impl Explorer {
         handle.set_offset(point(offset.x, px(-top.max(0.))));
     }
 
-    /// The height the wall is seen in: the list less the timeline bar, "Similar results" under the
-    /// wall while filtering, and the list's bottom padding.
+    /// The height the wall is seen in: the list less the timeline bar, "Similar results" under the wall while filtering, and the list's bottom padding.
     fn photo_view_height(&self, laid: &Laid) -> f32 {
         let list = self.list_bounds.get().size.height;
         let height = if list > px(0.) {
@@ -760,8 +736,7 @@ impl Explorer {
         f32::from(height - laid.bar_height() - below).max(1.)
     }
 
-    /// Scrolls item `ix` into view as `strategy` says, now if the wall for the current list is
-    /// laid out, else once it is.
+    /// Scrolls item `ix` into view as `strategy` says, now if the wall for the current list is laid out, else once it is.
     pub(crate) fn photo_scroll_to_index(&self, ix: usize, strategy: ScrollStrategy) {
         if let Some(laid) = self.photo_laid() {
             self.photo_scroll_in(&laid, ix, strategy);
@@ -860,8 +835,7 @@ impl Explorer {
             .in_box(at(area.left(), area.top()), at(area.right(), area.bottom()))
     }
 
-    /// Scrolls the wall to item `ix` (a year or month picked on the timeline), its top under the
-    /// bar; the selection stays.
+    /// Scrolls the wall to item `ix` (a year or month picked on the timeline), its top under the bar; the selection stays.
     pub(super) fn photo_jump(&mut self, ix: usize, cx: &mut Context<Self>) {
         self.photos.jump_open = false;
         if let Some(laid) = self.photo_laid() {

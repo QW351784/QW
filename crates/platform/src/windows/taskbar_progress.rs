@@ -1,5 +1,4 @@
-//! The progress bar on a window's taskbar button (`ITaskbarList3`), for file operations under way
-//! (#895).
+//! The progress bar on a window's taskbar button (`ITaskbarList3`), for file operations under way (#895).
 //!
 //! The calls go to the shell's taskbar, which can be slow or stuck, so they are made by a thread
 //! of their own that the UI thread only hands requests to; nothing here waits for the taskbar. A
@@ -18,8 +17,7 @@ use crate::windows::fileops::Com;
 
 type Request = (WindowRef, TaskbarProgress);
 
-/// Where requests go: the thread that talks to the taskbar, started by the first one (`None` when
-/// it couldn't be started).
+/// Where requests go: the thread that talks to the taskbar, started by the first one (`None` when it couldn't be started).
 static WORKER: OnceLock<Option<flume::Sender<Request>>> = OnceLock::new();
 
 /// Shows `progress` on `window`'s taskbar button. Returns at once.
@@ -83,12 +81,9 @@ fn apply(list: &ITaskbarList3, window: WindowRef, progress: TaskbarProgress) {
         TaskbarProgress::Paused(share) => (TBPF_PAUSED, Some(share)),
     };
     if let Some(share) = share {
-        // SAFETY: a valid interface on its own thread; the window is a plain handle, which the
-        // call checks.
+        // SAFETY: a valid interface on its own thread; the window is a plain handle, which the call checks.
         let _ = unsafe { list.SetProgressValue(hwnd, u64::from(share.min(100)), 100) };
     }
-    // Errors are for a window with no taskbar button (not shown yet, a tool window, or the
-    // shell restarted), which has nothing to show.
-    // SAFETY: as above.
+    // Errors are for a window with no taskbar button (not shown yet, a tool window, or the shell restarted), which has nothing to show. SAFETY: as above.
     let _ = unsafe { list.SetProgressState(hwnd, flag) };
 }

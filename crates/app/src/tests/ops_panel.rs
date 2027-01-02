@@ -1,7 +1,6 @@
 //! GPUI tests for the operation center's list (#403): the header lines up with the rows and
 //! always offers the same buttons, a hairline separates the header and each job from the next,
-//! a job's icon and button sit on the middle of its text, a long name gives way before the item
-//! count, and the list stays inside a short, narrow window.
+//! a job's icon and button sit on the middle of its text, a long name gives way before the item count, and the list stays inside a short, narrow window.
 
 use gpui::{Pixels, px};
 
@@ -32,8 +31,7 @@ fn pane(
 }
 
 /// `finished` finished copies, then a running copy of [`LONG_NAME`] and three more items (the
-/// newest, so the list's first row). Returns the running job's progress: holding it keeps the job
-/// running.
+/// newest, so the list's first row). Returns the running job's progress: holding it keeps the job running.
 fn add_jobs(cx: &mut VisualTestContext, finished: usize) -> Arc<OpProgress> {
     cx.update(|_, cx| {
         for i in 0..finished {
@@ -58,8 +56,7 @@ fn open_list(cx: &mut VisualTestContext, view: &Entity<Explorer>) {
     );
 }
 
-/// A copy that took a while is said to be done in a status line, which a screen reader reads
-/// without the keyboard going there; a short one isn't.
+/// A copy that took a while is said to be done in a status line, which a screen reader reads without the keyboard going there; a short one isn't.
 #[gpui::test]
 fn a_screen_reader_hears_that_a_long_copy_is_done(cx: &mut TestAppContext) {
     fn heard(cx: &mut VisualTestContext) -> Vec<String> {
@@ -122,8 +119,7 @@ fn a_long_copy_done_in_the_background_is_notified(cx: &mut TestAppContext) {
 
 /// The header spans the rows' width and its buttons end where the rows' buttons do, set apart
 /// from them by a hairline; jobs are separated by hairlines (none after the last); a job's icon
-/// and Cancel sit on the middle of its text; and the title keeps "(4 items)" whole while the
-/// name gives way.
+/// and Cancel sit on the middle of its text; and the title keeps "(4 items)" whole while the name gives way.
 #[gpui::test]
 fn the_ops_list_lines_up_and_keeps_the_item_count(cx: &mut TestAppContext) {
     let (view, cx) = pane(cx, 1200., 800.);

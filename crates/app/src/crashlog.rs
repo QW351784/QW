@@ -4,8 +4,7 @@
 //! thread; once it exceeds 512 KB it becomes `arke.old.log` (replacing the one before) and a new
 //! file starts, so a report still has what came just before. Panics are logged with the
 //! thread name. Hard crashes (usually an access violation in a third-party DLL)
-//! log the exception code, address and faulting module, then go on to Windows
-//! as usual; no recovery is attempted.
+//! log the exception code, address and faulting module, then go on to Windows as usual; no recovery is attempted.
 //!
 //! Before a panic or a hard crash ends the process, the writer thread gets a moment to write
 //! what is still queued: the process used to end with the last lines (the panic itself among
@@ -60,8 +59,7 @@ impl Write for Lines {
 }
 
 /// GPUI errors that only mean a window closed a moment before GPUI got to it: every menu (a
-/// window of its own) that closes logs one. They aren't problems, but as ERROR lines they fill
-/// the log and every problem report with what reads like a fault.
+/// window of its own) that closes logs one. They aren't problems, but as ERROR lines they fill the log and every problem report with what reads like a fault.
 fn is_noise(line: &[u8]) -> bool {
     const NOISE: [&str; 2] = [
         "] scheduling follow-up frame for window ",
@@ -129,8 +127,7 @@ pub(crate) fn log_path() -> Option<&'static std::path::Path> {
     LOG_PATH.get().map(PathBuf::as_path)
 }
 
-/// The previous log file next to `log` (`arke.log` -> `arke.old.log`): what the log held before
-/// it passed its size limit.
+/// The previous log file next to `log` (`arke.log` -> `arke.old.log`): what the log held before it passed its size limit.
 fn previous_of(log: &Path) -> PathBuf {
     log.with_file_name("arke.old.log")
 }
@@ -211,8 +208,7 @@ fn rotate(path: &Path) -> std::io::Result<()> {
     std::fs::rename(path, previous)
 }
 
-/// Writes every message to `out` until the queue closes, answering each flush once what came
-/// before it is written.
+/// Writes every message to `out` until the queue closes, answering each flush once what came before it is written.
 fn write_all(rx: &flume::Receiver<Message>, out: &mut impl Write) {
     for message in rx {
         match message {
@@ -227,8 +223,7 @@ fn write_all(rx: &flume::Receiver<Message>, out: &mut impl Write) {
     }
 }
 
-/// Waits up to `wait` for the lines queued so far to reach `queue`'s writer; `false` when it
-/// didn't answer in time (or there is none).
+/// Waits up to `wait` for the lines queued so far to reach `queue`'s writer; `false` when it didn't answer in time (or there is none).
 fn flush_queue(queue: &flume::Sender<Message>, wait: Duration) -> bool {
     if std::thread::current().name() == Some(WRITER) {
         return false;
@@ -312,8 +307,7 @@ fn install_crash_filter() {
     crate::platform::sys::on_crash(log_crash);
 }
 
-/// Callers of the crashing function written to the log: enough to see which of Arke's own code
-/// led there, through library and system frames.
+/// Callers of the crashing function written to the log: enough to see which of Arke's own code led there, through library and system frames.
 const CRASH_FRAMES: usize = 32;
 
 /// Writes what [`crate::platform::sys::on_crash`] reports, after what led up to it.
@@ -359,8 +353,7 @@ fn crash_line(crash: &crate::platform::sys::Crash<'_>) -> String {
 mod tests {
     use super::*;
 
-    /// A flush answers only once every line before it is written, so a panic's line and what led
-    /// up to it are in the file before the process ends (#363).
+    /// A flush answers only once every line before it is written, so a panic's line and what led up to it are in the file before the process ends (#363).
     #[test]
     fn a_flush_waits_for_the_lines_before_it() {
         let (tx, rx) = flume::unbounded::<Message>();
@@ -396,8 +389,7 @@ mod tests {
         writer.join().unwrap();
     }
 
-    /// A record with no target (GPUI's `log_err` outside a `crates/` folder) says where it was
-    /// logged from instead of leaving the origin empty (#909).
+    /// A record with no target (GPUI's `log_err` outside a `crates/` folder) says where it was logged from instead of leaving the origin empty (#909).
     #[test]
     fn a_record_without_a_target_names_its_source_file_and_line() {
         let line = format_line(
@@ -435,8 +427,7 @@ mod tests {
         assert_eq!(line, "[T WARN  arke::explorer] x");
     }
 
-    /// The child of the test below: logs, then panics where unwinding is impossible, which ends
-    /// the process at once, like a panic in a window procedure.
+    /// The child of the test below: logs, then panics where unwinding is impossible, which ends the process at once, like a panic in a window procedure.
     #[test]
     #[ignore = "started by a_panic_that_ends_the_process_leaves_its_lines_in_the_file"]
     fn child_ends_with_a_panic_in_a_callback() {
@@ -509,8 +500,7 @@ mod tests {
         assert!(current.len() < 200, "{current}");
     }
 
-    /// A log already past the limit at launch is kept as the previous log, not emptied: a report
-    /// made right after a restart still has what led up to the problem.
+    /// A log already past the limit at launch is kept as the previous log, not emptied: a report made right after a restart still has what led up to the problem.
     #[test]
     fn a_log_past_its_limit_at_launch_is_kept_as_the_previous_log() {
         let dir = tempfile::tempdir().unwrap();

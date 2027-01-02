@@ -1,12 +1,10 @@
 //! Drag image shown under the cursor when dragging to other apps (`IDragSourceHelper`).
 //!
-//! Uses the caller's thumbnail, else the system icon for the file type
-//! (`SHGFI_USEFILEATTRIBUTES` looks at the extension only, so no file is opened and no
+//! Uses the caller's thumbnail, else the system icon for the file type (`SHGFI_USEFILEATTRIBUTES` looks at the extension only, so no file is opened and no
 //! third-party icon handler loads). `.exe`/`.lnk`/`.ico` use their own icon, as in the
 //! list ([`crate::windows::icons::file_icon`]). Multiple items get a count badge.
 //!
-//! [`compose`] runs on a background thread; the UI thread only wraps the pixels in a
-//! bitmap for Windows ([`attach`]).
+//! [`compose`] runs on a background thread; the UI thread only wraps the pixels in a bitmap for Windows ([`attach`]).
 
 use std::path::Path;
 
@@ -68,8 +66,7 @@ pub fn compose(
     Some(canvas.finish())
 }
 
-/// Attaches the image to the drag data. Call on the UI thread before the drag starts.
-/// On failure the drag still works, just without an image.
+/// Attaches the image to the drag data. Call on the UI thread before the drag starts. On failure the drag still works, just without an image.
 pub(crate) fn attach(data: &IDataObject, image: &DragImage) {
     let (Ok(width), Ok(height)) = (i32::try_from(image.width), i32::try_from(image.height)) else {
         return;
@@ -92,8 +89,7 @@ pub(crate) fn attach(data: &IDataObject, image: &DragImage) {
     }) else {
         return;
     };
-    // SAFETY: a new bitmap that only this function holds: deleted on drop when anything below
-    // fails, handed to the helper when it is taken.
+    // SAFETY: a new bitmap that only this function holds: deleted on drop when anything below fails, handed to the helper when it is taken.
     let bitmap = unsafe { Owned::new(bitmap) };
     if bits.is_null() {
         return;
@@ -110,8 +106,7 @@ pub(crate) fn attach(data: &IDataObject, image: &DragImage) {
     };
     // Lets drop targets show descriptions like "Copy to Desktop".
     if let Ok(helper2) = helper.cast::<IDragSourceHelper2>() {
-        // Ignored: without it drop targets show no description; the drag works the same.
-        // SAFETY: a COM call on the helper made above.
+        // Ignored: without it drop targets show no description; the drag works the same. SAFETY: a COM call on the helper made above.
         let _ = unsafe { helper2.SetFlags(DSH_ALLOWDROPDESCRIPTIONTEXT.0.cast_unsigned()) };
     }
     let drag = SHDRAGIMAGE {
@@ -181,8 +176,7 @@ fn type_icon(path: &Path, is_dir: bool) -> Option<Thumbnail> {
 /// per-file icon handler loaded), so it's the same for every file of that type.
 ///
 /// `px` is the physical size it is drawn at: the system image list whose icons are that size is
-/// asked first (Windows' own 16/32/48 px frame, no resampling), then the next larger ones to shrink
-/// from; 0 takes the largest.
+/// asked first (Windows' own 16/32/48 px frame, no resampling), then the next larger ones to shrink from; 0 takes the largest.
 pub fn registered_type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
     let _com = Com::init().ok()?;
     let index = icon_index(std::ffi::OsStr::new(&format!("file.{ext}")), 0x80)?;
@@ -205,8 +199,7 @@ pub fn registered_type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
 /// Windows' type name for files with extension `ext` (no dot), as File Explorer's Type column
 /// has it ("AutoCAD Drawing"), but only for an extension some program registered: for any other
 /// Windows makes up "EXT File" in its own display language, which would replace Arke's translated
-/// one. Only the extension is looked at (a dummy name; no file is read), so network shares stay
-/// cheap. Background thread.
+/// one. Only the extension is looked at (a dummy name; no file is read), so network shares stay cheap. Background thread.
 pub fn registered_type_name(ext: &str) -> Option<String> {
     type_name_if_registered(ext, extension_is_registered, shell_type_name)
 }
@@ -220,8 +213,7 @@ fn type_name_if_registered(
     if registered(ext) { name(ext) } else { None }
 }
 
-/// Whether a program registered files with extension `ext`: a ProgID under `HKCR\.ext`, an entry
-/// in its `OpenWithProgids`, or a choice the user made.
+/// Whether a program registered files with extension `ext`: a ProgID under `HKCR\.ext`, an entry in its `OpenWithProgids`, or a choice the user made.
 fn extension_is_registered(ext: &str) -> bool {
     registry::classes_default(&format!(".{ext}")).is_some_and(|prog_id| !prog_id.is_empty())
         || registry::user_choice(ext).is_some()
@@ -237,8 +229,7 @@ fn shell_type_name(ext: &str) -> Option<String> {
     COM.with(|_| ());
     let name = wide(format!("x.{ext}"));
     let mut info = SHFILEINFOW::default();
-    // SAFETY: name is NUL-terminated; info is a correctly sized out struct. With
-    // USEFILEATTRIBUTES the file is not accessed.
+    // SAFETY: name is NUL-terminated; info is a correctly sized out struct. With USEFILEATTRIBUTES the file is not accessed.
     let ok = unsafe {
         SHGetFileInfoW(
             PCWSTR(name.as_ptr()),
@@ -260,8 +251,7 @@ fn shell_type_name(ext: &str) -> Option<String> {
 }
 
 /// The `DefaultIcon` registered for files of type `ext` (no dot): the default value of
-/// `HKCR\<ProgId>\DefaultIcon`, with the ProgId the user chose for the extension, else the one
-/// from `HKCR\.<ext>`. Read only. Background thread.
+/// `HKCR\<ProgId>\DefaultIcon`, with the ProgId the user chose for the extension, else the one from `HKCR\.<ext>`. Read only. Background thread.
 pub fn registered_default_icon(ext: &str) -> Option<String> {
     let prog_id = registry::user_choice(ext)
         .or_else(|| registry::classes_default(&format!(".{ext}")))
@@ -273,11 +263,9 @@ pub fn registered_default_icon(ext: &str) -> Option<String> {
 /// itself, its program or its perceived type: the lookup File Explorer does before it asks for a
 /// thumbnail. `IThumbnailProvider`, or the older `IExtractImage` that fonts (and Office without
 /// its newer provider) still use; the thumbnail host's `IShellItemImageFactory` asks either
-/// (#777). Only the registration is read: no provider is loaded and no file is touched.
-/// Background thread.
+/// (#777). Only the registration is read: no provider is loaded and no file is touched. Background thread.
 pub fn has_thumbnail_handler(ext: &str) -> bool {
-    /// `IThumbnailProvider`'s and `IExtractImage`'s interface ids, the names of the `ShellEx`
-    /// keys they register under.
+    /// `IThumbnailProvider`'s and `IExtractImage`'s interface ids, the names of the `ShellEx` keys they register under.
     const PROVIDERS: [&str; 2] = [
         "{E357FCCD-A995-4576-B01F-234630154E96}",
         "{BB2E617C-0920-11D1-9A0B-00C04FC2D6C1}",
@@ -295,8 +283,7 @@ fn shell_extension_registered(ext: &str, iid: &str) -> bool {
     let iid = wide(iid);
     let mut buffer = [0u16; 80];
     let mut len = 80u32;
-    // SAFETY: `assoc` and `iid` are NUL-terminated; the buffer holds `len` characters; nothing is
-    // written to the registry.
+    // SAFETY: `assoc` and `iid` are NUL-terminated; the buffer holds `len` characters; nothing is written to the registry.
     let asked = unsafe {
         AssocQueryStringW(
             ASSOCF_NONE,
@@ -327,8 +314,7 @@ mod registry {
         let value = value.map(wide);
         let mut buf = vec![0u16; 520];
         let mut bytes = u32::try_from(buf.len() * 2).ok()?;
-        // SAFETY: key and value are NUL-terminated; buf has `bytes` writable bytes; a string
-        // value is read and nothing is written to the registry.
+        // SAFETY: key and value are NUL-terminated; buf has `bytes` writable bytes; a string value is read and nothing is written to the registry.
         let code = unsafe {
             RegGetValueW(
                 root,
@@ -367,8 +353,7 @@ mod registry {
     pub(super) fn classes_key_exists(key: &str) -> bool {
         let key = wide(key);
         let mut handle = HKEY::default();
-        // SAFETY: key is NUL-terminated; handle is a valid out pointer; opened for reading only
-        // and closed right away.
+        // SAFETY: key is NUL-terminated; handle is a valid out pointer; opened for reading only and closed right away.
         let code = unsafe {
             RegOpenKeyExW(
                 HKEY_CLASSES_ROOT,
@@ -381,8 +366,7 @@ mod registry {
         if code.0 != 0 {
             return false;
         }
-        // SAFETY: RegOpenKeyExW opened a new key that only this function holds; closed right
-        // away.
+        // SAFETY: RegOpenKeyExW opened a new key that only this function holds; closed right away.
         drop(unsafe { Owned::new(handle) });
         true
     }
@@ -393,8 +377,7 @@ mod registry {
 fn icon_index(name: &std::ffi::OsStr, attributes: u32) -> Option<i32> {
     let name = wide(name);
     let mut info = SHFILEINFOW::default();
-    // SAFETY: name is NUL-terminated; info is a correctly sized out struct. With
-    // USEFILEATTRIBUTES the file is not accessed.
+    // SAFETY: name is NUL-terminated; info is a correctly sized out struct. With USEFILEATTRIBUTES the file is not accessed.
     let ok = unsafe {
         SHGetFileInfoW(
             PCWSTR(name.as_ptr()),
@@ -444,8 +427,7 @@ pub(crate) fn list_sizes_for(px: u32) -> Vec<u32> {
 /// The first of `icons` (largest list first) whose picture fills at least [`FILLS`] of its
 /// side. A type whose icon exists only at small sizes gets that icon placed in a corner (or the
 /// middle) of the larger lists' bitmaps, and drawn from there at list size it shrinks to a dot,
-/// so those are skipped. When none fills its bitmap, the one with the largest picture, cropped
-/// to it.
+/// so those are skipped. When none fills its bitmap, the one with the largest picture, cropped to it.
 fn pick_icon(icons: impl IntoIterator<Item = Option<Thumbnail>>) -> Option<Thumbnail> {
     let mut best: Option<(u32, Thumbnail)> = None;
     for icon in icons.into_iter().flatten() {
@@ -504,8 +486,7 @@ fn crop(image: &Thumbnail, x: u32, y: u32, w: u32, h: u32) -> Thumbnail {
 }
 
 /// The shell's shortcut arrow as a picture the size of an icon in the list nearest `px`: transparent
-/// except for the arrow in the bottom-left corner, the overlay File Explorer draws on `.lnk` and
-/// `.url` files. `None` when the shell has no such overlay.
+/// except for the arrow in the bottom-left corner, the overlay File Explorer draws on `.lnk` and `.url` files. `None` when the shell has no such overlay.
 pub(crate) fn link_overlay(px: u32) -> Option<Thumbnail> {
     let id = i32::try_from(IDO_SHGIOI_LINK).ok()?;
     // SAFETY: no icon path is given; the shell answers with the index of its shortcut overlay.
@@ -534,8 +515,7 @@ pub(crate) fn list_icon(list: u32, index: i32) -> Option<Thumbnail> {
     let mut parts = ICONINFO::default();
     // SAFETY: icon is a valid icon; parts is a valid out struct.
     unsafe { GetIconInfo(*icon, &raw mut parts) }.ok()?;
-    // SAFETY: GetIconInfo made both bitmaps for this caller; deleted on drop, after they are
-    // read.
+    // SAFETY: GetIconInfo made both bitmaps for this caller; deleted on drop, after they are read.
     let color = unsafe { Owned::new(parts.hbmColor) };
     // SAFETY: as above.
     let mask = unsafe { Owned::new(parts.hbmMask) };
@@ -634,8 +614,7 @@ impl Canvas {
     }
 }
 
-/// Count badge: white text on a `color` pill. GDI draws the text on an opaque fill and
-/// the rounded ends are computed here, since GDI doesn't write alpha.
+/// Count badge: white text on a `color` pill. GDI draws the text on an opaque fill and the rounded ends are computed here, since GDI doesn't write alpha.
 fn badge_pixels(count: usize, color: [u8; 3]) -> Option<Thumbnail> {
     let text: Vec<u16> = if count > 9999 {
         "9999+".encode_utf16().collect()
@@ -644,8 +623,7 @@ fn badge_pixels(count: usize, color: [u8; 3]) -> Option<Thumbnail> {
     };
     let fill =
         COLORREF(u32::from(color[0]) | (u32::from(color[1]) << 8) | (u32::from(color[2]) << 16));
-    // The memory DC, DIB, font and brush are created and freed here.
-    // SAFETY: no pointers; the DC is freed with DeleteDC below.
+    // The memory DC, DIB, font and brush are created and freed here. SAFETY: no pointers; the DC is freed with DeleteDC below.
     let dc = unsafe { CreateCompatibleDC(None) };
     if dc.is_invalid() {
         return None;
@@ -677,15 +655,13 @@ fn badge_pixels(count: usize, color: [u8; 3]) -> Option<Thumbnail> {
     let width = (u32::try_from(extent.cx).unwrap_or(0) + BADGE_PAD * 2).max(BADGE_H);
     let height = BADGE_H;
     let mut bits: *mut std::ffi::c_void = std::ptr::null_mut();
-    // No early return here: a size that doesn't fit an i32 leaves no bitmap, and the font
-    // and DC are still restored and freed below.
+    // No early return here: a size that doesn't fit an i32 leaves no bitmap, and the font and DC are still restored and freed below.
     let bitmap: Option<HBITMAP> = i32::try_from(width)
         .ok()
         .zip(i32::try_from(height).ok())
         .and_then(|(w, h)| {
             let info = bitmap_info(w, h);
-            // SAFETY: info and bits outlive the call; bits then points to the DIB's
-            // width*height*4 bytes, valid until the bitmap is deleted.
+            // SAFETY: info and bits outlive the call; bits then points to the DIB's width*height*4 bytes, valid until the bitmap is deleted.
             unsafe {
                 CreateDIBSection(
                     Some(dc),
@@ -702,8 +678,7 @@ fn badge_pixels(count: usize, color: [u8; 3]) -> Option<Thumbnail> {
     if let Some(bitmap) = bitmap
         && !bits.is_null()
     {
-        // SAFETY: dc and bitmap are live; the old bitmap is selected back before the DIB
-        // is deleted.
+        // SAFETY: dc and bitmap are live; the old bitmap is selected back before the DIB is deleted.
         let old_bitmap = unsafe { SelectObject(dc, HGDIOBJ(bitmap.0)) };
         // SAFETY: no pointers; the brush is deleted below.
         let brush = unsafe { CreateSolidBrush(fill) };
@@ -732,8 +707,7 @@ fn badge_pixels(count: usize, color: [u8; 3]) -> Option<Thumbnail> {
         // SAFETY: no arguments; makes GDI finish drawing before the bits are read.
         let _ = unsafe { windows::Win32::Graphics::Gdi::GdiFlush() };
         let len = (width * height * 4) as usize;
-        // SAFETY: bits points to the DIB's width*height*4 bytes, still alive (the bitmap is
-        // deleted below) and no longer written now that GDI is flushed.
+        // SAFETY: bits points to the DIB's width*height*4 bytes, still alive (the bitmap is deleted below) and no longer written now that GDI is flushed.
         let bgr = unsafe { std::slice::from_raw_parts(bits.cast::<u8>(), len) }.to_vec();
         // SAFETY: puts the DC's own bitmap back, so the DIB is no longer selected.
         unsafe { SelectObject(dc, old_bitmap) };
@@ -782,16 +756,14 @@ fn pill(width: u32, height: u32, bgr: &[u8]) -> Thumbnail {
 mod tests {
     use super::*;
 
-    /// Fonts register only the older `IExtractImage` thumbnailer, which Windows has on every
-    /// edition; a type with no thumbnailer has neither (#777).
+    /// Fonts register only the older `IExtractImage` thumbnailer, which Windows has on every edition; a type with no thumbnailer has neither (#777).
     #[test]
     fn fonts_have_a_thumbnail_handler_through_extract_image() {
         assert!(has_thumbnail_handler("ttf"));
         assert!(!has_thumbnail_handler("arke-no-such-type-777"));
     }
 
-    /// Windows' made-up "EXT File" name (in its own language) is never asked for an extension
-    /// nothing registered.
+    /// Windows' made-up "EXT File" name (in its own language) is never asked for an extension nothing registered.
     #[test]
     fn type_names_come_only_from_registered_extensions() {
         let name = |ext: &str| Some(format!("Windows name of {ext}"));
@@ -950,8 +922,7 @@ mod tests {
 
     #[test]
     fn a_small_icon_in_a_big_bitmap_falls_through_to_a_list_it_fills() {
-        // 32 px in a corner of the jumbo bitmap, and centred in it, the way the lists place an
-        // icon that has no large size: both draw as a dot at list size.
+        // 32 px in a corner of the jumbo bitmap, and centred in it, the way the lists place an icon that has no large size: both draw as a dot at list size.
         let xl = square(48, (2, 2, 44, 44));
         for small in [square(256, (0, 0, 32, 32)), square(256, (112, 112, 32, 32))] {
             assert_eq!(pick_icon([Some(small), Some(xl.clone())]), Some(xl.clone()));

@@ -12,8 +12,7 @@
 //! rest answers like a view whose only item, selected and focused, is the opened file.
 //!
 //! A folder's empty-space menu gets a site too ([`background_site`]): a view standing for the
-//! folder. Windows' Sharing extension asks it for the selection when "Give access to" is filled,
-//! and leaves the submenu empty without an answer.
+//! folder. Windows' Sharing extension asks it for the selection when "Give access to" is filled, and leaves the submenu empty without an answer.
 
 use std::ffi::c_void;
 use std::path::Path;
@@ -42,8 +41,7 @@ use windows::Win32::UI::Shell::{
 use windows::core::{BOOL, GUID, Interface, PCSTR, PCWSTR, implement};
 
 /// The shell property a column sorts by, as the neighboring files query understands it.
-/// `Extension` and `Type` both use the type text (Explorer's Type column): the query rejects
-/// `System.FileExtension`, and Photos then gets no neighbors at all.
+/// `Extension` and `Type` both use the type text (Explorer's Type column): the query rejects `System.FileExtension`, and Photos then gets no neighbors at all.
 const fn property(column: SortColumn) -> PROPERTYKEY {
     match column {
         SortColumn::Name => PKEY_ItemNameDisplay,
@@ -60,8 +58,7 @@ fn same_key(a: &PROPERTYKEY, b: &PROPERTYKEY) -> bool {
     a.fmtid == b.fmtid && a.pid == b.pid
 }
 
-/// `spec` as the view's sort columns: its keys in order, each property once, ending with the name
-/// (Arke breaks ties by name).
+/// `spec` as the view's sort columns: its keys in order, each property once, ending with the name (Arke breaks ties by name).
 pub(crate) fn sort_columns(spec: &SortSpec) -> Vec<SORTCOLUMN> {
     let mut out: Vec<SORTCOLUMN> = Vec::new();
     let keys = spec
@@ -134,8 +131,7 @@ pub fn site(file: &Path, spec: &SortSpec) -> Option<IServiceProvider> {
 /// Whether a file whose default handler has ProgID `progid` is opened with a site
 /// ([`site`]). Packaged apps (ProgIDs starting "AppX", as Windows registers them for a package's
 /// file types: Photos, Media Player) read it for their neighboring files query (#200). Classic
-/// handlers get none: handed a folder view, Windows Photo Viewer stays on "Loading..." for good
-/// (#412). No handler, no site.
+/// handlers get none: handed a folder view, Windows Photo Viewer stays on "Loading..." for good (#412). No handler, no site.
 pub fn handler_wants_site(progid: Option<&str>) -> bool {
     progid
         .and_then(|p| p.get(..4))
@@ -205,8 +201,7 @@ mod com {
     }
 
     impl BackgroundView_Impl {
-        /// The folder as `riid`: the item itself, or what it binds to as an item of its parent
-        /// (`ui`: `IDataObject`, ...) or as a folder (`IShellFolder`).
+        /// The folder as `riid`: the item itself, or what it binds to as an item of its parent (`ui`: `IDataObject`, ...) or as a folder (`IShellFolder`).
         fn folder_as(&self, riid: *const GUID, ppv: *mut *mut c_void, ui: bool) -> Res<()> {
             if riid.is_null() || ppv.is_null() {
                 return Err(E_POINTER.into());
@@ -262,8 +257,7 @@ mod com {
         /// What the empty-space menu is for, the background or the "selection", is the folder
         /// itself. Sharing asks for the selection and fills "Give access to" for the folder, the
         /// same items as on the folder's own menu; with an empty selection it leaves it empty
-        /// (checked by hand with `give_access_to_lists_its_items`). The folder's items aren't
-        /// listed.
+        /// (checked by hand with `give_access_to_lists_its_items`). The folder's items aren't listed.
         fn Items(&self, flags: &_SVGIO, riid: *const GUID, ppv: *mut *mut c_void) -> Res<()> {
             let kind = flags.0 & SVGIO_TYPE_MASK.0;
             if kind == SVGIO_BACKGROUND.0 || kind == SVGIO_SELECTION.0 {
@@ -370,8 +364,7 @@ mod com {
             if unsafe { folder.query(riid, ppv) }.is_ok() {
                 return Ok(());
             }
-            // IShellFolder and friends.
-            // SAFETY: as above; BindToHandler fills ppv on success.
+            // IShellFolder and friends. SAFETY: as above; BindToHandler fills ppv on success.
             unsafe {
                 (Interface::vtable(&folder).BindToHandler)(
                     folder.as_raw(),
@@ -719,8 +712,7 @@ mod tests {
             let site = site(&file, &spec).expect("site");
             // SAFETY: valid service id.
             let view: IFolderView2 = unsafe { site.QueryService(&IFolderView::IID) }.unwrap();
-            // Other services are not offered.
-            // SAFETY: as above.
+            // Other services are not offered. SAFETY: as above.
             let refused = unsafe { site.QueryService::<IShellItem>(&IShellItem::IID) };
             assert!(refused.is_err());
 
@@ -742,8 +734,7 @@ mod tests {
             let mut buf = [0u16; 1024];
             // SAFETY: pidl is the valid id list from above; buf outlives the call.
             let ok = unsafe { SHGetPathFromIDListEx(pidl, &mut buf, GPFIDL_DEFAULT) }.as_bool();
-            // SAFETY: the id list was allocated with the COM task allocator, and is not used
-            // after this.
+            // SAFETY: the id list was allocated with the COM task allocator, and is not used after this.
             unsafe { CoTaskMemFree(Some(pidl.cast_const().cast())) };
             assert!(ok);
             let len = buf.iter().position(|&c| c == 0).unwrap();
@@ -781,8 +772,7 @@ mod tests {
     }
 
     /// The empty-space menu's view: its selection, its background and its folder are the folder,
-    /// and the selection's count agrees with its items (it used to say none were selected while
-    /// handing out the folder).
+    /// and the selection's count agrees with its items (it used to say none were selected while handing out the folder).
     #[test]
     fn background_view_stands_for_the_folder_with_a_consistent_selection() {
         use windows::Win32::System::Com::IDataObject;
@@ -806,8 +796,7 @@ mod tests {
                 std::path::PathBuf::from(path).canonicalize().unwrap()
             };
             let folder = dir.canonicalize().unwrap();
-            // The count and the items agree: one, the folder.
-            // SAFETY: plain call on a valid view.
+            // The count and the items agree: one, the folder. SAFETY: plain call on a valid view.
             assert_eq!(unsafe { view.ItemCount(SVGIO_SELECTION) }.unwrap(), 1);
             // SAFETY: plain call on a valid view.
             let selection: IShellItemArray = unsafe { view.Items(SVGIO_SELECTION) }.unwrap();
@@ -817,8 +806,7 @@ mod tests {
             assert_eq!(path_of(&unsafe { selection.GetItemAt(0) }.unwrap()), folder);
             // SAFETY: plain call on a valid view.
             let _: IDataObject = unsafe { view.Items(SVGIO_SELECTION) }.unwrap();
-            // The folder's own items aren't listed.
-            // SAFETY: plain call on a valid view.
+            // The folder's own items aren't listed. SAFETY: plain call on a valid view.
             assert_eq!(unsafe { view.ItemCount(SVGIO_ALLVIEW) }.unwrap(), 0);
             // SAFETY: plain call on a valid view.
             assert!(unsafe { view.Items::<IShellItemArray>(SVGIO_ALLVIEW) }.is_err());

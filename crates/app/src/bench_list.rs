@@ -1,6 +1,5 @@
 //! `arke [folder] --bench list [--bench-out file]`: list and sort a folder of 100,000 items,
-//! headless, and report the timings and the peak memory. It is the CI performance gate's
-//! benchmark (`.github/workflows/perf.yml`); no window or GPU is needed.
+//! headless, and report the timings and the peak memory. It is the CI performance gate's benchmark (`.github/workflows/perf.yml`); no window or GPU is needed.
 //!
 //! - With a folder, that folder is used and filled up to [`ITEMS`] items when it has fewer (so a
 //!   CI job generates it once and every run reuses it). It is never deleted.
@@ -229,8 +228,7 @@ fn fill(dir: &Path, want: usize) -> io::Result<()> {
             .map(|w| {
                 scope.spawn(move || -> io::Result<()> {
                     for i in (w..missing).step_by(WRITERS) {
-                        // The count already there is part of the name, so a top-up never
-                        // collides with what is in the folder.
+                        // The count already there is part of the name, so a top-up never collides with what is in the folder.
                         let path: PathBuf = dir.join(format!("{}.{have}-{i}", item_name(i)));
                         if i % FOLDER_EVERY == 0 {
                             std::fs::create_dir(&path)?;

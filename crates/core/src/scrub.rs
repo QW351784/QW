@@ -1,6 +1,5 @@
 //! Takes personal details out of text the user is about to share (Settings > About > Report a
-//! problem): the profile folder, the account and computer names, server names, and optionally the
-//! names of files and folders.
+//! problem): the profile folder, the account and computer names, server names, and optionally the names of files and folders.
 //!
 //! - The profile folder becomes `%USERPROFILE%` wherever it appears (any case, `\` or `/`, after a
 //!   `\\?\` prefix too); other accounts' folders under `X:\Users\` become `X:\Users\<user>`.
@@ -11,8 +10,7 @@
 //!   become `***` (an extension is kept: `***.pdf`), except well-known folders (Documents,
 //!   AppData, Program Files...) and Arke's own files, so the structure still helps to diagnose.
 //!
-//! Best effort on free text: a path in a log line has no clear end, so the user always sees the
-//! exact result before it is sent.
+//! Best effort on free text: a path in a log line has no clear end, so the user always sees the exact result before it is sent.
 
 /// Who to hide: values from the environment (`USERPROFILE`, `USERNAME`, `COMPUTERNAME`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -118,8 +116,7 @@ pub fn scrub(text: &str, who: &Identity, mask_names: bool) -> String {
     out = servers(&out, mask_names);
     if mask_names {
         out = mask_below(&out, PROFILE);
-        // Other accounts' folders (`X:\Users\<user>`), and folders anywhere else: as personal,
-        // `D:\data\Taxes 2025` was named in reports (#1409).
+        // Other accounts' folders (`X:\Users\<user>`), and folders anywhere else: as personal, `D:\data\Taxes 2025` was named in reports (#1409).
         out = mask_below(&out, USER);
         out = mask_drives(&out);
     }
@@ -156,8 +153,7 @@ fn name_char(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | '$')
 }
 
-/// Ends a path segment in free text: separators, characters Windows forbids in names, and line
-/// breaks.
+/// Ends a path segment in free text: separators, characters Windows forbids in names, and line breaks.
 const fn ends_segment(c: char) -> bool {
     matches!(
         c,
@@ -222,8 +218,7 @@ fn drive_at(text: &str) -> bool {
     )
 }
 
-/// Whether a space before `after` ends a path in free text: another path starts there (a drive,
-/// or a separator, which no name ends in a space before).
+/// Whether a space before `after` ends a path in free text: another path starts there (a drive, or a separator, which no name ends in a space before).
 fn path_follows(after: &str) -> bool {
     // `old -> new`: a rename's two paths, as the visit log prints them (`folder_visit.rs`).
     let after = after.strip_prefix("-> ").unwrap_or(after);
@@ -255,8 +250,7 @@ fn segment(text: &str) -> (&str, usize) {
     (seg, seg.len())
 }
 
-/// Where the first `)` without a `(` before it is in `seg`: a name can hold `(x86)`, not a lone
-/// `)`.
+/// Where the first `)` without a `(` before it is in `seg`: a name can hold `(x86)`, not a lone `)`.
 fn unmatched_close(seg: &str) -> Option<usize> {
     let mut open = 0usize;
     for (at, c) in seg.char_indices() {
@@ -342,8 +336,7 @@ const WINDOWS_KNOWN: &[&str] = &[
 ];
 
 /// Whether `name` is a program file below the Windows folder, kept so a crash line still names
-/// its module (`ntdll.dll+0x1A2B`): a name with an executable's extension, an offset after it
-/// allowed.
+/// its module (`ntdll.dll+0x1A2B`): a name with an executable's extension, an offset after it allowed.
 fn windows_module(name: &str) -> bool {
     let file = name.split_once('+').map_or(name, |(file, _)| file);
     file.rsplit_once('.').is_some_and(|(stem, ext)| {
@@ -354,8 +347,7 @@ fn windows_module(name: &str) -> bool {
     })
 }
 
-/// Masks the path segments at the start of `text` (each after a separator), writing to `out`.
-/// Returns the bytes consumed.
+/// Masks the path segments at the start of `text` (each after a separator), writing to `out`. Returns the bytes consumed.
 fn mask_segments(text: &str, out: &mut String) -> usize {
     mask_segments_in(text, out, false)
 }
@@ -498,8 +490,7 @@ fn servers(text: &str, mask_names: bool) -> String {
     out
 }
 
-/// A server URL at the start of `rest`: the scheme's byte length and the separator's (`://`, or
-/// `:\\` for a URL that went through a path).
+/// A server URL at the start of `rest`: the scheme's byte length and the separator's (`://`, or `:\\` for a URL that went through a path).
 fn url_start(rest: &str, before: &str) -> Option<(usize, usize)> {
     if before.ends_with(|c: char| c.is_ascii_alphanumeric()) {
         return None;
@@ -630,8 +621,7 @@ mod tests {
         );
     }
 
-    /// Names on any drive are as personal as those in the profile (#1409): log lines named
-    /// `D:\data\...` in reports.
+    /// Names on any drive are as personal as those in the profile (#1409): log lines named `D:\data\...` in reports.
     #[test]
     fn masks_names_on_every_drive() {
         let who = alice();
@@ -715,8 +705,7 @@ mod tests {
         assert_eq!(scrub(r"D:\data\edge", &who, false), r"D:\data\edge");
     }
 
-    /// A second drive path in the same line, after a space or glued on, was left readable
-    /// (#1646): the visit log prints a rename as `old -> new`.
+    /// A second drive path in the same line, after a space or glued on, was left readable (#1646): the visit log prints a rename as `old -> new`.
     #[test]
     fn masks_a_drive_path_that_follows_another() {
         let who = alice();

@@ -7,8 +7,7 @@
 //! The objects are asked for by their ids, the folder's listing gave them. Asked for by format
 //! under the folder instead, Windows' driver first went through every object on a Pixel 8 Pro
 //! (some 140,000, minutes), one request after another, and the phone answered nothing else until
-//! it was done: everything after a listing of a big folder seemed to hang, until the driver had
-//! all of it (seen with Windows' own MTP trace).
+//! it was done: everything after a listing of a big folder seemed to hang, until the driver had all of it (seen with Windows' own MTP trace).
 
 #![expect(
     clippy::inline_always,
@@ -59,8 +58,7 @@ fn id_list(ids: &[String]) -> Option<IPortableDeviceCollection> {
         let tagged = unsafe { &mut value.Anonymous.Anonymous };
         tagged.vt = VT_LPWSTR;
         tagged.Anonymous.pwszVal = PWSTR(text.as_mut_ptr());
-        // SAFETY: a COM call on the WPD thread. The collection copies the value with its string,
-        // so the string stays `text`'s.
+        // SAFETY: a COM call on the WPD thread. The collection copies the value with its string, so the string stays `text`'s.
         unsafe { list.Add(&raw const *value) }.ok()?;
     }
     Some(list)
@@ -100,8 +98,7 @@ impl IPortableDevicePropertiesBulkCallback_Impl for Receiver_Impl {
     }
 }
 
-/// The objects in one part of the answer. One whose id, kind or name didn't come along is left
-/// out, to be asked for by itself.
+/// The objects in one part of the answer. One whose id, kind or name didn't come along is left out, to be asked for by itself.
 fn read(results: &IPortableDeviceValuesCollection) -> windows::core::Result<Vec<Child>> {
     let mut count = 0u32;
     // SAFETY: a COM call on the thread that got the results; the out pointer is valid.
@@ -119,8 +116,7 @@ fn read(results: &IPortableDeviceValuesCollection) -> windows::core::Result<Vec<
     Ok(objects)
 }
 
-/// The objects `ids` (a folder's, as listed) by id, as many as the device sent; `None` when it
-/// can't do this.
+/// The objects `ids` (a folder's, as listed) by id, as many as the device sent; `None` when it can't do this.
 pub(super) fn children(
     properties: &IPortableDeviceProperties,
     keys: &IPortableDeviceKeyCollection,
@@ -152,8 +148,7 @@ pub(super) fn children(
             }
             Err(e) => {
                 log::warn!("portable device: bulk properties: {e}");
-                // Ignored: it is given up on either way.
-                // SAFETY: a COM call on the WPD thread; the context outlives it.
+                // Ignored: it is given up on either way. SAFETY: a COM call on the WPD thread; the context outlives it.
                 let _ = unsafe { bulk.Cancel(&raw const context) };
                 return None;
             }

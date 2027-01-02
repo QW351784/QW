@@ -102,8 +102,7 @@ fn sanitize_paste(raw: &str) -> String {
     out
 }
 
-/// The grapheme boundary nearest at or after `byte` (the end for the last grapheme), as a click
-/// inside a cluster snaps to its start.
+/// The grapheme boundary nearest at or after `byte` (the end for the last grapheme), as a click inside a cluster snaps to its start.
 fn grapheme_stop(text: &str, byte: usize) -> usize {
     if byte >= text.len() {
         return text.len();
@@ -125,8 +124,7 @@ fn word_at(text: &str, at: usize) -> Range<usize> {
 }
 
 /// One step left or right from `at`: a whole grapheme, or a whole word (its far end) when `word`
-/// is set. Forward over separators goes to the end of the next word, backward skips separators
-/// before the previous word.
+/// is set. Forward over separators goes to the end of the next word, backward skips separators before the previous word.
 fn step(text: &str, at: usize, back: bool, word: bool) -> usize {
     if back {
         if word {
@@ -217,8 +215,7 @@ impl Query {
         }
     }
 
-    /// Pastes `raw`: newlines and tabs become spaces, control characters are dropped and the
-    /// result is capped on grapheme boundaries.
+    /// Pastes `raw`: newlines and tabs become spaces, control characters are dropped and the result is capped on grapheme boundaries.
     pub fn paste(&mut self, raw: &str) -> bool {
         let clean = sanitize_paste(raw);
         if clean.is_empty() {
@@ -292,8 +289,7 @@ impl Query {
         changed
     }
 
-    /// Moves the caret left/right by grapheme or word, optionally extending the selection.
-    /// `rtl` swaps the visual direction in right-to-left text.
+    /// Moves the caret left/right by grapheme or word, optionally extending the selection. `rtl` swaps the visual direction in right-to-left text.
     #[expect(
         clippy::fn_params_excessive_bools,
         reason = "mirrors the four modifier flags of a horizontal move: direction, word, extend and rtl"
@@ -348,8 +344,7 @@ impl Query {
         self.head = r.end;
     }
 
-    /// Splice any pending dead accent at the caret so shaping and painting see one string: returns
-    /// `(shown text, caret, selection, highlighted accent range)`.
+    /// Splice any pending dead accent at the caret so shaping and painting see one string: returns `(shown text, caret, selection, highlighted accent range)`.
     pub fn display(&self) -> (String, usize, Range<usize>, Option<Range<usize>>) {
         let Some(accent) = self.accent else {
             return (self.text.clone(), self.head, self.range(), None);

@@ -1,5 +1,4 @@
-//! The wallpaper maths: where a picture goes on one monitor for each of Windows' six position modes. Pure; the pixels are moved by
-//! `rf_win::desktop::render`.
+//! The wallpaper maths: where a picture goes on one monitor for each of Windows' six position modes. Pure; the pixels are moved by `rf_win::desktop::render`.
 //!
 //! Everything is in whole pixels and in the MONITOR's own coordinates (0,0 is the monitor's top-left), because one bitmap is made per
 //! monitor. The monitor and the virtual screen come in virtual-screen coordinates, which are negative left of or above the primary

@@ -2,8 +2,7 @@
 //!
 //! A remote folder travels through Arke as an ordinary `PathBuf` holding its URL, like
 //! `sftp://alice@nas:2222/home/alice`, `https://dav.example.com/files`, `ftp://nas/pub` or
-//! `mtp://pixel-7-3fa2c1/Internal shared storage/DCIM` (a phone: the host is the device's key,
-//! see `arke-remote`'s `mtp.rs`). History, tabs, the
+//! `mtp://pixel-7-3fa2c1/Internal shared storage/DCIM` (a phone: the host is the device's key, see `arke-remote`'s `mtp.rs`). History, tabs, the
 //! sidebar and the directory service then work unchanged; only the few places that take paths
 //! apart (path bar input, parent, breadcrumbs) ask this module first.
 //!
@@ -101,8 +100,7 @@ pub struct RemoteUrl {
 }
 
 /// Whether the path is a remote location (cheap prefix check, no full parse): on a server or a
-/// phone. The answer "no" doesn't mean it is on this PC's disk: for that ask
-/// [`crate::site::off_disk`].
+/// phone. The answer "no" doesn't mean it is on this PC's disk: for that ask [`crate::site::off_disk`].
 pub fn is_remote(path: &Path) -> bool {
     path.to_str().is_some_and(|s| split_scheme(s).is_some())
 }
@@ -122,13 +120,11 @@ pub fn web_address(text: &str) -> Option<RemoteUrl> {
     RemoteUrl::parse_input(text).filter(|url| url.user.is_none())
 }
 
-/// `scheme://rest` -> (scheme, rest). Also accepts `scheme:\\rest`, which is what a URL becomes
-/// after a round trip through Windows path normalization.
+/// `scheme://rest` -> (scheme, rest). Also accepts `scheme:\\rest`, which is what a URL becomes after a round trip through Windows path normalization.
 /// What was typed or pasted as a remote address with a password in it, as File Explorer takes one
 /// (`ftp://user:password@host/dir`, #1169): the address without the password, and the password
 /// (`%XX` escapes decoded). `None` when it names no password. The password is for signing in
-/// this session alone: never part of a path, which shows in the path bar, tabs, history and the
-/// log.
+/// this session alone: never part of a path, which shows in the path bar, tabs, history and the log.
 pub fn split_password(text: &str) -> Option<(String, String)> {
     let text = text.trim().trim_matches('"').trim();
     let (_, rest) = split_scheme(text)?;
@@ -156,8 +152,7 @@ fn split_scheme(s: &str) -> Option<(Scheme, &str)> {
     Some((scheme, rest))
 }
 
-/// Decodes `%XX` escapes; invalid escapes are kept as typed, and text that doesn't decode to
-/// UTF-8 is returned as it came.
+/// Decodes `%XX` escapes; invalid escapes are kept as typed, and text that doesn't decode to UTF-8 is returned as it came.
 fn percent_decode(s: &str) -> String {
     percent_encoding::percent_decode_str(s)
         .decode_utf8()
@@ -188,8 +183,7 @@ fn normalize_path(raw: &str) -> String {
 }
 
 impl RemoteUrl {
-    /// Parses a path that holds a remote URL (canonical or joined with `\`). Names are taken
-    /// literally; `None` for local paths and malformed URLs.
+    /// Parses a path that holds a remote URL (canonical or joined with `\`). Names are taken literally; `None` for local paths and malformed URLs.
     pub fn from_path(path: &Path) -> Option<Self> {
         Self::parse(path.to_str()?, false)
     }
@@ -345,8 +339,7 @@ impl RemoteUrl {
 
 impl fmt::Display for RemoteUrl {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // The root has no trailing slash, so `Path::parent` of a joined child gives back
-        // exactly this form.
+        // The root has no trailing slash, so `Path::parent` of a joined child gives back exactly this form.
         if self.is_root() {
             write!(f, "{}", self.origin())
         } else {

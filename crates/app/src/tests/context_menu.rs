@@ -127,8 +127,7 @@ fn shortcuts_to_folders_open_inside_arke(cx: &mut TestAppContext) {
 }
 
 /// "Open with" › "Choose another app" hands the one selected file to Windows' "Choose another
-/// app" dialog (the one with "Always") off the UI thread. Folders and multi-selections don't
-/// offer "Open with".
+/// app" dialog (the one with "Always") off the UI thread. Folders and multi-selections don't offer "Open with".
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn open_with_opens_choose_another_app_for_one_file(cx: &mut TestAppContext) {
@@ -236,8 +235,7 @@ fn each_files_menu_is_as_built_with_the_layout_stored(cx: &mut TestAppContext) {
 }
 
 /// In cloud folders like OneDrive the menu offers "Always keep on this device" (checked when all
-/// are kept, click again to undo) and "Free up space", run in the background. Not shown outside
-/// cloud folders.
+/// are kept, click again to undo) and "Free up space", run in the background. Not shown outside cloud folders.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn cloud_folders_offer_keep_and_free_up_space(cx: &mut TestAppContext) {
@@ -421,8 +419,7 @@ fn context_menu_items_selection_and_keyboard(cx: &mut TestAppContext) {
         "{labels:?}"
     );
     assert!(labels.contains(&t!("menu.extract_here").into_owned()));
-    // The bottom is a row of icon buttons (like the Windows 11 menu), with "Show more options"
-    // above it.
+    // The bottom is a row of icon buttons (like the Windows 11 menu), with "Show more options" above it.
     let icon_row = format!(
         "[{} {} {} {}]",
         t!("menu.cut"),
@@ -476,21 +473,17 @@ fn context_menu_items_selection_and_keyboard(cx: &mut TestAppContext) {
         shell.clipboard_text.lock().as_deref(),
         Some("\"C:\\c\\a.txt\"\r\n\"C:\\c\\b.txt\"")
     );
-    // "Show more options": the Windows menu is read in the background on open and placed in the
-    // submenu (earlier menus were each read once too).
+    // "Show more options": the Windows menu is read in the background on open and placed in the submenu (earlier menus were each read once too).
     right_click(&view, cx, Some(2));
     let shell_state = |v: &Explorer| v.context_menu.open.as_ref().map(|m| m.shell_state());
     wait_until(cx, &view, "more options loaded", |v| {
         shell_state(v).is_some_and(|(loaded, _)| loaded)
     });
-    // Reads from earlier right-clicks run in the background and may be recorded after this one, so
-    // don't check only the last entry.
+    // Reads from earlier right-clicks run in the background and may be recorded after this one, so don't check only the last entry.
     let wanted = vec![PathBuf::from(r"C:\c\a.txt"), PathBuf::from(r"C:\c\b.txt")];
     assert!(shell.system_menus.lock().contains(&wanted));
     let session = view.update(cx, |v, _| shell_state(v)).unwrap().1.unwrap();
-    // The Windows menu is drawn as an Arke menu: arrow keys enter and leave submenus, and the
-    // choice
-    // is sent back to the background.
+    // The Windows menu is drawn as an Arke menu: arrow keys enter and leave submenus, and the choice is sent back to the background.
     let at = |v: &Explorer, level| {
         v.context_menu
             .open
@@ -544,8 +537,7 @@ fn context_menu_items_selection_and_keyboard(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
 
     // Keyboard: Shift+F10 opens the menu; Down x7 then Enter runs the seventh enabled item (after
-    // "Add to favorites" and "Add to shelf"). Cut, copy, rename and delete are in the icon row,
-    // and the keyboard uses their shortcuts.
+    // "Add to favorites" and "Add to shelf"). Cut, copy, rename and delete are in the icon row, and the keyboard uses their shortcuts.
     *shell.clipboard_text.lock() = None;
     cx.simulate_keystrokes("home down shift-f10");
     assert!(menu_labels(&view, cx).is_some());
@@ -558,8 +550,7 @@ fn context_menu_items_selection_and_keyboard(cx: &mut TestAppContext) {
     assert!(menu_labels(&view, cx).is_none());
 }
 
-/// Items disabled under "Context menu" settings are hidden along with adjacent separators; basic
-/// items stay.
+/// Items disabled under "Context menu" settings are hidden along with adjacent separators; basic items stay.
 #[gpui::test]
 fn hidden_menu_items_leave_the_context_menu(cx: &mut TestAppContext) {
     use crate::settings::SettingsStore;
@@ -618,8 +609,7 @@ fn hidden_menu_items_leave_the_context_menu(cx: &mut TestAppContext) {
     assert!(!zip.iter().any(|l| extract.contains(l)), "{zip:?}");
 }
 
-/// User-added apps appear in a file's "Open with" submenu, by name (#821), and in a folder's menu
-/// as "Open with <app>" rows; they disappear once removed.
+/// User-added apps appear in a file's "Open with" submenu, by name (#821), and in a folder's menu as "Open with <app>" rows; they disappear once removed.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn custom_open_with_programs_show_in_the_menu(cx: &mut TestAppContext) {
@@ -670,8 +660,7 @@ fn custom_open_with_programs_show_in_the_menu(cx: &mut TestAppContext) {
 
 /// #821: a file's "Open with" is a submenu, as in File Explorer, opened with its access key: the
 /// apps Windows offers for the type, read only once it opens (never for a menu that doesn't open
-/// it), then "Choose another app". The keyboard lands on the first app, and Enter opens the
-/// file with it, off the UI thread.
+/// it), then "Choose another app". The keyboard lands on the first app, and Enter opens the file with it, off the UI thread.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn open_with_lists_the_types_apps_when_it_opens(cx: &mut TestAppContext) {

@@ -1,7 +1,6 @@
 //! GPUI tests: an item looks the same whatever view draws it. One table of items (hidden,
 //! protected, dot name, cut, shortcut, link, folder with an icon of its own, known folder, each
-//! cloud state, long name, program) goes through every view, and each draws the same marks of
-//! them (`explorer/view/decor.rs`).
+//! cloud state, long name, program) goes through every view, and each draws the same marks of them (`explorer/view/decor.rs`).
 
 use std::collections::BTreeSet;
 
@@ -32,8 +31,7 @@ struct Room {
     tooltip: bool,
 }
 
-/// Every item of the table: its entry, its name as shown while extensions are hidden, and its
-/// marks, those a view may have no room for included.
+/// Every item of the table: its entry, its name as shown while extensions are hidden, and its marks, those a view may have no room for included.
 fn table() -> Vec<(Entry, String, &'static [&'static str])> {
     let folder = |name: &str, attributes| Entry::new(name, EntryKind::Dir, 0, None, attributes);
     let file = |name: &str, attributes| Entry::new(name, EntryKind::File, 1, None, attributes);
@@ -146,8 +144,7 @@ fn change_settings(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings)) {
     cx.run_until_parked();
 }
 
-/// The table's folder in Details, with everything hidden shown, extensions hidden, its cloud
-/// states read and one item cut.
+/// The table's folder in Details, with everything hidden shown, extensions hidden, its cloud states read and one item cut.
 fn open(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext) {
     let fs = FakeFs::new();
     fs.insert_dir(DIR, table().into_iter().map(|(entry, ..)| entry).collect());
@@ -202,8 +199,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext) {
     (view, cx)
 }
 
-/// Draws until every item of the table wears its marks (icons load in the background), or fails
-/// naming the items that don't.
+/// Draws until every item of the table wears its marks (icons load in the background), or fails naming the items that don't.
 fn draws_the_table(cx: &mut VisualTestContext, room: Room) {
     let want = expected(room);
     let deadline = Instant::now() + Duration::from_secs(12);
@@ -296,8 +292,7 @@ fn search_results_draw_every_mark(cx: &mut TestAppContext) {
 }
 
 /// A hit from a folder below the one shown: no sync state was read for it, so it says it is
-/// online-only, which its attributes tell, and nothing else (a plain file there may not be synced
-/// at all).
+/// online-only, which its attributes tell, and nothing else (a plain file there may not be synced at all).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_hit_from_another_folder_says_only_that_it_is_online(cx: &mut TestAppContext) {
@@ -345,8 +340,7 @@ fn cloud_of(frame: &drawn::Drawn, name: &str) -> Vec<String> {
         .collect()
 }
 
-/// The Size column of the results shows a folder's size that is known already: the list worked it
-/// out before the search. None is walked for a hit.
+/// The Size column of the results shows a folder's size that is known already: the list worked it out before the search. None is walked for a hit.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn search_results_show_the_folder_sizes_known(cx: &mut TestAppContext) {
@@ -410,8 +404,7 @@ fn search_results_have_check_boxes(cx: &mut TestAppContext) {
     assert_eq!(selected(cx), 0, "and none");
 }
 
-/// The column view's current column, and the parent column beside it once inside one of the
-/// folders. The parent's cloud states aren't read, so it shows none.
+/// The column view's current column, and the parent column beside it once inside one of the folders. The parent's cloud states aren't read, so it shows none.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn both_columns_draw_every_mark(cx: &mut TestAppContext) {
@@ -604,8 +597,7 @@ fn the_words_searched_for_are_marked_in_every_view(cx: &mut TestAppContext) {
 }
 
 /// Marked is what the name shows of the words: nothing of a hidden extension, the characters a
-/// word spells in pinyin, each of several words; a word left out (`!`) or a condition marks
-/// nothing.
+/// word spells in pinyin, each of several words; a word left out (`!`) or a condition marks nothing.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn only_what_is_shown_of_the_words_is_marked(cx: &mut TestAppContext) {

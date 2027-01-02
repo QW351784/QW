@@ -1,5 +1,4 @@
-//! Moving in an open menu: the arrow keys and access keys, hovering and clicking the rows that
-//! open submenus, and closing it.
+//! Moving in an open menu: the arrow keys and access keys, hovering and clicking the rows that open submenus, and closing it.
 
 use std::time::Duration;
 
@@ -15,8 +14,7 @@ use crate::explorer::Explorer;
 /// close it. The sort flyout's submenus wait as long (`explorer/sortopts.rs`).
 pub(in crate::explorer) const SUBMENU_DELAY: Duration = Duration::from_millis(180);
 
-/// How far (physical pixels) the pointer may drift from where a menu opened and still count as
-/// resting there.
+/// How far (physical pixels) the pointer may drift from where a menu opened and still count as resting there.
 const SPAWN_SLACK: i32 = 2;
 
 impl Explorer {
@@ -26,8 +24,7 @@ impl Explorer {
     /// bottom, Down from the last row enters it, and Up from the first row comes round to the
     /// last row, "More options"; at the top, it is mirrored: Up from the first row enters it, and
     /// Down from the last row comes round to the first. Either way Down from the icon row goes
-    /// to the first row and Up from it to the last, so from it the keys reach the rows they
-    /// reached before it could be reached.
+    /// to the first row and Up from it to the last, so from it the keys reach the rows they reached before it could be reached.
     fn move_highlight(&mut self, forward: bool, cx: &mut Context<Self>) {
         let Some(menu) = self.context_menu.open.as_mut() else {
             return;
@@ -75,8 +72,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Left and Right on the icon row: the button beside, not past its ends. `false` when the
-    /// highlight isn't on the icon row.
+    /// Left and Right on the icon row: the button beside, not past its ends. `false` when the highlight isn't on the icon row.
     fn step_action(&mut self, forward: bool, cx: &mut Context<Self>) -> bool {
         let Some(menu) = self.context_menu.open.as_mut() else {
             return false;
@@ -178,16 +174,14 @@ impl Explorer {
         }
     }
 
-    /// Right: opens the highlighted submenu and selects its first item; on the icon row, the
-    /// next button.
+    /// Right: opens the highlighted submenu and selects its first item; on the icon row, the next button.
     pub(super) fn menu_right(&mut self, _: &MenuRight, _: &mut Window, cx: &mut Context<Self>) {
         if !self.step_action(true, cx) {
             self.enter_submenu(cx);
         }
     }
 
-    /// Left: closes the innermost submenu and returns to the row that opened it; on the icon row,
-    /// the button before.
+    /// Left: closes the innermost submenu and returns to the row that opened it; on the icon row, the button before.
     pub(super) fn menu_left(&mut self, _: &MenuLeft, window: &mut Window, cx: &mut Context<Self>) {
         if self.step_action(false, cx) || self.leave_side_menu(window, cx) {
             return;
@@ -246,8 +240,7 @@ impl Explorer {
     }
 
     /// Enter: opens the highlighted submenu or runs the highlighted row. On one that can't be
-    /// picked (greyed while the highlight was on it) nothing happens and the menu stays, as a
-    /// click on it does; with no row highlighted the menu closes.
+    /// picked (greyed while the highlight was on it) nothing happens and the menu stays, as a click on it does; with no row highlighted the menu closes.
     pub(super) fn menu_confirm(
         &mut self,
         _: &MenuConfirm,
@@ -292,8 +285,7 @@ impl Explorer {
         self.close_menu(window, cx);
     }
 
-    /// Dismiss the menu (Escape, clicking outside): it fades out. Running a command closes it
-    /// instantly instead (`run_menu_command`).
+    /// Dismiss the menu (Escape, clicking outside): it fades out. Running a command closes it instantly instead (`run_menu_command`).
     pub(super) fn close_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.release_shell_menu();
         // A drop whose menu closed without an answer is cancelled.
@@ -314,8 +306,7 @@ impl Explorer {
         }
     }
 
-    /// Takes the menu's Windows menus (whole and single extensions) out of it, to be released,
-    /// except session `keep`, which is about to run a command.
+    /// Takes the menu's Windows menus (whole and single extensions) out of it, to be released, except session `keep`, which is about to run a command.
     pub(super) fn take_shell_menus_but(&mut self, keep: Option<u64>) -> Vec<u64> {
         let Some(menu) = self.context_menu.open.as_mut() else {
             return Vec::new();
@@ -374,8 +365,7 @@ impl Explorer {
                     menu.highlighted = None;
                     menu.keyboard = false;
                     this.ensure_shell_menu();
-                    // A submenu filled only when opened is asked for now, as it opens, not for
-                    // every row the pointer passes over on its way: each fill holds up the
+                    // A submenu filled only when opened is asked for now, as it opens, not for every row the pointer passes over on its way: each fill holds up the
                     // Windows menu for a while.
                     if submenu {
                         this.fill_lazy_submenu(level, ix);

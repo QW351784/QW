@@ -1,7 +1,6 @@
 //! Notification area icon (resident mode only).
 //!
-//! With its last window closed Arke keeps running in the background; without an icon there's no
-//! sign of it and no way to bring it back or quit.
+//! With its last window closed Arke keeps running in the background; without an icon there's no sign of it and no way to bring it back or quit.
 //! - Left click opens a new window. Right click shows a small menu (new window, quit Arke).
 //! - The icon is the exe's own resource (id 1); no separate file.
 //! - Re-added automatically when Explorer restarts (taskbar recreated).
@@ -10,8 +9,7 @@
 //!   there for as long as the notification.
 //!
 //! A hidden message-only window on the UI thread receives notifications; actions are queued for the
-//! gpui side, since the window procedure has no gpui `cx`. Touches only its own window and the
-//! notification area, no registry.
+//! gpui side, since the window procedure has no gpui `cx`. Touches only its own window and the notification area, no registry.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
@@ -88,8 +86,7 @@ pub fn install(
     Some(rx)
 }
 
-/// Show or hide the icon (the setting can turn it off). No-op if already in that state. Call on the
-/// UI thread.
+/// Show or hide the icon (the setting can turn it off). No-op if already in that state. Call on the UI thread.
 pub fn set_visible(visible: bool) -> bool {
     let there = WINDOW.load(Ordering::Relaxed) != 0;
     let shown = there && !FOR_NOTICE.load(Ordering::Relaxed);
@@ -110,8 +107,7 @@ pub fn set_visible(visible: bool) -> bool {
 
 /// Shows a Windows notification, which brings Arke's window back when clicked
 /// ([`TrayCommand::Open`]); Windows' own settings say whether it shows and makes a sound. Nothing
-/// without the icon's commands ([`install`]). Call on the UI thread, which doesn't wait for the
-/// taskbar.
+/// without the icon's commands ([`install`]). Call on the UI thread, which doesn't wait for the taskbar.
 pub fn notify(title: &str, text: &str) {
     if COMMANDS.get().is_none() {
         return;
@@ -147,8 +143,7 @@ pub fn notify(title: &str, text: &str) {
     });
 }
 
-/// `text` into a fixed field, NUL-terminated: cut short at a whole character, with an ellipsis, if
-/// it is too long.
+/// `text` into a fixed field, NUL-terminated: cut short at a whole character, with an ellipsis, if it is too long.
 fn fill(field: &mut [u16], text: &str) {
     let room = field.len() - 1;
     let fits = text.encode_utf16().count() <= room;
@@ -180,8 +175,7 @@ fn make_window() -> Option<HWND> {
     };
     // Its result is ignored: registering again (the icon shown a second time) fails harmlessly,
     // and a class that really is missing makes CreateWindowExW fail below.
-    // SAFETY: on the UI thread; the class struct is fully initialized and the window procedure is
-    // a 'static fn.
+    // SAFETY: on the UI thread; the class struct is fully initialized and the window procedure is a 'static fn.
     unsafe { RegisterClassW(&raw const class) };
     // SAFETY: the name is a NUL-terminated literal.
     let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
@@ -231,13 +225,11 @@ pub fn remove() {
     }
     let hwnd = HWND(raw as *mut _);
     let data = icon_data(hwnd);
-    // Ignored: the icon is going away (setting turned off, or Arke quitting); if the shell still
-    // has it, it goes once the window does.
+    // Ignored: the icon is going away (setting turned off, or Arke quitting); if the shell still has it, it goes once the window does.
     // SAFETY: data describes the icon we added, on a window we created.
     let _ = unsafe { Shell_NotifyIconW(NIM_DELETE, &raw const data) };
     crate::windows::app_id::forget_window(raw);
-    // Ignored: nothing to do if it fails; the window ends with the process.
-    // SAFETY: a window we created, on the thread that created it.
+    // Ignored: nothing to do if it fails; the window ends with the process. SAFETY: a window we created, on the thread that created it.
     let _ = unsafe { DestroyWindow(hwnd) };
 }
 
@@ -254,16 +246,14 @@ fn add_icon(hwnd: HWND) -> bool {
     let mut data = icon_data(hwnd);
     data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     data.uCallbackMessage = WM_TRAY;
-    // Request the notification area size directly (16px at 100%); LoadIconW returns 32px and system
-    // downscaling blurs it.
+    // Request the notification area size directly (16px at 100%); LoadIconW returns 32px and system downscaling blurs it.
     // SAFETY: no pointers; it only reads a system metric.
     let size = unsafe { GetSystemMetrics(SM_CXSMICON) };
     // SAFETY: the module handle of this exe; nothing is passed.
     let module = unsafe { GetModuleHandleW(None) }.ok();
     // Resource id 1 is the icon arke.rc compiles into the exe; MAKEINTRESOURCE passes the id as
     // a pointer. LoadImageW without LR_SHARED makes a new icon each time (every re-add after an
-    // Explorer restart too), so it is owned here; the shell keeps its own copy on NIM_ADD, so
-    // it is destroyed once that call returns.
+    // Explorer restart too), so it is owned here; the shell keeps its own copy on NIM_ADD, so it is destroyed once that call returns.
     let loaded = module.and_then(|module| {
         // SAFETY: as above; module is this exe.
         let image = unsafe {
@@ -277,8 +267,7 @@ fn add_icon(hwnd: HWND) -> bool {
             )
         };
         image.ok().map(|h| {
-            // SAFETY: a new icon from LoadImageW (not LR_SHARED) that only this function holds;
-            // destroyed on drop.
+            // SAFETY: a new icon from LoadImageW (not LR_SHARED) that only this function holds; destroyed on drop.
             unsafe { Owned::new(HICON(h.0)) }
         })
     });
@@ -325,8 +314,7 @@ fn show_menu(hwnd: HWND) {
     };
     // SAFETY: the menu was just created and only this function holds it; destroyed on drop.
     let menu = unsafe { Owned::new(menu) };
-    // The AppendMenuW results below are ignored: an item that can't be added is missing from the
-    // menu, and the rest still works.
+    // The AppendMenuW results below are ignored: an item that can't be added is missing from the menu, and the rest still works.
     if let Some(update) = &update {
         // SAFETY: the menu is ours; the string outlives the call.
         let _ = unsafe { AppendMenuW(*menu, MF_STRING, MENU_UPDATE, PCWSTR(update.as_ptr())) };
@@ -354,11 +342,9 @@ fn show_menu(hwnd: HWND) {
     // SAFETY: the menu is ours; the string outlives the call.
     let _ = unsafe { AppendMenuW(*menu, MF_STRING, MENU_QUIT, PCWSTR(quit.as_ptr())) };
     let mut at = POINT::default();
-    // Ignored: without the cursor position the menu opens at the screen's corner.
-    // SAFETY: at is a valid out pointer.
+    // Ignored: without the cursor position the menu opens at the screen's corner. SAFETY: at is a valid out pointer.
     let _ = unsafe { GetCursorPos(&raw mut at) };
-    // SetForegroundWindow makes the menu close on outside clicks. Ignored: when refused, the menu
-    // still works, it only stays open until Escape or a choice.
+    // SetForegroundWindow makes the menu close on outside clicks. Ignored: when refused, the menu still works, it only stays open until Escape or a choice.
     // SAFETY: a window we created.
     let _ = unsafe { SetForegroundWindow(hwnd) };
     // SAFETY: the menu is ours and the window is ours; the call returns once the menu closes.

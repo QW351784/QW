@@ -3,8 +3,7 @@
 //! reaches a running Arke, [`ColdStart`] at a start, before there is an app. The first pane on that
 //! folder takes the listing over ([`take`]); one that nobody took ends with [`end`].
 //!
-//! Only for folders on this PC: a share, a server or a place in an archive is listed once its pane
-//! asks, as before.
+//! Only for folders on this PC: a share, a server or a place in an archive is listed once its pane asks, as before.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -156,8 +155,7 @@ impl Explorer {
     }
 
     /// Before the window's first frame: if the whole folder is listed by now, that frame has the
-    /// list. Anything else (a folder still being read, one that is gone, a file) goes on after
-    /// it, as ever.
+    /// list. Anything else (a folder still being read, one that is gone, a file) goes on after it, as ever.
     pub(crate) fn list_in_first_frame(&mut self, cx: &mut Context<Self>) {
         if self.dir_service.listed_ahead() {
             self.take_ahead(cx);

@@ -1,5 +1,4 @@
-//! Cloud sync states of the current folder's items (syncing, not synced), for the badges after the
-//! names.
+//! Cloud sync states of the current folder's items (syncing, not synced), for the badges after the names.
 //!
 //! - Read on a background thread once the listing completes, and again when it changes (the sync
 //!   client updates attributes as files finish, which the watcher reports), at most every
@@ -37,8 +36,7 @@ use crate::shell::{CloudScan, Shell};
 const RESCAN_GAP: Duration = Duration::from_millis(500);
 /// How often the items found uploading are read again (#619). The sync client's last change
 /// notice can come just before an item reads as synced, with nothing after it, so the arrows
-/// would stay; reading only the uploading items, only while there are any, costs nothing
-/// otherwise.
+/// would stay; reading only the uploading items, only while there are any, costs nothing otherwise.
 const PENDING_POLL: Duration = Duration::from_secs(3);
 /// Folders whose last states are kept for going back.
 const CACHED_FOLDERS: usize = 32;
@@ -70,8 +68,7 @@ pub(crate) struct CloudStates {
     /// The shell's announcement of the current folder; dropping it ends the announcement.
     visit: Option<VisitGuard>,
     recheck: Recheck,
-    /// Hints since the last recheck log line that found one running (merged into its follow-up)
-    /// or the list not ready (waiting for it).
+    /// Hints since the last recheck log line that found one running (merged into its follow-up) or the list not ready (waiting for it).
     hints_merged: u32,
     hints_waiting: u32,
     /// What the last scan of the current folder found, before items still uploading are added.
@@ -87,8 +84,7 @@ type Item = (Arc<str>, bool);
 /// over (or lists as a plain file) has no state; File Explorer shows arrows for both, from
 /// `System.StorageProviderState`, one property read per item. So only drawn items are read, on a
 /// background thread, once per visit and again after every scan or recheck of the folder (an
-/// upload starts or ends without the folder's own state changing); the ones found pending are
-/// also read again while scrolled out of view.
+/// upload starts or ends without the folder's own state changing); the ones found pending are also read again while scrolled out of view.
 #[derive(Default)]
 struct ProviderReads {
     /// Read, or being read.
@@ -107,8 +103,7 @@ struct ProviderReads {
 
 impl ProviderReads {
     /// Items among rows `range` of `entries` that were not asked for since the last scan: folders
-    /// and files. Links, hidden and system items, and online-only items (which can't be
-    /// uploading) are never read.
+    /// and files. Links, hidden and system items, and online-only items (which can't be uploading) are never read.
     fn unread(&self, entries: &[Entry], range: std::ops::Range<usize>) -> Vec<Item> {
         let end = range.end.min(entries.len());
         entries
@@ -139,8 +134,7 @@ impl ProviderReads {
             .collect()
     }
 
-    /// `items` are to be read (`again`: even if read before). Returns the ones to start reading
-    /// now; while a read runs they wait for it.
+    /// `items` are to be read (`again`: even if read before). Returns the ones to start reading now; while a read runs they wait for it.
     fn ask(&mut self, items: Vec<Item>, again: bool) -> Option<Vec<Item>> {
         let items: Vec<Item> = items
             .into_iter()
@@ -158,8 +152,7 @@ impl ProviderReads {
         Some(items)
     }
 
-    /// A read of `checked` `found` these states. Returns what was asked for meanwhile, to read
-    /// next.
+    /// A read of `checked` `found` these states. Returns what was asked for meanwhile, to read next.
     fn finished(&mut self, checked: &[Item], found: &[(Arc<str>, CloudSync)]) -> Option<Vec<Item>> {
         let found: HashMap<&Arc<str>, CloudSync> = found.iter().map(|(n, s)| (n, *s)).collect();
         for (name, folder) in checked {
@@ -183,8 +176,7 @@ impl ProviderReads {
     }
 }
 
-/// `scanned` states plus what was `read` of single items: the ones still uploading show as
-/// syncing, folders holding something online-only as online-only.
+/// `scanned` states plus what was `read` of single items: the ones still uploading show as syncing, folders holding something online-only as online-only.
 fn with_read(scanned: &States, read: &ProviderReads) -> States {
     if read.pending.is_empty() && read.online.is_empty() {
         return Arc::clone(scanned);
@@ -196,8 +188,7 @@ fn with_read(scanned: &States, read: &ProviderReads) -> States {
     Arc::new(states)
 }
 
-/// What a listing of a cloud folder holds, for the log: how many items are online-only, local
-/// placeholders, or plain (not taken over by the sync client).
+/// What a listing of a cloud folder holds, for the log: how many items are online-only, local placeholders, or plain (not taken over by the sync client).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct CloudCounts {
     items: usize,
@@ -243,8 +234,7 @@ impl std::fmt::Display for CloudCounts {
 }
 
 /// When the shell is told what a pane shows: from the first scan that finds the folder inside a
-/// sync root until the pane shows another folder (or goes away, see [`VisitGuard`]). Refreshes and
-/// later scans of the same folder change nothing.
+/// sync root until the pane shows another folder (or goes away, see [`VisitGuard`]). Refreshes and later scans of the same folder change nothing.
 #[derive(Default)]
 struct VisitRule {
     /// The current folder's first scan hasn't come back yet.
@@ -273,8 +263,7 @@ impl VisitRule {
     }
 }
 
-/// Ends the pane's announcement when dropped: when the pane shows another folder, or closes (with
-/// its window, too).
+/// Ends the pane's announcement when dropped: when the pane shows another folder, or closes (with its window, too).
 struct VisitGuard {
     shell: Arc<dyn Shell>,
     slot: u64,
@@ -287,8 +276,7 @@ impl Drop for VisitGuard {
 }
 
 /// Listing the folder again after a hint that its items changed: one listing at a time, and
-/// one more after it for hints that came meanwhile, however many. While the list isn't ready (a
-/// listing or navigation is running) the request waits for it.
+/// one more after it for hints that came meanwhile, however many. While the list isn't ready (a listing or navigation is running) the request waits for it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Recheck {
     #[default]
@@ -330,8 +318,7 @@ impl Recheck {
     }
 
     /// The running listing found items came or went, but the list can't take that from it (it
-    /// changed meanwhile, or a listing is running): one more after it, against the list as it is
-    /// then, so the change isn't lost.
+    /// changed meanwhile, or a listing is running): one more after it, against the list as it is then, so the change isn't lost.
     const fn rerun(&mut self) {
         if let Self::Running { .. } = *self {
             *self = Self::Running { again: true };
@@ -468,8 +455,7 @@ impl Explorer {
                 .collect();
             let mut scan = shell.cloud_scan(&path, &items);
             if scan.sync_root {
-                // What the attributes call not synced, checked with the items themselves: a
-                // placeholder can list as a plain item (#319).
+                // What the attributes call not synced, checked with the items themselves: a placeholder can list as a plain item (#319).
                 let plain = unsynced_by_attributes(&entries);
                 let (not_synced, syncing) = if plain.is_empty() {
                     (plain, Vec::new())
@@ -542,8 +528,7 @@ impl Explorer {
 
     /// The rows `range` of `entries` are drawn: folders among them, and files found not synced,
     /// whose upload state wasn't read yet are read on a background thread, only inside a sync
-    /// root (#619). Nothing is read for rows scrolled past or outside one, and nothing here waits
-    /// for the read.
+    /// root (#619). Nothing is read for rows scrolled past or outside one, and nothing here waits for the read.
     pub(super) fn cloud_items_shown(
         &self,
         entries: &[Entry],
@@ -572,8 +557,7 @@ impl Explorer {
         }
     }
 
-    /// Starts reading the upload state of `items` (of the current folder) unless a read is
-    /// running, in which case they follow it.
+    /// Starts reading the upload state of `items` (of the current folder) unless a read is running, in which case they follow it.
     fn read_cloud_items(&mut self, items: Vec<Item>, again: bool) {
         let Some(dir) = self.cloud.dir.clone() else {
             return;
@@ -733,8 +717,7 @@ impl Explorer {
         });
     }
 
-    /// A recheck finished: reload when items came or went, and run the next one if hints came
-    /// meanwhile. One log line says what it found and did.
+    /// A recheck finished: reload when items came or went, and run the next one if hints came meanwhile. One log line says what it found and did.
     pub(super) fn cloud_rechecked(
         &mut self,
         dir: &Path,
@@ -832,8 +815,7 @@ const fn recheck_action(changed: bool, list: ListState) -> RecheckAction {
 }
 
 /// Whether listing a folder again found items come or go compared with `shown` (names and kinds;
-/// changes to items already shown come through the watcher). `false` when the listing failed part
-/// way: nothing to act on.
+/// changes to items already shown come through the watcher). `false` when the listing failed part way: nothing to act on.
 fn items_changed(
     shown: &[Entry],
     listed: impl IntoIterator<Item = io::Result<Entry>>,
@@ -917,8 +899,7 @@ mod tests {
         assert!(rule.scanned(true), "coming back announces again");
     }
 
-    /// One listing at a time; hints meanwhile make exactly one more; hints while the list isn't
-    /// ready wait for it.
+    /// One listing at a time; hints meanwhile make exactly one more; hints while the list isn't ready wait for it.
     #[test]
     fn rechecks_run_one_at_a_time() {
         let mut r = Recheck::default();
@@ -1019,8 +1000,7 @@ mod tests {
         assert_eq!(reads.unread(&rows, 0..3), first);
     }
 
-    /// Plain files in a sync root are read; links, hidden and system items and online-only
-    /// items are not.
+    /// Plain files in a sync root are read; links, hidden and system items and online-only items are not.
     #[test]
     fn plain_files_are_read_but_not_hidden_or_online_only_ones() {
         let rows = [
@@ -1120,8 +1100,7 @@ mod tests {
         ));
     }
 
-    /// A folder holding something online-only shows so until a read says otherwise, and isn't
-    /// read again and again meanwhile.
+    /// A folder holding something online-only shows so until a read says otherwise, and isn't read again and again meanwhile.
     #[test]
     fn a_folder_holding_something_online_only_shows_so() {
         let mut reads = ProviderReads::default();

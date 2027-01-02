@@ -69,8 +69,7 @@ fn inline_rename_validates_names(cx: &mut TestAppContext) {
     );
 }
 
-/// Tab in the rename box commits and renames the next item, Shift+Tab the previous one, in the
-/// order shown (#310).
+/// Tab in the rename box commits and renames the next item, Shift+Tab the previous one, in the order shown (#310).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_in_the_rename_box_moves_to_the_next_item(cx: &mut TestAppContext) {
@@ -151,8 +150,7 @@ fn tab_in_the_rename_box_moves_to_the_next_item(cx: &mut TestAppContext) {
         ]
     );
 
-    // Shift+Tab goes back through the list as shown now (a2, b2, c2), and at the first
-    // item it only commits. Nothing is typed, so no more renames.
+    // Shift+Tab goes back through the list as shown now (a2, b2, c2), and at the first item it only commits. Nothing is typed, so no more renames.
     cx.simulate_keystrokes("end f2");
     assert_eq!(
         view.update(cx, |v, _| renaming(v)).as_deref(),
@@ -265,8 +263,7 @@ fn a_new_folder_shows_without_a_change_notice(cx: &mut TestAppContext) {
 }
 
 /// Multi-item rename: items keep their extensions and are sent as one operation. A folder, a
-/// .jpg and a .png can all take the name, so none is numbered, as in File Explorer (#1173); the
-/// numbering itself is `ops::batch_names`'s test.
+/// .jpg and a .png can all take the name, so none is numbered, as in File Explorer (#1173); the numbering itself is `ops::batch_names`'s test.
 #[gpui::test]
 fn renaming_several_items_names_them_all(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -304,8 +301,7 @@ fn renaming_several_items_names_them_all(cx: &mut TestAppContext) {
 }
 
 /// #89: a slow second click on the name of the only selected item renames it once the
-/// double-click time has passed, like Explorer. Not a double-click, a click beside the name, a
-/// key in between, or the click that selects.
+/// double-click time has passed, like Explorer. Not a double-click, a click beside the name, a key in between, or the click that selects.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn slow_second_click_on_the_name_renames(cx: &mut TestAppContext) {
@@ -502,8 +498,7 @@ fn click_to_rename_not_in_search_results(cx: &mut TestAppContext) {
 
 /// A name longer than any folder can hold (256 characters pasted into the box, #645) is cut to
 /// the 255 that fit as it goes in, as in File Explorer's rename box, so the rename goes ahead.
-/// In a folder whose path is past `MAX_PATH`, the rename and an open are handed the whole path,
-/// nothing of it cut: the file opens with its extension.
+/// In a folder whose path is past `MAX_PATH`, the rename and an open are handed the whole path, nothing of it cut: the file opens with its extension.
 #[gpui::test]
 fn a_name_past_the_limit_is_cut_to_fit_and_long_paths_stay_whole(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -562,8 +557,7 @@ fn clicking_another_item_while_renaming_selects_it(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(view.update(cx, |v, _| selected_names(v)), ["a.txt"]);
     // The click takes the keyboard from the box, which commits the rename in the app; the test
-    // window sends no blur, so the box is given the keys back to commit with Enter instead, with
-    // the selection left as the click made it.
+    // window sends no blur, so the box is given the keys back to commit with Enter instead, with the selection left as the click made it.
     cx.update(|window, cx| {
         let input = view.update(cx, |v, cx| {
             v.renaming
@@ -746,8 +740,7 @@ fn folders_and_extensionless_files_keep_their_whole_name_when_hidden(cx: &mut Te
     }
 }
 
-/// A file made by "New file" while extensions are hidden is named by its stem alone, and the
-/// extension is put back.
+/// A file made by "New file" while extensions are hidden is named by its stem alone, and the extension is put back.
 #[gpui::test]
 fn a_new_file_is_named_by_its_stem_when_extensions_are_hidden(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());

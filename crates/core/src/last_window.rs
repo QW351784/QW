@@ -16,8 +16,7 @@ pub enum Next {
     Quit,
 }
 
-/// The decision from facts only. The switcher preview is shown once and never keeps the process
-/// in the notification area.
+/// The decision from facts only. The switcher preview is shown once and never keeps the process in the notification area.
 #[must_use]
 #[expect(
     clippy::fn_params_excessive_bools,

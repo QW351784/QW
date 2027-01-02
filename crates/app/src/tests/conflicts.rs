@@ -1,7 +1,6 @@
 //! GPUI tests: the name conflict dialog of copies and moves (`explorer/conflicts.rs`,
 //! `explorer/conflict_dialog.rs`). The fake shell stands in for the copy engine and records what
-//! it was handed; the engine's own part (nothing asks, a late name is refused) is tested in
-//! `windows/fileops.rs`.
+//! it was handed; the engine's own part (nothing asks, a late name is refused) is tested in `windows/fileops.rs`.
 
 use super::*;
 use crate::explorer::Choice;
@@ -194,8 +193,7 @@ fn apply_to_all_and_escape_runs_nothing(cx: &mut TestAppContext) {
     assert!(shell.unsettled.lock().is_empty());
 }
 
-/// A copy into the item's own folder keeps both without asking (the system names the copy); a
-/// move into its own folder does nothing. Neither asks.
+/// A copy into the item's own folder keeps both without asking (the system names the copy); a move into its own folder does nothing. Neither asks.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn own_folder_copies_keep_both_and_moves_do_nothing(cx: &mut TestAppContext) {
@@ -223,8 +221,7 @@ fn own_folder_copies_keep_both_and_moves_do_nothing(cx: &mut TestAppContext) {
     assert!(shell.unsettled.lock().is_empty());
 }
 
-/// Thousands of conflicts open at once and stay smooth: only the rows in view are drawn, End
-/// reaches the last one, and every one gets a name of its own.
+/// Thousands of conflicts open at once and stay smooth: only the rows in view are drawn, End reaches the last one, and every one gets a name of its own.
 #[gpui::test]
 fn thousands_of_conflicts_draw_only_what_is_in_view(cx: &mut TestAppContext) {
     const COUNT: usize = 3_000;
@@ -342,8 +339,7 @@ fn cancelling_the_job_closes_its_question(cx: &mut TestAppContext) {
 
 /// A folder pasted onto a copy of itself with 1,500 files, half of them there already (#642):
 /// one question lists every taken name, "Replace all" covers every one of them, and the paste
-/// runs with each item landing as chosen and its job finishing. Pasted again, Skip all leaves
-/// only the free ones. Nothing waits past the test's time.
+/// runs with each item landing as chosen and its job finishing. Pasted again, Skip all leaves only the free ones. Nothing waits past the test's time.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_large_conflicting_paste_asks_once_and_applies_to_all(cx: &mut TestAppContext) {

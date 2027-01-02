@@ -36,8 +36,7 @@ fn a_first_build_is_searchable_before_it_ends() {
     assert_eq!(found(&svc, "late"), [r"C:\slow\late.txt"]);
 }
 
-/// With `incremental`, a rewalk lists again only folders that may have changed; one the user
-/// asks for lists everything.
+/// With `incremental`, a rewalk lists again only folders that may have changed; one the user asks for lists everything.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn incremental_rebuilds_list_only_changed_folders() {
@@ -88,8 +87,7 @@ fn an_offline_share_keeps_its_index() {
     assert_eq!(found(&svc, "plan"), [r"\\nas\s\docs\plan.txt"]);
 }
 
-/// Rewalks are incremental, but at least once a week a full walk catches what they can't
-/// see (files changed in place in folders taken over).
+/// Rewalks are incremental, but at least once a week a full walk catches what they can't see (files changed in place in folders taken over).
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn incremental_rewalks_still_walk_fully_every_week() {
@@ -109,8 +107,7 @@ fn incremental_rewalks_still_walk_fully_every_week() {
 }
 
 /// Skip build folders: `node_modules` and Rust `target` are not entered (the folder itself is
-/// findable); a `target` without `Cargo.toml` is indexed normally. Watch events inside are
-/// ignored.
+/// findable); a `target` without `Cargo.toml` is indexed normally. Watch events inside are ignored.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn skips_build_folders_when_asked() {
@@ -291,8 +288,7 @@ fn exclusion_rules_compare_paths_loosely() {
     assert_ne!(rules.fingerprint(), 0);
 }
 
-/// Tight resources (`can_build` says no): no walk, status shows deferred; catches up once
-/// allowed.
+/// Tight resources (`can_build` says no): no walk, status shows deferred; catches up once allowed.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn defers_building_while_resources_are_tight() {
@@ -395,8 +391,7 @@ fn a_rebuild_past_its_memory_budget_keeps_the_index() {
     wait("first build", || ready(&svc));
     let items = svc.shared.index.read().as_ref().map(|i| i.len());
     fs.add_file(me, "new.txt", 1);
-    // SAFETY: nextest runs each test in a process of its own, and this one reads the variable
-    // only on the rebuild it starts next.
+    // SAFETY: nextest runs each test in a process of its own, and this one reads the variable only on the rebuild it starts next.
     unsafe { std::env::set_var("ARKE_INDEX_BUDGET_MB", "1") };
     svc.rebuild();
     wait("let go and scheduled again", || {
@@ -414,8 +409,7 @@ fn a_rebuild_past_its_memory_budget_keeps_the_index() {
 }
 
 /// Every rebuild carries its reason (it goes into the log line): first build, too many
-/// changes at once, asked for, settings changed. Too many changes since the build no longer
-/// rebuild: they are folded into the index without walking.
+/// changes at once, asked for, settings changed. Too many changes since the build no longer rebuild: they are folded into the index without walking.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn rebuilds_say_why() {
@@ -435,8 +429,7 @@ fn rebuilds_say_why() {
         wait("first build", || ready(&svc));
         assert_eq!(svc.last_rebuild(), Some(Rebuild::NoIndex));
 
-        // Changes trickle in until the overlay holds more than OVERLAY_MAX records: merged,
-        // not walked again.
+        // Changes trickle in until the overlay holds more than OVERLAY_MAX records: merged, not walked again.
         let walked = fs.read_dir_calls();
         for i in 0..=OVERLAY_MAX {
             let name = format!("note-{i}.txt");

@@ -1,18 +1,15 @@
 //! Selecting a preview's text with the mouse and copying it (#273): plain text and code,
-//! Markdown, and the text of Office documents and slides, in the side pane and in Quick Look.
-//! Nothing can be edited.
+//! Markdown, and the text of Office documents and slides, in the side pane and in Quick Look. Nothing can be edited.
 //!
 //! A surface's text is drawn as pieces in reading order: a line of a text file, or a heading,
 //! paragraph, list item, table cell or code block of a document. Each piece's text element
 //! registers its layout once it is placed ([`TextSelect::probe`]), so a press or a drag finds the
 //! piece under the pointer (or the nearest one) and the byte in it. Only what was drawn is looked
 //! at, so a long file costs no more than the lines on screen. A selection runs from the spot
-//! pressed to the spot the pointer is at, across pieces, and each piece draws its part with the
-//! selection color behind it.
+//! pressed to the spot the pointer is at, across pieces, and each piece draws its part with the selection color behind it.
 //!
 //! The keyboard stays with the list, so Space, the arrows and Esc work as before: Ctrl+C copies
-//! the selected text while there is some (`Explorer::copy_files`), and a press anywhere else in
-//! the pane drops the selection, so Ctrl+C copies files again.
+//! the selected text while there is some (`Explorer::copy_files`), and a press anywhere else in the pane drops the selection, so Ctrl+C copies files again.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -32,8 +29,7 @@ use super::pane::{PreviewEvent, PreviewPane};
 use super::text::CopyJob;
 use crate::theme;
 
-/// A place in a surface's text: a piece, and a byte offset in its text (past its end means its
-/// end).
+/// A place in a surface's text: a piece, and a byte offset in its text (past its end means its end).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct Spot {
     pub(crate) piece: usize,
@@ -65,8 +61,7 @@ struct State {
     pressed_at: Option<Point<Pixels>>,
 }
 
-/// The text selected on one surface (the side pane or Quick Look), shared with the elements that
-/// draw its pieces.
+/// The text selected on one surface (the side pane or Quick Look), shared with the elements that draw its pieces.
 #[derive(Clone, Default)]
 pub(crate) struct TextSelect(Rc<RefCell<State>>);
 
@@ -119,8 +114,7 @@ impl TextSelect {
     }
 
     /// An empty box over piece `piece`'s text element that, once the element is placed, records
-    /// where it is, so a press can be mapped to the piece. Goes right after the element, in a
-    /// parent that is `relative`.
+    /// where it is, so a press can be mapped to the piece. Goes right after the element, in a parent that is `relative`.
     pub(crate) fn probe(
         &self,
         piece: usize,
@@ -140,8 +134,7 @@ impl TextSelect {
         layout: TextLayout,
     ) -> impl IntoElement + use<> {
         let select = self.clone();
-        // The text element before it in the same parent is placed first, so its layout knows
-        // where it is by now.
+        // The text element before it in the same parent is placed first, so its layout knows where it is by now.
         canvas(
             move |_, _, _| {
                 let drawn = Drawn {
@@ -171,8 +164,7 @@ impl TextSelect {
     }
 
     /// The left button went down at `at` on the text, the `clicks`th time in a row: a click starts
-    /// a selection there (Shift extends the one there is), a double click takes the word, a
-    /// triple click the whole piece. Whether anything changed.
+    /// a selection there (Shift extends the one there is), a double click takes the word, a triple click the whole piece. Whether anything changed.
     pub(crate) fn press(&self, at: Point<Pixels>, clicks: usize, shift: bool) -> bool {
         let Some((spot, text)) = self.spot_at(at) else {
             return false;
@@ -214,8 +206,7 @@ impl TextSelect {
         true
     }
 
-    /// The pointer moved to `at` with the button down: the selection follows it. Whether it
-    /// changed.
+    /// The pointer moved to `at` with the button down: the selection follows it. Whether it changed.
     pub(crate) fn drag(&self, at: Point<Pixels>) -> bool {
         if !self.held() {
             return false;
@@ -328,8 +319,7 @@ fn index_at(layout: &TextLayout, text: &str, at: Point<Pixels>) -> usize {
             let x = at.x - bounds.left();
             let y = (at.y - top).clamp(Pixels::ZERO, (height - px(1.)).max(Pixels::ZERO));
             let end = (start + line.len()).min(text.len());
-            // A line that doesn't wrap is placed as a text box places its caret, so right-to-left
-            // text is hit where it is drawn.
+            // A line that doesn't wrap is placed as a text box places its caret, so right-to-left text is hit where it is drawn.
             let offset = if line.wrap_boundaries().is_empty() {
                 crate::text_input::offset_in_layout(
                     &line.unwrapped_layout,
@@ -349,8 +339,7 @@ fn index_at(layout: &TextLayout, text: &str, at: Point<Pixels>) -> usize {
     0
 }
 
-/// `marks` (in order, apart) with the selected bytes `selected` behind the selection color: the
-/// marks are cut where the selection starts and ends.
+/// `marks` (in order, apart) with the selected bytes `selected` behind the selection color: the marks are cut where the selection starts and ends.
 pub(crate) fn select_highlights(
     marks: Vec<(Range<usize>, HighlightStyle)>,
     selected: Option<Range<usize>>,
@@ -406,8 +395,7 @@ pub(crate) fn select_highlights(
     out
 }
 
-/// `runs` with the selected bytes `selected` behind the selection color: runs are cut where the
-/// selection starts and ends.
+/// `runs` with the selected bytes `selected` behind the selection color: runs are cut where the selection starts and ends.
 pub(crate) fn select_runs(runs: Vec<TextRun>, selected: Option<Range<usize>>) -> Vec<TextRun> {
     let Some(selected) = selected.filter(|s| !s.is_empty()) else {
         return runs;
@@ -440,8 +428,7 @@ pub(crate) fn select_runs(runs: Vec<TextRun>, selected: Option<Range<usize>>) ->
     out
 }
 
-/// A document's piece of text, `text` with its `marks`, which can be selected on `select`'s
-/// surface.
+/// A document's piece of text, `text` with its `marks`, which can be selected on `select`'s surface.
 pub(crate) fn text_piece(
     select: &TextSelect,
     text: SharedString,
@@ -528,8 +515,7 @@ impl PreviewPane {
         }
     }
 
-    /// A press at `at` somewhere in the pane: unless it was on the text, the selection goes, so
-    /// Ctrl+C copies files again.
+    /// A press at `at` somewhere in the pane: unless it was on the text, the selection goes, so Ctrl+C copies files again.
     pub(in crate::explorer) fn pressed_at(&self, at: Point<Pixels>, cx: &mut Context<Self>) {
         let mut changed = false;
         for select in [&self.previewer.pane_select, &self.previewer.look_select] {
@@ -568,8 +554,7 @@ impl PreviewPane {
     }
 
     /// `body`, a surface's text (Quick Look's when `look`), made selectable: a press starts a
-    /// selection, a drag extends it (also outside the text, which then scrolls), a double click
-    /// takes a word, a right click opens the menu with Copy.
+    /// selection, a drag extends it (also outside the text, which then scrolls), a double click takes a word, a right click opens the menu with Copy.
     pub(super) fn selectable(
         &self,
         body: AnyElement,
@@ -621,8 +606,7 @@ impl PreviewPane {
                     }
                 }),
             )
-            // Over the text the drag is followed from the press on, before the frame that adds
-            // the listener above is drawn.
+            // Over the text the drag is followed from the press on, before the frame that adds the listener above is drawn.
             .on_mouse_move(cx.listener(move |this, e: &MouseMoveEvent, _, cx| {
                 if this.text_select(look).held() {
                     this.drag_text(look, e, &over, cx);

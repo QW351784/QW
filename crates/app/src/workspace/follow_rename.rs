@@ -23,8 +23,7 @@ impl Renames {
         )
     }
 
-    /// Where `path` is now: `Some` when it, or a folder above it, was renamed. A place in an
-    /// archive goes along with the archive file.
+    /// Where `path` is now: `Some` when it, or a folder above it, was renamed. A place in an archive goes along with the archive file.
     pub(crate) fn rebased(&self, path: &Path) -> Option<PathBuf> {
         if let Some(place) = ArchivePath::from_path(path)
             && let Some(file) = self.rebased(place.file())
@@ -102,8 +101,7 @@ fn windows_follow(renames: &Renames, pairs: &[(PathBuf, PathBuf)], cx: &mut App)
 }
 
 /// The system says the folder `from` was renamed (or moved) to `to`, by any program: every window
-/// follows. The favorites don't: a program that puts a new folder in an old one's place renames
-/// the old one out of the way first.
+/// follows. The favorites don't: a program that puts a new folder in an old one's place renames the old one out of the way first.
 pub(crate) fn follow_rename_everywhere(from: &Path, to: &Path, cx: &mut App) {
     let pair = [(from.to_path_buf(), to.to_path_buf())];
     windows_follow(&Renames::new([(from, to)]), &pair, cx);
@@ -127,8 +125,7 @@ mod tests {
     use super::*;
 
     /// An item, and what is inside it, moves to the new path; a name that only starts the same
-    /// doesn't. In a batch where one item takes the name another gave up, each still goes to its
-    /// own new name, and the panes are told of neither.
+    /// doesn't. In a batch where one item takes the name another gave up, each still goes to its own new name, and the panes are told of neither.
     #[test]
     fn renamed_paths_are_rebased_once() {
         let at = |name: &str| Path::new("top").join(name);
@@ -147,8 +144,7 @@ mod tests {
         assert_eq!(clear.rebased(&at("d")), Some(at("e")));
     }
 
-    /// A pane or a favorite in an archive stays in it when the archive file, or a folder that is
-    /// in, gets another name.
+    /// A pane or a favorite in an archive stays in it when the archive file, or a folder that is in, gets another name.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn what_is_in_a_renamed_archive_goes_along() {

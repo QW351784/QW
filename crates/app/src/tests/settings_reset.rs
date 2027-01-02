@@ -1,12 +1,10 @@
 //! GPUI tests: a setting that differs from its default is marked and can be put back, one row at a
-//! time ("↺", its menu), by page or all at once, with a confirmation and "Undo"
-//! (`workspace/settings_panel/reset.rs`).
+//! time ("↺", its menu), by page or all at once, with a confirmation and "Undo" (`workspace/settings_panel/reset.rs`).
 
 use super::*;
 use crate::settings::{Settings, SettingsStore, SortBy, ThemeMode};
 
-/// A window on `C:\r` with `change` made to the settings and Settings open, tall enough for the
-/// longest page.
+/// A window on `C:\r` with `change` made to the settings and Settings open, tall enough for the longest page.
 fn settings_with(
     cx: &mut TestAppContext,
     change: impl FnOnce(&mut Settings) + 'static,
@@ -115,8 +113,7 @@ fn a_changed_row_is_marked_and_its_reset_puts_it_back(cx: &mut TestAppContext) {
 }
 
 /// The "↺" is a stop of the page's Tab order; Enter on it resets the row and leaves the keyboard
-/// on the row's own control. Shift+F10 on a changed row opens its menu, and Enter there resets it
-/// with the keyboard staying where it was.
+/// on the row's own control. Shift+F10 on a changed row opens its menu, and Enter there resets it with the keyboard staying where it was.
 #[gpui::test]
 fn the_reset_is_reached_by_keyboard_and_keeps_the_keyboard_on_the_row(cx: &mut TestAppContext) {
     let (_ws, cx) = settings_with(cx, |s| {
@@ -168,8 +165,7 @@ fn the_reset_is_reached_by_keyboard_and_keeps_the_keyboard_on_the_row(cx: &mut T
 }
 
 /// "Reset all" asks first; Cancel changes nothing. Reset puts every setting back, on every page,
-/// but not the favorites or the shortcuts; "Undo" brings the settings back and has the keyboard
-/// first.
+/// but not the favorites or the shortcuts; "Undo" brings the settings back and has the keyboard first.
 #[gpui::test]
 fn reset_all_asks_keeps_the_users_lists_and_can_be_undone(cx: &mut TestAppContext) {
     let favorites = Some(vec![PathBuf::from(r"C:\r")]);
@@ -221,8 +217,7 @@ fn reset_all_asks_keeps_the_users_lists_and_can_be_undone(cx: &mut TestAppContex
     assert_eq!(s.favorites, favorites);
 }
 
-/// "Reset this page" shows beside the title of a page with changed settings, says how many, and
-/// resets only that page's.
+/// "Reset this page" shows beside the title of a page with changed settings, says how many, and resets only that page's.
 #[gpui::test]
 fn reset_this_page_resets_only_its_settings(cx: &mut TestAppContext) {
     let (_ws, cx) = settings_with(cx, |s| {

@@ -1,6 +1,5 @@
 //! What a screen reader is given (#322): the window's accessibility tree, as AccessKit builds it
-//! once a screen reader connects (`simulate_a11y_activation`, from Arke's patch of gpui-pre's test
-//! platform, see third_party/README.md).
+//! once a screen reader connects (`simulate_a11y_activation`, from Arke's patch of gpui-pre's test platform, see third_party/README.md).
 
 use std::sync::Arc;
 
@@ -62,8 +61,7 @@ fn actions(node: &Value) -> Vec<&str> {
         .map_or_default(|a| a.iter().filter_map(Value::as_str).collect())
 }
 
-/// Controls with no name: what a screen reader would read as just "button" or nothing. Each
-/// with its role and where it was made.
+/// Controls with no name: what a screen reader would read as just "button" or nothing. Each with its role and where it was made.
 fn unnamed(tree: &Value) -> Vec<String> {
     nodes(tree)
         .filter(|n| {
@@ -98,8 +96,7 @@ fn named<'a>(tree: &'a Value, name: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("no control named {name:?}"))
 }
 
-/// The node a screen reader reads as focused: the active item of a list or tree, else the
-/// focused element.
+/// The node a screen reader reads as focused: the active item of a list or tree, else the focused element.
 fn focused(tree: &Value) -> (String, String) {
     let key = tree["active_descendant_focus"]
         .as_str()
@@ -216,8 +213,7 @@ fn every_control_is_named(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn f6_names_each_area(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
-    // The tree shows "w" once its parents are read on a background thread; F6 before that has
-    // only the drive to start on.
+    // The tree shows "w" once its parents are read on a background thread; F6 before that has only the drive to start on.
     tree_with_here(cx);
     let mut stops = Vec::new();
     for _ in 0..5 {
@@ -275,8 +271,7 @@ fn the_sidebar_is_usable_from_the_keyboard_when_the_tree_does_not_follow(cx: &mu
 }
 
 /// The pane row's buttons from the keyboard: F6 makes the row one stop, the arrows, Home and End
-/// move between its buttons (each read as focused), Space and Enter press the one it is on, and
-/// Escape goes back to the list (#322).
+/// move between its buttons (each read as focused), Space and Enter press the one it is on, and Escape goes back to the list (#322).
 #[gpui::test]
 fn the_pane_row_works_from_the_keyboard(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -343,8 +338,7 @@ fn the_pane_row_works_from_the_keyboard(cx: &mut TestAppContext) {
 
 /// The search panel (scope, filters, contents) is no Tab stop: Tab goes from the search box to
 /// the list, as in File Explorer (#795), Alt+Down enters the panel, the arrows reach every
-/// control inside and Tab leaves it. The pane row (sort, view, preview, split...) is one Tab stop:
-/// Tab goes over its buttons in one step (#322).
+/// control inside and Tab leaves it. The pane row (sort, view, preview, split...) is one Tab stop: Tab goes over its buttons in one step (#322).
 /// With subfolders as the default scope, the box still shows the folder until something is typed,
 /// as File Explorer's does: Tab goes on from the empty box to the folder's own files, not to an
 /// empty list of results, and the first character starts the subfolder search (#795).
@@ -467,8 +461,7 @@ fn tab_passes_the_search_panel_and_crosses_the_pane_row(cx: &mut TestAppContext)
     );
 }
 
-/// What a screen reader presses works: a toggle button by Click, a menu button by Expand (it
-/// reports itself open), and the context menu it opens is named.
+/// What a screen reader presses works: a toggle button by Click, a menu button by Expand (it reports itself open), and the context menu it opens is named.
 #[gpui::test]
 fn a_screen_reader_can_press_and_open(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -560,8 +553,7 @@ fn a_pinned_drive_is_named_like_the_drive(cx: &mut TestAppContext) {
 }
 
 /// A sidebar tree row tells its depth (from 0, as AccessKit counts it; UI Automation adds one),
-/// and only the current folder's row says it is selected, so a screen reader doesn't call every
-/// row "not selected" (#322).
+/// and only the current folder's row says it is selected, so a screen reader doesn't call every row "not selected" (#322).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn sidebar_tree_rows_tell_their_level(cx: &mut TestAppContext) {
@@ -616,8 +608,7 @@ fn parent_key<'a>(tree: &'a Value, key: &str) -> Option<&'a str> {
 }
 
 /// The sidebar's rows are drawn one after another, but a folder's row sits under its parent's
-/// row in the tree: NVDA counts a row's level from the rows it is under, and read every row as
-/// "level 1" (#322).
+/// row in the tree: NVDA counts a row's level from the rows it is under, and read every row as "level 1" (#322).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn sidebar_tree_rows_sit_under_their_parent(cx: &mut TestAppContext) {
@@ -650,8 +641,7 @@ fn sidebar_tree_rows_sit_under_their_parent(cx: &mut TestAppContext) {
 }
 
 /// A folder named by its `desktop.ini`, as Windows names the user folder's Documents in other
-/// languages, is shown (and read out) by that name; a folder without the read-only or system
-/// attribute keeps its own, as in File Explorer (#370).
+/// languages, is shown (and read out) by that name; a folder without the read-only or system attribute keeps its own, as in File Explorer (#370).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "desktop.ini names")]
 fn a_folder_shows_the_name_its_desktop_ini_gives(cx: &mut TestAppContext) {
@@ -693,8 +683,7 @@ fn a_folder_shows_the_name_its_desktop_ini_gives(cx: &mut TestAppContext) {
 }
 
 /// The context menu's rows are told from the window that has the keys, the highlighted one as
-/// focused: its levels are popup windows that are never active, which a screen reader doesn't
-/// follow (#322).
+/// focused: its levels are popup windows that are never active, which a screen reader doesn't follow (#322).
 #[gpui::test]
 fn the_context_menu_tells_its_highlighted_row(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -717,8 +706,7 @@ fn the_context_menu_tells_its_highlighted_row(cx: &mut TestAppContext) {
 }
 
 /// "Similar results" in search results (#396) is read like the item under the cursor once the
-/// keyboard is on it, tells whether it is open, and opens by Enter and by a screen reader's
-/// Expand.
+/// keyboard is on it, tells whether it is open, and opens by Enter and by a screen reader's Expand.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_similar_results_row_reads_as_the_focused_item(cx: &mut TestAppContext) {
@@ -776,8 +764,7 @@ fn focus_desc(tree: &Value) -> Option<String> {
     Some(format!("{} {}", role(node), label(node)))
 }
 
-/// Whether the keyboard focus is on the Settings categories (not just a page under them, whose
-/// selected category is then read as focused).
+/// Whether the keyboard focus is on the Settings categories (not just a page under them, whose selected category is then read as focused).
 fn on_categories(tree: &Value) -> bool {
     tree["gpui_focus"]
         .as_str()
@@ -823,8 +810,7 @@ fn settings_controls(tree: &Value) -> std::collections::BTreeSet<String> {
             out.insert(format!("{} {}", role(node), label(node)));
         }
         if let Some(children) = node["children"].as_array() {
-            // A list is one stop (#881): Tab reaches its first item and that item's buttons, the
-            // arrow keys the others.
+            // A list is one stop (#881): Tab reaches its first item and that item's buttons, the arrow keys the others.
             let take = if role(node) == "List" {
                 1
             } else {
@@ -842,8 +828,7 @@ fn settings_controls(tree: &Value) -> std::collections::BTreeSet<String> {
     out
 }
 
-/// Tab reaches every control of Settings, on every page with every section open, and goes round
-/// to the categories after the last one (#322).
+/// Tab reaches every control of Settings, on every page with every section open, and goes round to the categories after the last one (#322).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_reaches_every_settings_control(cx: &mut TestAppContext) {
@@ -925,8 +910,7 @@ fn settings_at(cx: &mut VisualTestContext, down: usize) {
     }
 }
 
-/// Up and Down on the categories show each page; Space presses a switch; Enter opens a dropdown,
-/// whose arrows and Enter pick (#322).
+/// Up and Down on the categories show each page; Space presses a switch; Enter opens a dropdown, whose arrows and Enter pick (#322).
 #[gpui::test]
 fn settings_work_from_the_keyboard(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -982,8 +966,7 @@ fn settings_work_from_the_keyboard(cx: &mut TestAppContext) {
 const DRAG: &str = "Dragging files with no key held";
 const DRAG_COMBO: &str = "ComboBox Dragging files with no key held";
 
-/// A closed dropdown changes its value with the arrows, Home and End, as a Windows combo box
-/// does, and Alt+Down opens the list (#322).
+/// A closed dropdown changes its value with the arrows, Home and End, as a Windows combo box does, and Alt+Down opens the list (#322).
 #[gpui::test]
 fn arrows_change_a_closed_dropdown(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1030,8 +1013,7 @@ fn arrows_change_a_closed_dropdown(cx: &mut TestAppContext) {
     );
 }
 
-/// The theme tiles are one stop: the arrows pick the next or previous tile, and the picked one is
-/// read as focused (#322).
+/// The theme tiles are one stop: the arrows pick the next or previous tile, and the picked one is read as focused (#322).
 #[gpui::test]
 fn arrows_pick_a_theme(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1134,8 +1116,7 @@ fn the_theme_is_a_mode_and_a_dark_style(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("modified dark-style").is_none());
 }
 
-/// The accent is a row of round swatches, one stop whose arrows pick; "Custom" beside them opens
-/// the hue strip and the code, which are closed until then.
+/// The accent is a row of round swatches, one stop whose arrows pick; "Custom" beside them opens the hue strip and the code, which are closed until then.
 #[gpui::test]
 fn accent_swatches_and_custom(cx: &mut TestAppContext) {
     use crate::settings::Accent;
@@ -1314,8 +1295,7 @@ fn tab_brings_a_text_field_into_view(cx: &mut TestAppContext) {
     );
 }
 
-/// What's new works from the keyboard: Tab goes through the versions and the links at the
-/// bottom, each named, and Enter on the GitHub line opens it (#322).
+/// What's new works from the keyboard: Tab goes through the versions and the links at the bottom, each named, and Enter on the GitHub line opens it (#322).
 #[gpui::test]
 fn whats_new_links_work_from_the_keyboard(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -1371,8 +1351,7 @@ fn a_favorite_that_is_the_current_folder_is_the_selected_row(cx: &mut TestAppCon
     assert_eq!(selected, 1, "one row of w is the selected one");
 }
 
-/// Settings search (#400): the box is named, its hits are a named list whose items say the
-/// setting and its page, and nothing on the way is unnamed.
+/// Settings search (#400): the box is named, its hits are a named list whose items say the setting and its page, and nothing on the way is unnamed.
 #[gpui::test]
 fn the_settings_search_is_named(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1436,8 +1415,7 @@ fn home_cards_are_named_and_read_as_the_keyboard_moves(cx: &mut TestAppContext) 
 
 /// What the UI Automation scan does on Home: nothing is touched, the page has the keyboard and
 /// the first card is what a screen reader reports as focused (no key pressed, no ring). Tab then
-/// walks the page's sections, reaches the sidebar and comes back round; it never alternates
-/// between two elements (#322).
+/// walks the page's sections, reaches the sidebar and comes back round; it never alternates between two elements (#322).
 #[gpui::test]
 fn tab_from_the_first_home_card_walks_on(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1460,8 +1438,7 @@ fn tab_from_the_first_home_card_walks_on(cx: &mut TestAppContext) {
     distinct.sort();
     distinct.dedup();
     assert!(distinct.len() > 2, "{went:?}");
-    // The ring wasn't showing: the first Tab shows it on the first card (favorites) instead of
-    // walking past it to the drives.
+    // The ring wasn't showing: the first Tab shows it on the first card (favorites) instead of walking past it to the drives.
     assert_eq!(
         went[1], start,
         "the first Tab stays on the first card: {went:?}"
@@ -1538,8 +1515,7 @@ fn gpui_focused(tree: &Value) -> &Value {
 }
 
 /// What's new: a version is a button read with what it is ("0.10.2 · What's new"), collapsed or
-/// expanded; Enter opens it, and its notes follow as a group Tab stops at, read with the notes and
-/// holding a text node per line (#322).
+/// expanded; Enter opens it, and its notes follow as a group Tab stops at, read with the notes and holding a text node per line (#322).
 #[gpui::test]
 fn whats_new_versions_open_from_the_keyboard(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -1617,8 +1593,7 @@ fn whats_new_versions_open_from_the_keyboard(cx: &mut TestAppContext) {
 }
 
 /// The welcome page opened from Settings › About is a tab of its own with the keyboard on Get
-/// started, so a screen reader reads it out; Tab goes down the page; Esc closes it and the
-/// Settings tab comes back with the keyboard in it (#322).
+/// started, so a screen reader reads it out; Tab goes down the page; Esc closes it and the Settings tab comes back with the keyboard in it (#322).
 #[gpui::test]
 fn the_welcome_page_takes_the_focus_and_gives_it_back(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1716,8 +1691,7 @@ fn choice(cx: &mut VisualTestContext) -> (String, String, String) {
 }
 
 /// The Sort flyout from the keyboard: Enter on Sort opens it with the focus on the column sorted
-/// by, read as a checked radio button; Down moves to the next column, Enter sorts by it, and Esc
-/// closes the flyout and goes back to the Sort button (#322).
+/// by, read as a checked radio button; Down moves to the next column, Enter sorts by it, and Esc closes the flyout and goes back to the Sort button (#322).
 #[gpui::test]
 fn the_sort_flyout_works_from_the_keyboard(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -1777,8 +1751,7 @@ fn the_sort_flyout_works_from_the_keyboard(cx: &mut TestAppContext) {
     assert_eq!(role(gpui_focused(&tree(cx))), "Toolbar", "in the pane row");
 }
 
-/// What a screen reader reads as focused, whole: its role, name, value, state and whether it is
-/// open.
+/// What a screen reader reads as focused, whole: its role, name, value, state and whether it is open.
 fn focused_node(cx: &mut VisualTestContext) -> Value {
     let t = tree(cx);
     let key = t["active_descendant_focus"]
@@ -1884,8 +1857,7 @@ fn the_sort_flyouts_submenus_work_from_the_keyboard(cx: &mut TestAppContext) {
     assert_eq!(focused(&tree(cx)), ("Button".to_owned(), sort));
 }
 
-/// In a window too low for it, the Sort flyout and its submenus stay inside the window and
-/// scroll: what the keyboard goes to is scrolled into view.
+/// In a window too low for it, the Sort flyout and its submenus stay inside the window and scroll: what the keyboard goes to is scrolled into view.
 #[gpui::test]
 fn the_sort_flyout_scrolls_in_a_low_window(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1915,8 +1887,7 @@ fn the_sort_flyout_scrolls_in_a_low_window(cx: &mut TestAppContext) {
     assert!(outside.is_empty(), "\n{}", outside.join("\n"));
 }
 
-/// Tab at the last choice of the View options flyout goes round to the first, and Shift+Tab at
-/// the first to the last, instead of stopping at the ends (#795).
+/// Tab at the last choice of the View options flyout goes round to the first, and Shift+Tab at the first to the last, instead of stopping at the ends (#795).
 #[gpui::test]
 fn tab_goes_round_the_view_options_flyout(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2057,8 +2028,7 @@ fn ws_menu(cx: &mut VisualTestContext) -> Option<Vec<String>> {
 }
 
 /// A card's menu on Home (Shift+F10) takes the keyboard: a screen reader is in a menu, the
-/// arrows walk its rows round the ends and read each as focused, Esc closes it and gives the
-/// keys back to the card, and Enter runs a row (#795).
+/// arrows walk its rows round the ends and read each as focused, Esc closes it and gives the keys back to the card, and Enter runs a row (#795).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_home_menu_takes_the_keyboard_and_gives_it_back(cx: &mut TestAppContext) {
@@ -2119,8 +2089,7 @@ fn the_home_menu_takes_the_keyboard_and_gives_it_back(cx: &mut TestAppContext) {
     assert_eq!(ws.update(cx, |ws, _| ws.tab_views().count()), tabs + 1);
 }
 
-/// Ctrl, Shift or Alt pressed on its own leaves Home's menu open, as the file list's menu does:
-/// a screen reader user presses Ctrl to quiet the speech (#795).
+/// Ctrl, Shift or Alt pressed on its own leaves Home's menu open, as the file list's menu does: a screen reader user presses Ctrl to quiet the speech (#795).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_modifier_on_its_own_leaves_the_home_menu_open(cx: &mut TestAppContext) {
@@ -2148,8 +2117,7 @@ fn a_modifier_on_its_own_leaves_the_home_menu_open(cx: &mut TestAppContext) {
 }
 
 /// Rename in a favorite's menu on Home, and F2 on its card, open the rename box with the sidebar
-/// collapsed too: the full sidebar opens over the content for it and goes again once the name is
-/// in (#795).
+/// collapsed too: the full sidebar opens over the content for it and goes again once the name is in (#795).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_favorite_on_home_is_renamed_with_the_sidebar_collapsed(cx: &mut TestAppContext) {
@@ -2199,8 +2167,7 @@ fn a_favorite_on_home_is_renamed_with_the_sidebar_collapsed(cx: &mut TestAppCont
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
 
-    // With Favorites folded to its heading too (wmhn, 12-05): the box shows all the same, and
-    // the section stays folded after.
+    // With Favorites folded to its heading too (wmhn, 12-05): the box shows all the same, and the section stays folded after.
     cx.update(|_, cx| {
         crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(
@@ -2322,8 +2289,7 @@ fn shift_and_the_menu_key_open_the_home_menu(cx: &mut TestAppContext) {
     assert_eq!(role(gpui_focused(&tree(cx))), "Menu");
 }
 
-/// A tab's menu opened with the mouse takes the keyboard too, and a click outside it gives the
-/// keys back to where they were (#795).
+/// A tab's menu opened with the mouse takes the keyboard too, and a click outside it gives the keys back to where they were (#795).
 #[gpui::test]
 fn a_clicked_tab_menu_gives_the_keys_back(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2358,8 +2324,7 @@ fn a_file_is_read_without_a_hidden_extension(cx: &mut TestAppContext) {
 }
 
 /// Quick look is read as what is focused while it is open, with its details (type, size) as the
-/// description; the arrows still move the list and the card follows, and once it closes the file
-/// under the cursor is read again (#795).
+/// description; the arrows still move the list and the card follows, and once it closes the file under the cursor is read again (#795).
 #[gpui::test]
 fn quick_look_is_read_while_it_is_open(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2397,8 +2362,7 @@ fn quick_look_is_read_while_it_is_open(cx: &mut TestAppContext) {
     assert!(back.1.starts_with(&next.1), "{back:?} after {next:?}");
 }
 
-/// What Quick Look's card tells besides its name and description: the status line under it,
-/// read as it changes.
+/// What Quick Look's card tells besides its name and description: the status line under it, read as it changes.
 fn look_said(t: &Value) -> Option<String> {
     let (role_is, name) = focused(t);
     assert_eq!(role_is, "Application", "Quick Look has the keys");
@@ -2413,8 +2377,7 @@ fn look_said(t: &Value) -> Option<String> {
 }
 
 /// Quick Look moved to another file with the arrows tells that file's details (type, size) as
-/// well as its name, as when it opened: a screen reader read only the name (#795). Opening it
-/// tells them once, as the card's description.
+/// well as its name, as when it opened: a screen reader read only the name (#795). Opening it tells them once, as the card's description.
 #[gpui::test]
 fn quick_look_tells_the_details_of_the_next_file(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2449,8 +2412,7 @@ fn subtree<'a>(t: &'a Value, key: &str, out: &mut Vec<&'a Value>) {
 
 /// Nothing inside Quick Look's card is a document, dialog, scroll area or text field: those are
 /// what make NVDA switch to browse mode (or move into a field) and eat Up/Down, so the arrows
-/// stop changing files. The card is the one thing read as focused, an application, and the
-/// arrows still change the file (#795).
+/// stop changing files. The card is the one thing read as focused, an application, and the arrows still change the file (#795).
 #[gpui::test]
 fn quick_look_exposes_nothing_that_makes_nvda_browse(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2495,8 +2457,7 @@ fn quick_look_exposes_nothing_that_makes_nvda_browse(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
 }
 
-/// The rows of the file list's menu tell their key and their access key, as a Windows menu's
-/// rows do (UI Automation's AcceleratorKey and AccessKey, #795).
+/// The rows of the file list's menu tell their key and their access key, as a Windows menu's rows do (UI Automation's AcceleratorKey and AccessKey, #795).
 #[gpui::test]
 fn the_context_menu_rows_tell_their_keys(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2512,8 +2473,7 @@ fn the_context_menu_rows_tell_their_keys(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
 }
 
-/// The access key each row of the open tab, sidebar or Home menu tells, as UI Automation's
-/// AccessKey; panics on a row that tells none.
+/// The access key each row of the open tab, sidebar or Home menu tells, as UI Automation's AccessKey; panics on a row that tells none.
 fn told_access_keys(t: &Value, labels: &[String]) -> Vec<String> {
     labels
         .iter()
@@ -2586,8 +2546,7 @@ fn a_letter_runs_its_row_of_the_home_menu(cx: &mut TestAppContext) {
     assert_eq!(ws.update(cx, |ws, _| ws.tab_views().count()), tabs + 1);
 }
 
-/// Quick Look's Open, Open with and Close buttons tell the keys that do the same, as UI
-/// Automation's AcceleratorKey (#795).
+/// Quick Look's Open, Open with and Close buttons tell the keys that do the same, as UI Automation's AcceleratorKey (#795).
 #[gpui::test]
 fn quick_look_buttons_tell_their_keys(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -2611,8 +2570,7 @@ fn quick_look_buttons_tell_their_keys(cx: &mut TestAppContext) {
 }
 
 /// The window's status bar, where NVDA's "read status bar" (NVDA+End) looks: one along the
-/// window's bottom edge, from its left edge (left of the sidebar), with the active pane's status
-/// text; none while a page is shown (#795).
+/// window's bottom edge, from its left edge (left of the sidebar), with the active pane's status text; none while a page is shown (#795).
 #[gpui::test]
 fn the_window_has_a_status_bar_along_its_bottom(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -2658,8 +2616,7 @@ fn the_window_has_a_status_bar_along_its_bottom(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("window-status").is_none(), "none on Home");
 }
 
-/// Signing in to a share: the dialog has the keyboard from the start, on the user name, and a
-/// screen reader is in it (#795).
+/// Signing in to a share: the dialog has the keyboard from the start, on the user name, and a screen reader is in it (#795).
 #[gpui::test]
 fn the_sign_in_dialog_has_the_keyboard(cx: &mut TestAppContext) {
     use crate::net_dialog::NetDialogKind;
@@ -2687,8 +2644,7 @@ fn the_sign_in_dialog_has_the_keyboard(cx: &mut TestAppContext) {
 
 /// A folder that can't be opened, with nothing to stay on: the page that says so takes the place
 /// of the list and has the keyboard, on Retry (Sign in when signing in would help), a screen
-/// reader in it; Tab and the arrows go round its buttons, and once the folder opens the keyboard
-/// is back on the list (#795).
+/// reader in it; Tab and the arrows go round its buttons, and once the folder opens the keyboard is back on the list (#795).
 #[gpui::test]
 fn the_page_of_a_folder_that_cant_be_opened_has_the_keyboard(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

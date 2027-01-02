@@ -1,6 +1,5 @@
 //! GPUI tests for what the draggable dividers share (`splitter.rs`): the whole hit area lights the
-//! line up, and a drag ends on any release, wherever it happens, and on a move with the button up
-//! (released where the window didn't see it).
+//! line up, and a drag ends on any release, wherever it happens, and on a move with the button up (released where the window didn't see it).
 
 use gpui::{
     Context, CursorStyle, InteractiveElement as _, IntoElement, Modifiers, MouseButton,
@@ -25,8 +24,7 @@ fn color_at(cx: &mut VisualTestContext, id: &str, at: Point<Pixels>) -> Option<g
     crate::splitter::painted_for_test(id).expect("the divider is drawn")
 }
 
-/// Whether the divider with element id `id` shows the hover color of `look` with the pointer at
-/// `at`.
+/// Whether the divider with element id `id` shows the hover color of `look` with the pointer at `at`.
 fn lit_at(cx: &mut VisualTestContext, id: &str, look: Look, at: Point<Pixels>) -> bool {
     color_at(cx, id, at) == Some(crate::splitter::hover_color_for_test(look))
 }
@@ -128,8 +126,7 @@ fn harness(cx: &mut TestAppContext) -> (Entity<Harness>, &mut VisualTestContext)
     (view, cx)
 }
 
-/// The line lights up wherever the pointer is in the hit area, not only over the line itself,
-/// and not outside it.
+/// The line lights up wherever the pointer is in the hit area, not only over the line itself, and not outside it.
 #[gpui::test]
 fn the_whole_hit_area_lights_the_line(cx: &mut TestAppContext) {
     let (_view, cx) = harness(cx);
@@ -157,8 +154,7 @@ fn the_whole_hit_area_lights_the_line(cx: &mut TestAppContext) {
 }
 
 /// A drag released over an element that keeps the release to itself ends anyway, without the
-/// element or anything else having to pass it on; moves report the pointer meanwhile, and the
-/// line doesn't show the hover color while dragged.
+/// element or anything else having to pass it on; moves report the pointer meanwhile, and the line doesn't show the hover color while dragged.
 #[gpui::test]
 fn a_release_kept_by_another_element_ends_the_drag(cx: &mut TestAppContext) {
     let (view, cx) = harness(cx);
@@ -211,8 +207,7 @@ fn a_drag_ends_on_any_release(cx: &mut TestAppContext) {
     view.read_with(cx, |h, _| assert_eq!(h.moves.len(), 2, "no drag, no moves"));
 }
 
-/// A click that doesn't move ends its drag at once; the second press of a double-click resets
-/// instead of starting a drag.
+/// A click that doesn't move ends its drag at once; the second press of a double-click resets instead of starting a drag.
 #[gpui::test]
 fn a_click_ends_and_a_double_click_resets(cx: &mut TestAppContext) {
     let (view, cx) = harness(cx);
@@ -377,8 +372,7 @@ fn details(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext
     wait_until(cx, &view, "load", loaded(r"C:\w"));
     cx.simulate_resize(gpui::size(px(1600.), px(800.)));
     cx.update(|_, cx| {
-        // The app-wide widths: with folder views remembered, a drag sizes the folder's own
-        // column instead (#732, `tests/folder_views.rs`).
+        // The app-wide widths: with folder views remembered, a drag sizes the folder's own column instead (#732, `tests/folder_views.rs`).
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(|st| st.remember_folder_views = false, cx);
         });
@@ -399,8 +393,7 @@ fn saved_column_width(cx: &mut VisualTestContext, col: Col) -> Option<u16> {
 }
 
 /// Modified's divider (in the gap right of its title) lights up anywhere in its hit area, and its
-/// drag ends wherever it is released, the width saved: outside the window, or found released
-/// on a move.
+/// drag ends wherever it is released, the width saved: outside the window, or found released on a move.
 #[gpui::test]
 fn a_column_divider_lights_up_and_stops_dragging_wherever_it_is_released(cx: &mut TestAppContext) {
     let (view, cx) = details(cx);
@@ -574,8 +567,7 @@ impl Render for Overlapped {
     }
 }
 
-/// A press anywhere on the divider's hit area takes the divider, also where a pane is painted
-/// over it: the pane never hears it.
+/// A press anywhere on the divider's hit area takes the divider, also where a pane is painted over it: the pane never hears it.
 #[gpui::test]
 fn a_press_on_the_hit_area_under_a_pane_takes_the_divider(cx: &mut TestAppContext) {
     let (view, cx) = cx.add_window_view(|_, _| Overlapped::default());
@@ -610,8 +602,7 @@ fn a_press_on_the_hit_area_under_a_pane_takes_the_divider(cx: &mut TestAppContex
 }
 
 /// In the split view the divider's hit area reaches into the right pane, whose list starts a
-/// marquee on a press in its empty space. A press on the right side of the divider moves it
-/// instead, and starts no marquee (#567).
+/// marquee on a press in its empty space. A press on the right side of the divider moves it instead, and starts no marquee (#567).
 #[gpui::test]
 fn the_pane_divider_wins_over_the_right_panes_list(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

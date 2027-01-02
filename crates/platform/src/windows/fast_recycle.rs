@@ -30,8 +30,7 @@
 //! moves ([`Limits::sort`]), so that a no leaves all of them (#1132); the sizes read for that are
 //! the ones the move then uses. One item alone needs no sorting: the fast path has its size before
 //! it moves it, and for what it leaves to the engine unmeasured [`Limits`] sums the size, stopping
-//! as soon as it is past the limit. A bin that is merely full is
-//! no reason: like Windows, the fast path makes room by deleting the oldest items for good
+//! as soon as it is past the limit. A bin that is merely full is no reason: like Windows, the fast path makes room by deleting the oldest items for good
 //! (`windows/bin_evict.rs`). The size is summed from directory listings only, so no file is opened
 //! (and scanned). What the bin already holds is kept in memory (`windows/bin_usage.rs`). The `$I`
 //! layout (version 2) was checked byte for byte against records Windows wrote (see the tests):
@@ -88,8 +87,7 @@ const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
 /// ("Always keep on this device"), `UNPINNED` (online-only) and `RECALL_ON_DATA_ACCESS` (reading
 /// it downloads it). Unlike the reparse point, which Windows hides from a process it disguises
 /// placeholders for (#319), these still show in a listing and in an item's own attributes: the
-/// listing of the folder in #1213 counted the online-only file by them while every placeholder in
-/// it listed as a plain file.
+/// listing of the folder in #1213 counted the online-only file by them while every placeholder in it listed as a plain file.
 const CLOUD_ATTRIBUTES: u32 = 0x1000 | 0x4_0000 | 0x8_0000 | 0x10_0000 | 0x40_0000;
 
 /// Why [`kept_back`] leaves an item to the engine.
@@ -105,8 +103,7 @@ enum Kept {
 
 /// Whether an item with these `attributes` stays with the engine rather than being renamed into
 /// the bin, and why. `in_sync_root` says whether its folder is in a sync root; it is asked only
-/// when the attributes (already read) don't decide, so items outside the cloud cost one lookup per
-/// folder at most.
+/// when the attributes (already read) don't decide, so items outside the cloud cost one lookup per folder at most.
 ///
 /// Renaming a placeholder out of its sync root makes the cloud filter download it first: the
 /// online-only file of #1213 went that way, and the rename then failed with "the cloud operation
@@ -125,8 +122,7 @@ fn kept_back(attributes: u32, in_sync_root: impl FnOnce() -> bool) -> Option<Kep
 }
 
 /// Whether the item at `path` (its `attributes`) stays with the engine ([`kept_back`]): logged,
-/// and counted in `cloud` when a sync client's. `sync_roots` remembers per folder whether it is
-/// in a sync root.
+/// and counted in `cloud` when a sync client's. `sync_roots` remembers per folder whether it is in a sync root.
 fn keeps_back(
     sync_roots: &mut crate::fast::Map<PathBuf, bool>,
     cloud: &mut usize,
@@ -151,8 +147,7 @@ fn keeps_back(
 }
 
 /// Whether the item at `path` is a folder, and the bytes it takes in the bin: from `read` where it
-/// was read before, else read now. `None` (logged) when it stays with the engine ([`keeps_back`]),
-/// is gone or can't be measured ([`item_size`]).
+/// was read before, else read now. `None` (logged) when it stays with the engine ([`keeps_back`]), is gone or can't be measured ([`item_size`]).
 fn measure(
     sync_roots: &mut crate::fast::Map<PathBuf, bool>,
     cloud: &mut usize,
@@ -177,8 +172,7 @@ fn measure(
 }
 
 /// The bytes an item takes in the bin: a folder's whole tree. `None` (logged) for a folder that
-/// can't be listed through, or that holds a cloud item (a sync root inside it), or once `stop`
-/// says so (looked at per folder).
+/// can't be listed through, or that holds a cloud item (a sync root inside it), or once `stop` says so (looked at per folder).
 fn item_size(path: &Path, meta: &fs::Metadata, stop: &dyn Fn() -> bool) -> Option<u64> {
     if !meta.is_dir() {
         return Some(meta.len());
@@ -222,8 +216,7 @@ pub(crate) enum Outcome {
     Recycled(PathBuf),
     /// Bigger than the drive's bin may hold: Windows would delete it permanently. Not moved.
     TooBig,
-    /// Not moved; the engine should take it, if [`Limits::take`] lets it. `size`: what it takes
-    /// in the bin, when that was counted.
+    /// Not moved; the engine should take it, if [`Limits::take`] lets it. `size`: what it takes in the bin, when that was counted.
     Engine { size: Option<u64> },
 }
 
@@ -243,8 +236,7 @@ impl Outcome {
 ///
 /// What is left per item is creating its `$I` record and the rename; real-time antivirus sets
 /// their cost (0.2 ms each with Defender, about 2 ms with another product, measured). Items go
-/// one at a time: on 4 threads they were no faster with one and ten times slower with the other
-/// (they all change the same bin folder).
+/// one at a time: on 4 threads they were no faster with one and ten times slower with the other (they all change the same bin folder).
 #[derive(Default)]
 pub(crate) struct Batch {
     /// This user's SID, if Group Policy leaves the bin to Arke; looked up when first needed.
@@ -255,8 +247,7 @@ pub(crate) struct Batch {
     moved: Vec<(PathBuf, bool)>,
     /// The progress of the delete, whose Cancel ends a wait for a bin to be counted.
     progress: Option<std::sync::Arc<crate::types::OpProgress>>,
-    /// Per folder items are deleted from, whether it is in a sync root ([`kept_back`]); looked
-    /// up once per folder per delete, when first needed.
+    /// Per folder items are deleted from, whether it is in a sync root ([`kept_back`]); looked up once per folder per delete, when first needed.
     sync_roots: crate::fast::Map<PathBuf, bool>,
     /// Items left to the engine as the sync client's, logged once at the end.
     cloud: usize,
@@ -268,11 +259,9 @@ struct Drive {
     _hold: fs::File,
     /// The bin's maximum size, MB.
     max_mb: u32,
-    /// Bytes in the bin: what its records held at the start, plus what this batch added, minus
-    /// what it deleted to make room.
+    /// Bytes in the bin: what its records held at the start, plus what this batch added, minus what it deleted to make room.
     used: u64,
-    /// Items Windows counted at the start, while this version of Windows hasn't been seen
-    /// counting an item moved to a bin ([`Counted`]).
+    /// Items Windows counted at the start, while this version of Windows hasn't been seen counting an item moved to a bin ([`Counted`]).
     unconfirmed: Option<u64>,
     /// `$I` names of the items this batch moved here: never deleted to make room.
     mine: HashSet<String>,
@@ -282,16 +271,14 @@ struct Drive {
     engine_bytes: u64,
     /// Older items to delete for good when the bin is full; made when first needed.
     evictor: Option<Evictor>,
-    /// Whether `used` was checked against the bin's folder ([`Self::check_used`]): `None` not
-    /// yet, `Some(false)` it couldn't be, and no room is made.
+    /// Whether `used` was checked against the bin's folder ([`Self::check_used`]): `None` not yet, `Some(false)` it couldn't be, and no room is made.
     used_checked: Option<bool>,
     /// What that deleted, logged once at the end.
     evicted: Evicted,
 }
 
 impl Batch {
-    /// A batch for a delete whose Cancel is `progress.cancel`; `None` with the fast Recycle Bin
-    /// off.
+    /// A batch for a delete whose Cancel is `progress.cancel`; `None` with the fast Recycle Bin off.
     pub(crate) fn tracked(progress: &std::sync::Arc<crate::types::OpProgress>) -> Option<Self> {
         enabled().then(|| Self {
             progress: Some(std::sync::Arc::clone(progress)),
@@ -299,8 +286,7 @@ impl Batch {
         })
     }
 
-    /// One item of the batch: in the bin, too big for it, or for the engine. `read`: what
-    /// [`Limits::sort`] read of it, which isn't read again.
+    /// One item of the batch: in the bin, too big for it, or for the engine. `read`: what [`Limits::sort`] read of it, which isn't read again.
     pub(crate) fn recycle(&mut self, path: &Path, read: Option<&Read>) -> Outcome {
         let Some(sid) = self
             .user
@@ -339,8 +325,7 @@ impl Batch {
         match drive.room_for(size) {
             Room::Fits => {}
             Room::Full { need } if drive.can_free(need) => {}
-            // Deleting every older item wouldn't make room (some aren't version 2 records, or
-            // they are this batch's own): nothing is deleted, and the engine decides.
+            // Deleting every older item wouldn't make room (some aren't version 2 records, or they are this batch's own): nothing is deleted, and the engine decides.
             Room::Full { need } => {
                 declined(|| format!("{}: bin full, can't free {need}", path.display()));
                 return measured;
@@ -356,8 +341,7 @@ impl Batch {
         // doesn't, put it back, and this item and every later one go to the engine (only this
         // delete's, when the bin was empty and the count proves nothing, see `Count`). Checked
         // before any room is made, so the count can only go up. (A crash between the record and
-        // the move leaves the item where it was and an `$I` with no item, which Windows lists as
-        // nothing to restore; no data moves without a record.)
+        // the move leaves the item where it was and an `$I` with no item, which Windows lists as nothing to restore; no data moves without a record.)
         if let Some(count_before) = drive.unconfirmed.take()
             && !counted().confirmed()
         {
@@ -387,8 +371,7 @@ impl Batch {
                 if back.is_ok() {
                     let _ = fs::remove_file(&placed.info);
                     if count == Count::Unsure {
-                        // Still unchecked, so not turned off: the rest of this batch goes to the
-                        // engine (checking each item would wait on each), and the next delete
+                        // Still unchecked, so not turned off: the rest of this batch goes to the engine (checking each item would wait on each), and the next delete
                         // checks again, when the bin holds what the engine put there.
                         self.drives.insert(root, None);
                     }
@@ -492,8 +475,7 @@ impl Drive {
         })
     }
 
-    /// Where an item of `size` bytes stands with the bin ([`room`]), from a total checked against
-    /// the bin's folder once it seems full ([`Self::check_used`]).
+    /// Where an item of `size` bytes stands with the bin ([`room`]), from a total checked against the bin's folder once it seems full ([`Self::check_used`]).
     fn room_for(&mut self, size: u64) -> Room {
         let mine = self.mine_bytes.saturating_add(self.engine_bytes);
         let fits = room(self.used, mine, size, self.max_mb);
@@ -522,8 +504,7 @@ impl Drive {
         self.used_checked = Some(checked.is_some());
     }
 
-    /// Whether deleting older items (none of this batch's) could free `need` bytes. Never when
-    /// the bin's total couldn't be checked.
+    /// Whether deleting older items (none of this batch's) could free `need` bytes. Never when the bin's total couldn't be checked.
     fn can_free(&mut self, need: u64) -> bool {
         if self.used_checked != Some(true) {
             return false;
@@ -568,8 +549,7 @@ impl Drive {
 /// This user's bin folder on the drive at `root`, if it is really theirs: a folder at that very
 /// place (neither it nor `$Recycle.Bin` is a link), owned by the user or by Windows
 /// ([`trusted_owner`]). On a PC several people use, another one could otherwise make that folder
-/// first, on a drive everyone can write to, and get at or redirect what is deleted here; the
-/// engine then deals with it.
+/// first, on a drive everyone can write to, and get at or redirect what is deleted here; the engine then deals with it.
 ///
 /// The folder comes with an open handle that doesn't share deleting: while it is held the folder
 /// and `$Recycle.Bin` can't be renamed or replaced, so what was checked is what is written to.
@@ -595,8 +575,7 @@ fn hold_folder(path: &Path) -> Option<fs::File> {
         FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_LIST_DIRECTORY,
         FILE_READ_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE, READ_CONTROL,
     };
-    // Listing is asked for because Windows looks at sharing only for handles that read, write or
-    // delete.
+    // Listing is asked for because Windows looks at sharing only for handles that read, write or delete.
     let file = fs::OpenOptions::new()
         .access_mode((FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES | READ_CONTROL).0)
         .share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0)
@@ -619,8 +598,7 @@ fn path_on_drive(file: &fs::File) -> Option<String> {
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::Storage::FileSystem::{GetFinalPathNameByHandleW, VOLUME_NAME_NONE};
     let mut buf = vec![0u16; 1024];
-    // SAFETY: the handle is open for as long as `file` is borrowed; buf is writable for the
-    // length the wrapper passes.
+    // SAFETY: the handle is open for as long as `file` is borrowed; buf is writable for the length the wrapper passes.
     let len = unsafe {
         GetFinalPathNameByHandleW(HANDLE(file.as_raw_handle()), &mut buf, VOLUME_NAME_NONE)
     } as usize;
@@ -635,8 +613,7 @@ fn owner_of(file: &fs::File) -> Option<String> {
     use windows::Win32::Security::{OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID};
     let mut owner = PSID::default();
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
-    // SAFETY: the handle is open with READ_CONTROL for as long as `file` is borrowed; both out
-    // pointers are valid.
+    // SAFETY: the handle is open with READ_CONTROL for as long as `file` is borrowed; both out pointers are valid.
     let status = unsafe {
         GetSecurityInfo(
             HANDLE(file.as_raw_handle()),
@@ -652,8 +629,7 @@ fn owner_of(file: &fs::File) -> Option<String> {
     if status.is_err() {
         return None;
     }
-    // SAFETY: GetSecurityInfo allocated the descriptor for this function; LocalFree'd on drop,
-    // after the owner inside it is read below.
+    // SAFETY: GetSecurityInfo allocated the descriptor for this function; LocalFree'd on drop, after the owner inside it is read below.
     let _memory = unsafe { windows::core::Owned::new(HLOCAL(descriptor.0)) };
     // SAFETY: on success owner points to a SID inside the descriptor, or is null.
     (!owner.is_invalid())
@@ -661,8 +637,7 @@ fn owner_of(file: &fs::File) -> Option<String> {
         .flatten()
 }
 
-/// Whether `owner` may own the bin folder of user `sid`: the user, Windows itself, or the
-/// administrators, who own what one of them makes while elevated.
+/// Whether `owner` may own the bin folder of user `sid`: the user, Windows itself, or the administrators, who own what one of them makes while elevated.
 fn trusted_owner(owner: &str, sid: &str) -> bool {
     const SYSTEM: &str = "S-1-5-18";
     const ADMINISTRATORS: &str = "S-1-5-32-544";
@@ -680,8 +655,7 @@ struct Placed {
     stamp: Stamp,
 }
 
-/// Writes the `$I` record of `path` (`size` bytes) and renames it into `bin`. `None` when nothing
-/// moved; no record is left behind then.
+/// Writes the `$I` record of `path` (`size` bytes) and renames it into `bin`. `None` when nothing moved; no record is left behind then.
 fn place(path: &Path, bin: &Path, size: u64) -> Option<Placed> {
     let ext = bin_extension(path);
     let Some((info, item)) = free_names(bin, &ext) else {
@@ -693,8 +667,7 @@ fn place(path: &Path, bin: &Path, size: u64) -> Option<Placed> {
     // The whole record must be in place before anything moves: after it is closed (when
     // antivirus may still take it away) it is still there at full length. Only its metadata
     // is read: reading it back opened it again right after it was written, which real-time
-    // antivirus scans before letting the read through (with Defender two thirds of each
-    // item), and it only read the cache anyway.
+    // antivirus scans before letting the read through (with Defender two thirds of each item), and it only read the cache anyway.
     let written = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -745,8 +718,7 @@ enum Room {
     TooBig,
 }
 
-/// Where an item of `size` bytes stands with a bin of at most `max_mb` MB that holds `used`
-/// bytes, `mine` of them put there by this batch.
+/// Where an item of `size` bytes stands with a bin of at most `max_mb` MB that holds `used` bytes, `mine` of them put there by this batch.
 fn room(used: u64, mine: u64, size: u64, max_mb: u32) -> Room {
     let max = max_bytes(max_mb);
     if size > max {
@@ -771,8 +743,7 @@ fn max_bytes(max_mb: u32) -> u64 {
     u64::from(max_mb).saturating_mul(1024 * 1024)
 }
 
-/// The part of the name the bin item keeps: from the last dot on, as Windows takes it, so a name
-/// that only starts with a dot (`.gitignore`) keeps all of it.
+/// The part of the name the bin item keeps: from the last dot on, as Windows takes it, so a name that only starts with a dot (`.gitignore`) keeps all of it.
 fn bin_extension(path: &Path) -> String {
     let name = path
         .file_name()
@@ -780,8 +751,7 @@ fn bin_extension(path: &Path) -> String {
     name.rfind('.').map_or_default(|at| name[at..].to_owned())
 }
 
-/// Renames `from` to `to` on the same volume, never replacing anything at `to` (unlike
-/// `fs::rename`) and never copying.
+/// Renames `from` to `to` on the same volume, never replacing anything at `to` (unlike `fs::rename`) and never copying.
 fn move_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
     use windows::Win32::Storage::FileSystem::{MOVE_FILE_FLAGS, MoveFileExW};
     let from = windows::core::HSTRING::from(from.as_os_str());
@@ -845,8 +815,7 @@ pub(crate) fn user_sid() -> Option<String> {
     // SAFETY: OpenProcessToken returned a new handle that only this function holds.
     let token = unsafe { Owned::new(token) };
     let mut len = 0u32;
-    // Ignored: without a buffer this call fails by design; it only reports the size needed.
-    // SAFETY: the first call only asks for the required size.
+    // Ignored: without a buffer this call fails by design; it only reports the size needed. SAFETY: the first call only asks for the required size.
     let _ = unsafe { GetTokenInformation(*token, TokenUser, None, 0, &raw mut len) };
     let mut buf = vec![0u64; (len as usize).div_ceil(8)];
     // SAFETY: buf holds at least `len` bytes, aligned for the TOKEN_USER the call writes.
@@ -878,8 +847,7 @@ unsafe fn sid_text(sid: windows::Win32::Security::PSID) -> Option<String> {
     let mut text = windows::core::PWSTR::null();
     // SAFETY: sid is valid (the function contract); text is a valid out pointer.
     unsafe { ConvertSidToStringSidW(sid, &raw mut text) }.ok()?;
-    // SAFETY: ConvertSidToStringSidW allocated the string for this function; LocalFree'd on drop,
-    // after it is copied below.
+    // SAFETY: ConvertSidToStringSidW allocated the string for this function; LocalFree'd on drop, after it is copied below.
     let _text_memory = unsafe { Owned::new(HLOCAL(text.0.cast())) };
     // SAFETY: text is a system-allocated NUL-terminated string.
     unsafe { text.to_string() }.ok()
@@ -899,8 +867,7 @@ enum Layout {
 }
 
 impl Layout {
-    /// The verdict for the versions of the records looked at (`None`: not readable).
-    /// A foreign version outweighs an unreadable record.
+    /// The verdict for the versions of the records looked at (`None`: not readable). A foreign version outweighs an unreadable record.
     fn judge(versions: impl IntoIterator<Item = Option<i64>>) -> Self {
         let mut verdict = Self::Empty;
         for version in versions {
@@ -930,8 +897,7 @@ static LAYOUTS: LazyLock<parking_lot::Mutex<crate::fast::Map<PathBuf, bool>>> =
     LazyLock::new(Default::default);
 
 /// The `$I` records already there are all the version written here (or there are none yet).
-/// A verdict based on records is remembered per bin, so later deletes don't read any; an empty
-/// bin or an unreadable record is looked at again next time.
+/// A verdict based on records is remembered per bin, so later deletes don't read any; an empty bin or an unreadable record is looked at again next time.
 fn layout_is_known(bin: &Path) -> bool {
     layout_allowed(&LAYOUTS, bin, || probe_bin(bin, |p| fs::read(p).ok()))
 }
@@ -1004,8 +970,7 @@ fn tree_size(dir: &Path, stop: &dyn Fn() -> bool) -> Option<u64> {
 struct Weight {
     /// The bytes counted.
     bytes: u64,
-    /// All of it is plain files on this drive. A sync client's item is counted by its full size,
-    /// but whether Windows counts it isn't known.
+    /// All of it is plain files on this drive. A sync client's item is counted by its full size, but whether Windows counts it isn't known.
     plain: bool,
     /// Nothing was left out, so it takes no more than `bytes`.
     whole: bool,
@@ -1020,8 +985,7 @@ impl Weight {
         if attributes & CLOUD_ATTRIBUTES != 0 {
             self.plain = false;
         } else if meta.file_type().is_symlink() {
-            // Links (junctions too) aren't followed, and take nothing. Other reparse points are
-            // files and folders like any other, as in [`tree_size`].
+            // Links (junctions too) aren't followed, and take nothing. Other reparse points are files and folders like any other, as in [`tree_size`].
             return false;
         }
         if !meta.is_dir() {
@@ -1037,8 +1001,7 @@ impl Weight {
 }
 
 /// What the item at `path` would take in the bin: from its metadata and, for a folder, the
-/// listings below it (no file is opened), up to the first file past `room`, or until `stop` says
-/// so (looked at per folder).
+/// listings below it (no file is opened), up to the first file past `room`, or until `stop` says so (looked at per folder).
 fn weigh(path: &Path, meta: &fs::Metadata, room: u64, stop: &dyn Fn() -> bool) -> Weight {
     let mut weight = Weight {
         bytes: 0,
@@ -1079,8 +1042,7 @@ fn weigh(path: &Path, meta: &fs::Metadata, room: u64, stop: &dyn Fn() -> bool) -
 pub(crate) enum Fit {
     /// It goes to the bin, with everything taken before it; it takes this many bytes there.
     Bin(u64),
-    /// Windows would delete it for good: alone or with what was taken before it, it is more than
-    /// the bin may hold.
+    /// Windows would delete it for good: alone or with what was taken before it, it is more than the bin may hold.
     TooBig,
     /// That can't be told: Windows may have to ask.
     Unsure,
@@ -1090,8 +1052,7 @@ pub(crate) enum Fit {
 #[derive(Debug)]
 pub(crate) struct Read {
     meta: fs::Metadata,
-    /// The bytes it takes in the bin, when all of it is plain files that could be listed: what
-    /// [`item_size`] says of it.
+    /// The bytes it takes in the bin, when all of it is plain files that could be listed: what [`item_size`] says of it.
     size: Option<u64>,
 }
 
@@ -1125,8 +1086,7 @@ pub(crate) struct Sorted {
 /// one by one (#1132); what the bin held before doesn't matter, as older items make room. So
 /// only as much as fits is handed over, and Arke asks about the rest.
 ///
-/// Registry and volume information are read once per drive; then a file costs its metadata and a
-/// folder the listings up to the limit.
+/// Registry and volume information are read once per drive; then a file costs its metadata and a folder the listings up to the limit.
 #[derive(Default)]
 pub(crate) struct Limits {
     /// "Maximum allowed Recycle Bin size" policy (percent of the drive), looked up when needed.
@@ -1158,8 +1118,7 @@ impl Taken {
 impl Limits {
     /// Tells the items of a delete apart by what their drives' bins may hold, in their order, and
     /// touches none of them. `None` once the delete is cancelled, which is looked at before each
-    /// item and each folder inside one; paused, it waits before the next item. Reads each item
-    /// once, and keeps what the move needs of it ([`Read`]).
+    /// item and each folder inside one; paused, it waits before the next item. Reads each item once, and keeps what the move needs of it ([`Read`]).
     pub(crate) fn sort(
         &mut self,
         paths: &[PathBuf],
@@ -1206,8 +1165,7 @@ impl Limits {
         })
     }
 
-    /// Whether the item at `path` may be handed to the engine, after those taken before it.
-    /// `size`: what it takes in the bin, when that was already counted.
+    /// Whether the item at `path` may be handed to the engine, after those taken before it. `size`: what it takes in the bin, when that was already counted.
     pub(crate) fn take(&mut self, path: &Path, size: Option<u64>, stop: &dyn Fn() -> bool) -> Fit {
         self.weigh_in(path, size, stop).0
     }
@@ -1297,8 +1255,7 @@ fn bin_limit(max_mb: Option<u32>, policy_percent: Option<u32>, volume: Option<u6
     }
 }
 
-/// The "Maximum allowed Recycle Bin size" policy (`RecycleBinSize`, percent), the smaller of the
-/// user's and the machine's. Read only.
+/// The "Maximum allowed Recycle Bin size" policy (`RecycleBinSize`, percent), the smaller of the user's and the machine's. Read only.
 fn policy_size_percent() -> Option<u32> {
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
@@ -1318,8 +1275,7 @@ fn volume_bytes(root: &Path) -> Option<u64> {
     (total > 0).then_some(total)
 }
 
-/// `MaxCapacity` (MB) and `NukeOnDelete` of the drive's bin, from
-/// `HKCU\...\Explorer\BitBucket\Volume\{volume GUID}`. Read only.
+/// `MaxCapacity` (MB) and `NukeOnDelete` of the drive's bin, from `HKCU\...\Explorer\BitBucket\Volume\{volume GUID}`. Read only.
 fn bin_settings(root: &Path) -> Option<(u32, bool)> {
     use windows::Win32::Storage::FileSystem::GetVolumeNameForVolumeMountPointW;
     let mount = windows::core::HSTRING::from(root.as_os_str());
@@ -1372,8 +1328,7 @@ fn read_dword_in(
 }
 
 /// Deleting on the drive of `root` (`C:\`) never goes to the Recycle Bin: the user turned it off
-/// for that drive ("Don't move files to the Recycle Bin"), or a policy did for every drive.
-/// Registry reads only.
+/// for that drive ("Don't move files to the Recycle Bin"), or a policy did for every drive. Registry reads only.
 pub(crate) fn recycling_off(root: &Path) -> bool {
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
@@ -1435,16 +1390,14 @@ fn declined(why: impl FnOnce() -> String) {
 #[cfg(any(test, feature = "test-support"))]
 static DECLINES: parking_lot::Mutex<Vec<String>> = parking_lot::Mutex::new(Vec::new());
 
-/// What Windows' item count for a bin said after the first item was moved in
-/// ([`windows_counted`]).
+/// What Windows' item count for a bin said after the first item was moved in ([`windows_counted`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Count {
     /// It went up: Windows counts the items moved in.
     Up,
     /// It didn't, though the bin held items before: Windows doesn't count them.
     Missed,
-    /// It didn't, but the bin was empty before. The shell may not have noticed its first item
-    /// yet (seen: still none after 0.3 s), so this says nothing either way.
+    /// It didn't, but the bin was empty before. The shell may not have noticed its first item yet (seen: still none after 0.3 s), so this says nothing either way.
     Unsure,
 }
 
@@ -1452,8 +1405,7 @@ enum Count {
 /// item was moved in. The shell is told the bin changed first (as the batch does at its end),
 /// and may still take a moment to notice what was renamed into it, so the count is asked again
 /// a few times: at most ~0.3 s, or ~0.9 s for a bin that was empty, whose first item the shell
-/// was seen to notice late. Only while a version of Windows is unconfirmed, on a file operation
-/// thread; a count that goes up ends the wait at once.
+/// was seen to notice late. Only while a version of Windows is unconfirmed, on a file operation thread; a count that goes up ends the wait at once.
 fn windows_counted(root: &Path, bin: &Path, before: u64) -> Count {
     const TRIES: u32 = 6;
     const TRIES_EMPTY: u32 = 16;
@@ -1474,8 +1426,7 @@ fn windows_counted(root: &Path, bin: &Path, before: u64) -> Count {
     judge_count(before, counts)
 }
 
-/// The verdict on the counts Windows gave (`None`: not asked successfully), asked one after the
-/// other until one is above `before`.
+/// The verdict on the counts Windows gave (`None`: not asked successfully), asked one after the other until one is above `before`.
 fn judge_count(before: u64, counts: impl IntoIterator<Item = Option<u64>>) -> Count {
     if counts.into_iter().flatten().any(|count| count > before) {
         Count::Up
@@ -1529,8 +1480,7 @@ fn now_filetime() -> i64 {
 }
 
 /// Lets Explorer windows and the desktop icon catch up: the items left their folders and the bins
-/// changed ([`shell_notify`](crate::windows::shell_notify): each item up to its limit, else each
-/// folder they left once).
+/// changed ([`shell_notify`](crate::windows::shell_notify): each item up to its limit, else each folder they left once).
 fn notify(moved: &[(PathBuf, bool)], bins: &[&Path]) {
     use crate::windows::shell_notify::{Change, tell};
     let changes: Vec<Change> = moved
@@ -1544,8 +1494,7 @@ fn notify(moved: &[(PathBuf, bool)], bins: &[&Path]) {
     notify_bins(bins);
 }
 
-/// Tells Explorer windows that these bin folders (`X:\$Recycle.Bin\<SID>`) changed and has the
-/// desktop's Recycle Bin icon redrawn (full or empty).
+/// Tells Explorer windows that these bin folders (`X:\$Recycle.Bin\<SID>`) changed and has the desktop's Recycle Bin icon redrawn (full or empty).
 pub(crate) fn notify_bins(bins: &[&Path]) {
     // shellapi.h; not in the windows crate.
     windows_core::link!("shell32.dll" "system" fn SHUpdateRecycleBinIcon());
@@ -1563,8 +1512,7 @@ struct Record {
     path: String,
 }
 
-/// The start of a `$I` record, the same in versions 1 (Vista to 8.1) and 2: all the bin's
-/// size and age need.
+/// The start of a `$I` record, the same in versions 1 (Vista to 8.1) and 2: all the bin's size and age need.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Head {
     pub(crate) version: i64,
@@ -1631,8 +1579,7 @@ fn decode(bytes: &[u8]) -> Option<Record> {
     })
 }
 
-/// Whether Windows counts the items the fast path moves into a bin, checked once per version of
-/// Windows instead of on every delete (#379).
+/// Whether Windows counts the items the fast path moves into a bin, checked once per version of Windows instead of on every delete (#379).
 ///
 /// On a version not seen before, the first item moved to a bin is checked: Windows' item count
 /// for that drive (`SHQueryRecycleBinW`, which lists the whole bin, so it is slow on a big one)
@@ -1739,8 +1686,7 @@ fn with_version(text: &str, version: &str) -> String {
     out
 }
 
-/// The check for this version of Windows. When the version can't be read, nothing is noted, so
-/// it is checked again on each start.
+/// The check for this version of Windows. When the version can't be read, nothing is noted, so it is checked again on each start.
 fn counted() -> &'static Counted {
     static COUNTED: LazyLock<Counted> = LazyLock::new(|| {
         let version = crate::windows::windows_version();
@@ -1794,8 +1740,7 @@ pub(crate) static BIN_QUERIES: std::sync::atomic::AtomicUsize =
 #[cfg(any(test, feature = "test-support"))]
 pub static TAKEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
-/// Temp sandboxes and bin lookups for the live tests here and in the app's
-/// `tests/live_recycle.rs`.
+/// Temp sandboxes and bin lookups for the live tests here and in the app's `tests/live_recycle.rs`.
 #[cfg(any(test, feature = "test-support"))]
 #[expect(
     clippy::unwrap_used,
@@ -1817,8 +1762,7 @@ pub mod test_support {
     );
 
     impl Sandbox {
-        /// A new sandbox for the test `tag`, after the leftovers of earlier runs are purged from
-        /// the bin.
+        /// A new sandbox for the test `tag`, after the leftovers of earlier runs are purged from the bin.
         pub fn new(tag: &str) -> Self {
             purge_leftovers(tag);
             let guard = crate::windows::long_tempdir(&format!("arke-test-fastbin-{tag}-"));
@@ -1839,8 +1783,7 @@ pub mod test_support {
     /// purged when the sandbox is dropped. The fast path leaves a drive to the engine until its
     /// bin has a folder for this user, an `$I` record to check the layout against, and a count
     /// Windows keeps up to date; on a PC that has deleted something that is so, but a fresh
-    /// machine such as a CI runner has an empty bin. The file comes from a folder of its own, so
-    /// it never shows among what a test finds from its sandbox.
+    /// machine such as a CI runner has an empty bin. The file comes from a folder of its own, so it never shows among what a test finds from its sandbox.
     fn prime_bin() -> Vec<crate::types::RecycledItem> {
         let dir = crate::windows::long_temp_dir()
             .join(format!("arke-test-fastbin-prime-{}", std::process::id()));
@@ -1875,8 +1818,7 @@ pub mod test_support {
 
     /// Waits until `folder` can be moved: right after a test fills it, antivirus may still hold
     /// a file inside open, and the rename into the bin is then refused (the real path leaves
-    /// such a folder to the engine, which is right). Renames it to a sibling name and back until
-    /// both succeed; panics if something outside the test keeps it open.
+    /// such a folder to the engine, which is right). Renames it to a sibling name and back until both succeed; panics if something outside the test keeps it open.
     #[cfg_attr(
         not(test),
         expect(dead_code, reason = "used by this crate's own tests only")
@@ -2450,13 +2392,11 @@ mod tests {
             weight.bytes
         };
         assert_eq!(weigh(1500), 1500);
-        // Past the limit at the third file of the top folder: no more of its files are counted,
-        // and the subfolder (listed after it) never is.
+        // Past the limit at the third file of the top folder: no more of its files are counted, and the subfolder (listed after it) never is.
         assert_eq!(weigh(250), 300);
     }
 
-    /// A cancel is looked at before each folder inside an item, and what was counted by then isn't
-    /// taken for its size.
+    /// A cancel is looked at before each folder inside an item, and what was counted by then isn't taken for its size.
     #[test]
     fn a_cancel_ends_the_count_of_a_big_folder() {
         let sb = Scratch::new("stopped");
@@ -2475,8 +2415,7 @@ mod tests {
         assert_eq!(looks.get(), 2);
     }
 
-    /// What sorting a delete read of its items is what the move would have read: the same size for
-    /// a file and a folder, none where the fast path measures none.
+    /// What sorting a delete read of its items is what the move would have read: the same size for a file and a folder, none where the fast path measures none.
     #[test]
     fn sorting_reads_what_the_move_needs() {
         let sb = Scratch::new("sorted");
@@ -2501,8 +2440,7 @@ mod tests {
         assert_eq!(bytes, [100, 500, 50, 0]);
     }
 
-    /// A drive with an item that can't be weighed is Windows' altogether, also for what comes
-    /// before that item; what is too big for its bin by itself isn't.
+    /// A drive with an item that can't be weighed is Windows' altogether, also for what comes before that item; what is too big for its bin by itself isn't.
     #[test]
     fn one_item_that_cant_be_weighed_hands_its_drive_to_windows() {
         let sb = Scratch::new("unsure");
@@ -2538,8 +2476,7 @@ mod tests {
     }
 
     /// #1132: Windows adds up what one delete gives it, and deletes all of it for good when that
-    /// is more than the bin holds, though each item would fit. Only what fits together is given
-    /// to it.
+    /// is more than the bin holds, though each item would fit. Only what fits together is given to it.
     #[test]
     fn items_that_fit_one_by_one_are_held_to_the_limit_together() {
         let sb = Scratch::new("together");
@@ -2556,8 +2493,7 @@ mod tests {
     }
 
     /// #1213: whatever a sync client manages stays with the engine, also when the reparse point is
-    /// hidden; the sync root is looked up only when the attributes don't tell, and plain items
-    /// outside it still take the fast path.
+    /// hidden; the sync root is looked up only when the attributes don't tell, and plain items outside it still take the fast path.
     #[test]
     fn cloud_items_are_left_to_the_engine_without_a_reparse_point() {
         const ARCHIVE: u32 = 0x20;
@@ -2656,8 +2592,7 @@ mod tests {
     }
 
     /// #1213: a file marked as a sync client's (offline here, with no reparse point, as an
-    /// online-only file looks to a process placeholders are disguised for) is never renamed into
-    /// the bin: it stays where it is, for the engine.
+    /// online-only file looks to a process placeholders are disguised for) is never renamed into the bin: it stays where it is, for the engine.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     fn an_offline_file_is_left_to_the_engine() {
@@ -2757,8 +2692,7 @@ mod tests {
     }
 
     /// The fast path end to end: the folder (a file and a subfolder inside) is in the bin with
-    /// the right name, origin and size, then comes back where it was with everything in it, and
-    /// leaves no record behind.
+    /// the right name, origin and size, then comes back where it was with everything in it, and leaves no record behind.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     fn a_folder_goes_to_the_bin_and_comes_back() {
@@ -2801,8 +2735,7 @@ mod tests {
     }
 
     /// A folder holding a read-only file goes to the bin and comes back with the flag. The rename
-    /// into the bin may be refused (then the engine takes it), so only the outcome is checked,
-    /// not which of the two did it.
+    /// into the bin may be refused (then the engine takes it), so only the outcome is checked, not which of the two did it.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     fn a_folder_with_a_read_only_file_goes_to_the_bin_and_comes_back() {
@@ -2948,8 +2881,7 @@ mod tests {
         }
     }
 
-    /// Items something holds: whatever the engine does with them (move or leave), the fast path
-    /// does too, and when it leaves one it leaves no record behind.
+    /// Items something holds: whatever the engine does with them (move or leave), the fast path does too, and when it leaves one it leaves no record behind.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     #[expect(
@@ -3075,8 +3007,7 @@ mod tests {
     }
 
     /// Sizes Windows records for files with an alternate data stream, and hidden and system
-    /// ones (not read-only: the engine in silent mode refuses read-only system files, where a
-    /// real delete asks), match what the fast path records.
+    /// ones (not read-only: the engine in silent mode refuses read-only system files, where a real delete asks), match what the fast path records.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     fn recorded_sizes_match_windows_for_streams_and_attributes() {
@@ -3114,8 +3045,7 @@ mod tests {
         purge(&recycled_from(fast_item.parent().unwrap()));
     }
 
-    /// A folder whose own path is longer than MAX_PATH: the fast path takes it only if the engine
-    /// can too, and then it comes back.
+    /// A folder whose own path is longer than MAX_PATH: the fast path takes it only if the engine can too, and then it comes back.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     #[expect(
@@ -3231,8 +3161,7 @@ mod tests {
         assert!(recycled_from(&sb.0).is_empty());
     }
 
-    /// Timing against the engine on the same kind of folder. Run with
-    /// `cargo test -p arke-app --bin arke fast_recycle_timing -- --ignored --nocapture`.
+    /// Timing against the engine on the same kind of folder. Run with `cargo test -p arke-app --bin arke fast_recycle_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "benchmark: writes 20,000 files to %TEMP% and uses the Recycle Bin"]
     #[expect(
@@ -3284,8 +3213,7 @@ mod tests {
         (result.map_err(|e| e.to_string()), undo)
     }
 
-    /// Many loose files in one delete: what Windows reports about the bin (a call that lists the
-    /// whole bin) is asked for once per drive, not three times per file.
+    /// Many loose files in one delete: what Windows reports about the bin (a call that lists the whole bin) is asked for once per drive, not three times per file.
     #[test]
     #[ignore = "uses the real Recycle Bin (only this test's own temp items, purged at the end)"]
     fn loose_files_ask_about_the_bin_once() {
@@ -3321,8 +3249,7 @@ mod tests {
         assert!(files.iter().all(|f| f.exists()));
     }
 
-    /// Timing for 20,000 loose files in one delete. Run with
-    /// `cargo test -p arke-app --bin arke loose_files_timing -- --ignored --nocapture`.
+    /// Timing for 20,000 loose files in one delete. Run with `cargo test -p arke-app --bin arke loose_files_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "benchmark: writes 20,000 files to %TEMP% and uses the Recycle Bin"]
     #[expect(
@@ -3350,8 +3277,7 @@ mod tests {
 
     /// What a delete costs where everything fits the bin: one file, 1,000 files, a folder of 20,000
     /// files on its own and with a file beside it (#1132: several items are sized before any of
-    /// them moves). Run alone, with fast recycle on and off, before and after a change:
-    /// `cargo nextest run -p arke-platform --run-ignored only --no-capture
+    /// them moves). Run alone, with fast recycle on and off, before and after a change: `cargo nextest run -p arke-platform --run-ignored only --no-capture
     /// -E "test(everything_fits_timing)"`.
     #[test]
     #[ignore = "benchmark: writes files to %TEMP% and uses the Recycle Bin"]

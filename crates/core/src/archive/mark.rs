@@ -1,7 +1,6 @@
 //! The mark Windows puts on a file that came from the internet (the `Zone.Identifier` stream):
 //! what comes out of an archive with it gets one too, so a program or a document taken out of a
-//! download is still asked about. As File Explorer gives it: the archive's zone, and the archive
-//! as where it came from. Folders get none.
+//! download is still asked about. As File Explorer gives it: the archive's zone, and the archive as where it came from. Folders get none.
 //!
 //! The archive's own mark is read once for each pass over it. Without one nothing more is looked at
 //! or written; with one, each file gets one more write, made before its date is set
@@ -20,8 +19,7 @@ pub(super) struct Mark(Option<Vec<u8>>);
 pub(super) static NO_MARK: Mark = Mark(None);
 
 impl Mark {
-    /// The mark for what comes out of `archive`: none unless Windows marked it as from the
-    /// internet or a site that isn't trusted.
+    /// The mark for what comes out of `archive`: none unless Windows marked it as from the internet or a site that isn't trusted.
     pub(super) fn of(archive: &Path) -> Self {
         let zone = zone_of(archive).filter(|zone| MARKED_ZONES.contains(zone));
         Self(zone.map(|zone| {
@@ -30,8 +28,7 @@ impl Mark {
         }))
     }
 
-    /// Puts it on the file at `path`, which was just written. A drive that can't keep it (FAT)
-    /// keeps none on any file: that is no error.
+    /// Puts it on the file at `path`, which was just written. A drive that can't keep it (FAT) keeps none on any file: that is no error.
     pub(super) fn put(&self, path: &Path) {
         let Some(mark) = &self.0 else {
             return;
@@ -41,8 +38,7 @@ impl Mark {
         }
     }
 
-    /// [`Self::put`] on a file whose date is set already (one tar.exe wrote): it gets that date
-    /// back.
+    /// [`Self::put`] on a file whose date is set already (one tar.exe wrote): it gets that date back.
     #[cfg(windows)]
     pub(super) fn put_keeping_date(&self, path: &Path) {
         if self.0.is_none() {
@@ -56,8 +52,7 @@ impl Mark {
     }
 }
 
-/// The security zone the file at `file` came from (3 is the internet), if Windows marked it. Reads
-/// the disk on Windows only.
+/// The security zone the file at `file` came from (3 is the internet), if Windows marked it. Reads the disk on Windows only.
 pub fn zone_of(file: &Path) -> Option<u32> {
     if !cfg!(windows) {
         return None;

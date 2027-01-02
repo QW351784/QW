@@ -39,8 +39,7 @@ fn menu_state(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> (bool, boo
     })
 }
 
-/// The Menu key opens the context menu like Shift+F10: it's the key most keyboard and screen
-/// reader users press (#322).
+/// The Menu key opens the context menu like Shift+F10: it's the key most keyboard and screen reader users press (#322).
 #[gpui::test]
 fn the_menu_key_opens_the_context_menu(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -51,8 +50,7 @@ fn the_menu_key_opens_the_context_menu(cx: &mut TestAppContext) {
     assert!(menu_state(&view, cx).0, "the menu is open");
 }
 
-/// Escape fades the context menu out (it is closed for everything else at once); a new menu
-/// replaces the ghost; running a command closes it without one.
+/// Escape fades the context menu out (it is closed for everything else at once); a new menu replaces the ghost; running a command closes it without one.
 #[gpui::test]
 fn dismissed_menu_fades_out_and_a_command_closes_it_at_once(cx: &mut TestAppContext) {
     let _motion = Motion::on();
@@ -141,8 +139,7 @@ fn quick_look_fades_out_and_keeps_its_item_until_then(cx: &mut TestAppContext) {
     );
 }
 
-/// The view options flyout fades out when closed by its button, and reopening during the fade
-/// shows the live flyout only.
+/// The view options flyout fades out when closed by its button, and reopening during the fade shows the live flyout only.
 #[gpui::test]
 fn view_options_flyout_fades_out(cx: &mut TestAppContext) {
     let _motion = Motion::on();
@@ -175,8 +172,7 @@ fn view_options_flyout_fades_out(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (false, false));
 }
 
-/// The operation center's list fades out when its button closes it, and reopening during the
-/// fade shows the live list only.
+/// The operation center's list fades out when its button closes it, and reopening during the fade shows the live list only.
 #[gpui::test]
 fn op_center_list_fades_out(cx: &mut TestAppContext) {
     let _motion = Motion::on();
@@ -249,8 +245,7 @@ fn notices_fade_out_when_they_go_away(cx: &mut TestAppContext) {
     assert_eq!(ghost(cx), None, "gone after the fade");
 }
 
-/// Picking another layout plays the list's crossfade; a size change within Icons (direct
-/// manipulation) and a folder's remembered view don't.
+/// Picking another layout plays the list's crossfade; a size change within Icons (direct manipulation) and a folder's remembered view don't.
 #[gpui::test]
 fn only_a_chosen_layout_change_animates(cx: &mut TestAppContext) {
     let _motion = Motion::on();
@@ -296,8 +291,7 @@ fn cancelled_confirmation_fades_out(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (false, false), "confirming leaves no ghost");
 }
 
-/// With animations off (Windows "Animation effects" off, and tests by default) nothing lingers:
-/// dismissed surfaces vanish at once and no cue plays.
+/// With animations off (Windows "Animation effects" off, and tests by default) nothing lingers: dismissed surfaces vanish at once and no cue plays.
 #[gpui::test]
 fn reduced_motion_leaves_no_ghosts(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -313,8 +307,7 @@ fn reduced_motion_leaves_no_ghosts(cx: &mut TestAppContext) {
 }
 
 /// #612: a refresh shows once its listing lands. With animations on the list fades back in from
-/// blank, as File Explorer's flashes; opening another folder or the folder changing by itself
-/// shows nothing.
+/// blank, as File Explorer's flashes; opening another folder or the folder changing by itself shows nothing.
 #[gpui::test]
 fn a_refresh_fades_the_list_in_when_it_lands(cx: &mut TestAppContext) {
     let _motion = Motion::on();

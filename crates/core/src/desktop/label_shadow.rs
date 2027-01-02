@@ -250,8 +250,7 @@ pub fn contrast(a: f32, b: f32) -> f32 {
     (hi + 0.05) / (lo + 0.05)
 }
 
-/// The renderer blends black over encoded channels. Check the glow under the words alone,
-/// without counting the faint copy below them towards contrast.
+/// The renderer blends black over encoded channels. Check the glow under the words alone, without counting the faint copy below them towards contrast.
 pub fn contrast_encoded_blend(bg: (f32, f32, f32)) -> f32 {
     contrast_under_glow(bg, Strength::choose(luminance(bg), 0.0).glow)
 }

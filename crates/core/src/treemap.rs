@@ -1,9 +1,7 @@
 //! Squarified treemap layout (Bruls, Huizing, van Wijk): items become rectangles whose areas
-//! are proportional to their weights and whose shapes stay as close to squares as possible, so
-//! labels fit and small items stay visible.
+//! are proportional to their weights and whose shapes stay as close to squares as possible, so labels fit and small items stay visible.
 //!
-//! Ported from RustyFiles `crates/rf-core/src/treemap.rs`
-//! (<https://github.com/gelenmedya/rustyfiles>, MIT License, © RustyFiles contributors). Kept
+//! Ported from RustyFiles `crates/rf-core/src/treemap.rs` (<https://github.com/gelenmedya/rustyfiles>, MIT License, © RustyFiles contributors). Kept
 //! API-compatible so the disk-usage view can be drawn the same way.
 
 /// A rectangle in the treemap's own coordinate space.
@@ -47,8 +45,7 @@ fn worst(row: &[f64], sum: f64, side: f64) -> f64 {
 
 /// Lays `weights` out inside `bounds`. `weights` should be sorted descending (the algorithm
 /// still works otherwise, with worse shapes); zero weights get an empty rectangle.
-/// The result has one rectangle per weight, in the same order. The rectangles tile `bounds`
-/// without overlap; their areas are proportional to the weights.
+/// The result has one rectangle per weight, in the same order. The rectangles tile `bounds` without overlap; their areas are proportional to the weights.
 pub fn squarify(weights: &[u64], bounds: Rect) -> Vec<Rect> {
     let mut out = vec![Rect::new(bounds.x, bounds.y, 0.0, 0.0); weights.len()];
     let total: f64 = weights.iter().map(|&w| w as f64).sum();

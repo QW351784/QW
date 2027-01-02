@@ -1,8 +1,6 @@
-//! The search box's search below the folder shown (subfolders) or across the PC (the index):
-//! whether one is on, the walk it runs, its results and their order.
+//! The search box's search below the folder shown (subfolders) or across the PC (the index): whether one is on, the walk it runs, its results and their order.
 //!
-//! The scopes and the search panel are in `scope.rs`, what is selected in the results in
-//! `search_select.rs`, and the similar results in `similar.rs`.
+//! The scopes and the search panel are in `scope.rs`, what is selected in the results in `search_select.rs`, and the similar results in `similar.rs`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -12,32 +10,26 @@ use gpui::{Context, ScrollStrategy, UniformListScrollHandle};
 
 use super::{Explorer, similar};
 
-/// A pane's search: its mode, the walk and what it found. The search ends with
-/// [`Search::end`], which drops all of it at once.
+/// A pane's search: its mode, the walk and what it found. The search ends with [`Search::end`], which drops all of it at once.
 pub(crate) struct Search {
     /// Walks the folders below the root and reports results.
     pub(super) service: SearchService,
     /// The filter box is in search mode (subfolders or this PC).
     pub(crate) mode: bool,
     /// A scope chosen with nothing typed yet (Ctrl+F with subfolders as the default, the scope
-    /// panel): shown in the box, applied with the first character, so until then the list stays
-    /// the folder's (#795). `mode` is off meanwhile.
+    /// panel): shown in the box, applied with the first character, so until then the list stays the folder's (#795). `mode` is off meanwhile.
     pub(crate) waiting: Option<super::scope::Scope>,
     /// Search scope is the whole PC (`mode` is also true; results come from the index).
     pub(super) global: bool,
-    /// Root and include-hidden flag of the running walk. If neither changes, only the query is
-    /// updated.
+    /// Root and include-hidden flag of the running walk. If neither changes, only the query is updated.
     pub(super) root: Option<(PathBuf, bool)>,
-    /// "Search in this folder": the subfolder search walks this folder (below the one shown)
-    /// instead of the folder shown. Cleared when search mode ends.
+    /// "Search in this folder": the subfolder search walks this folder (below the one shown) instead of the folder shown. Cleared when search mode ends.
     pub(super) within: Option<PathBuf>,
     /// What the search found, in the order shown.
     pub(crate) results: Option<SearchResults>,
-    /// The order a header click chose for the results (#55); `None` keeps the relevance order.
-    /// Ends with search mode.
+    /// The order a header click chose for the results (#55); `None` keeps the relevance order. Ends with search mode.
     pub(crate) sort: Option<SearchSort>,
-    /// The hits of `results` in relevance order, kept while `sort` reorders them (a click back
-    /// to relevance doesn't search again).
+    /// The hits of `results` in relevance order, kept while `sort` reorders them (a click back to relevance doesn't search again).
     pub(super) relevance: Option<Arc<Vec<Arc<SearchHit>>>>,
     /// Deleted or moved away since the walk started: the walk doesn't watch for changes, so
     /// hits at or below these are left out of every result until the next fresh walk.
@@ -66,8 +58,7 @@ impl Search {
         }
     }
 
-    /// Search mode ended: the walk stops and its root, results and order go; the next search
-    /// starts with subfolders again.
+    /// Search mode ended: the walk stops and its root, results and order go; the next search starts with subfolders again.
     pub(super) fn end(&mut self) {
         self.service.stop();
         self.root = None;
@@ -100,8 +91,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Updates the subfolder search for the current query and folder. Rewalks only when the root or
-    /// hidden setting changes.
+    /// Updates the subfolder search for the current query and folder. Rewalks only when the root or hidden setting changes.
     pub(super) fn update_search(&mut self, cx: &mut Context<Self>) {
         // A new query starts a new selection.
         self.reset_search_pick();
@@ -153,8 +143,7 @@ impl Explorer {
     /// complete and made under the rules in force: the first level of a search there. It holds
     /// the items the pane shows, so what the pane hides (dot-prefixed names or protected files,
     /// when those settings are on) is not in the first level either. While another listing is
-    /// on its way (a setting just changed what it holds) there is none, and the index or the
-    /// walk gives the first level as before.
+    /// on its way (a setting just changed what it holds) there is none, and the index or the walk gives the first level as before.
     fn root_listing(&self, root: &Path) -> Option<arke_core::RootListing> {
         if self.pending.is_some()
             || self.display.hidden_rules != arke_core::entry::hidden_rules_version()
@@ -199,8 +188,7 @@ impl Explorer {
     }
 
     /// A search results header was clicked: sort by that column, flip it, or (a third click) go
-    /// back to relevance. The results on screen are reordered without searching again, and the
-    /// cursor stays on its hit.
+    /// back to relevance. The results on screen are reordered without searching again, and the cursor stays on its hit.
     pub(crate) fn click_search_header(
         &mut self,
         column: arke_core::SearchColumn,
@@ -278,8 +266,7 @@ impl Explorer {
         results
     }
 
-    /// Items an operation deleted or moved away leave the search results now, and stay out of
-    /// later results of the same walk.
+    /// Items an operation deleted or moved away leave the search results now, and stay out of later results of the same walk.
     pub(crate) fn forget_search_hits(&mut self, removed: &[PathBuf], cx: &mut Context<Self>) {
         if removed.is_empty() || !self.search.mode {
             return;

@@ -9,8 +9,7 @@
 use crate::fast::Set as HashSet;
 use std::sync::Arc;
 
-/// The stock width of the seven fixed columns (modified, created, type, size, tags, git, sync),
-/// the values `ColumnPrefs::default()` stores.
+/// The stock width of the seven fixed columns (modified, created, type, size, tags, git, sync), the values `ColumnPrefs::default()` stores.
 pub const STOCK_W: [f32; 7] = [150., 150., 150., 100., 130., 120., 150.];
 /// Minimum automatic widths in the Explorer look's Details layout.
 pub const EXPLORER_MIN: [f32; 4] = [168., 168., 132., 90.];
@@ -42,8 +41,7 @@ pub fn automatic(ix: usize, stored: f32) -> bool {
     ix < STOCK_W.len() && MEASURED[ix] && stored.to_bits() == STOCK_W[ix].to_bits()
 }
 
-/// The width to store after the user drags a column to `width`: never the stock width itself,
-/// because that value means "automatic".
+/// The width to store after the user drags a column to `width`: never the stock width itself, because that value means "automatic".
 pub fn kept(ix: usize, width: f32) -> u16 {
     let w = width.round();
     (if automatic(ix, w) { w + 1. } else { w }) as u16

@@ -1,7 +1,6 @@
 //! Reads a program's Windows version resource (the `StringFileInfo` block): a field such as
 //! `CompanyName` or `ProductVersion`, in the first language the file declares, else US English.
-//! Shared by the problem report (publishers of loaded libraries) and the index service's version
-//! check, which used to carry two copies of the same query.
+//! Shared by the problem report (publishers of loaded libraries) and the index service's version check, which used to carry two copies of the same query.
 
 use std::path::Path;
 
@@ -25,14 +24,12 @@ pub fn string(path: &Path, field: &str) -> Option<String> {
     unsafe { GetFileVersionInfoW(PCWSTR(name.as_ptr()), None, size, data.as_mut_ptr().cast()) }
         .ok()?;
     // A value as UTF-16 units (copied, the buffer has no alignment guarantee); `len` counts
-    // characters for strings and bytes for the translation table, so both read `len` units at
-    // most and stop at the buffer's end.
+    // characters for strings and bytes for the translation table, so both read `len` units at most and stop at the buffer's end.
     let query = |key: &str| -> Option<Vec<u16>> {
         let key = wide(key);
         let mut value: *mut std::ffi::c_void = std::ptr::null_mut();
         let mut len = 0u32;
-        // SAFETY: data holds the version resource read above; key is NUL-terminated; the out
-        // pointers are valid for the call.
+        // SAFETY: data holds the version resource read above; key is NUL-terminated; the out pointers are valid for the call.
         let found = unsafe {
             VerQueryValueW(
                 data.as_ptr().cast(),
@@ -47,16 +44,14 @@ pub fn string(path: &Path, field: &str) -> Option<String> {
         }
         let start = value.cast_const().cast::<u8>();
         let base = data.as_ptr();
-        // SAFETY: the value VerQueryValueW points to lives inside `data`, so both pointers are in
-        // the same allocation.
+        // SAFETY: the value VerQueryValueW points to lives inside `data`, so both pointers are in the same allocation.
         let offset = unsafe { start.offset_from(base) };
         let available = data.len().saturating_sub(offset.max(0).cast_unsigned());
         let units = (len as usize).min(available / 2);
         Some(
             (0..units)
                 .map(|i| {
-                    // SAFETY: `units` stops at the end of `data`, so both bytes are inside it,
-                    // read before it's dropped.
+                    // SAFETY: `units` stops at the end of `data`, so both bytes are inside it, read before it's dropped.
                     unsafe { start.wrapping_add(i * 2).cast::<u16>().read_unaligned() }
                 })
                 .collect(),

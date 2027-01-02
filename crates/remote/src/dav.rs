@@ -1,9 +1,7 @@
 //! WebDAV client (RFC 4918 subset): PROPFIND depth 1 for listing, GET, PUT, MKCOL, MOVE and
-//! DELETE. HTTP itself goes through a [`Transport`] (WinHTTP in Arke, so Windows' certificate
-//! store and proxy settings apply).
+//! DELETE. HTTP itself goes through a [`Transport`] (WinHTTP in Arke, so Windows' certificate store and proxy settings apply).
 //!
-//! Only Basic authentication, and only over HTTPS (or to this computer): Basic sends the password
-//! as plain base64.
+//! Only Basic authentication, and only over HTTPS (or to this computer): Basic sends the password as plain base64.
 
 use std::io::{self, Read, Write};
 use std::time::{Duration, SystemTime};
@@ -40,13 +38,11 @@ pub struct Request<'a> {
     pub headers: Vec<(&'static str, String)>,
     /// Body.
     pub body: Body<'a>,
-    /// Other servers the user allowed this location's requests to be redirected to
-    /// ([`crate::redirect::server_of`] form), followed without the sign-in (#381).
+    /// Other servers the user allowed this location's requests to be redirected to ([`crate::redirect::server_of`] form), followed without the sign-in (#381).
     pub elsewhere: Vec<String>,
 }
 
-/// Progress callback: bytes moved so far in this request (sent or received); return `false`
-/// to cancel.
+/// Progress callback: bytes moved so far in this request (sent or received); return `false` to cancel.
 pub type Progress<'a> = &'a mut dyn FnMut(u64) -> bool;
 
 /// Sends HTTP requests. Implementations block; call from background threads only.
@@ -98,8 +94,7 @@ pub fn href_path(href: &str) -> String {
     }
 }
 
-/// `Sun, 06 Nov 1994 08:49:37 GMT` (RFC 7231 IMF-fixdate). The weekday is not checked, and
-/// dates before 1970 count as unknown.
+/// `Sun, 06 Nov 1994 08:49:37 GMT` (RFC 7231 IMF-fixdate). The weekday is not checked, and dates before 1970 count as unknown.
 pub fn parse_http_date(text: &str) -> Option<SystemTime> {
     let text = text.trim();
     let rest = text.split_once(',').map_or(text, |(_, r)| r);
@@ -202,8 +197,7 @@ pub struct DavClient {
     elsewhere: Vec<String>,
 }
 
-/// Writes at most `left` bytes and then reports "full" by returning a short write of 0, which
-/// the transport treats as "stop reading".
+/// Writes at most `left` bytes and then reports "full" by returning a short write of 0, which the transport treats as "stop reading".
 struct Limited<'a> {
     out: &'a mut Vec<u8>,
     left: usize,
@@ -227,8 +221,7 @@ impl Write for Limited<'_> {
 
 impl DavClient {
     /// Client for the server of `url`, signing in as `url.user` with `password`.
-    /// `allow_insecure`: the user explicitly allowed sending the password over plain http to
-    /// this location (otherwise only this computer is allowed).
+    /// `allow_insecure`: the user explicitly allowed sending the password over plain http to this location (otherwise only this computer is allowed).
     pub fn new(
         url: &RemoteUrl,
         password: Option<String>,
@@ -244,8 +237,7 @@ impl DavClient {
         }
     }
 
-    /// Follows redirects to these other servers too, without the sign-in: the ones the user
-    /// allowed for this location ([`crate::redirect::server_of`] form, #381).
+    /// Follows redirects to these other servers too, without the sign-in: the ones the user allowed for this location ([`crate::redirect::server_of`] form, #381).
     #[must_use]
     pub fn following(mut self, servers: Vec<String>) -> Self {
         self.elsewhere = servers;

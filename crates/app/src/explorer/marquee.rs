@@ -1,15 +1,12 @@
 //! Marquee selection: drag from empty list space (below or right of the rows, gaps in the grid) to
-//! select everything inside the box, in a folder's list or in search results. Ctrl adds to the
-//! selection; dragging past the edge auto-scrolls.
+//! select everything inside the box, in a folder's list or in search results. Ctrl adds to the selection; dragging past the edge auto-scrolls.
 //! Pressing on an item still starts a file drag, like Explorer. In the Details view, the column
 //! view's current column and the List view the blank space of a row that isn't selected counts as
 //! empty space, as in File Explorer (#917): only its icon and the text of its cells drag the item.
-//! A selected row drags from anywhere on it (#973). The List view scrolls sideways, so a box
-//! dragged past its left or right edge scrolls it that way.
+//! A selected row drags from anywhere on it (#973). The List view scrolls sideways, so a box dragged past its left or right edge scrolls it that way.
 //!
 //! The start point is kept in content coordinates (window minus scroll) so the box grows while
-//! scrolling. Drag events are registered with the window during paint so they arrive outside the
-//! list.
+//! scrolling. Drag events are registered with the window during paint so they arrive outside the list.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -38,8 +35,7 @@ pub(crate) struct Marquee {
     base: Vec<Arc<str>>,
     /// Past the threshold: only then draw the box and change the selection
     dragging: bool,
-    /// The item whose row's blank space it was started from (#917): that row doesn't drag its
-    /// item meanwhile. `None`: started from empty list space.
+    /// The item whose row's blank space it was started from (#917): that row doesn't drag its item meanwhile. `None`: started from empty list space.
     row: Option<usize>,
 }
 
@@ -66,15 +62,13 @@ impl Explorer {
         self.scroll_offset() + point(self.strip_back(), px(0.))
     }
 
-    /// Marquee works in the plain list or grid, in search results and in the column view's
-    /// current column.
+    /// Marquee works in the plain list or grid, in search results and in the column view's current column.
     fn marquee_allowed(&self) -> bool {
         self.model.is_some() && self.renaming.is_none()
     }
 
     /// Where the rows start: the list's corner, and in the column view the current column's (right
-    /// of the parent column, under its top padding, further right with the levels above scrolled
-    /// to).
+    /// of the parent column, under its top padding, further right with the levels above scrolled to).
     fn marquee_origin(&self) -> Point<Pixels> {
         let origin = self.list_bounds.get().origin;
         if self.columns_active() {
@@ -87,8 +81,7 @@ impl Explorer {
 
     /// A button drawn over the list's empty space (Retry on the error page, the buttons of an empty
     /// state): its press is its own, not one on empty space. It starts no marquee and, with
-    /// "double-click empty space to go up" on, a quick second press on it is not a double click
-    /// there (#1675).
+    /// "double-click empty space to go up" on, a quick second press on it is not a double click there (#1675).
     pub(super) fn own_press(
         button: gpui::Stateful<gpui::Div>,
         cx: &mut Context<Self>,
@@ -186,8 +179,7 @@ impl Explorer {
     /// Whether a left press at `position` on item `ix`'s row lands on the row's blank space rather
     /// than on the item's icon or the text of one of its cells, in the Details view or the column
     /// view's current column (`on_name`: it landed on the name, whose own handler tells). Measured
-    /// only now, at the press, and only the cell under the pointer: drawing the rows costs
-    /// nothing more. A text cut off with an ellipsis covers its cell.
+    /// only now, at the press, and only the cell under the pointer: drawing the rows costs nothing more. A text cut off with an ellipsis covers its cell.
     fn press_on_blank(
         &self,
         ix: usize,
@@ -208,8 +200,7 @@ impl Explorer {
             return false;
         };
         // Rows start after the list's left inset, moved by its sideways scroll; their content
-        // after the row's padding, which is blank. In the List view each column's rows start
-        // their own cell; the gap between two columns is blank.
+        // after the row's padding, which is blank. In the List view each column's rows start their own cell; the gap between two columns is blank.
         let in_list = position.x - self.marquee_origin().x - self.scroll_offset().x;
         let row_x = match flow {
             Some(flow) => match flow.in_cell(in_list) {
@@ -223,8 +214,7 @@ impl Explorer {
             return true;
         }
         // Before the name: the checkbox and the tree's chevron take their own presses; the
-        // tree's indent and a file's empty chevron slot are blank. The icon and the gap after it,
-        // up to the name, are the item's.
+        // tree's indent and a file's empty chevron slot are blank. The icon and the gap after it, up to the name, are the item's.
         let depth = self.tree_active().then(|| self.tree_row(ix).depth);
         let lead = self.name_lead(depth);
         if x < lead {
@@ -262,8 +252,7 @@ impl Explorer {
     }
 
     fn marquee_move(&mut self, position: Point<Pixels>, cx: &mut Context<Self>) {
-        // A file drag that started anyway (the press moved on before the row was drawn without
-        // its drag) wins over a marquee from that row.
+        // A file drag that started anyway (the press moved on before the row was drawn without its drag) wins over a marquee from that row.
         if self.marquee.as_ref().is_some_and(|m| m.row.is_some()) && cx.has_active_drag() {
             self.marquee = None;
             cx.notify();
@@ -285,8 +274,7 @@ impl Explorer {
             return;
         }
         marquee.dragging = true;
-        // Dragged outside the list: scroll that way (sideways in the List view, which scrolls
-        // only that way).
+        // Dragged outside the list: scroll that way (sideways in the List view, which scrolls only that way).
         let (at, start, end) = if sideways {
             (position.x, view.left(), view.right())
         } else {
@@ -319,8 +307,7 @@ impl Explorer {
             return;
         };
         if marquee.dragging && marquee.row.is_some() {
-            // Drawn from a row: letting go over that row selects only the box's rows, opens
-            // nothing and renames nothing (this runs before the row's click).
+            // Drawn from a row: letting go over that row selects only the box's rows, opens nothing and renames nothing (this runs before the row's click).
             self.press.after_marquee = true;
             self.press.on_release = None;
             self.press.rename = None;
@@ -384,8 +371,7 @@ impl Explorer {
         let left = self.measured.grid_left;
         let tile = self.tile();
         let pitch = tile.w + self.measured.grid_gap;
-        // The column a point is over or after; a box starting in the space after a tile reaches
-        // the next one, and one ending there reaches back only to that tile.
+        // The column a point is over or after; a box starting in the space after a tile reaches the next one, and one ending there reaches back only to that tile.
         let col = |x: Pixels| ((x - left) / pitch).floor();
         let first = |x: Pixels| {
             let c = col(x);
@@ -429,16 +415,14 @@ impl Explorer {
         hits
     }
 
-    /// The height of a row as the list shown really draws it ([`Self::laid_out_item_height`]):
-    /// what turns a place in the list into a row, and back.
+    /// The height of a row as the list shown really draws it ([`Self::laid_out_item_height`]): what turns a place in the list into a row, and back.
     pub(super) fn laid_out_row_height(&self) -> Pixels {
         self.laid_out_item_height(self.row_height())
     }
 
     /// The pitch the list shown really draws its items at: the height it laid out (whole device
     /// pixels, so at 125% or 150% not what the row or tile sizes add up to) over its item count.
-    /// A computed height drifts from it by a fraction a row, a row and more far down a long folder
-    /// (#1270, #1449). `fallback` is used before the first layout.
+    /// A computed height drifts from it by a fraction a row, a row and more far down a long folder (#1270, #1449). `fallback` is used before the first layout.
     fn laid_out_item_height(&self, fallback: Pixels) -> Pixels {
         let items = self.measured.laid_items;
         let contents = self
@@ -466,8 +450,7 @@ impl Explorer {
             (area.top() / height).floor().max(0.),
             (area.bottom() / height).floor(),
         );
-        // Rows start after the list's left inset and end with the last column (in the column
-        // view they span the list); the box has to reach into them.
+        // Rows start after the list's left inset and end with the last column (in the column view they span the list); the box has to reach into them.
         let left = theme::list_inset();
         let overlaps = area.right() >= left
             && self

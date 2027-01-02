@@ -1,5 +1,4 @@
-//! Minimal header-only duration reader for ISO BMFF (MP4/MOV/M4V/M4A/3GP) and Matroska/WebM
-//! (MKV/WebM/MKA).
+//! Minimal header-only duration reader for ISO BMFF (MP4/MOV/M4V/M4A/3GP) and Matroska/WebM (MKV/WebM/MKA).
 //!
 //! Those two containers account for the vast majority of large video clip folders (camera, phone
 //! and export MP4/MOV, OBS and web MKV/WebM). Reading their duration headers directly avoids
@@ -8,8 +7,7 @@
 //! other format (MP3, WAV, FLAC, OGG, AVI, WMV, TS, ...) and any ambiguous or non-standard file
 //! returns `None` so callers fall back to Windows' `System.Media.Duration`.
 //!
-//! Never scans multi-GB payloads: seeks straight past `mdat` boxes and stops immediately at
-//! Matroska `Cluster`.
+//! Never scans multi-GB payloads: seeks straight past `mdat` boxes and stops immediately at Matroska `Cluster`.
 //!
 //! Ported from RustyFiles `rf-core/media_duration.rs` (MIT).
 
@@ -22,16 +20,14 @@ use std::path::Path;
 /// Windows 100-nanosecond ticks per second (`System.Media.Duration` unit).
 const TICKS_PER_SEC: u128 = 10_000_000;
 
-/// Exact duration in 100-nanosecond ticks from MP4/MOV or MKV/WebM headers, or `None` to fall
-/// back to the OS.
+/// Exact duration in 100-nanosecond ticks from MP4/MOV or MKV/WebM headers, or `None` to fall back to the OS.
 pub fn duration_100ns(path: &Path) -> Option<u64> {
     let mut file = File::open(path).ok()?;
     let len = file.metadata().ok()?.len();
     duration_100ns_reader(&mut file, len)
 }
 
-/// Exact duration in 100-nanosecond ticks from any seekable reader of known byte length
-/// `file_len`.
+/// Exact duration in 100-nanosecond ticks from any seekable reader of known byte length `file_len`.
 pub fn duration_100ns_reader<R: Read + Seek>(r: &mut R, file_len: u64) -> Option<u64> {
     if file_len < 16 {
         return None;
@@ -217,8 +213,7 @@ fn parse_mvex_mehd<R: Read + Seek>(r: &mut R, start: u64, end: u64) -> Option<u6
     None
 }
 
-// -----------------------------------------------------------------------------
-// Matroska / WebM (MKV / WEBM / MKA): `Segment` -> `Info` before `Cluster`
+// ----------------------------------------------------------------------------- Matroska / WebM (MKV / WEBM / MKA): `Segment` -> `Info` before `Cluster`
 // -----------------------------------------------------------------------------
 
 const EBML_ID_HEADER: u32 = 0x1A45_DFA3;
@@ -331,8 +326,7 @@ fn parse_matroska<R: Read + Seek>(r: &mut R, file_len: u64) -> Option<u64> {
         pos = data.checked_add(sz_opt?)?;
     }
 
-    // Walk direct children of Segment until Info; stop immediately at Cluster so we never scan
-    // payloads.
+    // Walk direct children of Segment until Info; stop immediately at Cluster so we never scan payloads.
     let mut pos = seg_start?;
     for _ in 0..64 {
         if pos >= seg_end {

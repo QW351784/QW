@@ -1,5 +1,4 @@
-//! Where a tab is: going to a folder (or a page), pinned tabs, discs and retries after a
-//! failure, back and forward through history, up, refresh and reload.
+//! Where a tab is: going to a folder (or a page), pinned tabs, discs and retries after a failure, back and forward through history, up, refresh and reload.
 
 use rust_i18n::t;
 use std::path::{Path, PathBuf};
@@ -18,8 +17,7 @@ use crate::settings::SettingsStore;
 /// Delay before showing "loading" for a pending listing, so fast folders don't flash blank.
 const LOADING_DELAY: Duration = Duration::from_millis(150);
 
-/// How long a pinned tab waits to learn whether a path typed in it is a file before opening it
-/// in a new tab anyway.
+/// How long a pinned tab waits to learn whether a path typed in it is a file before opening it in a new tab anyway.
 const LOCKED_PROBE_WAIT: Duration = Duration::from_millis(500);
 
 impl Explorer {
@@ -43,14 +41,12 @@ impl Explorer {
         }
     }
 
-    /// The folder shown isn't one on this PC's file system: it is on a server or a phone, or in
-    /// an archive.
+    /// The folder shown isn't one on this PC's file system: it is on a server or a phone, or in an archive.
     pub(crate) fn off_disk(&self) -> bool {
         self.display_path().is_some_and(arke_core::site::off_disk)
     }
 
-    /// Whether `path` is in an archive that can't be changed: says why on the pane then. For what
-    /// would otherwise ask or start something first.
+    /// Whether `path` is in an archive that can't be changed: says why on the pane then. For what would otherwise ask or start something first.
     pub(super) fn refused_in_archive(&mut self, path: &Path, cx: &mut Context<Self>) -> bool {
         let Some(reason) = self.fixed_archive(path) else {
             return false;
@@ -80,8 +76,7 @@ impl Explorer {
         }
     }
 
-    /// Sends a navigation request and returns immediately. The switch happens when the first result
-    /// arrives.
+    /// Sends a navigation request and returns immediately. The switch happens when the first result arrives.
     pub(crate) fn navigate(&mut self, path: PathBuf, kind: NavKind, cx: &mut Context<Self>) {
         self.navigate_selecting(path, kind, None, cx);
     }
@@ -104,8 +99,7 @@ impl Explorer {
         select: Vec<Arc<str>>,
         cx: &mut Context<Self>,
     ) {
-        // Remote URLs and places in archives in one spelling (`Path::join` adds backslashes), so
-        // history and the sidebar compare them right.
+        // Remote URLs and places in archives in one spelling (`Path::join` adds backslashes), so history and the sidebar compare them right.
         let path = arke_core::site::canonical(path);
         // A pinned tab keeps its folder (QTTabBar's locked tabs): somewhere else opens beside it.
         if kind != NavKind::Refresh && self.locked_elsewhere(&path) {
@@ -131,8 +125,7 @@ impl Explorer {
 
     /// A path typed in a pinned tab's path bar opens beside it. A file isn't a folder to open a
     /// tab on: it opens, and its folder shows it selected, in this tab when that is the pinned
-    /// folder. Whether it is a file is asked off the UI thread; a slow answer (a sleeping server)
-    /// leaves it to the new tab, which handles files itself.
+    /// folder. Whether it is a file is asked off the UI thread; a slow answer (a sleeping server) leaves it to the new tab, which handles files itself.
     pub(super) fn locked_nav(
         &mut self,
         path: PathBuf,
@@ -200,8 +193,7 @@ impl Explorer {
         }
     }
 
-    /// [`Self::navigate`] even in a pinned tab: for moves the tab can't refuse, such as leaving a
-    /// drive that is being ejected.
+    /// [`Self::navigate`] even in a pinned tab: for moves the tab can't refuse, such as leaving a drive that is being ejected.
     pub(crate) fn navigate_unlocked(
         &mut self,
         path: PathBuf,
@@ -219,8 +211,7 @@ impl Explorer {
         select: Vec<Arc<str>>,
         cx: &mut Context<Self>,
     ) {
-        // A network location was opened, so the NAS is awake and global search can refresh its
-        // index.
+        // A network location was opened, so the NAS is awake and global search can refresh its index.
         crate::global_search::GlobalSearch::wake(&path, cx);
         let leaving = kind != NavKind::Refresh
             && self
@@ -320,8 +311,7 @@ impl Explorer {
     }
 
     /// Open the blank disc's drive in File Explorer, which burns through its own staging area. The
-    /// drive stays with File Explorer while it burns: the windows it opens on it on the way aren't
-    /// taken back (#470).
+    /// drive stays with File Explorer while it burns: the windows it opens on it on the way aren't taken back (#470).
     pub(crate) fn burn_in_file_explorer(&self) {
         let Some(root) = self.blank_disc.clone() else {
             return;
@@ -350,8 +340,7 @@ impl Explorer {
                 // Arke's own dialog (opened by Workspace) asks for credentials and reopens this tab
                 // on success. The message and button stay as they are, to be used again after a
                 // cancel or failure. Not rewritten: a new message is read out (an alert) just as
-                // the dialog takes the keyboard, and the dialog's own reading was lost under it
-                // (#795).
+                // the dialog takes the keyboard, and the dialog's own reading was lost under it (#795).
                 let _ = window;
                 self.error = shown;
                 self.error_action = Some(ErrorAction::Login(path.clone()));
@@ -364,8 +353,7 @@ impl Explorer {
                 self.unlock_drive(path);
             }
             ErrorAction::GetAccess { path, asking } => {
-                // Kept, as for Unlock: the prompt may be answered no. Pressed again while it is
-                // up, nothing more is asked.
+                // Kept, as for Unlock: the prompt may be answered no. Pressed again while it is up, nothing more is asked.
                 self.error = shown;
                 self.error_action = Some(ErrorAction::GetAccess {
                     path: path.clone(),
@@ -408,13 +396,10 @@ impl Explorer {
         self.navigate(path, kind, cx);
     }
 
-    /// While the server is unreachable, probe in the background with backoff (5, 10, 20, 30 s, up
-    /// to
-    /// 10 min). Reopens automatically if the server is back and the user hasn't navigated away.
-    /// Only probes; doesn't relist or repeat the error.
+    /// While the server is unreachable, probe in the background with backoff (5, 10, 20, 30 s, up to
+    /// 10 min). Reopens automatically if the server is back and the user hasn't navigated away. Only probes; doesn't relist or repeat the error.
     pub(super) fn schedule_auto_retry(&mut self, path: PathBuf, cx: &mut Context<Self>) {
-        // SFTP and WebDAV servers aren't probed, nor the server an archive is on; Retry is one
-        // click.
+        // SFTP and WebDAV servers aren't probed, nor the server an archive is on; Retry is one click.
         if arke_core::site::off_disk(&path) {
             return;
         }
@@ -467,8 +452,7 @@ impl Explorer {
         .detach();
     }
 
-    /// On returning to Arke, recheck network folders since SMB change notifications are sometimes
-    /// missed. No-op for local folders.
+    /// On returning to Arke, recheck network folders since SMB change notifications are sometimes missed. No-op for local folders.
     pub(crate) fn recheck_network(&self) {
         self.dir_service.recheck();
     }
@@ -512,8 +496,7 @@ impl Explorer {
     }
 
     /// Reads the network drives' free space for their usage bars (#939, #863), on a background
-    /// thread that waits at most [`crate::net_space::WAIT`] for them: a server that doesn't
-    /// answer leaves its drive without a bar and holds up nothing else.
+    /// thread that waits at most [`crate::net_space::WAIT`] for them: a server that doesn't answer leaves its drive without a bar and holds up nothing else.
     pub(crate) fn refresh_network_space(&self) {
         let roots = crate::net_space::network_drives(&self.places);
         if roots.is_empty() {
@@ -537,8 +520,7 @@ impl Explorer {
     }
 
     /// Asks, on a thread of its own, which of the drives that gave no free space are locked
-    /// BitLocker drives, for the lock on their icons ([`crate::locked_drives`], #623). The drive
-    /// list itself never waits for it.
+    /// BitLocker drives, for the lock on their icons ([`crate::locked_drives`], #623). The drive list itself never waits for it.
     pub(crate) fn refresh_locked_drives(&self) {
         let roots = crate::locked_drives::candidates(&self.places);
         if roots.is_empty() {
@@ -589,8 +571,7 @@ impl Explorer {
     }
 
     /// Folders were renamed (here, or in another program): a pane showing one, or something under
-    /// it, follows to the new path, and so do its Back and Forward entries.
-    /// A folder that was deleted sends no such notice and keeps today's error page.
+    /// it, follows to the new path, and so do its Back and Forward entries. A folder that was deleted sends no such notice and keeps today's error page.
     pub(crate) fn follow_renames(
         &mut self,
         renames: &crate::workspace::Renames,
@@ -600,8 +581,7 @@ impl Explorer {
         let Some(new) = self.display_path().and_then(|shown| renames.rebased(shown)) else {
             return;
         };
-        // A listing under way goes on to the new path as it was asked for; a folder shown (or
-        // its error page) is refreshed there, which leaves the history as it is.
+        // A listing under way goes on to the new path as it was asked for; a folder shown (or its error page) is refreshed there, which leaves the history as it is.
         let (kind, select) = self
             .pending
             .as_ref()
@@ -613,12 +593,10 @@ impl Explorer {
         self.go_to(arke_core::site::canonical(new), kind, select, cx);
     }
 
-    /// The drive this pane was on is gone: opens `home` with nothing of the old folder left, no
-    /// way back to it in the history.
+    /// The drive this pane was on is gone: opens `home` with nothing of the old folder left, no way back to it in the history.
     /// An operation took `gone` away (deleted, or moved elsewhere): if this pane shows one of them
     /// or a folder inside one, it lists its folder again, which finds it gone and goes up to the
-    /// nearest folder still there (`Self::ask_if_gone`). Its own watcher can't say: on Windows it
-    /// stops with an error when the folder it watches is deleted.
+    /// nearest folder still there (`Self::ask_if_gone`). Its own watcher can't say: on Windows it stops with an error when the folder it watches is deleted.
     pub(crate) fn relist_if_gone(&mut self, gone: &[PathBuf], cx: &mut Context<Self>) {
         let inside = self
             .current_path()
@@ -661,8 +639,7 @@ impl Explorer {
         };
         match target {
             Location::Folder(path) => {
-                // The folder under the page is already shown, or still opening for the first
-                // time (a tab restored on Home): nothing to list, the page just goes.
+                // The folder under the page is already shown, or still opening for the first time (a tab restored on Home): nothing to list, the page just goes.
                 let settled = self.model.is_none()
                     || self
                         .pending
@@ -691,8 +668,7 @@ impl Explorer {
         true
     }
 
-    /// Where the pane is for the history: the page over it, else its folder (`None` before the
-    /// first folder is listed).
+    /// Where the pane is for the history: the page over it, else its folder (`None` before the first folder is listed).
     pub(super) fn here(&self) -> Option<Location> {
         self.current_path().map(|path| {
             self.page
@@ -726,8 +702,7 @@ impl Explorer {
     /// The workspace shows no page over this pane now, though the pane is on one: it was closed
     /// (the Home button again, Esc, another page), so the folder under it is where the pane is.
     /// When that folder is what Back would open, closing the page is Back (Forward opens the page
-    /// again); otherwise it is a step to the folder, as if opened from the page. Waits while a
-    /// folder is opening, which takes the place of the page.
+    /// again); otherwise it is a step to the folder, as if opened from the page. Waits while a folder is opening, which takes the place of the page.
     pub(crate) fn page_closed(&mut self) -> PageClosed {
         if self
             .pending
@@ -757,14 +732,12 @@ impl Explorer {
         }
     }
 
-    /// Puts the pane on `page` without touching the history (a tab moved here with its history
-    /// and its Home page).
+    /// Puts the pane on `page` without touching the history (a tab moved here with its history and its Home page).
     pub(crate) const fn set_page(&mut self, page: Option<NavPage>) {
         self.page = page;
     }
 
-    /// `page` can't be shown any more: a pane on it is on the folder under it, and no step of the
-    /// history leads to it.
+    /// `page` can't be shown any more: a pane on it is on the folder under it, and no step of the history leads to it.
     pub(crate) fn forget_page(&mut self, page: NavPage) {
         if self.page == Some(page) {
             self.page = None;
@@ -778,8 +751,7 @@ impl Explorer {
         self.page
     }
 
-    /// Locations the back (or forward) button's menu lists, the nearest first. None in a pinned
-    /// tab, whose buttons are off too.
+    /// Locations the back (or forward) button's menu lists, the nearest first. None in a pinned tab, whose buttons are off too.
     pub(crate) fn history_menu(&self, back: bool) -> Vec<Location> {
         self.history_list(back, HISTORY_MENU_MAX)
     }
@@ -803,8 +775,7 @@ impl Explorer {
     }
 
     /// How far down the back (or forward) history `target` is now: `steps` if it is still there,
-    /// else the nearest place it moved to (the history changed while a menu listing it was
-    /// open), or `None` if it is no longer on that side.
+    /// else the nearest place it moved to (the history changed while a menu listing it was open), or `None` if it is no longer on that side.
     pub(crate) fn history_steps_to(
         &self,
         back: bool,
@@ -830,8 +801,7 @@ impl Explorer {
     }
 
     /// Opens the `steps`-th location of the back (or forward) history (1 is what the button
-    /// opens), leaving the ones passed over on the other side. Returns whether it started going
-    /// there.
+    /// opens), leaving the ones passed over on the other side. Returns whether it started going there.
     pub(crate) fn go_to_history(
         &mut self,
         back: bool,
@@ -855,8 +825,7 @@ impl Explorer {
         }
     }
 
-    /// Whether Up has somewhere to go: a parent folder, or Home from a drive's root, unless Home
-    /// is off.
+    /// Whether Up has somewhere to go: a parent folder, or Home from a drive's root, unless Home is off.
     pub(super) fn can_go_up(&self, cx: &App) -> bool {
         self.display_path().is_some_and(|p| {
             arke_core::path::parent(p).is_some()
@@ -884,8 +853,7 @@ impl Explorer {
         }
     }
 
-    /// Selects these names when the navigation in flight finishes (a window opened for a folder
-    /// with items to show selected).
+    /// Selects these names when the navigation in flight finishes (a window opened for a folder with items to show selected).
     pub(crate) fn select_on_arrival(&mut self, names: Vec<Arc<str>>) {
         if let Some(pending) = &mut self.pending {
             pending.select = names;
@@ -917,16 +885,14 @@ impl Explorer {
         self.selection.set_cursor_name(Some(first));
         self.cursor = None;
         self.scroll_to_cursor = Some(ScrollStrategy::Center);
-        // The folder is already listed, so nothing else will place the cursor: do it now, which
-        // also scrolls the item to the middle.
+        // The folder is already listed, so nothing else will place the cursor: do it now, which also scrolls the item to the middle.
         self.resolve_cursor();
         cx.notify();
         true
     }
 
     pub(super) fn reload(&mut self, cx: &mut Context<Self>) {
-        // Navigation in flight: resend it (e.g. when toggling hidden files) instead of refreshing
-        // the old folder.
+        // Navigation in flight: resend it (e.g. when toggling hidden files) instead of refreshing the old folder.
         if let Some((path, kind, select)) = self
             .pending
             .as_ref()
@@ -950,8 +916,7 @@ impl Explorer {
         SettingsStore::global(cx).update(cx, |s, cx| s.update(|st| st.show_hidden = show, cx));
     }
 
-    /// The "Show or hide file name extensions" command (#880): flips the setting the view
-    /// options' "File name extensions" switch flips, for all tabs.
+    /// The "Show or hide file name extensions" command (#880): flips the setting the view options' "File name extensions" switch flips, for all tabs.
     pub(super) fn toggle_extensions(
         &mut self,
         _: &ToggleExtensions,
@@ -976,8 +941,7 @@ fn is_drive_root(path: &Path) -> bool {
 }
 
 /// Tab title for a path: its last component, the share name of a UNC root
-/// (`\\wsl.localhost\Ubuntu` -> `Ubuntu`), or the whole path for drive roots. An archive's is the
-/// name of its file.
+/// (`\\wsl.localhost\Ubuntu` -> `Ubuntu`), or the whole path for drive roots. An archive's is the name of its file.
 fn tab_title_for(path: &Path) -> String {
     if let Some(name) = arke_core::path::leaf_name(path) {
         return name;

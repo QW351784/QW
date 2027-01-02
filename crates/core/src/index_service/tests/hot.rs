@@ -1,5 +1,4 @@
-//! Tests of the index status data: changes per folder over the last hour, and each root's
-//! item count and last change (#884).
+//! Tests of the index status data: changes per folder over the last hour, and each root's item count and last change (#884).
 
 use super::*;
 use crate::fs::WatchEvent;

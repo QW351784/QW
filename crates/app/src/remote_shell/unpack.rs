@@ -1,6 +1,5 @@
 //! What comes out of archives, in the shell layer ([`RemoteShell`]), with
-//! [`arke_core::archive_service`] for what servers have a connection for. The file operations are
-//! in `archive_ops`.
+//! [`arke_core::archive_service`] for what servers have a connection for. The file operations are in `archive_ops`.
 //!
 //! - Copying out takes all the items in one pass over each archive, straight to where they go,
 //!   with the copy's own progress, pause and cancel. Names that are taken there were settled
@@ -34,8 +33,7 @@ use crate::shell::{ItemFailure, Landing, OpProgress, Placed, Seen, SettledOp, Sh
 /// How long the list of an archive's contents is kept after it was last asked for.
 const KEEP_TREES: Duration = Duration::from_mins(10);
 
-/// The archives open as folders, for the app: their files taken out go where downloads go, and
-/// passwords are asked for in the window used last.
+/// The archives open as folders, for the app: their files taken out go where downloads go, and passwords are asked for in the window used last.
 pub(crate) fn start(shell: Arc<dyn Shell>, remotes: &Remotes, cx: &gpui::App) -> Arc<Archives> {
     let ansi = Arc::clone(&shell);
     let archives = Archives::new(ArchiveConfig {
@@ -114,8 +112,7 @@ pub(super) fn as_remote(error: TakeError) -> RemoteError {
     }
 }
 
-/// Adds what is reported of one unpacking to the explorer's progress, which may count other items
-/// too, and holds the unpacking while that is paused.
+/// Adds what is reported of one unpacking to the explorer's progress, which may count other items too, and holds the unpacking while that is paused.
 pub(super) struct Meter<'a> {
     to: &'a OpProgress,
     last: Mutex<ExtractProgress>,
@@ -170,8 +167,7 @@ impl Staged {
 }
 
 impl RemoteShell {
-    /// With the archives whose items may be taken out. Without them every place in an archive says
-    /// it isn't available.
+    /// With the archives whose items may be taken out. Without them every place in an archive says it isn't available.
     #[must_use]
     pub(crate) fn with_archives(mut self, archives: Arc<Archives>) -> Self {
         self.archives = Some(archives);
@@ -182,8 +178,7 @@ impl RemoteShell {
         self.archives.as_ref().ok_or(ShellError::NotInArchive)
     }
 
-    /// `path` as one the system can be given: itself, or the copy of a file in an archive. `ask`:
-    /// the user may be asked for its password.
+    /// `path` as one the system can be given: itself, or the copy of a file in an archive. `ask`: the user may be asked for its password.
     pub(super) fn local<'p>(&self, path: &'p Path, ask: bool) -> Result<Cow<'p, Path>, ShellError> {
         if !in_archive(path) {
             return on_disk(path).map(|()| Cow::Borrowed(path));
@@ -223,8 +218,7 @@ impl RemoteShell {
             .collect()
     }
 
-    /// Copies of `paths`, folders with everything in them, side by side in a new staging folder;
-    /// what isn't in an archive stays where it is.
+    /// Copies of `paths`, folders with everything in them, side by side in a new staging folder; what isn't in an archive stays where it is.
     pub(super) fn staged(
         &self,
         paths: &[PathBuf],
@@ -269,8 +263,7 @@ impl RemoteShell {
         let archives = self.archives()?;
         let meter = Meter::new(progress);
         let report = |now| meter.report(now);
-        // Several threads only between solid-state drives, as for extracting. They are all on the
-        // same ones, or nearly always.
+        // Several threads only between solid-state drives, as for extracting. They are all on the same ones, or nearly always.
         let solid = self.inner.solid_state(place.file())
             && to.parent().is_some_and(|to| self.inner.solid_state(to));
         let workers = if solid {
@@ -289,8 +282,7 @@ impl RemoteShell {
     }
 
     /// Takes `items` of `op` out to folders on this PC, each to where it was settled. One whose
-    /// place was taken since goes to `failed`; `created` gets the others, also when it stops
-    /// halfway. Returns those that are out, and where.
+    /// place was taken since goes to `failed`; `created` gets the others, also when it stops halfway. Returns those that are out, and where.
     pub(super) fn copy_here(
         &self,
         op: &SettledOp,

@@ -1,5 +1,4 @@
-//! Tests of roots that can't be listed (#1499): the rest is indexed, and nothing rebuilds over and
-//! over because of them.
+//! Tests of roots that can't be listed (#1499): the rest is indexed, and nothing rebuilds over and over because of them.
 
 use std::io;
 
@@ -60,8 +59,7 @@ fn a_drive_without_permission_is_left_out_and_the_rest_saved() {
 
         fs.stop_failing(s);
         svc.drives_changed();
-        // Both drives, a folder in each and a file in each. (No search meanwhile: one could hold
-        // on to the old file, which goes as the new index comes in.)
+        // Both drives, a folder in each and a file in each. (No search meanwhile: one could hold on to the old file, which goes as the new index comes in.)
         wait("indexed now", || svc.status().count == Some(6));
         assert_eq!(found(&svc, "report-log"), [r"S:\logs\report-log.txt"]);
         assert_eq!(svc.last_rebuild(), Some(Rebuild::RootReadable));
@@ -132,8 +130,7 @@ fn a_drive_that_is_away_keeps_its_items() {
     assert_eq!(svc.last_rebuild(), Some(Rebuild::RootReadable));
 }
 
-/// After a build that could list nothing, what asks for a rebuild by itself waits, longer after
-/// each failure; one the user asks for doesn't.
+/// After a build that could list nothing, what asks for a rebuild by itself waits, longer after each failure; one the user asks for doesn't.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn rebuilds_wait_after_one_that_failed() {

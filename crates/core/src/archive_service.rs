@@ -1,5 +1,4 @@
-//! The archives that are open as folders: [`Archives`] is the app's [`ArchiveFs`], and what takes
-//! items out of them.
+//! The archives that are open as folders: [`Archives`] is the app's [`ArchiveFs`], and what takes items out of them.
 //!
 //! # What is kept, and for how long
 //!
@@ -26,8 +25,7 @@
 //!
 //! # Changing
 //!
-//! Changes to one zip are made one after the other ([`Archives::change`]), each worked out on what
-//! is in it once its turn has come.
+//! Changes to one zip are made one after the other ([`Archives::change`]), each worked out on what is in it once its turn has come.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::collections::VecDeque;
@@ -113,8 +111,7 @@ impl From<TakeError> for io::Error {
         let (kind, fail) = match &error {
             TakeError::Cancelled => (io::ErrorKind::Interrupted, FailKind::Declined),
             TakeError::Failed(e) => match &**e {
-                // The archive file itself: what the system says decides what is offered then, such
-                // as signing in to the share it is on.
+                // The archive file itself: what the system says decides what is offered then, such as signing in to the share it is on.
                 ArchiveError::Open { source, .. } => {
                     return source
                         .raw_os_error()
@@ -137,8 +134,7 @@ impl From<TakeError> for io::Error {
 
 /// The question for an archive's password ([`Archives::set_ask`]).
 pub struct Question<'a> {
-    /// The archive, as a path like the ones the app shows: a file on the disk, or a place in
-    /// another archive.
+    /// The archive, as a path like the ones the app shows: a file on the disk, or a place in another archive.
     pub archive: &'a Path,
     /// The password given last was wrong.
     pub wrong: bool,
@@ -188,8 +184,7 @@ pub struct Changed {
     pub summary: ChangeSummary,
 }
 
-/// Why the archive `place` is in can't be changed, as far as its path tells: it isn't a zip, or is
-/// one in another archive.
+/// Why the archive `place` is in can't be changed, as far as its path tells: it isn't a zip, or is one in another archive.
 pub fn fixed_by_name(place: &ArchivePath) -> Option<Unchangeable> {
     if place.is_nested() {
         return Some(Unchangeable::Nested);
@@ -464,8 +459,7 @@ impl Archives {
         self.let_go(&mut self.open.lock());
     }
 
-    /// Lets go of the trees there are too many of, or that were kept long enough. Returns when the
-    /// next one was.
+    /// Lets go of the trees there are too many of, or that were kept long enough. Returns when the next one was.
     fn let_go(&self, open: &mut Open) -> Option<Instant> {
         let wanted = |opened: &Opened| opened.reading.now.lock().waiting > 0;
         let old = |opened: &Opened| opened.used.elapsed() >= self.config.keep_for;
@@ -525,8 +519,7 @@ impl Archives {
         copies.into_iter().next().ok_or(TakeError::Cancelled)
     }
 
-    /// Looks into the archive `place` is in with `look` ([`Waiting::until`]), asking for its
-    /// password if its names are protected.
+    /// Looks into the archive `place` is in with `look` ([`Waiting::until`]), asking for its password if its names are protected.
     fn look<T>(
         &self,
         place: &ArchivePath,
@@ -553,8 +546,7 @@ impl Archives {
     }
 
     /// Whether `place` can be read by itself in little time: other archives have to be decoded from
-    /// the front, or from that of the part it is in, so what is wanted of them should be taken out
-    /// at once.
+    /// the front, or from that of the part it is in, so what is wanted of them should be taken out at once.
     pub fn is_direct(place: &ArchivePath) -> bool {
         matches!(
             kind_of(&place.archive()),
@@ -569,8 +561,7 @@ impl Archives {
         passwords.get(&crate::path::key(archive)).cloned()
     }
 
-    /// Runs `run` with the password of `archive` known so far, if any, and while that doesn't do
-    /// with the ones the user gives.
+    /// Runs `run` with the password of `archive` known so far, if any, and while that doesn't do with the ones the user gives.
     fn with_password<T>(
         &self,
         archive: &Path,
@@ -618,8 +609,7 @@ impl Archives {
         }
     }
 
-    /// Whether `place`, or something in it, needs a password nobody has given yet. Reads the
-    /// archive's list of contents if need be, and asks nobody.
+    /// Whether `place`, or something in it, needs a password nobody has given yet. Reads the archive's list of contents if need be, and asks nobody.
     pub fn needs_password(&self, place: &ArchivePath) -> bool {
         if self.password(&place.archive()).is_some() {
             return false;
@@ -632,14 +622,12 @@ impl Archives {
         }
     }
 
-    /// The security zone the archive `place` is in came from (3 is the internet), if Windows
-    /// marked the file.
+    /// The security zone the archive `place` is in came from (3 is the internet), if Windows marked the file.
     pub fn zone(place: &ArchivePath) -> Option<u32> {
         archive::zone_of(place.file())
     }
 
-    /// Makes sure the password for `places` is there, if they need one: asks the user, and tries
-    /// what they say before it counts.
+    /// Makes sure the password for `places` is there, if they need one: asks the user, and tries what they say before it counts.
     pub fn unlock(&self, places: &[ArchivePath], gone: &dyn Fn() -> bool) -> Result<(), TakeError> {
         for (archive, places) in by_archive(places, |place| place) {
             let Some(first) = places.first() else {
@@ -669,8 +657,7 @@ impl Archives {
             return Ok(());
         }
         let tree = &source.tree;
-        // Tried on the first of the protected files: the others of a solid archive take all that
-        // is before them.
+        // Tried on the first of the protected files: the others of a solid archive take all that is before them.
         let first = items
             .iter()
             .flat_map(|id| tree.with_contents(*id))
@@ -701,8 +688,7 @@ impl Archives {
     }
 
     /// Takes `items` out, each to its path, where nothing is yet: one pass over each archive they
-    /// are in. Files get the mark of one that came from the internet if the archive has it, and
-    /// `placed` is told of each once it is there.
+    /// are in. Files get the mark of one that came from the internet if the archive has it, and `placed` is told of each once it is there.
     pub fn take_out(
         &self,
         items: &[(ArchivePath, PathBuf)],
@@ -785,8 +771,7 @@ impl Archives {
         Ok(all)
     }
 
-    /// Hands the file `place` to `out`, piece by piece, without writing it to the disk. Asks for no
-    /// password ([`Self::unlock`] first).
+    /// Hands the file `place` to `out`, piece by piece, without writing it to the disk. Asks for no password ([`Self::unlock`] first).
     pub fn pour(
         &self,
         place: &ArchivePath,
@@ -852,8 +837,7 @@ impl Archives {
                 paths.push((place, copy));
             }
         }
-        // Where each goes is only asked once nobody writes it: one half written looks like one
-        // somebody has changed, and another would be made beside it.
+        // Where each goes is only asked once nobody writes it: one half written looks like one somebody has changed, and another would be made beside it.
         let turns: Vec<PathBuf> = paths.iter().map(|(_, copy)| copy.turn()).collect();
         let writing = self.reserve(&turns, &|| job.cancelled())?;
         let wanted: Vec<PathBuf> = paths.iter().map(|(_, copy)| copy.path()).collect();
@@ -980,8 +964,7 @@ fn not_there(place: &ArchivePath) -> ArchiveError {
     }
 }
 
-/// The format of `archive` by its name. One that isn't named as an archive is taken for a zip,
-/// which many files are under names of their own.
+/// The format of `archive` by its name. One that isn't named as an archive is taken for a zip, which many files are under names of their own.
 fn kind_of(archive: &Path) -> ArchiveKind {
     archive
         .file_name()
@@ -1013,8 +996,7 @@ const fn added(before: ExtractProgress, now: ExtractProgress) -> ExtractProgress
 
 // ───────────────────────── The cache ─────────────────────────
 
-/// What a copy in the cache is called, but for the number of the try: another file, or the same one
-/// in an archive that has changed, has another.
+/// What a copy in the cache is called, but for the number of the try: another file, or the same one in an archive that has changed, has another.
 fn copy_key(place: &ArchivePath, stamp: ArchiveStamp) -> u64 {
     let key = hash::fnv1a(crate::path::key(&place.to_path()).as_bytes());
     hash::fnv1a_more(key, format!("{stamp:?}").as_bytes())
@@ -1152,8 +1134,7 @@ impl Archives {
         stale: Stale,
         asking: Asking<'_>,
     ) -> io::Result<Listed> {
-        // An archive in another is read from a copy, which stays as it is: what changes is the
-        // file on the disk, and it is looked at before the copy is made.
+        // An archive in another is read from a copy, which stays as it is: what changes is the file on the disk, and it is looked at before the copy is made.
         let file = folder.file();
         let outer = folder.is_nested().then(|| ArchiveStamp::of(file));
         let inner = folder.inner();

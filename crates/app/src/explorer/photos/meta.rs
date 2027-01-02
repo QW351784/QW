@@ -2,8 +2,7 @@
 //! a background thread ([`arke_core::photo_meta`], cached with the thumbnails' rules).
 //!
 //! The reader goes through the folder's pictures nearest to what is on screen first (it follows the
-//! scroll), sends what it found in batches, and stops when the folder or the view changes. A
-//! listing that changes only reads what is new.
+//! scroll), sends what it found in batches, and stops when the folder or the view changes. A listing that changes only reads what is new.
 
 use crate::fast::Map as HashMap;
 use std::path::PathBuf;
@@ -98,8 +97,7 @@ impl Headers {
     }
 
     /// The wall shows `list` of `dir`, from item `first` on screen: reads the headers it doesn't
-    /// know yet, nearest first. `allowed`: pictures in this folder may be read at all (the
-    /// thumbnails' rule: local disks, network ones only when asked).
+    /// know yet, nearest first. `allowed`: pictures in this folder may be read at all (the thumbnails' rule: local disks, network ones only when asked).
     pub(crate) fn want(
         &mut self,
         dir: &std::path::Path,
@@ -179,8 +177,7 @@ impl Headers {
 }
 
 /// Reads the headers of `items` (list index, name, modified, size) of `dir`, nearest to `focus`
-/// first, until done or `cancel`; `send` gets each batch and says whether anyone still listens.
-/// Background thread.
+/// first, until done or `cancel`; `send` gets each batch and says whether anyone still listens. Background thread.
 fn read_all(
     items: &[(usize, Arc<str>, Option<SystemTime>, u64)],
     dir: &std::path::Path,

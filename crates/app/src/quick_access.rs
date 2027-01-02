@@ -2,8 +2,7 @@
 //!
 //! One way only: Arke reads Explorer's pins and never changes them. A pin that appears in
 //! Windows is added to the favorites once; unpinning in Windows leaves Arke's favorite alone, and
-//! a favorite removed in Arke stays removed while the folder is still pinned in Windows (that is
-//! what `Settings::quick_access_seen` remembers).
+//! a favorite removed in Arke stays removed while the folder is still pinned in Windows (that is what `Settings::quick_access_seen` remembers).
 
 use crate::fast::Set as HashSet;
 use std::path::PathBuf;
@@ -20,8 +19,7 @@ use crate::shell::{Place, Shell};
 const MIN_GAP: Duration = Duration::from_secs(2);
 
 /// Windows' own folders as last read with the places (Desktop, Downloads, Documents, Pictures,
-/// Music, Videos, where Windows has them), for the Favorites heading's "Add back default
-/// folders" (#1081), whose menu is built without a window's places.
+/// Music, Videos, where Windows has them), for the Favorites heading's "Add back default folders" (#1081), whose menu is built without a window's places.
 pub(crate) struct DefaultFolders(Vec<Place>);
 
 impl Global for DefaultFolders {}
@@ -44,8 +42,7 @@ pub(crate) fn note_default_folders(places: &[Place], cx: &mut App) {
     cx.set_global(DefaultFolders(folders));
 }
 
-/// The default folders that aren't favorites now, which "Add back default folders" lists: none
-/// with the default tiles, which are those folders.
+/// The default folders that aren't favorites now, which "Add back default folders" lists: none with the default tiles, which are those folders.
 pub(crate) fn default_folders_missing(settings: &Settings, cx: &App) -> Vec<Place> {
     if settings.favorites.is_none() {
         return Vec::new();
@@ -69,17 +66,14 @@ pub(crate) fn is_favorite(settings: &Settings, path: &std::path::Path, places: &
         .any(|p| key(p) == wanted)
 }
 
-/// Adds the folders newly pinned in Windows to the favorites, and remembers what Windows has
-/// pinned. Returns whether the settings changed.
+/// Adds the folders newly pinned in Windows to the favorites, and remembers what Windows has pinned. Returns whether the settings changed.
 ///
 /// A folder is added when Windows has it pinned, the last sync did not know about it (all of them
 /// on the first sync) and it is not a favorite yet. It goes to the end of the list under the
-/// tiles, not onto them: a dozen pins from File Explorer filled the tiles with rows of folders the
-/// user never chose for them (#486). Nothing is ever removed.
+/// tiles, not onto them: a dozen pins from File Explorer filled the tiles with rows of folders the user never chose for them (#486). Nothing is ever removed.
 pub(crate) fn sync(settings: &mut Settings, windows_pinned: &[PathBuf], places: &[Place]) -> bool {
     // The first sync for someone who already arranged their favorites (upgrading from before
-    // the sync): Windows' current pins are only noted, not added all at once; ones pinned later
-    // still come in.
+    // the sync): Windows' current pins are only noted, not added all at once; ones pinned later still come in.
     let arranged = settings.favorites.is_some() || !settings.pinned.is_empty();
     if settings.quick_access_seen.is_none() && arranged {
         settings.quick_access_seen = Some(windows_pinned.to_vec());
@@ -123,8 +117,7 @@ pub(crate) fn refresh(shell: &Arc<dyn Shell>, places: Vec<Place>, cx: &mut App) 
         return;
     }
     // Before the places are read the default tiles (Desktop, Downloads...) aren't known, and
-    // Windows' pins of them would be listed again under their tiles. The read that follows the
-    // places (`explorer/events.rs`) does it.
+    // Windows' pins of them would be listed again under their tiles. The read that follows the places (`explorer/events.rs`) does it.
     if places.is_empty() {
         return;
     }
@@ -172,8 +165,7 @@ pub(crate) fn refresh_after_command(shell: &Arc<dyn Shell>, places: Vec<Place>, 
     refresh(shell, places, cx);
 }
 
-/// Windows may write a pin a moment after its command returned: the pins are read once more this
-/// long after the command.
+/// Windows may write a pin a moment after its command returned: the pins are read once more this long after the command.
 pub(crate) const AFTER_COMMAND_AGAIN: Duration = Duration::from_millis(1500);
 
 #[cfg(test)]
@@ -222,8 +214,7 @@ mod tests {
         assert_eq!(st.pinned, vec![p("listed")]);
     }
 
-    /// Upgrading with favorites already arranged: Windows' pins at that time are noted, not
-    /// poured into the favorites; one pinned later still comes in.
+    /// Upgrading with favorites already arranged: Windows' pins at that time are noted, not poured into the favorites; one pinned later still comes in.
     #[test]
     fn arranged_favorites_only_take_pins_made_later() {
         let mut st = Settings {

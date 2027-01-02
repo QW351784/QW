@@ -381,10 +381,7 @@ mod tests {
     }
 
     //   col0   col1   col2   col3
-    // r0  a      .      e      .
-    // r1  b      d      .      .
-    // r2  .      .      f      g
-    // r3  c      .      .      .
+    // r0  a      .      e      . r1  b      d      .      . r2  .      .      f      g r3  c      .      .      .
     fn sparse() -> Vec<Placed> {
         grid(&[
             ("a", 0, 0),

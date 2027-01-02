@@ -20,8 +20,7 @@ use rust_i18n::t;
 
 use super::{AppEvent, Explorer, spawn_thread};
 
-/// What an empty folder says to do: drag files in, or press the key that makes a folder, when it
-/// has one (it can be changed or cleared in Settings).
+/// What an empty folder says to do: drag files in, or press the key that makes a folder, when it has one (it can be changed or cleared in Settings).
 pub(crate) fn empty_hint(cx: &gpui::App) -> String {
     match crate::commands::key_now("new_folder", cx) {
         Some(shortcut) => t!("list.empty_hint", shortcut = shortcut).into_owned(),
@@ -62,8 +61,7 @@ impl Facts {
     }
 }
 
-/// Why the archive `path` is in can't be changed, as far as its path tells. `None` for a zip, and
-/// for a path that isn't in an archive.
+/// Why the archive `path` is in can't be changed, as far as its path tells. `None` for a zip, and for a path that isn't in an archive.
 pub(crate) fn fixed_by_path(path: &Path) -> Option<Unchangeable> {
     if !in_archive(path) {
         return None;
@@ -230,8 +228,7 @@ impl Explorer {
             .flatten()
     }
 
-    /// With "Calculate folder sizes" on, the sizes of the subfolders shown are the archive's: the
-    /// sort by size has them as it has walked ones.
+    /// With "Calculate folder sizes" on, the sizes of the subfolders shown are the archive's: the sort by size has them as it has walked ones.
     pub(super) fn sync_archived_sizes(&mut self, cx: &mut Context<Self>) {
         let Some(model) = self.model.as_ref().filter(|m| m.complete) else {
             return;

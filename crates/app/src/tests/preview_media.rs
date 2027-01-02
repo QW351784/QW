@@ -37,8 +37,7 @@ fn settle(
 }
 
 /// Grid view: a PDF's first page is its thumbnail, rendered off the UI thread by the same
-/// renderer as the preview. Online-only, empty and non-PDF files are never rendered (a render
-/// would download the cloud file).
+/// renderer as the preview. Online-only, empty and non-PDF files are never rendered (a render would download the cloud file).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn grid_view_shows_the_first_page_of_pdfs(cx: &mut TestAppContext) {
@@ -63,8 +62,7 @@ fn grid_view_shows_the_first_page_of_pdfs(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx, fs, Arc::clone(&shell), r"C:\docs");
     wait_until(cx, &view, "load", loaded(r"C:\docs"));
     cx.simulate_keystrokes("ctrl-shift-2");
-    // The online-only one is never rendered (that would download it): its picture is the cloud
-    // thumbnail, which reads nothing (#1317).
+    // The online-only one is never rendered (that would download it): its picture is the cloud thumbnail, which reads nothing (#1317).
     let expected = vec![
         (PathBuf::from(r"C:\docs\a.pdf"), MediaKind::Pdf),
         (PathBuf::from(r"C:\docs\cloud.pdf"), MediaKind::Cloud),
@@ -97,8 +95,7 @@ fn image_size(v: &Explorer, cx: &App) -> Option<(u32, u32)> {
     }
 }
 
-/// An SVG is drawn like an image, 1600 px on its long side whatever its own size, in its
-/// proportions, and lists no pixel size (a drawing has none).
+/// An SVG is drawn like an image, 1600 px on its long side whatever its own size, in its proportions, and lists no pixel size (a drawing has none).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn svg_files_are_rendered_in_the_preview(cx: &mut TestAppContext) {
@@ -148,8 +145,7 @@ fn svg_files_are_rendered_in_the_preview(cx: &mut TestAppContext) {
 }
 
 /// A picture wider than the frame is shown in a frame as tall as the picture at the pane's width,
-/// not in a taller one with the picture centered; the boundary handle sits at its bottom. A
-/// tall picture keeps the full frame.
+/// not in a taller one with the picture centered; the boundary handle sits at its bottom. A tall picture keeps the full frame.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_preview_frame_hugs_a_wide_picture(cx: &mut TestAppContext) {
@@ -233,8 +229,7 @@ fn the_preview_frame_hugs_a_wide_picture(cx: &mut TestAppContext) {
     assert!(saved_split(cx).is_some(), "the dragged share is saved");
 }
 
-/// A gzip file with one stored (uncompressed) deflate block: valid, and built by hand so the
-/// test needs no compressor.
+/// A gzip file with one stored (uncompressed) deflate block: valid, and built by hand so the test needs no compressor.
 fn gzip(name: Option<&str>, content: &[u8]) -> Vec<u8> {
     let crc = {
         let mut crc = !0u32;
@@ -362,8 +357,7 @@ fn saved_split(cx: &mut VisualTestContext) -> Option<u16> {
 }
 
 /// The boundary between the preview content and the details below it follows a drag, within
-/// limits, is saved as a share of the pane's height, and goes back to automatic on a double
-/// click.
+/// limits, is saved as a share of the pane's height, and goes back to automatic on a double click.
 #[gpui::test]
 fn the_preview_boundary_can_be_dragged(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -495,8 +489,7 @@ fn the_previous_picture_leaves_the_gpu_atlas(cx: &mut TestAppContext) {
 
 /// A video lists its frame size, length, bitrate (#574) and frame rate under its frame, read off
 /// the UI thread and once per file. A song's cover art is its picture, but the cover's size is not the
-/// song's: no dimensions for it, and none of the details a song the system knows nothing about
-/// lacks.
+/// song's: no dimensions for it, and none of the details a song the system knows nothing about lacks.
 #[gpui::test]
 fn videos_and_songs_list_their_media_details(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

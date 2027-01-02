@@ -1,6 +1,5 @@
 //! GPUI tests for the keyboard in the sidebar, F6 between the parts of the window and Tab and
-//! Shift+Tab between its stops (`workspace/sidebar_keys.rs`, #322): a screen reader user couldn't
-//! reach the sidebar at all, not even to switch drives.
+//! Shift+Tab between its stops (`workspace/sidebar_keys.rs`, #322): a screen reader user couldn't reach the sidebar at all, not even to switch drives.
 
 use std::sync::Arc;
 
@@ -25,8 +24,7 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext
     window_following(cx, true)
 }
 
-/// The same window with the tree following the current folder or not. Not following, the tree
-/// shows the drives closed (#416).
+/// The same window with the tree following the current folder or not. Not following, the tree shows the drives closed (#416).
 fn window_following(
     cx: &mut TestAppContext,
     follow: bool,
@@ -80,8 +78,7 @@ fn region(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> &'static str {
 /// Where the keyboard is, as a screen reader finds it from the element that has the focus (the
 /// stops of `workspace/sidebar_keys.rs`): "list<pane>" (a pane's file list, or the Home or
 /// Recycle Bin page as pane 0), "sidebar", "path", "toolbar:<the button it is on>" ("?" for
-/// none), "search" (the search box, its panel, or a page's search box) or "none" (a menu, a
-/// rename box, a page that isn't a stop).
+/// none), "search" (the search box, its panel, or a page's search box) or "none" (a menu, a rename box, a page that isn't a stop).
 pub(super) fn keyboard_stop(cx: &mut VisualTestContext) -> String {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -125,8 +122,7 @@ pub(super) fn keyboard_stop(cx: &mut VisualTestContext) -> String {
     "none".to_owned()
 }
 
-/// The part of the window the keyboard is in, as F6 goes round them: "list", "sidebar", "path",
-/// "toolbar" or "search" (see [`keyboard_stop`]).
+/// The part of the window the keyboard is in, as F6 goes round them: "list", "sidebar", "path", "toolbar" or "search" (see [`keyboard_stop`]).
 pub(super) fn keyboard_region(cx: &mut VisualTestContext) -> &'static str {
     let stop = keyboard_stop(cx);
     match stop.as_str() {
@@ -173,8 +169,7 @@ fn f6_goes_round_the_window(cx: &mut TestAppContext) {
 }
 
 /// #416: the tree doesn't follow the folder, so it may not show it. F6 lands on the folder's own
-/// row when the tree shows it, as in File Explorer, else on the nearest folder above it that it
-/// does, and nothing opens for it.
+/// row when the tree shows it, as in File Explorer, else on the nearest folder above it that it does, and nothing opens for it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn f6_lands_on_the_current_folder_when_the_tree_does_not_follow(cx: &mut TestAppContext) {
@@ -194,8 +189,7 @@ fn f6_lands_on_the_current_folder_when_the_tree_does_not_follow(cx: &mut TestApp
     );
 }
 
-/// The folder isn't in the tree (its drive is closed): F6 lands on the nearest row above it, and
-/// the tree stays as it is.
+/// The folder isn't in the tree (its drive is closed): F6 lands on the nearest row above it, and the tree stays as it is.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn f6_lands_on_the_nearest_folder_above_when_the_current_one_is_hidden(cx: &mut TestAppContext) {
@@ -339,8 +333,7 @@ fn the_keyboard_walk_meets_the_favorites_heading_before_its_tiles(cx: &mut TestA
 }
 
 /// The arrow keys walk the tree: Left goes up to the folder above, collapses it, Down reaches
-/// the next drive, Right expands it and steps in, Enter opens a folder (the keyboard goes to the
-/// list, as after a click).
+/// the next drive, Right expands it and steps in, Enter opens a folder (the keyboard goes to the list, as after a click).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn the_arrow_keys_switch_drives(cx: &mut TestAppContext) {
@@ -394,8 +387,7 @@ fn the_arrow_keys_switch_drives(cx: &mut TestAppContext) {
     assert_ne!(cursor(&ws, cx), first, "Home and End reach both ends");
 }
 
-/// A click in the sidebar leaves the keyboard in the list, as before: the sidebar takes it only
-/// through F6.
+/// A click in the sidebar leaves the keyboard in the list, as before: the sidebar takes it only through F6.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_click_in_the_sidebar_leaves_the_keyboard_in_the_list(cx: &mut TestAppContext) {
@@ -424,8 +416,7 @@ fn a_click_in_the_sidebar_leaves_the_keyboard_in_the_list(cx: &mut TestAppContex
 }
 
 /// The path bar's folders have the same menu as the sidebar's: a right-click on `C:` shows the
-/// drive's (Disk Cleanup, Properties), on `work` the folder's; the empty end of the bar keeps the
-/// bar's own menu (#257).
+/// drive's (Disk Cleanup, Properties), on `work` the folder's; the empty end of the bar keeps the bar's own menu (#257).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_path_bar_folders_have_the_sidebar_menu(cx: &mut TestAppContext) {
@@ -470,14 +461,12 @@ fn the_path_bar_folders_have_the_sidebar_menu(cx: &mut TestAppContext) {
 
 // ─── Tab and Shift+Tab walk the stops (#322) ───
 
-/// Where Tab sees the keyboard (`workspace/sidebar_keys.rs`): "list0", "sidebar", "path",
-/// "toolbar:<button>", "search" or "none".
+/// Where Tab sees the keyboard (`workspace/sidebar_keys.rs`): "list0", "sidebar", "path", "toolbar:<button>", "search" or "none".
 fn stop(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> String {
     keyboard_stop(cx)
 }
 
-/// Presses `keys` until the keyboard is back where it started; the stops visited on the way,
-/// the last one (the start) left out.
+/// Presses `keys` until the keyboard is back where it started; the stops visited on the way, the last one (the start) left out.
 fn round(ws: &Entity<Workspace>, cx: &mut VisualTestContext, keys: &str) -> Vec<String> {
     let start = stop(ws, cx);
     round_to(ws, cx, keys, &start)
@@ -531,8 +520,7 @@ fn buttons(went: &[String]) -> Vec<&str> {
     out
 }
 
-/// Tab goes list, sidebar, path bar, the pane row (one stop), the search box and its panel, and
-/// round to the list; Shift+Tab goes the other way (#322).
+/// Tab goes list, sidebar, path bar, the pane row (one stop), the search box and its panel, and round to the list; Shift+Tab goes the other way (#322).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_walks_every_stop_and_shift_tab_walks_back(cx: &mut TestAppContext) {
@@ -583,8 +571,7 @@ fn tab_goes_on_from_the_search_box_the_path_bar_and_the_tree(cx: &mut TestAppCon
     assert!(last.starts_with("toolbar:"), "{last}");
     key(cx, "tab");
     assert_eq!(stop(&ws, cx), "search", "and forward again");
-    // Past the search panel straight to the list, as in File Explorer (#795): Alt+Down is
-    // the way into the panel.
+    // Past the search panel straight to the list, as in File Explorer (#795): Alt+Down is the way into the panel.
     key(cx, "tab");
     assert_eq!(stop(&ws, cx), "list0", "the box, then the list");
 
@@ -662,8 +649,7 @@ fn tab_reaches_the_other_pane_and_shift_tab_comes_back(cx: &mut TestAppContext) 
     );
 }
 
-/// Presses `keys` until the keyboard is on the sidebar (at most `max` times); the stops it was on
-/// before that, and whether it got there.
+/// Presses `keys` until the keyboard is on the sidebar (at most `max` times); the stops it was on before that, and whether it got there.
 fn until_sidebar(
     ws: &Entity<Workspace>,
     cx: &mut VisualTestContext,
@@ -682,8 +668,7 @@ fn until_sidebar(
     (went, false)
 }
 
-/// The Home page is a stop of its own (its sections are more, see `tests/tests_home_keys.rs`), and the
-/// rest of the round is the same.
+/// The Home page is a stop of its own (its sections are more, see `tests/tests_home_keys.rs`), and the rest of the round is the same.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_walks_the_stops_from_the_home_page(cx: &mut TestAppContext) {
@@ -697,8 +682,7 @@ fn tab_walks_the_stops_from_the_home_page(cx: &mut TestAppContext) {
         key(cx, "f6");
     }
     assert_eq!(stop(&ws, cx), "list0", "the page has the keyboard");
-    // The pane row and the search box aren't drawn under a page: the page and the sidebar are
-    // the only stops, and Tab never lands on a control that isn't there.
+    // The pane row and the search box aren't drawn under a page: the page and the sidebar are the only stops, and Tab never lands on a control that isn't there.
     for keys in ["tab", "shift-tab"] {
         let (went, got) = until_sidebar(&ws, cx, keys, 12);
         assert!(got, "{keys}: never reached the sidebar, went {went:?}");
@@ -766,8 +750,7 @@ fn tab_stays_put_in_a_menu_and_in_a_rename_box(cx: &mut TestAppContext) {
     key(cx, "escape");
 }
 
-/// Tab in the path bar completes only what was typed, and moves on once there is nothing more
-/// to complete: it never traps the keyboard.
+/// Tab in the path bar completes only what was typed, and moves on once there is nothing more to complete: it never traps the keyboard.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_in_the_path_bar_completes_typed_text_then_moves_on(cx: &mut TestAppContext) {
@@ -804,8 +787,7 @@ fn told(cx: &mut VisualTestContext, text: &str) -> bool {
 
 /// #836: Shift+Alt with the arrows moves the favorite under the cursor, as a drag does: a tile
 /// among the tiles, a folder of the list in the list, Home and End to the first or last place.
-/// The order is saved, the cursor stays on the favorite, and a screen reader is told where it
-/// went. A row that isn't a favorite doesn't move.
+/// The order is saved, the cursor stays on the favorite, and a screen reader is told where it went. A row that isn't a favorite doesn't move.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn shift_alt_arrows_move_a_favorite_in_the_sidebar(cx: &mut TestAppContext) {

@@ -1,5 +1,4 @@
-//! What each frame does besides drawing: the start timing logs (first frame, first listing)
-//! and the scroll benchmark's steps.
+//! What each frame does besides drawing: the start timing logs (first frame, first listing) and the scroll benchmark's steps.
 
 use std::time::{Duration, Instant};
 
@@ -79,8 +78,7 @@ media_loaded: {}",
                 if let Some(bench) = &self.bench {
                     bench.write_report(&header);
                 }
-                // Close only this window. In background mode the process stays; otherwise closing
-                // the last window exits.
+                // Close only this window. In background mode the process stays; otherwise closing the last window exits.
                 window.remove_window();
             }
         }
@@ -88,8 +86,7 @@ media_loaded: {}",
     }
 
     /// One line for a window whose start is timed, as it draws its first full listing: where the
-    /// time since it was asked for went, to measure a change by (`RUST_LOG=arke::open=debug`).
-    /// Each time but the listing's own three counts from the start.
+    /// time since it was asked for went, to measure a change by (`RUST_LOG=arke::open=debug`). Each time but the listing's own three counts from the start.
     fn log_opening(&self) {
         let (StartClock::Cold(start) | StartClock::Request(start)) = self.metrics.clock else {
             return;
@@ -115,8 +112,7 @@ media_loaded: {}",
 
     fn bench_header(&self) -> String {
         let ms = |d: Option<Duration>| d.map_or(-1.0, |d| d.as_secs_f64() * 1e3);
-        // Wall clock (Unix ms) so external scripts can compare Arke and other file managers on the
-        // same scale.
+        // Wall clock (Unix ms) so external scripts can compare Arke and other file managers on the same scale.
         let now_unix = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default();

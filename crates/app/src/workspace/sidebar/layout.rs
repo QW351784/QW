@@ -1,7 +1,6 @@
 //! The full sidebar's column: the places over the tab list, the line between them that
 //! sets their heights, and the lists that scroll on their own. The sections come in the order
-//! the user arranged (`layout.rs`); sections moved after the tabs are drawn below them, in a list
-//! of their own.
+//! the user arranged (`layout.rs`); sections moved after the tabs are drawn below them, in a list of their own.
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -42,8 +41,7 @@ pub(in crate::workspace) fn scrolling(
     scrolling_over(None, list, items, scroll, frame)
 }
 
-/// [`scrolling`], with `under` drawn before the list, under its rows (the highlight travelling
-/// to the current row, [`crate::motion::Glide::layer`]).
+/// [`scrolling`], with `under` drawn before the list, under its rows (the highlight travelling to the current row, [`crate::motion::Glide::layer`]).
 fn scrolling_over(
     under: Option<AnyElement>,
     list: Stateful<Div>,
@@ -52,10 +50,8 @@ fn scrolling_over(
     frame: Div,
 ) -> Div {
     // Row positions are laid out unscrolled (from the last frame); the edges in those terms follow
-    // the current scroll. A row cut off at either edge fades by how much of it is hidden, so the
-    // top reads like the bottom instead of a hard cut.
-    // The wheel may have pushed the offset past the ends; it is only brought back as the list is
-    // laid out, after this, and nothing draws again then (#1055).
+    // the current scroll. A row cut off at either edge fades by how much of it is hidden, so the top reads like the bottom instead of a hard cut.
+    // The wheel may have pushed the offset past the ends; it is only brought back as the list is laid out, after this, and nothing draws again then (#1055).
     let offset = scroll.offset().y.clamp(-scroll.max_offset().y, px(0.));
     let top = scroll.bounds().top() - offset;
     let edge = scroll.bounds().bottom() - offset;
@@ -94,13 +90,11 @@ fn scrolling_over(
     )
 }
 
-/// Opacity of a row cut off at the bottom of a scrolling list: base plus this much times the
-/// visible fraction.
+/// Opacity of a row cut off at the bottom of a scrolling list: base plus this much times the visible fraction.
 const CUT_ROW_OPACITY: (f32, f32) = (0.2, 0.5);
 
 /// Under the sticky Home row while the places are scrolled down: a hairline with a soft shadow
-/// below it, so the tiles and rows read as going on under it rather than starting cut off (on a
-/// dark theme the shadow alone hardly shows). It takes no clicks.
+/// below it, so the tiles and rows read as going on under it rather than starting cut off (on a dark theme the shadow alone hardly shows). It takes no clicks.
 fn scroll_shadow() -> AnyElement {
     let shade: gpui::Hsla = theme::scrim().into();
     div()
@@ -127,8 +121,7 @@ fn scroll_shadow() -> AnyElement {
 pub(in crate::workspace) struct SectionRuns {
     /// The Home row is drawn above the places' list, not in it.
     pub(in crate::workspace) sticky_home: bool,
-    /// The sections drawn above the tabs (or all of them, with the tabs on top), hidden ones too:
-    /// each knows to draw nothing then.
+    /// The sections drawn above the tabs (or all of them, with the tabs on top), hidden ones too: each knows to draw nothing then.
     pub(in crate::workspace) above: Vec<Item>,
     /// The sections drawn below the tabs.
     pub(in crate::workspace) below: Vec<Item>,
@@ -224,16 +217,14 @@ fn hidden_section_row(item: Item) -> AnyElement {
 }
 
 impl Sidebar {
-    /// Whether the Home row is drawn above the places, still while they scroll (see
-    /// [`SectionRuns`]).
+    /// Whether the Home row is drawn above the places, still while they scroll (see [`SectionRuns`]).
     pub(in crate::workspace) fn home_sticky(cx: &App) -> bool {
         SectionRuns::of(Workspace::horizontal_tabs(cx), cx).sticky_home
     }
 
     /// The rows of `sections`, in their order, for one of the places' lists. A heading has a
     /// rule above it when something is drawn above it: a row of this list, the tabs above the
-    /// list (`below_tabs`), or, for Favorites, the Home row standing above the list
-    /// (`home_above`), as before sections could move.
+    /// list (`below_tabs`), or, for Favorites, the Home row standing above the list (`home_above`), as before sections could move.
     #[expect(
         clippy::too_many_lines,
         reason = "each section in turn, with its rules, its rows and its faded place when hidden"
@@ -274,8 +265,7 @@ impl Sidebar {
             let under_favorites =
                 matches!(last, Some(Item::Favorites | Item::RecycleBin | Item::Shelf));
             // Their icon lines up with the favorites' rows (after a tree chevron's room) only
-            // under a list of them; as a section of their own, with Home's and the headings'
-            // (#1028).
+            // under a list of them; as a section of their own, with Home's and the headings' (#1028).
             let indented = under_favorites && favorites_listed;
             match section {
                 Item::Home => {
@@ -404,8 +394,7 @@ impl Sidebar {
 
     /// The tabs' heading: its title and the saved workspace's name, New tab, the workspaces and
     /// the button that puts the tabs on top. A section of its own, which Shift+Alt with Up and
-    /// Down and its menu move among the others (R-10). `count`: how many tabs there are, shown
-    /// after the title while they are stacked.
+    /// Down and its menu move among the others (R-10). `count`: how many tabs there are, shown after the title while they are stacked.
     fn tabs_heading(&self, count: Option<usize>, cx: &gpui::App) -> AnyElement {
         let layout = &self.props.tabs.layout;
         // The tabs don't collapse: they are what's open (hiding the whole sidebar makes room).
@@ -423,8 +412,7 @@ impl Sidebar {
             .flex()
             .flex_none()
             .items_center()
-            // Fixed, so the pin zone taking its place doesn't move the tabs; a row tall in every
-            // density, like the other headings.
+            // Fixed, so the pin zone taking its place doesn't move the tabs; a row tall in every density, like the other headings.
             .h(theme::h_row_side())
             .rounded(theme::r_8())
             .child(super::super::tabmove::area_recorder(
@@ -442,8 +430,7 @@ impl Sidebar {
                 // Dragging an unpinned tab: the heading turns into the pin zone.
                 Some(zone) => d.child(zone.flex_1().min_w_0()),
                 None => d
-                    // The saved workspace this window shows, muted after the heading (#269). The
-                    // line above is the split between the places and the tabs, so no rule here.
+                    // The saved workspace this window shows, muted after the heading (#269). The line above is the split between the places and the tabs, so no rule here.
                     .child(
                         div()
                             .flex_1()
@@ -484,8 +471,7 @@ impl Sidebar {
             || NavRow {
                 depth: 0,
                 expanded: None,
-                // Nothing to open: the tabs are the rows under it, reached with the mouse or
-                // Ctrl+Tab.
+                // Nothing to open: the tabs are the rows under it, reached with the mouse or Ctrl+Tab.
                 open: Rc::new(|_, _, _| {}),
                 expand: None,
                 menu: Some(Rc::new(|_, cx| Workspace::tabs_heading_menu(cx))),
@@ -497,8 +483,7 @@ impl Sidebar {
         .into_any_element()
     }
 
-    /// The places, then the tabs with their heading (with tabs in the sidebar), in the order the
-    /// sections were arranged ([`SectionRuns`]).
+    /// The places, then the tabs with their heading (with tabs in the sidebar), in the order the sections were arranged ([`SectionRuns`]).
     #[expect(
         clippy::too_many_lines,
         reason = "the places, then the tabs with their heading, read top to bottom"
@@ -565,8 +550,7 @@ impl Sidebar {
             .flex()
             .flex_col()
             .gap(theme::s_2());
-        // The line between the places and the tabs dragged (now, or before): the places take
-        // at most that height, as far as the tabs' three rows leave room.
+        // The line between the places and the tabs dragged (now, or before): the places take at most that height, as far as the tabs' three rows leave room.
         let split = (!horizontal).then(|| self.places_split(cx)).flatten();
         let places_area = scrolling_over(
             Some(self.places_glide.layer(self.places_scroll.clone())),
@@ -597,8 +581,7 @@ impl Sidebar {
             crate::explorer::ScrollAxis::Vertical,
             cx,
         ))
-        // The same scrollbar as the tab list's (#427), in the gutter beside the rows and only
-        // while the places don't fit.
+        // The same scrollbar as the tab list's (#427), in the gutter beside the rows and only while the places don't fit.
         .child(
             crate::scrollbar::scrollbar(self.places_scroll.clone(), Rc::clone(&self.places_bar))
                 .right(px(2.) - theme::s_8()),
@@ -621,8 +604,7 @@ impl Sidebar {
             .on_action(self.on_window(Workspace::sidebar_leave))
             .on_action(self.on_window(Workspace::sidebar_menu))
             .on_action(self.on_window(Workspace::sidebar_rename))
-            // Shift+Alt with the arrows moves a favorite (#836) or a section (R-2), and screen
-            // readers are told where it went.
+            // Shift+Alt with the arrows moves a favorite (#836) or a section (R-2), and screen readers are told where it went.
             .on_action(self.on_window(Workspace::sidebar_move_earlier))
             .on_action(self.on_window(Workspace::sidebar_move_later))
             .on_action(self.on_window(Workspace::sidebar_move_first))
@@ -639,8 +621,7 @@ impl Sidebar {
             .pb(theme::s_8())
             .gap(theme::s_2())
             // A right click that no row, tab or heading takes (the space below the tabs, between
-            // rows): brings hidden sections back and resets them (#323, R-12), and opens the
-            // layout editor, which can't be hidden away from here.
+            // rows): brings hidden sections back and resets them (#323, R-12), and opens the layout editor, which can't be hidden away from here.
             .on_mouse_down(
                 MouseButton::Right,
                 self.on_window(|this, e: &MouseDownEvent, _, cx| {
@@ -653,8 +634,7 @@ impl Sidebar {
         if horizontal {
             return sidebar;
         }
-        // Too little room for two tabs: one card for them all (#318), with their count by the
-        // heading.
+        // Too little room for two tabs: one card for them all (#318), with their count by the heading.
         let stacked = self.tabs_stacked(runs.below_drawn);
         let sidebar = sidebar
             .when(runs.above_drawn, |d| d.child(self.render_places_split(cx)))
@@ -701,8 +681,7 @@ impl Sidebar {
                     cx,
                 ))
                 // The file list's scrollbar (#323), only while the tabs don't fit. It sits in the
-                // gutter between the tabs and the sidebar's edge, so it doesn't cover their close
-                // buttons.
+                // gutter between the tabs and the sidebar's edge, so it doesn't cover their close buttons.
                 .child(
                     crate::scrollbar::scrollbar(
                         self.tabs_scroll.clone(),
@@ -712,8 +691,7 @@ impl Sidebar {
                 ),
             )
         };
-        // Dropping in the empty space below the last tab moves it to the end. With sections below
-        // the tabs it is a strip: the room left over goes under them (#1091).
+        // Dropping in the empty space below the last tab moves it to the end. With sections below the tabs it is a strip: the room left over goes under them (#1091).
         let sidebar = sidebar.child(
             div()
                 .id("tab-list-end")
@@ -724,10 +702,8 @@ impl Sidebar {
                     super::super::tabmove::AreaPart::ListEnd,
                 ))
                 .when(runs.below_drawn, |d| d.flex_none().h(theme::s_12()))
-                // Stacked, a tab dropped on the stack goes to the end already: this space gives
-                // its least height to the places (it only grows once they have all of theirs).
-                // The same while the tabs scroll (#1631): a tab let go over the last one lands
-                // last, and the gaps between rows take drops too.
+                // Stacked, a tab dropped on the stack goes to the end already: this space gives its least height to the places (it only grows once they have all of theirs).
+                // The same while the tabs scroll (#1631): a tab let go over the last one lands last, and the gaps between rows take drops too.
                 .when(!runs.below_drawn, |d| {
                     let room = self.props.tabs.layout.borrow().list_room();
                     let least = if stacked {
@@ -742,8 +718,7 @@ impl Sidebar {
         if !runs.below_drawn {
             return sidebar;
         }
-        // The sections moved below the tabs, right under them, scrolling on their own as the
-        // places above do.
+        // The sections moved below the tabs, right under them, scrolling on their own as the places above do.
         let sidebar = sidebar.child(
             scrolling(
                 div()
@@ -775,8 +750,7 @@ impl Sidebar {
         sidebar.child(div().debug_selector(|| "sidebar-space".to_owned()).flex_1())
     }
 
-    /// The places' height set by dragging the line above the tabs: while dragged, else as saved.
-    /// `None`: the room is shared by itself.
+    /// The places' height set by dragging the line above the tabs: while dragged, else as saved. `None`: the room is shared by itself.
     fn places_split(&self, cx: &mut App) -> Option<Pixels> {
         if let Some((_, _, height)) = self.places_divider {
             return Some(height);

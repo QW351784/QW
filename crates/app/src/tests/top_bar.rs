@@ -1,8 +1,7 @@
 //! The title row and the pane rows: the search box sits centered in the window's title row and
 //! searches the active pane (each pane keeps its own query); every pane's first row holds Up, its
 //! path bar, the folder's or the selection's buttons, and the view buttons; what a pane is
-//! filtered by is the search box's (its tokens and scope). The item count and the selection's
-//! summary are in the status chip (`tests/status_chip.rs`).
+//! filtered by is the search box's (its tokens and scope). The item count and the selection's summary are in the status chip (`tests/status_chip.rs`).
 
 use std::sync::Arc;
 
@@ -83,8 +82,7 @@ fn go(cx: &mut VisualTestContext, view: &Entity<Explorer>, path: &str) {
     settle(cx);
 }
 
-/// What the pane row draws besides the path, by debug selector, and the path bar's width: at a
-/// given width the same in every folder (#528).
+/// What the pane row draws besides the path, by debug selector, and the path bar's width: at a given width the same in every folder (#528).
 fn row_drawn(cx: &mut VisualTestContext) -> (Vec<&'static str>, Pixels) {
     const PIECES: [&str; 10] = [
         "sel-open",
@@ -195,8 +193,7 @@ fn splitting_the_tab_does_not_move_the_title_row(cx: &mut TestAppContext) {
 }
 
 /// Each pane keeps its own query; the search box shows the active pane's. A filtered pane beside
-/// the active one says its query after its path (#216), which brings it back to the search box;
-/// the pane row has no chip of its own.
+/// the active one says its query after its path (#216), which brings it back to the search box; the pane row has no chip of its own.
 #[gpui::test]
 fn each_pane_keeps_its_own_filter(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_deep(cx, 1600.);
@@ -282,8 +279,7 @@ fn a_click_in_the_preview_pane_leaves_the_search_box(cx: &mut TestAppContext) {
     assert!(!searching(cx, &view));
 }
 
-/// A press anywhere outside the path input ends editing, also on parts that don't take focus:
-/// the column headers, the title row, the search box.
+/// A press anywhere outside the path input ends editing, also on parts that don't take focus: the column headers, the title row, the search box.
 #[gpui::test]
 fn a_press_outside_the_path_input_ends_editing(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open_deep(cx, 1000.);
@@ -309,8 +305,7 @@ fn a_press_outside_the_path_input_ends_editing(cx: &mut TestAppContext) {
     assert!(editing(cx));
 }
 
-/// The search box says what the pane is filtered by: the pane row carries no chip or other
-/// description of the query, so the path bar keeps its room.
+/// The search box says what the pane is filtered by: the pane row carries no chip or other description of the query, so the path bar keeps its room.
 #[gpui::test]
 fn the_pane_row_has_no_query_description(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open_deep(cx, 1000.);
@@ -395,8 +390,7 @@ fn conditions_are_tokens_in_the_search_box(cx: &mut TestAppContext) {
     assert!(terms(cx).is_empty());
 }
 
-/// A box too narrow for every token shows one counting them, and its × removes them all; a wide
-/// one shows each.
+/// A box too narrow for every token shows one counting them, and its × removes them all; a wide one shows each.
 #[gpui::test]
 fn conditions_collapse_to_a_count_in_a_narrow_box(cx: &mut TestAppContext) {
     use arke_core::index_query::Facet;
@@ -433,8 +427,7 @@ fn conditions_collapse_to_a_count_in_a_narrow_box(cx: &mut TestAppContext) {
 }
 
 /// Split view: only the active pane has the accent edge, as a thin outline over the paper (never
-/// a shadow, which tints the translucent paper through), and a faint tint of its paper under
-/// the rows, on the same pane (D779).
+/// a shadow, which tints the translucent paper through), and a faint tint of its paper under the rows, on the same pane (D779).
 #[gpui::test]
 fn the_active_pane_has_a_thin_outline_and_a_faint_tint(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_deep(cx, 1600.);
@@ -464,8 +457,7 @@ fn the_active_pane_has_a_thin_outline_and_a_faint_tint(cx: &mut TestAppContext) 
 }
 
 /// #646: the path bar is a field at rest in each pane of a split tab, with the search box's
-/// resting fill and no line. Editing it gives the search box's focused fill and line at the same
-/// place and height, and leaves the other pane's at rest.
+/// resting fill and no line. Editing it gives the search box's focused fill and line at the same place and height, and leaves the other pane's at rest.
 #[gpui::test]
 fn the_path_bar_is_a_field_in_each_pane(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_deep(cx, 1600.);
@@ -695,8 +687,7 @@ const ONE_ITEM_BUTTONS: [&str; 5] = [
 /// the row gives way in steps as the window narrows: the view switcher, then Sort into "⋯", then
 /// the buttons move into "⋯" one at a time (the least used first, Delete last). The width
 /// decides, not the folder: a five-level folder and a shallow one with the same files draw the
-/// same row at every width, the path bar keeping its share while any button is drawn and the deep
-/// path collapsing levels inside it.
+/// same row at every width, the path bar keeping its share while any button is drawn and the deep path collapsing levels inside it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_buttons_fold_by_the_width_alone(cx: &mut TestAppContext) {
@@ -819,8 +810,7 @@ fn the_view_tools_fold_in_order(cx: &mut TestAppContext) {
     let mut before: Option<(u16, (bool, bool))> = None;
     for width in (400..=2000_u16).rev().step_by(20) {
         let stage = view_tools_at(cx, &view, width, &mut seen);
-        // "⋯" for Sort saves only 16 px: walk back over a step that changed 2 px at a time, so
-        // a stage narrower than a step is seen too.
+        // "⋯" for Sort saves only 16 px: walk back over a step that changed 2 px at a time, so a stage narrower than a step is seen too.
         if let Some((wider, was)) = before
             && was != stage
         {
@@ -906,8 +896,7 @@ fn the_folded_sort_is_in_the_menu(cx: &mut TestAppContext) {
 }
 
 /// #474, #528: each pane of a split tab folds its own row, by its own width: the left pane
-/// going from a five-level folder to a shallow one with the same files changes neither pane's
-/// row, at any width.
+/// going from a five-level folder to a shallow one with the same files changes neither pane's row, at any width.
 #[gpui::test]
 fn each_pane_folds_its_own_row(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_pair(cx, 2400.);
@@ -955,8 +944,7 @@ fn fold_the_right_toggles(cx: &mut VisualTestContext, right: &Entity<Explorer>) 
 }
 
 /// #474: the dual pane toggles folded into "⋯" take access keys like every other row: N for
-/// synchronized browsing and M for compare in English, written after the text in Chinese, and
-/// the key toggles them.
+/// synchronized browsing and M for compare in English, written after the text in Chinese, and the key toggles them.
 #[gpui::test]
 fn the_folded_toggles_take_access_keys(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_deep(cx, 1800.);
@@ -1010,8 +998,7 @@ fn the_folded_toggles_take_access_keys(cx: &mut TestAppContext) {
 }
 
 /// #474: in a split tab, the right pane folds Sort, then synchronized browsing and compare into
-/// "⋯". The menu shows them checked while on, and they toggle as the
-/// buttons do.
+/// "⋯". The menu shows them checked while on, and they toggle as the buttons do.
 #[gpui::test]
 fn the_dual_pane_toggles_fold_into_the_menu(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_deep(cx, 1800.);
@@ -1083,8 +1070,7 @@ fn the_drive_stays_whole_while_the_path_folds(cx: &mut TestAppContext) {
 }
 
 /// A folder right under a drive keeps its name in a split pane with the tabs in the title bar,
-/// where the path bar is at its narrowest: "C: › …" said nothing (D#620). The blank end for
-/// clicking gives way first, whatever the width.
+/// where the path bar is at its narrowest: "C: › …" said nothing (D#620). The blank end for clicking gives way first, whatever the width.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_folder_under_the_drive_keeps_its_name(cx: &mut TestAppContext) {
@@ -1145,8 +1131,7 @@ fn resize_like_the_platform(cx: &mut VisualTestContext, width: f32) {
     }
 }
 
-/// What the pane row drew last: which of one item's buttons, "⋯", and whether the path bar
-/// collapsed levels into "…".
+/// What the pane row drew last: which of one item's buttons, "⋯", and whether the path bar collapsed levels into "…".
 fn row_state(cx: &mut VisualTestContext) -> ([bool; 5], bool, bool) {
     let drawn = ONE_ITEM_BUTTONS.map(|id| cx.debug_bounds(id).is_some());
     let more = cx.debug_bounds("sel-more").is_some();
@@ -1156,8 +1141,7 @@ fn row_state(cx: &mut VisualTestContext) -> ([bool; 5], bool, bool) {
 
 /// #528: as the window narrows step by step, each step's row is laid out for its own width at
 /// once, not the width before: the path bar keeps its share while any selection button is
-/// drawn, and drawing more frames changes nothing. Before, the path bar and the selection were
-/// laid out a resize step behind.
+/// drawn, and drawing more frames changes nothing. Before, the path bar and the selection were laid out a resize step behind.
 #[gpui::test]
 fn the_pane_row_keeps_up_with_a_resize(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open_deep(cx, 1600.);
@@ -1233,12 +1217,10 @@ fn the_folded_selection_opens_from_the_keyboard(cx: &mut TestAppContext) {
 }
 
 /// A split pane in a small window has no room for any of the selection's buttons: they all fold
-/// into "⋯", which opens the selection's menu, and the status row still says how many are
-/// selected. A wide pane keeps the buttons.
+/// into "⋯", which opens the selection's menu, and the status row still says how many are selected. A wide pane keeps the buttons.
 #[gpui::test]
 fn a_narrow_pane_folds_the_selection_actions_into_a_menu(cx: &mut TestAppContext) {
-    // Wide enough for the deep path to show every level with the buttons and the view tools
-    // out.
+    // Wide enough for the deep path to show every level with the buttons and the view tools out.
     let (ws, left, cx) = open_deep(cx, 2000.);
     cx.simulate_keystrokes("ctrl-a");
     settle(cx);
@@ -1316,8 +1298,7 @@ fn the_sort_button_sits_before_the_view_switcher(cx: &mut TestAppContext) {
     );
 }
 
-/// Tabs on top, as in VS Code: the title row (search, window buttons) stays on top, as with tabs
-/// in the sidebar; the tab strip goes under it, over the panes.
+/// Tabs on top, as in VS Code: the title row (search, window buttons) stays on top, as with tabs in the sidebar; the tab strip goes under it, over the panes.
 #[gpui::test]
 fn horizontal_tabs_go_under_the_title_row(cx: &mut TestAppContext) {
     let (ws, _view, cx) = open_deep(cx, 1000.);
@@ -1546,8 +1527,7 @@ fn dragging_in_the_search_box_while_typing_selects_text(cx: &mut TestAppContext)
 }
 
 /// #806: a split tab whose active side is in the column view previews in that side's own last
-/// column only; no shared preview is drawn beside it to say so. Back in another view, the shared
-/// preview is back.
+/// column only; no shared preview is drawn beside it to say so. Back in another view, the shared preview is back.
 #[gpui::test]
 fn the_column_view_side_of_a_split_has_no_shared_preview(cx: &mut TestAppContext) {
     use crate::explorer::ViewMode;

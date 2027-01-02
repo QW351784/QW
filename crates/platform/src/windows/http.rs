@@ -26,8 +26,7 @@ fn https_url(url: &str) -> Result<Url<'_>, HttpError> {
 
 /// GETs `url` into `file`, continuing after what the file already holds (a download stopped
 /// earlier): asks for the rest and appends it when the server sends only that (206), starts the
-/// file over when it sends everything (200). `progress(done, total)` counts the whole file and
-/// returns `false` to stop ([`HttpError::Stopped`]).
+/// file over when it sends everything (200). `progress(done, total)` counts the whole file and returns `false` to stop ([`HttpError::Stopped`]).
 /// Through the HTTP proxy `proxy` (`host:port`) when given; `agent` is the User-Agent.
 pub fn get_resumed_via(
     agent: &str,
@@ -129,8 +128,7 @@ mod tests {
         let error =
             windows::core::Error::from(windows::core::HRESULT(0x8007_2EE7_u32.cast_signed()));
         // A real failure comes after a WinHTTP call, so winhttp.dll is loaded; same here. The
-        // result is ignored: whether the platform is supported doesn't matter here.
-        // SAFETY: takes no arguments.
+        // result is ignored: whether the platform is supported doesn't matter here. SAFETY: takes no arguments.
         let _ = unsafe { windows::Win32::Networking::WinHttp::WinHttpCheckPlatform() };
         let text = super::HttpError::from(error).to_string();
         assert!(text.contains("12007"), "{text}");
@@ -138,8 +136,7 @@ mod tests {
     }
 }
 
-/// Live GitHub request. Needs network, so ignored by default:
-/// `cargo test -p arke-app -- --ignored reaches_github`.
+/// Live GitHub request. Needs network, so ignored by default: `cargo test -p arke-app -- --ignored reaches_github`.
 #[cfg(test)]
 mod network_tests {
     #[test]

@@ -16,8 +16,7 @@
 //! | `content:invoice`, `content:"due date"` | text inside files (this folder and subfolders only) |
 //!
 //! Unknown `xxx:` is treated as part of the name. With filters but no name, results are
-//! listed newest first. Quotes keep spaces inside one term. Pure computation, no file system
-//! access.
+//! listed newest first. Quotes keep spaces inside one term. Pure computation, no file system access.
 //!
 //! The search box's filter chips edit the text through [`set_facet`] and read it back with
 //! [`type_state`] and friends, so the typed syntax and the chips are always one model.
@@ -159,14 +158,12 @@ pub struct Query {
     /// Explorer-style name patterns (`*.*`, `a*b`, `x?`), compiled once by [`Self::parse`]; a
     /// name must match all of them. Filters like the rest: a walk applies them as it goes.
     pub globs: Vec<Wildcard>,
-    /// How the name text matches (not part of the typed text; [`Self::parse`] gives
-    /// [`NameMatch::Any`]).
+    /// How the name text matches (not part of the typed text; [`Self::parse`] gives [`NameMatch::Any`]).
     pub names: NameMatch,
 }
 
 /// How a search matches the name text (#396). Searches list the names that have the text as
-/// typed ([`Self::Exact`]); the ones that only have its letters in order ([`Self::Similar`])
-/// are looked for only when asked, or when nothing matches as typed.
+/// typed ([`Self::Exact`]); the ones that only have its letters in order ([`Self::Similar`]) are looked for only when asked, or when nothing matches as typed.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum NameMatch {
     /// Fuzzy, exact matches included (Ctrl+T).
@@ -199,8 +196,7 @@ impl Query {
         q
     }
 
-    /// Whether any filter (extension, size, date, kind, type, wildcard name) is set. Content
-    /// search (`content:`) is not one of them; see [`Self::content_needle`].
+    /// Whether any filter (extension, size, date, kind, type, wildcard name) is set. Content search (`content:`) is not one of them; see [`Self::content_needle`].
     pub const fn has_filters(&self) -> bool {
         !self.ext.is_empty()
             || self.size.is_some()
@@ -231,8 +227,7 @@ impl Query {
             && self.content_needle() == other.content_needle()
     }
 
-    /// Whether an item passes the filters (fuzzy name matching not included). `modified` is
-    /// Unix seconds, 0 if unknown.
+    /// Whether an item passes the filters (fuzzy name matching not included). `modified` is Unix seconds, 0 if unknown.
     pub fn accepts(&self, name: &str, is_dir: bool, size: u64, modified: i64) -> bool {
         match self.kind {
             Some(Kind::File) if is_dir => return false,
@@ -277,8 +272,7 @@ impl Query {
             self.ext.push(ext.to_lowercase());
             return true;
         }
-        // Other wildcard names as File Explorer has them (`*.*`, `report*`, `a*b`, `??.txt`),
-        // not paths, quoted terms or `key:value` terms.
+        // Other wildcard names as File Explorer has them (`*.*`, `report*`, `a*b`, `??.txt`), not paths, quoted terms or `key:value` terms.
         if has_wildcard(token) && !token.contains([':', '\\', '/', '"']) {
             self.globs.push(Wildcard::new(token));
             return true;
@@ -513,8 +507,7 @@ pub fn size_state(input: &str) -> FacetState<SizePreset> {
     state_of(&terms, found)
 }
 
-/// Date chip state: a term with the same range as a preset (UI-language words too) is that
-/// preset.
+/// Date chip state: a term with the same range as a preset (UI-language words too) is that preset.
 pub fn date_state(input: &str, clock: Clock) -> FacetState<DatePreset> {
     let terms = facet_terms(input, Facet::Date);
     let found = match terms.as_slice() {
@@ -556,8 +549,7 @@ pub fn has_content_term(input: &str) -> bool {
 }
 
 /// Turns content search on or off. On: the name text moves into one `content:"…"` term (an
-/// empty `content:""` when there is no text, ready to type into). Off: the content text becomes
-/// name text again. Filters stay.
+/// empty `content:""` when there is no text, ready to type into). Off: the content text becomes name text again. Filters stay.
 pub fn set_content_search(input: &str, on: bool) -> String {
     let mut out: Vec<String> = Vec::new();
     let mut words: Vec<String> = Vec::new();
@@ -588,8 +580,7 @@ pub fn set_content_search(input: &str, on: bool) -> String {
 /// The conditions in `input` (Type, Size and Date terms, which the search box shows as tokens), in
 /// order, and the text left. `finished_only`: a term still being typed (the last one, with nothing
 /// after it) stays in the text, and the text keeps its own spacing, less the space after each term
-/// taken; otherwise every condition is taken and the text is trimmed. `content:` stays in the
-/// text, where it is typed.
+/// taken; otherwise every condition is taken and the text is trimmed. `content:` stays in the text, where it is typed.
 pub fn take_conditions(input: &str, finished_only: bool) -> (Vec<String>, String) {
     let found = tokens(input);
     let open_end = !input.ends_with(char::is_whitespace);
@@ -621,8 +612,7 @@ pub fn take_conditions(input: &str, finished_only: bool) -> (Vec<String>, String
     (terms, rest)
 }
 
-/// The query of conditions `terms` and the text typed with them, as one search box text: the
-/// conditions first, the text as typed.
+/// The query of conditions `terms` and the text typed with them, as one search box text: the conditions first, the text as typed.
 pub fn join_conditions(terms: &[String], text: &str) -> String {
     let mut out = terms.join(" ");
     if !text.is_empty() {
@@ -696,8 +686,7 @@ fn parse_size_filter(value: &str) -> Option<(u64, u64)> {
 
 // ───────────────────────── Dates ─────────────────────────
 
-/// Date keyword. English always works; UI-language words from `query.dm.*` in
-/// `locales/core.yml` are accepted too (comma-separated alternatives).
+/// Date keyword. English always works; UI-language words from `query.dm.*` in `locales/core.yml` are accepted too (comma-separated alternatives).
 fn date_word(s: &str) -> String {
     const WORDS: [&str; 5] = ["today", "yesterday", "thisweek", "thismonth", "thisyear"];
     for word in WORDS {
@@ -797,8 +786,7 @@ fn parse_date_filter(value: &str, clock: Clock) -> Option<(i64, i64)> {
 
 // ───────────────────────── Exact and similar ─────────────────────────
 
-/// A term with no marks of its own (`!` `^` `'` `$`, or a `\` escaping one): fuzzy unless made a
-/// substring.
+/// A term with no marks of its own (`!` `^` `'` `$`, or a `\` escaping one): fuzzy unless made a substring.
 fn is_plain(term: &str) -> bool {
     !term.starts_with(['!', '^', '\'', '\\']) && !term.ends_with('$')
 }
@@ -838,8 +826,7 @@ pub fn fuzzy_text(text: &str) -> String {
 }
 
 /// Whether similar results can add anything to the exact ones for this name text
-/// ([`Query::text`]): it has a term that matches fuzzily, and doesn't start with `'` (which asks
-/// for exact matches only).
+/// ([`Query::text`]): it has a term that matches fuzzily, and doesn't start with `'` (which asks for exact matches only).
 pub fn has_similar(text: &str) -> bool {
     let text = text.trim_start();
     !text.starts_with('\'')

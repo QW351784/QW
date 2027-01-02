@@ -3,8 +3,7 @@
 //!
 //! The interface texts are one block per language plus one for the keys, which the languages
 //! share. Only the languages used are unpacked: the one shown, and English for a text it doesn't
-//! have. `rust_i18n::i18n!` would keep every language uncompressed in the exe and load all of them
-//! into memory at the first text.
+//! have. `rust_i18n::i18n!` would keep every language uncompressed in the exe and load all of them into memory at the first text.
 
 use std::borrow::Cow;
 use std::io::Read as _;
@@ -20,8 +19,7 @@ const KEYS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/keys.z"));
 /// What stands for a text a language doesn't have.
 const NONE: &str = "\u{1}";
 
-/// The languages Arke has texts in (`en`, `zh-TW`...): those of `locales/*.yml`, which are the
-/// languages of `arke_lang` (a test checks it).
+/// The languages Arke has texts in (`en`, `zh-TW`...): those of `locales/*.yml`, which are the languages of `arke_lang` (a test checks it).
 #[cfg_attr(
     not(target_os = "linux"),
     expect(
@@ -128,8 +126,7 @@ mod tests {
 
     use super::*;
 
-    /// Every text of `locales/*.yml` comes out as written there, in every language; on Linux a
-    /// text that has a Linux wording comes out as that.
+    /// Every text of `locales/*.yml` comes out as written there, in every language; on Linux a text that has a Linux wording comes out as that.
     #[test]
     fn every_text_comes_out_as_written() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/locales");
@@ -169,8 +166,7 @@ mod tests {
         assert_eq!(Packed.translate("xx", "conflict.go"), None);
     }
 
-    /// A Linux wording stands for a key that exists and keeps its `%{placeholders}`, or the text
-    /// would lose a name or a count.
+    /// A Linux wording stands for a key that exists and keeps its `%{placeholders}`, or the text would lose a name or a count.
     #[test]
     fn a_linux_wording_keeps_the_placeholders_of_its_key() {
         fn placeholders(text: &str) -> Vec<&str> {

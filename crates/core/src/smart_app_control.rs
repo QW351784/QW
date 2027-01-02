@@ -4,8 +4,7 @@
 //! The state is Microsoft's documented policy value `VerifiedAndReputablePolicyState` under
 //! `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy` (readable without administrator rights):
 //! 0 off, 1 on (enforcing), 2 evaluation (it is learning and blocks nothing yet). Only the pure
-//! mapping from the registry value is here; the app reads the registry, read only. Ported from
-//! RustyFiles `rf-win/src/smart_app_control.rs` (MIT).
+//! mapping from the registry value is here; the app reads the registry, read only. Ported from RustyFiles `rf-win/src/smart_app_control.rs` (MIT).
 
 #![forbid(unsafe_code)]
 

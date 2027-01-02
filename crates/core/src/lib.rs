@@ -1,5 +1,4 @@
-//! arke-core: platform-independent directory model, sorting, filtering, search,
-//! thumbnail decoding and the background directory service.
+//! arke-core: platform-independent directory model, sorting, filtering, search, thumbnail decoding and the background directory service.
 //! No UI framework and no direct Windows API calls (only std and notify), with two exceptions:
 //! - `archive` loads Windows' own libarchive (archiveint.dll) or runs its tar.exe for RAR and
 //!   compressed tars, so RAR support comes from the copy Windows ships instead of a decoder linked
@@ -21,8 +20,7 @@
     )
 )]
 
-// Translations for user-facing text (type names, error messages). The app picks the
-// locale with rust_i18n::set_locale.
+// Translations for user-facing text (type names, error messages). The app picks the locale with rust_i18n::set_locale.
 rust_i18n::i18n!("locales", fallback = "en");
 
 /// Tests: how much a piece of code allocates at most. Counted for the whole process, since memory
@@ -82,8 +80,7 @@ mod alloc_peak {
         }
     }
 
-    /// Runs `f` and returns its result with the most bytes allocated at once while it ran, above
-    /// what was allocated when it started.
+    /// Runs `f` and returns its result with the most bytes allocated at once while it ran, above what was allocated when it started.
     pub(crate) fn during<T>(f: impl FnOnce() -> T) -> (T, usize) {
         let base = NOW.load(Ordering::Relaxed);
         PEAK.store(base, Ordering::Relaxed);

@@ -5,8 +5,7 @@
 //! directory listing per bin plus one small read per item. Nothing walks into a folder, opens an
 //! item, or asks a property handler, which is what made the shell's listing slow on a big bin
 //! (#660). The items come a batch at a time, so the page shows the first ones at once. The shell
-//! (`FOLDERID_RecycleBinFolder`) is the fallback when the user's bin folders can't be named. Read
-//! only; restore and purge live in `windows/fileops.rs`.
+//! (`FOLDERID_RecycleBinFolder`) is the fallback when the user's bin folders can't be named. Read only; restore and purge live in `windows/fileops.rs`.
 
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
@@ -75,8 +74,7 @@ pub fn has_recycle_bin(path: &Path) -> bool {
     !subst && !crate::windows::fast_recycle::recycling_off(Path::new(&root.to_os_string()))
 }
 
-/// A `subst` drive's device is `\??\` plus its folder, where a real volume's is
-/// `\Device\HarddiskVolume3`.
+/// A `subst` drive's device is `\??\` plus its folder, where a real volume's is `\Device\HarddiskVolume3`.
 fn is_subst_target(device: &str) -> bool {
     device.starts_with(r"\??\")
 }
@@ -105,8 +103,7 @@ pub fn list_each(
     };
     for root in bin_drives() {
         let bin = root.join("$Recycle.Bin");
-        // NTFS keeps a folder per user; exFAT and FAT drives keep the items in the bin itself
-        // (#330).
+        // NTFS keeps a folder per user; exFAT and FAT drives keep the items in the bin itself (#330).
         let mine = bin.join(&sid);
         let dir = if mine.is_dir() { mine } else { bin };
         if !list_bin(&dir, found) {
@@ -117,8 +114,7 @@ pub fn list_each(
 }
 
 /// The roots of the drives whose bins Windows shows: local fixed drives, but not `subst` ones
-/// (one on a drive's root would show that drive's bin twice). Network, removable and optical
-/// drives keep no bin.
+/// (one on a drive's root would show that drive's bin twice). Network, removable and optical drives keep no bin.
 fn bin_drives() -> Vec<PathBuf> {
     use windows::Win32::Storage::FileSystem::{GetDriveTypeW, GetLogicalDrives};
     // GetDriveTypeW result (WinBase.h).
@@ -128,8 +124,7 @@ fn bin_drives() -> Vec<PathBuf> {
     crate::windows::devnotify::letters(mask)
         .filter(|&letter| {
             let root = windows::core::HSTRING::from(format!(r"{letter}:\"));
-            // SAFETY: root is a NUL-terminated wide string that outlives the call, which reads
-            // local mount info only (never waits on a network).
+            // SAFETY: root is a NUL-terminated wide string that outlives the call, which reads local mount info only (never waits on a network).
             let fixed = unsafe { GetDriveTypeW(&root) } == DRIVE_FIXED;
             fixed && !crate::windows::dos_device(letter).is_some_and(|d| is_subst_target(&d))
         })
@@ -141,15 +136,13 @@ fn bin_drives() -> Vec<PathBuf> {
 /// `false` once `found` asked to stop. A folder that can't be listed has nothing to show.
 ///
 /// One directory listing gives every `$I` record and whether each `$R` item is a folder; then
-/// each record is read (a few hundred bytes). A record without its `$R` item (half written or
-/// half deleted) is left out, as Windows leaves it out.
+/// each record is read (a few hundred bytes). A record without its `$R` item (half written or half deleted) is left out, as Windows leaves it out.
 pub(crate) fn list_bin(dir: &Path, found: &mut dyn FnMut(Vec<RecycledItem>) -> bool) -> bool {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return true;
     };
     // `$R` items by the part of the name they share with their `$I` record, and whether each is
-    // a folder: the listing has the kind, so nothing is looked up per item. A deleted link is not
-    // a folder, as before.
+    // a folder: the listing has the kind, so nothing is looked up per item. A deleted link is not a folder, as before.
     let mut data: HashMap<String, bool> = HashMap::default();
     let mut records: Vec<String> = Vec::new();
     for entry in entries.flatten() {
@@ -217,8 +210,7 @@ pub(crate) fn item_from_record(bytes: &[u8], now: String, is_dir: bool) -> Optio
         .map(|&c| u16::from_le_bytes(c))
         .take_while(|&unit| unit != 0)
         .collect();
-    // A name that isn't valid Unicode couldn't be put back under it: left out, as the shell's
-    // listing left it out.
+    // A name that isn't valid Unicode couldn't be put back under it: left out, as the shell's listing left it out.
     let original = PathBuf::from(String::from_utf16(&units).ok()?);
     let name = original.file_name()?.to_str()?.to_owned();
     let from = original.parent()?.to_path_buf();
@@ -232,19 +224,15 @@ pub(crate) fn item_from_record(bytes: &[u8], now: String, is_dir: bool) -> Optio
     })
 }
 
-/// Through the shell, for when the bin folders can't be named. Slower: the shell reads each item's
-/// properties.
+/// Through the shell, for when the bin folders can't be named. Slower: the shell reads each item's properties.
 fn shell_list(
     found: &mut dyn FnMut(Vec<RecycledItem>) -> bool,
 ) -> Result<(), crate::error::PlatformError> {
     let _com = Com::init()?;
-    // Every call below runs on this thread, where COM is initialized, on interfaces freshly
-    // obtained here.
-    // SAFETY: as above.
+    // Every call below runs on this thread, where COM is initialized, on interfaces freshly obtained here. SAFETY: as above.
     let bin: IShellItem =
         unsafe { SHGetKnownFolderItem(&FOLDERID_RecycleBinFolder, KF_FLAG_DEFAULT, None) }?;
-    // An empty bin may fail to bind an enumerator rather than return an empty one.
-    // SAFETY: as above.
+    // An empty bin may fail to bind an enumerator rather than return an empty one. SAFETY: as above.
     let Ok(items) = (unsafe { bin.BindToHandler::<_, IEnumShellItems>(None, &BHID_EnumItems) })
     else {
         return Ok(());
@@ -275,8 +263,7 @@ fn shell_list(
     Ok(())
 }
 
-/// Name, original location, deletion time and size of one item. Items without an original
-/// location (not actually recycled) are skipped.
+/// Name, original location, deletion time and size of one item. Items without an original location (not actually recycled) are skipped.
 ///
 /// # Safety
 /// COM must be initialized on this thread and `item` obtained on it.
@@ -305,8 +292,7 @@ unsafe fn describe(item: &IShellItem) -> Option<RecycledItem> {
         .and_then(system_time);
     // SAFETY: as above.
     let size = unsafe { details.GetUInt64(&SIZE) }.unwrap_or(0);
-    // Stat only the item itself, never walk into it. `\\?\`, so a name with a trailing
-    // period or space is found too.
+    // Stat only the item itself, never walk into it. `\\?\`, so a name with a trailing period or space is found too.
     let is_dir = std::fs::symlink_metadata(arke_core::path::verbatim(Path::new(&now)))
         .is_ok_and(|m| m.is_dir());
     // In the bin the display name is the full original path; keep the last component.
@@ -331,14 +317,12 @@ unsafe fn name(item: &IShellItem, kind: SIGDN) -> Option<String> {
     let p = unsafe { item.GetDisplayName(kind) }.ok()?;
     // SAFETY: a NUL-terminated string the call allocated.
     let text = unsafe { p.to_string() }.ok();
-    // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and not used after
-    // this.
+    // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and not used after this.
     unsafe { CoTaskMemFree(Some(p.0 as *const _)) };
     text
 }
 
-/// With "Hide extensions" on, the display name lacks the extension. The `$R` file still has
-/// it, so restore it to get the original file name.
+/// With "Hide extensions" on, the display name lacks the extension. The `$R` file still has it, so restore it to get the original file name.
 fn full_name(display: String, now: &Path, is_dir: bool) -> String {
     if is_dir {
         return display;

@@ -19,8 +19,7 @@ pub const FALLBACK: &str = "en";
 pub enum AccessKeys {
     /// A letter of the row's own words, underlined (`Copy`, `Kopieren`, `Копировать`).
     InWord,
-    /// Written after the text in brackets, `(C)`: the words have no letter to underline in the
-    /// way the system's own menus do (Chinese, Japanese, Korean, Thai).
+    /// Written after the text in brackets, `(C)`: the words have no letter to underline in the way the system's own menus do (Chinese, Japanese, Korean, Thai).
     AfterText,
 }
 
@@ -35,8 +34,7 @@ pub enum Plural {
 
 /// The locale text of a language is laid out in, when it differs from the system's.
 ///
-/// DirectWrite picks the font for the characters the UI font lacks by the locale, and the Han
-/// characters Chinese, Japanese and Korean share take its shapes.
+/// DirectWrite picks the font for the characters the UI font lacks by the locale, and the Han characters Chinese, Japanese and Korean share take its shapes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TextLocale {
     /// The locale tag (`ja-JP`).
@@ -54,11 +52,9 @@ pub struct Lang {
     /// What it is called in its own words, as the language list of Settings shows it.
     pub native: &'static str,
     /// The system locales (lower case, `de` or `zh-hk`) that stand for it: each matches itself
-    /// and its regions (`de`, `de-AT`, `de_CH`). A language listed before another wins where
-    /// both match (`zh-hk` before `zh`).
+    /// and its regions (`de`, `de-AT`, `de_CH`). A language listed before another wins where both match (`zh-hk` before `zh`).
     pub system: &'static [&'static str],
-    /// Words inside a system locale name that stand for it wherever they are (`hant`, as in
-    /// `zh-Hant-CN`); these are tried before every [`Self::system`].
+    /// Words inside a system locale name that stand for it wherever they are (`hant`, as in `zh-Hant-CN`); these are tried before every [`Self::system`].
     pub system_scripts: &'static [&'static str],
     /// Where its menus put the access keys.
     pub keys: AccessKeys,
@@ -245,8 +241,7 @@ pub const LANGS: &[Lang] = &[
 ];
 
 impl Lang {
-    /// Its name in `settings.json` and the Language setting: the code in lower case with `_`
-    /// (`pt_br`).
+    /// Its name in `settings.json` and the Language setting: the code in lower case with `_` (`pt_br`).
     pub fn setting(&self) -> String {
         self.code.to_ascii_lowercase().replace('-', "_")
     }
@@ -279,8 +274,7 @@ pub fn is_language(lower: &str, code: &str) -> bool {
         .is_some_and(|rest| rest.is_empty() || rest.starts_with(['-', '_']))
 }
 
-/// The language a system locale name (`zh-HK`, `de-AT`, `pt_PT`) stands for; `None` for one
-/// Arke has no texts in (it would read as English).
+/// The language a system locale name (`zh-HK`, `de-AT`, `pt_PT`) stands for; `None` for one Arke has no texts in (it would read as English).
 pub fn for_system(system: &str) -> Option<&'static Lang> {
     // POSIX names (`zh_TW`) and Windows' (`zh-TW`) are the same locale.
     let lower = system.to_ascii_lowercase().replace('_', "-");
@@ -297,8 +291,7 @@ pub fn for_system(system: &str) -> Option<&'static Lang> {
     })
 }
 
-/// The language whose locale `locale` names, as the code or as a system locale (`ja-JP`): what
-/// `ARKE_LANG` and the locale the UI runs in may hold.
+/// The language whose locale `locale` names, as the code or as a system locale (`ja-JP`): what `ARKE_LANG` and the locale the UI runs in may hold.
 pub fn for_locale(locale: &str) -> Option<&'static Lang> {
     find(locale).or_else(|| for_system(locale))
 }

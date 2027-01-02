@@ -1,5 +1,4 @@
-//! GPUI tests for the Quick Access sync (`quick_access.rs`, #45): the background read, the
-//! favorites it adds to, and the pause between reads.
+//! GPUI tests for the Quick Access sync (`quick_access.rs`, #45): the background read, the favorites it adds to, and the pause between reads.
 
 use std::time::{Duration, Instant};
 
@@ -36,8 +35,7 @@ fn refresh_with(cx: &mut TestAppContext, shell: &Arc<FakeShell>, places: Vec<cra
     });
 }
 
-/// Before the places are read, the default tiles aren't known: Windows' pin of Desktop would be
-/// listed again under its tile. The read waits for them.
+/// Before the places are read, the default tiles aren't known: Windows' pin of Desktop would be listed again under its tile. The read waits for them.
 #[gpui::test]
 fn the_sync_waits_for_the_places(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -108,8 +106,7 @@ fn reads_are_not_repeated_within_the_pause(cx: &mut TestAppContext) {
     assert!(!current(cx).is_pinned(&p("b"), &[]), "too soon");
 }
 
-/// A command of Windows' menu may have pinned a folder: the pins are read again at once, not
-/// only when the window is activated (#1735).
+/// A command of Windows' menu may have pinned a folder: the pins are read again at once, not only when the window is activated (#1735).
 #[gpui::test]
 fn a_command_of_the_windows_menu_reads_again_at_once(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());

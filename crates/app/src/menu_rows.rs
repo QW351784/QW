@@ -1,14 +1,12 @@
 //! What other programs' items in the context menu were the last time, for each kind of item
 //! right-clicked (`.zip`, a folder, a folder's empty space): the next menu of that kind is drawn
-//! with them as it opens, and the real ones take their places as they are read
-//! (`explorer/menu/recall.rs`).
+//! with them as it opens, and the real ones take their places as they are read (`explorer/menu/recall.rs`).
 //!
 //! What is kept of an item is what it said, its icon and its access key. Names of files are out
 //! of it (`menu_names.rs`). An item that didn't come back is forgotten at once, as a program's is
 //! that was uninstalled: only a number made of its text stays a while, which tells that it comes
 //! and goes ([`Unsure`]). At most [`KINDS`] kinds are kept, the latest, with [`ROWS`] items each
-//! and [`PICTURES`] bytes of icons together; on disk, where bytes take two letters, about 1 MB at
-//! most and some tens of KB in practice.
+//! and [`PICTURES`] bytes of icons together; on disk, where bytes take two letters, about 1 MB at most and some tens of KB in practice.
 //!
 //! On disk (`menu-rows.json` in the cache folder) for the next start, an updated Arke's too, unless
 //! "Remember folders you visit" is off (#977): which kinds are in it says what was right-clicked.
@@ -38,13 +36,11 @@ const PICTURES: usize = 512 * 1024;
 const ICON_SIDE: u16 = 64;
 /// The longest text kept, in characters.
 const TEXT: usize = 200;
-/// An item that comes and goes is shown before it is read again once it was there in this many
-/// menus in a row.
+/// An item that comes and goes is shown before it is read again once it was there in this many menus in a row.
 const SURE_AFTER: u8 = 3;
 /// And is no longer known as one that does after this many without it.
 const FORGET_AFTER: u8 = 20;
-/// The format of the file. One of another number is ignored, not converted: it is learned again
-/// with the next menus.
+/// The format of the file. One of another number is ignored, not converted: it is learned again with the next menus.
 const FORMAT: u32 = 1;
 /// The write waits this long, so what one menu teaches is written once.
 const SAVE_AFTER: Duration = Duration::from_secs(2);
@@ -58,8 +54,7 @@ pub(crate) struct Row {
     pub(crate) enabled: bool,
     pub(crate) access: Option<Access>,
     pub(crate) icon: Option<Arc<RenderImage>>,
-    /// It was read on its own beside the Windows menu, which leaves it out (#809): it may come
-    /// after that one is in.
+    /// It was read on its own beside the Windows menu, which leaves it out (#809): it may come after that one is in.
     pub(crate) apart: bool,
 }
 
@@ -121,8 +116,7 @@ impl Layout {
     }
 
     /// What is known after a menu that had the items `now`, in Windows' order, where `before` was
-    /// known as it opened. `all_in`: no item read on its own comes any more, so one of those that
-    /// isn't in `now` was missing, too.
+    /// known as it opened. `all_in`: no item read on its own comes any more, so one of those that isn't in `now` was missing, too.
     fn after(before: Option<&Self>, now: Vec<Place>, all_in: bool) -> Self {
         let Some(before) = before else {
             let mut first = Self {
@@ -194,8 +188,7 @@ impl Layout {
         self.places = tidy;
     }
 
-    /// Whether `other` is worth a write after this one. Not that an item that comes and goes was
-    /// missing once more: every menu would be.
+    /// Whether `other` is worth a write after this one. Not that an item that comes and goes was missing once more: every menu would be.
     fn differs(&self, other: &Self) -> bool {
         let unsure = |layout: &Self| -> Vec<(u64, u8)> {
             layout.unsure.iter().map(|u| (u.row, u.shown)).collect()
@@ -266,8 +259,7 @@ pub(crate) fn icon(text: &str) -> Option<Arc<RenderImage>> {
     found
 }
 
-/// A menu of `kind` had the items `now`; `before` was known as it opened (see [`Layout::after`]).
-/// May be told again of the same menu as more of it comes in.
+/// A menu of `kind` had the items `now`; `before` was known as it opened (see [`Layout::after`]). May be told again of the same menu as more of it comes in.
 pub(crate) fn remember(kind: &str, before: Option<&Layout>, now: Vec<Place>, all_in: bool) {
     let layout = Layout::after(before, now, all_in);
     let mut memory = MEMORY.lock();
@@ -297,8 +289,7 @@ impl Memory {
         rows.filter_map(|(_, row)| row.icon.as_ref())
     }
 
-    /// The same picture is kept once, whichever kinds have an item with it: most programs' items
-    /// are in the menu of every file.
+    /// The same picture is kept once, whichever kinds have an item with it: most programs' items are in the menu of every file.
     fn share_icons(&self, layout: &mut Layout) {
         for place in &mut layout.places {
             let Place::Row(Row {
@@ -324,8 +315,7 @@ impl Memory {
     }
 }
 
-/// Whether the items may be kept for the next start: follows the setting that lets Arke remember
-/// the folders visited. Turned off, the file goes.
+/// Whether the items may be kept for the next start: follows the setting that lets Arke remember the folders visited. Turned off, the file goes.
 pub(crate) fn keep(keep: bool) {
     let mut memory = MEMORY.lock();
     memory.keep = Some(keep);
@@ -561,8 +551,7 @@ mod tests {
         picture(2, 2, vec![fill; 16], ICON_SIDE).unwrap()
     }
 
-    /// The next menu opens with what this one had, in its order; what didn't come back isn't in
-    /// it, and what was new is.
+    /// The next menu opens with what this one had, in its order; what didn't come back isn't in it, and what was new is.
     #[test]
     fn the_next_menu_has_what_the_last_one_had() {
         let first = Layout::after(None, vec![row("A"), Place::Line, row("B")], true);
@@ -575,8 +564,7 @@ mod tests {
         assert_eq!(texts(&Layout::after(None, lines, true)), ["A"]);
     }
 
-    /// An item that was missing once isn't shown early again until it was there three times in a
-    /// row, and one that never comes back is forgotten.
+    /// An item that was missing once isn't shown early again until it was there three times in a row, and one that never comes back is forgotten.
     #[test]
     fn an_item_that_comes_and_goes_is_not_shown_early() {
         let both = || vec![row("A"), row("B")];
@@ -640,8 +628,7 @@ mod tests {
         assert_eq!(Layout::after(None, many, true).places.len(), ROWS);
     }
 
-    /// What is written down comes back, icons and all. A kind that is a piece of a file's name
-    /// isn't written down.
+    /// What is written down comes back, icons and all. A kind that is a piece of a file's name isn't written down.
     #[test]
     fn the_file_comes_back_as_it_was() {
         let sign = Place::Row(Row {

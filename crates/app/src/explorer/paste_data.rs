@@ -10,8 +10,7 @@ use crate::shell::{ClipboardData, Shell, ShellError};
 
 /// The new file the clipboard's picture or text becomes: its name (free among `existing`, the
 /// lowercase names listed in the folder; numbered like a new text document when taken) and its
-/// bytes. `word` is the name's first word ("Pasted"). Reads the clipboard and encodes the
-/// picture: background thread.
+/// bytes. `word` is the name's first word ("Pasted"). Reads the clipboard and encodes the picture: background thread.
 pub(super) fn pasted_file(
     shell: &dyn Shell,
     word: &str,
@@ -28,8 +27,7 @@ pub(super) fn pasted_file(
     Ok((name, bytes))
 }
 
-/// The date and time now, as a file name has it ("2026-12-06 153012"): local time where the
-/// system can tell it, otherwise UTC.
+/// The date and time now, as a file name has it ("2026-12-06 153012"): local time where the system can tell it, otherwise UTC.
 fn stamp(shell: &dyn Shell) -> String {
     let now = SystemTime::now();
     let [y, mo, d, h, mi, s] = shell.local_parts(now).unwrap_or_else(|| utc_parts(now));
@@ -52,8 +50,7 @@ fn utc_parts(time: SystemTime) -> [u16; 6] {
     ]
 }
 
-/// A PNG without what a program's memory block has after it (the block can be larger than the
-/// file): cut after the `IEND` chunk and its checksum.
+/// A PNG without what a program's memory block has after it (the block can be larger than the file): cut after the `IEND` chunk and its checksum.
 fn trim_png(mut png: Vec<u8>) -> Vec<u8> {
     if let Some(at) = png.windows(4).rposition(|w| w == b"IEND") {
         // The chunk's name, then its 4-byte checksum.

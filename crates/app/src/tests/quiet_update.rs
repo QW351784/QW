@@ -230,8 +230,7 @@ fn quitting_puts_the_downloaded_update_in_place(cx: &mut TestAppContext) {
 }
 
 /// When Windows shuts down the single exe is swapped in (a moment's work); an installer could be
-/// cut off halfway, so it waits for the next start. One that would ask for approval (installed
-/// for all users) doesn't run when quitting either.
+/// cut off halfway, so it waits for the next start. One that would ask for approval (installed for all users) doesn't run when quitting either.
 #[gpui::test]
 fn an_installer_waits_through_a_shutdown(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -265,8 +264,7 @@ fn an_installer_waits_through_a_shutdown(cx: &mut TestAppContext) {
     assert_eq!(host.applied(), [(setup, Launch::Nothing)]);
 }
 
-/// While a copy runs nothing goes in: not on quit, not by itself; "Restart now" waits for it to
-/// finish, and says so on the badge.
+/// While a copy runs nothing goes in: not on quit, not by itself; "Restart now" waits for it to finish, and says so on the badge.
 #[gpui::test]
 fn never_during_file_operations(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -293,8 +291,7 @@ fn never_during_file_operations(cx: &mut TestAppContext) {
     assert_eq!(host.applied(), [(file, Launch::Window)]);
 }
 
-/// On a metered connection nothing downloads: the update is offered by hand as before, and
-/// downloads by itself once the connection isn't metered.
+/// On a metered connection nothing downloads: the update is offered by hand as before, and downloads by itself once the connection isn't metered.
 #[gpui::test]
 fn a_metered_connection_skips_the_download(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -319,8 +316,7 @@ fn a_metered_connection_skips_the_download(cx: &mut TestAppContext) {
     assert_eq!(host.asked(), ["99.0.0"]);
 }
 
-/// A newer version found while one waits for a restart downloads, then replaces it: the older
-/// download is deleted. Until then, quitting puts the older one in.
+/// A newer version found while one waits for a restart downloads, then replaces it: the older download is deleted. Until then, quitting puts the older one in.
 #[gpui::test]
 fn a_newer_version_replaces_the_waiting_download(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -350,8 +346,7 @@ fn a_newer_version_replaces_the_waiting_download(cx: &mut TestAppContext) {
 }
 
 /// A failed download tries again later, continuing what it got (the fake host continues; the
-/// real one asks for the rest), and says nothing; after the last try it falls back to the manual
-/// flow, the notice with "Download and update".
+/// real one asks for the rest), and says nothing; after the last try it falls back to the manual flow, the notice with "Download and update".
 #[gpui::test]
 fn failed_downloads_try_again_then_fall_back(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -386,8 +381,7 @@ fn failed_downloads_try_again_then_fall_back(cx: &mut TestAppContext) {
     );
 }
 
-/// Switching to a channel that doesn't offer the downloaded version (an RC, then Stable) drops
-/// it; one the new channel offers stays.
+/// Switching to a channel that doesn't offer the downloaded version (an RC, then Stable) drops it; one the new channel offers stays.
 #[gpui::test]
 fn switching_the_channel_drops_a_download_it_doesnt_offer(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -424,8 +418,7 @@ fn switching_the_channel_drops_a_download_it_doesnt_offer(cx: &mut TestAppContex
     assert!(host.applied().is_empty());
 }
 
-/// A download left from before a restart waits again, unless the channel no longer offers it or
-/// automatic updates were turned off.
+/// A download left from before a restart waits again, unless the channel no longer offers it or automatic updates were turned off.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_download_from_before_a_restart_waits_again(cx: &mut TestAppContext) {
@@ -555,8 +548,7 @@ fn an_open_window_keeps_it_waiting(cx: &mut TestAppContext) {
     assert_eq!(host.applied(), [(file, Launch::Background)]);
 }
 
-/// The update downloaded while a window was open, which is closed now, with Arke staying in the
-/// background. Nothing has gone in yet.
+/// The update downloaded while a window was open, which is closed now, with Arke staying in the background. Nothing has gone in yet.
 fn ready_after_the_last_window(cx: &mut TestAppContext, host: &FakeHost) -> PathBuf {
     update_quiet::mark_resident(true, false);
     let window = cx.add_empty_window();
@@ -610,8 +602,7 @@ fn a_window_asked_for_meanwhile_keeps_the_update_waiting(cx: &mut TestAppContext
     assert_eq!(host.applied(), [(file, Launch::Background)]);
 }
 
-/// The new copy blocked from starting (security software): the download is kept, nothing is
-/// tried again by itself, and it still waits for the next restart.
+/// The new copy blocked from starting (security software): the download is kept, nothing is tried again by itself, and it still waits for the next restart.
 #[gpui::test]
 fn a_blocked_background_update_waits_for_the_next_restart(cx: &mut TestAppContext) {
     update_quiet::mark_resident(true, false);
@@ -661,8 +652,7 @@ fn an_update_that_failed_to_install_isnt_tried_again_by_itself(cx: &mut TestAppC
     assert_eq!(host.applied(), [(file, Launch::Background)]);
 }
 
-/// Closing the last window puts the update in a minute later, not at once; a window opened and
-/// closed again in that minute starts the wait over.
+/// Closing the last window puts the update in a minute later, not at once; a window opened and closed again in that minute starts the wait over.
 #[gpui::test]
 fn it_goes_in_a_minute_after_the_last_window_closes(cx: &mut TestAppContext) {
     update_quiet::mark_resident(true, false);
@@ -701,8 +691,7 @@ fn it_goes_in_a_minute_after_the_last_window_closes(cx: &mut TestAppContext) {
     assert_eq!(host.applied(), [(file, Launch::Background)]);
 }
 
-/// A file operation keeps it waiting; when it ends and no window is open the minute clock puts
-/// the update in.
+/// A file operation keeps it waiting; when it ends and no window is open the minute clock puts the update in.
 #[gpui::test]
 fn a_file_operation_keeps_it_waiting(cx: &mut TestAppContext) {
     update_quiet::mark_resident(true, false);
@@ -734,8 +723,7 @@ fn nothing_goes_in_without_a_background_download(cx: &mut TestAppContext) {
     assert!(host.applied().is_empty());
 }
 
-/// Started in the background at sign-in (after Windows restarted), an update waiting from before
-/// goes in about a minute later instead of half an hour.
+/// Started in the background at sign-in (after Windows restarted), an update waiting from before goes in about a minute later instead of half an hour.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn after_a_background_start_it_goes_in_soon(cx: &mut TestAppContext) {
@@ -822,8 +810,7 @@ fn a_found_update_is_never_available_with_automatic_updates_on(cx: &mut TestAppC
     assert!(at("43%") < at("ready"), "{steps:?}");
 }
 
-/// Turning automatic updates on checks right away, on the channel in use; turning them off
-/// doesn't.
+/// Turning automatic updates on checks right away, on the channel in use; turning them off doesn't.
 #[gpui::test]
 fn turning_automatic_updates_on_checks_right_away(cx: &mut TestAppContext) {
     let host = fake_host_app(cx);
@@ -883,8 +870,7 @@ fn the_settings_switch_checks_right_away(cx: &mut TestAppContext) {
     wait_for_check(&host);
 }
 
-/// One card, changing in place, with automatic updates on: found and downloading with a percent
-/// and no buttons, then downloaded with "Restart now".
+/// One card, changing in place, with automatic updates on: found and downloading with a percent and no buttons, then downloaded with "Restart now".
 #[gpui::test]
 fn the_card_goes_from_found_to_ready_without_the_available_step(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -929,8 +915,7 @@ fn the_card_goes_from_found_to_ready_without_the_available_step(cx: &mut TestApp
     assert!(buttons(cx).contains(&t!("update.restart").into_owned()));
 }
 
-/// With automatic updates off it is offered by hand: "available" with What's new and "Download
-/// and update".
+/// With automatic updates off it is offered by hand: "available" with What's new and "Download and update".
 #[gpui::test]
 fn with_automatic_updates_off_the_card_offers_the_download(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

@@ -1,12 +1,10 @@
-//! The window's title row when the tab strip is placed in the title bar (tabs on top,
-//! `Settings::tab_strip_place`).
+//! The window's title row when the tab strip is placed in the title bar (tabs on top, `Settings::tab_strip_place`).
 //!
 //! Tabs in the title bar, the row reads, left to right: the Workspaces button, the tabs, "All tabs" once they don't fit, "+" right after them, the
 //! empty drag area (what the tabs at their own widths leave, never narrower than
 //! [`tabstrip::drag_min`]), the button that moves the tabs to the sidebar, the operations button
 //! and the window buttons. The tab strip's own row goes away, and the search moves into each
-//! pane's path box (`explorer/top_bar.rs`). The command palette (Ctrl+Shift+P) is in a tab's menu
-//! instead of on the row.
+//! pane's path box (`explorer/top_bar.rs`). The command palette (Ctrl+Shift+P) is in a tab's menu instead of on the row.
 //!
 //! - Too narrow for the tabs: they shrink to their icon ([`tabstrip::TITLE_TAB_MIN_W`]), then
 //!   the "All tabs" button lists them all. Narrower still, the Workspaces button and then "+"
@@ -32,14 +30,12 @@ impl Workspace {
         crate::explorer::tabs_in_title_bar(cx)
     }
 
-    /// The tabs are on top in a row of their own, under the title row: the default with tabs on
-    /// top.
+    /// The tabs are on top in a row of their own, under the title row: the default with tabs on top.
     pub(super) fn strip_own_row(cx: &App) -> bool {
         Self::horizontal_tabs(cx) && !Self::tabs_in_title(cx)
     }
 
-    /// How tall the rows above the panes (or the page) are: the title row, and the tab strip's
-    /// own row under it.
+    /// How tall the rows above the panes (or the page) are: the title row, and the tab strip's own row under it.
     pub(super) fn top_rows_height(cx: &App) -> gpui::Pixels {
         if Self::strip_own_row(cx) {
             theme::h_bar() * 2.
@@ -48,16 +44,14 @@ impl Workspace {
         }
     }
 
-    /// The window buttons at the end of a page's own title row; none with the tabs in the title
-    /// bar, whose row has them.
+    /// The window buttons at the end of a page's own title row; none with the tabs in the title bar, whose row has them.
     pub(super) fn page_caption(window: &Window, cx: &App) -> Option<AnyElement> {
         (!Self::tabs_in_title(cx))
             .then(|| crate::explorer::caption_buttons(window).into_any_element())
     }
 
     /// The start of a page's own title row (tabs on top in a row of their own): the mark and
-    /// Settings while the sidebar's column isn't drawn ([`Self::window_lead`]), as a folder
-    /// tab's title row has them.
+    /// Settings while the sidebar's column isn't drawn ([`Self::window_lead`]), as a folder tab's title row has them.
     pub(super) fn page_lead(cx: &mut Context<Self>) -> Option<AnyElement> {
         theme::sidebar_gone().then(|| Self::window_lead(cx))
     }
@@ -66,8 +60,7 @@ impl Workspace {
     /// with its `icon`, then its `search` box where a folder tab's search box is (as far into the
     /// row and as wide, `explorer::title_search_place`), the room around them the window's drag
     /// area (`drag`: the ids of the two parts). Switching between a folder tab and the page
-    /// leaves the box in place. Before a folder's title row was drawn, the box takes its share of
-    /// the row in the middle of what is left.
+    /// leaves the box in place. Before a folder's title row was drawn, the box takes its share of the row in the middle of what is left.
     pub(super) fn page_title_middle(
         name: String,
         icon: Icon,
@@ -104,8 +97,7 @@ impl Workspace {
         match place {
             Some((inset, width)) => vec![
                 label,
-                // Less the row's gaps before and after it, and after the mark and Settings
-                // ([`Self::page_lead`]), which a folder's title row has outside its own.
+                // Less the row's gaps before and after it, and after the mark and Settings ([`Self::page_lead`]), which a folder's title row has outside its own.
                 lead.flex_none()
                     .w((inset - name_w - theme::s_2() * gaps).max(theme::s_2()))
                     .into_any_element(),
@@ -142,8 +134,7 @@ impl Workspace {
     /// How wide the tab strip is drawn in the title bar: the tabs at their own widths and no
     /// more, or what the row leaves them once its other parts and the drag area's minimum have
     /// theirs, whichever is less. So the tabs take their normal width first and shrink only when
-    /// the row is full, and the drag area is what is left over. `None` before the row was laid
-    /// out (the strip then takes its content's width).
+    /// the row is full, and the drag area is what is left over. `None` before the row was laid out (the strip then takes its content's width).
     pub(super) fn title_strip_width(&self) -> Option<gpui::Pixels> {
         let cells = &self.strip.title;
         let row = cells.row.get();
@@ -176,8 +167,7 @@ impl Workspace {
         Some(natural.min((row - other).max(gpui::Pixels::ZERO)))
     }
 
-    /// The window's title row with the tab strip in it (see the module docs), over the panes or
-    /// the page the active tab shows.
+    /// The window's title row with the tab strip in it (see the module docs), over the panes or the page the active tab shows.
     pub(super) fn render_title_tabs(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let cells = self.strip.title.clone();
         let fold = self.title_fold();
@@ -188,8 +178,7 @@ impl Workspace {
             .active_view()
             .clone()
             .update(cx, |e, cx| e.render_title_ops(window, cx));
-        // The window buttons and the space after them, which the bands above and below the
-        // controls leave alone (maximized, the buttons reach up to the screen edge).
+        // The window buttons and the space after them, which the bands above and below the controls leave alone (maximized, the buttons reach up to the screen edge).
         let caption_w = theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8() * 2.;
         div()
             .id("title-row")
@@ -244,8 +233,7 @@ impl Workspace {
     }
 
     /// Empty title bar above and below the controls (they're shorter than the row), as drag
-    /// areas, stopping `right` short of the row's end where the window buttons sit. First in the
-    /// row, so the controls are on top of them.
+    /// areas, stopping `right` short of the row's end where the window buttons sit. First in the row, so the controls are on top of them.
     fn title_bands(right: gpui::Pixels, cx: &mut Context<Self>) -> [AnyElement; 2] {
         let band = (theme::h_bar() - theme::h_ctl()) / 2.;
         [
@@ -267,8 +255,7 @@ impl Workspace {
     }
 
     /// The start of the title row while the sidebar's column isn't drawn (`theme::sidebar_gone`,
-    /// every section hidden with the tabs on top): the Arke mark and Settings, which its top row
-    /// and its foot had.
+    /// every section hidden with the tabs on top): the Arke mark and Settings, which its top row and its foot had.
     pub(super) fn window_lead(cx: &mut Context<Self>) -> AnyElement {
         Self::window_lead_of(cx.entity().downgrade(), cx)
     }
@@ -331,8 +318,7 @@ impl Workspace {
             .into_any_element()
     }
 
-    /// The rows of the "All tabs" list: each tab by its title, then a new tab and the workspaces
-    /// when the row had no room for their buttons.
+    /// The rows of the "All tabs" list: each tab by its title, then a new tab and the workspaces when the row had no room for their buttons.
     pub(super) fn all_tabs_menu(
         &self,
         fold: tabstrip::TitleFold,

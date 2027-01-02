@@ -51,8 +51,7 @@ fn search(cx: &mut VisualTestContext, query: &str) -> Vec<(usize, String)> {
     hits(cx)
 }
 
-/// The hits as a screen reader reads the list, in order: each one's page (its index) and title.
-/// Each is read as "title, page".
+/// The hits as a screen reader reads the list, in order: each one's page (its index) and title. Each is read as "title, page".
 fn hits(cx: &mut VisualTestContext) -> Vec<(usize, String)> {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -104,8 +103,7 @@ fn page_names() -> Vec<String> {
     PAGES.iter().map(|key| t!(*key).into_owned()).collect()
 }
 
-/// The same setting is found by its name in Traditional Chinese and by its English name, so an
-/// English "search X in Settings" works in a Chinese UI.
+/// The same setting is found by its name in Traditional Chinese and by its English name, so an English "search X in Settings" works in a Chinese UI.
 #[gpui::test]
 fn chinese_and_english_find_the_same_setting(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -140,8 +138,7 @@ fn chinese_and_english_find_the_same_setting(cx: &mut TestAppContext) {
     rust_i18n::set_locale("en");
 }
 
-/// Someone whose pictures don't show on a NAS (#1387, #1317) looks for the setting by what they
-/// have: a NAS, a share, a mapped network drive.
+/// Someone whose pictures don't show on a NAS (#1387, #1317) looks for the setting by what they have: a NAS, a share, a mapped network drive.
 #[gpui::test]
 fn the_network_thumbnails_setting_is_found_by_nas_and_network_drive(cx: &mut TestAppContext) {
     let (_ws, cx) = settings_window(cx);
@@ -173,8 +170,7 @@ fn the_pages_are_listed_in_order(cx: &mut TestAppContext) {
     assert_eq!(tabs, page_names());
 }
 
-/// The names of the start at login and application menu rows, in each system's words (as
-/// `settings_panel/startup.rs` picks them).
+/// The names of the start at login and application menu rows, in each system's words (as `settings_panel/startup.rs` picks them).
 const AUTOSTART: &str = if cfg!(windows) {
     "settings.autostart"
 } else {
@@ -186,16 +182,14 @@ const START_MENU: &str = if cfg!(windows) {
     "settings.start_menu_linux"
 };
 
-/// The rows that change only what Windows does: other systems don't show them, so their search
-/// doesn't find them either.
+/// The rows that change only what Windows does: other systems don't show them, so their search doesn't find them either.
 const WINDOWS_ONLY: &[&str] = &[
     "settings.fast_copy",
     "settings.fast_recycle",
     "settings.win_e",
 ];
 
-/// Every row the pages had before they were rearranged is found by its name, on the page it
-/// moved to (each page notes its rows under its own index).
+/// Every row the pages had before they were rearranged is found by its name, on the page it moved to (each page notes its rows under its own index).
 #[gpui::test]
 #[expect(
     clippy::too_many_lines,
@@ -349,8 +343,7 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
     }
 }
 
-/// The words a row is also found by: "quicklook" finds the program Space hands items to, under
-/// Integration.
+/// The words a row is also found by: "quicklook" finds the program Space hands items to, under Integration.
 #[gpui::test]
 fn a_row_is_found_by_its_extra_words(cx: &mut TestAppContext) {
     let (_ws, cx) = settings_window(cx);
@@ -362,8 +355,7 @@ fn a_row_is_found_by_its_extra_words(cx: &mut TestAppContext) {
     );
 }
 
-/// Enter goes to the hit: its page shows, the box empties, and the row is lit and scrolled into
-/// view.
+/// Enter goes to the hit: its page shows, the box empties, and the row is lit and scrolled into view.
 #[gpui::test]
 fn enter_shows_the_page_and_lights_the_setting(cx: &mut TestAppContext) {
     let (ws, cx) = settings_window(cx);
@@ -426,8 +418,7 @@ fn arrows_pick_a_hit_and_a_click_goes_there(cx: &mut TestAppContext) {
     assert_eq!(target(&ws, cx), (0, Some(t!(AUTOSTART).into_owned())));
 }
 
-/// Esc empties the box and the page shows again; Esc in the empty box gives the focus back to the
-/// page, and the next Esc closes Settings as before.
+/// Esc empties the box and the page shows again; Esc in the empty box gives the focus back to the page, and the next Esc closes Settings as before.
 #[gpui::test]
 fn escape_clears_then_leaves(cx: &mut TestAppContext) {
     let (_ws, cx) = settings_window(cx);
@@ -451,8 +442,7 @@ fn escape_clears_then_leaves(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), None);
 }
 
-/// Picking a category while searching shows that page (the box empties); nothing matching shows
-/// a line saying so.
+/// Picking a category while searching shows that page (the box empties); nothing matching shows a line saying so.
 #[gpui::test]
 fn a_category_ends_the_search(cx: &mut TestAppContext) {
     let (ws, cx) = settings_window(cx);

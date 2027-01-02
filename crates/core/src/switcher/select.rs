@@ -4,8 +4,7 @@
 //! cards are laid out in: Left and Right one card (wrapping from the end of a row to the next
 //! row, and from the last card to the first), Up and Down one row, keeping the column; going
 //! down from the last row wraps to the first row, going up from the first row to the last, and
-//! in a short last row a column that is not there lands on its last card.
-//! Ported from RustyFiles `rf-win/src/switcher/select.rs` (MIT).
+//! in a short last row a column that is not there lands on its last card. Ported from RustyFiles `rf-win/src/switcher/select.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -30,8 +29,7 @@ impl Selection {
 
     /// Like [`Selection::opened`], for when the first card may not be the window in front
     /// (`first_is_current` false: the foreground is the desktop, the dock or a panel of ours,
-    /// none of them a card). Forward then selects the first card, which is the window used most
-    /// recently: skipping it would be skipping a window for nothing.
+    /// none of them a card). Forward then selects the first card, which is the window used most recently: skipping it would be skipping a window for nothing.
     #[must_use]
     pub fn opened_from(len: usize, cols: usize, backwards: bool, first_is_current: bool) -> Self {
         let index = match (len, backwards) {
@@ -114,16 +112,14 @@ impl Selection {
         }
     }
 
-    /// The card chosen by the key `Enter` / the release of Alt: the selection, if there is a
-    /// card.
+    /// The card chosen by the key `Enter` / the release of Alt: the selection, if there is a card.
     #[must_use]
     pub fn chosen(&self) -> Option<usize> {
         self.index()
     }
 }
 
-/// Which windows the scope keeps: all of them, or those of the group of the first one (the app
-/// in front).
+/// Which windows the scope keeps: all of them, or those of the group of the first one (the app in front).
 #[must_use]
 pub fn keep_scope<T>(items: Vec<T>, scope: Scope, group_of: impl Fn(&T) -> String) -> Vec<T> {
     match scope {

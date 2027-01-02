@@ -167,8 +167,7 @@ fn the_sort_flyout_works_in_icons_view(cx: &mut TestAppContext) {
     );
 }
 
-/// The empty-area menu has "Sort by" after "View", with the same choices and checks; picking one
-/// sorts the list, in Icons too.
+/// The empty-area menu has "Sort by" after "View", with the same choices and checks; picking one sorts the list, in Icons too.
 #[gpui::test]
 fn the_background_menu_sorts_the_list(cx: &mut TestAppContext) {
     let (view, cx) = sized_folder(cx);
@@ -386,8 +385,7 @@ fn open_folder(view: &Entity<Explorer>, cx: &mut VisualTestContext, path: &'stat
 }
 
 /// #1748, #1749: the default grouping in Settings (here by Type) is the grouping of a folder
-/// that has none of its own, in Details, Icons and List alike: the sections are drawn where the
-/// view has them, and the List view has none, as before.
+/// that has none of its own, in Details, Icons and List alike: the sections are drawn where the view has them, and the List view has none, as before.
 #[gpui::test]
 fn the_default_grouping_reaches_every_view(cx: &mut TestAppContext) {
     use crate::explorer::groups::{Grouping, Row};
@@ -464,8 +462,7 @@ fn section_names(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<Str
 }
 
 /// #1814: grouped by name, a folder goes into the group of its letter, and "Folders as their own
-/// group" keeps it apart, from the Sort panel as from Settings. Within the group it goes where
-/// "Folders" puts it.
+/// group" keeps it apart, from the Sort panel as from Settings. Within the group it goes where "Folders" puts it.
 #[gpui::test]
 fn grouped_by_name_folders_join_their_letters(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -527,8 +524,7 @@ fn the_default_grouping_by_name_takes_folders_in(cx: &mut TestAppContext) {
 }
 
 /// #1814: "Folders as their own group" is greyed out where it changes nothing (not grouped, or
-/// grouped by type with folders before files): a click on it in the Sort panel does nothing, and
-/// what was picked is kept for a grouping it counts in.
+/// grouped by type with folders before files): a click on it in the Sort panel does nothing, and what was picked is kept for a grouping it counts in.
 #[gpui::test]
 fn folders_as_their_own_group_is_grey_where_it_does_nothing(cx: &mut TestAppContext) {
     let (view, cx) = folder_with_dirs(cx);
@@ -773,8 +769,7 @@ fn flyout_misaligned(cx: &mut VisualTestContext) -> Vec<String> {
             "the flyout {flyout:?} leaves the window {window:?}"
         ));
     }
-    // The submenus' names start as far into them as the flyout's do into it, and they open
-    // beside the flyout, with their first row on the row that opened them.
+    // The submenus' names start as far into them as the flyout's do into it, and they open beside the flyout, with their first row on the row that opened them.
     let inset = edge - flyout.left();
     for (row, names) in SUBMENUS {
         click(cx, row);
@@ -811,8 +806,7 @@ fn flyout_misaligned(cx: &mut VisualTestContext) -> Vec<String> {
 /// direction buttons and the labels of "Group by" and "Folders" start at one left edge, the check
 /// marks left of it; the direction buttons and the chevrons end at one right edge; the two
 /// values start together after the longer label, and stay clear of it and of the chevron; no
-/// text takes two lines; the submenus' names start as far into them. In every language, at 80%,
-/// 100% and 150%.
+/// text takes two lines; the submenus' names start as far into them. In every language, at 80%, 100% and 150%.
 #[gpui::test]
 fn the_sort_flyout_lines_up(cx: &mut TestAppContext) {
     let (view, cx) = sized_folder(cx);
@@ -861,8 +855,7 @@ fn ascending_and_descending_sit_side_by_side(cx: &mut TestAppContext) {
 
 /// The submenus open as the background menu's do: once the pointer has rested on their row for
 /// a moment, or at once on a click. Resting on another row closes one; passing over another row
-/// on the way into it doesn't. A pick leaves it open, as the flyout stays open for a column; Esc
-/// closes the submenu, then the flyout.
+/// on the way into it doesn't. A pick leaves it open, as the flyout stays open for a column; Esc closes the submenu, then the flyout.
 #[gpui::test]
 fn the_sort_flyouts_submenus_open_on_hover(cx: &mut TestAppContext) {
     let (view, cx) = folder_with_dirs(cx);

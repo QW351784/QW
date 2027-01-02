@@ -83,8 +83,7 @@ impl PaneState {
         }
     }
 
-    /// Goes to `path`, remembering where it was so [`Self::go_back`] can return. Going to the
-    /// folder that is shown already does nothing (the selection stays).
+    /// Goes to `path`, remembering where it was so [`Self::go_back`] can return. Going to the folder that is shown already does nothing (the selection stays).
     pub fn navigate(&mut self, path: &Path) -> bool {
         if path == self.path {
             return false;
@@ -207,8 +206,7 @@ impl DualPane {
         }
     }
 
-    /// Swaps the two panes (paths, history, everything) and keeps focus on the content that
-    /// was active.
+    /// Swaps the two panes (paths, history, everything) and keeps focus on the content that was active.
     pub fn swap(&mut self) {
         std::mem::swap(&mut self.first, &mut self.second);
         self.focus = self.other();

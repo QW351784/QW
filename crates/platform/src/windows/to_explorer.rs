@@ -1,13 +1,10 @@
-//! Opens in File Explorer what Arke doesn't show (Control Panel, phones, network places), as
-//! Windows itself would without Arke.
+//! Opens in File Explorer what Arke doesn't show (Control Panel, phones, network places), as Windows itself would without Arke.
 //!
 //! The item itself is handed over, not its name: some parsing names can't be read back, Windows'
-//! own included. `control fonts` opens an item named `::{26EE...}\0\Fonts`, and given that text
-//! `explorer.exe` shows Documents (#1003).
+//! own included. `control fonts` opens an item named `::{26EE...}\0\Fonts`, and given that text `explorer.exe` shows Documents (#1003).
 //!
 //! It is opened with the machine's own folder class (`HKLM\Software\Classes\Folder`), so the folder
-//! verbs "Open folders in Arke" registers for the user aren't asked and it never comes back to
-//! Arke (#913).
+//! verbs "Open folders in Arke" registers for the user aren't asked and it never comes back to Arke (#913).
 
 use windows::Win32::System::Com::{
     COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoTaskMemFree, CoUninitialize,
@@ -57,8 +54,7 @@ impl ItemId {
         let list: IEnumShellItems = unsafe { place.BindToHandler(None, &BHID_EnumItems) }.ok()?;
         loop {
             let mut item = [None];
-            // Ignored: at the end nothing is returned, whatever the answer.
-            // SAFETY: one slot to fill, ours.
+            // Ignored: at the end nothing is returned, whatever the answer. SAFETY: one slot to fill, ours.
             let _ = unsafe { list.Next(&mut item, None) };
             let [Some(item)] = item else {
                 return None;
@@ -107,8 +103,7 @@ impl ItemId {
         id
     }
 
-    /// Opens the item in File Explorer, or wherever Windows shows it (some Control Panel pages are
-    /// in Settings now). `false` when Windows can't.
+    /// Opens the item in File Explorer, or wherever Windows shows it (some Control Panel pages are in Settings now). `false` when Windows can't.
     pub fn open(self) -> bool {
         on_com_thread(move || self.run())
     }
@@ -140,16 +135,14 @@ impl ItemId {
             ..Default::default()
         };
         // The window comes up in another process (File Explorer, Settings): let it come to the
-        // front. Ignored: it fails when this process isn't allowed to itself.
-        // SAFETY: plain Win32 call.
+        // front. Ignored: it fails when this process isn't allowed to itself. SAFETY: plain Win32 call.
         let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
         // SAFETY: the ID list (only read) and the key stay valid for the call.
         unsafe { ShellExecuteExW(&raw mut info) }.is_ok()
     }
 }
 
-/// Opens the place `name` names (`shell:::{CLSID}...`, `::{CLSID}...`) like [`ItemId::open`].
-/// `false` when the shell can't read the name or open the place.
+/// Opens the place `name` names (`shell:::{CLSID}...`, `::{CLSID}...`) like [`ItemId::open`]. `false` when the shell can't read the name or open the place.
 pub fn open_named(name: &str) -> bool {
     let name = name.to_owned();
     on_com_thread(move || {

@@ -14,8 +14,7 @@
 //! made here with `\\?\` paths ([`rename`]), and items the engine reports by their 8.3 names are
 //! mapped back to the names asked for (`fileops.rs`). Where a volume keeps no 8.3 names (an
 //! option of NTFS, often off on data drives and on network servers), a long path has no shorter
-//! form: a file is then opened by its [`shell_item`], and other operations report what fails with
-//! the reason.
+//! form: a file is then opened by its [`shell_item`], and other operations report what fails with the reason.
 
 use std::borrow::Cow;
 use std::ffi::OsString;
@@ -33,8 +32,7 @@ use windows::core::HSTRING;
 
 use crate::windows::shell_notify::Change;
 
-/// The 8.3 short form of `path`, which must exist; `None` when it has none that differs (8.3
-/// names are off on its volume) or can't be read.
+/// The 8.3 short form of `path`, which must exist; `None` when it has none that differs (8.3 names are off on its volume) or can't be read.
 pub fn short_form(path: &Path) -> Option<PathBuf> {
     let long = HSTRING::from(verbatim(path).as_os_str());
     let mut buf = vec![0u16; 32_768];
@@ -50,8 +48,7 @@ pub fn short_form(path: &Path) -> Option<PathBuf> {
 /// `path` as the shell can take it: as it is while it fits `MAX_PATH`. Past that, its folder in
 /// 8.3 form with the item's own name, so the copy engine and the program that opens it see the
 /// real name and extension; when even that is too long, the whole path in 8.3 form. A path with no
-/// short enough form comes back as it is. Only a path past the limit costs anything more than
-/// counting its length.
+/// short enough form comes back as it is. Only a path past the limit costs anything more than counting its length.
 pub fn shell_form(path: &Path) -> Cow<'_, Path> {
     if !over_max_path(path) {
         return Cow::Borrowed(path);
@@ -147,15 +144,13 @@ pub fn shell_item(path: &Path) -> Option<ShellItem> {
 /// Renames or moves `from` to `to` on one volume, both taken as `\\?\` paths so neither length
 /// nor a name the shell can't handle stops it. Fails rather than replaces, and never copies:
 /// `ERROR_ALREADY_EXISTS` when `to` is taken, `ERROR_NOT_SAME_DEVICE` across volumes. Returns the
-/// change, for the caller to tell the shell about with the rest of its operation
-/// ([`shell_notify`](crate::windows::shell_notify)).
+/// change, for the caller to tell the shell about with the rest of its operation ([`shell_notify`](crate::windows::shell_notify)).
 pub fn rename(from: &Path, to: &Path) -> windows::core::Result<Change> {
     let (from_w, to_w) = (
         HSTRING::from(verbatim(from).as_os_str()),
         HSTRING::from(verbatim(to).as_os_str()),
     );
-    // SAFETY: both strings are NUL-terminated and outlive the call; no flags means no replacing
-    // and no copying.
+    // SAFETY: both strings are NUL-terminated and outlive the call; no flags means no replacing and no copying.
     unsafe { MoveFileExW(&from_w, &to_w, MOVE_FILE_FLAGS(0)) }?;
     let is_dir = std::fs::symlink_metadata(verbatim(to)).is_ok_and(|m| m.is_dir());
     Ok(Change::Moved {
@@ -189,8 +184,7 @@ mod tests {
     use super::*;
     use std::fs;
 
-    /// A folder under %TEMP% whose path inside goes past `MAX_PATH`: `deep` is two levels of
-    /// long names below it. Deleted afterwards; only it is ever touched.
+    /// A folder under %TEMP% whose path inside goes past `MAX_PATH`: `deep` is two levels of long names below it. Deleted afterwards; only it is ever touched.
     struct Deep {
         _root: tempfile::TempDir,
         deep: PathBuf,
@@ -268,8 +262,7 @@ mod tests {
         assert!(shell_item(&deep.deep.join("missing.txt")).is_none());
     }
 
-    /// Renames and new items past `MAX_PATH` are made, nothing taken is replaced, and a name
-    /// longer than any folder can hold fails as the file system refuses it.
+    /// Renames and new items past `MAX_PATH` are made, nothing taken is replaced, and a name longer than any folder can hold fails as the file system refuses it.
     #[test]
     fn renames_and_new_items_past_the_limit() {
         let deep = Deep::new("rename");

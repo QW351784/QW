@@ -1,5 +1,4 @@
-//! A key that works in every program (Windows: `windows/hotkey.rs`): the key as the neutral
-//! [`Chord`] and why registering it can fail.
+//! A key that works in every program (Windows: `windows/hotkey.rs`): the key as the neutral [`Chord`] and why registering it can fail.
 
 /// A key with its modifiers, in the spelling the app stores shortcuts in (`ctrl-alt-f`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,8 +17,7 @@ pub struct Chord {
 }
 
 impl Chord {
-    /// Reads `ctrl-alt-f`, `win-space`, `f9`. `None` when it isn't one keystroke or the key is
-    /// one a global key can't be (the function modifier, an unnamed key).
+    /// Reads `ctrl-alt-f`, `win-space`, `f9`. `None` when it isn't one keystroke or the key is one a global key can't be (the function modifier, an unnamed key).
     #[must_use]
     pub fn parse(text: &str) -> Option<Self> {
         let mut chord = Self {
@@ -48,8 +46,7 @@ impl Chord {
         if virtual_key(rest).is_none()
             && let Some(base) = unshifted(rest)
         {
-            // The keyboard names Alt+Shift+. by the character Shift made (`alt->`), not by the
-            // key; the system registers the `.` key with Shift.
+            // The keyboard names Alt+Shift+. by the character Shift made (`alt->`), not by the key; the system registers the `.` key with Shift.
             chord.shift = true;
             base.clone_into(&mut chord.key);
             return Some(chord);
@@ -59,8 +56,7 @@ impl Chord {
         Some(chord)
     }
 
-    /// A global key needs Control, Alt or the Windows key: Shift or nothing would take the key
-    /// away from every text box.
+    /// A global key needs Control, Alt or the Windows key: Shift or nothing would take the key away from every text box.
     #[must_use]
     pub const fn has_command_modifier(&self) -> bool {
         self.ctrl || self.alt || self.win

@@ -44,8 +44,7 @@ pub(crate) struct SearchPick {
     pub(crate) picked: bool,
     /// The hits `keys` was made from, and the hits as entries named by `rel`.
     keys: Option<HitKeys>,
-    /// The last press landed on this hit's Location (set by the cell, read by the row's
-    /// handler, which runs after it).
+    /// The last press landed on this hit's Location (set by the cell, read by the row's handler, which runs after it).
     location_pressed: Option<usize>,
     /// Single-click mode: the press on this hit's Location opens the folder on release.
     location_click: Option<usize>,
@@ -139,8 +138,7 @@ impl Explorer {
         }
     }
 
-    /// The first gesture makes the hit under the cursor the real selection, so Ctrl and Shift
-    /// start from it.
+    /// The first gesture makes the hit under the cursor the real selection, so Ctrl and Shift start from it.
     fn adopt_implicit(&mut self, keys: &[Entry]) {
         if self.search_pick.picked {
             return;
@@ -152,8 +150,7 @@ impl Explorer {
         }
     }
 
-    /// Left press on hit `ix`, as in a folder's list (`press_selection` in
-    /// `explorer/selection.rs`).
+    /// Left press on hit `ix`, as in a folder's list (`press_selection` in `explorer/selection.rs`).
     pub(super) fn search_press(&mut self, ix: usize, m: Modifiers, click_count: usize) {
         self.similar.unfocus();
         self.press.on_release = None;
@@ -179,8 +176,7 @@ impl Explorer {
         }
     }
 
-    /// Whether the user selected some hit, so that every hit's check box shows; the one that only
-    /// counts as selected until then shows its own.
+    /// Whether the user selected some hit, so that every hit's check box shows; the one that only counts as selected until then shows its own.
     pub(super) fn search_picked_some(&self) -> bool {
         self.search_pick.picked && !self.search_pick.selection.is_empty()
     }
@@ -209,8 +205,7 @@ impl Explorer {
         self.similar.unfocus();
     }
 
-    /// Selects only hit `ix` (arrow keys, a click inside a multi-selection, a right-click
-    /// outside it).
+    /// Selects only hit `ix` (arrow keys, a click inside a multi-selection, a right-click outside it).
     pub(super) fn search_select_only(&mut self, ix: usize) {
         let Some(keys) = self.search_keys() else {
             return;
@@ -222,8 +217,7 @@ impl Explorer {
     }
 
     /// Ctrl+arrows: the cursor goes to hit `ix`, and what is selected stays as it is. The hit the
-    /// cursor was on, which counted as selected until the user chose, becomes the real selection
-    /// first.
+    /// cursor was on, which counted as selected until the user chose, becomes the real selection first.
     pub(super) fn search_move_cursor(&mut self, ix: usize) {
         let Some(keys) = self.search_keys() else {
             return;
@@ -281,8 +275,7 @@ impl Explorer {
         self.search_pick.selection.toggle(&keys, ix);
     }
 
-    /// Fresh results on screen: the cursor stays where it was (or goes to the first hit), and a
-    /// selection the user made keeps the hits that are still there.
+    /// Fresh results on screen: the cursor stays where it was (or goes to the first hit), and a selection the user made keeps the hits that are still there.
     pub(super) fn show_search_results(&mut self, results: SearchResults) {
         let len = results.hits.len();
         self.search.cursor = match self.search.cursor {
@@ -297,8 +290,7 @@ impl Explorer {
     }
 
     /// The hits changed: hits that left the results leave the selection, and the cursor follows
-    /// its hit. When the cursor's hit left (deleted, moved) and nothing selected is left, the hit
-    /// now in its place is selected, as after a delete in a folder.
+    /// its hit. When the cursor's hit left (deleted, moved) and nothing selected is left, the hit now in its place is selected, as after a delete in a folder.
     pub(super) fn sync_search_pick(&mut self) {
         if !self.search_pick.picked {
             return;
@@ -330,8 +322,7 @@ impl Explorer {
         self.search.cursor = Some(ix);
     }
 
-    /// A marquee starts on empty space: without Ctrl the selection is cleared. Returns the
-    /// selection it starts from (kept with Ctrl).
+    /// A marquee starts on empty space: without Ctrl the selection is cleared. Returns the selection it starts from (kept with Ctrl).
     pub(super) fn search_marquee_base(&mut self, additive: bool) -> Vec<Arc<str>> {
         let Some(keys) = self.search_keys() else {
             return Vec::new();
@@ -344,8 +335,7 @@ impl Explorer {
         self.search_pick.selection.names().cloned().collect()
     }
 
-    /// The marquee covers `area` (list content coordinates): `base` and the hits it reaches
-    /// into are selected.
+    /// The marquee covers `area` (list content coordinates): `base` and the hits it reaches into are selected.
     pub(super) fn apply_search_marquee(&mut self, area: Bounds<Pixels>, base: Vec<Arc<str>>) {
         let Some(keys) = self.search_keys() else {
             return;
@@ -374,8 +364,7 @@ impl Explorer {
         self.search_pick.location_pressed = Some(ix);
     }
 
-    /// The row's press: whether it landed on hit `ix`'s Location. Remembered for the release in
-    /// single-click mode.
+    /// The row's press: whether it landed on hit `ix`'s Location. Remembered for the release in single-click mode.
     pub(super) fn take_location_press(&mut self, ix: usize) -> bool {
         let on = self.search_pick.location_pressed.take() == Some(ix) && self.search.mode;
         self.search_pick.location_click = on.then_some(ix);
@@ -390,8 +379,7 @@ impl Explorer {
     // ───────────────────────── Open file location (#487, #695) ─────────────────────────
 
     /// The folders the selected hits are in, in the order of the selection's first hit in each,
-    /// with the names of the selected hits in that folder. One pass: a selection of 100k hits is
-    /// grouped as fast as it is read.
+    /// with the names of the selected hits in that folder. One pass: a selection of 100k hits is grouped as fast as it is read.
     pub(crate) fn selected_hit_folders(&self) -> Vec<(PathBuf, Vec<Arc<str>>)> {
         let mut folders: Vec<(PathBuf, Vec<Arc<str>>)> = Vec::new();
         let mut at: HashMap<PathBuf, usize> = HashMap::default();
@@ -410,8 +398,7 @@ impl Explorer {
         folders
     }
 
-    /// "Open file location" on the selected hit: its folder here, with it selected (the menu
-    /// offers it for one hit; with several, the first one's folder).
+    /// "Open file location" on the selected hit: its folder here, with it selected (the menu offers it for one hit; with several, the first one's folder).
     pub(super) fn open_selected_hit_location(&mut self, cx: &mut Context<Self>) {
         if let Some((dir, names)) = self.selected_hit_folders().into_iter().next() {
             self.navigate_selecting_all(dir, NavKind::New, names, cx);
@@ -419,8 +406,7 @@ impl Explorer {
     }
 
     /// "Open file location in new tab": one tab per folder the selected hits are in, the first
-    /// folder's in front. Past [`MAX_LOCATION_TABS`] folders the rest are left out, so a select-all
-    /// over a whole drive doesn't open hundreds of tabs.
+    /// folder's in front. Past [`MAX_LOCATION_TABS`] folders the rest are left out, so a select-all over a whole drive doesn't open hundreds of tabs.
     pub(super) fn open_selected_hit_locations_in_tabs(&mut self, cx: &mut Context<Self>) {
         let mut folders = self.selected_hit_folders();
         folders.truncate(MAX_LOCATION_TABS);
@@ -429,8 +415,7 @@ impl Explorer {
         }
     }
 
-    /// Goes to hit `ix`'s folder and selects it there (Shift+Enter, a double-click on its
-    /// Location).
+    /// Goes to hit `ix`'s folder and selects it there (Shift+Enter, a double-click on its Location).
     pub(super) fn open_hit_location(&mut self, ix: usize, cx: &mut Context<Self>) {
         let Some(hit) = self.search_hit(Some(ix)) else {
             return;

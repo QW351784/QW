@@ -91,8 +91,7 @@ fn watched_changes_are_found_after_a_restart() {
 }
 
 /// Temporary files made and deleted since the build leave no removal records behind; a file
-/// the index has stays gone, and a new folder removed with what it held leaves nothing in
-/// search.
+/// the index has stays gone, and a new folder removed with what it held leaves nothing in search.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn removals_of_what_the_index_never_had_are_dropped() {
@@ -107,8 +106,7 @@ fn removals_of_what_the_index_never_had_are_dropped() {
     let removed = || svc.shared.overlay.lock().removed_count();
     let emit = |paths: Vec<PathBuf>| fs.emit(Path::new(r"C:\"), &WatchEvent::Changed(paths));
 
-    // A folder made after the build, with a file in it, then removed: its record stays, so the
-    // file inside isn't found.
+    // A folder made after the build, with a file in it, then removed: its record stays, so the file inside isn't found.
     let made = me.join("made");
     fs.add_entry(me, Entry::new("made", EntryKind::Dir, 0, None, 0));
     fs.insert_dir(
@@ -176,8 +174,7 @@ fn a_case_only_rename_is_found_under_its_new_name() {
 
 /// A folder replaced by a new one at the same path (`rm -rf build && mkdir build`, or an
 /// updater moving a new `app` in place of the old one): the journal reports the folder itself,
-/// but not the old contents, whose records name a parent that no longer exists. None of the
-/// old contents may come back, after catching up or live.
+/// but not the old contents, whose records name a parent that no longer exists. None of the old contents may come back, after catching up or live.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_replaced_at_the_same_path_leaves_nothing_behind() {
@@ -207,8 +204,7 @@ fn a_folder_replaced_at_the_same_path_leaves_nothing_behind() {
         wait("journal caught up", || svc.status().live);
         assert_eq!(found(&svc, "report").len(), 3);
     }
-    // While Arke is closed: `build` is deleted and made again, `app` is swapped for a new
-    // folder moved in under the same name.
+    // While Arke is closed: `build` is deleted and made again, `app` is swapped for a new folder moved in under the same name.
     fs.remove_dir(&build);
     journal.push(&build, false);
     fs.insert_dir(&build, vec![file("new-report.txt")]);
@@ -262,8 +258,7 @@ fn a_folder_replaced_at_the_same_path_leaves_nothing_behind() {
     drop(svc);
 }
 
-/// Lost watch events soon after a rebuild schedule one for later instead of being ignored
-/// (until the next daily refresh, changes they hid stayed missing).
+/// Lost watch events soon after a rebuild schedule one for later instead of being ignored (until the next daily refresh, changes they hid stayed missing).
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn lost_watch_events_soon_after_a_rebuild_are_caught_up_later() {
@@ -286,8 +281,7 @@ fn lost_watch_events_soon_after_a_rebuild_are_caught_up_later() {
 }
 
 /// #884: a folder reported changed over and over (a program adding to it every few seconds) is
-/// listed again to find what left it at most once per wait, not on every change; what left is
-/// still found once the wait is over.
+/// listed again to find what left it at most once per wait, not on every change; what left is still found once the wait is over.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_changing_all_the_time_is_listed_once_per_wait() {
@@ -306,8 +300,7 @@ fn a_folder_changing_all_the_time_is_listed_once_per_wait() {
     folder_changed();
     wait("beta gone", || found(&svc, "beta").is_empty());
 
-    // Listed a moment ago (as a folder of a million entries would make it wait): more changes
-    // come, and none lists it before its turn.
+    // Listed a moment ago (as a folder of a million entries would make it wait): more changes come, and none lists it before its turn.
     svc.shared
         .relist_after
         .lock()

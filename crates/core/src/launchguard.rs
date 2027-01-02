@@ -48,8 +48,7 @@ pub fn takes_as_names<'a>(
 /// Whether PowerShell, given `args`, runs a script FILE with what follows as its arguments, so that a file name among them is never
 /// read as PowerShell (`$(calc).txt`).
 ///
-/// An allowlist is used: the `-File` switch must come, and before it only switches that are not a command and the values of the few
-/// that take one.
+/// An allowlist is used: the `-File` switch must come, and before it only switches that are not a command and the values of the few that take one.
 pub fn powershell_runs_a_file(args: &[String]) -> bool {
     // a switch's name: after `-`, `/` or another dash (PowerShell takes the en and em dashes and the horizontal bar too)
     let switch = |a: &str| -> Option<String> {

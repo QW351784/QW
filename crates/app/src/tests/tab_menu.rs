@@ -1,6 +1,5 @@
 //! GPUI tests for the tab menu's closing rows (#457, #440), naming a pinned tab, and the tabs
-//! keeping their widths while several are closed with the mouse (#488): `workspace/tabs.rs`,
-//! `workspace/tab_rename.rs`, `workspace/tabstrip.rs`.
+//! keeping their widths while several are closed with the mouse (#488): `workspace/tabs.rs`, `workspace/tab_rename.rs`, `workspace/tabstrip.rs`.
 
 use gpui::{Modifiers, MouseButton, point, px, size};
 
@@ -8,8 +7,7 @@ use super::*;
 use crate::settings::{Session, SessionTab, SettingsStore, TabLayout};
 
 /// A window on `dirs[0]` with a tab on each of the other folders after it, the last one shown.
-/// Folders may be spelled differently from each other (`C:\Work`, `c:\work`): each is its own
-/// folder in the fake file system.
+/// Folders may be spelled differently from each other (`C:\Work`, `c:\work`): each is its own folder in the fake file system.
 fn window<'a>(
     cx: &'a mut TestAppContext,
     dirs: &[&str],
@@ -175,8 +173,7 @@ fn close_duplicate_tabs_spares_pinned_tabs(cx: &mut TestAppContext) {
     assert_eq!(ws.update(cx, |ws, cx| pinned_tabs(ws, cx)), [true, false]);
 }
 
-/// Only a pinned tab has "Rename"; the name replaces the folder's, is saved with the pin, and goes
-/// when it is cleared (#roadmap: rename pinned tabs).
+/// Only a pinned tab has "Rename"; the name replaces the folder's, is saved with the pin, and goes when it is cleared (#roadmap: rename pinned tabs).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_pinned_tab_is_renamed_from_its_menu(cx: &mut TestAppContext) {
@@ -243,8 +240,7 @@ fn a_name_goes_with_the_pin(cx: &mut TestAppContext) {
     assert_eq!(tab_names(cx), ["b", "a"], "pinned again: not named");
 }
 
-/// A named pinned tab in a saved session comes back named, and a session saved before names
-/// existed still loads.
+/// A named pinned tab in a saved session comes back named, and a session saved before names existed still loads.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_name_is_saved_and_loaded(cx: &mut TestAppContext) {
@@ -314,8 +310,7 @@ fn tab_width(cx: &mut VisualTestContext, ix: usize) -> gpui::Pixels {
 }
 
 /// Closing tabs in a row with the mouse on the horizontal strip: the tabs left keep their widths
-/// (so the next tab's close button is under the pointer), until the pointer leaves the strip
-/// (#488). The vertical list is not affected.
+/// (so the next tab's close button is under the pointer), until the pointer leaves the strip (#488). The vertical list is not affected.
 #[gpui::test]
 fn tabs_keep_their_widths_while_closing_with_the_mouse(cx: &mut TestAppContext) {
     let dirs = [
@@ -327,8 +322,7 @@ fn tabs_keep_their_widths_while_closing_with_the_mouse(cx: &mut TestAppContext) 
     layout(cx, TabLayout::Horizontal);
     settle(cx);
 
-    // The pointer rests on the tab, which is closed as its close button or a middle click closes
-    // it.
+    // The pointer rests on the tab, which is closed as its close button or a middle click closes it.
     let middle_click = |cx: &mut VisualTestContext, ix: usize| {
         let id: &'static str = format!("tab-{ix}").leak();
         let at = cx.debug_bounds(id).expect("the tab is drawn").center();

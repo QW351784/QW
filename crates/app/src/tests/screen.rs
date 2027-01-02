@@ -1,10 +1,8 @@
 //! What the user is shown, read and pressed the way a screen reader does: the window's
-//! accessibility tree as AccessKit builds it (`simulate_a11y_activation`, from Arke's patch of
-//! gpui-pre's test platform, see third_party/README.md).
+//! accessibility tree as AccessKit builds it (`simulate_a11y_activation`, from Arke's patch of gpui-pre's test platform, see third_party/README.md).
 //!
 //! Prefer it to a `*_for_test` hook on the view. A label read here is what the user hears, and a
-//! control pressed here runs its real handler, so a test written this way checks the window as it
-//! is used, not the view's insides.
+//! control pressed here runs its real handler, so a test written this way checks the window as it is used, not the view's insides.
 
 use gpui::{AccessibleAction, VisualTestContext};
 use serde_json::Value;
@@ -18,8 +16,7 @@ pub(crate) fn connect(cx: &mut VisualTestContext) {
 pub(crate) struct Screen(Value);
 
 impl Screen {
-    /// The tree as the window draws it now. The window is drawn a few times first, so what the
-    /// last action changed is in it.
+    /// The tree as the window draws it now. The window is drawn a few times first, so what the last action changed is in it.
     pub(crate) fn read(cx: &mut VisualTestContext) -> Self {
         for _ in 0..3 {
             cx.update(|window, _| window.refresh());
@@ -61,8 +58,7 @@ impl Screen {
         })
     }
 
-    /// The nodes with `role` (`"Button"`, `"ListBoxOption"`, `"MenuItem"`, ...), in no
-    /// particular order.
+    /// The nodes with `role` (`"Button"`, `"ListBoxOption"`, `"MenuItem"`, ...), in no particular order.
     pub(crate) fn with_role<'a>(&'a self, role: &'a str) -> impl Iterator<Item = Node<'a>> {
         self.nodes().filter(move |n| n.role() == role)
     }
@@ -74,8 +70,7 @@ impl Screen {
         labels
     }
 
-    /// What a screen reader reads as focused: the active item of a list or tree, else the
-    /// focused element.
+    /// What a screen reader reads as focused: the active item of a list or tree, else the focused element.
     pub(crate) fn focused(&self) -> Option<Node<'_>> {
         let key = self.0["active_descendant_focus"]
             .as_str()
@@ -83,8 +78,7 @@ impl Screen {
         self.by_key(key)
     }
 
-    /// The element that has the keyboard focus itself: the list, tree or row of buttons whose
-    /// active item [`Self::focused`] reads, else the same node as that.
+    /// The element that has the keyboard focus itself: the list, tree or row of buttons whose active item [`Self::focused`] reads, else the same node as that.
     pub(crate) fn focus_holder(&self) -> Option<Node<'_>> {
         self.by_key(self.0["gpui_focus"].as_str()?)
     }
@@ -155,8 +149,7 @@ impl<'a> Node<'a> {
         self.aria("expanded").as_bool()
     }
 
-    /// On or off, for a check box, a switch or a toggle button (`"True"`, `"False"`, `"Mixed"`);
-    /// `None` when it isn't one.
+    /// On or off, for a check box, a switch or a toggle button (`"True"`, `"False"`, `"Mixed"`); `None` when it isn't one.
     pub(crate) fn toggled(&self) -> Option<&'a str> {
         self.aria("toggled").as_str()
     }
@@ -208,8 +201,7 @@ impl<'a> Node<'a> {
         found
     }
 
-    /// The id of the element it was made from, as GPUI prints it (`Name("rows")`,
-    /// `NamedInteger("tab", 3)`); empty when unknown.
+    /// The id of the element it was made from, as GPUI prints it (`Name("rows")`, `NamedInteger("tab", 3)`); empty when unknown.
     pub(crate) fn element(&self) -> &'a str {
         self.value["element_id"].as_str().unwrap_or_default()
     }
@@ -239,8 +231,7 @@ impl<'a> Node<'a> {
     }
 }
 
-/// Does what a screen reader does with `action` on the control labelled `name`, then lets the
-/// window settle.
+/// Does what a screen reader does with `action` on the control labelled `name`, then lets the window settle.
 pub(crate) fn act(cx: &mut VisualTestContext, name: &str, action: AccessibleAction) {
     let id = Screen::read(cx).named(name).id();
     cx.simulate_a11y_action(id, action);

@@ -24,8 +24,7 @@ const SHAPES: [(u32, u32); 12] = [
     (400, 300),
 ];
 
-/// `C:\wall`: a folder, then twelve pictures taken a day apart in December 2026, named in that
-/// order.
+/// `C:\wall`: a folder, then twelve pictures taken a day apart in December 2026, named in that order.
 fn wall_fs() -> Arc<FakeFs> {
     let fs = FakeFs::new();
     let mut entries = vec![dir("albums")];
@@ -74,8 +73,7 @@ fn cells_by_name(
     names.into_iter().zip(cells(view, cx)).collect()
 }
 
-/// F5, then waits until the list has `len` items and `known` pictures' headers have been read
-/// (those of pictures that went are kept).
+/// F5, then waits until the list has `len` items and `known` pictures' headers have been read (those of pictures that went are kept).
 fn refresh_to(view: &Entity<Explorer>, cx: &mut VisualTestContext, len: usize, known: usize) {
     cx.simulate_keystrokes("f5");
     wait_until(cx, view, "the change", |v| {
@@ -111,8 +109,7 @@ fn cells(
         .1
 }
 
-/// Each picture keeps its own shape (nothing cropped), the folder is a square tile, nothing
-/// overlaps, and the pictures are drawn.
+/// Each picture keeps its own shape (nothing cropped), the folder is a square tile, nothing overlaps, and the pictures are drawn.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_wall_lays_a_folder_out_at_its_pictures_shapes(cx: &mut TestAppContext) {
@@ -148,8 +145,7 @@ fn the_wall_lays_a_folder_out_at_its_pictures_shapes(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("photo-1").is_some(), "a picture is drawn");
 }
 
-/// Up and Down stay in the column, Left and Right go through the folder's order, Home and End to
-/// the ends, Shift extends, a click picks.
+/// Up and Down stay in the column, Left and Right go through the folder's order, Home and End to the ends, Shift extends, a click picks.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_keyboard_and_clicks_select_on_the_wall(cx: &mut TestAppContext) {
@@ -358,8 +354,7 @@ fn sorting_back_lays_the_wall_out_in_order(cx: &mut TestAppContext) {
     }
 }
 
-/// A folder whose shapes were read while it was open looks the same after sorting it another way
-/// and back (#1545).
+/// A folder whose shapes were read while it was open looks the same after sorting it another way and back (#1545).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_wall_is_the_same_sorted_another_way_and_back(cx: &mut TestAppContext) {
@@ -395,8 +390,7 @@ fn sort_by_name(view: &Entity<Explorer>, cx: &mut VisualTestContext, ascending: 
     redraw(cx);
 }
 
-/// Many pictures at once at the end (an import), with a document sorted after them: they go
-/// on from the last one and nothing on the wall moves.
+/// Many pictures at once at the end (an import), with a document sorted after them: they go on from the last one and nothing on the wall moves.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn many_pictures_at_the_end_leave_the_wall_alone(cx: &mut TestAppContext) {
@@ -427,8 +421,7 @@ fn many_pictures_at_the_end_leave_the_wall_alone(cx: &mut TestAppContext) {
     }
 }
 
-/// Pictures whose names don't follow their days: in the timeline's place the bar offers to sort
-/// by date, and doing so brings the timeline.
+/// Pictures whose names don't follow their days: in the timeline's place the bar offers to sort by date, and doing so brings the timeline.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn pictures_out_of_time_order_offer_to_sort_by_date(cx: &mut TestAppContext) {
@@ -518,8 +511,7 @@ fn picture_fills_its_tile(cx: &mut TestAppContext, w: u32, h: u32) {
     );
 }
 
-/// In Quick Look over the wall, Up and Down go to the previous and next item in the list, as the
-/// hint says, not to the picture under in the same column.
+/// In Quick Look over the wall, Up and Down go to the previous and next item in the list, as the hint says, not to the picture under in the same column.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn quick_look_on_the_wall_goes_through_the_list(cx: &mut TestAppContext) {
@@ -605,8 +597,7 @@ fn ctrl_wheel_sizes_the_pictures(cx: &mut TestAppContext) {
     assert!(cells(&view, cx)[1].w > width, "wider columns");
 }
 
-/// The pictures run through December: the timeline bar shows, its period opens the jump list,
-/// and Esc closes it without touching the selection.
+/// The pictures run through December: the timeline bar shows, its period opens the jump list, and Esc closes it without touching the selection.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_timeline_opens_its_jump_list(cx: &mut TestAppContext) {

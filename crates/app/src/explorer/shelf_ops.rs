@@ -1,5 +1,4 @@
-//! The tab's side of the shelf (`shelf.rs`): adding the selection, and "Copy here" / "Move here"
-//! into the current folder.
+//! The tab's side of the shelf (`shelf.rs`): adding the selection, and "Copy here" / "Move here" into the current folder.
 
 use std::path::PathBuf;
 use std::sync::Arc;

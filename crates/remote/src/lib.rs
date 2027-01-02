@@ -1,10 +1,8 @@
-//! arke-remote: remote locations (SFTP, WebDAV, FTP, and phones over Windows Portable Devices)
-//! behind Arke's [`arke_core::Fs`] trait.
+//! arke-remote: remote locations (SFTP, WebDAV, FTP, and phones over Windows Portable Devices) behind Arke's [`arke_core::Fs`] trait.
 //!
 //! A remote folder is a path holding its URL (see [`arke_core::remote`]). [`RoutingFs`] sends
 //! those to [`Remotes`], which keeps the connections; file operations (copy in and out,
-//! rename, delete) are methods on [`Remotes`]. Everything blocks and must run on background
-//! threads; every network step has a timeout.
+//! rename, delete) are methods on [`Remotes`]. Everything blocks and must run on background threads; every network step has a timeout.
 
 // Tests may unwrap / panic.
 #![cfg_attr(

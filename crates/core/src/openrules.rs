@@ -1,6 +1,5 @@
 //! The user's own programs for a kind of file: which program opens `.dll` on a double click, and
-//! which programs stand first under "Open with". Pure rules; the launching and the settings page
-//! belong to the app.
+//! which programs stand first under "Open with". Pure rules; the launching and the settings page belong to the app.
 //!
 //! WHY: Windows keeps one default per type and guards it; a program it does not know has to be
 //! browsed for every time. Here a type has an ordered list of programs, each given by its path:
@@ -22,8 +21,7 @@ pub struct OpenRule {
     /// The programs' paths. The first is the default.
     pub programs: Vec<String>,
     /// A double click (and Enter) opens the file with the first program. Off: the programs are
-    /// only offered under "Open with", and a double click does what Windows does (the choice for
-    /// `.exe`, which should still run).
+    /// only offered under "Open with", and a double click does what Windows does (the choice for `.exe`, which should still run).
     pub double_click: bool,
 }
 
@@ -37,8 +35,7 @@ impl Default for OpenRule {
     }
 }
 
-/// An extension as the rules keep it: without dots at its front, lower case. `None` for what is
-/// no extension (nothing, a space, a path, a pattern).
+/// An extension as the rules keep it: without dots at its front, lower case. `None` for what is no extension (nothing, a space, a path, a pattern).
 pub fn clean_ext(raw: &str) -> Option<String> {
     let e = raw.trim().trim_start_matches(['*', '.']).to_lowercase();
     let ok = !e.is_empty()
@@ -71,8 +68,7 @@ pub fn parse_exts(text: &str) -> Result<Vec<String>, String> {
 }
 
 /// A file's extension as the rules keep it; `None` for a name without one (and for a hidden name
-/// that is only an extension, ".gitignore"). Both `\\` and `/` end a folder, whatever the host
-/// system.
+/// that is only an extension, ".gitignore"). Both `\\` and `/` end a folder, whatever the host system.
 pub fn ext_of(path: &Path) -> Option<String> {
     let s = path.to_string_lossy();
     let name = s.rsplit(['\\', '/']).next().unwrap_or("");
@@ -103,8 +99,7 @@ pub fn default_program<'a>(rules: &'a [OpenRule], ext: &str) -> Option<&'a str> 
 }
 
 /// The ones of `exts` that another list already names (`except`: the index of the list being
-/// changed). An extension belongs to one list: two lists for it would leave the second one never
-/// looked at.
+/// changed). An extension belongs to one list: two lists for it would leave the second one never looked at.
 pub fn taken(rules: &[OpenRule], except: Option<usize>, exts: &[String]) -> Vec<String> {
     exts.iter()
         .filter(|e| {
@@ -117,8 +112,7 @@ pub fn taken(rules: &[OpenRule], except: Option<usize>, exts: &[String]) -> Vec<
         .collect()
 }
 
-/// A program's path as the rules keep it: what was typed or pasted without the quotes "Copy as
-/// path" puts around it. `None` when nothing is left.
+/// A program's path as the rules keep it: what was typed or pasted without the quotes "Copy as path" puts around it. `None` when nothing is left.
 pub fn clean_program(raw: &str) -> Option<String> {
     let p = raw.trim().trim_matches('"').trim();
     (!p.is_empty()).then(|| p.to_string())
@@ -159,8 +153,7 @@ pub fn new_rule(exts: Vec<String>) -> OpenRule {
     }
 }
 
-/// The list with the item at `ix` moved `by` places (clamped to the ends); the same list when `ix`
-/// is not in it.
+/// The list with the item at `ix` moved `by` places (clamped to the ends); the same list when `ix` is not in it.
 pub fn moved<T: Clone>(list: &[T], ix: usize, by: i32) -> Vec<T> {
     let mut out = list.to_vec();
     if ix >= out.len() {
@@ -184,8 +177,7 @@ pub fn exts_line(rule: &OpenRule) -> String {
 }
 
 /// The command line's part that names the file for a program: the path in quotes (a path has no
-/// quote in it; one that ends with a backslash would swallow the closing quote, so that backslash
-/// is doubled).
+/// quote in it; one that ends with a backslash would swallow the closing quote, so that backslash is doubled).
 pub fn file_argument(file: &Path) -> String {
     let s = file.to_string_lossy();
     if s.ends_with('\\') {
@@ -305,8 +297,7 @@ mod tests {
             None,
             "a list without programs opens nothing"
         );
-        // a new list for something that runs by itself starts that way; any other starts with
-        // the double click on
+        // a new list for something that runs by itself starts that way; any other starts with the double click on
         assert!(!new_rule(vec!["exe".into()]).double_click);
         assert!(!new_rule(vec!["txt".into(), "bat".into()]).double_click);
         assert!(new_rule(vec!["dll".into(), "js".into()]).double_click);

@@ -1,5 +1,4 @@
-//! GPUI tests: a finger on a touch screen (#378). The Windows platform reports touch contacts as
-//! GPUI touch events; these tests send the same events.
+//! GPUI tests: a finger on a touch screen (#378). The Windows platform reports touch contacts as GPUI touch events; these tests send the same events.
 
 use gpui::{
     GestureTuning, Modifiers, MouseButton, Pixels, Point, TouchEvent, TouchId, TouchPhase, point,
@@ -151,8 +150,7 @@ fn holding_then_dragging_moves_files(cx: &mut TestAppContext) {
     });
 }
 
-/// A finger's drag isn't handed to Windows drag and drop when it leaves the window: Windows' loop
-/// reads the mouse button, which a finger doesn't hold.
+/// A finger's drag isn't handed to Windows drag and drop when it leaves the window: Windows' loop reads the mouse button, which a finger doesn't hold.
 #[gpui::test]
 fn a_held_drag_stays_in_the_window(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -281,8 +279,7 @@ fn the_mouse_still_draws_a_marquee(cx: &mut TestAppContext) {
 
 /// A flick glides on after the finger lifts, slowing down, until another touch stops it. GPUI's
 /// recognizer runs the glide on frames (`Window::on_next_frame`), by its own clock, which the
-/// test moves by hand: how fast the finger moved and how long each frame took don't depend on
-/// the machine.
+/// test moves by hand: how fast the finger moved and how long each frame took don't depend on the machine.
 #[gpui::test]
 fn a_flick_glides_on_slowing_down_until_a_touch_stops_it(cx: &mut TestAppContext) {
     const FRAME: Duration = Duration::from_millis(60);

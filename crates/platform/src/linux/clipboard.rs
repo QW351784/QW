@@ -10,8 +10,7 @@ use std::path::PathBuf;
 use super::file_manager::file_uri;
 use crate::types::{ClipboardData, ClipboardFiles};
 
-/// `copy` or `cut`, then one file URI per line: what GNOME Files and the file managers made
-/// after it (Nemo, Caja, Thunar) write and read.
+/// `copy` or `cut`, then one file URI per line: what GNOME Files and the file managers made after it (Nemo, Caja, Thunar) write and read.
 pub const GNOME_COPIED_FILES: &str = "x-special/gnome-copied-files";
 /// URIs, each line ending in CRLF (RFC 2483): what any program dropping or pasting files reads.
 pub const URI_LIST: &str = "text/uri-list";
@@ -25,8 +24,7 @@ pub const UTF8_STRING: &str = "UTF8_STRING";
 pub const TEXT_PLAIN: &str = "text/plain";
 /// A PNG picture.
 pub const PNG: &str = "image/png";
-/// What a browser offers with a copied link, whose `text/uri-list` holds web addresses, not
-/// files.
+/// What a browser offers with a copied link, whose `text/uri-list` holds web addresses, not files.
 const MOZ_URL: &str = "text/x-moz-url";
 
 /// The text types read as text, the most specific first.
@@ -78,8 +76,7 @@ pub fn offers_files(types: &[String]) -> bool {
     has(GNOME_COPIED_FILES) || (has(URI_LIST) && !has(MOZ_URL))
 }
 
-/// Whether a clipboard offered in `types` holds a picture or text, which a paste makes a new file
-/// of when it holds no files. Looks at the types only.
+/// Whether a clipboard offered in `types` holds a picture or text, which a paste makes a new file of when it holds no files. Looks at the types only.
 pub fn offers_data(types: &[String]) -> bool {
     types
         .iter()
@@ -111,8 +108,7 @@ pub fn read_files(
 }
 
 /// Reads the picture or text on a clipboard offered in `types` (a picture first, as the more
-/// specific); `read` gives the bytes of one type. `None` when it holds neither, or only empty
-/// text.
+/// specific); `read` gives the bytes of one type. `None` when it holds neither, or only empty text.
 pub fn read_data(
     types: &[String],
     mut read: impl FnMut(&str) -> Option<Vec<u8>>,
@@ -145,8 +141,7 @@ pub fn parse_gnome_copied_files(bytes: &[u8]) -> Option<ClipboardFiles> {
     (!paths.is_empty()).then_some(ClipboardFiles { paths, cut })
 }
 
-/// The local files of a `text/uri-list`. Lines may end in CRLF or LF; comments (`#`), empty lines
-/// and URIs that aren't local files are skipped.
+/// The local files of a `text/uri-list`. Lines may end in CRLF or LF; comments (`#`), empty lines and URIs that aren't local files are skipped.
 pub fn parse_uri_list(bytes: &[u8]) -> Vec<PathBuf> {
     let Ok(text) = std::str::from_utf8(bytes) else {
         return Vec::new();
@@ -158,8 +153,7 @@ pub fn parse_uri_list(bytes: &[u8]) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Whether `application/x-kde-cutselection` says the files are cut: `1`, maybe with a line end
-/// or a NUL after it.
+/// Whether `application/x-kde-cutselection` says the files are cut: `1`, maybe with a line end or a NUL after it.
 pub fn is_kde_cut(bytes: &[u8]) -> bool {
     bytes.first() == Some(&b'1')
 }

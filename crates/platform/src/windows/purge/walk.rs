@@ -78,8 +78,7 @@ struct Queue {
     cancelled: bool,
 }
 
-/// How many threads may work, kept over the folders of one operation, so each one after the first
-/// starts where the last left off ([`pace`]).
+/// How many threads may work, kept over the folders of one operation, so each one after the first starts where the last left off ([`pace`]).
 #[derive(Default)]
 pub(super) struct Pace(Mutex<Timing>);
 
@@ -91,8 +90,7 @@ struct Timing {
     /// Removals timed in this window, and their total time.
     count: u32,
     total: Duration,
-    /// A window was slower than [`SHRINK_ABOVE`] allows: threads now come one at a time, no
-    /// longer doubling.
+    /// A window was slower than [`SHRINK_ABOVE`] allows: threads now come one at a time, no longer doubling.
     settled: bool,
     /// Threads that may work, as the last window found; 0 before the first.
     allowed: usize,
@@ -173,8 +171,7 @@ pub(super) fn remove_folder(
 }
 
 impl Walk<'_> {
-    /// Does what there is to do until nothing is left, or cancelled. True when `who` is alone and
-    /// there is now enough to share.
+    /// Does what there is to do until nothing is left, or cancelled. True when `who` is alone and there is now enough to share.
     fn work(&self, who: Who) -> bool {
         let mut seen = 0;
         while let Some(task) = self.next(who) {
@@ -229,8 +226,7 @@ impl Walk<'_> {
         }
     }
 
-    /// Whether the operation was cancelled; the walk then ends. A paused one waits here first, so
-    /// nothing more is listed or removed until it is resumed.
+    /// Whether the operation was cancelled; the walk then ends. A paused one waits here first, so nothing more is listed or removed until it is resumed.
     fn cancelled(&self) -> bool {
         self.progress.wait_if_paused();
         let cancelled = self.progress.cancel.load(Ordering::Relaxed);
@@ -244,8 +240,7 @@ impl Walk<'_> {
         self.queue.lock().failed.push((path, error));
     }
 
-    /// Lists folder `node`, removes its files (or leaves them to share, when there are many) and
-    /// adds its subfolders. Returns how many items it held.
+    /// Lists folder `node`, removes its files (or leaves them to share, when there are many) and adds its subfolders. Returns how many items it held.
     fn empty(&self, node: usize) -> usize {
         if self.cancelled() {
             return 0;
@@ -315,8 +310,7 @@ impl Walk<'_> {
     }
 
     /// One of what was left in folder `node` is dealt with (`failed`: not all of it could be
-    /// removed); the last of it removes the folder, then its parent if that was its last, and so
-    /// on.
+    /// removed); the last of it removes the folder, then its parent if that was its last, and so on.
     fn done(&self, mut node: usize, mut failed: bool) {
         loop {
             let mut queue = self.queue.lock();
@@ -333,8 +327,7 @@ impl Walk<'_> {
             let (path, readonly, parent) = (std::mem::take(&mut at.path), at.readonly, at.parent);
             drop(queue);
             let remove = || remove_writable(&path, readonly, |p| fs::remove_dir(p));
-            // A folder that stays for a child already reported isn't tried again, which would only
-            // spend the waiting budget, and isn't reported itself.
+            // A folder that stays for a child already reported isn't tried again, which would only spend the waiting budget, and isn't reported itself.
             let started = Instant::now();
             let result = if failed {
                 remove()
@@ -450,8 +443,7 @@ impl Drop for Background {
 /// The files of folder `node` in shares of [`CHUNK`] for the threads, last share first (they are
 /// taken from the end, so the first files go first). Each share is a list of its own size: the
 /// items are moved out one by one. Splitting the list off from its end instead (`split_off`) left
-/// every share holding the whole list's room, so a folder with 360,000 files asked for some 70 GB
-/// and Arke ran out of memory (#1242).
+/// every share holding the whole list's room, so a folder with 360,000 files asked for some 70 GB and Arke ran out of memory (#1242).
 fn in_shares<T>(node: usize, files: Vec<T>) -> Vec<(usize, Vec<T>)> {
     let mut files = files.into_iter();
     let mut shares = Vec::with_capacity(files.len().div_ceil(CHUNK));
@@ -538,8 +530,7 @@ mod tests {
         assert_eq!(pace(&mut timing, 1, 8, ms(9)), 1, "never fewer than one");
     }
 
-    /// A slow first window (a cold disk) doesn't make every later one look fast: a faster window
-    /// on one thread takes its place.
+    /// A slow first window (a cold disk) doesn't make every later one look fast: a faster window on one thread takes its place.
     #[test]
     fn the_time_alone_is_the_fastest_seen_alone() {
         let mut timing = Timing::default();

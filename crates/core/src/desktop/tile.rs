@@ -10,8 +10,7 @@
 //!
 //! THE LABEL'S WIDTH. Explorer's labels on this machine are up to 71 pixels wide in the 75 pixel cell ("Bu bilgisayar", 67 pixels,
 //! stands on one line there). The tile is therefore the cell less ONE pixel on each side and the text one pixel inside the tile:
-//! 71 pixels at 100 %. With the 2 + 3 pixels of the first version (65 pixels of text) common names wrapped that Explorer shows on
-//! one line.
+//! 71 pixels at 100 %. With the 2 + 3 pixels of the first version (65 pixels of text) common names wrapped that Explorer shows on one line.
 //!
 //! WHERE THE PICTURE AND THE LABEL SIT. Measured against Explorer's desktop on the same screen (medium icons, 100 %): the picture's
 //! top is 6 pixels below the cell's top and the label's first line begins 3 pixels under the picture. So: 1 pixel of margin, 5 above
@@ -37,8 +36,7 @@ pub struct TileLayout {
     pub pad: u32,
     /// Horizontal gap between the tile's edge and the text.
     pub text_pad: u32,
-    /// Font size in canvas pixels and the height of one label line.
-    /// Font size in canvas pixels.
+    /// Font size in canvas pixels and the height of one label line. Font size in canvas pixels.
     pub font: u32,
     /// Height of one label line.
     pub line_h: u32,

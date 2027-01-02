@@ -9,11 +9,9 @@
 //! command the user then picks. Its items run in the same Windows menu as the rest.
 //!
 //! A pinned command may live in such a submenu. The menu then fills that submenu (and one filled
-//! inside it, down to the command) as soon as it is read, so the pinned row shows up top as
-//! usual.
+//! inside it, down to the command) as soon as it is read, so the pinned row shows up top as usual.
 //!
-//! Filling one only changes that submenu's own rows; the rows above it, and pinned commands at
-//! the top, stay where they are.
+//! Filling one only changes that submenu's own rows; the rows above it, and pinned commands at the top, stay where they are.
 
 use std::sync::Arc;
 
@@ -84,8 +82,7 @@ impl ContextMenu {
         Some(entries)
     }
 
-    /// Takes away the row at `at` (row indexes from the top level), which isn't open, keeping
-    /// open submenus and the highlight on their rows.
+    /// Takes away the row at `at` (row indexes from the top level), which isn't open, keeping open submenus and the highlight on their rows.
     fn remove_row(&mut self, at: &[usize]) {
         let Some((&ix, parent)) = at.split_last() else {
             return;
@@ -130,8 +127,7 @@ impl ContextMenu {
             .collect()
     }
 
-    /// Submenus still to fill that a pinned command in `wanted` would be in, marked as asked: the
-    /// Windows menu each belongs to and its number there.
+    /// Submenus still to fill that a pinned command in `wanted` would be in, marked as asked: the Windows menu each belongs to and its number there.
     fn take_lazy_for_pins(&mut self, wanted: &[String]) -> Vec<(u64, u32)> {
         let mut found: Vec<&mut LazySubmenu> = Vec::new();
         let whole = self.shell_session;
@@ -164,8 +160,7 @@ impl ContextMenu {
     }
 }
 
-/// The unfilled submenus below `entries` (labels `path` down to them) whose rows would hold a
-/// command in `wanted`, going into filled ones.
+/// The unfilled submenus below `entries` (labels `path` down to them) whose rows would hold a command in `wanted`, going into filled ones.
 fn lazy_under<'a>(
     entries: &'a mut [MenuEntry],
     path: &mut Vec<String>,
@@ -293,8 +288,7 @@ fn put_filled(
 }
 
 impl Explorer {
-    /// Row `ix` at `level` is a submenu opening: if Windows fills it only when opened, ask the
-    /// menu host to, once.
+    /// Row `ix` at `level` is a submenu opening: if Windows fills it only when opened, ask the menu host to, once.
     pub(super) fn fill_lazy_submenu(&mut self, level: usize, ix: usize) {
         // Arke's own submenu filled as it opens: a file's "Open with" (#821).
         self.read_type_apps(level, ix);
@@ -315,8 +309,7 @@ impl Explorer {
         };
         lazy.asked = true;
         let index = lazy.index;
-        // A submenu pinned up top is the same Windows submenu as the one it was copied from
-        // (#88): that one isn't asked again.
+        // A submenu pinned up top is the same Windows submenu as the one it was copied from (#88): that one isn't asked again.
         mark_asked(&mut menu.entries, whole, session, index);
         // Expanded, the rows in the menu are copies of these.
         if menu.expanded {
@@ -337,11 +330,9 @@ impl Explorer {
         }
     }
 
-    /// The menu or one of its parts was read, or a submenu filled: fill the submenus pinned
-    /// commands are still hidden in, without waiting for them to be opened.
+    /// The menu or one of its parts was read, or a submenu filled: fill the submenus pinned commands are still hidden in, without waiting for them to be opened.
     pub(super) fn fill_lazy_for_pins(&mut self, cx: &mut Context<Self>) {
-        // A pinned submenu opened while it was drawn ahead of its source, now in: filled as if
-        // it had just been opened (#88).
+        // A pinned submenu opened while it was drawn ahead of its source, now in: filled as if it had just been opened (#88).
         let open_pin = self.context_menu.open.as_ref().and_then(|m| {
             let ix = *m.open.first()?;
             m.is_pinned_row(ix).then_some(ix)
@@ -403,8 +394,7 @@ impl Explorer {
         });
     }
 
-    /// A submenu was filled: its rows replace "Loading…" if the menu is still open, and pinned
-    /// commands in it go up top.
+    /// A submenu was filled: its rows replace "Loading…" if the menu is still open, and pinned commands in it go up top.
     pub(super) fn handle_submenu_filled(&mut self, filled: Filled, cx: &mut Context<Self>) {
         let Some(menu) = self
             .context_menu
@@ -447,8 +437,7 @@ impl Explorer {
             }
             // Left filling and now in with nothing Arke can show (owner-drawn items): it goes,
             // unless it is open. So does Windows' "New" or "Open with" beside Arke's own, only
-            // told by its rows (#702), and a submenu that only repeats rows beside it (#941:
-            // Bandizip's, still filling in the first menu after Arke starts).
+            // told by its rows (#702), and a submenu that only repeats rows beside it (#941: Bandizip's, still filling in the first menu after Arke starts).
             let goes = match &filled.result {
                 Ok(rows) if rows.is_empty() => true,
                 Ok(rows) => {

@@ -4,8 +4,7 @@
 
 use super::*;
 
-/// Turns the switch on, with `rows` as what the items had last time for a kind of target, and
-/// whether the strip about pins has been shown.
+/// Turns the switch on, with `rows` as what the items had last time for a kind of target, and whether the strip about pins has been shown.
 fn expand(cx: &mut VisualTestContext, rows: Option<(&str, u32)>, tip_seen: bool) {
     let rows = rows.map(|(kind, n)| (kind.to_owned(), n));
     cx.update(|_, cx| {
@@ -49,8 +48,7 @@ fn remembered(cx: &mut VisualTestContext, kind: &str) -> Option<u32> {
 }
 
 /// With the switch on, a file's menu has no "More options" row: the items Windows and other
-/// programs add are in the main menu, below Arke's own rows, and what Arke has its own of is
-/// still left out.
+/// programs add are in the main menu, below Arke's own rows, and what Arke has its own of is still left out.
 #[gpui::test]
 fn the_items_are_in_the_main_menu(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -86,8 +84,7 @@ fn the_items_are_in_the_main_menu(cx: &mut TestAppContext) {
     );
 }
 
-/// A Windows command in the main menu runs in the Windows menu it was read in, as one under
-/// "More options" does, and its submenu opens beside it.
+/// A Windows command in the main menu runs in the Windows menu it was read in, as one under "More options" does, and its submenu opens beside it.
 #[gpui::test]
 fn an_item_in_the_main_menu_runs(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -111,8 +108,7 @@ fn an_item_in_the_main_menu_runs(cx: &mut TestAppContext) {
 }
 
 /// While the items are read, empty rows as many as last time hold their place, the first saying
-/// what is being read; the rows above them don't move when the items come in, and what they came
-/// to is remembered for the next menu.
+/// what is being read; the rows above them don't move when the items come in, and what they came to is remembered for the next menu.
 #[gpui::test]
 fn empty_rows_hold_the_place_while_the_items_load(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -170,8 +166,7 @@ fn one_row_holds_the_place_the_first_time(cx: &mut TestAppContext) {
     *shell.menu_gate.lock() = None;
 }
 
-/// A command pinned to the top is there once, at the top: its row is not in the main menu's items
-/// as well.
+/// A command pinned to the top is there once, at the top: its row is not in the main menu's items as well.
 #[gpui::test]
 fn a_pinned_command_is_not_in_the_items_too(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -198,8 +193,7 @@ fn a_pinned_command_is_not_in_the_items_too(cx: &mut TestAppContext) {
     assert_eq!(count, 1, "{labels:?}");
 }
 
-/// The first menu with the items in it has a strip at the top saying they can be pinned; it is
-/// put away with "Got it", and the next menu doesn't have it.
+/// The first menu with the items in it has a strip at the top saying they can be pinned; it is put away with "Got it", and the next menu doesn't have it.
 #[gpui::test]
 fn the_strip_about_pins_shows_once(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -277,8 +271,7 @@ fn shift_right_click_shows_the_whole_windows_menu(cx: &mut TestAppContext) {
     assert!(labels.contains(&more_row()), "{labels:?}");
 }
 
-/// Shift+right-click also brings back the rows turned off in Settings › Context menu (#885): a
-/// plain right click leaves them out as before.
+/// Shift+right-click also brings back the rows turned off in Settings › Context menu (#885): a plain right click leaves them out as before.
 #[gpui::test]
 fn shift_right_click_shows_the_rows_turned_off(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -354,8 +347,7 @@ pub(super) fn at(rows: &[(String, bool)], text: &str) -> usize {
     found.unwrap_or_else(|| panic!("no {text:?} in {rows:?}"))
 }
 
-/// Opens the menu of row `ix` once with what the shell has now, and closes it: what it had is
-/// known then.
+/// Opens the menu of row `ix` once with what the shell has now, and closes it: what it had is known then.
 fn learn(view: &Entity<Explorer>, cx: &mut VisualTestContext, ix: usize) {
     right_click(view, cx, Some(ix));
     whole_in(view, cx);
@@ -603,8 +595,7 @@ pub(super) fn click_row(view: &Entity<Explorer>, cx: &mut VisualTestContext, ix:
     cx.run_until_parked();
 }
 
-/// A row that just came under the pointer can't be clicked for a moment: the click was meant for
-/// what was there before.
+/// A row that just came under the pointer can't be clicked for a moment: the click was meant for what was there before.
 #[gpui::test]
 fn a_click_on_a_row_that_just_came_does_nothing(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -667,8 +658,7 @@ fn an_item_only_some_files_have_is_not_shown_early(cx: &mut TestAppContext) {
     assert_eq!(shown, [false, false, false, true]);
 }
 
-/// A label that names the file (#325) is there without the name until it is read: another file's is
-/// never shown.
+/// A label that names the file (#325) is there without the name until it is read: another file's is never shown.
 #[gpui::test]
 fn a_files_name_in_a_label_is_not_shown_for_another(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -698,8 +688,7 @@ fn a_files_name_in_a_label_is_not_shown_for_another(cx: &mut TestAppContext) {
     assert_eq!(read.len(), early.len(), "{read:?}");
 }
 
-/// A submenu is there before it is read too: opened by then, it says it is loading, and has its
-/// rows once they come, without closing.
+/// A submenu is there before it is read too: opened by then, it says it is loading, and has its rows once they come, without closing.
 #[gpui::test]
 fn a_submenu_opened_before_it_is_read_fills(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -730,8 +719,7 @@ fn a_submenu_opened_before_it_is_read_fills(cx: &mut TestAppContext) {
     assert_eq!(shell.shell_invoked.lock()[0].1, 2);
 }
 
-/// With the switch off the same goes for "More options": opened before the items are read, it has
-/// them as they were the last time instead of "Loading…".
+/// With the switch off the same goes for "More options": opened before the items are read, it has them as they were the last time instead of "Loading…".
 #[gpui::test]
 fn more_options_opens_with_the_items_it_had(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

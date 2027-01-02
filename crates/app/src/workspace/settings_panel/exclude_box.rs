@@ -2,8 +2,7 @@
 //!
 //! The index knows every folder by name, so part of the name is enough: no file dialog, no path
 //! to know. A full path works too, also where the index doesn't reach (it isn't built yet). Each
-//! folder found has a button that leaves it out; Enter takes the first. It then joins the
-//! excluded ones below and the box is empty for the next.
+//! folder found has a button that leaves it out; Enter takes the first. It then joins the excluded ones below and the box is empty for the next.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -77,8 +76,7 @@ pub(super) fn exclude(st: &mut Settings, folder: &Path) {
 }
 
 /// What `typed` finds: the folder at that path if it is a full one, else folders by name from the
-/// index. Only what can be left out: not a drive (it has its switch), not on the network, not
-/// left out already. Background thread.
+/// index. Only what can be left out: not a drive (it has its switch), not on the network, not left out already. Background thread.
 fn find(
     typed: &str,
     fs: &dyn arke_core::Fs,

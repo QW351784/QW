@@ -1,7 +1,6 @@
 //! Arke's own desktop entry: the application menu shortcut (`applications/<id>.desktop` and its
 //! icons in the user's data folder) and start at login (`autostart/<id>.desktop` in the user's
-//! config folder), both as the XDG Desktop Entry, Icon Theme and Autostart specs have them. Plain
-//! files in the user's home, nothing system wide.
+//! config folder), both as the XDG Desktop Entry, Icon Theme and Autostart specs have them. Plain files in the user's home, nothing system wide.
 
 use std::fs;
 use std::io;
@@ -10,8 +9,7 @@ use std::path::{Path, PathBuf};
 use super::xdg;
 
 /// Arke's application id: the desktop file's name (without `.desktop`), its icon's name, the
-/// Wayland `app_id` and the X11 `WM_CLASS` of its windows, so the dock and the application menu
-/// match a window to its entry.
+/// Wayland `app_id` and the X11 `WM_CLASS` of its windows, so the dock and the application menu match a window to its entry.
 pub use super::APP_ID;
 
 /// The sizes of the icon installed, in pixels (square).
@@ -20,12 +18,10 @@ pub const ICON_SIZES: [u32; 3] = [48, 128, 256];
 /// Arke's name in the application menu, the same in every language.
 const NAME: &str = "Arke";
 
-/// The words of the entry in one language. The app hands them in from its locale files, one
-/// `Words` per language, the one without a `locale` first.
+/// The words of the entry in one language. The app hands them in from its locale files, one `Words` per language, the one without a `locale` first.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Words {
-    /// The locale suffix of the keys (`de` for `GenericName[de]`); empty for the keys without
-    /// one.
+    /// The locale suffix of the keys (`de` for `GenericName[de]`); empty for the keys without one.
     pub locale: String,
     /// What kind of program Arke is (`File Manager`).
     pub generic_name: String,
@@ -102,8 +98,7 @@ impl Homes {
 }
 
 /// What starts Arke: the AppImage when it runs from one (its mount point changes at every
-/// start), else the running program, without the ` (deleted)` the kernel appends to the path of
-/// a file an update replaced.
+/// start), else the running program, without the ` (deleted)` the kernel appends to the path of a file an update replaced.
 pub fn launcher() -> io::Result<PathBuf> {
     if let Some(image) = std::env::var_os("APPIMAGE").map(PathBuf::from)
         && image.is_absolute()
@@ -243,8 +238,7 @@ fn remove(path: &Path) -> io::Result<()> {
     }
 }
 
-/// Puts the menu entry for `exe` and `icons` (size in pixels, PNG file) under `homes`, in the
-/// languages of `words`, or takes them away.
+/// Puts the menu entry for `exe` and `icons` (size in pixels, PNG file) under `homes`, in the languages of `words`, or takes them away.
 pub fn write_menu_entry(
     homes: &Homes,
     on: bool,
@@ -266,8 +260,7 @@ pub fn write_menu_entry(
     write_atomic(&homes.menu_file(), menu_entry(exe, words)?.as_bytes())
 }
 
-/// Puts the start at login entry for `exe` under `homes`, in the languages of `words`, or takes
-/// it away.
+/// Puts the start at login entry for `exe` under `homes`, in the languages of `words`, or takes it away.
 pub fn write_autostart(homes: &Homes, on: bool, exe: &Path, words: &[Words]) -> io::Result<()> {
     if on {
         write_atomic(
@@ -513,8 +506,7 @@ mod tests {
 
     /// The other way the entry and its icons get there: `install.sh`, which tells the icon theme's
     /// cache about them, once there and once gone. A desktop that started earlier reads only the
-    /// cache, and showed a generic icon (#1704). Without a cache there is nothing to tell, and a
-    /// tool that fails doesn't fail the install.
+    /// cache, and showed a generic icon (#1704). Without a cache there is nothing to tell, and a tool that fails doesn't fail the install.
     #[test]
     fn the_installer_refreshes_an_icon_cache_that_is_there() {
         let dir = tempfile::tempdir().unwrap();

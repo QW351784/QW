@@ -1,10 +1,8 @@
-//! Things the log says once per run: the first time of each case, so a line that could repeat
-//! doesn't push older history out of the capped `arke.log`.
+//! Things the log says once per run: the first time of each case, so a line that could repeat doesn't push older history out of the capped `arke.log`.
 
 use parking_lot::Mutex;
 
-/// The most cases one [`Seen`] remembers. Past it every new case counts as seen, so a source of
-/// ever-new keys can't grow the set or fill the log.
+/// The most cases one [`Seen`] remembers. Past it every new case counts as seen, so a source of ever-new keys can't grow the set or fill the log.
 const MAX_CASES: usize = 64;
 
 /// The cases already logged in this run. Keep one in a `static` per kind of line.
@@ -16,8 +14,7 @@ impl Seen {
         Self(Mutex::new(Vec::new()))
     }
 
-    /// Whether `case` comes up for the first time: true once per case, false after that (and for
-    /// every new case once [`MAX_CASES`] are known).
+    /// Whether `case` comes up for the first time: true once per case, false after that (and for every new case once [`MAX_CASES`] are known).
     pub fn first(&self, case: &str) -> bool {
         let mut seen = self.0.lock();
         if seen.len() >= MAX_CASES || seen.iter().any(|known| known == case) {

@@ -7,8 +7,7 @@
 //!    converts names to the ANSI code page: names that don't fit are skipped by `-x` and crash
 //!    re-encoding, and older builds lack RAR5, xz and zstd. Used only when the DLL is missing.
 //!
-//! Either way the entries go through the same checks as zip and tar (safe paths, no overwrite,
-//! links skipped).
+//! Either way the entries go through the same checks as zip and tar (safe paths, no overwrite, links skipped).
 
 use super::contents::Each;
 use super::{

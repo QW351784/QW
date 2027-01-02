@@ -21,11 +21,9 @@ pub struct Entry {
     pub created: Option<SystemTime>,
     /// Windows `FILE_ATTRIBUTE_*` bits; 0 on other platforms.
     pub attributes: u32,
-    /// Unix `st_mode`, file type bits included, so a file whose permissions are all off still has
-    /// one; 0 where there is none (Windows, search results, archives).
+    /// Unix `st_mode`, file type bits included, so a file whose permissions are all off still has one; 0 where there is none (Windows, search results, archives).
     pub mode: u32,
-    /// Windows' sort key for the name, made when first needed ([`Self::collation`]). Whatever
-    /// builds an entry under another name starts this afresh.
+    /// Windows' sort key for the name, made when first needed ([`Self::collation`]). Whatever builds an entry under another name starts this afresh.
     pub(crate) collation: OnceLock<Arc<[u8]>>,
     /// The name File Explorer shows for a folder whose `desktop.ini` names it (#370), such as
     /// "文件" for Documents; it sorts, filters and jumps by that name. Paths use [`Self::name`].
@@ -64,8 +62,7 @@ pub enum EntryKind {
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-/// Process-wide hiding rules from settings: whether dot-prefixed names count as hidden,
-/// and whether protected system files are shown.
+/// Process-wide hiding rules from settings: whether dot-prefixed names count as hidden, and whether protected system files are shown.
 static DOT_HIDDEN: AtomicBool = AtomicBool::new(false);
 static SHOW_PROTECTED: AtomicBool = AtomicBool::new(false);
 /// Bumped whenever the rules change; cached listings filtered under old rules are stale.
@@ -107,11 +104,9 @@ const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
 pub enum CloudSync {
     /// A placeholder the sync client hasn't marked in sync: uploading, downloading or waiting.
     Syncing,
-    /// A plain file the sync client hasn't converted to a placeholder: not synced yet, or held
-    /// back by an error (name not allowed, too large, ...).
+    /// A plain file the sync client hasn't converted to a placeholder: not synced yet, or held back by an error (name not allowed, too large, ...).
     NotSynced,
-    /// A folder holding something online-only. Once opened it is a folder like any other by its
-    /// attributes, whatever is in it.
+    /// A folder holding something online-only. Once opened it is a folder like any other by its attributes, whatever is in it.
     OnlineOnly,
 }
 
@@ -133,8 +128,7 @@ pub enum CloudStatus {
 /// Sync states for one folder's items from attributes alone, before any per-item reads: plain
 /// files (no reparse point) count as not synced. Only meaningful inside a Cloud Files sync root,
 /// and only when the folder holds at least one placeholder; a folder without any is either fully
-/// outside the client's control or a provider without placeholders, and flagging every item there
-/// would be noise. System files (`desktop.ini`) are left alone.
+/// outside the client's control or a provider without placeholders, and flagging every item there would be noise. System files (`desktop.ini`) are left alone.
 pub fn unsynced_by_attributes(entries: &[Entry]) -> Vec<Arc<str>> {
     let placeholder = |e: &Entry| e.attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0;
     if !entries.iter().any(placeholder) {
@@ -172,8 +166,7 @@ impl Entry {
         }
     }
 
-    /// The name's place in File Explorer's name order (`collate.rs`), made the first time it's
-    /// asked for: the name shown, as there.
+    /// The name's place in File Explorer's name order (`collate.rs`), made the first time it's asked for: the name shown, as there.
     pub fn collation(&self) -> &[u8] {
         self.collation
             .get_or_init(|| crate::collate::key(self.shown_name()))
@@ -235,8 +228,7 @@ impl Entry {
         self
     }
 
-    /// Builds from a `std::fs::DirEntry`. On Windows `DirEntry::metadata()` reuses the
-    /// FindNextFileW data, so there is no extra syscall.
+    /// Builds from a `std::fs::DirEntry`. On Windows `DirEntry::metadata()` reuses the FindNextFileW data, so there is no extra syscall.
     pub fn from_dir_entry(entry: &std::fs::DirEntry) -> Option<Self> {
         let name = entry.file_name();
         let name = name.to_string_lossy();
@@ -244,8 +236,7 @@ impl Entry {
         Some(Self::from_metadata(&name, &meta, || entry.path()))
     }
 
-    /// Builds from metadata read without following links (`symlink_metadata`). `path` gives the
-    /// item's whole path; only a link's is asked for.
+    /// Builds from metadata read without following links (`symlink_metadata`). `path` gives the item's whole path; only a link's is asked for.
     pub(crate) fn from_metadata(
         name: &str,
         meta: &std::fs::Metadata,
@@ -312,8 +303,7 @@ impl Entry {
     }
 
     /// Whether this entry is shown only because hidden items are (see [`Self::concealed`]), so it
-    /// is drawn dimmed. Told by its own name: a nested tree row (see [`crate::tree`]) is named by
-    /// its path.
+    /// is drawn dimmed. Told by its own name: a nested tree row (see [`crate::tree`]) is named by its path.
     pub fn dimmed(&self) -> bool {
         self.counts_as_hidden(
             crate::tree::leaf(&self.name),
@@ -327,8 +317,7 @@ impl Entry {
     }
 
     /// Cloud placeholder (OneDrive Files On-Demand etc.): content is not local and
-    /// **reading it triggers a download**. Thumbnails, system icons and previews must not
-    /// touch it; only attributes from the listing are safe.
+    /// **reading it triggers a download**. Thumbnails, system icons and previews must not touch it; only attributes from the listing are safe.
     pub const fn is_cloud_placeholder(&self) -> bool {
         self.attributes
             & (FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS
@@ -338,8 +327,7 @@ impl Entry {
     }
 
     /// This entry as it will be once its cloud content is downloaded: the attributes that say it
-    /// is online-only taken away. For asking what it would show (a thumbnail of what kind) without
-    /// reading it (#1317).
+    /// is online-only taken away. For asking what it would show (a thumbnail of what kind) without reading it (#1317).
     #[must_use]
     pub fn as_downloaded(&self) -> Self {
         let mut local = self.clone();
@@ -355,8 +343,7 @@ impl Entry {
     }
 
     /// Whether this item might have a sync state worth reading per item: a local Cloud Files
-    /// placeholder (reparse point, content on disk). Online-only items never get a handle opened,
-    /// and system files are skipped.
+    /// placeholder (reparse point, content on disk). Online-only items never get a handle opened, and system files are skipped.
     pub const fn wants_sync_check(&self) -> bool {
         self.attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0
             && !self.is_cloud_placeholder()
@@ -386,14 +373,12 @@ impl Entry {
         })
     }
 
-    /// The Read-only, Hidden, System and Archive attributes as letters ("RHSA" order, like the
-    /// Attributes column in File Explorer); empty when none is set.
+    /// The Read-only, Hidden, System and Archive attributes as letters ("RHSA" order, like the Attributes column in File Explorer); empty when none is set.
     pub const fn attribute_letters(&self) -> &'static str {
         attribute_letters(self.attributes)
     }
 
-    /// What the Attributes column shows: the permissions as `ls -l` writes them (`rwxr-xr-x`)
-    /// where the entry has a Unix mode, else [`Self::attribute_letters`].
+    /// What the Attributes column shows: the permissions as `ls -l` writes them (`rwxr-xr-x`) where the entry has a Unix mode, else [`Self::attribute_letters`].
     pub fn attributes_shown(&self) -> &'static str {
         if self.mode == 0 {
             self.attribute_letters()
@@ -469,8 +454,7 @@ pub const fn attribute_letters(attributes: u32) -> &'static str {
     ATTRIBUTE_LETTERS[ix]
 }
 
-/// `rwxr-xr-x` for every permission and special bit combination, made at compile time, so the
-/// column and sorting by it allocate nothing.
+/// `rwxr-xr-x` for every permission and special bit combination, made at compile time, so the column and sorting by it allocate nothing.
 static PERMISSIONS: [[u8; 9]; 0o10000] = permission_table();
 
 #[expect(
@@ -545,8 +529,7 @@ fn is_dir_link(meta: &std::fs::Metadata, _path: impl FnOnce() -> PathBuf) -> boo
     attributes_of(meta) & FILE_ATTRIBUTE_DIRECTORY != 0
 }
 
-/// A symlink doesn't say what it points at, so the target is asked: a second stat, for links
-/// only. One that leads nowhere (or can't be followed) is no folder.
+/// A symlink doesn't say what it points at, so the target is asked: a second stat, for links only. One that leads nowhere (or can't be followed) is no folder.
 #[cfg(not(windows))]
 fn is_dir_link(_meta: &std::fs::Metadata, path: impl FnOnce() -> PathBuf) -> bool {
     std::fs::metadata(path()).is_ok_and(|target| target.is_dir())
@@ -579,8 +562,7 @@ mod tests {
         assert_eq!(e.extension(), "txt");
     }
 
-    /// The sort key is the name in lowercase, whatever its script, and the name itself (not a
-    /// copy) when there is nothing to change.
+    /// The sort key is the name in lowercase, whatever its script, and the name itself (not a copy) when there is nothing to change.
     #[test]
     fn the_sort_key_is_the_name_in_lowercase() {
         for name in [
@@ -616,8 +598,7 @@ mod tests {
         assert_eq!(permissions(0o041_776), "rwxrwxrwT");
     }
 
-    /// The column shows permissions where there is a mode, even all off, and attribute letters
-    /// where there isn't.
+    /// The column shows permissions where there is a mode, even all off, and attribute letters where there isn't.
     #[test]
     fn the_attributes_column_shows_permissions_where_there_is_a_mode() {
         let file = Entry::new("a", EntryKind::File, 1, None, 0x1);
@@ -645,8 +626,7 @@ mod tests {
         assert_eq!(entry.attributes_shown(), "rw-r-----");
     }
 
-    /// A symlink to a folder is a folder, listed or stat'ed, as on Windows (#1703); one to a file,
-    /// or to nothing, is not.
+    /// A symlink to a folder is a folder, listed or stat'ed, as on Windows (#1703); one to a file, or to nothing, is not.
     #[cfg(unix)]
     #[test]
     fn a_symlink_to_a_folder_is_a_folder() {
@@ -705,8 +685,7 @@ mod tests {
         );
         let system_only = Entry::new("s.dll", EntryKind::File, 1, None, FILE_ATTRIBUTE_SYSTEM);
         let dot = Entry::new(".git", EntryKind::Dir, 0, None, 0);
-        // Args: (show hidden, dot counts as hidden, show protected).
-        // Default: only items with the Hidden attribute are hidden.
+        // Args: (show hidden, dot counts as hidden, show protected). Default: only items with the Hidden attribute are hidden.
         assert!(!plain.concealed_with(false, false, false));
         assert!(hidden.concealed_with(false, false, false));
         assert!(protected.concealed_with(false, false, false));

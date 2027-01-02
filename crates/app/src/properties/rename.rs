@@ -1,7 +1,6 @@
 //! Renaming the item in the window, by the same steps as in the list: a new extension is asked
 //! about first, the rename runs as the list's does, tabs and favorites follow it, and one refused
-//! for lack of permission is offered as administrator (#586). What there is to ask is asked in
-//! this window, in a dialog with the list's words and keys.
+//! for lack of permission is offered as administrator (#586). What there is to ask is asked in this window, in a dialog with the list's words and keys.
 
 use arke_core::filetype::{FileKind, file_kind};
 use gpui::{
@@ -45,8 +44,7 @@ struct RenameAsk {
 enum About {
     /// Its name has another extension.
     Extension,
-    /// It was refused for lack of permission: run it as administrator? `waiting`: the system's
-    /// prompt is up.
+    /// It was refused for lack of permission: run it as administrator? `waiting`: the system's prompt is up.
     Admin { kind: FileKind, waiting: bool },
 }
 
@@ -144,8 +142,7 @@ impl Properties {
             Ok(OpOutcome::Done) => {
                 self.name_error = None;
                 let to = path.with_file_name(new_name);
-                // Tabs showing the folder (or one under it) follow it (#690), and so do the
-                // favorites.
+                // Tabs showing the folder (or one under it) follow it (#690), and so do the favorites.
                 crate::workspace::follow_own_renames(&[(path.clone(), to.clone())], cx);
                 self.renamed(to, new_name);
                 if let Some(undo) = end.undo {
@@ -176,8 +173,7 @@ impl Properties {
         }
     }
 
-    /// Yes: rename with the new extension, or as administrator, with the question up until the
-    /// system's prompt is answered.
+    /// Yes: rename with the new extension, or as administrator, with the question up until the system's prompt is answered.
     fn rename_yes(&mut self, window: &Window, cx: &mut Context<Self>) {
         let Some(ask) = &mut self.rename.ask else {
             return;
@@ -227,8 +223,7 @@ impl Properties {
         }
     }
 
-    /// The question takes the keyboard the first time it is drawn; once it is gone the window has
-    /// it again.
+    /// The question takes the keyboard the first time it is drawn; once it is gone the window has it again.
     pub(super) fn sync_rename_keys(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(ask) = &self.rename.ask {
             if !std::mem::replace(&mut self.rename.has_keys, true) {

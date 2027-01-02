@@ -6,8 +6,7 @@
 //! control program whose stream waits for its network) can't hold the copy: the worker stops
 //! waiting, and once the source has been slow or reads have grown, Cancel also interrupts the
 //! call (`CoCancelCall`, which ends a call into another process or apartment on the caller's
-//! side). The thread then ends by itself once its call returns, and releases what it holds
-//! there.
+//! side). The thread then ends by itself once its call returns, and releases what it holds there.
 //!
 //! Streams are read a little at a time at first and in bigger pieces while the source keeps up
 //! ([`ChunkSize`]), and one read ahead of the writing, so local sources (zip folders, Outlook)
@@ -19,8 +18,7 @@
 //! answer that thread while saying any thread may call them: Splashtop's virtual files fail with
 //! `RPC_E_WRONG_THREAD` anywhere else (#1324). So for a paste, the thread first checks that it
 //! can call the source ([`reach`]). When it can't, it hands the source back, and the paste's
-//! thread calls the source itself ([`Link::here`]) while the files are written on another, which
-//! still watches Cancel.
+//! thread calls the source itself ([`Link::here`]) while the files are written on another, which still watches Cancel.
 
 use std::os::windows::io::AsRawHandle as _;
 use std::path::{Path, PathBuf};
@@ -46,11 +44,9 @@ use super::{
     current_thread, listed_files, query, registered, write_storage,
 };
 
-/// The first read asked of a stream. NetEase UU Remote answers reads this big, where a 1 MiB
-/// read never came back (#456).
+/// The first read asked of a stream. NetEase UU Remote answers reads this big, where a 1 MiB read never came back (#456).
 pub(super) const FIRST_CHUNK: usize = 64 << 10;
-/// Reads asked before the first answer comes back: the next piece is read while the last one
-/// is written.
+/// Reads asked before the first answer comes back: the next piece is read while the last one is written.
 pub(super) const AHEAD: usize = 2;
 /// A read at least this fast (bytes a second) keeps up: the source has the data at hand.
 const KEEPING_UP: u128 = 64 << 20;
@@ -63,8 +59,7 @@ const POLL_MS: u32 = 50;
 /// How long a cancelled copy waits for the thread to let go before leaving it behind.
 const GRACE: Duration = Duration::from_millis(500);
 /// A read this slow makes the thread's later calls cancellable. Not from the start: Windows makes
-/// cancellable calls into other processes on the same computer slower (File Explorer's zip
-/// folders, Outlook), which only matters next to fast reads.
+/// cancellable calls into other processes on the same computer slower (File Explorer's zip folders, Outlook), which only matters next to fast reads.
 const CANCELLABLE_AFTER: Duration = Duration::from_millis(50);
 /// A read bigger than [`FIRST_CHUNK`] that takes this long is given up on: the source may never
 /// answer reads that big (#456). Well above [`SLOW`], so a source that is only slow isn't.
@@ -227,22 +222,19 @@ impl Signal {
     }
 
     fn set(&self) {
-        // Ignored: a set that fails only leaves the waiter to its POLL_MS timeout.
-        // SAFETY: the event lives as long as this.
+        // Ignored: a set that fails only leaves the waiter to its POLL_MS timeout. SAFETY: the event lives as long as this.
         let _ = unsafe { SetEvent(*self.0) };
     }
 
     /// Waits until set, at most `ms` milliseconds. On a single-threaded apartment, COM calls
-    /// into it are handled meanwhile: the source's objects may live there (a paste reads the
-    /// clipboard on one), and the source's thread may be calling them.
+    /// into it are handled meanwhile: the source's objects may live there (a paste reads the clipboard on one), and the source's thread may be calling them.
     fn wait(&self, ms: u32) {
         // SAFETY: waits on a live handle.
         let waited = unsafe { CoWaitForMultipleHandles(0, ms, &[*self.0]) };
         if let Err(e) = waited
             && e.code() != RPC_S_CALLPENDING
         {
-            // COM isn't set up on this thread: a plain wait. Its result is ignored: callers look
-            // again after it, whether it was set or timed out.
+            // COM isn't set up on this thread: a plain wait. Its result is ignored: callers look again after it, whether it was set or timed out.
             // SAFETY: waits on a live handle.
             let _ = unsafe { WaitForSingleObject(*self.0, ms) };
         }
@@ -265,8 +257,7 @@ struct Shared {
 }
 
 impl Shared {
-    /// For a source called by a thread of the link's own, or by the thread that took the drop
-    /// (`owner`).
+    /// For a source called by a thread of the link's own, or by the thread that took the drop (`owner`).
     fn new(owner: bool) -> std::io::Result<Self> {
         Ok(Self {
             signal: Signal::new()?,
@@ -310,8 +301,7 @@ enum Caller {
 
 impl Link {
     /// Starts the thread, which takes `source` (and its items' contents) over. With `check`, it
-    /// first makes sure it can call the source, and hands it back if it can't
-    /// ([`Link::reached`]).
+    /// first makes sure it can call the source, and hands it back if it can't ([`Link::reached`]).
     pub(super) fn start(
         items: Vec<Item>,
         format: u16,
@@ -390,8 +380,7 @@ impl Link {
     }
 
     /// Whether the thread can call the source, once it has made sure (started with `check`;
-    /// `None` without). `Some` hands the source back: only the thread that took the drop can
-    /// call it, and the link's thread is ending.
+    /// `None` without). `Some` hands the source back: only the thread that took the drop can call it, and the link's thread is ending.
     pub(super) fn reached(&self, cancel: &AtomicBool) -> Result<Option<Source>, Stop> {
         match &self.reached {
             Some(reached) => self.wait_for(reached, cancel),
@@ -404,8 +393,7 @@ impl Link {
         self.wait_for(&self.answers, cancel)
     }
 
-    /// The next message from the source's thread on `from`. Cancel ends the wait, and interrupts
-    /// the call the thread is making.
+    /// The next message from the source's thread on `from`. Cancel ends the wait, and interrupts the call the thread is making.
     fn wait_for<T>(&self, from: &flume::Receiver<T>, cancel: &AtomicBool) -> Result<T, Stop> {
         loop {
             match from.try_recv() {
@@ -424,8 +412,7 @@ impl Link {
 
     /// Gives up on a read bigger than [`FIRST_CHUNK`] that hasn't come back within
     /// [`RECOVER_AFTER`]: a source may hang on reads bigger than it can carry (#456). The call
-    /// is cancelled (bigger reads are always cancellable), and the thread reads on from where it
-    /// started, [`FIRST_CHUNK`] at a time.
+    /// is cancelled (bigger reads are always cancellable), and the thread reads on from where it started, [`FIRST_CHUNK`] at a time.
     fn watch(&self) {
         if self.finished() {
             return;
@@ -444,8 +431,7 @@ impl Link {
     }
 
     /// Stops the thread's work: what is still asked isn't done, and a call into another
-    /// process or apartment returns now (`RPC_E_CALL_CANCELED`). A call into an object of its
-    /// own apartment can't be interrupted; the worker leaves it running.
+    /// process or apartment returns now (`RPC_E_CALL_CANCELED`). A call into an object of its own apartment can't be interrupted; the worker leaves it running.
     fn interrupt(&self) {
         self.shared.stop.store(true, Ordering::Relaxed);
         if !self.finished() {
@@ -501,8 +487,7 @@ pub(super) struct Serving {
 
 impl Serving {
     /// Answers the link's asks on this thread until it lets go, then releases everything here.
-    /// Takes as long as the source's last call: Cancel interrupts a call into another process
-    /// or apartment, but not one into an object of this thread's.
+    /// Takes as long as the source's last call: Cancel interrupts a call into another process or apartment, but not one into an object of this thread's.
     pub(super) fn run(self, items: Vec<Item>, format: u16, source: Source) {
         serve(
             items,
@@ -517,8 +502,7 @@ impl Serving {
 }
 
 /// Cancels the call thread `id` is making into another process or apartment, if any. Callers
-/// name the source thread while its handle is held open, or while it serves the link (see
-/// [`Link`]), so the id is no other thread's.
+/// name the source thread while its handle is held open, or while it serves the link (see [`Link`]), so the id is no other thread's.
 fn cancel_call(id: u32) {
     // Ignored: it fails when the thread isn't calling out, and then there is nothing to cancel.
     // SAFETY: plain call; fails harmlessly when the thread isn't calling out.
@@ -529,8 +513,7 @@ fn cancel_call(id: u32) {
 
 /// Which thread [`serve`] runs on.
 enum Mode {
-    /// The link's own. With a sender, it first makes sure it can call the source ([`reach`]),
-    /// says so, and hands the source back if it can't.
+    /// The link's own. With a sender, it first makes sure it can call the source ([`reach`]), says so, and hands the source back if it can't.
     Spawned(Option<flume::Sender<Option<Source>>>),
     /// The thread that took the drop ([`Link::here`]).
     Owner,
@@ -557,10 +540,8 @@ fn serve(
         if let Some(source) = source {
             let mut server = Server::new(items, format, source);
             if owner {
-                // The thread that took the drop can't be left behind when the source stops
-                // answering, so Cancel has to be able to interrupt its calls from the first. What
-                // that costs (calls into other processes made slower) only goes to sources no
-                // other thread can call.
+                // The thread that took the drop can't be left behind when the source stops answering, so Cancel has to be able to interrupt its calls from the first. What
+                // that costs (calls into other processes made slower) only goes to sources no other thread can call.
                 server.cancellable = enable_cancellation();
             }
             while let Some(ask) = next_ask(asks, shared) {
@@ -573,8 +554,7 @@ fn serve(
             let cancellable = server.cancellable;
             drop(server);
             if cancellable {
-                // Ignored: nothing depends on it; the thread ends right after, or (the one that
-                // took the drop) makes no more calls that would be cancelled.
+                // Ignored: nothing depends on it; the thread ends right after, or (the one that took the drop) makes no more calls that would be cancelled.
                 // SAFETY: pairs with `enable_cancellation`, on this thread.
                 let _ = unsafe { CoDisableCallCancellation(None) };
             }
@@ -584,8 +564,7 @@ fn serve(
     shared.signal.set();
 }
 
-/// Makes sure this thread can call the source ([`reach`]) and tells the link: `Some(source)`
-/// back here if it can, else `None`, the source handed to the link.
+/// Makes sure this thread can call the source ([`reach`]) and tells the link: `Some(source)` back here if it can, else `None`, the source handed to the link.
 fn checked(
     source: Source,
     tell: &flume::Sender<Option<Source>>,
@@ -657,8 +636,7 @@ fn reach(source: &Source) -> windows::core::Result<()> {
     }
 }
 
-/// The next ask; `None` once the link lets go. The thread that took the drop waits for it
-/// handling messages, as its single-threaded apartment must.
+/// The next ask; `None` once the link lets go. The thread that took the drop waits for it handling messages, as its single-threaded apartment must.
 fn next_ask(asks: &flume::Receiver<Ask>, shared: &Shared) -> Option<Ask> {
     let Some(asked) = &shared.asked else {
         return asks.recv().ok();
@@ -672,8 +650,7 @@ fn next_ask(asks: &flume::Receiver<Ask>, shared: &Shared) -> Option<Ask> {
     }
 }
 
-/// The source's side, on its own thread. Fields drop in order: the open item first, and a drop
-/// that finishes later is ended before its data object goes.
+/// The source's side, on its own thread. Fields drop in order: the open item first, and a drop that finishes later is ended before its data object goes.
 struct Server {
     /// The item being read or saved.
     open: Option<Contents>,
@@ -817,8 +794,7 @@ impl Server {
                 Err(hr)
             };
             if let Err(e) = back {
-                // Where the stream is can't be known: the item fails, and what is still asked
-                // of it with it.
+                // Where the stream is can't be known: the item fails, and what is still asked of it with it.
                 self.open = None;
                 return ReadDone::none(buffer, asked, e);
             }

@@ -235,8 +235,7 @@ fn score_folded(n: &str, q: &str, initials: bool) -> Option<i32> {
         }
     }
     // A query typed with spaces still finds a name written as one word (issue 2395).
-    // The spaces go out of the query and the name loses its separators. The match must start
-    // where a word of the name starts so it stays below every older match.
+    // The spaces go out of the query and the name loses its separators. The match must start where a word of the name starts so it stays below every older match.
     if q.chars().any(char::is_whitespace) {
         let want: Vec<char> = q.chars().filter(|c| !c.is_whitespace()).collect();
         if want.len() >= 2 {
@@ -311,8 +310,7 @@ fn origin_bonus(origin: Origin, is_dir: bool, mode: JumpMode) -> i32 {
 }
 
 /// Merges local candidates (open windows, bookmarks, recent folders) with indexed disk hits for
-/// `raw_query`. Pure. Returns the typed-path candidate (`None` if not a path) and at most
-/// [`MAX_ROWS`] rows.
+/// `raw_query`. Pure. Returns the typed-path candidate (`None` if not a path) and at most [`MAX_ROWS`] rows.
 pub fn merge_rows(
     mode: JumpMode,
     current_dir: Option<&Path>,

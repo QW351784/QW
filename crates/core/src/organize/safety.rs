@@ -1,13 +1,11 @@
 //! What the organizer must never touch: files still being written, hidden and system files,
-//! the app's own files, and folders that may not be watched at all.
-//! Ported from RustyFiles `rf-core/organize/safety.rs` (MIT).
+//! the app's own files, and folders that may not be watched at all. Ported from RustyFiles `rf-core/organize/safety.rs` (MIT).
 
 use std::path::{Path, PathBuf};
 
 use super::rule::{ext_of, fold_case, is_absolute};
 
-/// Extensions of files a browser, a torrent client or an editor is still writing (or keeps as a
-/// lock / swap file). A rule never moves them, whatever it says.
+/// Extensions of files a browser, a torrent client or an editor is still writing (or keeps as a lock / swap file). A rule never moves them, whatever it says.
 pub const PARTIAL_EXTS: &[&str] = &[
     "crdownload",
     "part",
@@ -28,8 +26,7 @@ pub const PARTIAL_EXTS: &[&str] = &[
     "swp",
 ];
 
-/// A file that is not finished: a partial download by its extension, or an office / editor lock
-/// file by its name.
+/// A file that is not finished: a partial download by its extension, or an office / editor lock file by its name.
 pub fn is_partial_download(name: &str) -> bool {
     let lower = name.to_lowercase();
     if lower.starts_with("~$") || lower.starts_with(".~lock.") {
@@ -39,8 +36,7 @@ pub fn is_partial_download(name: &str) -> bool {
     PARTIAL_EXTS.contains(&ext)
 }
 
-/// A path as text for comparing: backslashes, no `\\?\` prefix, no trailing separator (except
-/// of a drive root), case and Turkish i-letters folded.
+/// A path as text for comparing: backslashes, no `\\?\` prefix, no trailing separator (except of a drive root), case and Turkish i-letters folded.
 pub fn norm(p: &Path) -> String {
     let mut s = p.to_string_lossy().replace('/', "\\");
     if let Some(r) = s.strip_prefix(r"\\?\UNC\") {
@@ -133,8 +129,7 @@ pub struct ProtectedPaths {
     pub app_data: Vec<PathBuf>,
     /// The settings folder and the data folder.
     pub app_dirs: Vec<PathBuf>,
-    /// Single files of the app (the program itself). Only the file is the app's: a folder that
-    /// happens to hold a portable copy (Downloads) may still be organized.
+    /// Single files of the app (the program itself). Only the file is the app's: a folder that happens to hold a portable copy (Downloads) may still be organized.
     pub app_files: Vec<PathBuf>,
 }
 
@@ -175,8 +170,7 @@ impl ProtectedPaths {
         }
     }
 
-    /// May `folder` be watched? `subfolders`: the rule also takes the folders below it, so a
-    /// folder that has a protected place somewhere below it is refused too.
+    /// May `folder` be watched? `subfolders`: the rule also takes the folders below it, so a folder that has a protected place somewhere below it is refused too.
     pub fn refuse(&self, folder: &Path, subfolders: bool) -> Option<Refusal> {
         if !is_absolute(folder) {
             return Some(Refusal::NotAbsolute);
@@ -227,8 +221,7 @@ impl ProtectedPaths {
     }
 
     /// May files be put into `dir`? Not into the Windows folder, Program Files, AppData or the
-    /// app's own folders: files sent there vanish from the user's sight (and the organizer
-    /// itself would call them the app's files and never look at them again).
+    /// app's own folders: files sent there vanish from the user's sight (and the organizer itself would call them the app's files and never look at them again).
     pub fn refuse_dest(&self, dir: &Path) -> Option<Refusal> {
         let f = norm(dir);
         let hit = |places: &[PathBuf], r: Refusal| -> Option<Refusal> {

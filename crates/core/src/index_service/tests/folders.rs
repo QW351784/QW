@@ -19,8 +19,7 @@ fn items(svc: &IndexService) -> Option<usize> {
 
 /// A search may take a folder's items from the index only while the index is known to be
 /// current: walked in this run with the watcher working. Not once the watcher lost events
-/// (until a rewalk after watching again), and not for a saved index loaded at startup
-/// before the rewalk that catches up on changes made meanwhile.
+/// (until a rewalk after watching again), and not for a saved index loaded at startup before the rewalk that catches up on changes made meanwhile.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn items_come_from_the_index_only_while_it_is_current() {
@@ -56,8 +55,7 @@ fn items_come_from_the_index_only_while_it_is_current() {
     drop(svc);
 }
 
-/// An index cut off at the item limit never stands in for a walk: folders it didn't get to
-/// would look empty.
+/// An index cut off at the item limit never stands in for a walk: folders it didn't get to would look empty.
 #[test]
 fn a_truncated_index_is_not_used_for_items() {
     let svc = IndexService::start(
@@ -73,8 +71,7 @@ fn a_truncated_index_is_not_used_for_items() {
 }
 
 /// Below a local drive the index stands in for a search's walk too (#563): the search lists
-/// only the folders the index doesn't enter and finds what a walk finds. Once the index
-/// isn't known to be current, the search walks, and still finds it all.
+/// only the folders the index doesn't enter and finds what a walk finds. Once the index isn't known to be current, the search walks, and still finds it all.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_search_below_a_local_drive_takes_the_index() {
@@ -183,8 +180,7 @@ fn folder_sizes_come_from_the_index_only_when_journaled_and_live() {
 
 /// The service lists other people's profile folders without contents, so an index built from
 /// its listing has nothing in them: a count of the profiles folder walks them (`Default` can
-/// be read, Bob's can't: "at least"), one inside them is walked instead. An index built by a
-/// walk has what could be read already and counts it once.
+/// be read, Bob's can't: "at least"), one inside them is walked instead. An index built by a walk has what could be read already and counts it once.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn hidden_profiles_count_from_the_index() {
@@ -358,8 +354,7 @@ fn usage_below_walks_skipped_folders_together_and_reports() {
 /// Built from the service's listing, the index counts the build folders it skips: a whole
 /// drive is counted without walking anything, the same as walking it. One that changes after
 /// the build is walked when counted (so the change counts) and that walk stands in from then
-/// on, until it changes again; a restart that resumes from a checkpoint still knows it
-/// changed.
+/// on, until it changes again; a restart that resumes from a checkpoint still knows it changed.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn skipped_build_folders_count_from_the_listing_and_follow_changes() {
@@ -450,8 +445,7 @@ fn skipped_build_folders_count_from_the_listing_and_follow_changes() {
         });
         assert!(dir.join("index.checkpoint").exists());
     }
-    // Closed, the journal wraps: the next start resumes from the checkpoint, which says
-    // target changed after the build (its walk wasn't kept).
+    // Closed, the journal wraps: the next start resumes from the checkpoint, which says target changed after the build (its walk wasn't kept).
     journal.forget_all();
     let svc = IndexService::start(Arc::clone(&fs) as Arc<dyn Fs>, options(), || {});
     wait("resumed", || ready(&svc) && svc.status().live);

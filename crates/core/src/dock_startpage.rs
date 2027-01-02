@@ -370,8 +370,7 @@ pub enum Spot {
 /// The cursor after an arrow or page key. `page` is the page the grid shows, `per_page` and `pins` as in [`home_layout`], `recs` the
 /// recommended entries drawn. No cursor yet: Down, Right and Page Down land on the first thing there is. The ends hold (no wrapping).
 /// Down from the grid's bottom row goes on to the recommended entries, Up from their first row goes back to the grid's bottom row;
-/// Page Down and Page Up turn the grid's pages; Left and Right run along the pins page after page, and between the two columns of
-/// the recommended entries.
+/// Page Down and Page Up turn the grid's pages; Left and Right run along the pins page after page, and between the two columns of the recommended entries.
 pub fn step_home(
     cur: Option<Spot>,
     mv: Move,
@@ -995,8 +994,7 @@ mod tests {
     }
 
     /// Settings' size of the panel (`dims`): the width goes by whole columns, a taller panel shows more rows when the pins need them,
-    /// and 100 % answers as the panel always did.
-    /// Issue 5446: a few px too many are taken from the tiles; the columns and the height stay, and there is a floor.
+    /// and 100 % answers as the panel always did. Issue 5446: a few px too many are taken from the tiles; the columns and the height stay, and there is a floor.
     #[test]
     fn a_panel_a_little_too_wide_narrows_its_tiles_and_keeps_its_columns() {
         for p in SIZE_CHOICES {

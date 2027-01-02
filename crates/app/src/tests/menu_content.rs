@@ -1,7 +1,6 @@
 //! GPUI tests for what the context menu holds: Windows' rows Arke has its own of (#702, #735),
 //! "New" from the file types Windows registers (#735), packaged apps' commands the classic menu
-//! leaves out (#809), blocked ones (#731), the access keys of "New" (M-1), Shift+F10 (M-3) and
-//! Delete with the menu open.
+//! leaves out (#809), blocked ones (#731), the access keys of "New" (M-1), Shift+F10 (M-3) and Delete with the menu open.
 
 use super::*;
 use crate::explorer::MenuEntryForTest as E;
@@ -100,8 +99,7 @@ fn count(rows: &[String], label: &str) -> usize {
 
 /// #702, #735: under "More options", Windows' Open in Terminal goes from a folder's menu (Arke
 /// has its own), also when it comes as a packaged command read on its own (#809), and so does
-/// Windows' "New". Windows' "Open with" goes from a file's menu, which has Arke's "Open with"
-/// submenu (#821), and stays elsewhere.
+/// Windows' "New". Windows' "Open with" goes from a file's menu, which has Arke's "Open with" submenu (#821), and stays elsewhere.
 #[gpui::test]
 fn windows_rows_arke_has_leave_more_options(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -163,8 +161,7 @@ fn windows_rows_arke_has_leave_more_options(cx: &mut TestAppContext) {
     assert_eq!(count(&rows, "Open in Terminal"), 1, "{rows:?}");
 }
 
-/// What the fake registry has for "New": a zip's bytes, Word's template, the text document, and
-/// the shortcut's wizard.
+/// What the fake registry has for "New": a zip's bytes, Word's template, the text document, and the shortcut's wizard.
 fn registered() -> NewTypes {
     let kind = |ext: &str, label: &str, fill: NewFill| NewType {
         ext: ext.into(),
@@ -278,8 +275,7 @@ fn new_lists_the_file_types_windows_registers(cx: &mut TestAppContext) {
     assert_eq!(shell.new_types_read.load(Ordering::Relaxed), 1);
 }
 
-/// M-1: in a folder's "New", F makes a folder and S a shortcut, as in File Explorer; W opens
-/// "New".
+/// M-1: in a folder's "New", F makes a folder and S a shortcut, as in File Explorer; W opens "New".
 #[gpui::test]
 fn new_takes_file_explorers_letters(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -376,8 +372,7 @@ fn delete_does_nothing_while_the_menu_is_open(cx: &mut TestAppContext) {
 /// `.txt`) comes under "More options" once, beside the whole menu, and runs in its own menu; one
 /// the classic menu has too (Terminal) isn't doubled; one registered only for every file (`*`)
 /// isn't read on its own when the classic menu brings it, so the menu costs no more, and comes
-/// once when it doesn't (Bitdefender's); one blocked for File Explorer (Copilot) is neither read
-/// nor shown, from either source.
+/// once when it doesn't (Bitdefender's); one blocked for File Explorer (Copilot) is neither read nor shown, from either source.
 #[gpui::test]
 fn packaged_commands_come_once_and_blocked_ones_stay_out(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

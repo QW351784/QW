@@ -1,8 +1,7 @@
 //! The order of the dock's own pins, written from a drag of an icon (`dock/reorder.rs` in the app decides what a drop means; this is the
 //! file's side of it). The pins the island shows are the file's pins whose program still exists, in the file's order; a pin whose
 //! program is gone stays in the file and out of the island. A reorder must therefore never lose those hidden pins or move them about:
-//! the places in the file that the shown pins held are filled again with the shown pins in their new order, and everything else stays
-//! where it was.
+//! the places in the file that the shown pins held are filled again with the shown pins in their new order, and everything else stays where it was.
 //!
 //! BY POSITION, NOT BY IDENTITY. The island's pinned items are one per pin of the list it read, in that order, so the n-th pinned item
 //! is the n-th shown pin of the file. A drop is therefore told as positions ([`Placed::Existing`]), never as apps looked up again with

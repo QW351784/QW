@@ -48,8 +48,7 @@ pub(crate) struct Grouping {
     pub(crate) on: bool,
     /// The column the groups follow; `None` follows the sort's own column, as grouping always did.
     pub(crate) by: Option<SortColumn>,
-    /// Folders form a group of their own, by name or a date too, where they would otherwise go
-    /// into the group of their letter or date (#995, #1814, #286).
+    /// Folders form a group of their own, by name or a date too, where they would otherwise go into the group of their letter or date (#995, #1814, #286).
     pub(crate) folders_own: bool,
 }
 
@@ -57,8 +56,7 @@ impl Grouping {
     /// Whether `folders_own` changes anything in a list sorted by `sort` and grouped this way, for
     /// the choice to be offered: where folders would go into the groups. By another column they
     /// form a group anyway, so it only counts while they are mixed with files: by the sort's own
-    /// column they then stand among the files, and by another one their group comes first, where a
-    /// descending sort would put it last.
+    /// column they then stand among the files, and by another one their group comes first, where a descending sort would put it last.
     pub(crate) fn folders_own_counts(self, sort: &SortSpec) -> bool {
         let column = self.by.unwrap_or(sort.column);
         self.on
@@ -71,8 +69,7 @@ impl Grouping {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Row {
     /// Section header: label, first item, item count, and the items it covers (more than the
-    /// count when expanded folders list their items under themselves). `collapsed`: the items
-    /// get no rows.
+    /// count when expanded folders list their items under themselves). `collapsed`: the items get no rows.
     Header {
         label: SharedString,
         start: usize,
@@ -86,8 +83,7 @@ pub(crate) enum Row {
 
 /// The list a layout was built for. Held weakly: while it is, the list can't be changed in place
 /// (`Arc::make_mut` moves it out, as a rename does in `DirModel::apply_delta`) nor its memory
-/// handed to a new list, so the same address always means the same items (#335: the sections of
-/// the list before a rename were drawn over the list after it).
+/// handed to a new list, so the same address always means the same items (#335: the sections of the list before a rename were drawn over the list after it).
 #[derive(Clone)]
 pub(crate) struct ListOf(std::sync::Weak<Vec<Entry>>);
 
@@ -202,8 +198,7 @@ pub(crate) const TILE_SLOTS: usize = 5;
 /// How tall one slot of the grouped grid is, for tiles `tile_h` tall: a fifth of the tile, in
 /// whole pixels. The list lays its slots out at whole-pixel heights; a fraction here (a tile 245
 /// px tall at 125%, 61.25 px a slot) made a marquee's box drift up from what it covered, by a
-/// quarter pixel a slot, a row and more far down a long folder (#1182). Drawing, the list and the
-/// marquee all go by this.
+/// quarter pixel a slot, a row and more far down a long folder (#1182). Drawing, the list and the marquee all go by this.
 pub(crate) fn slot_height(tile_h: gpui::Pixels) -> gpui::Pixels {
     (tile_h / TILE_SLOTS as f32).floor().max(gpui::px(1.))
 }
@@ -408,8 +403,7 @@ fn date_group(t: Option<SystemTime>, today: Today) -> String {
     t!(key).into_owned()
 }
 
-/// Size section, using the same buckets as Windows (the order the list is grouped in,
-/// [`arke_core::size_bucket`]).
+/// Size section, using the same buckets as Windows (the order the list is grouped in, [`arke_core::size_bucket`]).
 fn size_group(entry: &Entry) -> String {
     let key = match arke_core::size_bucket(entry.size) {
         0 => "group.size_empty",
@@ -423,8 +417,7 @@ fn size_group(entry: &Entry) -> String {
     t!(key).into_owned()
 }
 
-/// Name section: first ASCII letter, with one section for digits and one for everything else
-/// ([`arke_core::name_bucket`]).
+/// Name section: first ASCII letter, with one section for digits and one for everything else ([`arke_core::name_bucket`]).
 fn name_group(entry: &Entry) -> String {
     match arke_core::name_bucket(&entry.name) {
         0 => "0–9".into(),
@@ -528,8 +521,7 @@ impl Explorer {
     /// What the sections are made from, as the list was sorted: the column they follow, the day
     /// dates are counted from, and whether folders form a section of their own. Sorted into
     /// groups (#402, #1403) or into date sections (#286, folders go into them then),
-    /// the day it was sorted for: labels from that same day keep the sections whole until it is
-    /// sorted again. Otherwise today.
+    /// the day it was sorted for: labels from that same day keep the sections whole until it is sorted again. Otherwise today.
     fn section_basis(&self) -> Option<(SortColumn, Today, bool)> {
         let sorted = self.model.as_ref()?.sorted_by;
         Some(if let Some(group) = sorted.group {
@@ -554,8 +546,7 @@ impl Explorer {
             && !self.columns_active()
     }
 
-    /// Grouped grid layout, or `None` when not grouping. Not grouped but with "Similar results" to
-    /// draw, the same layout without sections.
+    /// Grouped grid layout, or `None` when not grouping. Not grouped but with "Similar results" to draw, the same layout without sections.
     pub(crate) fn grid_groups(&self) -> Option<Rc<GridGroups>> {
         if !self.grid_active() {
             return None;
@@ -601,8 +592,7 @@ impl Explorer {
         Some(grid)
     }
 
-    /// Draws slots `range` of the grouped grid. Headers draw themselves; a tile row draws in its
-    /// first
+    /// Draws slots `range` of the grouped grid. Headers draw themselves; a tile row draws in its first
     /// slot and overflows down. If the top slot is mid-row, that row is drawn upward from here.
     pub(super) fn render_grouped_grid(
         &mut self,
@@ -612,8 +602,7 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
         let slot_h = slot_height(self.tile().h);
-        // A row of tiles is drawn as tall as its slots, not the tile's own height: up to a few
-        // pixels less, so it never reaches into the row below.
+        // A row of tiles is drawn as tall as its slots, not the tile's own height: up to a few pixels less, so it never reaches into the row below.
         let row_h = slot_h * TILE_SLOTS as f32;
         let first = range.start;
         let mut wanted: Vec<(usize, usize)> = Vec::new();
@@ -705,8 +694,7 @@ impl Explorer {
                 .and_then(|rows| rows.get(ix))
                 .map_or(0, |r| r.depth)
         };
-        // Names only similar to the filter's text are in no section: they follow their own row
-        // (`explorer/similar.rs`).
+        // Names only similar to the filter's text are in no section: they follow their own row (`explorer/similar.rs`).
         let exact = self.similar_row().map_or(view.len(), |(at, _)| at);
         let (rows, row_of) = build(
             &view[..exact],
@@ -728,8 +716,7 @@ impl Explorer {
         Some(groups)
     }
 
-    /// Rows the first `items` items take, headers included when grouping: all of them, or those
-    /// before "Similar results".
+    /// Rows the first `items` items take, headers included when grouping: all of them, or those before "Similar results".
     pub(super) fn lead_rows(&self, items: usize) -> usize {
         self.groups().map_or(items, |g| g.rows.len())
     }
@@ -769,8 +756,7 @@ impl Explorer {
         }
     }
 
-    /// Draws rows `range` when grouping. Headers draw themselves; runs of items use the normal
-    /// rows.
+    /// Draws rows `range` when grouping. Headers draw themselves; runs of items use the normal rows.
     pub(super) fn render_grouped_rows(
         &mut self,
         groups: &Groups,
@@ -821,8 +807,7 @@ impl Explorer {
         out
     }
 
-    /// Flips a section between collapsed and expanded. Collapsing deselects its items, so nothing
-    /// the user can't see stays selected.
+    /// Flips a section between collapsed and expanded. Collapsing deselects its items, so nothing the user can't see stays selected.
     pub(crate) fn toggle_group(&mut self, label: &SharedString, cx: &mut Context<Self>) {
         self.sections.toggle(label);
         self.drop_hidden_selection();
@@ -908,8 +893,7 @@ impl Explorer {
         self.sections.any_collapsed()
     }
 
-    /// Collapses every section of the list shown at once (#489). As collapsing one does, it
-    /// deselects what it hides.
+    /// Collapses every section of the list shown at once (#489). As collapsing one does, it deselects what it hides.
     pub(crate) fn collapse_all_groups(&mut self, cx: &mut Context<Self>) {
         let labels = self.section_labels().into_iter().map(|(label, _)| label);
         if self.sections.collapse(labels) {
@@ -989,8 +973,7 @@ impl Explorer {
         );
     }
 
-    /// Items inside collapsed sections, in order. Empty when nothing is collapsed or the list
-    /// isn't grouped.
+    /// Items inside collapsed sections, in order. Empty when nothing is collapsed or the list isn't grouped.
     fn hidden_items(&self) -> Vec<Range<usize>> {
         if self.sections.collapsed.is_empty() {
             return Vec::new();
@@ -1111,8 +1094,7 @@ impl Explorer {
     }
 
     /// Section header with label, count and a rule. Clicking selects the section: `span` items
-    /// from `start` (expanded folders' items included). The chevron, or a double click, collapses
-    /// and expands it.
+    /// from `start` (expanded folders' items included). The chevron, or a double click, collapses and expands it.
     fn group_header(
         &self,
         row: usize,
@@ -1377,8 +1359,7 @@ mod tests {
     }
 
     /// #1814: the choice of folders as a group of their own is offered exactly where it changes
-    /// the list: for every grouping, sort, direction and place for folders, it is said to count
-    /// when the order or the sections differ with it on and off.
+    /// the list: for every grouping, sort, direction and place for folders, it is said to count when the order or the sections differ with it on and off.
     #[test]
     fn folders_own_counts_where_it_changes_the_list() {
         use crate::explorer::SORT_COLUMNS;
@@ -1388,8 +1369,7 @@ mod tests {
             day: days_from_civil(2026, 11, 10),
             offset: 0,
         };
-        // Folders before, between and after the files in every column's order, and one file that
-        // ties with them on size and extension.
+        // Folders before, between and after the files in every column's order, and one file that ties with them on size and extension.
         let item = |name: &str, kind, size, ago, attributes| {
             Entry::new(name, kind, size, Some(at(today, ago)), attributes)
                 .with_created(Some(at(today, ago)))

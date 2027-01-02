@@ -1,5 +1,4 @@
-//! Text and code previews, virtualized: only the lines on screen (and a few around them) are laid
-//! out, so a log of a million lines scrolls like a short file.
+//! Text and code previews, virtualized: only the lines on screen (and a few around them) are laid out, so a log of a million lines scrolls like a short file.
 //!
 //! - The load reads the head of the file (64 KB) as before: decoded, highlighted, split into
 //!   lines ([`TextHead`]).
@@ -250,8 +249,7 @@ impl TextDoc {
         self.head.get(ix).map(copy)
     }
 
-    /// The view lays out `lines`: read the blocks it lacks, and index the file once the view
-    /// nears the end of the head.
+    /// The view lays out `lines`: read the blocks it lacks, and index the file once the view nears the end of the head.
     fn want(&self, lines: Range<usize>) {
         let mut file = self.file.borrow_mut();
         if matches!(*file, FileState::Head) {
@@ -316,8 +314,7 @@ impl TextDoc {
     }
 
     /// What copying the selection from `from` to `to` (lines and offsets in them) puts on the
-    /// clipboard: the lines in memory now, and where the rest of a long file is read from. Goes
-    /// through the file a block at a time, not a line at a time.
+    /// clipboard: the lines in memory now, and where the rest of a long file is read from. Goes through the file a block at a time, not a line at a time.
     pub(crate) fn copy_job(&self, from: Spot, to: Spot) -> CopyJob {
         let count = self.count();
         let (parts, file) = self.copy_parts(from, to, count);
@@ -329,8 +326,7 @@ impl TextDoc {
         }
     }
 
-    /// [`Self::copy_job`]'s lines from `from` to `to` of the `count` there are, and the file to
-    /// read those not in memory from.
+    /// [`Self::copy_job`]'s lines from `from` to `to` of the `count` there are, and the file to read those not in memory from.
     fn copy_parts(&self, from: Spot, to: Spot, count: usize) -> (Vec<CopyPart>, Option<CopyFile>) {
         let state = self.file.borrow();
         let indexed = match &*state {
@@ -398,8 +394,7 @@ impl Drop for TextDoc {
 /// Lines read from the file at a time while copying.
 const COPY_CHUNK: usize = 4096;
 
-/// What a copy of selected text puts on the clipboard: the lines in memory, and those of a long
-/// file still to be read, which the copying thread reads.
+/// What a copy of selected text puts on the clipboard: the lines in memory, and those of a long file still to be read, which the copying thread reads.
 pub(crate) struct CopyJob {
     /// Where the selection starts and ends.
     from: Spot,
@@ -458,8 +453,7 @@ impl CopyJob {
         }
     }
 
-    /// The text, lines ending in CRLF as Windows programs paste them. Background thread: it may
-    /// read the file.
+    /// The text, lines ending in CRLF as Windows programs paste them. Background thread: it may read the file.
     pub(crate) fn run(self) -> String {
         let mut out = String::new();
         let mut ix = self.from.piece;
@@ -1016,8 +1010,7 @@ impl RowLook {
     }
 }
 
-/// Where each row of `text` starts, cut at `per_row` characters. Wide characters (CJK, emoji)
-/// count for more, so no row is wider than the view.
+/// Where each row of `text` starts, cut at `per_row` characters. Wide characters (CJK, emoji) count for more, so no row is wider than the view.
 fn row_starts(text: &str, per_row: usize) -> Vec<usize> {
     let wide = 1. / CHAR_EM;
     let room = per_row.max(2) as f32;
@@ -1091,8 +1084,7 @@ fn long_line(
 }
 
 /// One line's row: its number, and its text (empty while its block is read), which can be
-/// selected on `select`'s surface. `model_rows` is what the model has for it, `est` its estimate;
-/// `seen` the rows of it on screen, for a long line.
+/// selected on `select`'s surface. `model_rows` is what the model has for it, `est` its estimate; `seen` the rows of it on screen, for a long line.
 fn line_row(
     ix: usize,
     line: Option<Line>,
@@ -1220,8 +1212,7 @@ fn widest_probe(layout: Rc<RefCell<TextLayout>>) -> impl IntoElement {
 
 /// Text and code: line numbers on the left; long lines wrap and the number stays aligned to the
 /// first row. `zoom` is Quick Look's text scale (`None` in the pane, which is smaller and drawn on
-/// a sheet). Without `wrap` (tables) lines stay whole and the view scrolls sideways. Its lines are
-/// the pieces of `select`'s surface, by line number.
+/// a sheet). Without `wrap` (tables) lines stay whole and the view scrolls sideways. Its lines are the pieces of `select`'s surface, by line number.
 pub(super) fn code_view(
     doc: &Rc<TextDoc>,
     zoom: Option<f32>,
@@ -1285,8 +1276,7 @@ pub(super) fn code_view(
         let below = line_h * count.saturating_sub(plan.end) as f32;
         unwrapped_lines(&plan, look, below, widest, rows)
     };
-    // Both axes scroll for a table, and the plain wheel still goes up and down: GPUI only turns
-    // the wheel sideways when x alone scrolls.
+    // Both axes scroll for a table, and the plain wheel still goes up and down: GPUI only turns the wheel sideways when x alone scrolls.
     let area = div()
         .id("preview-text")
         .debug_selector(|| "preview-text".into())
@@ -1307,8 +1297,7 @@ pub(super) fn code_view(
 }
 
 /// Wrapped lines: those from the first on screen down are placed from its row, the ones above it
-/// stacked up from there, so neither moves the line on screen when it turns out taller or shorter
-/// than estimated.
+/// stacked up from there, so neither moves the line on screen when it turns out taller or shorter than estimated.
 fn wrapped_lines(
     plan: &Plan,
     line_h: Pixels,
@@ -1435,8 +1424,7 @@ mod tests {
         assert!(code_lines(vec!["let".into()], None)[0].marks.is_empty());
     }
 
-    /// A long line's rows (#951): `per_row` characters each, fewer where they are wide, and each
-    /// row with its own part of the line's colors.
+    /// A long line's rows (#951): `per_row` characters each, fewer where they are wide, and each row with its own part of the line's colors.
     #[test]
     fn a_long_line_is_cut_into_rows() {
         assert_eq!(row_starts("", 10), [0]);
@@ -1485,8 +1473,7 @@ mod tests {
         assert_eq!(layout.y_of(500, &len), 500);
     }
 
-    /// A narrower view wraps every line into more rows; the first line on screen stays first.
-    /// Scrolled past the end, the last line is the one shown.
+    /// A narrower view wraps every line into more rows; the first line on screen stays first. Scrolled past the end, the last line is the one shown.
     #[test]
     fn a_new_width_keeps_the_first_line_on_screen() {
         let len = |_: usize| 50;

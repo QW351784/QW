@@ -1,9 +1,6 @@
 //! A link: a few words that open something (a page, a web site, another dialog), in the accent.
 
-use gpui::{
-    App, ClickEvent, Div, ElementId, Role, SharedString, Stateful, StyleRefinement, Window, div,
-    prelude::*,
-};
+use gpui::{Div, ElementId, Role, SharedString, Stateful, StyleRefinement, div, prelude::*};
 
 use super::ClickHandler;
 use crate::a11y::A11yExt as _;
@@ -11,8 +8,7 @@ use crate::keynav::KeyStop;
 use crate::theme;
 
 /// A link: text in the accent ([`theme::signal`]), underlined under the pointer, in the size of
-/// the text around it (set one with `.text_size(...)`). Screen readers read it as a link named
-/// by its text.
+/// the text around it (set one with `.text_size(...)`). Screen readers read it as a link named by its text.
 ///
 /// For a command that acts on what is shown, use a [`super::Button`]: a link goes somewhere.
 #[derive(IntoElement)]
@@ -35,22 +31,6 @@ impl Link {
             on_click: None,
             refine: StyleRefinement::default(),
         }
-    }
-
-    /// A stop of the page's Tab order ([`crate::keynav`]): Space and Enter open it, and the ring
-    /// shows when it has the keyboard.
-    pub fn key_stop(mut self) -> Self {
-        self.key_stop = true;
-        self
-    }
-
-    /// What a click (or Space and Enter on a [`Self::key_stop`]) runs.
-    pub fn on_click(
-        mut self,
-        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.on_click = Some(Box::new(handler));
-        self
     }
 
     /// The link as the `div` it draws, for what the app adds itself (a tooltip).
@@ -81,17 +61,9 @@ impl Link {
     }
 }
 
-impl Styled for Link {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Link);
 
-impl RenderOnce for Link {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.into_div()
-    }
-}
+render_into_div!(Link);
 
 #[cfg(test)]
 mod tests {
@@ -134,3 +106,6 @@ mod tests {
         assert!(aria(cx, "Licenses").contains("\"role\": \"Link\""));
     }
 }
+
+key_stop_method!(Link);
+click_handler_method!(Link);

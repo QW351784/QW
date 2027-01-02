@@ -1,11 +1,9 @@
 //! A file's type as a MIME type (`image/png`), as the freedesktop shared-mime-info database
 //! names it: from its name (`globs2`); when the name says nothing or not enough (no rule,
-//! several equal ones, "bytes"), from its first bytes by the content rules (`magic`), else
-//! whether they read as text.
+//! several equal ones, "bytes"), from its first bytes by the content rules (`magic`), else whether they read as text.
 //! Types also have aliases and parents (`aliases`, `subclasses`), which the apps registered for
 //! a type are looked up through; icon names (`icons`, `generic-icons`), and descriptions in each
-//! language (`<type>.xml`). Which types the installed thumbnailers make pictures of comes from
-//! their `*.thumbnailer` files.
+//! language (`<type>.xml`). Which types the installed thumbnailers make pictures of comes from their `*.thumbnailer` files.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::Path;
@@ -58,8 +56,7 @@ struct MagicRule {
     tests: Vec<MagicTest>,
 }
 
-/// One test of a section: `value` (under `mask`) at an offset in `start..=start + range`; the
-/// nested tests must also hold, one of them at least.
+/// One test of a section: `value` (under `mask`) at an offset in `start..=start + range`; the nested tests must also hold, one of them at least.
 #[derive(Debug)]
 struct MagicTest {
     start: usize,
@@ -121,8 +118,7 @@ fn nest(
 
 /// The sections of a `magic` file: `MIME-Magic\0\n`, then `[priority:type]\n` and its lines
 /// `[indent]>start=` + 2-byte big-endian length + value, then optionally `&mask`, `~word-size`
-/// and `+range`, and `\n`. Values are bytes, so the file isn't text. A section that doesn't parse
-/// ends the reading with what came before it.
+/// and `+range`, and `\n`. Values are bytes, so the file isn't text. A section that doesn't parse ends the reading with what came before it.
 fn parse_magic(data: &[u8]) -> Vec<MagicRule> {
     let Some(mut rest) = data.strip_prefix(b"MIME-Magic\0\n") else {
         return Vec::new();
@@ -278,8 +274,7 @@ impl MimeDb {
     }
 
     /// The icon names of type `mime`, best first, as the spec gives them: its own icon, the type
-    /// with `/` as `-` (`image-png`), then the icon of its kind (`generic-icons`, else
-    /// `image-x-generic` from its media type).
+    /// with `/` as `-` (`image-png`), then the icon of its kind (`generic-icons`, else `image-x-generic` from its media type).
     pub fn icon_names(&self, mime: &str) -> Vec<String> {
         let mime = self.canonical(mime);
         let mut names: Vec<String> = Vec::new();
@@ -304,8 +299,7 @@ impl MimeDb {
     }
 
     /// Whether an installed thumbnailer (`thumbnailers/*.thumbnailer` in the XDG data folders)
-    /// makes pictures of files of type `mime`. The thumbnailers are read once, on first use:
-    /// not on the UI thread.
+    /// makes pictures of files of type `mime`. The thumbnailers are read once, on first use: not on the UI thread.
     pub fn has_thumbnailer(&self, mime: &str) -> bool {
         static TYPES: OnceLock<HashSet<String>> = OnceLock::new();
         let types = TYPES.get_or_init(|| {
@@ -331,8 +325,7 @@ impl MimeDb {
         types.contains(self.canonical(mime))
     }
 
-    /// The system's database if it was read already, else `None`: for the UI thread, which may
-    /// not wait for it.
+    /// The system's database if it was read already, else `None`: for the UI thread, which may not wait for it.
     pub fn system_if_read() -> Option<&'static Self> {
         SYSTEM.get()
     }
@@ -380,8 +373,7 @@ impl MimeDb {
         self.magic.sort_by_key(|r| std::cmp::Reverse(r.priority));
     }
 
-    /// How many bytes at the start of a file the content rules look at (never more than
-    /// `MAX_HEAD`).
+    /// How many bytes at the start of a file the content rules look at (never more than `MAX_HEAD`).
     fn head_len(&self) -> usize {
         let extent = self
             .magic
@@ -440,8 +432,7 @@ impl MimeDb {
     }
 
     /// The type a file named `name` is, from its name alone; `None` when no rule matches.
-    /// Literal names win over extensions, longer extensions over shorter ones, then weight.
-    /// Of several equal rules (`*.ts`: video or Qt translation) the first.
+    /// Literal names win over extensions, longer extensions over shorter ones, then weight. Of several equal rules (`*.ts`: video or Qt translation) the first.
     pub fn type_of_name(&self, name: &str) -> Option<&str> {
         self.names_candidates(name).first().copied()
     }
@@ -500,8 +491,7 @@ impl MimeDb {
 
     /// The type a name settles without a look at the file: its only rule's, when that says
     /// something. Plain text counts: a `.txt` that is really a script isn't worth opening every
-    /// text file of a folder for (GLib doesn't either); only a name that says "bytes" (`.bin`)
-    /// is checked.
+    /// text file of a folder for (GLib doesn't either); only a name that says "bytes" (`.bin`) is checked.
     fn settled_by_name(&self, name: &str) -> Option<&str> {
         match self.names_candidates(name).as_slice() {
             [only] if self.canonical(only) != OCTET_STREAM => Some(only),
@@ -509,15 +499,13 @@ impl MimeDb {
         }
     }
 
-    /// `mime` under the name the database lists it by (an alias such as `application/x-pdf`
-    /// becomes `application/pdf`).
+    /// `mime` under the name the database lists it by (an alias such as `application/x-pdf` becomes `application/pdf`).
     pub fn canonical<'a>(&'a self, mime: &'a str) -> &'a str {
         self.aliases.get(mime).map_or(mime, String::as_str)
     }
 
     /// `mime`, then what it is a kind of, nearest first: `text/x-csrc`, `text/plain`,
-    /// `application/octet-stream`. Every text type is plain text and every file a stream of
-    /// bytes, as the spec says, listed or not.
+    /// `application/octet-stream`. Every text type is plain text and every file a stream of bytes, as the spec says, listed or not.
     pub fn lineage(&self, mime: &str) -> Vec<String> {
         let mut out = vec![self.canonical(mime).to_owned()];
         let mut i = 0;
@@ -584,8 +572,7 @@ fn thumbnailer_types(text: &str, installed: impl Fn(&str) -> bool) -> Vec<String
 
 /// What the database calls type `mime` (`PNG image`) in the language of `ui_locale` (Arke's
 /// locale name, `zh-TW`); `None` when it has no description in that language, so a name Arke
-/// translated itself isn't replaced by an English one (shared-mime-info leaves many types
-/// untranslated: `text/plain` has no Chinese). Reads the type's
+/// translated itself isn't replaced by an English one (shared-mime-info leaves many types untranslated: `text/plain` has no Chinese). Reads the type's
 /// own file (`mime/image/png.xml`, which `update-mime-database` writes from the packages' XML)
 /// from the most important XDG data folder that has one. Not on the UI thread.
 pub fn comment(mime: &str, ui_locale: &str) -> Option<String> {
@@ -604,8 +591,7 @@ pub fn comment(mime: &str, ui_locale: &str) -> Option<String> {
 }
 
 /// The `<comment>` of a type's XML in the first of `languages` (`xml:lang`, `zh_TW` or `zh`)
-/// it has. The one without a language is English: taken when English is asked for, or nothing
-/// is.
+/// it has. The one without a language is English: taken when English is asked for, or nothing is.
 fn comment_in(xml: &str, languages: &[String]) -> Option<String> {
     let mut reader = Reader::from_str(xml);
     // Inside a comment: its language.
@@ -669,8 +655,7 @@ pub(super) fn ref_char(r: &BytesRef) -> Option<char> {
     }
 }
 
-/// Whether the file's first bytes read as text: UTF-8 without NUL (a character cut at the end
-/// counts).
+/// Whether the file's first bytes read as text: UTF-8 without NUL (a character cut at the end counts).
 fn head_is_text(head: &[u8]) -> bool {
     let head = &head[..head.len().min(TEXT_PEEK)];
     !head.contains(&0)
@@ -879,8 +864,7 @@ mod tests {
             comment_in(xml, &langs(&["fr"])).as_deref(),
             Some("image PNG & co")
         );
-        // An empty translation counts as none, and English doesn't stand in for German: Arke's
-        // own name stays.
+        // An empty translation counts as none, and English doesn't stand in for German: Arke's own name stays.
         assert_eq!(comment_in(xml, &langs(&["de"])), None);
         assert_eq!(comment_in(xml, &langs(&["ko"])), None);
         assert_eq!(
@@ -916,8 +900,7 @@ mod tests {
     /// A line of a section: what precedes `=`, the value, what follows it.
     type Line<'a> = (&'a str, &'a [u8], &'a [u8]);
 
-    /// A `magic` file from `[priority:type]` sections of `(line, value)`: `line` is the text up
-    /// to `=` and `suffix` what follows the value (`&mask`, `~2`, `+8`).
+    /// A `magic` file from `[priority:type]` sections of `(line, value)`: `line` is the text up to `=` and `suffix` what follows the value (`&mask`, `~2`, `+8`).
     fn magic_file(sections: &[(&str, &[Line])]) -> Vec<u8> {
         let mut out = b"MIME-Magic\0\n".to_vec();
         for (header, lines) in sections {

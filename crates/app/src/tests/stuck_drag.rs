@@ -92,8 +92,7 @@ fn a_double_click_whose_release_went_to_the_opened_app_starts_no_drag(cx: &mut T
     assert!(shell.ops().is_empty(), "nothing moved: {:?}", shell.ops());
 }
 
-/// A drag whose release never arrived ends on the next move that reports no button, with
-/// nothing dropped; later clicks over a folder drop nothing.
+/// A drag whose release never arrived ends on the next move that reports no button, with nothing dropped; later clicks over a folder drop nothing.
 #[gpui::test]
 fn a_drag_whose_release_was_lost_ends_on_the_next_move(cx: &mut TestAppContext) {
     let (shell, _view, cx, on_sub, on_file) = obsidian_folder(cx);
@@ -136,8 +135,7 @@ fn a_new_press_ends_a_drag_whose_release_was_lost(cx: &mut TestAppContext) {
     assert!(shell.ops().is_empty(), "nothing moved: {:?}", shell.ops());
 }
 
-/// Esc ends a right-button drag completely: the next left drag moves as usual rather than
-/// asking what to do.
+/// Esc ends a right-button drag completely: the next left drag moves as usual rather than asking what to do.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn escape_ends_a_right_drag_and_the_next_drag_does_not_ask(cx: &mut TestAppContext) {

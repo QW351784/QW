@@ -1,8 +1,6 @@
-//! Pure rules for Wi-Fi/Bluetooth radio toggles: which state a press asks
-//! for, and retrying a missed radio listing before believing the radio is gone.
+//! Pure rules for Wi-Fi/Bluetooth radio toggles: which state a press asks for, and retrying a missed radio listing before believing the radio is gone.
 //!
-//! Ported from RustyFiles `rf-win/src/sysstatus/radio.rs` (MIT). WinRT
-//! `Radio` calls, consent prompts and worker threads stay in the app.
+//! Ported from RustyFiles `rf-win/src/sysstatus/radio.rs` (MIT). WinRT `Radio` calls, consent prompts and worker threads stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -29,8 +27,7 @@ pub enum Power {
     Disabled,
 }
 
-/// What a press on a radio's button asks for: on when it is off, off when it
-/// is on, nothing when it cannot be switched.
+/// What a press on a radio's button asks for: on when it is off, off when it is on, nothing when it cannot be switched.
 #[must_use]
 pub fn toggled(now: Power) -> Option<bool> {
     match now {

@@ -3,13 +3,11 @@
 //! answers for the desktop's file manager on the session bus (`org.freedesktop.FileManager1`),
 //! which browsers' "Show in folder" and the desktops' own tools call. With no Arke running the
 //! bus starts one for the call (`arke --file-manager-service`, by an activation file in the
-//! user's data folder). Turning the setting off puts back what was there before
-//! (`arke_platform::linux::folder_handler`).
+//! user's data folder). Turning the setting off puts back what was there before (`arke_platform::linux::folder_handler`).
 //!
 //! The bus's calls reach the app the way a second `arke` does: as requests on the resident
 //! Arke's socket, from a thread of their own, so the bus never waits for Arke's UI. The name is
-//! only taken while the setting is on, so Arke's own "Show in the file manager" never asks
-//! itself ([`file_manager_is_arke`]).
+//! only taken while the setting is on, so Arke's own "Show in the file manager" never asks itself ([`file_manager_is_arke`]).
 //!
 //! Windows' other pieces have nothing to stand in for here and stay the stand-ins: no file
 //! manager windows to take over, no key that skips the registration (the desktops' "Home
@@ -47,8 +45,7 @@ const IDLE_EXIT: Duration = Duration::from_secs(10);
 /// How long a call waits for the resident Arke's socket (the bus started Arke a moment ago).
 const SOCKET_WAIT: Duration = Duration::from_secs(15);
 
-/// Whether the resident Arke should own the file manager's bus name, for the thread that holds
-/// its connection ([`serve`]).
+/// Whether the resident Arke should own the file manager's bus name, for the thread that holds its connection ([`serve`]).
 static OWN_NAME: OnceLock<flume::Sender<bool>> = OnceLock::new();
 
 /// When the last call came, for an Arke that only passes calls on.
@@ -64,8 +61,7 @@ pub(crate) fn is_server_start_arg(arg: &str) -> bool {
 }
 
 /// Where the registration goes, with Arke's record in its settings folder (Arke's own, not a
-/// portable copy's: that never registers, and `--restore-explorer` from one undoes the other's).
-/// String handling only.
+/// portable copy's: that never registers, and `--restore-explorer` from one undoes the other's). String handling only.
 fn places() -> Option<Places> {
     let dir = crate::paths::roaming_root()?.join(crate::paths::APP_DIR);
     Places::user(dir.join(BACKUP_FILE))
@@ -92,8 +88,7 @@ fn env_allows() -> bool {
 }
 
 /// Keeps the registration in step with the setting in every Arke that runs, resident or not
-/// (on its own thread; only the latest wish counts). Only the resident Arke answers on the bus,
-/// so only it takes the bus name ([`serve`]) or gives it up.
+/// (on its own thread; only the latest wish counts). Only the resident Arke answers on the bus, so only it takes the bus name ([`serve`]) or gives it up.
 pub(crate) fn follow_registration(store: &Entity<SettingsStore>, resident: bool, cx: &mut App) {
     if !registration_allowed() {
         log::info!("folder handler: left alone (portable, or the environment says so)");
@@ -148,8 +143,7 @@ fn sync(places: &Places, exe: &Path, wanted: bool) {
                 changed.files,
                 changed.left_alone
             );
-            // dbus-daemon sees the activation file come or go by itself, dbus-broker only when
-            // asked.
+            // dbus-daemon sees the activation file come or go by itself, dbus-broker only when asked.
             if let Err(err) = bus::reload_bus_config() {
                 log::info!("folder handler: the bus did not reload its configuration: {err}");
             }
@@ -215,8 +209,7 @@ fn own(service: &Service, passing_on: bool) -> bool {
 }
 
 /// The bus started this Arke for a call though another one is resident (it hadn't taken the name
-/// yet): takes the name, passes each call on to the resident Arke, and returns once nothing
-/// called for a while.
+/// yet): takes the name, passes each call on to the resident Arke, and returns once nothing called for a while.
 pub(crate) fn forward_until_idle() {
     let calls = start_router();
     let service = match Service::start(move |asked| {
@@ -295,8 +288,7 @@ fn open_request(path: PathBuf) -> Request {
     })
 }
 
-/// The requests that show `items` selected: one per folder they are in, in the order they come;
-/// the root, which is in no folder, opened.
+/// The requests that show `items` selected: one per folder they are in, in the order they come; the root, which is in no folder, opened.
 fn select_requests(items: Vec<PathBuf>) -> Vec<Request> {
     let mut groups: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
     let mut roots = Vec::new();
@@ -317,8 +309,7 @@ fn select_requests(items: Vec<PathBuf>) -> Vec<Request> {
         .collect()
 }
 
-/// Sends `request` to the resident Arke with the activation token `token`, waiting for its socket
-/// a while when the bus started Arke a moment ago.
+/// Sends `request` to the resident Arke with the activation token `token`, waiting for its socket a while when the bus started Arke a moment ago.
 fn send(request: &Request, token: Option<String>) {
     let deadline = Instant::now() + SOCKET_WAIT;
     loop {
@@ -337,8 +328,7 @@ fn send(request: &Request, token: Option<String>) {
 
 /// Whether asking the desktop's file manager on the bus would reach Arke: an Arke answers for it
 /// now, or none does and the bus would start Arke by its activation file. Arke's "Show in the
-/// file manager" then opens the folder with another app instead. Asks the bus: background
-/// thread.
+/// file manager" then opens the folder with another app instead. Asks the bus: background thread.
 pub(crate) fn file_manager_is_arke() -> bool {
     match bus::owner_pid() {
         Ok(Some(pid)) => pid == std::process::id() || runs_arke(pid),
@@ -347,8 +337,7 @@ pub(crate) fn file_manager_is_arke() -> bool {
     }
 }
 
-/// Whether the process `pid` runs an Arke: its program has this one's name (another copy hands
-/// its calls to this one all the same, as on Windows).
+/// Whether the process `pid` runs an Arke: its program has this one's name (another copy hands its calls to this one all the same, as on Windows).
 fn runs_arke(pid: u32) -> bool {
     let name = |path: &Path| path.file_name().map(OsStr::to_owned);
     let ours = std::env::current_exe().ok();
@@ -357,8 +346,7 @@ fn runs_arke(pid: u32) -> bool {
         .is_some_and(|exe| ours.is_some() && name(&exe) == ours)
 }
 
-/// Who opens folders and answers for the file manager now, one line each (read only, for a bug
-/// report). Reads files and asks the bus.
+/// Who opens folders and answers for the file manager now, one line each (read only, for a bug report). Reads files and asks the bus.
 pub(crate) fn describe_registration() -> Vec<String> {
     let Some(places) = places() else {
         return Vec::new();

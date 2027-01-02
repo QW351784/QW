@@ -1,5 +1,4 @@
-//! The add-on's one line. No disk or program lookup here, even when the notice names a file.
-//! See notes/design/2026-12-23-hyperisland-addon-notices.md.
+//! The add-on's one line. No disk or program lookup here, even when the notice names a file. See notes/design/2026-12-23-hyperisland-addon-notices.md.
 
 #![forbid(unsafe_code)]
 #![allow(

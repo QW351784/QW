@@ -355,8 +355,7 @@ fn unfold(text: &str) -> Vec<String> {
     out
 }
 
-/// `NAME;PARAM=...;PARAM="a:b":VALUE` -> (name in upper case, the params, the value). The value starts at the first colon that is
-/// not inside quotes.
+/// `NAME;PARAM=...;PARAM="a:b":VALUE` -> (name in upper case, the params, the value). The value starts at the first colon that is not inside quotes.
 fn split_property(line: &str) -> Option<(String, String, String)> {
     let mut quoted = false;
     let colon = line.char_indices().find(|&(_, c)| {

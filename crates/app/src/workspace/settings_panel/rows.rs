@@ -1,7 +1,6 @@
 //! The rows and controls every settings page is built from: cards, groups, switches, dropdowns
 //! and expanders, drawn with `arke_ui::components`. Each row notes itself for the search as it is
-//! built (`search.rs`), and a row whose setting differs from its default puts its "↺" before its
-//! control (`reset.rs`).
+//! built (`search.rs`), and a row whose setting differs from its default puts its "↺" before its control (`reset.rs`).
 
 use std::borrow::Cow;
 use std::rc::Rc;
@@ -22,8 +21,7 @@ use crate::settings::{Settings, SettingsStore};
 use crate::text_input::TextInput;
 use crate::theme;
 
-/// Minimum row height on every settings page (one or two lines of text), matching Windows 11
-/// Settings.
+/// Minimum row height on every settings page (one or two lines of text), matching Windows 11 Settings.
 pub(in crate::workspace) fn card_min_h() -> gpui::Pixels {
     crate::theme::scaled_px(64.)
 }
@@ -43,22 +41,19 @@ pub(super) struct Dropdown {
     pub(super) id: &'static str,
     pub(super) cursor: usize,
     /// Whether the cursor is shown: only once an arrow key moved it. Opened with the mouse, the
-    /// row under the pointer is the only one lit, as in a Windows combo box; the current row lit
-    /// next to the hovered one read as two selections.
+    /// row under the pointer is the only one lit, as in a Windows combo box; the current row lit next to the hovered one read as two selections.
     pub(super) keyboard: bool,
     pub(super) options: Vec<Applier>,
     /// The window its list is drawn in (`popup.rs`).
     pub(super) popup: crate::popup::Single,
-    /// Where a right-click opened it (a row's menu), in the window; `None` opens it under the
-    /// control it belongs to.
+    /// Where a right-click opened it (a row's menu), in the window; `None` opens it under the control it belongs to.
     pub(super) at: Option<gpui::Point<gpui::Pixels>>,
 }
 
 /// Draws an open dropdown's list.
 pub(super) type PanelBuilder = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
-/// Slide distance for the page's small animations (dropdowns, expanders, category changes). See
-/// `motion.rs`.
+/// Slide distance for the page's small animations (dropdowns, expanders, category changes). See `motion.rs`.
 pub(super) const ANIM_SLIDE: f32 = crate::motion::NUDGE;
 
 pub(super) fn anim() -> Animation {
@@ -72,8 +67,7 @@ pub(super) fn font_list_w() -> gpui::Pixels {
     crate::theme::scaled_px(380.)
 }
 
-/// Context for drawing controls: the open dropdown, who to update, and the viewport size
-/// (the outside layer has to cover it).
+/// Context for drawing controls: the open dropdown, who to update, and the viewport size (the outside layer has to cover it).
 pub(in crate::workspace) struct Ui {
     /// Open dropdown and the keyboard cursor in it, while shown.
     pub(super) open: Option<(&'static str, Option<usize>)>,
@@ -107,8 +101,7 @@ pub(in crate::workspace) fn set(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx));
 }
 
-/// A line under a card's title row for one more of its choices: lined up with the title, without
-/// an icon of its own.
+/// A line under a card's title row for one more of its choices: lined up with the title, without an icon of its own.
 pub(super) fn sub_row(title: Cow<'static, str>, control: AnyElement) -> AnyElement {
     sub_row_with(title, None, control)
 }
@@ -141,8 +134,7 @@ pub(super) fn sub_row_with(
     search::light(row, lit)
 }
 
-/// A text box for an external program's command line (`external.rs`), narrower where the row has
-/// less room.
+/// A text box for an external program's command line (`external.rs`), narrower where the row has less room.
 pub(super) fn command_field((input, focused): (&Entity<TextInput>, bool)) -> AnyElement {
     crate::components::field_frame(focused)
         .w(theme::scaled_px(240.))
@@ -159,8 +151,7 @@ pub(in crate::workspace) fn group(
     group_with(title, None, rows)
 }
 
-/// [`group`] with a one-line note under the heading (outside the box, so every row in the box
-/// keeps the same row format).
+/// [`group`] with a one-line note under the heading (outside the box, so every row in the box keeps the same row format).
 pub(in crate::workspace) fn group_with(
     title: Option<Cow<'static, str>>,
     note: Option<Cow<'static, str>>,
@@ -308,8 +299,7 @@ pub(in crate::workspace) fn row_control(control: impl IntoElement) -> gpui::Div 
     div().min_w_0().child(control)
 }
 
-/// Two controls at the end of a row, `gap` apart: the second under the first where the row hasn't
-/// the room for both side by side.
+/// Two controls at the end of a row, `gap` apart: the second under the first where the row hasn't the room for both side by side.
 pub(super) fn two_controls(
     first: impl IntoElement,
     gap: gpui::Pixels,
@@ -390,8 +380,7 @@ pub(in crate::workspace) fn choice<T: Copy + PartialEq + 'static>(
     )
 }
 
-/// [`choice`] where picking runs `pick` (not necessarily a setting), and `fonts` optionally gives
-/// each option's label its own font.
+/// [`choice`] where picking runs `pick` (not necessarily a setting), and `fonts` optionally gives each option's label its own font.
 pub(in crate::workspace) fn choice_with<T: Copy + PartialEq + 'static>(
     id: &'static str,
     options: &[(T, Cow<'static, str>)],
@@ -559,8 +548,7 @@ fn choice_core<T: Copy + PartialEq + 'static>(
                 },
                 |_, (), _, _| {},
             )
-            // Pinned to the corner: without insets an absolute child sits where it would flow,
-            // here below the button, and the list opened a button's height too low.
+            // Pinned to the corner: without insets an absolute child sits where it would flow, here below the button, and the list opened a button's height too low.
             .absolute()
             .top_0()
             .left_0()
@@ -620,8 +608,7 @@ fn choice_core<T: Copy + PartialEq + 'static>(
     let row = std::rc::Rc::new(row);
     let list_scroll = ui.list_scroll.clone();
     let list_scrollbar = std::rc::Rc::clone(&ui.list_scrollbar);
-    // At least as wide as its button, like a Windows combo box, so the edges it is lined up with
-    // match.
+    // At least as wide as its button, like a Windows combo box, so the edges it is lined up with match.
     let min_w = ui
         .buttons
         .borrow()
@@ -678,8 +665,7 @@ fn choice_core<T: Copy + PartialEq + 'static>(
         .into_any_element()
 }
 
-/// The invisible layer over the page while a dropdown or a row's menu is open: a click outside
-/// the list only closes it.
+/// The invisible layer over the page while a dropdown or a row's menu is open: a click outside the list only closes it.
 pub(super) fn scrim(
     id: &'static str,
     viewport: gpui::Size<gpui::Pixels>,
@@ -702,8 +688,7 @@ pub(super) fn scrim(
     .into_any_element()
 }
 
-/// Expandable card. The whole header (icon, name, description, current value, chevron) is clickable;
-/// options appear below when expanded.
+/// Expandable card. The whole header (icon, name, description, current value, chevron) is clickable; options appear below when expanded.
 pub(in crate::workspace) fn expander(
     id: &'static str,
     icon: Icon,
@@ -717,8 +702,7 @@ pub(in crate::workspace) fn expander(
     expander_spoken(id, icon, title, (desc, None), summary, open, body, cx)
 }
 
-/// [`expander`] whose current value a screen reader reads with the header, before the
-/// description: a state, such as Updates' "Arke is up to date" (#322).
+/// [`expander`] whose current value a screen reader reads with the header, before the description: a state, such as Updates' "Arke is up to date" (#322).
 pub(in crate::workspace) fn expander_spoken(
     id: &'static str,
     icon: Icon,
@@ -805,8 +789,7 @@ pub(crate) fn switch(
 }
 
 /// [`switch`] that Tab doesn't stop at and a click doesn't focus, for a flyout over the folder:
-/// the keys stay with the folder (the view options' tree switch). `claim`: read as focused, the
-/// flyout having the keyboard on it (#322).
+/// the keys stay with the folder (the view options' tree switch). `claim`: read as focused, the flyout having the keyboard on it (#322).
 pub(crate) fn flyout_switch(
     id: &'static str,
     on: bool,

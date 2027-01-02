@@ -184,8 +184,7 @@ pub fn label(op: &UndoOp) -> &'static str {
     }
 }
 
-/// Whether the newest record of `stack` is a transfer or recycle whose result or Bin entry is
-/// `path`.
+/// Whether the newest record of `stack` is a transfer or recycle whose result or Bin entry is `path`.
 pub fn top_made(stack: &[UndoOp], path: &Path) -> bool {
     match stack.last() {
         Some(UndoOp::Transferred { pairs, .. } | UndoOp::Recycled { pairs }) => {
@@ -195,8 +194,7 @@ pub fn top_made(stack: &[UndoOp], path: &Path) -> bool {
     }
 }
 
-/// New names by which replayed transfers should land, keyed by current path. Only items whose
-/// name changed get an entry.
+/// New names by which replayed transfers should land, keyed by current path. Only items whose name changed get an entry.
 pub type Names = BTreeMap<PathBuf, OsString>;
 
 fn is_shell_name(path: &Path) -> bool {

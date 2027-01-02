@@ -4,8 +4,7 @@
 //! about: it says one is on its way, and fetches it meanwhile, in about a second on a fast
 //! connection and much longer on a slow one. So the file is asked about again, sooner at first and
 //! then less and less often ([`next_try`]), for as long as it is on screen: each time through the
-//! loader's queue, so no thread waits and a file scrolled away isn't asked about. Until then it
-//! shows its type's icon, as any picture not loaded yet.
+//! loader's queue, so no thread waits and a file scrolled away isn't asked about. Until then it shows its type's icon, as any picture not loaded yet.
 //!
 //! One that gets none is set aside for [`ASIDE`], not for good: the client may have been offline,
 //! or Windows' thumbnail cache gets one as File Explorer shows the file.
@@ -36,8 +35,7 @@ const FORGET: Duration = Duration::from_secs(60);
 const SLOW: Duration = Duration::from_secs(2);
 
 /// The files found to have no thumbnail without downloading them, and until when they aren't asked
-/// about: their type's icon shows instead. Not "no preview" for good: once downloaded they are read
-/// as any file.
+/// about: their type's icon shows instead. Not "no preview" for good: once downloaded they are read as any file.
 static NONE_UNTIL: LazyLock<Mutex<HashMap<ThumbKey, Instant>>> = LazyLock::new(Mutex::default);
 
 /// Whether this file was found to have none a short while ago.
@@ -55,8 +53,7 @@ struct Wait {
     tries: u32,
 }
 
-/// When to ask again about a thumbnail asked for since `waited`: after half as long again, so a
-/// quick one shows soon and a slow one costs few requests.
+/// When to ask again about a thumbnail asked for since `waited`: after half as long again, so a quick one shows soon and a slow one costs few requests.
 fn next_try(waited: Duration) -> Duration {
     (waited / 2).clamp(Duration::from_millis(400), Duration::from_secs(15))
 }
@@ -156,8 +153,7 @@ fn note_none(key: &MediaKey, waited: Duration, tries: u32, why: Option<&str>) {
 mod tests {
     use super::*;
 
-    /// Asked often at first, then less and less: a slow connection gets its time without being
-    /// asked hundreds of times.
+    /// Asked often at first, then less and less: a slow connection gets its time without being asked hundreds of times.
     #[test]
     fn a_thumbnail_on_its_way_is_asked_for_less_and_less_often() {
         let (mut at, mut tries) = (Duration::ZERO, 1);

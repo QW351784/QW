@@ -1,7 +1,6 @@
 //! File types' icons, names and thumbnailers, and apps' and menu commands' icons, from the
 //! desktop: its icon theme (`arke_platform::linux::icons`) and shared-mime-info
-//! (`arke_platform::linux::mime`). Icons come at the physical size they are drawn at, brought down
-//! to it when the theme's nearest is larger, as on Windows.
+//! (`arke_platform::linux::mime`). Icons come at the physical size they are drawn at, brought down to it when the theme's nearest is larger, as on Windows.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -10,8 +9,7 @@ use arke_core::thumbs::Thumbnail;
 use arke_platform::linux::icons::{self, Icons};
 use arke_platform::linux::mime::{self, MimeDb};
 
-/// Icon names that are only a blank page, which Arke's own icon for the type says as well: as
-/// Windows' blank document, the theme's is left out for them.
+/// Icon names that are only a blank page, which Arke's own icon for the type says as well: as Windows' blank document, the theme's is left out for them.
 const BLANK: [&str; 3] = [
     "application-x-generic",
     "application-octet-stream",
@@ -19,8 +17,7 @@ const BLANK: [&str; 3] = [
 ];
 
 /// Physical side the icons of "More options" are drawn at. The menu doesn't say it, so "Open
-/// with" tells it ([`open_with_icon`]): the same rows' size on the window's scale. Until then
-/// twice the 16 px row icon, which a scale of 1 halves exactly.
+/// with" tells it ([`open_with_icon`]): the same rows' size on the window's scale. Until then twice the 16 px row icon, which a scale of 1 halves exactly.
 static MENU_ICON_PX: AtomicU32 = AtomicU32::new(32);
 
 /// `icon` brought down to `px` on its longest side when larger (0 leaves it).
@@ -52,8 +49,7 @@ pub(crate) fn type_icon(ext: &str, px: u32) -> Option<Thumbnail> {
 }
 
 /// The icon of the file at `path`, `px` wide: a desktop entry's own (`Icon=`), an icon file's
-/// picture, a folder's (the user's own folders have theirs), else its type's, down to the
-/// theme's generic page. Reads the file. Background thread.
+/// picture, a folder's (the user's own folders have theirs), else its type's, down to the theme's generic page. Reads the file. Background thread.
 pub(crate) fn file_icon(path: &Path, px: u32) -> Option<Thumbnail> {
     debug_assert!(!arke_core::fs::is_ui_thread());
     let theme = Icons::system();
@@ -100,8 +96,7 @@ fn desktop_entry_icon(path: &Path, px: u32) -> Option<Thumbnail> {
     fitted(Icons::system().named(&icon, px, false)?, px)
 }
 
-/// The picture of the icon file at `path` (PNG, SVG, ICO), `px` wide. Only its first icon:
-/// Linux's icon files hold one picture, so any other index finds none.
+/// The picture of the icon file at `path` (PNG, SVG, ICO), `px` wide. Only its first icon: Linux's icon files hold one picture, so any other index finds none.
 pub(crate) fn icon_resource(path: &Path, index: i32, px: u32) -> Option<Thumbnail> {
     debug_assert!(!arke_core::fs::is_ui_thread());
     if index != 0 {
@@ -128,8 +123,7 @@ pub(crate) fn action_icon(icon: &str) -> Option<Thumbnail> {
 }
 
 /// The icon the theme has for type `ext`, by name, for the app's check whether each file has
-/// its own (`%1`): a desktop entry does (its `Icon=`). `None` for a type shared-mime-info doesn't
-/// know. Background thread.
+/// its own (`%1`): a desktop entry does (its `Icon=`). `None` for a type shared-mime-info doesn't know. Background thread.
 pub(crate) fn registered_default_icon(ext: &str) -> Option<String> {
     if ext.eq_ignore_ascii_case("desktop") {
         return Some("%1".to_owned());

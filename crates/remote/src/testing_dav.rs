@@ -27,8 +27,7 @@ pub struct DavOptions {
 }
 
 /// Serves `root` as a small WebDAV server over plain HTTP on 127.0.0.1 (PROPFIND, GET with
-/// Range, PUT, MKCOL, MOVE, DELETE), requiring Basic auth as [`USER`]/[`PASSWORD`]. Returns the
-/// port; serves until the process exits.
+/// Range, PUT, MKCOL, MOVE, DELETE), requiring Basic auth as [`USER`]/[`PASSWORD`]. Returns the port; serves until the process exits.
 pub fn serve_dav(root: PathBuf) -> u16 {
     serve_dav_with(root, DavOptions::default())
 }

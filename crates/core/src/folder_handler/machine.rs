@@ -13,8 +13,7 @@
 //! off then removes only what Arke wrote, never the installer's.
 //!
 //! Keys here are relative to `HKEY_LOCAL_MACHINE`, through the same [`Registry`] trait as the
-//! per-user registration. On their own the values open nothing: only the folder verbs of an
-//! account with "Open folders in Arke" on name the class.
+//! per-user registration. On their own the values open nothing: only the folder verbs of an account with "Open folders in Arke" on name the class.
 
 use std::path::Path;
 
@@ -22,8 +21,7 @@ use super::{ARKE_CLSID, CLASSES, Error, RegValue, Registry, check_allowed, comma
 
 /// The AppID's `RunAs`: COM starts the server as the user signed in at the console.
 pub const RUN_AS: &str = "Interactive User";
-/// The value under the class's key that marks the registration as Arke's own (not the
-/// installer's).
+/// The value under the class's key that marks the registration as Arke's own (not the installer's).
 pub const MARK_VALUE: &str = "RegisteredBy";
 /// [`MARK_VALUE`]'s text.
 pub const MARK: &str = "Open folders in Arke";
@@ -45,12 +43,10 @@ fn app_id_key() -> String {
     format!(r"{CLASSES}\AppID\{ARKE_CLSID}")
 }
 
-/// What the machine-wide registration is, seen from one exe ([`read`]). `ours`: Arke wrote it
-/// (marked with [`MARK_VALUE`]); otherwise the installer did.
+/// What the machine-wide registration is, seen from one exe ([`read`]). `ours`: Arke wrote it (marked with [`MARK_VALUE`]); otherwise the installer did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Machine {
-    /// Nothing COM could use safely: no server, or a server without the `RunAs` that keeps it
-    /// from starting as administrator.
+    /// Nothing COM could use safely: no server, or a server without the `RunAs` that keeps it from starting as administrator.
     Missing {
         /// Arke wrote what is there.
         ours: bool,
@@ -86,8 +82,7 @@ impl Machine {
 
     /// Whether programs running as administrator miss this Arke and [`register`] would change
     /// that: nothing usable is there, the exe it names is gone, or it is Arke's registration for
-    /// another copy. Never the installer's for an exe that is there: that is the installer's to
-    /// keep, and the resident Arke answers its callers either way.
+    /// another copy. Never the installer's for an exe that is there: that is the installer's to keep, and the resident Arke answers its callers either way.
     #[must_use]
     pub const fn wants_register(self) -> bool {
         matches!(
@@ -96,16 +91,14 @@ impl Machine {
         )
     }
 
-    /// Whether turning the setting off removes it ([`unregister`]): Arke wrote it, and not for
-    /// another copy that is still there.
+    /// Whether turning the setting off removes it ([`unregister`]): Arke wrote it, and not for another copy that is still there.
     #[must_use]
     pub const fn wants_unregister(self) -> bool {
         self.ours() && !matches!(self, Self::Other { .. })
     }
 }
 
-/// What the machine-wide registration is, for `exe`. `exists` is only asked about another exe.
-/// Reads only; anything that can't be read counts as not there.
+/// What the machine-wide registration is, for `exe`. `exists` is only asked about another exe. Reads only; anything that can't be read counts as not there.
 pub fn read(reg: &dyn Registry, exe: &Path, exists: &dyn Fn(&Path) -> bool) -> Machine {
     let text = |key: &str, name: &str| reg.read(key, name).ok().flatten().and_then(|v| v.as_sz());
     let class = class_key();
@@ -154,8 +147,7 @@ pub enum Ensured {
     Unchanged,
 }
 
-/// Registers Arke's class machine-wide for `exe` when [`Machine::wants_register`] says so.
-/// Needs administrator rights (the elevated helper runs it).
+/// Registers Arke's class machine-wide for `exe` when [`Machine::wants_register`] says so. Needs administrator rights (the elevated helper runs it).
 ///
 /// # Errors
 /// `exe` is not an exe path COM can start, or a registry call failed.
@@ -190,8 +182,7 @@ pub fn register(reg: &dyn Registry, exe: &Path) -> Result<(), Error> {
 }
 
 /// Removes what [`register`] wrote when [`Machine::wants_unregister`] says so: the server first,
-/// `RunAs` last, and each key only once nothing else is in it. Returns whether anything went.
-/// Needs administrator rights (the elevated helper runs it).
+/// `RunAs` last, and each key only once nothing else is in it. Returns whether anything went. Needs administrator rights (the elevated helper runs it).
 ///
 /// # Errors
 /// A registry call failed.
@@ -234,8 +225,7 @@ mod tests {
         Path::new(EXE)
     }
 
-    /// A registry with the parent keys every Windows has, so a snapshot shows only what Arke
-    /// adds or leaves.
+    /// A registry with the parent keys every Windows has, so a snapshot shows only what Arke adds or leaves.
     fn machine() -> MemoryRegistry {
         let reg = MemoryRegistry::default();
         reg.make_key(r"Software\Classes\CLSID");
@@ -287,8 +277,7 @@ mod tests {
         );
     }
 
-    /// The installer's registration is its own: never written over while its exe is there, and
-    /// never removed when the setting goes off.
+    /// The installer's registration is its own: never written over while its exe is there, and never removed when the setting goes off.
     #[test]
     fn leaves_the_installers_registration_alone() {
         let reg = machine();
@@ -329,8 +318,7 @@ mod tests {
         assert_eq!(read(&reg, exe(), THERE), Machine::Missing { ours: false });
     }
 
-    /// A server without `RunAs` would start Arke as administrator: it counts as missing, and
-    /// registering completes it.
+    /// A server without `RunAs` would start Arke as administrator: it counts as missing, and registering completes it.
     #[test]
     fn a_server_without_run_as_is_not_enough() {
         let reg = machine();
@@ -399,8 +387,7 @@ mod tests {
         }
     }
 
-    /// No moment, registering or unregistering, has a server without `RunAs`: COM would start
-    /// Arke as the administrator calling it.
+    /// No moment, registering or unregistering, has a server without `RunAs`: COM would start Arke as the administrator calling it.
     #[test]
     fn never_a_server_without_run_as() {
         let rec = Recording::default();

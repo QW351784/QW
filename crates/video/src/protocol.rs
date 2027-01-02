@@ -1,5 +1,4 @@
-//! The messages between Arke and a video host: one JSON object per line, over the host's input
-//! ([`Command`]) and output ([`Report`]).
+//! The messages between Arke and a video host: one JSON object per line, over the host's input ([`Command`]) and output ([`Report`]).
 //!
 //! Arke → host: `open` (path, Arke's adapter LUID and process id, the largest frame worth making),
 //! then `play`, `pause`, `seek` (seconds), `volume` (0 to 1), `mute`, and `close`. Commands after
@@ -10,11 +9,9 @@
 //! picture of the ring holds the newest frame, and the position in seconds), `position` (while
 //! playing, so a picture that doesn't change still shows progress), `resized` (the picture changed
 //! size mid-stream: a new ring, new handles), `state` (playing, paused, ended), `error` (a line for
-//! the log; Quick Look shows its own words), `unavailable` (videos can't be played on this system
-//! at all), and `closed`.
+//! the log; Quick Look shows its own words), `unavailable` (videos can't be played on this system at all), and `closed`.
 //!
-//! The handles in `opened` and `resized` are Arke's to close, also for a report that arrives
-//! after Arke moved on. What they are is the system's:
+//! The handles in `opened` and `resized` are Arke's to close, also for a report that arrives after Arke moved on. What they are is the system's:
 //! - Windows: a ring of Direct3D 11 textures, as NT handles the host already duplicated into
 //!   Arke's process.
 //! - Linux: one sealed memfd holding the whole ring ([`crate::ring`]). The host writes its own
@@ -31,8 +28,7 @@ use serde::{Deserialize, Serialize};
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub enum Command {
     /// Plays `path` (paused until `play`), replacing what was open. `adapter` is the LUID of the
-    /// adapter Arke renders with (Windows; 0 elsewhere), `pid` Arke's process; frames are made no
-    /// larger than `max_width` × `max_height`.
+    /// adapter Arke renders with (Windows; 0 elsewhere), `pid` Arke's process; frames are made no larger than `max_width` × `max_height`.
     Open {
         /// Names the video in the host's reports.
         session: u64,
@@ -87,8 +83,7 @@ pub enum PlayState {
 #[serde(tag = "report", rename_all = "snake_case")]
 pub enum Report {
     /// Ready: the frames' size (0 × 0: sound only), the length in seconds (`None`: unknown),
-    /// whether there's sound, the handles of the frames' memory (see the module), and the LUID of
-    /// the adapter the decoder's device is on (Windows).
+    /// whether there's sound, the handles of the frames' memory (see the module), and the LUID of the adapter the decoder's device is on (Windows).
     Opened {
         /// The session.
         session: u64,
@@ -148,8 +143,7 @@ pub enum Report {
         text: String,
     },
     /// No video can be played on this system: what the host plays with is missing (GStreamer or
-    /// its base plugins). Why, for the log; Quick Look then shows videos as it does without a
-    /// player, and stops asking.
+    /// its base plugins). Why, for the log; Quick Look then shows videos as it does without a player, and stops asking.
     Unavailable {
         /// The session.
         session: u64,
@@ -287,8 +281,7 @@ mod tests {
         }
     }
 
-    /// The wire format is what the module documents; an `opened` without the adapter (an older
-    /// host) still reads.
+    /// The wire format is what the module documents; an `opened` without the adapter (an older host) still reads.
     #[test]
     fn lines_are_tagged_by_kind() {
         assert_eq!(encode(&Command::Play).unwrap(), r#"{"cmd":"play"}"#);

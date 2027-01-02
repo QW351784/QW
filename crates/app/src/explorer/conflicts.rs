@@ -94,8 +94,7 @@ impl Conflict {
         choice != Choice::Replace || self.replaceable
     }
 
-    /// Which side is newer: `Some(true)` the item being copied or moved, `Some(false)` what is
-    /// there, `None` when they are as old or either time is unknown.
+    /// Which side is newer: `Some(true)` the item being copied or moved, `Some(false)` what is there, `None` when they are as old or either time is unknown.
     pub(crate) fn incoming_newer(&self) -> Option<bool> {
         let (incoming, existing) = (self.incoming.modified?, self.existing.modified?);
         (incoming != existing).then_some(incoming > existing)
@@ -134,8 +133,7 @@ pub(crate) struct Scan {
 }
 
 /// What a folder holds, by name as the folder matches names: whatever their case on Windows, as
-/// written on most Linux file systems ([`Fs::folds_case`]), where `a.txt` and `A.TXT` are two
-/// items and a copy of one must never replace the other.
+/// written on most Linux file systems ([`Fs::folds_case`]), where `a.txt` and `A.TXT` are two items and a copy of one must never replace the other.
 #[derive(Default)]
 struct Listing {
     folds: bool,
@@ -254,8 +252,7 @@ impl Scanner<'_> {
     ) -> Option<Node> {
         let target = folder.join(&*existing.name);
         if merges(incoming, existing) && self.may_enter(source, &target, existing) {
-            // Both folders must be read to know what meets what inside; one that can't be read
-            // is asked about as a whole instead (kept as both or skipped).
+            // Both folders must be read to know what meets what inside; one that can't be read is asked about as a whole instead (kept as both or skipped).
             if let (Some(there), Some(inside)) = (listing(self.fs, &target), items(self.fs, source))
             {
                 self.merges = true;
@@ -282,8 +279,7 @@ impl Scanner<'_> {
         Some(self.ask(conflict, folder))
     }
 
-    /// The items of the folder `source` (listed as `inside`) going into the folder `target` of
-    /// the same name (holding `there`). `None` when cancelled.
+    /// The items of the folder `source` (listed as `inside`) going into the folder `target` of the same name (holding `there`). `None` when cancelled.
     fn merge(
         &mut self,
         source: &Path,
@@ -323,8 +319,7 @@ impl Scanner<'_> {
 
 /// Reads what `op` (a copy or move) meets in its destination, at every depth where folders
 /// merge. Background thread: it lists folders. `None` when `cancel` was set meanwhile. A
-/// destination that can't be read counts as empty: whatever turns out to be taken there is
-/// refused when the operation runs, never replaced.
+/// destination that can't be read counts as empty: whatever turns out to be taken there is refused when the operation runs, never replaced.
 pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan> {
     let (FileOp::Copy { sources, dest } | FileOp::Move { sources, dest }) = op else {
         return Some(Scan {
@@ -417,8 +412,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
 
 /// Where every item of the scanned operation lands with `choices` (one per conflict, in order;
 /// a missing one, or one a conflict doesn't allow, is Keep both). Keep both names are free in
-/// their folder and unique across the operation. `None` when nothing is left to do (everything
-/// skipped, or a move into its own folder).
+/// their folder and unique across the operation. `None` when nothing is left to do (everything skipped, or a move into its own folder).
 pub(crate) fn settle(scan: &Scan, choices: &[Choice]) -> Option<SettledOp> {
     let (FileOp::Copy { sources, dest } | FileOp::Move { sources, dest }) = &scan.op else {
         return Some(SettledOp::plain(scan.op.clone()));
@@ -536,8 +530,7 @@ impl<'a> Settling<'a> {
     }
 }
 
-/// What a job asks the user about the names taken in its destination (`AppEvent::ConflictAsk`),
-/// and where the answer goes: the choices, or `None` for Cancel.
+/// What a job asks the user about the names taken in its destination (`AppEvent::ConflictAsk`), and where the answer goes: the choices, or `None` for Cancel.
 pub(crate) struct Ask {
     pub(crate) scan: Arc<Scan>,
     /// The job's progress: its Cancel in the operation center closes the dialog too.
@@ -569,8 +562,7 @@ const ANSWER_POLL: Duration = Duration::from_millis(50);
 /// Settles the name conflicts of `op` (a copy or move) before it runs, on the job's own thread:
 /// reads the destination (the job's progress says it is checking), and when names are taken,
 /// asks the user through `ask` and waits for the answer, unless `earlier` already holds the
-/// answer to each of them ([`answered_before`]). `Err` when the user or the job's Cancel stopped
-/// it; `Ok(None)` when nothing is left to do. Background thread.
+/// answer to each of them ([`answered_before`]). `Err` when the user or the job's Cancel stopped it; `Ok(None)` when nothing is left to do. Background thread.
 pub(crate) fn settle_with_user(
     op: &FileOp,
     fs: &dyn Fs,
@@ -608,8 +600,7 @@ pub(crate) fn settle_with_user(
 
 /// Puts a job's `question` to the user, through `ask`, and waits for what comes back on `answer`;
 /// the job's card says so meanwhile. Asked in another window when the tab is gone. `None` when the
-/// job was cancelled in the operation center, the dialog went away unanswered, or nobody is left
-/// to ask. Background thread.
+/// job was cancelled in the operation center, the dialog went away unanswered, or nobody is left to ask. Background thread.
 pub(super) fn ask_user<T>(
     ask: &flume::Sender<AppEvent>,
     question: AppEvent,
@@ -678,8 +669,7 @@ mod tests {
     }
 
     /// Two folders: `src` with a file, a file in conflict, a folder that merges (with a file in
-    /// conflict two levels down, one free, and a file against a folder) and a file against a
-    /// folder; `dst` with what they meet.
+    /// conflict two levels down, one free, and a file against a folder) and a file against a folder; `dst` with what they meet.
     fn tree() -> Arc<FakeFs> {
         let fs = FakeFs::new();
         fs.insert_dir(
@@ -711,8 +701,7 @@ mod tests {
     }
 
     /// A folder meeting a folder of its name merges without a question, and what meets inside it
-    /// is asked about at any depth with its path; a file against a folder can't be replaced;
-    /// free items aren't asked about.
+    /// is asked about at any depth with its path; a file against a folder can't be replaced; free items aren't asked about.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn folders_merge_and_conflicts_inside_them_are_asked() {
@@ -743,8 +732,7 @@ mod tests {
     }
 
     /// Each answer lands as chosen: Keep both under a name free in its folder and unique in the
-    /// whole operation, Replace on the file the user saw, Skip left out. Inside a merging folder
-    /// the items are placed one by one into the folder they merge with.
+    /// whole operation, Replace on the file the user saw, Skip left out. Inside a merging folder the items are placed one by one into the folder they merge with.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn each_choice_reaches_the_engine_as_its_landing() {
@@ -837,8 +825,7 @@ mod tests {
         );
     }
 
-    /// A move that merges removes the folders it emptied afterwards, deepest first; Skip on
-    /// everything leaves nothing to run.
+    /// A move that merges removes the folders it emptied afterwards, deepest first; Skip on everything leaves nothing to run.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_merging_move_lists_the_folders_it_empties() {
@@ -958,8 +945,7 @@ mod tests {
         Entry::new(name, EntryKind::Link { is_dir: true }, 0, None, 0)
     }
 
-    /// `C:\src\Skill` with two files, and `C:\dst\Skill`, a junction to `C:\store\Skill` holding
-    /// one of them.
+    /// `C:\src\Skill` with two files, and `C:\dst\Skill`, a junction to `C:\store\Skill` holding one of them.
     fn linked_tree() -> Arc<FakeFs> {
         let fs = FakeFs::new();
         fs.insert_dir(r"C:\src", vec![dir("Skill"), dir_link("Shared")]);
@@ -974,8 +960,7 @@ mod tests {
         fs
     }
 
-    /// A folder meeting a link to a folder merges into it like into a folder (#713): only the file
-    /// of the same name inside is asked about, and it may be replaced.
+    /// A folder meeting a link to a folder merges into it like into a folder (#713): only the file of the same name inside is asked about, and it may be replaced.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_folder_merges_into_a_link_to_a_folder() {

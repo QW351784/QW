@@ -1,8 +1,6 @@
-//! Pure key-sequence planning for dock clicks (Start menu, quick settings,
-//! notification centre).
+//! Pure key-sequence planning for dock clicks (Start menu, quick settings, notification centre).
 //!
-//! Ported from RustyFiles `rf-win/src/dock/triggers.rs` (MIT). `SendInput`,
-//! the system build lookup and the click wiring stay in the app.
+//! Ported from RustyFiles `rf-win/src/dock/triggers.rs` (MIT). `SendInput`, the system build lookup and the click wiring stay in the app.
 
 #![forbid(unsafe_code)]
 

@@ -1,5 +1,4 @@
-//! A data object that hands over virtual files, the way Outlook, browsers and zip folders do,
-//! and tests of reading and writing them.
+//! A data object that hands over virtual files, the way Outlook, browsers and zip folders do, and tests of reading and writing them.
 #![expect(
     clippy::ref_as_ptr,
     clippy::inline_always,
@@ -119,8 +118,7 @@ pub(crate) enum Pace {
     /// At once, as much as asked.
     #[default]
     Instant,
-    /// Like a remote control program (#456): each read takes `delay` (a round trip to the
-    /// other computer), and a read of more than `limit` bytes never comes back.
+    /// Like a remote control program (#456): each read takes `delay` (a round trip to the other computer), and a read of more than `limit` bytes never comes back.
     Remote {
         delay: Duration,
         limit: usize,
@@ -131,17 +129,14 @@ pub(crate) enum Pace {
     /// No read comes back until the gate opens.
     Stuck(Gate),
     /// Small reads at once, but a read of more than `limit` bytes only comes back when cancelled
-    /// (as `CoCancelCall` would end it), with the stream moved on regardless. `seekable: false`
-    /// can't be put back.
+    /// (as `CoCancelCall` would end it), with the stream moved on regardless. `seekable: false` can't be put back.
     Choke { limit: usize, seekable: bool },
 }
 
-/// Reads of [`Pace::Choke`] streams waiting to be cancelled: the thread making each, and how to
-/// end it.
+/// Reads of [`Pace::Choke`] streams waiting to be cancelled: the thread making each, and how to end it.
 static CHOKED: Mutex<Vec<(u32, flume::Sender<()>)>> = Mutex::new(Vec::new());
 
-/// What `CoCancelCall` would do to the call of thread `id` if the fake were in another process:
-/// ends its choked read.
+/// What `CoCancelCall` would do to the call of thread `id` if the fake were in another process: ends its choked read.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "used by this crate's own tests only")
@@ -228,8 +223,7 @@ pub(crate) struct Seen {
     pub(crate) largest_after_choke: AtomicUsize,
     /// Calls refused for coming from another thread than the one the source is bound to.
     pub(crate) refused: AtomicUsize,
-    /// Each request for the files a source makes later ([`FakeSource::downloading`]) once the
-    /// drop was told it finishes later: the thread that asked.
+    /// Each request for the files a source makes later ([`FakeSource::downloading`]) once the drop was told it finishes later: the thread that asked.
     pub(crate) listed: Mutex<Vec<ThreadId>>,
 }
 
@@ -241,8 +235,7 @@ pub(crate) struct MadeLater {
     gate: Option<Gate>,
 }
 
-/// A program's data object offering [`FakeItem`]s as virtual files, as Outlook or a browser
-/// does when its items are dropped or copied.
+/// A program's data object offering [`FakeItem`]s as virtual files, as Outlook or a browser does when its items are dropped or copied.
 #[implement(IDataObject, IDataObjectAsyncCapability)]
 pub struct FakeSource {
     items: Vec<FakeItem>,
@@ -284,8 +277,7 @@ impl FakeSource {
         }
     }
 
-    /// Like a file transfer program: `file` is in its list of formats (`CF_HDROP`) and handed
-    /// over when asked for, but `QueryGetData` says there is none.
+    /// Like a file transfer program: `file` is in its list of formats (`CF_HDROP`) and handed over when asked for, but `QueryGetData` says there is none.
     pub fn denying(file: PathBuf) -> Self {
         let mut source = Self::new(Vec::new());
         source.on_disk = Some(file);
@@ -296,8 +288,7 @@ impl FakeSource {
     /// Like a browser handing over what a web page drags out (a mail's attachment): `file` is
     /// listed on disk (`CF_HDROP`) only once the drop is told it finishes later, when the browser
     /// downloads it, and the list of formats names it first. The items are the link's shortcut,
-    /// offered as virtual files; with none, no descriptor is offered either. `None`: the
-    /// download fails.
+    /// offered as virtual files; with none, no descriptor is offered either. `None`: the download fails.
     pub fn downloading(items: Vec<FakeItem>, file: Option<PathBuf>) -> Self {
         let mut source = Self::new(items);
         source.later = true;
@@ -420,8 +411,7 @@ impl FakeSource {
     }
 }
 
-/// Whether a fake object bound to a thread ([`FakeSource::bound`]) is called off it, which it
-/// refuses; counted in `seen`.
+/// Whether a fake object bound to a thread ([`FakeSource::bound`]) is called off it, which it refuses; counted in `seen`.
 fn off_thread(bound: Option<ThreadId>, seen: &Seen) -> bool {
     let off = bound.is_some_and(|thread| thread != std::thread::current().id());
     if off {
@@ -437,8 +427,7 @@ fn global(bytes: &[u8]) -> STGMEDIUM {
     let ptr = unsafe { GlobalLock(block) };
     // SAFETY: the block is locked and at least `bytes.len()` bytes long; they don't overlap.
     unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr.cast::<u8>(), bytes.len()) };
-    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-    // SAFETY: pairs with the GlobalLock above.
+    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
     let _ = unsafe { GlobalUnlock(block) };
     STGMEDIUM {
         tymed: TYMED_HGLOBAL.0 as u32,
@@ -597,8 +586,7 @@ impl IDataObject_Impl for FakeSource_Impl {
         Err(E_NOTIMPL.into())
     }
 
-    /// A source that makes its file later, or denies having it, lists its formats, that file
-    /// first; the others don't list theirs.
+    /// A source that makes its file later, or denies having it, lists its formats, that file first; the others don't list theirs.
     fn EnumFormatEtc(&self, _: u32) -> windows::core::Result<IEnumFORMATETC> {
         if self.made_later.is_none() && !self.denies {
             return Err(E_NOTIMPL.into());
@@ -1079,8 +1067,7 @@ fn a_source_that_answers_slowly_is_never_asked_for_more_than_it_gives() {
 }
 
 /// A source whose read never comes back: Cancel still ends the copy at once and removes the
-/// half-written file, and the thread left waiting on the source lets go of the stream once the
-/// source answers at last.
+/// half-written file, and the thread left waiting on the source lets go of the stream once the source answers at last.
 #[test]
 fn cancel_leaves_a_source_that_never_answers() {
     let _com = ComThread::init();
@@ -1128,8 +1115,7 @@ fn cancel_leaves_a_source_that_never_answers() {
         .expect("the stream is released");
 }
 
-/// A stream that gives less than asked without being at its end is read on to the end, and
-/// reads don't grow while it does.
+/// A stream that gives less than asked without being at its end is read on to the end, and reads don't grow while it does.
 #[test]
 fn short_reads_are_read_to_the_end() {
     let _com = ComThread::init();
@@ -1247,8 +1233,7 @@ fn reads_grow_while_the_source_keeps_up() {
 }
 
 /// A source that answers small reads at once but hangs on reads bigger than it carries (#456):
-/// reads grow while it keeps up, the first one too big is given up on, and the copy goes on from
-/// where it stood in small reads, intact, the next item too.
+/// reads grow while it keeps up, the first one too big is given up on, and the copy goes on from where it stood in small reads, intact, the next item too.
 #[test]
 fn a_read_too_big_for_the_source_is_given_up_and_made_again_small() {
     let _com = ComThread::init();
@@ -1281,8 +1266,7 @@ fn a_read_too_big_for_the_source_is_given_up_and_made_again_small() {
     assert!(seen.largest_after_choke.load(Ordering::Relaxed) <= FIRST_CHUNK);
 }
 
-/// A read given up on, of a stream that can't be put back where it started: that item fails
-/// and its partial file goes, the next item is still written.
+/// A read given up on, of a stream that can't be put back where it started: that item fails and its partial file goes, the next item is still written.
 #[test]
 fn a_read_given_up_on_a_stream_that_cant_seek_fails_the_item() {
     let _com = ComThread::init();
@@ -1408,8 +1392,7 @@ fn sources_that_finish_later_are_read_on_the_worker() {
 }
 
 /// A paste from a source that says any thread may call it but only answers the thread that read
-/// the clipboard (Splashtop, #1324): after one call that tells, that thread calls it, the files
-/// arrive whole, and the source hears how the paste went.
+/// the clipboard (Splashtop, #1324): after one call that tells, that thread calls it, the files arrive whole, and the source hears how the paste went.
 #[test]
 fn a_pasted_source_bound_to_its_thread_is_read_on_it() {
     let len = 3 * CHUNK as u64 + 17;
@@ -1448,8 +1431,7 @@ fn a_pasted_source_bound_to_its_thread_is_read_on_it() {
     assert_eq!(progress.work_done.load(Ordering::Relaxed), 4 + len);
 }
 
-/// The same for a source that hands its streams over while the clipboard is read: they only
-/// answer the paste's thread too.
+/// The same for a source that hands its streams over while the clipboard is read: they only answer the paste's thread too.
 #[test]
 fn pasted_streams_bound_to_their_thread_are_read_on_it() {
     let source = FakeSource::new(vec![
@@ -1567,8 +1549,7 @@ fn link_shortcut() -> FakeItem {
 /// A file a web page drags out of a browser (a mail's attachment) is one the browser downloads
 /// once told the drop finishes later, listed before the virtual file of the link's shortcut.
 /// The drop takes the file, as File Explorer does: its own name, its bytes and the mark of where
-/// it came from, not the shortcut. Nothing is downloaded while the drop is handled, and the
-/// browser's own copy stays where it is.
+/// it came from, not the shortcut. Nothing is downloaded while the drop is handled, and the browser's own copy stays where it is.
 #[test]
 fn a_file_a_browser_downloads_is_taken_rather_than_its_link() {
     let _com = ComThread::init();
@@ -1601,8 +1582,7 @@ fn a_file_a_browser_downloads_is_taken_rather_than_its_link() {
     assert_eq!(progress.bytes.load(Ordering::Relaxed), REPORT.len() as u64);
 }
 
-/// The same download dragged out of something that isn't a link: no virtual files are offered
-/// besides, and the file is still taken.
+/// The same download dragged out of something that isn't a link: no virtual files are offered besides, and the file is still taken.
 #[test]
 fn a_file_a_browser_downloads_without_a_link_is_taken_too() {
     let _com = ComThread::init();

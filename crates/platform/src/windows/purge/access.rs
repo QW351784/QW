@@ -3,8 +3,7 @@
 //! Right after an item goes to the bin, the shell, the indexer or a scanner may still hold it, and
 //! deleting it is refused for a moment (#899): no missing permission, and the bin calls it busy.
 //! But some items are only an administrator's to remove, such as a folder deleted from another
-//! account's bin (`SYSTEM`'s `S-1-5-18`), which keeps its owner's permissions inside: it can't be
-//! listed, nor what it holds deleted.
+//! account's bin (`SYSTEM`'s `S-1-5-18`), which keeps its owner's permissions inside: it can't be listed, nor what it holds deleted.
 //!
 //! Windows reports both as "access denied", but not underneath: opening the item again tells
 //! `STATUS_ACCESS_DENIED` (the permissions say no) from `STATUS_DELETE_PENDING`, a mapped file's
@@ -29,8 +28,7 @@ unsafe extern "system" {
 }
 
 /// Whether this user's permissions refuse deleting `path` (its real path, `\\?\` form): opening it
-/// to delete it, or (a folder) to list it, is refused by its permissions. Not when something only
-/// holds it, it is gone, or it opens.
+/// to delete it, or (a folder) to list it, is refused by its permissions. Not when something only holds it, it is gone, or it opens.
 pub(super) fn lacks_permission(path: &Path) -> bool {
     if refused(path, DELETE.0) {
         return true;
@@ -40,8 +38,7 @@ pub(super) fn lacks_permission(path: &Path) -> bool {
         && refused(path, FILE_LIST_DIRECTORY.0)
 }
 
-/// Whether opening `path` for `access` is refused by its permissions (its real path, `\\?\`
-/// form); a reparse point is opened itself, not what it leads to.
+/// Whether opening `path` for `access` is refused by its permissions (its real path, `\\?\` form); a reparse point is opened itself, not what it leads to.
 pub(crate) fn refused(path: &Path, access: u32) -> bool {
     // The standard library's open: on failure it only reads the last error, where the `windows`
     // crate's wrapper also asks COM for error details, which replaces the thread's NT status.

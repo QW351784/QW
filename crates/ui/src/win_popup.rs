@@ -1,6 +1,5 @@
 //! Windows side of menus in their own windows (`popup.rs`): the monitors' work areas and scales,
-//! moving a popup window, and letting the mouse through one that is fading out or beside its
-//! panel.
+//! moving a popup window, and letting the mouse through one that is fading out or beside its panel.
 
 use windows::Win32::Foundation::{HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Gdi::{
@@ -44,8 +43,7 @@ pub(crate) fn monitors() -> Vec<Monitor> {
         // SAFETY: `info` is a MONITORINFO with its size set; `monitor` comes from the enumeration.
         if unsafe { GetMonitorInfoW(monitor, &raw mut info) }.as_bool() {
             let (mut dpi, mut dpi_y) = (96, 96);
-            // Ignored: when the DPI can't be read, the monitor counts as unscaled (96).
-            // SAFETY: plain out parameters.
+            // Ignored: when the DPI can't be read, the monitor counts as unscaled (96). SAFETY: plain out parameters.
             let _ = unsafe {
                 GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &raw mut dpi, &raw mut dpi_y)
             };
@@ -85,8 +83,7 @@ pub(crate) fn whose_in_front(hwnd: isize) -> crate::popup::InFront {
     InFront::Other
 }
 
-/// The window in front, for the log: whether it is one of Arke's, and its class (never its title,
-/// which can name files).
+/// The window in front, for the log: whether it is one of Arke's, and its class (never its title, which can name files).
 pub(crate) fn in_front() -> String {
     let (mut process, mut class) = (0, [0u16; 64]);
     // SAFETY: plain call.
@@ -108,8 +105,7 @@ pub(crate) fn in_front() -> String {
 }
 
 /// Puts popup window `hwnd` at `frame` (physical screen pixels) and shows it, without activating
-/// it. Run from a task, not while GPUI is drawing or dispatching: the window answers the move
-/// right away.
+/// it. Run from a task, not while GPUI is drawing or dispatching: the window answers the move right away.
 pub(crate) fn move_popup(hwnd: isize, frame: ScreenRect) {
     // SAFETY: a stale handle only makes the call fail.
     let moved = unsafe {
@@ -135,8 +131,7 @@ pub(crate) fn pass_mouse_through(hwnd: isize) {
 }
 
 /// Makes only `area` of popup window `hwnd` (its client area's physical pixels, here the panel)
-/// take the mouse: presses and moves on the rest of it (the room around the panel for its
-/// shadow) go to the window below it, as if the popup weren't there.
+/// take the mouse: presses and moves on the rest of it (the room around the panel for its shadow) go to the window below it, as if the popup weren't there.
 pub(crate) fn set_hit_area(hwnd: isize, area: ScreenRect) {
     gpui_windows::set_popup_hit_area(hwnd, Some((area.left, area.top, area.right, area.bottom)));
 }

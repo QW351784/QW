@@ -145,8 +145,7 @@ fn split_long(v: u32) -> (i32, i32) {
     )
 }
 
-/// The reply to one request. `None` when a coordinate does not fit a signed 16-bit half (the caller then answers 0 = failure rather than
-/// a wrong position).
+/// The reply to one request. `None` when a coordinate does not fit a signed 16-bit half (the caller then answers 0 = failure rather than a wrong position).
 pub fn pack_reply(packing: RectPacking, which: RectMessage, r: Rect) -> Option<u32> {
     match (packing, which) {
         (RectPacking::Axes, RectMessage::First) => make_long(r.left, r.right),

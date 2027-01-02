@@ -1,7 +1,6 @@
 //! Live: Delete and Ctrl+Z through Arke itself, with the real file system, the real Windows
 //! shell and the real Recycle Bin, for the fast Recycle Bin and its switch in Settings. Only
-//! this test's own `arke-test-fastbin-*` temp folder is touched, and what it recycles comes
-//! back (an interrupted run's leftovers are purged on the next run).
+//! this test's own `arke-test-fastbin-*` temp folder is touched, and what it recycles comes back (an interrupted run's leftovers are purged on the next run).
 //!
 //! Run with `cargo test -p arke-app --bin arke live_recycle -- --ignored --test-threads 1`.
 
@@ -84,8 +83,7 @@ fn delete_and_undo_through_arke_with_the_switch_on_and_off(cx: &mut TestAppConte
     assert!(settings(cx).fast_recycle, "on by default");
     assert!(enabled(), "applied at startup");
 
-    // Delete on the big folder: it goes the fast way, Windows lists it, and Ctrl+Z brings it
-    // back whole.
+    // Delete on the big folder: it goes the fast way, Windows lists it, and Ctrl+Z brings it back whole.
     let taken = TAKEN.load(Ordering::Relaxed);
     cx.simulate_keystrokes("home");
     cx.run_until_parked();

@@ -104,8 +104,7 @@ impl Node {
     }
 }
 
-/// The longest name a fake device holds, in UTF-8 bytes, as an Android phone's file system: a
-/// name Windows takes can be too long for it.
+/// The longest name a fake device holds, in UTF-8 bytes, as an Android phone's file system: a name Windows takes can be too long for it.
 const LONGEST_NAME: usize = 255;
 
 /// Refuses a name the device can't hold, before anything is made.
@@ -186,8 +185,7 @@ pub struct FakeDevices {
 }
 
 impl FakeDevices {
-    /// Connects a device named `name` with key `key` holding `root` (its storages). It allows
-    /// everything, with no limit of space.
+    /// Connects a device named `name` with key `key` holding `root` (its storages). It allows everything, with no limit of space.
     pub fn plug(&self, key: &str, name: &str, root: Node) {
         self.devices.lock().push(Fake {
             device: Device {
@@ -612,8 +610,7 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), b"jpeg bytes");
     }
 
-    /// A listing keeps only names of items in the folder; ones that would be a path, or empty,
-    /// are left out.
+    /// A listing keeps only names of items in the folder; ones that would be a path, or empty, are left out.
     #[test]
     fn a_listing_leaves_out_names_that_are_not_names() {
         let devices = Arc::new(FakeDevices::default());
@@ -642,8 +639,7 @@ mod tests {
         assert_eq!(names, ["ok.txt"]);
     }
 
-    /// What a device allows is known once it was listed, without asking it again: its top takes
-    /// nothing, each storage what it said.
+    /// What a device allows is known once it was listed, without asking it again: its top takes nothing, each storage what it said.
     #[test]
     fn what_a_device_allows_is_known_after_a_listing() {
         let (devices, remotes) = phone();
@@ -746,8 +742,7 @@ mod tests {
         ));
     }
 
-    /// A name Windows takes that the device can't hold (too long for it) is refused before
-    /// anything is made, file or folder, and nothing of it stays.
+    /// A name Windows takes that the device can't hold (too long for it) is refused before anything is made, file or folder, and nothing of it stays.
     #[test]
     fn a_name_the_device_cannot_hold_is_refused_and_leaves_nothing() {
         let (devices, remotes) = phone();
@@ -821,8 +816,7 @@ mod tests {
         assert_eq!(devices.free(PHONE), Some(5));
     }
 
-    /// The cable pulled partway: the part on the device can't be removed, and the error names
-    /// it. Plugged back in, the part is there, as the error said.
+    /// The cable pulled partway: the part on the device can't be removed, and the error names it. Plugged back in, the part is there, as the error said.
     #[test]
     fn a_pulled_cable_names_the_part_left() {
         let (devices, remotes) = phone();
@@ -839,8 +833,7 @@ mod tests {
         assert_eq!(part.bytes(), Some(&b"0123"[..]));
     }
 
-    /// The screen locks partway: as with the cable, the part is named, since it can't be
-    /// removed until the phone is unlocked.
+    /// The screen locks partway: as with the cable, the part is named, since it can't be removed until the phone is unlocked.
     #[test]
     fn a_screen_that_locks_partway_names_the_part_left() {
         let (devices, remotes) = phone();
@@ -855,8 +848,7 @@ mod tests {
         remotes.delete(&file, &NoProgress).unwrap();
     }
 
-    /// Renames stay in their folder; moves between folders are the device's own, also when
-    /// something has the old name where it goes.
+    /// Renames stay in their folder; moves between folders are the device's own, also when something has the old name where it goes.
     #[test]
     fn renames_and_moves_happen_on_the_device() {
         let (devices, remotes) = phone();
@@ -902,8 +894,7 @@ mod tests {
         );
     }
 
-    /// A device that can't move between its folders says so before anything changes: the caller
-    /// goes by way of the PC.
+    /// A device that can't move between its folders says so before anything changes: the caller goes by way of the PC.
     #[test]
     fn a_device_without_moves_says_so() {
         let (devices, remotes) = phone();
@@ -925,8 +916,7 @@ mod tests {
         assert!(devices.journal().is_empty(), "{:?}", devices.journal());
     }
 
-    /// A delete goes item by item and stops at one the device keeps: what went before is gone,
-    /// the rest and the folder stay.
+    /// A delete goes item by item and stops at one the device keeps: what went before is gone, the rest and the folder stay.
     #[test]
     fn a_delete_stops_where_the_device_refuses() {
         let (devices, remotes) = phone();

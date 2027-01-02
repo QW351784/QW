@@ -1,5 +1,4 @@
-//! What the index holds below a folder: the children table, finding a folder's node, and the
-//! items under it with the changes since the build applied.
+//! What the index holds below a folder: the children table, finding a folder's node, and the items under it with the changes since the build applied.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
@@ -14,8 +13,7 @@ use crate::entry::{Entry, EntryKind};
 
 /// Each folder's children, so a search visits just a folder's subtree instead of going over the
 /// whole index (#563). Kept beside an installed index ([`Index::index_children`]), never saved:
-/// a `u32` per item, a `u32` per folder that has children, and a bit and a half per item for
-/// finding a folder's place.
+/// a `u32` per item, a `u32` per folder that has children, and a bit and a half per item for finding a folder's place.
 #[derive(Debug, Default)]
 pub(super) struct Children {
     /// A bit per node id: the node has children.
@@ -124,8 +122,7 @@ struct Below {
     /// Changes since the build below the folder, by relative path (lowercase).
     added: HashMap<String, (String, Seen)>,
     removed: HashSet<String>,
-    /// Hidden folders left out (lowercase relative paths), so changes recorded inside them are
-    /// left out too.
+    /// Hidden folders left out (lowercase relative paths), so changes recorded inside them are left out too.
     hidden_folders: HashSet<String>,
     show_hidden: bool,
     track_hidden: bool,
@@ -169,8 +166,7 @@ impl Below {
     }
 
     /// Hands node `i` of `index`, inside the folder at `parent_rel`, to `found` with the changes
-    /// since the build applied (or leaves it out: removed, or hidden). Leaves its relative path in
-    /// `rel`.
+    /// since the build applied (or leaves it out: removed, or hidden). Leaves its relative path in `rel`.
     fn visit(
         &mut self,
         index: &Index,
@@ -248,8 +244,7 @@ impl Below {
             if node.flags() & (FLAG_DIR | FLAG_LINK | FLAG_PRUNED) == FLAG_DIR {
                 folder = true;
             } else if node.flags() & FLAG_PRUNED != 0 && !is_skipped_dir(&name.to_lowercase()) {
-                // Not entered by the index (build folders, exclusions, hidden system folders),
-                // but a walk would find what's inside.
+                // Not entered by the index (build folders, exclusions, hidden system folders), but a walk would find what's inside.
                 self.tree.unindexed.push(rel.clone());
             }
         }
@@ -263,8 +258,7 @@ impl Below {
         }
     }
 
-    /// Hands over what was recorded since the build and isn't in the index (new items), and
-    /// returns the folders the index doesn't enter.
+    /// Hands over what was recorded since the build and isn't in the index (new items), and returns the folders the index doesn't enter.
     fn fresh(mut self, cancel: &AtomicBool, found: &mut ItemSink<'_>) -> Option<IndexedTree> {
         let key = |rel: &str| rel.to_lowercase();
         let mut fresh: Vec<(String, Seen)> =
@@ -313,8 +307,7 @@ impl Below {
 impl Index {
     /// Builds the table of each folder's children, so [`Self::items_under`] visits just a folder's
     /// subtree and finds the folder without a pass over the whole index. Call it once the index is
-    /// complete and before sharing it, on a background thread (the index service does when it
-    /// installs one): three passes over the nodes.
+    /// complete and before sharing it, on a background thread (the index service does when it installs one): three passes over the nodes.
     pub fn index_children(&mut self) {
         self.children = Some(Children::of(&self.nodes));
     }
@@ -331,8 +324,7 @@ impl Index {
     /// `show_hidden`, hidden items and everything inside hidden folders are left out, as a walk
     /// leaves them. Folders below that the index doesn't enter are listed in
     /// [`IndexedTree::unindexed`]. `None` when the index doesn't have `dir`'s contents (not under
-    /// a root, a folder it doesn't enter, gone since the build), before anything is handed over;
-    /// also when cancelled or when `found` breaks.
+    /// a root, a folder it doesn't enter, gone since the build), before anything is handed over; also when cancelled or when `found` breaks.
     ///
     /// With the children table ([`Self::index_children`]) only `dir`'s subtree is visited, folder
     /// by folder; without it, one pass goes over every node after `dir`'s.
@@ -513,8 +505,7 @@ impl Index {
             return Vec::new();
         }
         let mut found: Vec<Option<Vec<(String, bool)>>> = vec![None; dirs.len()];
-        // Nodes on the way to a folder: a bit per node id for the cheap "no" (almost every node),
-        // their steps in id order for the rest.
+        // Nodes on the way to a folder: a bit per node id for the cheap "no" (almost every node), their steps in id order for the rest.
         let mut on_bits = vec![0u64; self.nodes.len().div_ceil(64)];
         let mut on: Vec<(u32, usize)> = Vec::new();
         for (i, node) in self.nodes.iter().enumerate() {

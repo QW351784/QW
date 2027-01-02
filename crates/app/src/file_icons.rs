@@ -1,10 +1,8 @@
-//! File type icons on screen: the pictures of [`crate::file_art`], drawn once for each look and
-//! size and kept.
+//! File type icons on screen: the pictures of [`crate::file_art`], drawn once for each look and size and kept.
 //!
 //! They are drawn at exactly the pixels they take on the display (GPUI's own SVG images are drawn
 //! bigger and shrunk), so the small form's edges stay on whole pixels at 100%. Drawing one takes
-//! a fraction of a millisecond and a screen of files needs only a few, so it is done when first
-//! shown, as GPUI does for every other icon.
+//! a fraction of a millisecond and a screen of files needs only a few, so it is done when first shown, as GPUI does for every other icon.
 
 use crate::fast::Map as HashMap;
 use std::sync::Arc;
@@ -16,8 +14,7 @@ use crate::theme;
 
 /// Icons drawn up to this size (at 100% interface scale) take the small form.
 const SMALL_UP_TO: f32 = 24.;
-/// Drawn icons kept; past it (sizing the icons view with the slider makes many) they are drawn
-/// again as needed.
+/// Drawn icons kept; past it (sizing the icons view with the slider makes many) they are drawn again as needed.
 const KEPT: usize = 256;
 
 /// A look, small or large, and the side in pixels it was drawn at.

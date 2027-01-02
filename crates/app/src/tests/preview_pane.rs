@@ -3,8 +3,7 @@
 use super::*;
 use crate::explorer::{PreviewBody, PreviewData};
 
-/// The preview pane shows the selection, not the keyboard cursor: once nothing is selected
-/// (Esc here), it goes back to its empty state.
+/// The preview pane shows the selection, not the keyboard cursor: once nothing is selected (Esc here), it goes back to its empty state.
 #[gpui::test]
 fn preview_pane_empties_when_the_selection_is_cleared(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -27,8 +26,7 @@ fn preview_pane_empties_when_the_selection_is_cleared(cx: &mut TestAppContext) {
     wait_until_app(cx, &view, "preview cleared", |v, cx| {
         v.selection.is_empty() && v.preview.read(cx).shown().is_none()
     });
-    // The cursor is still on a.txt (arrow keys continue from there); selecting it again brings the
-    // preview back.
+    // The cursor is still on a.txt (arrow keys continue from there); selecting it again brings the preview back.
     cx.simulate_keystrokes("ctrl-space");
     wait_until_app(cx, &view, "a.txt previewed again", |v, cx| {
         v.preview
@@ -41,8 +39,7 @@ fn preview_pane_empties_when_the_selection_is_cleared(cx: &mut TestAppContext) {
 /// #1625: a window tool rolls the window up to its title bar, far below the smallest size Arke
 /// asks for, and later back down, while the preview shows the file selected by its first `letter`.
 /// In Details and Icons, with the details under the preview and with them folded away: the
-/// preview's frame, no taller than a part of the window, got less than its least height, and that
-/// ended Arke. (A folder is laid out another way.)
+/// preview's frame, no taller than a part of the window, got less than its least height, and that ended Arke. (A folder is laid out another way.)
 fn roll_up_and_down(cx: &mut TestAppContext, letter: &str, ready: fn(&PreviewBody) -> bool) {
     use crate::explorer::ViewMode;
     let picture = br#"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10" fill="red"/></svg>"#;
@@ -179,8 +176,7 @@ fn quick_look_buttons_move_and_open(cx: &mut TestAppContext) {
     assert!(!view.update(cx, |v, _| v.quick_look.open));
 }
 
-/// Ctrl+Shift+Enter in Quick Look is its Open with button: the app chooser for the file. On a
-/// folder, or with Quick Look closed, it does nothing (#795).
+/// Ctrl+Shift+Enter in Quick Look is its Open with button: the app chooser for the file. On a folder, or with Quick Look closed, it does nothing (#795).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_shift_enter_opens_with_in_quick_look(cx: &mut TestAppContext) {
@@ -268,8 +264,7 @@ fn space_opens_quick_look_with_text_preview(cx: &mut TestAppContext) {
 }
 
 /// The Markdown preview draws the pictures given by a path inside the file's own folder, and no
-/// other (#554): not `..`, not an absolute or network path, not a web address, not a file that
-/// isn't there. Those keep showing their description.
+/// other (#554): not `..`, not an absolute or network path, not a web address, not a file that isn't there. Those keep showing their description.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn markdown_preview_draws_pictures_from_its_own_folder_only(cx: &mut TestAppContext) {
@@ -395,8 +390,7 @@ fn quick_look_owns_the_wheel_and_closes_for_good(cx: &mut TestAppContext) {
     assert!(!view.update(cx, |v, _| v.quick_look.open));
 }
 
-/// A read of the preview lands in the preview alone: it redraws, and the pane around it (its
-/// list, toolbar and status row) isn't asked to.
+/// A read of the preview lands in the preview alone: it redraws, and the pane around it (its list, toolbar and status row) isn't asked to.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_landing_preview_redraws_only_the_preview(cx: &mut TestAppContext) {

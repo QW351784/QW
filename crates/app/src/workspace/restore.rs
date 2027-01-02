@@ -26,8 +26,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Restores the last session's tabs before the tabs open now, which stay in front: the
-    /// window was opened on a folder before the settings were read.
+    /// Restores the last session's tabs before the tabs open now, which stay in front: the window was opened on a folder before the settings were read.
     pub(crate) fn restore_session_before(
         &mut self,
         session: &crate::settings::Session,
@@ -82,8 +81,7 @@ impl Workspace {
     }
 
     /// The workspace name the last session showed comes back with the tabs that came from it
-    /// (#269). `ids` are the restored tabs, by session index; `kept` a tab open before that
-    /// stands for one of them.
+    /// (#269). `ids` are the restored tabs, by session index; `kept` a tab open before that stands for one of them.
     fn restore_shown_workspace(
         &mut self,
         shown: Option<&crate::settings::SessionWorkspace>,
@@ -106,8 +104,7 @@ impl Workspace {
     }
 
     /// Opens `session`'s tabs: from the first tab on when `reuse_first` (it is open already on
-    /// the session's first folder), else as new tabs before the ones open now. Returns the id of
-    /// the tab made for each of the session's tabs.
+    /// the session's first folder), else as new tabs before the ones open now. Returns the id of the tab made for each of the session's tabs.
     fn restore_tabs(
         &mut self,
         session: &crate::settings::Session,
@@ -147,8 +144,7 @@ impl Workspace {
                 self.active = tab_ix;
                 self.open_home_fresh(false, false, window, cx);
             }
-            // Settings and the Recycle Bin were tabs of their own: they come back as such, in
-            // their place (#598).
+            // Settings and the Recycle Bin were tabs of their own: they come back as such, in their place (#598).
             match saved.page {
                 Some(crate::settings::SessionPage::Settings) => {
                     self.active = tab_ix;
@@ -191,8 +187,7 @@ impl Workspace {
             crate::window_place::move_to_place(window, place, cx);
         }
         if startup == Startup::AroundAsked {
-            // Opened on a folder before the settings were read: the last session comes back
-            // around it, as when they are read in time (`open_explorer_window`).
+            // Opened on a folder before the settings were read: the last session comes back around it, as when they are read in time (`open_explorer_window`).
             if other_explorer_windows(cx) {
                 return;
             }
@@ -223,8 +218,7 @@ impl Workspace {
             }
             return;
         }
-        // Pinned tabs come back whatever the start location is; with the last tabs they are part
-        // of the session, and another open window has them already.
+        // Pinned tabs come back whatever the start location is; with the last tabs they are part of the session, and another open window has them already.
         let mut pinned = None;
         if start != crate::settings::StartLocation::LastSession && !other_explorer_windows(cx) {
             pinned = Some(store.settings.last_pinned_tabs()).filter(|s| !s.tabs.is_empty());
@@ -239,8 +233,7 @@ impl Workspace {
                 }
             }
             crate::settings::StartLocation::LastSession => {
-                // The last tabs are already open in another window (restoring them again would
-                // duplicate them): a new window starts on Home instead (#178).
+                // The last tabs are already open in another window (restoring them again would duplicate them): a new window starts on Home instead (#178).
                 if other_explorer_windows(cx) {
                     self.open_home_as(false, true, window, cx);
                     return;
@@ -266,8 +259,7 @@ impl Workspace {
                 }
             }
         }
-        // The start tab is in place (Home page, last folder...): the pinned tabs go in front of it
-        // and it stays the active one.
+        // The start tab is in place (Home page, last folder...): the pinned tabs go in front of it and it stays the active one.
         if let Some(pinned) = pinned {
             self.restore_session_before(&pinned, window, cx);
         }
@@ -286,8 +278,7 @@ impl Workspace {
         if other_explorer_windows(cx) {
             return None;
         }
-        // Opened on a folder, it takes the window used last in single window mode only; else the
-        // first in the taskbar (`start_from_settings`).
+        // Opened on a folder, it takes the window used last in single window mode only; else the first in the taskbar (`start_from_settings`).
         let takes_tabs = start == crate::settings::StartLocation::LastSession
             && (startup == Startup::Default || settings.single_window);
         let windows = settings.last_windows();
@@ -322,8 +313,7 @@ impl Workspace {
         self.place_from_settings(startup, start, settings, cx)
     }
 
-    /// The first window, opened on a folder before the settings were read: once they are, the last
-    /// session may come back around it.
+    /// The first window, opened on a folder before the settings were read: once they are, the last session may come back around it.
     pub(crate) fn restore_session_when_read(&mut self) {
         if self.startup == Startup::Done {
             self.startup = Startup::AroundAsked;
@@ -342,8 +332,7 @@ impl Workspace {
         self.active_view().update(cx, Explorer::list_in_first_frame);
     }
 
-    /// A window the resident process opened on request: time its start from `received`, when
-    /// the request arrived. Call before the window's first frame.
+    /// A window the resident process opened on request: time its start from `received`, when the request arrived. Call before the window's first frame.
     pub(crate) const fn time_from_request(&mut self, received: Instant) {
         self.start_clock = StartClock::Request(received);
     }
@@ -360,8 +349,7 @@ impl Workspace {
     }
 }
 
-/// Whether another Arke window is open besides this one. Menus open in windows of their own
-/// (`popup.rs`), so not every window counts.
+/// Whether another Arke window is open besides this one. Menus open in windows of their own (`popup.rs`), so not every window counts.
 fn other_explorer_windows(cx: &App) -> bool {
     cx.windows()
         .iter()

@@ -1,5 +1,4 @@
-//! Inline folder tree for the Details view: folders expand in place and their children are listed
-//! indented below them.
+//! Inline folder tree for the Details view: folders expand in place and their children are listed indented below them.
 //!
 //! The list on screen stays one flat, virtualized list. [`flatten`] turns the folder shown plus the
 //! expanded subfolders into that list: nested items get their path relative to the folder shown as
@@ -138,8 +137,7 @@ pub fn parent_row(rows: &[TreeRow], ix: usize) -> Option<usize> {
     rows[..ix].iter().rposition(|r| r.depth < depth)
 }
 
-/// First child row of row `ix`, if it is an expanded folder with listed children (Right arrow on
-/// an expanded folder).
+/// First child row of row `ix`, if it is an expanded folder with listed children (Right arrow on an expanded folder).
 pub fn first_child_row(rows: &[TreeRow], ix: usize) -> Option<usize> {
     let row = rows.get(ix)?;
     let next = rows.get(ix + 1)?;

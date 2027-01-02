@@ -1,8 +1,7 @@
 //! Changing a zip (`change_zip`, #515, #1490): what is asked for and nothing else, with every other
 //! entry the same bytes as before, and the original as it was whenever something goes wrong.
 //!
-//! Nothing is encrypted on the disk here (see `formats.rs`): the protected zips are the fixtures,
-//! copied, and adding to one is tried in memory.
+//! Nothing is encrypted on the disk here (see `formats.rs`): the protected zips are the fixtures, copied, and adding to one is tried in memory.
 
 use super::super::edit::ROOM_LEFT;
 use super::super::records::{Central, Directory, Tail};
@@ -54,8 +53,7 @@ fn new_folder(path: &str) -> ZipChange {
     }
 }
 
-/// An entry as it is in the file: its name, everything from its local header on, and its record
-/// in the directory, but for the place it points to.
+/// An entry as it is in the file: its name, everything from its local header on, and its record in the directory, but for the place it points to.
 #[derive(Debug, PartialEq, Eq)]
 struct Raw {
     name: Vec<u8>,
@@ -350,8 +348,7 @@ fn items_move_inside_the_zip() {
     assert_alone(&sb.0, &["x.zip"]);
 }
 
-/// Changes see what the ones before them did, and one rewrite does them all; taken back, the zip
-/// has the items it had.
+/// Changes see what the ones before them did, and one rewrite does them all; taken back, the zip has the items it had.
 #[test]
 fn several_changes_are_one_and_can_be_taken_back() {
     let sb = Sandbox::new("edit-several");
@@ -743,8 +740,7 @@ fn files_are_added_under_the_same_protection() {
     }
 }
 
-/// Putting the folder a zip is in into that zip leaves the zip itself out, and says so; the same
-/// for what isn't there.
+/// Putting the folder a zip is in into that zip leaves the zip itself out, and says so; the same for what isn't there.
 #[test]
 fn a_zip_is_not_put_into_itself() {
     let sb = Sandbox::new("edit-itself");
@@ -765,8 +761,7 @@ fn a_zip_is_not_put_into_itself() {
     assert_alone(&folder, &["b.txt", "x.zip"]);
 }
 
-/// A program that has the zip open without letting go of it: refused before any work, and the zip
-/// and its folder are as they were.
+/// A program that has the zip open without letting go of it: refused before any work, and the zip and its folder are as they were.
 #[cfg(windows)]
 #[test]
 fn a_zip_in_use_is_refused() {
@@ -795,8 +790,7 @@ fn a_zip_in_use_is_refused() {
     assert!(tree_of(&zip).is_empty());
 }
 
-/// The file keeps its attributes, the date it was created, and the mark that it came from the
-/// internet.
+/// The file keeps its attributes, the date it was created, and the mark that it came from the internet.
 #[cfg(windows)]
 #[test]
 fn the_file_keeps_what_windows_knows_of_it() {

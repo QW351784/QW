@@ -1,5 +1,4 @@
-//! Compression methods and passwords (#341, #346): every method the zip and 7z tools people use
-//! write, and archives that ask for a password.
+//! Compression methods and passwords (#341, #346): every method the zip and 7z tools people use write, and archives that ask for a password.
 //!
 //! The tests never encrypt anything: a test process that writes encrypted files is what
 //! anti-ransomware tools quarantine (Trend Micro did, as "Unauthorized file encryption"). The
@@ -10,8 +9,7 @@
 
 use super::*;
 
-/// Extracted into a folder that holds things already, every format leaves a link there alone and
-/// still fills the plain folder beside it.
+/// Extracted into a folder that holds things already, every format leaves a link there alone and still fills the plain folder beside it.
 #[test]
 #[cfg(windows)]
 fn extracting_leaves_links_there_alone() {
@@ -146,8 +144,7 @@ fn every_7z_method_extracts() {
     }
 }
 
-/// Asks for the password, refuses a wrong one before writing anything, then extracts: ZipCrypto
-/// and AES-256 zips, and a 7z with its names encrypted too.
+/// Asks for the password, refuses a wrong one before writing anything, then extracts: ZipCrypto and AES-256 zips, and a 7z with its names encrypted too.
 #[test]
 fn protected_archives_take_their_password() {
     let sb = Sandbox::new("passwords");
@@ -174,8 +171,7 @@ fn protected_archives_take_their_password() {
     );
 }
 
-/// A method Arke doesn't decode is named, not called damage (#341): the app then offers another
-/// program.
+/// A method Arke doesn't decode is named, not called damage (#341): the app then offers another program.
 #[test]
 fn a_zip_method_arke_cant_read_is_named() {
     let sb = Sandbox::new("zip-wavpack");
@@ -223,8 +219,7 @@ fn a_zstd_entry_with_a_bad_crc_fails() {
     assert!(!out.join("a.txt").exists(), "the bad file isn't left");
 }
 
-/// An item that brings more than the size the archive gives for it stops there, and nothing of
-/// it is left; one of that very size is written.
+/// An item that brings more than the size the archive gives for it stops there, and nothing of it is left; one of that very size is written.
 #[test]
 fn an_item_stops_at_the_size_the_archive_gives() {
     let sb = Sandbox::new("given-size");

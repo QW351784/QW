@@ -160,8 +160,7 @@ fn held_keys_folder() -> Arc<FakeFs> {
     fs
 }
 
-/// Holds `key` down over what is selected: the press, then three repeats, and the next press and
-/// its repeats (#1801). Only a press opens or closes Quick Look.
+/// Holds `key` down over what is selected: the press, then three repeats, and the next press and its repeats (#1801). Only a press opens or closes Quick Look.
 fn hold_to_toggle(cx: &mut VisualTestContext, view: &Entity<Explorer>, key: &'static str) {
     let open = |cx: &mut VisualTestContext| view.update(cx, |v, _| v.quick_look.open);
     assert!(!open(cx));
@@ -206,8 +205,7 @@ fn a_held_space_toggles_quick_look_once(cx: &mut TestAppContext) {
 }
 
 /// With a Chinese input method on, Space isn't a key event: the method takes the key and hands the
-/// list a " " as text, after a key message the window knows to be a repeat or not. A repeat is not a
-/// new press (#1801).
+/// list a " " as text, after a key message the window knows to be a repeat or not. A repeat is not a new press (#1801).
 #[gpui::test]
 fn a_held_space_an_input_method_took_is_one_press(cx: &mut TestAppContext) {
     let (view, cx) = setup(
@@ -248,8 +246,7 @@ fn quick_look_from_the_command_list_toggles(cx: &mut TestAppContext) {
     cx.dispatch_action(crate::explorer::SpacePreview);
     cx.run_until_parked();
     assert!(open(cx), "the command opens it");
-    // After a held key, too: the repeat's state is gone with its dispatch.
-    // (A key that does nothing: a letter would be typed ahead, and Space with it.)
+    // After a held key, too: the repeat's state is gone with its dispatch. (A key that does nothing: a letter would be typed ahead, and Space with it.)
     repeat_of(cx, "f9");
     cx.dispatch_action(crate::explorer::SpacePreview);
     cx.run_until_parked();
@@ -305,8 +302,7 @@ fn pdf_page(v: &Explorer, cx: &App) -> Option<u32> {
     }
 }
 
-/// On a PDF the wheel turns pages; zoomed in, it first scrolls the page, then turns to the next
-/// one at its top.
+/// On a PDF the wheel turns pages; zoomed in, it first scrolls the page, then turns to the next one at its top.
 #[gpui::test]
 fn wheel_turns_pdf_pages_after_scrolling_them(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -372,8 +368,7 @@ fn wheel_turns_pdf_pages_after_scrolling_them(cx: &mut TestAppContext) {
         "the first notch scrolls the page"
     );
     assert_eq!(view.update(cx, |v, cx| pdf_page(v, cx)), Some(0));
-    // Stop once the turn is asked for: the page renders in the background, and more notches
-    // before it lands would scroll the new page.
+    // Stop once the turn is asked for: the page renders in the background, and more notches before it lands would scroll the new page.
     let turning_to = |v: &Explorer, cx: &App| match v.preview.read(cx).shown().map(|p| &p.body) {
         Some(PreviewBody::Pdf(view)) => Some(view.turning_to()),
         _ => None,
@@ -400,8 +395,7 @@ fn wheel_turns_pdf_pages_after_scrolling_them(cx: &mut TestAppContext) {
     );
 }
 
-/// The item list of a folder Quick Look shows is clickable, as the preview pane's is: a click
-/// closes Quick Look, enters the folder and selects the item.
+/// The item list of a folder Quick Look shows is clickable, as the preview pane's is: a click closes Quick Look, enters the folder and selects the item.
 #[gpui::test]
 fn clicking_an_item_of_a_folder_in_quick_look_enters_it(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -438,8 +432,7 @@ fn clicking_an_item_of_a_folder_in_quick_look_enters_it(cx: &mut TestAppContext)
 }
 
 /// Stepping to the next picture in Quick Look keeps the one shown on the stage while the next
-/// loads, instead of a blank stage between them (#1184); once it takes longer than a moment, the
-/// placeholder shows, and the next picture once it is in.
+/// loads, instead of a blank stage between them (#1184); once it takes longer than a moment, the placeholder shows, and the next picture once it is in.
 #[gpui::test]
 fn the_picture_stays_while_the_next_one_loads(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -485,8 +478,7 @@ fn the_picture_stays_while_the_next_one_loads(cx: &mut TestAppContext) {
 }
 
 /// In Quick Look Left and Right go to the previous and next item in every view, as in Windows
-/// Photos, also where they do nothing in the list (Details) or move by a column (icons); the card
-/// stays open on the new item (#546).
+/// Photos, also where they do nothing in the list (Details) or move by a column (icons); the card stays open on the new item (#546).
 #[gpui::test]
 fn left_and_right_step_through_the_items_in_quick_look(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -542,8 +534,7 @@ fn up_and_down_in_quick_look_keep_the_columns_the_pane_leaves(cx: &mut TestAppCo
     wait_until(cx, &view, "load", loaded(r"C:\many"));
     cx.simulate_resize(gpui::size(px(1400.), px(800.)));
     cx.simulate_keystrokes("ctrl-shift-3");
-    // The columns are measured as the grid is drawn: a frame first, so neither count is the one
-    // from before the change.
+    // The columns are measured as the grid is drawn: a frame first, so neither count is the one from before the change.
     let cols = |cx: &mut VisualTestContext| {
         for _ in 0..2 {
             cx.update(|window, _| window.refresh());

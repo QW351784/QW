@@ -1,6 +1,5 @@
 //! Tabs on top when there are many (#533, #541): titles stay readable, the strip scrolls with
-//! buttons at its ends, and an inactive tab's hidden close button takes no room from its title
-//! (`workspace/tabstrip.rs`).
+//! buttons at its ends, and an inactive tab's hidden close button takes no room from its title (`workspace/tabstrip.rs`).
 
 use std::sync::Arc;
 
@@ -49,8 +48,7 @@ fn open_more_named(
     }
 }
 
-/// Tabs on top with `tabs` tabs open (of `folders` folders named [`NAME`]) in a window `width`
-/// wide; the first tab is active.
+/// Tabs on top with `tabs` tabs open (of `folders` folders named [`NAME`]) in a window `width` wide; the first tab is active.
 fn strip_with_tabs(
     cx: &mut TestAppContext,
     folders: usize,
@@ -140,8 +138,7 @@ fn press(cx: &mut VisualTestContext, at: Point<Pixels>) {
 }
 
 /// #533: twelve tabs in a 1200 px window used to shrink to "Qu…". They now stop at the minimum
-/// width and the strip scrolls, so each title keeps a dozen characters on an inactive tab and
-/// most of that with the close button showing.
+/// width and the strip scrolls, so each title keeps a dozen characters on an inactive tab and most of that with the close button showing.
 #[gpui::test]
 fn many_tabs_keep_readable_titles(cx: &mut TestAppContext) {
     let (ws, cx) = strip_with_tabs(cx, 12, 12, 1200.);
@@ -166,8 +163,7 @@ fn many_tabs_keep_readable_titles(cx: &mut TestAppContext) {
     }
 }
 
-/// An inactive tab's close button is hidden and leaves the title its room; it takes it only
-/// while the pointer rests on the tab (#533).
+/// An inactive tab's close button is hidden and leaves the title its room; it takes it only while the pointer rests on the tab (#533).
 #[gpui::test]
 fn an_inactive_tab_keeps_the_close_buttons_room(cx: &mut TestAppContext) {
     let (_ws, cx) = strip_with_tabs(cx, 3, 3, 1200.);
@@ -309,8 +305,7 @@ fn scroll_buttons_show_when_the_tabs_overflow(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("all-tabs").is_none(), "nor the list");
 }
 
-/// A tab on the strip shows its folder's full path on hover, as a tab in the sidebar does; the
-/// tabs keep their width and the strip its scroll buttons.
+/// A tab on the strip shows its folder's full path on hover, as a tab in the sidebar does; the tabs keep their width and the strip its scroll buttons.
 #[gpui::test]
 fn a_tab_on_the_strip_shows_its_path_on_hover(cx: &mut TestAppContext) {
     let (ws, cx) = strip_with_tabs(cx, 14, 14, 1200.);

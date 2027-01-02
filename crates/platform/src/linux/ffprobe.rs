@@ -1,8 +1,7 @@
 //! A video's or audio file's details (frame size, length, bitrate) for the preview's details,
 //! from FFmpeg's `ffprobe` when it is installed, else from GStreamer's discoverer in Arke's own
 //! `arke-video-host` (which prints them as `ffprobe` does): in a process of its own, ended past a
-//! time limit, as media parsers stall and crash on damaged files. Without either nothing is
-//! known, and the details show none.
+//! time limit, as media parsers stall and crash on damaged files. Without either nothing is known, and the details show none.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -15,8 +14,7 @@ use serde_json::Value;
 use super::thumbnailer::{self, Ran, TIMEOUT};
 
 /// The details of the video or audio file at `path` (absolute); `None` when `ffprobe` isn't
-/// installed, can't read the file, or finds nothing. Waits for it, up to `TIMEOUT` (8 s): background
-/// threads only.
+/// installed, can't read the file, or finds nothing. Waits for it, up to `TIMEOUT` (8 s): background threads only.
 pub fn media_details(path: &Path) -> Option<MediaDetails> {
     if !path.is_absolute() {
         return None;
@@ -117,20 +115,17 @@ fn parse(json: &[u8]) -> Option<MediaDetails> {
 
 /// How far a video stream is turned when shown, in degrees: the display matrix `ffprobe` lists as
 /// side data (`"rotation": -90`, counter-clockwise), or the `rotate` tag older files and
-/// versions have (`"rotate": "90"`). Only whether it is a quarter turn matters here, so the sign
-/// is not.
+/// versions have (`"rotate": "90"`). Only whether it is a quarter turn matters here, so the sign is not.
 fn rotation(video: &Value) -> i64 {
     let matrix = video["side_data_list"]
         .as_array()
         .and_then(|list| list.iter().find_map(|data| data["rotation"].as_f64()));
     let degrees = matrix.or_else(|| video["tags"]["rotate"].as_str()?.trim().parse().ok());
-    // `as`: a rotation is a few hundred degrees at most; NaN and huge values become 0 or a bound
-    // that is no quarter turn either way.
+    // `as`: a rotation is a few hundred degrees at most; NaN and huge values become 0 or a bound that is no quarter turn either way.
     degrees.map_or(0, |d| d.round() as i64)
 }
 
-/// A frame rate as `ffprobe` writes it (`"30000/1001"`, `"25/1"`), in frames per 1000 seconds as
-/// Windows gives it; 0 when unknown (`"0/0"`, missing).
+/// A frame rate as `ffprobe` writes it (`"30000/1001"`, `"25/1"`), in frames per 1000 seconds as Windows gives it; 0 when unknown (`"0/0"`, missing).
 fn frames_per_1000_s(rate: &Value) -> u32 {
     let Some((num, den)) = rate.as_str().and_then(|r| r.split_once('/')) else {
         return 0;

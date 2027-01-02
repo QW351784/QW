@@ -1,7 +1,6 @@
 //! Running an operation through `IFileOperation`, the copy engine: queuing its items, the flags
 //! that keep the engine from asking about names Arke has settled, what is done here instead of
-//! by the engine (paths past `MAX_PATH`), and turning what the progress sink recorded into
-//! failures and an undo.
+//! by the engine (paths past `MAX_PATH`), and turning what the progress sink recorded into failures and an undo.
 
 use std::path::{Path, PathBuf};
 
@@ -64,8 +63,7 @@ fn undo_from(done: Vec<Done>) -> Option<Undo> {
 pub(super) enum EngineUndo {
     /// Recorded item by item by the progress sink (`None`: nothing to undo).
     Recorded(Option<Undo>),
-    /// The engine didn't take the progress sink, so what it did is unknown: the operation can't
-    /// be undone, not even the part Arke did itself.
+    /// The engine didn't take the progress sink, so what it did is unknown: the operation can't be undone, not even the part Arke did itself.
     Unrecorded,
 }
 
@@ -136,8 +134,7 @@ pub(super) fn perform_recorded(
         _ => Vec::new(),
     };
     let top = match op {
-        // A permanent delete run as administrator goes through the engine too (Arke's own walk
-        // can't), which also reports what is inside each item.
+        // A permanent delete run as administrator goes through the engine too (Arke's own walk can't), which also reports what is inside each item.
         FileOp::Delete { paths, .. } if recycled.is_some() || elevate => {
             Some(TopItems::new(paths, &shorts))
         }
@@ -202,8 +199,7 @@ pub(super) fn perform_recorded(
     }
     explain(&mut failed);
     // With Arke's own progress there is no error UI (FOF_NOERRORUI); report failures at the end.
-    // An item refused because its name was taken stops the engine, which may then report the
-    // whole operation as failed: what was refused is what to report.
+    // An item refused because its name was taken stops the engine, which may then report the whole operation as failed: what was refused is what to report.
     let refused = failed
         .iter()
         .any(|f| f.reason == arke_core::failure::FailReason::NameTaken);
@@ -226,8 +222,7 @@ pub(super) fn perform_recorded(
 /// once the copy engine takes the data object itself. Nothing else does it: reading the list,
 /// asking for the data, saying the paste happened or copying the listed paths (fast copy, or the
 /// engine given the paths). Handed the data object, the engine gets them, and runs as any copy
-/// here does: Arke's progress, no window of its own. A name already taken gets a new one, as
-/// Arke can't settle names it only learns as they land.
+/// here does: Arke's progress, no window of its own. A name already taken gets a new one, as Arke can't settle names it only learns as they land.
 pub(super) fn perform_data_object(
     data: &windows::Win32::System::Com::IDataObject,
     dest: &Path,
@@ -292,8 +287,7 @@ pub(super) fn perform_data_object(
 
 /// A recycled item's key for [`long_names_back`]: its folder in long form ([`arke_core::path::key`])
 /// plus its own name, lowercased. The folder still exists after the item is gone, so it can be
-/// expanded, and any mix of short and long folder names (a temp folder like `RUNNER~1`) compares
-/// equal.
+/// expanded, and any mix of short and long folder names (a temp folder like `RUNNER~1`) compares equal.
 pub(super) fn recycled_key(folder: &Path, name: &std::ffi::OsStr) -> (String, String) {
     (
         arke_core::path::key(&long_form(folder)),
@@ -353,8 +347,7 @@ fn long_names_back(shorts: &[((String, String), PathBuf)], done: &mut [Done]) {
 /// drive the engine works by 8.3 names and reports the item by them, so its undo would bring back
 /// the 8.3 name. Done here by the file system with `\\?\` paths ([`long_path`]), each as the
 /// engine would do it: nothing is replaced, and what fails is reported with the rest, and the shell
-/// is told what was done ([`shell_notify`]). Returns what is left for the engine, `None` when
-/// nothing is; for an operation with no such path, all of it.
+/// is told what was done ([`shell_notify`]). Returns what is left for the engine, `None` when nothing is; for an operation with no such path, all of it.
 fn direct_part<'a>(
     op: &'a FileOp,
     progress: Option<&crate::types::OpProgress>,
@@ -410,8 +403,7 @@ fn direct_part<'a>(
     rest
 }
 
-/// Renames `path` to `new_name` in its folder with `\\?\` paths ([`direct_part`]); what it did
-/// goes to `changes`, for the shell.
+/// Renames `path` to `new_name` in its folder with `\\?\` paths ([`direct_part`]); what it did goes to `changes`, for the shell.
 fn direct_rename(
     path: &Path,
     new_name: &str,
@@ -450,8 +442,7 @@ fn direct_rename(
 const SCAN_MAX: usize = 20_000;
 
 /// The copy engine gives up on a folder holding names it can't handle (`x.`, `con`) and reports
-/// the whole operation as cancelled, with no error. When the user didn't cancel, finds such
-/// folders among those not recycled so the report says why.
+/// the whole operation as cancelled, with no error. When the user didn't cancel, finds such folders among those not recycled so the report says why.
 fn bad_names_inside(paths: &[PathBuf], done: &[Done], failed: &mut Vec<ItemFailure>) {
     for path in paths {
         let recycled = done
@@ -501,8 +492,7 @@ fn holds_bad_name(root: &Path) -> bool {
     false
 }
 
-/// Why a path to delete couldn't even be handed to the copy engine; `None` when it is already
-/// gone (deleted meanwhile, which counts as done).
+/// Why a path to delete couldn't even be handed to the copy engine; `None` when it is already gone (deleted meanwhile, which counts as done).
 fn unqueued(path: &Path, error: &windows::core::Error) -> Option<ItemFailure> {
     use arke_core::failure::FailReason;
     if std::fs::symlink_metadata(arke_core::path::verbatim(path))
@@ -536,8 +526,7 @@ fn unqueued(path: &Path, error: &windows::core::Error) -> Option<ItemFailure> {
 /// Runs `op` through the copy engine. Items to delete that the engine can't even take (their
 /// names, say) go to `skipped` while the rest still run; items already gone are left out.
 /// `unrecorded` is set when the engine ran without taking `sink`, so the sink saw none of it.
-/// `settled`: for a copy or move, where its items land (without it, under their own names into
-/// the destination); `elevate`: run as administrator.
+/// `settled`: for a copy or move, where its items land (without it, under their own names into the destination); `elevate`: run as administrator.
 #[expect(
     clippy::too_many_lines,
     reason = "each kind of operation queued in turn"
@@ -565,8 +554,7 @@ pub(super) fn run(
     } else {
         FILEOPERATION_FLAGS(0)
     };
-    // IFileOperation arguments below are valid interfaces or wide strings that outlive the
-    // calls; per-item sinks are always None.
+    // IFileOperation arguments below are valid interfaces or wide strings that outlive the calls; per-item sinks are always None.
     match op {
         FileOp::Copy { .. } | FileOp::Move { .. } => {
             let unchecked;
@@ -596,8 +584,7 @@ pub(super) fn run(
                     folder = Some((placed.folder.as_path(), into.clone()));
                     into
                 };
-                // "Keep both": the free name Arke picked. An item past `MAX_PATH` may be handed
-                // over by its 8.3 name (`shell_item`): it keeps its own (#645).
+                // "Keep both": the free name Arke picked. An item past `MAX_PATH` may be handed over by its 8.3 name (`shell_item`): it keeps its own (#645).
                 let new_name = placed
                     .new_name()
                     .map(wide)
@@ -617,8 +604,7 @@ pub(super) fn run(
         FileOp::Delete { paths, recycle } => {
             if *recycle {
                 // Arke hands over only what fits its drive's bin (`Limits::take`). Where it can't
-                // tell, Windows asks before deleting anything for good, as in File Explorer
-                // (`WINDOWS_ASKS`), instead of doing it without a word (#586, #1132).
+                // tell, Windows asks before deleting anything for good, as in File Explorer (`WINDOWS_ASKS`), instead of doing it without a word (#586, #1132).
                 flags |= FOF_ALLOWUNDO | FOFX_RECYCLEONDELETE | FOF_WANTNUKEWARNING;
             } else {
                 // Arke has already confirmed the permanent delete.
@@ -706,9 +692,7 @@ pub(super) fn run(
     // SAFETY: COM is initialized on this thread and fo was created on it.
     let result = unsafe { finish(&fo, flags, owner, silent, elevate) };
     if let Some(cookie) = cookie {
-        // The operation is over and fo is released right after, sink and all: nothing to do if
-        // this fails.
-        // SAFETY: the cookie came from Advise on this operation.
+        // The operation is over and fo is released right after, sink and all: nothing to do if this fails. SAFETY: the cookie came from Advise on this operation.
         let _ = unsafe { fo.Unadvise(cookie) };
     }
     result
@@ -716,8 +700,7 @@ pub(super) fn run(
 
 thread_local! {
     /// The copy engine's class object in its elevated server while [`Elevated`] lives on this
-    /// thread: every part of an operation run as administrator comes from it, so the user is
-    /// asked once.
+    /// thread: every part of an operation run as administrator comes from it, so the user is asked once.
     static ELEVATED: std::cell::RefCell<Option<IClassFactory>> =
         const { std::cell::RefCell::new(None) };
 }
@@ -731,8 +714,7 @@ thread_local! {
 pub(super) struct Elevated(());
 
 impl Elevated {
-    /// Starts the elevated server; the prompt is owned by `owner`. Fails with `ERROR_CANCELLED`
-    /// when the user says no.
+    /// Starts the elevated server; the prompt is owned by `owner`. Fails with `ERROR_CANCELLED` when the user says no.
     ///
     /// # Safety
     /// COM must be initialized on this thread.
@@ -764,8 +746,7 @@ unsafe fn elevated_class(owner: Option<WindowRef>) -> windows::core::Result<ICla
         // Owns the prompt, so it comes up in front of Arke.
         options.hwnd = HWND(owner.raw() as *mut _);
     }
-    // SAFETY: COM is initialized (the caller); options is a BIND_OPTS3 whose cbStruct says so,
-    // alive for the call.
+    // SAFETY: COM is initialized (the caller); options is a BIND_OPTS3 whose cbStruct says so, alive for the call.
     unsafe {
         CoGetObject(
             ELEVATED_ENGINE,
@@ -774,13 +755,11 @@ unsafe fn elevated_class(owner: Option<WindowRef>) -> windows::core::Result<ICla
     }
 }
 
-/// The class object of `CLSID_FileOperation`, the copy engine, in an elevated server. Windows
-/// registers the class for elevation (its `Elevation\Enabled` key).
+/// The class object of `CLSID_FileOperation`, the copy engine, in an elevated server. Windows registers the class for elevation (its `Elevation\Enabled` key).
 const ELEVATED_ENGINE: PCWSTR =
     windows::core::w!("Elevation:Administrator!clsid:{3AD05575-8857-4850-9277-11B85BDB8E09}");
 
-/// A copy engine in the elevated server of [`Elevated`]; outside one, in a server of its own,
-/// which asks the user again.
+/// A copy engine in the elevated server of [`Elevated`]; outside one, in a server of its own, which asks the user again.
 ///
 /// # Safety
 /// COM must be initialized on this thread.
@@ -839,8 +818,7 @@ fn settled_flags(settled: &SettledOp) -> FILEOPERATION_FLAGS {
 /// then every [`EngineWatch::EVERY`], so an operation that hangs inside it (a lock, a shell
 /// extension, a dialog nobody sees) shows in the log while it hangs, not only once it ends. Once
 /// the operation is cancelled (`progress`), cuts short the I/O the engine's thread (`io`) is stuck
-/// in (`stuck_io.rs`): the engine looks at a cancel only between two reads or writes. Dropping it
-/// stops the watch.
+/// in (`stuck_io.rs`): the engine looks at a cancel only between two reads or writes. Dropping it stops the watch.
 struct EngineWatch(Option<std::sync::mpsc::Sender<()>>);
 
 impl EngineWatch {
@@ -880,8 +858,7 @@ impl EngineWatch {
 }
 
 thread_local! {
-    /// The progress of the operation about to run on this thread, from its sink
-    /// ([`cancel_anytime`]), for [`finish`]'s watch.
+    /// The progress of the operation about to run on this thread, from its sink ([`cancel_anytime`]), for [`finish`]'s watch.
     static WATCHED: std::cell::RefCell<Option<std::sync::Arc<crate::types::OpProgress>>> =
         const { std::cell::RefCell::new(None) };
 }
@@ -907,8 +884,7 @@ pub(super) unsafe fn cancel_anytime(fo: &IFileOperation, sink: &IFileOperationPr
     }
     // SAFETY: guaranteed by the caller.
     if let Some(window) = unsafe { CancelWindow::of(sink) } {
-        // Without it a cancel still stops the engine after the item.
-        // SAFETY: both are valid interfaces; the engine keeps its own reference.
+        // Without it a cancel still stops the engine after the item. SAFETY: both are valid interfaces; the engine keeps its own reference.
         if let Err(err) = unsafe { fo.SetProgressDialog(&window) } {
             log::info!("copy engine didn't take the progress window: {err}");
         }
@@ -938,8 +914,7 @@ pub(super) unsafe fn finish(
     // the engine asks some of them in its progress window: a name conflict it put off to the end
     // of a long copy (COPYENGINE_S_PENDING) is asked there, hidden, and the operation waits for
     // ever with neither progress nor a way to cancel (#642, in 0.10, when Windows still asked
-    // about a paste's names). So nothing that can meet a taken name runs here without
-    // FOF_NOCONFIRMATION or FOF_RENAMEONCOLLISION (`settled_flags`, `undo_with`).
+    // about a paste's names). So nothing that can meet a taken name runs here without FOF_NOCONFIRMATION or FOF_RENAMEONCOLLISION (`settled_flags`, `undo_with`).
     let flags = if HIDE_PROGRESS.get() {
         flags | FOF_SILENT | FOF_NOERRORUI
     } else {
@@ -954,8 +929,7 @@ pub(super) unsafe fn finish(
     // SAFETY: guaranteed by the caller, see `# Safety`.
     unsafe { fo.SetOperationFlags(flags) }?;
     if let (Some(hwnd), false) = (owner, silent) {
-        // Parent dialogs to the Arke window; failure doesn't affect the operation.
-        // SAFETY: guaranteed by the caller; the window handle is only a parent for dialogs.
+        // Parent dialogs to the Arke window; failure doesn't affect the operation. SAFETY: guaranteed by the caller; the window handle is only a parent for dialogs.
         let _ = unsafe { fo.SetOwnerWindow(HWND(hwnd.raw() as *mut _)) };
     }
     let started = std::time::Instant::now();
@@ -1009,8 +983,7 @@ mod tests {
     }
 
     /// No copy or move lets the engine ask about a name: a run of files to replace writes over
-    /// them, and any other run renames what turns out to be taken (which also names a copy beside
-    /// itself); a run never mixes the two.
+    /// them, and any other run renames what turns out to be taken (which also names a copy beside itself); a run never mixes the two.
     #[test]
     fn copies_and_moves_never_let_windows_ask() {
         let has =

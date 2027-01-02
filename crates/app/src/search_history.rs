@@ -3,11 +3,9 @@
 //!
 //! Local only: `%APPDATA%\Arke\search_history.json`, next to the settings but not inside them (it
 //! holds this computer's paths, so it stays out of settings export and backups). At most
-//! [`arke_core::frecency::MAX_ITEMS`] items, each fading with time. Settings › Search turns it off
-//! (nothing is recorded or used) and clears it.
+//! [`arke_core::frecency::MAX_ITEMS`] items, each fading with time. Settings › Search turns it off (nothing is recorded or used) and clears it.
 //!
-//! Like `folder_views.rs`, the file is only read and written on background threads: read at
-//! startup, written a moment after a change.
+//! Like `folder_views.rs`, the file is only read and written on background threads: read at startup, written a moment after a change.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -25,8 +23,7 @@ const SAVE_DELAY: Duration = Duration::from_secs(2);
 /// Written into the file so a later format can tell old files apart.
 const FILE_VERSION: u32 = 1;
 
-/// Errors reading or writing the history file. Logged, never shown: losing it only makes ranking
-/// a little less personal.
+/// Errors reading or writing the history file. Logged, never shown: losing it only makes ranking a little less personal.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum HistoryError {
     /// The file exists but could not be read.
@@ -184,8 +181,7 @@ static PUBLISHED: parking_lot::RwLock<Option<Arc<FrecencySnapshot>>> =
 /// Whether the history is used at all (Settings › Search), as the last settings change said.
 static USED: AtomicBool = AtomicBool::new(true);
 
-/// The values [`SearchHistory::snapshot_for_search`] gives, readable from any thread; `None` while
-/// history is off in settings (or nothing is remembered).
+/// The values [`SearchHistory::snapshot_for_search`] gives, readable from any thread; `None` while history is off in settings (or nothing is remembered).
 pub(crate) fn published_for_search() -> Option<Arc<FrecencySnapshot>> {
     if !USED.load(Ordering::Relaxed) {
         return None;
@@ -206,8 +202,7 @@ struct GlobalHistory(Entity<SearchHistory>);
 impl Global for GlobalHistory {}
 
 impl SearchHistory {
-    /// Creates the app-wide history and reads the file in the background. `path` is `None` to keep
-    /// it in memory only (tests, benchmarks).
+    /// Creates the app-wide history and reads the file in the background. `path` is `None` to keep it in memory only (tests, benchmarks).
     pub(crate) fn init(path: Option<PathBuf>, cx: &mut App) -> Entity<Self> {
         let store = cx.new(|_| Self {
             frecency: Frecency::default(),

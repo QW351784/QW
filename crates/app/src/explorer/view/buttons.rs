@@ -1,5 +1,4 @@
-//! Buttons drawn with the pane's look that other views use too: the ghost icon buttons, the
-//! window's caption buttons and the bars' vertical divider.
+//! Buttons drawn with the pane's look that other views use too: the ghost icon buttons, the window's caption buttons and the bars' vertical divider.
 
 use rust_i18n::t;
 
@@ -21,8 +20,7 @@ pub(in crate::explorer) fn vertical_divider() -> impl IntoElement {
         .bg(theme::line())
 }
 
-/// One segment of the view switcher's segmented toggle: a folder's, and the Recycle Bin's
-/// (#1042).
+/// One segment of the view switcher's segmented toggle: a folder's, and the Recycle Bin's (#1042).
 pub(crate) fn view_segment(
     id: &'static str,
     icon: Icon,
@@ -66,8 +64,7 @@ pub(crate) fn ghost_button(
     ghost_button_turned(id, icon, 0., enabled, tip, on_click)
 }
 
-/// [`ghost_button`] that tells the key doing the same (`keys`, as UI Automation's
-/// AcceleratorKey), for a button Quick Look's keys also reach (#795).
+/// [`ghost_button`] that tells the key doing the same (`keys`, as UI Automation's AcceleratorKey), for a button Quick Look's keys also reach (#795).
 pub(crate) fn ghost_button_keyed(
     id: &'static str,
     icon: Icon,
@@ -97,8 +94,7 @@ pub(crate) fn ghost_button_turned(
     ghost_button_inked(id, icon, turn, None, enabled, tip, on_click)
 }
 
-/// [`ghost_button`] with its icon in the accent color while `signal` (the refresh button just
-/// after a refresh landed, with animations off: #612).
+/// [`ghost_button`] with its icon in the accent color while `signal` (the refresh button just after a refresh landed, with animations off: #612).
 pub(crate) fn ghost_button_signal(
     id: &'static str,
     icon: Icon,
@@ -112,8 +108,7 @@ pub(crate) fn ghost_button_signal(
 }
 
 /// [`ghost_button_turned`], its icon drawn in `ink` instead of the muted text color. The top
-/// bar's icon button ([`crate::components::IconButton`] at its full size), with the toolbar's
-/// keys and its tooltip below it.
+/// bar's icon button ([`crate::components::IconButton`] at its full size), with the toolbar's keys and its tooltip below it.
 fn ghost_button_inked(
     id: &'static str,
     icon: Icon,
@@ -141,8 +136,7 @@ pub(crate) fn caption_buttons(window: &Window) -> impl IntoElement {
     caption_group(window).pl(theme::s_8())
 }
 
-/// [`caption_buttons`] without the space before them (the title row makes that space a drag
-/// area).
+/// [`caption_buttons`] without the space before them (the title row makes that space a drag area).
 pub(in crate::explorer) fn caption_group(window: &Window) -> gpui::Div {
     let maximized = window.is_maximized();
     let gap = theme::s_2();

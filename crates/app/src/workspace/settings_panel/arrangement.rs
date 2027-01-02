@@ -17,8 +17,7 @@ use crate::theme;
 /// The areas whose hidden items are listed, in the order the menus list them.
 const AREAS: [Area; 3] = [Area::Nav, Area::PaneBar, Area::Sidebar];
 
-/// The row: its title with the two buttons, then the "Undo" line while a reset can be undone, then
-/// the hidden items.
+/// The row: its title with the two buttons, then the "Undo" line while a reset can be undone, then the hidden items.
 pub(super) fn layout_row(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let panel = p.panel;
     let edit = Button::new("settings-layout-edit", t!("layout.edit").into_owned())
@@ -113,8 +112,7 @@ fn undo_line(panel: &SettingsPanel, cx: &mut Context<SettingsPanel>) -> AnyEleme
 }
 
 impl SettingsPanel {
-    /// "Reset layout": every area, the navigation group's place and the tab strip's go back to
-    /// the built-in arrangement at once, and "Undo" takes the keyboard.
+    /// "Reset layout": every area, the navigation group's place and the tab strip's go back to the built-in arrangement at once, and "Undo" takes the keyboard.
     fn reset_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mut before = None;
         set(cx, |s| before = Some(layout::reset_all(s)));
@@ -123,8 +121,7 @@ impl SettingsPanel {
         cx.notify();
     }
 
-    /// "Undo" after "Reset layout": the arrangement goes back to what it was, and the keyboard to
-    /// the button that reset it.
+    /// "Undo" after "Reset layout": the arrangement goes back to what it was, and the keyboard to the button that reset it.
     fn undo_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(before) = self.layout_undo.take() else {
             return;
@@ -134,8 +131,7 @@ impl SettingsPanel {
         cx.notify();
     }
 
-    /// "Show" on a hidden item: it is drawn again; its row is gone from the list, so the keyboard
-    /// goes to "Edit layout".
+    /// "Show" on a hidden item: it is drawn again; its row is gone from the list, so the keyboard goes to "Edit layout".
     fn show_hidden_item(&mut self, item: Item, window: &mut Window, cx: &mut Context<Self>) {
         set(cx, |s| layout::set_hidden(s, item, false));
         window.focus(&self.layout_edit_focus, cx);

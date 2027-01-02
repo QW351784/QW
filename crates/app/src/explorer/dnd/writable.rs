@@ -3,18 +3,15 @@
 //! WeChat keeps the files it received read-only, and a file dragged out of a chat into File
 //! Explorer arrives writable all the same. File Explorer copies before the drop returns; Arke's
 //! copy runs in the background after it, when the file is read-only again, and took that along.
-//! So which files could be written to is noted as they are dropped, and their copies are left the
-//! same.
+//! So which files could be written to is noted as they are dropped, and their copies are left the same.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-/// The most files looked at while a drop is handled: one look is some microseconds on a local
-/// disk, and programs that do this hand over a few.
+/// The most files looked at while a drop is handled: one look is some microseconds on a local disk, and programs that do this hand over a few.
 const MOST: usize = 64;
-/// How long a drop waits for the look at its files: far longer than it takes, unless the disk is
-/// asleep.
+/// How long a drop waits for the look at its files: far longer than it takes, unless the disk is asleep.
 const PATIENCE: Duration = Duration::from_millis(100);
 
 /// The dropped files that weren't read-only as they were dropped, with their sizes.

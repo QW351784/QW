@@ -1,5 +1,4 @@
-//! Shortcut editor logic (Settings → Keyboard shortcuts): keys recorded from a press, how they
-//! are shown, and which commands clash.
+//! Shortcut editor logic (Settings → Keyboard shortcuts): keys recorded from a press, how they are shown, and which commands clash.
 //!
 //! Capturing itself uses a keystroke interceptor in the app, so the pressed keys never reach
 //! their current action. Escape cancels. A binding is stored in `settings.toml` → `[keybindings]`
@@ -12,8 +11,7 @@
 
 use crate::fast::Map as HashMap;
 
-/// Prefix of the entry that takes a command's shortcut away. Any entry for a command drops its
-/// built-in keys; this one binds no key.
+/// Prefix of the entry that takes a command's shortcut away. Any entry for a command drops its built-in keys; this one binds no key.
 pub const CLEARED: &str = "none:";
 
 const MODIFIER_KEYS: [&str; 6] = ["control", "shift", "alt", "platform", "function", ""];
@@ -122,8 +120,7 @@ pub fn canon(shown: &str) -> String {
         .join("+")
 }
 
-/// The character a US layout makes of Shift + a digit (`0` → `)`, `1` → `!`, `2` → `@`, …), as
-/// the platform reports it without the Shift flag.
+/// The character a US layout makes of Shift + a digit (`0` → `)`, `1` → `!`, `2` → `@`, …), as the platform reports it without the Shift flag.
 #[must_use]
 pub fn shifted_digit_us(digit: u8) -> Option<String> {
     [")", "!", "@", "#", "$", "%", "^", "&", "*", "("]
@@ -135,8 +132,7 @@ pub fn shifted_digit_us(digit: u8) -> Option<String> {
 /// `ctrl+@` on a US layout (Shift+digit is reported as the character the layout makes of it,
 /// without Shift), and that is how a recorded shortcut is written. So the built-in
 /// `Ctrl+Shift+2` and a custom `ctrl-@` are the same keys there. `shifted` gives the layout's
-/// character for a digit; forms the binder leaves alone (a letter or digit, or a sign of the
-/// zoom keys) are returned unchanged.
+/// character for a digit; forms the binder leaves alone (a letter or digit, or a sign of the zoom keys) are returned unchanged.
 #[must_use]
 pub fn typed_form(canon: &str, shifted: &dyn Fn(u8) -> Option<String>) -> String {
     let parts: Vec<&str> = canon.split('+').collect();
@@ -209,8 +205,7 @@ pub type ShortcutEntry = (&'static str, &'static str, String);
 /// `entries` is `(label, built-in keys as shown, action name)`; a custom shortcut replaces the
 /// built-in one in the comparison. `unlisted` lists commands the settings list has no rows for
 /// whose built-in keys are still taken over by a custom shortcut; a command moved by hand frees
-/// its built-in keys, and one cleared has no keys at all. `shifted` is the layout lookup for
-/// Shift + digit (see [`typed_form`]).
+/// its built-in keys, and one cleared has no keys at all. `shifted` is the layout lookup for Shift + digit (see [`typed_form`]).
 pub fn conflicts(
     entries: &[ShortcutEntry],
     custom: &dyn Fn(&str) -> Option<String>,
@@ -244,8 +239,7 @@ pub fn conflicts_on(
     let mut out = HashMap::default();
     for (i, k) in keys.iter().enumerate() {
         let Some(k) = k else { continue };
-        // only shortcuts the user set are reported: the built-in list may share a key between
-        // commands that apply in different places
+        // only shortcuts the user set are reported: the built-in list may share a key between commands that apply in different places
         if let Some(j) = (0..keys.len()).find(|&j| {
             entries[j].2 != entries[i].2
                 && keys[j].as_ref() == Some(k)

@@ -1,7 +1,6 @@
 //! The host's side: plays what Arke asks, one video at a time, with a [`Player`] (Media
 //! Foundation's on Windows, GStreamer's in `arke-video-host` on Linux, a fake one in tests), and
-//! reports what happens. It reads commands from its input until Arke closes it, or until it has
-//! had nothing open for the idle time it is given.
+//! reports what happens. It reads commands from its input until Arke closes it, or until it has had nothing open for the idle time it is given.
 
 use std::io::{BufRead, Write};
 use std::path::Path;
@@ -9,8 +8,7 @@ use std::time::{Duration, Instant};
 
 use crate::protocol::{Command, PlayState, Report, decode, encode};
 
-/// How often the host looks for a new frame while playing (and for a while after a command,
-/// so a seek while paused shows its frame at once).
+/// How often the host looks for a new frame while playing (and for a while after a command, so a seek while paused shows its frame at once).
 const TICK: Duration = Duration::from_millis(4);
 /// ... and while paused.
 const PAUSED_TICK: Duration = Duration::from_millis(50);
@@ -113,8 +111,7 @@ pub trait Player: Sized {
 }
 
 /// Plays what Arke asks on the host's input with `P`, telling it with `send`, until Arke closes
-/// the input or nothing has been open for `idle`. `send` returns false once Arke can't be told
-/// anything any more.
+/// the input or nothing has been open for `idle`. `send` returns false once Arke can't be told anything any more.
 pub fn serve<P: Player>(idle: Duration, mut send: impl FnMut(&Report) -> bool) {
     let (tx, rx) = flume::unbounded::<Command>();
     let reader = std::thread::Builder::new()
@@ -128,8 +125,7 @@ pub fn serve<P: Player>(idle: Duration, mut send: impl FnMut(&Report) -> bool) {
                     return;
                 }
             }
-            // Arke closed the input: it is gone, or done with this host. A player stuck in its
-            // decoder wouldn't notice; the process ends all the same.
+            // Arke closed the input: it is gone, or done with this host. A player stuck in its decoder wouldn't notice; the process ends all the same.
             #[cfg(unix)]
             {
                 std::thread::sleep(Duration::from_secs(2));
@@ -283,8 +279,7 @@ fn carry_out<P: Player>(
 }
 
 /// Sends reports on the host's output, as lines. On Linux the output is a socket, and the
-/// descriptors a report names go with its line ([`crate::wire`]); on a terminal or a pipe (a
-/// host run by hand) only the line does.
+/// descriptors a report names go with its line ([`crate::wire`]); on a terminal or a pipe (a host run by hand) only the line does.
 pub fn stdout() -> impl FnMut(&Report) -> bool {
     let mut out = std::io::stdout().lock();
     move |report: &Report| {

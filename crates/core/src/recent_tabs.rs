@@ -1,9 +1,7 @@
 //! How the "tabs in recently used order" list appears while its shortcut keys are held: the delay
-//! before it comes, the panel and row geometry, and how much room a tab's folder place gets beside
-//! its name.
+//! before it comes, the panel and row geometry, and how much room a tab's folder place gets beside its name.
 //!
-//! Ported from RustyFiles `rf-app/src/recent_tab_list.rs` (MIT). The tab walk and GPUI rendering
-//! stay in the app; this module owns the pure appearance rules.
+//! Ported from RustyFiles `rf-app/src/recent_tab_list.rs` (MIT). The tab walk and GPUI rendering stay in the app; this module owns the pure appearance rules.
 
 #![forbid(unsafe_code)]
 
@@ -43,8 +41,7 @@ pub enum Comes {
 /// shortcut is down. `again`: it was down since the step before, so this is not a quick press.
 #[must_use]
 pub fn comes(tabs: usize, held: bool, again: bool) -> Comes {
-    // with two tabs there is only the other one to go to, and with no key to hold nothing
-    // would take the list away again
+    // with two tabs there is only the other one to go to, and with no key to hold nothing would take the list away again
     if !held || tabs <= 2 {
         Comes::Never
     } else if again {
@@ -75,8 +72,7 @@ impl RecentTabList {
         self.up = true;
     }
 
-    /// Scrolls to `row` only when another row was scrolled to before; returns true when the
-    /// caller should scroll.
+    /// Scrolls to `row` only when another row was scrolled to before; returns true when the caller should scroll.
     pub fn scroll_to(&mut self, row: usize) -> bool {
         if self.scrolled_to == Some(row) {
             false
@@ -93,15 +89,13 @@ pub fn width(viewport_w: f32) -> f32 {
     WIDTH.min(viewport_w - 32.0).max(0.0)
 }
 
-/// The room for a row's name and place together: the panel less its border and padding, the
-/// row's padding, the icon and the two gaps.
+/// The room for a row's name and place together: the panel less its border and padding, the row's padding, the icon and the two gaps.
 #[must_use]
 pub fn text_room(panel_w: f32) -> f32 {
     (panel_w - 2.0 * (1.0 + PANEL_PAD + ROW_PAD) - ICON_SM - 2.0 * GAP).max(0.0)
 }
 
-/// The room for a tab's place in a panel `panel_w` wide, beside a name that would take
-/// `name_w`.
+/// The room for a tab's place in a panel `panel_w` wide, beside a name that would take `name_w`.
 #[must_use]
 pub fn place_room(panel_w: f32, name_w: f32) -> f32 {
     let room = text_room(panel_w);

@@ -1,6 +1,5 @@
 //! Systems Arke isn't ported to yet: stand-ins with the names and signatures the facades give on
-//! Windows, so the app builds there and the shared code stays honest. Nothing here works; a port
-//! replaces this module with one of its own beside `windows.rs`.
+//! Windows, so the app builds there and the shared code stays honest. Nothing here works; a port replaces this module with one of its own beside `windows.rs`.
 //!
 //! Each stand-in gives the most honest answer that does no harm: a query finds nothing (an empty
 //! list, `None`, `false`), a setting or a start does nothing, an action the user asked for fails
@@ -25,8 +24,7 @@ pub(crate) mod sys;
 pub(crate) use shell::SystemShell;
 
 /// The files a drop or the clipboard stands for that aren't on disk yet: never read here
-/// ([`sys::take_virtual_drop`] finds none), so there is no value of this type, and none of its
-/// methods runs.
+/// ([`sys::take_virtual_drop`] finds none), so there is no value of this type, and none of its methods runs.
 pub(crate) enum VirtualDrop {}
 
 /// What [`VirtualDrop::extract`] wrote, as Windows reports it.
@@ -90,8 +88,7 @@ impl PartialEq for SharedTexture {
 #[cfg(not(target_os = "linux"))]
 impl Eq for SharedTexture {}
 
-/// "Open folders in Arke": no file manager to stand in for here, so nothing is registered,
-/// watched or hooked, and nothing calls Arke to open a folder.
+/// "Open folders in Arke": no file manager to stand in for here, so nothing is registered, watched or hooked, and nothing calls Arke to open a folder.
 pub(crate) mod takeover {
     use std::path::PathBuf;
 
@@ -146,8 +143,7 @@ pub(crate) mod takeover {
         false
     }
 
-    /// Answers the system's calls while resident: there are none to register for, so the
-    /// receiver says it didn't work.
+    /// Answers the system's calls while resident: there are none to register for, so the receiver says it didn't work.
     #[cfg(not(target_os = "linux"))] // Ported: `linux/takeover.rs`.
     pub(crate) fn serve() -> flume::Receiver<bool> {
         let (tx, rx) = flume::bounded(1);
@@ -155,8 +151,7 @@ pub(crate) mod takeover {
         rx
     }
 
-    /// The stand-in window that collects what a "Show in folder" caller selects: never made
-    /// here, so there is no value of this type.
+    /// The stand-in window that collects what a "Show in folder" caller selects: never made here, so there is no value of this type.
     pub(crate) enum ShowInFolder {}
 
     impl ShowInFolder {
@@ -184,8 +179,7 @@ pub(crate) mod takeover {
     }
 
     impl AdminProgramsStatus {
-        /// Whether the setting's row says that programs running as administrator still open the
-        /// system's file manager: only while the setting is on.
+        /// Whether the setting's row says that programs running as administrator still open the system's file manager: only while the setting is on.
         pub(crate) const fn shows_line(self, setting_on: bool) -> bool {
             setting_on && self.missing
         }
@@ -254,8 +248,7 @@ pub(crate) mod tray {
     pub(crate) fn notify(_title: &str, _text: &str) {}
 }
 
-/// HTTPS GETs: Arke has no HTTP stack of its own, and the system's isn't wired up here, so every
-/// request fails.
+/// HTTPS GETs: Arke has no HTTP stack of its own, and the system's isn't wired up here, so every request fails.
 #[cfg(not(target_os = "linux"))] // Ported: `linux/http.rs`.
 pub(crate) mod http {
     use crate::platform::http::HttpError;

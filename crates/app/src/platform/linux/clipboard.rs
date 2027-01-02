@@ -1,5 +1,4 @@
-//! The system clipboard on Linux, through GPUI's (X11 or Wayland), in the formats of
-//! `arke_platform::linux::clipboard`.
+//! The system clipboard on Linux, through GPUI's (X11 or Wayland), in the formats of `arke_platform::linux::clipboard`.
 //!
 //! GPUI's clipboard belongs to the UI thread: it is reached through `App`, and on Wayland only a
 //! program with the focus may take it, with the serial of an input event only the UI thread
@@ -28,8 +27,7 @@ use crate::shell::{ClipboardData, ClipboardFiles, ShellError};
 /// Work for the UI thread, with the app.
 type Job = Box<dyn FnOnce(&mut App) + Send>;
 
-/// The clipboard's change count and the MIME types it is offered in, as last seen on the UI
-/// thread.
+/// The clipboard's change count and the MIME types it is offered in, as last seen on the UI thread.
 struct Snapshot {
     seq: u32,
     types: Vec<String>,
@@ -46,12 +44,10 @@ static SNAPSHOT: Mutex<Snapshot> = parking_lot::const_mutex(Snapshot {
 /// A look at the clipboard is queued and not run yet.
 static LOOK_ASKED: AtomicBool = AtomicBool::new(false);
 
-/// How long a background thread waits for the UI thread to run its job: past it, the UI thread
-/// is taken as stuck and the clipboard as busy.
+/// How long a background thread waits for the UI thread to run its job: past it, the UI thread is taken as stuck and the clipboard as busy.
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// Starts running the clipboard's jobs on the UI thread. Called there; only the first call does
-/// anything.
+/// Starts running the clipboard's jobs on the UI thread. Called there; only the first call does anything.
 pub(crate) fn serve(cx: &mut App) {
     let (tx, rx) = flume::unbounded::<Job>();
     if JOBS.set(tx).is_err() {
@@ -70,8 +66,7 @@ pub(crate) fn serve(cx: &mut App) {
     .detach();
 }
 
-/// Brings the snapshot up to date (the types only when the change count moved, unless `always`);
-/// redraws the windows when the clipboard changed. UI thread.
+/// Brings the snapshot up to date (the types only when the change count moved, unless `always`); redraws the windows when the clipboard changed. UI thread.
 fn look(cx: &mut App, always: bool) {
     LOOK_ASKED.store(false, Ordering::Release);
     let seq = cx.clipboard_change_count();
@@ -103,8 +98,7 @@ fn ask_to_look() {
 }
 
 /// Runs `job` on the UI thread and waits for its answer. Fails as busy when the task isn't
-/// running (headless, or the app is shutting down), when called on the UI thread itself (it
-/// would wait for itself), or when no answer comes in time.
+/// running (headless, or the app is shutting down), when called on the UI thread itself (it would wait for itself), or when no answer comes in time.
 fn on_ui<R: Send + 'static>(
     job: impl FnOnce(&mut App) -> R + Send + 'static,
 ) -> Result<R, ShellError> {
@@ -139,8 +133,7 @@ fn write(data: Vec<(String, Vec<u8>)>) -> Result<u32, ShellError> {
     })
 }
 
-/// Puts `files` on the clipboard, cut or copied, in the formats of the file managers; returns
-/// the sequence number after it.
+/// Puts `files` on the clipboard, cut or copied, in the formats of the file managers; returns the sequence number after it.
 pub(crate) fn set_files(files: &ClipboardFiles) -> Result<u32, ShellError> {
     if files.paths.is_empty() {
         return Err(ShellError::ClipboardEmpty);

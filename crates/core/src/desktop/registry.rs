@@ -15,8 +15,7 @@ pub enum Hive {
 
 /// Read-only access. Key paths have no hive prefix and use `\`; key and value names are case-insensitive, as in the registry.
 pub trait RegRead {
-    /// A `REG_SZ` / `REG_EXPAND_SZ` value (not expanded).
-    /// A `REG_SZ` / `REG_EXPAND_SZ` value (not expanded).
+    /// A `REG_SZ` / `REG_EXPAND_SZ` value (not expanded). A `REG_SZ` / `REG_EXPAND_SZ` value (not expanded).
     fn string(&self, hive: Hive, key: &str, name: &str) -> Option<String>;
     /// A `REG_DWORD` value.
     fn dword(&self, hive: Hive, key: &str, name: &str) -> Option<u32>;

@@ -1,8 +1,6 @@
-//! Pure "touching a path from the UI thread" helpers: archive-path splitting
-//! by name first, and the folder prefixes whose labels a breadcrumb needs.
+//! Pure "touching a path from the UI thread" helpers: archive-path splitting by name first, and the folder prefixes whose labels a breadcrumb needs.
 //!
-//! Ported from RustyFiles `rf-app/src/nav_touch.rs` (MIT). Disk access goes
-//! through [`Disk`]; localized label lookup and watcher work stay in the app.
+//! Ported from RustyFiles `rf-app/src/nav_touch.rs` (MIT). Disk access goes through [`Disk`]; localized label lookup and watcher work stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -52,8 +50,7 @@ pub fn may_hold_archive(path: &Path) -> bool {
 
 /// Splits `path` into `(archive file, path inside it)` when an ancestor is an archive file.
 ///
-/// The names are checked first; the disk is only asked when a path component
-/// looks like an archive file.
+/// The names are checked first; the disk is only asked when a path component looks like an archive file.
 pub fn archive_split(disk: &dyn Disk, path: &Path) -> Option<(PathBuf, PathBuf)> {
     if !may_hold_archive(path) {
         return None;

@@ -69,8 +69,7 @@ impl EscState {
             }
         } else {
             self.seen_up = true;
-            // A release whose press we did not take goes through, or the program that has the
-            // key down would never see it up.
+            // A release whose press we did not take goes through, or the program that has the key down would never see it up.
             let ours = std::mem::take(&mut self.down_taken);
             Verdict {
                 swallow: ours,
@@ -80,8 +79,7 @@ impl EscState {
     }
 }
 
-/// Decides what the keyboard hook does for one message, from the raw message, virtual key,
-/// keyboard-hook flags and whether Ctrl/Alt/Windows are currently up.
+/// Decides what the keyboard hook does for one message, from the raw message, virtual key, keyboard-hook flags and whether Ctrl/Alt/Windows are currently up.
 pub fn handle(state: &mut EscState, msg: u32, vk: u32, flags: u32, plain_mods: bool) -> Verdict {
     if vk != VK_ESCAPE {
         return PASS;

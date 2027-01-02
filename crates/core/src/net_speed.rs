@@ -1,9 +1,7 @@
 //! The speed beside the dock's network symbol: what is received and sent a second, in two short
-//! lines, plus the tooltip naming both directions. Below a kilobyte the line says "0 KB/s" so an
-//! idle network does not change width every second.
+//! lines, plus the tooltip naming both directions. Below a kilobyte the line says "0 KB/s" so an idle network does not change width every second.
 //!
-//! Ported from RustyFiles `rf-app/src/dock/net_speed.rs` (MIT). Rate sampling, drawing and dock
-//! button layout stay in the app.
+//! Ported from RustyFiles `rf-app/src/dock/net_speed.rs` (MIT). Rate sampling, drawing and dock button layout stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -43,8 +41,7 @@ impl Texts {
 }
 
 /// A speed in QW's size formatting with `/s`, and `0 KB/s` below a kilobyte: `512 B/s` is wider
-/// than any other speed, and an idle network is never quite silent, so the line would change
-/// every second.
+/// than any other speed, and an idle network is never quite silent, so the line would change every second.
 #[must_use]
 pub fn text(bytes: u64) -> String {
     let shown = format!("{}/s", format_size_base(bytes.max(KB), false));

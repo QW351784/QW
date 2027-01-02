@@ -3,12 +3,10 @@
 //! The commands are a list for a screen reader (#881): each row is an item named by the command and
 //! its keys. The list is one Tab stop (the row the keyboard was last on): Up, Down, Home, End, Page
 //! Up and Page Down move between the rows, Enter or Space on a row starts recording, Delete takes
-//! its keys away, and Tab goes on to the row's own buttons and then out of the list.
-//! A key another command has is shown with a choice to swap the two.
+//! its keys away, and Tab goes on to the row's own buttons and then out of the list. A key another command has is shown with a choice to swap the two.
 //! A command whose keys were changed has the "modified" bar and "↺" every changed setting has.
 //!
-//! Only changes are stored (`Settings::shortcuts`); `commands.rs` rebinds the keys when they
-//! change, so a new shortcut works at once.
+//! Only changes are stored (`Settings::shortcuts`); `commands.rs` rebinds the keys when they change, so a new shortcut works at once.
 
 use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
@@ -324,8 +322,7 @@ fn command_row(
     cx: &mut Context<SettingsPanel>,
 ) -> AnyElement {
     let id = command.id;
-    // The list is one Tab stop: only the row the keyboard last stood on and its buttons are in
-    // the Tab order (#881).
+    // The list is one Tab stop: only the row the keyboard last stood on and its buttons are in the Tab order (#881).
     let in_tab_order = focus.tab_stop;
     let mine = recording.filter(|r| r.id == id);
     let changed = overrides.contains_key(id);
@@ -363,8 +360,7 @@ fn command_row(
         })
     });
 
-    // The row's name for a screen reader: the command and its keys, or that new keys are being
-    // waited for (#322, #881).
+    // The row's name for a screen reader: the command and its keys, or that new keys are being waited for (#322, #881).
     let name = || {
         let keys = if mine.is_some() {
             t!("shortcuts.press").into_owned()
@@ -377,8 +373,7 @@ fn command_row(
     };
 
     // Keys as filled labels, the button around them a ghost: no outlines at rest, only while
-    // waiting for new keys. The row is what the keyboard and a screen reader meet (Enter on it
-    // records), so this is for the pointer.
+    // waiting for new keys. The row is what the keyboard and a screen reader meet (Enter on it records), so this is for the pointer.
     let key_button = div()
         .id(("shortcut-key", ix))
         .debug_selector(move || format!("shortcut-key-{id}"))
@@ -452,8 +447,7 @@ fn command_row(
                 }),
             ))
     });
-    // The same "↺" as the other settings' rows: seen while the pointer or the keyboard is on the
-    // row, and the row's bar says its keys were changed.
+    // The same "↺" as the other settings' rows: seen while the pointer or the keyboard is on the row, and the row's bar says its keys were changed.
     let group = SharedString::from(format!("shortcut-row-{id}"));
     let reset = (changed && mine.is_none()).then(|| {
         let row_focus = focus.this.clone();
@@ -482,8 +476,7 @@ fn command_row(
                         cx,
                     );
                 });
-                // The "↺" goes with the change: the keyboard stays on the row, whether it was
-                // pressed with the pointer or the keys.
+                // The "↺" goes with the change: the keyboard stays on the row, whether it was pressed with the pointer or the keys.
                 window.focus(&row_focus, cx);
             })
             .into_div()
@@ -492,8 +485,7 @@ fn command_row(
             .focus(|s| s.opacity(1.))
     });
 
-    // The "×" takes the keys away, now that Backspace is a key to record (#881 #891): shown the
-    // same way, with the pointer or the keyboard on the row.
+    // The "×" takes the keys away, now that Backspace is a key to record (#881 #891): shown the same way, with the pointer or the keyboard on the row.
     let clear = (!keys.is_empty() && mine.is_none()).then(|| {
         let row_focus = focus.this.clone();
         let label = t!("shortcuts.clear", name = command.label()).into_owned();

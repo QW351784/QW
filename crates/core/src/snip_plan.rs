@@ -1,6 +1,5 @@
 //! Snip overlay pure decisions: where the toolbar and result notice go, what is dimmed and what is
-//! left clear, size-label text, what the notice says and offers, how long it stays, and when an
-//! unattended overlay ends.
+//! left clear, size-label text, what the notice says and offers, how long it stays, and when an unattended overlay ends.
 //!
 //! Ported from RustyFiles `rf-app/src/snip/plan.rs` (MIT). Monitor geometry comes from
 //! [`crate::desktop::geom::Rect`]; screen capture, overlay windows, OCR and timers stay in the app.
@@ -147,8 +146,7 @@ pub fn clip_to(hole: LRect, w: f32, h: f32) -> Option<LRect> {
 }
 
 /// The dimmed parts of a window of `w` by `h` logical px with the clear `hole` in it: the whole
-/// window when there is no hole (or it is outside), else the four strips around it, none empty
-/// and none overlapping, so no pixel is darkened twice.
+/// window when there is no hole (or it is outside), else the four strips around it, none empty and none overlapping, so no pixel is darkened twice.
 #[must_use]
 pub fn dim_strips(w: f32, h: f32, hole: Option<LRect>) -> Vec<LRect> {
     let Some((hx, hy, hw, hh)) = hole.and_then(|r| clip_to(r, w, h)) else {
@@ -251,8 +249,7 @@ pub enum TextRead {
     Failed,
 }
 
-/// Whether the notice offers Copy text: there is a picture, and its text has not been read yet
-/// (or reading failed and may be tried again).
+/// Whether the notice offers Copy text: there is a picture, and its text has not been read yet (or reading failed and may be tried again).
 #[must_use]
 pub fn offers_text(o: &Outcome, text: Option<&TextRead>) -> bool {
     o.has_png && text.is_none_or(|t| *t == TextRead::Failed)

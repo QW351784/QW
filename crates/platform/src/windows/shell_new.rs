@@ -1,6 +1,5 @@
 //! "New" from the registry (#735): [`crate::shell_new::scan`] over `HKEY_CLASSES_ROOT`, and what
-//! a new file of a type is given once Arke has made it. The registry is only read. Background
-//! thread.
+//! a new file of a type is given once Arke has made it. The registry is only read. Background thread.
 
 use std::io::Write as _;
 use std::os::windows::process::CommandExt as _;
@@ -82,15 +81,13 @@ impl ClassesSource for Classes {
     }
 }
 
-/// Every file type registered for "New", and the shortcut. Reads every extension's key: a
-/// background thread, and kept by the caller.
+/// Every file type registered for "New", and the shortcut. Reads every extension's key: a background thread, and kept by the caller.
 pub fn types() -> NewTypes {
     crate::shell_new::scan(&Classes)
 }
 
 /// Gives the file Arke just made at `path` what its type starts with: the template's or the
-/// registry's bytes, or the type's command run on it. The file is only written if it is still
-/// there (renamed meanwhile, it is left alone). Background thread.
+/// registry's bytes, or the type's command run on it. The file is only written if it is still there (renamed meanwhile, it is left alone). Background thread.
 pub fn fill(path: &Path, fill: &NewFill) -> std::io::Result<()> {
     let bytes = match fill {
         NewFill::Empty => return Ok(()),
@@ -106,8 +103,7 @@ pub fn fill(path: &Path, fill: &NewFill) -> std::io::Result<()> {
 }
 
 /// Runs a `ShellNew` command line for the new file `path` (`%1`), its environment variables
-/// expanded first (so `%LOCALAPPDATA%` is never taken for `%L`): the program, then the rest of
-/// the line as it is.
+/// expanded first (so `%LOCALAPPDATA%` is never taken for `%L`): the program, then the rest of the line as it is.
 fn run(command: &str, path: &Path) -> std::io::Result<()> {
     let line = crate::shell_new::command_for(&expand(command), path);
     let line = line.trim();

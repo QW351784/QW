@@ -88,8 +88,7 @@ fn ui_text_comes_from_locales() {
             if name == "tests.rs" {
                 continue;
             }
-            // Test code may spell out the text it expects; its keys must still exist. That
-            // includes a module's own `tests.rs` and `tests/` folder.
+            // Test code may spell out the text it expects; its keys must still exist. That includes a module's own `tests.rs` and `tests/` folder.
             let test_code = name.starts_with("tests/")
                 || name.ends_with("/tests.rs")
                 || name.contains("/tests/");
@@ -156,8 +155,7 @@ fn ui_text_comes_from_locales() {
                 counted_key_next = code.trim_end().ends_with("tn!(");
             }
         }
-        // arke-ui and arke-platform have no strings of their own: the app hands them the few
-        // they show, and words the platform's errors itself.
+        // arke-ui and arke-platform have no strings of their own: the app hands them the few they show, and words the platform's errors itself.
         if dir.join("locales").is_dir() {
             read_locale_keys(&dir.join("locales"), &mut defined);
         }
@@ -203,8 +201,7 @@ fn ui_text_comes_from_locales() {
 #[test]
 fn code_stays_in_its_layer() {
     // Declared under `#[cfg(windows)]` (or testing Windows behavior) and calling the Windows layer
-    // directly by nature: the uninstaller, the legacy tools, the conversion of the windows crate's
-    // error, and tests of the Windows code.
+    // directly by nature: the uninstaller, the legacy tools, the conversion of the windows crate's error, and tests of the Windows code.
     const WINDOWS_ONLY: &[&str] = &[
         "app/legacy_tools.rs",
         "app/uninstall.rs",
@@ -272,8 +269,7 @@ const STAYS_LOCAL: &[&str] = &[
     // The layout editor's choices of the pane bar's states: one stop of its own keyboard walk
     // each (the editor takes every key), lit by its cursor, not focusable controls.
     "workspace/edit_layout.rs chip",
-    // A pane bar button as the layout editor draws it, a picture to drag (its handle is the
-    // editor's), never pressed.
+    // A pane bar button as the layout editor draws it, a picture to drag (its handle is the editor's), never pressed.
     "workspace/edit_layout.rs bar_button",
     // Not a switch control: a text field row for the message sent on a selection change (the
     // external previewer's "Switch" line), drawn with the same command field as its neighbours.
@@ -281,28 +277,24 @@ const STAYS_LOCAL: &[&str] = &[
     // A row of the network dialog's chips read as one radio group, one Tab stop whose arrows
     // pick (#795): the chips are the dialog's own, and the settings' radio group draws tiles.
     "net_dialog.rs chip_group",
-    // The open menu's rows as a screen reader is told them, never drawn: the menu draws its
-    // rows with MenuRow in its own window.
+    // The open menu's rows as a screen reader is told them, never drawn: the menu draws its rows with MenuRow in its own window.
     "workspace/sidebar/menu.rs told_menu_rows",
     // The list's check boxes show only on hover or while something is checked, inside the
     // row's own hit area (the row takes the click); Checkbox draws a box that is always there.
     "explorer/checks.rs item_checkbox",
     "explorer/checks.rs header_checkbox",
     // Groups of components laid out for one bar (the context bar's chip and toggles, the
-    // folder's and the selection's buttons): the controls inside are Button, Toggle and
-    // IconButton.
+    // folder's and the selection's buttons): the controls inside are Button, Toggle and IconButton.
     "explorer/compare.rs render_compare_chip",
     "explorer/view/context_bar.rs render_folder_buttons",
     // Shorthands for `compare::toggle`, `action_button` and `ghost_button`, which draw the
-    // Toggle and IconButton components: one per button of the pane bar the user arranges, and
-    // "Extract", which is there in an archive.
+    // Toggle and IconButton components: one per button of the pane bar the user arranges, and "Extract", which is there in an archive.
     "explorer/compare.rs render_sync_toggle",
     "explorer/compare.rs render_compare_toggle",
     "explorer/view/context_bar.rs selection_button",
     "explorer/view/context_bar.rs extract_button",
     "explorer/bar_layout.rs edit_layout_button",
-    // Named like a control, but only lays out a version's highlight cards in What's new (one
-    // large, the others under it); `highlight_view` draws each card.
+    // Named like a control, but only lays out a version's highlight cards in What's new (one large, the others under it); `highlight_view` draws each card.
     "workspace/whats_new_page.rs cards",
     // Shorthands for `view::buttons::ghost_button_inked`, which draws an IconButton.
     "explorer/view/buttons.rs ghost_button",
@@ -312,8 +304,7 @@ const STAYS_LOCAL: &[&str] = &[
     // submenus that open after a pause; MenuRow is the same look without them.
     "explorer/menu/render.rs pin_button",
     "explorer/menu/render.rs render_menu_row",
-    // The top bar's operations button: a progress ring while something runs, a check when
-    // it is done, a dot when something finished out of sight.
+    // The top bar's operations button: a progress ring while something runs, a check when it is done, a dot when something finished out of sight.
     "explorer/op_view.rs button",
     // Shorthands for `op_view::text_button`, which draws a subtle Button.
     "explorer/op_view.rs failures_toggle",
@@ -329,11 +320,9 @@ const STAYS_LOCAL: &[&str] = &[
     // A slide of a presentation, not a control.
     "explorer/preview/office.rs slide_card",
     "explorer/preview/office.rs slide_card_at",
-    // The video player's controls are drawn on the video, in its own colors (the video
-    // tokens), whatever the theme.
+    // The video player's controls are drawn on the video, in its own colors (the video tokens), whatever the theme.
     "explorer/preview/video.rs player_button",
-    // Quick Look's zoom readouts are pills floating over the preview (R_FULL, overlay),
-    // a number that resets the zoom when clicked.
+    // Quick Look's zoom readouts are pills floating over the preview (R_FULL, overlay), a number that resets the zoom when clicked.
     "explorer/preview/quick_look.rs doc_zoom_chip",
     "explorer/preview/quick_look.rs zoom_chip",
     // The search box's scope: a part of the text box, not a button beside it.
@@ -343,37 +332,31 @@ const STAYS_LOCAL: &[&str] = &[
     "explorer/view/toasts.rs failure_list_card",
     // Lays a toast's buttons out in a row; each is a components Button (`toast_button`).
     "explorer/view/toasts.rs toast_buttons",
-    // The other pane's button carries that pane's accent edge (signal_line and signal_wash)
-    // to say which pane it acts on.
+    // The other pane's button carries that pane's accent edge (signal_line and signal_wash) to say which pane it acts on.
     "explorer/view/context_bar.rs peer_button",
-    // The window's buttons: the system takes their clicks (for maximize's snap layouts),
-    // and maximized they reach the screen's edge and corner (`caption.rs`).
+    // The window's buttons: the system takes their clicks (for maximize's snap layouts), and maximized they reach the screen's edge and corner (`caption.rs`).
     "explorer/view/buttons.rs caption_buttons",
     // Home's cards are tiles you open, drag and reorder: their own surface and sizes.
     "home.rs card_label",
     "home.rs card_actions",
     "home.rs quick_card",
     "home.rs place_card",
-    // Radio choices in a row, the chosen one filled with the accent (drive letters,
-    // protocol): no component has that look.
+    // Radio choices in a row, the chosen one filled with the accent (drive letters, protocol): no component has that look.
     "net_dialog.rs chip",
-    // Properties' cards report their height for the window's two-column layout, and their
-    // rows are aligned label and value columns.
+    // Properties' cards report their height for the window's two-column layout, and their rows are aligned label and value columns.
     "properties/cards.rs card",
     "properties/cards.rs general_card",
     "properties/cards.rs time_card",
     "properties/cards.rs security_card",
     "properties/cards.rs space_card",
     "properties/cards.rs space_card_counting",
-    // Navigation rows at the sidebar's foot (Home, Settings): a sidebar row's look, with the
-    // current place's selection.
+    // Navigation rows at the sidebar's foot (Home, Settings): a sidebar row's look, with the current place's selection.
     "workspace/home_page.rs render_home_button",
     "workspace/settings_panel.rs render_settings_button",
     // The collapsed sidebar's rail: square buttons the rail's width, named on hover.
     "workspace/rail.rs rail_button",
     "workspace/rail.rs sidebar_toggle",
-    // Settings sections and rows built from the components (Card, Switch, Button and the
-    // dropdown); `card` is a settings row, not the Card component.
+    // Settings sections and rows built from the components (Card, Switch, Button and the dropdown); `card` is a settings row, not the Card component.
     "workspace/report_page.rs report_card",
     "workspace/settings_panel/rows.rs card",
     "workspace/settings_panel/appearance.rs font_card",
@@ -426,8 +409,7 @@ const WORDS: &[&str] = &[
 /// What a function that draws returns.
 const ELEMENTS: &[&str] = &["Div", "AnyElement", "IntoElement", "Stateful", "Svg"];
 
-/// The functions of a trait or an `impl` (the item that starts with `start` in `file`, relative
-/// to `crates/`), each with its body as text without whitespace.
+/// The functions of a trait or an `impl` (the item that starts with `start` in `file`, relative to `crates/`), each with its body as text without whitespace.
 fn item_functions(file: &str, start: &str) -> std::collections::BTreeMap<String, String> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -522,8 +504,7 @@ fn the_remote_shell_passes_everything_on() {
     );
 }
 
-/// The same for `RoutingFs`, which `Fs` goes through: it forgot `scan_sizes`, so every folder
-/// size walk of a local folder ran the trait's slow default.
+/// The same for `RoutingFs`, which `Fs` goes through: it forgot `scan_sizes`, so every folder size walk of a local folder ran the trait's slow default.
 #[test]
 fn the_routing_fs_passes_everything_on() {
     assert_passes_everything_on(
@@ -606,8 +587,7 @@ fn controls_come_from_the_components() {
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
-/// The name of the function `code` (a line, indentation removed) declares, when it is named like
-/// a control: one of `words` in it.
+/// The name of the function `code` (a line, indentation removed) declares, when it is named like a control: one of `words` in it.
 fn control_fn_name<'a>(code: &'a str, words: &[&str]) -> Option<&'a str> {
     if code.starts_with("//") {
         return None;
@@ -630,8 +610,7 @@ fn control_fn_name<'a>(code: &'a str, words: &[&str]) -> Option<&'a str> {
 /// (#319). The names are spelled in pieces so that this file doesn't name them either.
 #[test]
 fn no_code_is_written_for_one_third_party() {
-    // A word that starts with the one (`C:\Name`, `Name.Docx.6`, `NameCloudProvider`), the other
-    // anywhere.
+    // A word that starts with the one (`C:\Name`, `Name.Docx.6`, `NameCloudProvider`), the other anywhere.
     let (prefix, anywhere) = (["w", "ps"].concat(), ["king", "soft"].concat());
     let mut problems = Vec::new();
     for (name, path) in workspace_sources() {
@@ -676,8 +655,7 @@ fn workspace_sources() -> Vec<(String, PathBuf)> {
 }
 
 /// Whether `code` names the `windows` or `windows_core` crate (`windows::Win32::...`,
-/// `::windows::core::...`), not a module of that name (`platform::windows::...`) or another
-/// crate ending in it (`gpui_windows::...`).
+/// `::windows::core::...`), not a module of that name (`platform::windows::...`) or another crate ending in it (`gpui_windows::...`).
 fn names_windows_crate(code: &str) -> bool {
     let ident = |c: char| c.is_alphanumeric() || c == '_';
     ["windows::", "windows_core::"].iter().any(|needle| {
@@ -747,8 +725,7 @@ fn every_file_drop_asks_the_drop_policy() {
                 {
                     problem("a file drag's highlight: the drop policy's, through drop_target");
                 }
-                // A drop handler names what it takes as its closure's argument's type, on the
-                // line of `on_drop` or one of the two after it.
+                // A drop handler names what it takes as its closure's argument's type, on the line of `on_drop` or one of the two after it.
                 let handler = code.contains(&format!("on_drop::<{drag}>"))
                     || (code.contains("on_drop(")
                         && lines[no..(no + 3).min(lines.len())].iter().any(|l| {
@@ -873,8 +850,7 @@ const DROPS: &[(&str, usize, usize, &str)] = &[
 
 /// [`every_file_drop_asks_the_drop_policy`] knows a file drop by the type its handler names, which
 /// a handler passed by name (`Self::dropped`) doesn't show. So every place that takes any drop is
-/// in [`DROPS`]: a new one fails here until it is described to the policy, or listed as one that
-/// takes no files.
+/// in [`DROPS`]: a new one fails here until it is described to the policy, or listed as one that takes no files.
 #[test]
 fn every_place_that_takes_a_drop_is_listed() {
     const DROP_CODE: &[&str] = &["explorer/dnd.rs", "explorer/drop_policy.rs"];
@@ -927,8 +903,7 @@ fn every_place_that_takes_a_drop_is_listed() {
 /// What views draw from, besides their own state, has to tell them when it changes: with view
 /// caching a view is drawn again only when it was notified (`redraw.rs`). Statics that can change
 /// at run time are the easiest way around that, so each one is listed here with why it is safe:
-/// not drawn, or drawn and changed only in ways that redraw what shows it. Keys are
-/// `path NAME`; a key covers every static of that name in the file.
+/// not drawn, or drawn and changed only in ways that redraw what shows it. Keys are `path NAME`; a key covers every static of that name in the file.
 const SHARED_STATE: &[(&str, &str)] = &[
     (
         "api.rs WINDOWS",
@@ -1564,8 +1539,7 @@ const SHARED_STATE: &[(&str, &str)] = &[
 
 /// Every static in the app's code outside tests that can change at run time (interior
 /// mutability, `static mut`, or in a `thread_local!`) is listed in [`SHARED_STATE`] with why it is
-/// safe for views that are drawn only when notified. A new one fails here until it is listed;
-/// so does a listed one that is gone (take it off the list).
+/// safe for views that are drawn only when notified. A new one fails here until it is listed; so does a listed one that is gone (take it off the list).
 #[test]
 fn shared_state_is_listed() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
@@ -1601,8 +1575,7 @@ fn shared_state_is_listed() {
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
-/// GPUI globals no view follows, each with why: not drawn, or drawn only when the window is
-/// refreshed anyway. Keys are `path Type`.
+/// GPUI globals no view follows, each with why: not drawn, or drawn only when the window is refreshed anyway. Keys are `path Type`.
 const NOT_DRAWN: &[(&str, &str)] = &[
     (
         "explorer/ahead.rs OpeningList",
@@ -1858,8 +1831,7 @@ fn drawn_globals_are_observed() {
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
-/// The type `code` (a trimmed line) makes a GPUI global: `impl Global for T` or
-/// `impl gpui::Global for T`.
+/// The type `code` (a trimmed line) makes a GPUI global: `impl Global for T` or `impl gpui::Global for T`.
 fn global_impl(code: &str) -> Option<String> {
     let rest = code.strip_prefix("impl ")?;
     let rest = rest.strip_prefix("gpui::").unwrap_or(rest);
@@ -1879,8 +1851,7 @@ fn is_test_attr(code: &str) -> bool {
 
 /// The lines of `source` that are code outside tests: no comment lines, no `#[test]` or
 /// `#[cfg(test)]` items (test modules included). Each with its index and whether it is inside a
-/// `thread_local!`. Leans on rustfmt's layout: an item's closing brace is at the item's own
-/// indentation.
+/// `thread_local!`. Leans on rustfmt's layout: an item's closing brace is at the item's own indentation.
 fn non_test_lines(source: &str) -> Vec<(usize, &str, bool)> {
     let indent = |line: &str| line.len() - line.trim_start().len();
     let mut found = Vec::new();
@@ -1984,13 +1955,11 @@ const OUTSIDE: &str =
     "stands in for something outside the window: a drag from Windows, a background job, the API";
 const SETS_UP: &str = "sets up the test's world (fake data, a host, a build), not a view's surface";
 const REACHES: &str = "hands the test a view or input to drive through its own surface";
-/// Reads or drives what the user sees: its tests should move to `tests/screen.rs`. This group may
-/// only shrink (see [`MOVE_LATER_AT_MOST`]).
+/// Reads or drives what the user sees: its tests should move to `tests/screen.rs`. This group may only shrink (see [`MOVE_LATER_AT_MOST`]).
 const MOVE_LATER: &str = "shown to the user; move its tests to tests/screen.rs";
 const MOVE_LATER_AT_MOST: usize = 0;
 
-/// Every `*_for_test` function outside test files, keyed `crate/path name`, with why the test
-/// can't use the window instead.
+/// Every `*_for_test` function outside test files, keyed `crate/path name`, with why the test can't use the window instead.
 const TEST_HOOKS: &[(&str, &str)] = &[
     (
         "app/platform/windows/machine_class.rs set_for_test",
@@ -2098,8 +2067,7 @@ const TEST_HOOKS: &[(&str, &str)] = &[
     ("app/update.rs set_for_test", SETS_UP),
     ("app/update_quiet.rs set_host_for_test", SETS_UP),
     ("app/whats_new.rs set_localized_changelog_for_test", SETS_UP),
-    // A release's changelog with highlights, and their pictures, which the build only has for
-    // a real release.
+    // A release's changelog with highlights, and their pictures, which the build only has for a real release.
     ("app/whats_new.rs set_changelog_for_test", SETS_UP),
     ("app/whats_new.rs set_media_for_test", SETS_UP),
     ("app/workspace.rs shared_preview_for_test", INSIDE),
@@ -2173,8 +2141,7 @@ const TEST_HOOKS: &[(&str, &str)] = &[
     ),
     // Stands in for security software that refuses Arke's own copy of a file.
     ("platform/windows/fast_copy.rs refuse_for_test", SETS_UP),
-    // Stands in for a drive that refuses copy flags (Remote Desktop's redirected drives, #1804),
-    // which a test can't have.
+    // Stands in for a drive that refuses copy flags (Remote Desktop's redirected drives, #1804), which a test can't have.
     (
         "platform/windows/fast_copy.rs refuse_flags_for_test",
         SETS_UP,
@@ -2188,8 +2155,7 @@ const TEST_HOOKS: &[(&str, &str)] = &[
 
 /// Tests check what the user is shown and does, through the window (`tests/screen.rs`, real
 /// input, real state), not through `*_for_test` hooks on a view. Every hook left outside test
-/// files is listed in [`TEST_HOOKS`] with why; a new one fails here until it is listed, and so
-/// does a listed one that is gone (take it off the list).
+/// files is listed in [`TEST_HOOKS`] with why; a new one fails here until it is listed, and so does a listed one that is gone (take it off the list).
 #[test]
 fn test_hooks_are_listed() {
     let mut problems = Vec::new();
@@ -2257,8 +2223,7 @@ fn test_hooks(source: &str) -> Vec<(usize, String)> {
 }
 
 /// Where code asks whether a path is on a server (`remote::is_remote`, `RemoteUrl::from_path`), on
-/// how many lines, and why that is the question there. The answer "no" doesn't make a path one on
-/// the disk: it can be in an archive.
+/// how many lines, and why that is the question there. The answer "no" doesn't make a path one on the disk: it can be in an archive.
 const ASKS_FOR_A_SERVER: &[(&str, usize, &str)] = &[
     (
         "app/explorer.rs",
@@ -2335,8 +2300,7 @@ const ASKS_FOR_A_SERVER: &[(&str, usize, &str)] = &[
     ),
 ];
 
-/// Whether `code` asks if a path is on a server. Not a method or another function that happens to
-/// end in the name.
+/// Whether `code` asks if a path is on a server. Not a method or another function that happens to end in the name.
 fn asks_for_a_server(code: &str) -> bool {
     const NAME: &str = "is_remote";
     let called = code.match_indices(NAME).any(|(at, _)| {
@@ -2352,8 +2316,7 @@ fn asks_for_a_server(code: &str) -> bool {
 /// place ends up in Windows' shell, in a terminal or in the search index: it happened one bug
 /// report at a time when phones came. So code asks `arke_core::site` instead: `off_disk`, whose
 /// "no" does mean the disk, or `site_of`, whose match leaves no kind of place out. Where a server
-/// really is the question is listed in [`ASKS_FOR_A_SERVER`]. The crate that talks to the servers
-/// (`remote`) only gets theirs, from `routing.rs`.
+/// really is the question is listed in [`ASKS_FOR_A_SERVER`]. The crate that talks to the servers (`remote`) only gets theirs, from `routing.rs`.
 #[test]
 fn only_what_is_about_servers_asks_for_one() {
     let mut problems = Vec::new();
@@ -2447,8 +2410,7 @@ const HANDED_ON_UNASKED: &[(&str, &str)] = &[
 /// `RemoteShell` is the last thing between a path and the system, so each of its functions that
 /// takes one asks first whether the system has such a place: `on_disk`, `all_on_disk`,
 /// `off_disk`, `site_of`, `local` or `locals` for what is given a copy, or `outside_archives` for
-/// an operation. One that can't be given any other is listed in [`HANDED_ON_UNASKED`] with the
-/// reason.
+/// an operation. One that can't be given any other is listed in [`HANDED_ON_UNASKED`] with the reason.
 #[test]
 fn the_remote_shell_keeps_other_paths_from_the_system() {
     const PATHS: &[&str] = &[
@@ -2501,8 +2463,7 @@ fn the_remote_shell_keeps_other_paths_from_the_system() {
 }
 
 /// Files that redraw every window, with how many times and why: a change that reaches everything
-/// drawn, or state no view can follow. Everything else changes a store or a global through `cx`,
-/// and the views that draw it follow it (`redraw::follow`).
+/// drawn, or state no view can follow. Everything else changes a store or a global through `cx`, and the views that draw it follow it (`redraw::follow`).
 const WINDOW_REFRESHES: &[(&str, usize, &str)] = &[
     (
         "follow_settings.rs",
@@ -2559,16 +2520,14 @@ fn window_refreshes_are_listed() {
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
-/// Locale texts that name a key a command has by default although it isn't Arke's key, each with
-/// why.
+/// Locale texts that name a key a command has by default although it isn't Arke's key, each with why.
 const KEY_IN_TEXT_ALLOWED: &[(&str, &str)] = &[(
     "report.paste_hint",
     "Ctrl+V in a web form of another program, not Paste in Arke",
 )];
 
 /// The ways a default key chord (`ctrl-shift-n`) is written in a text: the modifiers as the
-/// languages call them, the arrow keys as arrows or names. Empty for a chord too plain to look for
-/// (a lone `delete` is also an ordinary word).
+/// languages call them, the arrow keys as arrows or names. Empty for a chord too plain to look for (a lone `delete` is also an ordinary word).
 fn written_forms(chord: &str) -> Vec<String> {
     let parts: Vec<&str> = chord.split('-').collect();
     let Some((key, modifiers)) = parts.split_last() else {
@@ -2634,8 +2593,7 @@ fn default_key_forms() -> Vec<(String, &'static str)> {
     chords
 }
 
-/// Keys written out in code that are not the command's key: the program source and file, the key,
-/// and why.
+/// Keys written out in code that are not the command's key: the program source and file, the key, and why.
 const KEY_IN_CODE_ALLOWED: &[(&str, &str, &str)] = &[
     (
         "explorer/menu/build.rs",
@@ -2685,8 +2643,7 @@ fn code_doesnt_write_keys_the_user_can_change() {
 
 /// A locale text doesn't spell out a key that a command has by default (#1778): the user can
 /// change it, so the text takes the key as it is now (`commands::with_key`, `commands::key_now`),
-/// or names the command instead. A text that really is about another program's key is in
-/// [`KEY_IN_TEXT_ALLOWED`].
+/// or names the command instead. A text that really is about another program's key is in [`KEY_IN_TEXT_ALLOWED`].
 #[test]
 fn locale_texts_dont_spell_out_keys_the_user_can_change() {
     let chords = default_key_forms();

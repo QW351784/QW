@@ -6,8 +6,7 @@
 //! which keeps the menu's key context and actions, and a text box keeps editing. The panel is
 //! drawn as before (rounded, shadow, fade) with room around it for the shadow, and the window is
 //! sized to it. Only the panel takes the mouse: a press on the room for the shadow acts on what is
-//! below it, as beside a Windows menu. It can reach past the main window, up to the edge of the
-//! monitor's work area, like a Windows menu.
+//! below it, as beside a Windows menu. It can reach past the main window, up to the edge of the monitor's work area, like a Windows menu.
 //!
 //! Placement is done in physical screen pixels, so monitors with different scales line up:
 //! - at a point (a right-click): below and right of it, flipped up or left only where it doesn't
@@ -18,8 +17,7 @@
 //! - under a control (a dropdown): below it, or above when it doesn't fit ([`place_below`]).
 //!
 //! The owner keeps the menu state; a popup's content is drawn from it on every frame, so rows
-//! filled in later show up in the popup, which then fits itself to them. A popup closes itself
-//! once its content is gone.
+//! filled in later show up in the popup, which then fits itself to them. A popup closes itself once its content is gone.
 
 #[cfg(target_os = "linux")]
 mod wayland;
@@ -41,8 +39,7 @@ use gpui::{
 /// dark theme is 6 px down with sigma 12 (#798), and the tab ghost `theme::elev_float` (at most
 /// 3 px down, sigma 6). The margins hold the visible part of a menu's shadow, about two sigmas
 /// past the panel on every side once its offset is counted: what they cut off of its tail darkens
-/// by well under 1%. Only the panel takes the mouse (`os_popup::set_hit_area`), so the larger room
-/// doesn't take clicks from what is under it.
+/// by well under 1%. Only the panel takes the mouse (`os_popup::set_hit_area`), so the larger room doesn't take clicks from what is under it.
 pub(crate) const SHADOW_X: f32 = 28.;
 /// Room above the panel (the shadows are offset down, so less is needed than below).
 pub(crate) const SHADOW_TOP: f32 = 20.;
@@ -52,8 +49,7 @@ pub(crate) const SHADOW_BOTTOM: f32 = 36.;
 const OVERLAP: f32 = 2.;
 /// Space between a control and the dropdown under it.
 const DROP_GAP: f32 = 4.;
-/// Widest a popup window starts, so its panel lays out at its natural width before the window is
-/// fitted to it.
+/// Widest a popup window starts, so its panel lays out at its natural width before the window is fitted to it.
 const START_W: f32 = 640.;
 
 /// A rectangle in physical screen pixels (right and bottom exclusive).
@@ -181,8 +177,7 @@ pub(crate) fn place_beside(
 
 /// [`place_beside`] for a submenu drawn in its own window's content rather than in a popup (a
 /// flyout's): beside the panel `parent`, its first row at `top`, the whole of it `size`, inside
-/// `room`; all in the window's logical pixels. Returns its top-left corner and whether it opens
-/// to the left.
+/// `room`; all in the window's logical pixels. Returns its top-left corner and whether it opens to the left.
 pub fn place_in_window(
     parent: Bounds<Pixels>,
     top: Pixels,
@@ -253,8 +248,7 @@ pub enum Anchor {
     /// Its top-left corner at a point (a right-click), in physical screen pixels.
     At(i32, i32),
     /// Beside a row of another popup (a submenu). `row` says where the row is in that popup's
-    /// window (logical pixels); `pad` is this panel's padding above its first row, so the first
-    /// row lines up with it.
+    /// window (logical pixels); `pad` is this panel's padding above its first row, so the first row lines up with it.
     Beside {
         /// The popup the row is in.
         parent: Weak<PopupState>,
@@ -263,8 +257,7 @@ pub enum Anchor {
         /// This panel's padding above its first row.
         pad: Pixels,
     },
-    /// Under a control (a dropdown), in physical screen pixels; right edges line up with
-    /// `align_right`.
+    /// Under a control (a dropdown), in physical screen pixels; right edges line up with `align_right`.
     Below {
         /// The control, in physical screen pixels.
         control: ScreenRect,
@@ -290,8 +283,7 @@ impl Group {
     }
 }
 
-/// What a popup draws: its panel, given the tallest it may be. `None` once the menu (or this
-/// level of it) is gone, and the popup closes.
+/// What a popup draws: its panel, given the tallest it may be. `None` once the menu (or this level of it) is gone, and the popup closes.
 pub type Content = Rc<dyn Fn(Pixels, &mut Window, &mut App) -> Option<AnyElement>>;
 /// Closes the menu, for a press beside the panel (on its shadow), which counts as outside it.
 pub type Dismiss = Rc<dyn Fn(&mut App)>;
@@ -317,8 +309,7 @@ pub struct PopupState {
     group: Group,
     /// A popup opened at a point that was moved since (a drag image following the pointer).
     moved_to: Cell<Option<Moved>>,
-    /// The button of a press beside the panel that was handed to the window below (see
-    /// `PopupView`), whose release goes there too.
+    /// The button of a press beside the panel that was handed to the window below (see `PopupView`), whose release goes there too.
     passing: Cell<Option<MouseButton>>,
     /// Under Wayland, where the compositor places it (`popup/wayland.rs`); `None` elsewhere.
     #[cfg(target_os = "linux")]
@@ -353,8 +344,7 @@ fn place_moved(moved: Moved, size: (i32, i32), work: ScreenRect) -> ScreenRect {
 }
 
 impl PopupState {
-    /// Moves a popup opened at a point to `at` (physical screen pixels) on its next frame, which
-    /// is asked for here.
+    /// Moves a popup opened at a point to `at` (physical screen pixels) on its next frame, which is asked for here.
     pub fn move_to(&self, to: Moved, cx: &mut App) {
         if self.moved_to.get() == Some(to) {
             return;
@@ -397,8 +387,7 @@ impl PopupState {
         self.placed.set(Some(placed));
         self.frame.set(Some(moved));
         if let Ok(Some(hwnd)) = window.update(cx, |_, window, _| hwnd_of(window)) {
-            // Not now: the window answers the move at once, while the app is busy with the event
-            // that moved it.
+            // Not now: the window answers the move at once, while the app is busy with the event that moved it.
             cx.foreground_executor()
                 .spawn(async move { crate::os_popup::move_popup(hwnd, moved) })
                 .detach();
@@ -418,14 +407,12 @@ impl PopupState {
     /// Whether it opened upward when it was first placed (`None` until then): a menu opened at a
     /// point ([`Anchor::At`]) that had to flip up to fit, or that covers the point with more of it
     /// above than below; a dropdown placed above its control. Decided once: a menu whose rows
-    /// come in later and that is placed again keeps the answer, so what it draws by it (the
-    /// context menu's icon row, #671) doesn't jump from one end to the other.
+    /// come in later and that is placed again keeps the answer, so what it draws by it (the context menu's icon row, #671) doesn't jump from one end to the other.
     pub const fn opened_up(&self) -> Option<bool> {
         self.opened_up.get()
     }
 
-    /// How often all of its rows moved on the screen since it opened: it grew, and was placed
-    /// again to fit, or to end at the point it opened up from.
+    /// How often all of its rows moved on the screen since it opened: it grew, and was placed again to fit, or to end at the point it opened up from.
     pub const fn moves(&self) -> u32 {
         self.moves.get()
     }
@@ -436,8 +423,7 @@ impl PopupState {
         self.placed.get()
     }
 
-    /// Tests: where the panel as last drawn is on the screen (physical pixels): its window's place
-    /// plus its place in the window.
+    /// Tests: where the panel as last drawn is on the screen (physical pixels): its window's place plus its place in the window.
     #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn drawn_on_screen(&self) -> Option<ScreenRect> {
         let (frame, panel) = (self.frame.get()?, self.panel.get()?);
@@ -531,8 +517,7 @@ impl PopupState {
         self.frame.set(Some(frame));
         self.left.set(left);
         if let Some(hwnd) = hwnd_of(window) {
-            // Only the panel takes the mouse: a press on the room around it for the shadow
-            // reaches what is below, as beside a File Explorer menu (#600).
+            // Only the panel takes the mouse: a press on the room around it for the shadow reaches what is below, as beside a File Explorer menu (#600).
             let area = ScreenRect {
                 left: panel.left - frame.left,
                 top: panel.top - frame.top,
@@ -556,8 +541,7 @@ impl PopupState {
         self.panel.get().is_some_and(|b| b.contains(&position))
     }
 
-    /// Where `position` (in this popup's window) is in window `main`, in its logical pixels;
-    /// `None` when it is outside that window or the popup isn't placed yet.
+    /// Where `position` (in this popup's window) is in window `main`, in its logical pixels; `None` when it is outside that window or the popup isn't placed yet.
     fn in_window(
         &self,
         position: Point<Pixels>,
@@ -608,8 +592,7 @@ fn read_owner(
 ) -> Option<(Point<Pixels>, f32, Option<Size<Pixels>>)> {
     owner
         .update(cx, |_, window, cx| {
-            // An X11 owner (its window has an id) has X11 popups, which X11 gives no monitor's
-            // scale: GPUI draws every window at the owner's.
+            // An X11 owner (its window has an id) has X11 popups, which X11 gives no monitor's scale: GPUI draws every window at the owner's.
             #[cfg(target_os = "linux")]
             if hwnd_of(window).is_some() {
                 crate::os_popup::owner_on_x11(window.scale_factor());
@@ -635,8 +618,7 @@ fn read_owner(
 }
 
 /// The monitor a popup at `anchor` opens on. Under Wayland (`wayland_display`, the owner's
-/// output) the "screen" is the owner's own pixels, and the output only bounds how tall a panel may
-/// be.
+/// output) the "screen" is the owner's own pixels, and the output only bounds how tall a panel may be.
 fn monitor_for(
     anchor: &Anchor,
     wayland_display: Option<Size<Pixels>>,
@@ -657,8 +639,7 @@ fn monitor_for(
             }
         }
         (_, Anchor::At(x, y)) => monitor_at(&monitors(), *x, *y),
-        // A control across two monitors: the one with the edge the list lines up with, where
-        // it can stay lined up, not the one its left edge happens to be on.
+        // A control across two monitors: the one with the edge the list lines up with, where it can stay lined up, not the one its left edge happens to be on.
         (
             _,
             Anchor::Below {
@@ -735,8 +716,7 @@ pub fn open(
         titlebar: None,
         focus: false,
         show: false,
-        // Under Wayland these are replaced before it shows (`popup/wayland.rs`), but not its
-        // parent: a submenu's is its parent level.
+        // Under Wayland these are replaced before it shows (`popup/wayland.rs`), but not its parent: a submenu's is its parent level.
         kind: WindowKind::AnchoredPopup(PopupOptions {
             parent: wayland_parent.unwrap_or(owner),
             anchor_rect,
@@ -774,8 +754,7 @@ pub fn open(
 }
 
 /// The window of a menu with a single level (tab, sidebar and history menus, a text box's edit
-/// menu, the dropdowns that are menus), kept in the owner's state next to the menu. A new menu gets
-/// a new one; the window of the one before closes itself.
+/// menu, the dropdowns that are menus), kept in the owner's state next to the menu. A new menu gets a new one; the window of the one before closes itself.
 pub struct Single {
     serial: u64,
     owner: Option<AnyWindowHandle>,
@@ -927,8 +906,7 @@ impl Single {
                     single.state = state;
                 }
                 // The owner draws again and learns the popup's window: closing the menu later
-                // redraws that window so it goes, even if nothing else made the owner draw in
-                // between (a settings dropdown stayed open after a click beside it).
+                // redraws that window so it goes, even if nothing else made the owner draw in between (a settings dropdown stayed open after a click beside it).
                 cx.notify();
             });
         });
@@ -939,13 +917,11 @@ impl Single {
 const FLASH: std::time::Duration = std::time::Duration::from_millis(150);
 
 /// Runs `close` when `window` stops being the active window (a click in another program, on the
-/// taskbar, Alt+Tab) or moves or changes size, as a Windows menu closes then. Keep the
-/// subscriptions while the menu is open.
+/// taskbar, Alt+Tab) or moves or changes size, as a Windows menu closes then. Keep the subscriptions while the menu is open.
 ///
 /// A window that belongs to `window`, as a context menu extension makes one while the menu fills
 /// in, can take the activation and give it back at once: the menu closed by itself, with Arke in
-/// front all along (#1707). So unless another program's window is in front, it only closes if
-/// `window` isn't back in front after [`FLASH`].
+/// front all along (#1707). So unless another program's window is in front, it only closes if `window` isn't back in front after [`FLASH`].
 pub fn close_with_window<T: 'static>(
     window: &mut Window,
     cx: &mut Context<T>,
@@ -1007,8 +983,7 @@ pub struct PopupView {
 impl Render for PopupView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // GPUI takes the last window that drew a view for the window it lives in: events it emits
-        // are handled there, and closing that window leaves it with none. Drawing the owner's
-        // window again after this one keeps that window the views' own.
+        // are handled there, and closing that window leaves it with none. Drawing the owner's window again after this one keeps that window the views' own.
         if let Some(owner) = self.owner {
             App::defer(cx, move |cx| {
                 let _ = owner.update(cx, |_, window, _| window.refresh());
@@ -1027,8 +1002,7 @@ impl Render for PopupView {
         // A press on the shadow around the panel is outside the menu, on what is below it: the
         // menu closes and the window the popup belongs to takes the press and its release, so a
         // right press there opens the menu of what is under it, as beside File Explorer's menus
-        // (#600). The system lets such presses through the popup (`os_popup::set_hit_area`);
-        // these are for the ones that still come here.
+        // (#600). The system lets such presses through the popup (`os_popup::set_hit_area`); these are for the ones that still come here.
         let main = self.main;
         let state = Rc::clone(&self.state);
         let dismiss = Rc::clone(&self.dismiss);
@@ -1072,8 +1046,7 @@ impl Render for PopupView {
                     .absolute()
                     .left(px(SHADOW_X))
                     .top(px(SHADOW_TOP))
-                    // Where the panel was laid out; the window is fitted to it. (A canvas
-                    // stretched over it measured twice its height.)
+                    // Where the panel was laid out; the window is fitted to it. (A canvas stretched over it measured twice its height.)
                     .on_children_prepainted(move |bounds, window, cx| {
                         if let Some(panel) = bounds.first() {
                             measured.drawn(*panel, window, cx);
@@ -1119,8 +1092,7 @@ pub fn pass_mouse_through(window: &Window) {
 }
 
 /// Like `cx.listener`, but `f` runs in window `main`, the one the popup belongs to, not in the
-/// popup the event arrived in: commands focus, open dialogs and place things there. Does nothing
-/// without a `main` window.
+/// popup the event arrived in: commands focus, open dialogs and place things there. Does nothing without a `main` window.
 pub fn listener_in<T: 'static, E: ?Sized + 'static>(
     main: Option<AnyWindowHandle>,
     cx: &Context<T>,
@@ -1288,8 +1260,7 @@ mod tests {
             ),
             (level1, false)
         );
-        // Level 2 doesn't fit right of level 1: left of level 1, covering level 0 like Windows,
-        // not past all levels.
+        // Level 2 doesn't fit right of level 1: left of level 1, covering level 0 like Windows, not past all levels.
         let (level2, left) = place_beside(level1, 340, (300, 300), WORK, false, 2);
         assert!(left);
         assert_eq!(level2, ScreenRect::new(1140, 340, 300, 300));
@@ -1319,8 +1290,7 @@ mod tests {
         );
     }
 
-    /// A flyout's submenu, drawn in the window: to the right where it fits, else to the left, and
-    /// shifted up to stay in the window.
+    /// A flyout's submenu, drawn in the window: to the right where it fits, else to the left, and shifted up to stay in the window.
     #[test]
     fn a_submenu_in_the_window_takes_the_side_with_room() {
         use gpui::{Bounds, point, px, size};
@@ -1364,8 +1334,7 @@ mod tests {
         );
     }
 
-    /// Two monitors side by side: a 100% one on the left, a 150% one on the right whose taskbar
-    /// takes 72 physical pixels at the bottom.
+    /// Two monitors side by side: a 100% one on the left, a 150% one on the right whose taskbar takes 72 physical pixels at the bottom.
     fn two_monitors() -> Vec<Monitor> {
         vec![
             Monitor {
@@ -1384,13 +1353,11 @@ mod tests {
     #[test]
     fn menus_stay_on_the_monitor_they_open_on() {
         let monitors = two_monitors();
-        // Near the right edge of the left monitor: flipped left there, not spilled onto the right
-        // one.
+        // Near the right edge of the left monitor: flipped left there, not spilled onto the right one.
         let left = monitor_at(&monitors, 1850, 500);
         assert_eq!(left.scale, 1.);
         assert_eq!(place_at((1850, 500), (240, 400), left.work).right, 1850);
-        // On the right monitor at 150%: a 240x400 logical menu is 360x600 physical, and near its
-        // bottom it flips up above its taskbar.
+        // On the right monitor at 150%: a 240x400 logical menu is 360x600 physical, and near its bottom it flips up above its taskbar.
         let right = monitor_at(&monitors, 4700, 1400);
         assert_eq!(right.scale, 1.5);
         let size = ((240. * right.scale) as i32, (400. * right.scale) as i32);

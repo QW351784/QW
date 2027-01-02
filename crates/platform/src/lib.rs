@@ -3,8 +3,7 @@
 //! The neutral part, built for every system: the data the app and this layer hand each other
 //! ([`types`], [`menu_handler`]), what calls fail with ([`error`], [`http`]), where Arke keeps
 //! its files ([`paths`]), and the requests the system sends ([`takeover`], [`tray`]). The user-facing
-//! text for all of it is the app's. Each system's own part sits in a module of its own: `windows`, and
-//! `linux` (what is ported so far).
+//! text for all of it is the app's. Each system's own part sits in a module of its own: `windows`, and `linux` (what is ported so far).
 //!
 //! This crate never depends on the app (arke-app) or on GPUI: what it needs of them (settings,
 //! translated words, the version, GPUI's drag and drop hooks) is passed in.
@@ -45,8 +44,7 @@ pub fn spawn_thread(name: &str, f: impl FnOnce() + Send + 'static) {
 }
 
 /// The system's error code of `err` for a log line, as the Win32 number ("5"), or "none" when
-/// the error didn't come from the system. For a child process that fails to start, whose message
-/// says what and the log needs which.
+/// the error didn't come from the system. For a child process that fails to start, whose message says what and the log needs which.
 pub fn os_code(err: &std::io::Error) -> String {
     err.raw_os_error()
         .map_or_else(|| "none".to_owned(), |code| code.to_string())
@@ -68,16 +66,14 @@ mod os_code_tests {
 pub enum DriveEvent {
     /// The drive is being removed or dismounted: tabs showing it should move away.
     Leaving(std::path::PathBuf),
-    /// A drive letter came or went (a USB drive plugged in or pulled out): the sidebar's drive
-    /// list is read again (#330).
+    /// A drive letter came or went (a USB drive plugged in or pulled out): the sidebar's drive list is read again (#330).
     Changed,
     /// A drive is being dismounted. Its letter may go with it a moment later, and no other notice
     /// need come (an image another program ejects): the drives are looked at again (#1782).
     Dismounted,
     /// A phone or other portable device came or went: the phone list is read again (#292).
     Phones,
-    /// A folder was renamed (File Explorer, another program): tabs showing it or something
-    /// under it follow it to the new path.
+    /// A folder was renamed (File Explorer, another program): tabs showing it or something under it follow it to the new path.
     Renamed {
         /// The path it had.
         from: std::path::PathBuf,

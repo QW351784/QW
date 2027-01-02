@@ -4,8 +4,7 @@
 //! as it receives the line, so a host that dies after sending leaves nothing half handed over.
 //!
 //! The descriptors are attached to a line's first bytes and arrive no later than its last, and
-//! lines arrive in order, so [`Receiver`] keeps those it gets in order and hands them to the lines
-//! that name them, first come first served.
+//! lines arrive in order, so [`Receiver`] keeps those it gets in order and hands them to the lines that name them, first come first served.
 
 use std::collections::VecDeque;
 use std::io;
@@ -17,8 +16,7 @@ pub const MAX_FDS: usize = 8;
 const MAX_LINE: usize = 1 << 20;
 
 /// Sends `bytes` (one line or more) on `socket`, with `fds` attached. Never raises `SIGPIPE`; a
-/// socket whose reader is gone fails with `EPIPE`. Not a socket: `ENOTSOCK`, before anything is
-/// sent.
+/// socket whose reader is gone fails with `EPIPE`. Not a socket: `ENOTSOCK`, before anything is sent.
 pub fn send(socket: BorrowedFd<'_>, bytes: &[u8], fds: &[RawFd]) -> io::Result<()> {
     if fds.len() > MAX_FDS {
         return Err(io::Error::new(
@@ -27,8 +25,7 @@ pub fn send(socket: BorrowedFd<'_>, bytes: &[u8], fds: &[RawFd]) -> io::Result<(
         ));
     }
     let mut sent = 0;
-    // The descriptors go with the first part; if the socket takes only part of the line, the
-    // rest follows without them.
+    // The descriptors go with the first part; if the socket takes only part of the line, the rest follows without them.
     let mut attach = fds;
     while sent < bytes.len() {
         match send_part(socket.as_raw_fd(), &bytes[sent..], attach) {
@@ -75,8 +72,7 @@ fn send_part(socket: RawFd, bytes: &[u8], fds: &[RawFd]) -> io::Result<usize> {
         }
         // SAFETY: arithmetic on its argument only.
         let len = unsafe { libc::CMSG_LEN(data_len) };
-        // SAFETY: `header` points to the start of `space`, aligned and large enough for a
-        // `cmsghdr` (CMSG_FIRSTHDR checked the room).
+        // SAFETY: `header` points to the start of `space`, aligned and large enough for a `cmsghdr` (CMSG_FIRSTHDR checked the room).
         unsafe {
             header.write(libc::cmsghdr {
                 cmsg_len: len as _,
@@ -169,8 +165,7 @@ impl Receiver {
         msg.msg_control = space.0.as_mut_ptr().cast();
         msg.msg_controllen = length(space.0.len());
         let n = loop {
-            // SAFETY: `msg` points to `iov` (over `buf`) and to `space`, alive for the call.
-            // CLOEXEC: the descriptors mustn't leak into programs Arke starts later.
+            // SAFETY: `msg` points to `iov` (over `buf`) and to `space`, alive for the call. CLOEXEC: the descriptors mustn't leak into programs Arke starts later.
             let n = unsafe {
                 libc::recvmsg(
                     self.socket.as_raw_fd(),
@@ -199,8 +194,7 @@ impl Receiver {
         // SAFETY: `msg` is the header `recvmsg` just filled in, its control buffer alive.
         let mut header = unsafe { libc::CMSG_FIRSTHDR(msg) };
         while !header.is_null() {
-            // SAFETY: a non-null header CMSG_FIRSTHDR or CMSG_NXTHDR gave lies within the
-            // control buffer, as the kernel wrote it.
+            // SAFETY: a non-null header CMSG_FIRSTHDR or CMSG_NXTHDR gave lies within the control buffer, as the kernel wrote it.
             let cmsg = unsafe { header.read_unaligned() };
             if cmsg.cmsg_level == libc::SOL_SOCKET && cmsg.cmsg_type == libc::SCM_RIGHTS {
                 // SAFETY: arithmetic on its argument only.
@@ -211,11 +205,9 @@ impl Receiver {
                 let data = unsafe { libc::CMSG_DATA(header) }.cast::<RawFd>();
                 for i in 0..count {
                     let at = data.wrapping_add(i);
-                    // SAFETY: the kernel wrote `count` descriptors after the header, within
-                    // `cmsg_len`; they needn't be aligned.
+                    // SAFETY: the kernel wrote `count` descriptors after the header, within `cmsg_len`; they needn't be aligned.
                     let fd = unsafe { at.read_unaligned() };
-                    // SAFETY: the kernel just put this descriptor in this process for this
-                    // message; nothing else owns it.
+                    // SAFETY: the kernel just put this descriptor in this process for this message; nothing else owns it.
                     self.fds.push_back(unsafe { OwnedFd::from_raw_fd(fd) });
                 }
             }
@@ -238,8 +230,7 @@ mod tests {
         (a, Receiver::new(OwnedFd::from(b)))
     }
 
-    /// Lines come back one by one, and the descriptors sent with one are taken in order, open
-    /// on files that are the ones sent.
+    /// Lines come back one by one, and the descriptors sent with one are taken in order, open on files that are the ones sent.
     #[test]
     fn descriptors_travel_with_their_lines() {
         let (tx, mut rx) = pair();

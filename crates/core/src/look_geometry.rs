@@ -25,8 +25,7 @@ fn round1(v: f32) -> f32 {
     (v * 10.0).round() / 10.0
 }
 
-/// The size the content asks for, kept in aspect ratio and fitted into `ratio` of the work area
-/// (never enlarged).
+/// The size the content asks for, kept in aspect ratio and fitted into `ratio` of the work area (never enlarged).
 #[must_use]
 pub fn fit(preferred: (f32, f32), work: Rect, ratio: f32) -> (f32, f32) {
     let (w, h) = (preferred.0.max(1.0), preferred.1.max(1.0));
@@ -49,8 +48,7 @@ pub fn first_rect(size: (f32, f32), work: Rect) -> Rect {
 }
 
 /// While the window goes to a new size: the old centre is kept; when the old window is near an
-/// edge (and clearly nearer to it than to the opposite edge) it sticks to that edge; the result
-/// is clamped into the work area.
+/// edge (and clearly nearer to it than to the opposite edge) it sticks to that edge; the result is clamped into the work area.
 ///
 /// The "nearer than the opposite edge" rule keeps a centred tall picture (fitted to 80% of the
 /// screen, leaving gaps of 10% above and below) from snapping to the top edge on the next file.
@@ -81,8 +79,7 @@ pub fn relocate(old: Rect, new_size: (f32, f32), work: Rect) -> Rect {
 }
 
 /// The outer size a window needs for a client area of `client`, given its outer rectangle
-/// `old_outer` and its client size `old_client`: the invisible resize frame around the client
-/// area stays as it is (clamped to 0–64 px per axis).
+/// `old_outer` and its client size `old_client`: the invisible resize frame around the client area stays as it is (clamped to 0–64 px per axis).
 #[must_use]
 pub fn outer_for_client(client: (f32, f32), old_outer: Rect, old_client: (f32, f32)) -> (f32, f32) {
     let frame = (

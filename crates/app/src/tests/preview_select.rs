@@ -8,8 +8,7 @@ use gpui::{Bounds, Modifiers, MouseButton, Pixels, Point, point, px};
 
 const NOTES: &str = "alpha beta\ngamma delta\nepsilon";
 
-/// A folder holding only `name` with `body`, shown with the preview pane on and `name` selected;
-/// waits until its preview is `ready`.
+/// A folder holding only `name` with `body`, shown with the preview pane on and `name` selected; waits until its preview is `ready`.
 fn previewed<'a>(
     cx: &'a mut TestAppContext,
     shell: Arc<FakeShell>,
@@ -99,8 +98,7 @@ fn copied(shell: &FakeShell) -> String {
 }
 
 /// Dragging from the start of the first line to the end of the second selects both, and Ctrl+C
-/// puts the text on the clipboard (lines ending in CRLF), not the file. Without the change a
-/// drag selected nothing and Ctrl+C copied the file.
+/// puts the text on the clipboard (lines ending in CRLF), not the file. Without the change a drag selected nothing and Ctrl+C copied the file.
 #[gpui::test]
 fn a_drag_over_lines_selects_them_and_ctrl_c_copies_the_text(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -146,8 +144,7 @@ fn a_double_click_selects_a_word(cx: &mut TestAppContext) {
     assert_eq!(copied(&shell), "gamma");
 }
 
-/// A press anywhere else in the pane (here the item's name under the preview) drops the
-/// selection, so Ctrl+C copies the file again, as it does in the list.
+/// A press anywhere else in the pane (here the item's name under the preview) drops the selection, so Ctrl+C copies the file again, as it does in the list.
 #[gpui::test]
 fn a_press_elsewhere_gives_ctrl_c_back_to_the_files(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -210,8 +207,7 @@ fn markdown_in_quick_look_can_be_selected_and_copied(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("space");
     assert!(view.update(cx, |v, _| v.quick_look.open));
     cx.run_until_parked();
-    // Well inside the stage: the card's edges (which the stage runs to on the left and right)
-    // are the grips that size it.
+    // Well inside the stage: the card's edges (which the stage runs to on the left and right) are the grips that size it.
     let page = drawn(cx, "ql-text");
     drag(
         cx,

@@ -20,8 +20,7 @@
 //! with no sign when it is done, taking 0.5 to 1.6 s: read too early it gave only its first
 //! items, and pinned ones went missing. Its folder holds every target (shortcuts, and Windows'
 //! own "Compressed folder", "Desktop", "Documents" files), listed in a few ms; a target runs the
-//! way File Explorer runs it, the selection dropped on that item's drop target. Removable drives
-//! follow, as in File Explorer.
+//! way File Explorer runs it, the selection dropped on that item's drop target. Removable drives follow, as in File Explorer.
 
 use std::path::{Path, PathBuf};
 
@@ -78,8 +77,7 @@ pub(super) fn build(
         return Ok(ShellMenu::default());
     };
     let directory = menu_directory(paths, background);
-    // A registry verb runs through ShellExecuteEx and needs no PIDLs, which on a dead mapped
-    // drive can take long to parse.
+    // A registry verb runs through ShellExecuteEx and needs no PIDLs, which on a dead mapped drive can take long to parse.
     let (pidls, (menu, entries)) = match handler.kind {
         HandlerKind::Verb { .. } if handler.clsid.is_empty() => {
             (Pidls(Vec::new()), verb(first, background, handler))
@@ -125,8 +123,7 @@ fn verb(
     )
     .into();
     let entry = item(1, &handler.name, &label, true, false, icon);
-    // In a cascading menu: under that menu's label, as in the whole Windows menu, so the pinned
-    // command's key (`Tools › Command`) is found (#278).
+    // In a cascading menu: under that menu's label, as in the whole Windows menu, so the pinned command's key (`Tools › Command`) is found (#278).
     let entry = match handler.parent.as_deref() {
         Some(parent) => {
             let (label, access) = read_label(
@@ -156,8 +153,7 @@ fn verb_label(at: &str) -> Option<String> {
     read("MUIVerb").or_else(|| read("")).map(|s| indirect(&s))
 }
 
-/// An `IExplorerCommand` (a packaged app's command, or a registry command's
-/// `ExplorerCommandHandler`), created by its class id alone.
+/// An `IExplorerCommand` (a packaged app's command, or a registry command's `ExplorerCommandHandler`), created by its class id alone.
 fn command(
     pidls: &Pidls,
     target: &Path,
@@ -178,12 +174,10 @@ fn command(
     let ids: Vec<*const ITEMIDLIST> = pidls.0.iter().map(|p| p.cast_const()).collect();
     // SAFETY: the PIDLs are valid absolute ones, owned by `pidls` for the call.
     let items: IShellItemArray = unsafe { SHCreateShellItemArrayFromIDLists(&ids) }?;
-    // The command holding the view site; the menu clears it when it is dropped, so the two
-    // never keep each other alive.
+    // The command holding the view site; the menu clears it when it is dropped, so the two never keep each other alive.
     let mut sited: Option<IObjectWithSite> = None;
     if background {
-        // Commands for a folder's empty space may look at the view (Windows Terminal does when
-        // it gets no item), as from File Explorer's menu.
+        // Commands for a folder's empty space may look at the view (Windows Terminal does when it gets no item), as from File Explorer's menu.
         if let (Some(site), Ok(with_site)) = (
             crate::windows::viewsite::background_site(target),
             command.cast::<IObjectWithSite>(),
@@ -302,8 +296,7 @@ fn shown_in(
 /// Most rows read from one command's own commands.
 const MAX_SUB_COMMANDS: usize = 200;
 
-/// The rows of a command's own commands (`EnumSubCommands`), separators included, one level
-/// down in `reach`.
+/// The rows of a command's own commands (`EnumSubCommands`), separators included, one level down in `reach`.
 fn sub_commands(
     command: &IExplorerCommand,
     items: &IShellItemArray,
@@ -553,8 +546,7 @@ fn run_verb(
     unsafe { ShellExecuteExW(&raw mut info) }
 }
 
-/// The "Send to" label once read: it only changes with the display language, which takes a new
-/// session (so a new menu host).
+/// The "Send to" label once read: it only changes with the display language, which takes a new session (so a new menu host).
 static SEND_TO_LABEL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 /// The targets as last listed, with their icons: kept while the folder is unchanged (adding,
@@ -638,8 +630,7 @@ pub(super) fn send_to(
     fill_single(menu, window, pidls, menu_directory(paths, false), entries)
 }
 
-/// The targets in the SendTo folder with their icons, from the cache while the folder is
-/// unchanged.
+/// The targets in the SendTo folder with their icons, from the cache while the folder is unchanged.
 fn cached_targets() -> Targets {
     let Some(folder) = send_to_folder() else {
         return Vec::new();
@@ -672,8 +663,7 @@ fn send_to_folder() -> Option<PathBuf> {
     Some(PathBuf::from(take(path)))
 }
 
-/// The targets in `folder` as File Explorer names them (no ".lnk", the localized names of
-/// Windows' own) and orders them; hidden files (desktop.ini) left out.
+/// The targets in `folder` as File Explorer names them (no ".lnk", the localized names of Windows' own) and orders them; hidden files (desktop.ini) left out.
 fn send_to_targets(folder: &Path) -> Vec<(String, PathBuf)> {
     let mut out = Vec::new();
     let Ok(pidls) = parse_pidls(&[folder.to_path_buf()]) else {
@@ -733,8 +723,7 @@ unsafe fn display_name(
     how: SHGDNF,
 ) -> Option<String> {
     let mut name = STRRET::default();
-    // SAFETY: per the contract, child is a valid child PIDL of folder; name is a valid out
-    // pointer.
+    // SAFETY: per the contract, child is a valid child PIDL of folder; name is a valid out pointer.
     unsafe { folder.GetDisplayNameOf(child, how, &raw mut name) }.ok()?;
     let mut text = PWSTR::null();
     // SAFETY: as above; StrRetToStrW frees the STRRET's own string, and `take` the copy.
@@ -743,8 +732,7 @@ unsafe fn display_name(
     (!text.is_empty()).then_some(text)
 }
 
-/// Removable and mapped network drives, as File Explorer adds them to "Send to" (not when policy
-/// turns that off).
+/// Removable and mapped network drives, as File Explorer adds them to "Send to" (not when policy turns that off).
 fn removable_drives() -> Vec<(String, PathBuf)> {
     let policy = |root| {
         crate::windows::read_reg_dword(
@@ -819,8 +807,7 @@ fn drop_on(target: &Path, items: &IShellItemArray, owner: HWND) -> windows::core
     // SAFETY: plain COM call; effect is a valid in/out pointer.
     unsafe { target.DragEnter(&data, keys, POINTL::default(), &raw mut effect) }?;
     if effect == DROPEFFECT_NONE {
-        // Ignored: the target refused the drop, which is what is reported either way.
-        // SAFETY: plain COM call, ending the DragEnter above.
+        // Ignored: the target refused the drop, which is what is reported either way. SAFETY: plain COM call, ending the DragEnter above.
         let _ = unsafe { target.DragLeave() };
         return Err(E_FAIL.into());
     }
@@ -845,16 +832,14 @@ mod single {
         IContextMenu_Impl, IObjectWithSite, PSTR, drop_on, run_verb,
     };
 
-    /// The rows' actions: row id `n` at place `n - 1`, and the command given a view site, whose
-    /// site is cleared with the menu.
+    /// The rows' actions: row id `n` at place `n - 1`, and the command given a view site, whose site is cleared with the menu.
     #[windows::core::implement(IContextMenu)]
     pub(super) struct Single(pub(super) Vec<Action>, pub(super) Option<IObjectWithSite>);
 
     impl Drop for Single {
         fn drop(&mut self) {
             if let Some(command) = &self.1 {
-                // Ignored: the menu is let go of either way.
-                // SAFETY: plain COM call; the menu is dropped on the thread that built it.
+                // Ignored: the menu is let go of either way. SAFETY: plain COM call; the menu is dropped on the thread that built it.
                 let _ = unsafe { command.SetSite(None::<&windows::core::IUnknown>) };
             }
         }
@@ -906,8 +891,7 @@ use single::Single;
 mod tests {
     use super::*;
 
-    /// This machine's own Send To, read the way a pinned command's source is: the submenu with
-    /// Windows' label and every target, quickly. Prints what it found.
+    /// This machine's own Send To, read the way a pinned command's source is: the submenu with Windows' label and every target, quickly. Prints what it found.
     #[test]
     #[ignore = "reads this machine's Send To; run by hand"]
     #[expect(
@@ -956,8 +940,7 @@ mod tests {
         assert!(took < std::time::Duration::from_millis(50), "{took:?}");
     }
 
-    /// A Send To folder stand-in: a program's shortcut (named without ".lnk", as File Explorer
-    /// shows it) and a hidden desktop.ini, which stays out (#278).
+    /// A Send To folder stand-in: a program's shortcut (named without ".lnk", as File Explorer shows it) and a hidden desktop.ini, which stays out (#278).
     fn send_to_folder_with_shortcut(dir: &Path) -> PathBuf {
         let _ = std::fs::remove_dir_all(dir);
         let send_to = dir.join("SendTo");
@@ -1017,8 +1000,7 @@ mod tests {
         assert_eq!(names, ["Args tool"]);
     }
 
-    /// The real thing: a file sent to a program's shortcut reaches the program as an argument,
-    /// through the drop the way File Explorer's Send To runs it.
+    /// The real thing: a file sent to a program's shortcut reaches the program as an argument, through the drop the way File Explorer's Send To runs it.
     #[test]
     #[ignore = "starts cmd.exe through the shell; run by hand"]
     fn a_file_sent_to_a_shortcut_reaches_its_program() {
@@ -1043,8 +1025,7 @@ mod tests {
         assert!(got.contains("sent.txt"), "{got:?}");
     }
 
-    /// A folder on the same drive (or the same share) takes a move by default, which took the
-    /// files away from where they were; File Explorer's Send To copies.
+    /// A folder on the same drive (or the same share) takes a move by default, which took the files away from where they were; File Explorer's Send To copies.
     #[test]
     fn a_file_sent_to_a_folder_on_its_drive_is_copied() {
         let tmp_dir = crate::windows::long_tempdir("arke-sendto-copy-");
@@ -1090,8 +1071,7 @@ mod tests {
         use windows::core::{BOOL, GUID, HRESULT, PCWSTR, PWSTR, Ref};
 
         /// A command with a title, flags and commands of its own; running it notes its title in
-        /// `ran`. Like some real ones it reads what it holds when asked for its state, so it only
-        /// knows its flags from then on (#1691).
+        /// `ran`. Like some real ones it reads what it holds when asked for its state, so it only knows its flags from then on (#1691).
         #[windows::core::implement(IExplorerCommand)]
         pub(super) struct Command {
             pub(super) read: Cell<bool>,

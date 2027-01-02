@@ -119,8 +119,7 @@ fn keyboard_navigation_typeahead_and_history(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("alt-right");
     wait_until(cx, &view, "forward to root", loaded(r"C:\root"));
 
-    // The Browser Back and Forward keys (and what gesture software sends for them, which the
-    // window delivers as the same keys) go back and forward too (#472).
+    // The Browser Back and Forward keys (and what gesture software sends for them, which the window delivers as the same keys) go back and forward too (#472).
     cx.simulate_keystrokes("back");
     wait_until(cx, &view, "browser back to docs", loaded(r"C:\root\docs"));
     cx.simulate_keystrokes("forward");
@@ -128,8 +127,7 @@ fn keyboard_navigation_typeahead_and_history(cx: &mut TestAppContext) {
 }
 
 /// The list takes text input for input methods; a letter typed without one is still taken once,
-/// by the key, not again as the character Windows makes of it (with "bb" it would cycle on to
-/// bravo.txt).
+/// by the key, not again as the character Windows makes of it (with "bb" it would cycle on to bravo.txt).
 #[gpui::test]
 fn a_typed_letter_counts_once(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -288,8 +286,7 @@ fn a_character_the_keys_leave_reaches_type_ahead(cx: &mut TestAppContext) {
 }
 
 /// Typing what no name starts with plays the system's default sound, as in File Explorer (#1693):
-/// once per key, not while a name matches, not for a key held down, and not for what is typed into
-/// the filter and search boxes.
+/// once per key, not while a name matches, not for a key held down, and not for what is typed into the filter and search boxes.
 #[gpui::test]
 fn a_key_no_name_matches_beeps(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -383,8 +380,7 @@ fn watcher_changes_update_list_incrementally(cx: &mut TestAppContext) {
     );
 }
 
-/// A watcher that lost changes (its buffer overflowed while thousands of files arrived) makes the
-/// folder list again, and the new listing is watched too.
+/// A watcher that lost changes (its buffer overflowed while thousands of files arrived) makes the folder list again, and the new listing is watched too.
 #[gpui::test]
 fn lost_watch_changes_relist_the_folder(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -413,8 +409,7 @@ fn lost_watch_changes_relist_the_folder(cx: &mut TestAppContext) {
     });
 }
 
-/// Many changes in a large folder are merged into the list in the background instead of listing
-/// the whole folder again.
+/// Many changes in a large folder are merged into the list in the background instead of listing the whole folder again.
 #[gpui::test]
 fn many_changes_in_a_large_folder_merge_without_relisting(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -708,8 +703,7 @@ fn profile_folder_is_named_after_the_account() {
     );
 }
 
-/// A start folder that can't be opened shows an error page instead of a toast. The path bar and
-/// tab title keep the location, and going up works.
+/// A start folder that can't be opened shows an error page instead of a toast. The path bar and tab title keep the location, and going up works.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn missing_start_folder_shows_error_state(cx: &mut TestAppContext) {
@@ -757,8 +751,7 @@ fn a_locked_drive_page_has_unlock(cx: &mut TestAppContext) {
     });
 }
 
-/// A drive Windows can't read (an unformatted stick) says why on its page, not just that opening
-/// failed (#1516).
+/// A drive Windows can't read (an unformatted stick) says why on its page, not just that opening failed (#1516).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_unformatted_drive_says_why_on_its_page(cx: &mut TestAppContext) {
@@ -816,8 +809,7 @@ fn a_locked_drive_opened_from_a_folder_lands_on_its_page(cx: &mut TestAppContext
     wait_until(cx, &view, "back", loaded(r"C:\home"));
 }
 
-/// A drive that fails to open and is not locked leaves the pane on its folder with a message, and
-/// the folder is listed again as before.
+/// A drive that fails to open and is not locked leaves the pane on its folder with a message, and the folder is listed again as before.
 #[gpui::test]
 fn a_drive_that_is_not_locked_keeps_the_folder_shown(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -835,8 +827,7 @@ fn a_drive_that_is_not_locked_keeps_the_folder_shown(cx: &mut TestAppContext) {
     });
 }
 
-/// A folder whose permissions refuse the user, set up in the fake shell; the fake file system
-/// doesn't have it until the test says it is open (#1085).
+/// A folder whose permissions refuse the user, set up in the fake shell; the fake file system doesn't have it until the test says it is open (#1085).
 fn refused_folder(
     access: crate::shell::FolderAccess,
     answer: Option<crate::shell::AccessGrant>,
@@ -881,8 +872,7 @@ fn a_refused_folder_page_offers_permanent_access(cx: &mut TestAppContext) {
     });
 }
 
-/// Retry stays beside "Get access permanently…": a folder whose permissions changed elsewhere
-/// opens with it, and nothing is asked of the system.
+/// Retry stays beside "Get access permanently…": a folder whose permissions changed elsewhere opens with it, and nothing is asked of the system.
 #[gpui::test]
 fn a_refused_folder_page_keeps_retry(cx: &mut TestAppContext) {
     let (fs, shell) = refused_folder(crate::shell::FolderAccess::Grantable, None);
@@ -944,8 +934,7 @@ fn a_quick_second_press_on_retry_does_not_go_up(cx: &mut TestAppContext) {
             modifiers: Modifiers::none(),
             click_count,
         });
-        // While the folder is read again the page and its button are gone, so the second press lands
-        // on empty space.
+        // While the folder is read again the page and its button are gone, so the second press lands on empty space.
         if click_count == 1 {
             wait_until(cx, &view, "reads it again", |v| v.failed.is_none());
             cx.update(|window, _| window.refresh());
@@ -964,8 +953,7 @@ fn a_quick_second_press_on_retry_does_not_go_up(cx: &mut TestAppContext) {
     });
 }
 
-/// A "no" at the system's prompt changes nothing: the page stays, and so does the button, to be
-/// pressed again.
+/// A "no" at the system's prompt changes nothing: the page stays, and so does the button, to be pressed again.
 #[gpui::test]
 fn a_no_at_the_prompt_keeps_the_offer(cx: &mut TestAppContext) {
     let (fs, shell) = refused_folder(
@@ -996,8 +984,7 @@ fn windows_own_folder_says_so_without_a_button(cx: &mut TestAppContext) {
     assert!(shell.access_asked.lock().is_empty());
 }
 
-/// Opened from another folder, the error toast offers it; the pane stays on its folder until it
-/// is pressed.
+/// Opened from another folder, the error toast offers it; the pane stays on its folder until it is pressed.
 #[gpui::test]
 fn a_refused_folder_opened_from_a_folder_offers_access_in_the_toast(cx: &mut TestAppContext) {
     let (fs, shell) = refused_folder(crate::shell::FolderAccess::Grantable, None);
@@ -1087,8 +1074,7 @@ fn marquee_selects_rows(cx: &mut TestAppContext) {
 }
 
 /// Details rows end with their last column, like Explorer's: the row (and its selection wash)
-/// covers the columns, and the list right of them is blank background, so a click there clears
-/// the selection and a right-click opens the folder's menu.
+/// covers the columns, and the list right of them is blank background, so a click there clears the selection and a right-click opens the folder's menu.
 #[gpui::test]
 fn details_rows_end_with_their_columns(cx: &mut TestAppContext) {
     use gpui::{Modifiers, MouseButton, point, px};
@@ -1168,8 +1154,7 @@ fn column_view_moves_with_arrows_and_lists_the_parent(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     cx.dispatch_action(crate::explorer::ViewColumns);
-    // The left column lists the parent, sorted like the middle column (folders first,
-    // case-insensitive).
+    // The left column lists the parent, sorted like the middle column (folders first, case-insensitive).
     wait_until(cx, &view, "parent column", |v| {
         v.parent_column_names() == ["one", "two", "top.txt", "Zeta.txt"]
     });
@@ -1234,8 +1219,7 @@ fn item_checkboxes_add_to_the_selection(cx: &mut TestAppContext) {
 }
 
 /// A marquee in grouped Icons view, scrolled far down, takes the tiles drawn under it: the one a
-/// click there picks, and others of its row (#1182). It used to take a row above, more so the
-/// further down.
+/// click there picks, and others of its row (#1182). It used to take a row above, more so the further down.
 #[gpui::test]
 fn a_marquee_in_grouped_icons_takes_the_tiles_under_it(cx: &mut TestAppContext) {
     // At 125% a tile is 245 px tall: a quarter of it isn't a whole pixel.
@@ -1322,8 +1306,7 @@ fn marquee_takes_the_tiles_under_it(
             continue;
         }
         // From the empty margin left of the grid to that tile, at the middle of what shows of
-        // its picture: a point that fell just inside the tile's top would put a box starting a
-        // little higher in the row above too, rightly.
+        // its picture: a point that fell just inside the tile's top would put a box starting a little higher in the row above too, rightly.
         let ix = view
             .update(cx, |v, _| v.cursor)
             .expect("the click put the cursor there");
@@ -1353,8 +1336,7 @@ fn marquee_takes_the_tiles_under_it(
 }
 
 /// A marquee in the views of rows takes the rows under it however far down, at every density and
-/// display scale (#1449): at 125% a compact row is 26.25 px, drawn 26 px tall, and a box 100 rows
-/// down took the row above the one it was on.
+/// display scale (#1449): at 125% a compact row is 26.25 px, drawn 26 px tall, and a box 100 rows down took the row above the one it was on.
 #[gpui::test]
 fn a_marquee_takes_the_rows_under_it(cx: &mut TestAppContext) {
     use crate::explorer::ViewMode;
@@ -1411,8 +1393,7 @@ fn a_marquee_takes_the_rows_under_it(cx: &mut TestAppContext) {
     }
 }
 
-/// The same down the columns of the List view, whose rows are drawn in whole device pixels too
-/// (#1449).
+/// The same down the columns of the List view, whose rows are drawn in whole device pixels too (#1449).
 #[gpui::test]
 fn a_marquee_takes_the_cells_down_a_column(cx: &mut TestAppContext) {
     use crate::explorer::ViewMode;
@@ -1516,8 +1497,7 @@ fn grouped_details_have_clickable_headers(cx: &mut TestAppContext) {
 }
 
 /// #313: in a narrow window the column chips of Settings › Browsing › Details view wrap onto
-/// more lines; the card's title keeps a third of the row instead of being squeezed to a letter a
-/// line.
+/// more lines; the card's title keeps a third of the row instead of being squeezed to a letter a line.
 #[gpui::test]
 fn column_chips_wrap_in_a_narrow_window(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1578,8 +1558,7 @@ fn narrow_window_scrolls_columns_and_squeezes_the_preview(cx: &mut TestAppContex
         );
         view.update(cx, |v, _| v.fit_for_test())
     };
-    // (preview pane, its width): 22 % of the window, between 280 and 380 px, while the bare list
-    // (a 200 px name and the size column) fits beside it.
+    // (preview pane, its width): 22 % of the window, between 280 and 380 px, while the bare list (a 200 px name and the size column) fits beside it.
     assert_eq!(at(cx, 1800.), (true, 380.));
     // A Name column sized wider than the pane has room for: the list scrolls, nothing drops.
     cx.update(|_, cx| crate::prefs::set_width(crate::prefs::Col::Name, Some(px(560.)), cx));
@@ -1673,8 +1652,7 @@ fn going_back_to_an_ancestor_selects_the_folder_on_the_way(cx: &mut TestAppConte
     assert_eq!(view.update(cx, |e, _| selected_names(e)), vec!["b"]);
 }
 
-/// A folder named by its desktop.ini sorts and jumps by that name, as in File Explorer, and F2
-/// edits that name (#370).
+/// A folder named by its desktop.ini sorts and jumps by that name, as in File Explorer, and F2 edits that name (#370).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_localized_folder_sorts_jumps_and_renames_by_its_shown_name(cx: &mut TestAppContext) {
@@ -1719,8 +1697,7 @@ fn a_localized_folder_sorts_jumps_and_renames_by_its_shown_name(cx: &mut TestApp
 }
 
 /// #1345: a name cut right after its leading dash was shown as a lone "…": the cut removes the
-/// punctuation before the ellipsis (so `foo-bar` doesn't become `foo-…`), and that took all of
-/// `-`. The dash stays when it is all that is left of the name.
+/// punctuation before the ellipsis (so `foo-bar` doesn't become `foo-…`), and that took all of `-`. The dash stays when it is all that is left of the name.
 #[gpui::test]
 fn a_name_cut_after_its_dash_keeps_the_dash(cx: &mut TestAppContext) {
     let font = crate::theme::ui_font_at(gpui::FontWeight::NORMAL);

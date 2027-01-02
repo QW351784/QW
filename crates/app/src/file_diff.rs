@@ -1,5 +1,4 @@
-//! Side-by-side line comparison of two selected files, through
-//! [`arke_core::filediff::diff_lines`]. Read-only: it shows what changed, line by line.
+//! Side-by-side line comparison of two selected files, through [`arke_core::filediff::diff_lines`]. Read-only: it shows what changed, line by line.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -137,8 +136,7 @@ impl FileDiffDialog {
     }
 
     /// Moves to the first byte where the two files differ, or to the next difference after the
-    /// one last shown, through `filediff::first_difference`/`next_difference`. The matching line
-    /// block is selected.
+    /// one last shown, through `filediff::first_difference`/`next_difference`. The matching line block is selected.
     fn scan_bytes(&mut self, next: bool, cx: &mut Context<Self>) {
         use arke_core::filediff::{first_difference, next_difference};
         let run = || -> io::Result<Option<u64>> {

@@ -189,8 +189,7 @@ pub fn is_frameless(style: u32, window: Rect, client: Rect) -> bool {
 }
 
 /// Whether a non-fullscreen window looks like an auxiliary dialog/popup/panel (settings, subtitle picker, context menu)
-/// rather than an independent top-level app window (such as a second browser window or another UWP app sharing
-/// `ApplicationFrameHost.exe`).
+/// rather than an independent top-level app window (such as a second browser window or another UWP app sharing `ApplicationFrameHost.exe`).
 pub fn is_auxiliary_window(class: &str, style: u32, ex_style: u32, has_owner: bool) -> bool {
     if !has_owner && class.eq_ignore_ascii_case(UWP_FRAME_CLASS) {
         return false;
@@ -429,8 +428,7 @@ mod tests {
         assert!(is_fullscreen(Some(&fg(Rect::new(0, 0, 1920, 1080))), MON));
     }
 
-    /// Issue 5927: dandanplay's full-screen video, as the reporter measured it (style 0x170F0000, owned by the main window, 7 px past
-    /// every edge of the monitor).
+    /// Issue 5927: dandanplay's full-screen video, as the reporter measured it (style 0x170F0000, owned by the main window, 7 px past every edge of the monitor).
     #[test]
     fn a_maximised_window_without_a_title_bar_that_belongs_to_another_is_full_screen() {
         let video = 0x170F_0000u32;

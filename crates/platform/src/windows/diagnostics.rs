@@ -45,8 +45,7 @@ const ANTIVIRUS_GROUP: &str = "FSFilter Anti-Virus";
 const ANTIVIRUS_ALTITUDES: std::ops::RangeInclusive<u32> = 320_000..=329_999;
 /// A service's `Start` value for "disabled".
 const SERVICE_DISABLED: u32 = 4;
-/// A service's `Type` values for a kernel driver and a file system driver (filter drivers are
-/// one of these).
+/// A service's `Type` values for a kernel driver and a file system driver (filter drivers are one of these).
 const DRIVER_TYPES: [u32; 2] = [1, 2];
 
 /// The antivirus products and the filter drivers in the antivirus range. Background thread.
@@ -57,16 +56,14 @@ pub fn security() -> SecurityReport {
     }
 }
 
-/// The antivirus products the security center lists; `None` when it can't be asked (a server
-/// edition has no security center, or its service isn't running).
+/// The antivirus products the security center lists; `None` when it can't be asked (a server edition has no security center, or its service isn't running).
 fn antivirus_products() -> Option<Vec<SecurityProduct>> {
     use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
     use windows::Win32::System::SecurityCenter::{
         IWSCProductList, WSC_SECURITY_PROVIDER_ANTIVIRUS, WSCProductList,
     };
     let _com = crate::windows::fileops::Com::init().ok()?;
-    // SAFETY: COM is initialized on this thread until `_com` drops. The class is Windows' own
-    // (wscapi.dll), not a third party's.
+    // SAFETY: COM is initialized on this thread until `_com` drops. The class is Windows' own (wscapi.dll), not a third party's.
     let list: IWSCProductList =
         unsafe { CoCreateInstance(&WSCProductList, None, CLSCTX_INPROC_SERVER) }.ok()?;
     // SAFETY: as above; asks for the antivirus products only.
@@ -127,8 +124,7 @@ fn antivirus_filters() -> Vec<FilterDriver> {
     filters
 }
 
-/// The altitudes of a filter service's instances (`<key>\Instances\<instance>\Altitude`); empty
-/// for a service that isn't a minifilter.
+/// The altitudes of a filter service's instances (`<key>\Instances\<instance>\Altitude`); empty for a service that isn't a minifilter.
 fn altitudes(key: &str) -> Vec<String> {
     let instances = format!(r"{key}\Instances");
     super::reg_subkeys(HKEY_LOCAL_MACHINE, &instances)
@@ -143,8 +139,7 @@ fn altitudes(key: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether an altitude as the registry holds it (`"328010"`, or with a fraction, `"321410.5"`)
-/// is in the antivirus filters' range.
+/// Whether an altitude as the registry holds it (`"328010"`, or with a fraction, `"321410.5"`) is in the antivirus filters' range.
 fn in_antivirus_range(altitude: &str) -> bool {
     altitude
         .trim()
@@ -230,8 +225,7 @@ fn drive(letter: char, provider: Option<String>) -> DriveReport {
     report
 }
 
-/// The kind of a drive from its `GetDriveTypeW` type, and for a fixed one whether it is a
-/// mounted virtual disk.
+/// The kind of a drive from its `GetDriveTypeW` type, and for a fixed one whether it is a mounted virtual disk.
 fn drive_kind(drive_type: u32, virtual_disk: bool) -> DriveKind {
     match drive_type {
         DRIVE_FIXED if virtual_disk => DriveKind::VirtualDisk,
@@ -255,9 +249,7 @@ fn without_disk_prompt(f: impl FnOnce()) {
         unsafe { SetThreadErrorMode(SEM_FAILCRITICALERRORS, Some(&raw mut previous)) }.is_ok();
     f();
     if changed {
-        // Ignored: putting back the mode just read can't reasonably fail, and there is nothing
-        // else to restore if it did.
-        // SAFETY: restores the previous mode.
+        // Ignored: putting back the mode just read can't reasonably fail, and there is nothing else to restore if it did. SAFETY: restores the previous mode.
         let _ = unsafe { SetThreadErrorMode(previous, None) };
     }
 }
@@ -266,8 +258,7 @@ fn without_disk_prompt(f: impl FnOnce()) {
 fn volume_names(root: &[u16]) -> Option<(String, String)> {
     let mut label = [0u16; 261];
     let mut system = [0u16; 261];
-    // SAFETY: root is a NUL-terminated "X:\" wide string; the buffers are passed with their
-    // lengths.
+    // SAFETY: root is a NUL-terminated "X:\" wide string; the buffers are passed with their lengths.
     unsafe {
         GetVolumeInformationW(
             PCWSTR(root.as_ptr()),
@@ -335,8 +326,7 @@ fn is_dev_drive(root: &[u16]) -> bool {
     };
     let mut answer = FILE_FS_PERSISTENT_VOLUME_INFORMATION::default();
     let size = u32::try_from(size_of::<FILE_FS_PERSISTENT_VOLUME_INFORMATION>()).unwrap_or(0);
-    // SAFETY: the handle is open; the input and output are FILE_FS_PERSISTENT_VOLUME_INFORMATION
-    // of the size passed; synchronous call.
+    // SAFETY: the handle is open; the input and output are FILE_FS_PERSISTENT_VOLUME_INFORMATION of the size passed; synchronous call.
     let asked = unsafe {
         DeviceIoControl(
             *handle,

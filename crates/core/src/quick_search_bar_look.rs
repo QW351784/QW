@@ -3,8 +3,7 @@
 //!
 //! What is searched, the keys and the rows' actions are the ordinary quick search's. Here are the
 //! measures, the opening motion (pure: the time is an argument) and the matched-letter ranges that
-//! the card highlights. Drawing with GPUI stays in the app. Ported from RustyFiles
-//! `rf-app/src/quick_search_bar_look.rs` (MIT).
+//! the card highlights. Drawing with GPUI stays in the app. Ported from RustyFiles `rf-app/src/quick_search_bar_look.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -12,8 +11,7 @@ use std::ops::Range;
 
 /// The card's width in logical px.
 pub const WIDTH: f32 = 560.;
-/// The transparent band around the card: room for its shadow, for the drop above it and for the
-/// spring's overshoot.
+/// The transparent band around the card: room for its shadow, for the drop above it and for the spring's overshoot.
 pub const MARGIN: f32 = 44.;
 /// The search field's height.
 pub const FIELD_H: f32 = 50.;
@@ -23,8 +21,7 @@ pub const FOOTER_H: f32 = 28.;
 pub const RADIUS: f32 = 22.;
 /// A result row's corner radius.
 pub const ROW_RADIUS: f32 = 10.;
-/// Where the card's top edge is, as a part of the work area's height. The top edge stays there:
-/// the list grows below the field.
+/// Where the card's top edge is, as a part of the work area's height. The top edge stays there: the list grows below the field.
 const TOP: f32 = 0.28;
 /// What stays free between the card and the work area's edges.
 const GAP: f32 = 16.;
@@ -47,8 +44,7 @@ pub fn place(work: [f32; 4], moved: [f32; 2]) -> (f32, f32, f32) {
     (x, y, (top + h - GAP - y).max(200.))
 }
 
-// ---------------------------------------------------------------------------------------------
-// The opening motion
+// --------------------------------------------------------------------------------------------- The opening motion
 
 const DROP: f32 = 26.;
 /// How long the drop falls (ms), and when the last spring has settled.
@@ -56,8 +52,7 @@ const FALL_MS: f32 = 90.;
 /// How long the whole opening takes.
 pub const OPEN_MS: f32 = 520.;
 
-/// The card while it opens: its size, how far its top is from its resting place, and how much of
-/// its content shows.
+/// The card while it opens: its size, how far its top is from its resting place, and how much of its content shows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shape {
     /// Width in logical px.
@@ -106,15 +101,12 @@ pub fn opening(ms: f32, h: f32) -> Option<Shape> {
     })
 }
 
-// ---------------------------------------------------------------------------------------------
-// The matched letters
+// --------------------------------------------------------------------------------------------- The matched letters
 
 /// Where the typed text is in `title` (byte ranges), folded as the search folds it: the whole query
-/// if it is there, else each of its words. Nothing is marked in a title found another way (by its
-/// initials or its path).
+/// if it is there, else each of its words. Nothing is marked in a title found another way (by its initials or its path).
 pub fn matched(title: &str, query: &str) -> Vec<Range<usize>> {
-    // folded letter by letter, so that a place in the folded text leads back to the title (one
-    // letter may fold to several)
+    // folded letter by letter, so that a place in the folded text leads back to the title (one letter may fold to several)
     let mut folded = String::new();
     let mut from: Vec<Range<usize>> = Vec::new();
     for (i, c) in title.char_indices() {

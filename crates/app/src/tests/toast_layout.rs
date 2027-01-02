@@ -59,8 +59,7 @@ fn a_long_error_gets_the_whole_width_and_a_short_notice_stays_on_one_line(cx: &m
 
 /// A progress toast keeps its text on one line, ending in "…" when it is too long for the toast,
 /// with the icon on its middle (#403); the time left and speed have the line below to themselves,
-/// and Cancel sits on the bar's line, at its end. It used to wrap to two lines with the icon and
-/// Cancel off the text.
+/// and Cancel sits on the bar's line, at its end. It used to wrap to two lines with the icon and Cancel off the text.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_progress_toast_keeps_its_text_on_one_line(cx: &mut TestAppContext) {
@@ -139,8 +138,7 @@ fn text_width(cx: &mut VisualTestContext, text: &str, size: Pixels) -> Pixels {
 /// A paste's progress toast in every language: what is done stays whole across the toast, and the
 /// time left and the speed get a smaller line of their own under it, beside Cancel, where the
 /// longest they get fits whole. They were all on the one line, which was cut off
-/// ("粘贴：已处理 226 项 · 每秒 68 MB · 剩余…"). The line under is there before they are known, so
-/// the toast doesn't grow when they come or when the numbers change.
+/// ("粘贴：已处理 226 项 · 每秒 68 MB · 剩余…"). The line under is there before they are known, so the toast doesn't grow when they come or when the numbers change.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_progress_toast_gives_the_time_left_and_speed_a_line_of_their_own(cx: &mut TestAppContext) {
@@ -178,8 +176,7 @@ fn the_progress_toast_gives_the_time_left_and_speed_a_line_of_their_own(cx: &mut
         let text = bounds(cx, "toast-ops-text");
         let cancel = bounds(cx, "toast-ops-action-0");
         let under = bounds(cx, "toast-ops-under");
-        // What is done: across the whole toast, on one line, and not cut (the text ends before
-        // the room it has does, which ends where Cancel below it ends).
+        // What is done: across the whole toast, on one line, and not cut (the text ends before the room it has does, which ends where Cancel below it ends).
         if text.right() >= cancel.right() - px(0.5) {
             wrong.push(format!(
                 "{locale}: what is done is cut: {text:?} / {cancel:?}"
@@ -188,8 +185,7 @@ fn the_progress_toast_gives_the_time_left_and_speed_a_line_of_their_own(cx: &mut
         if text.size.height >= cancel.size.height * 2. {
             wrong.push(format!("{locale}: what is done takes two lines"));
         }
-        // Under it, a line to itself, one line tall, Cancel lower still by the bar; the toast as
-        // tall as with three items done.
+        // Under it, a line to itself, one line tall, Cancel lower still by the bar; the toast as tall as with three items done.
         if under.top() < text.bottom() - px(0.5) || cancel.top() < text.bottom() - px(0.5) {
             wrong.push(format!(
                 "{locale}: not below: {under:?} / {cancel:?} / {text:?}"
@@ -205,8 +201,7 @@ fn the_progress_toast_gives_the_time_left_and_speed_a_line_of_their_own(cx: &mut
                 "{locale}: the toast changed height: {text:?} / {first:?}"
             ));
         }
-        // Under an hour left at the fastest speed fits that line whole; hours left at that speed
-        // (terabytes) may end in "…".
+        // Under an hour left at the fastest speed fits that line whole; hours left at that speed (terabytes) may end in "…".
         let longest = std::time::Duration::from_mins(50);
         let time = crate::op_center::duration_text(longest);
         let pace = [

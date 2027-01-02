@@ -255,8 +255,7 @@ pub fn rect(
 }
 
 /// Whether the pointer (`cursor`, device px, screen coordinates) is off the icon the open tip belongs to. The toolkit's own hover events
-/// do not say when the pointer leaves the island's window altogether (Windows sends no last move), so the app asks this now and then
-/// while a tip is open.
+/// do not say when the pointer leaves the island's window altogether (Windows sends no last move), so the app asks this now and then while a tip is open.
 pub fn pointer_off(cursor: (i32, i32), icon: Rect) -> bool {
     !icon.contains(cursor.0, cursor.1)
 }

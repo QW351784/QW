@@ -1,9 +1,8 @@
-//! A row of a popup or context menu: a mark (icon or check), the label, a detail, the shortcut
-//! and a submenu arrow.
+//! A row of a popup or context menu: a mark (icon or check), the label, a detail, the shortcut and a submenu arrow.
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, SharedString, Stateful, StyleRefinement,
-    Transformation, Window, div, prelude::*, radians, svg,
+    AnyElement, App, Div, ElementId, SharedString, Stateful, StyleRefinement, Transformation,
+    Window, div, prelude::*, radians, svg,
 };
 
 use super::ClickHandler;
@@ -19,8 +18,7 @@ type HoverHandler = Box<dyn Fn(&bool, &mut Window, &mut App) + 'static>;
 /// are on and while pressed. A disabled row is grey throughout, its mark and shortcut too.
 ///
 /// Screen readers read it as a menu item named `label`, greyed out when disabled, with its check
-/// state and shortcut. Children given with `.child(...)` go after the shortcut (a row's pin
-/// button).
+/// state and shortcut. Children given with `.child(...)` go after the shortcut (a row's pin button).
 #[derive(IntoElement)]
 #[must_use]
 #[expect(
@@ -75,8 +73,7 @@ impl MenuRow {
         }
     }
 
-    /// The label as drawn, when it is more than its text (a label with its access key
-    /// underlined); `label` stays its name for screen readers.
+    /// The label as drawn, when it is more than its text (a label with its access key underlined); `label` stays its name for screen readers.
     pub fn label_element(mut self, label: impl IntoElement) -> Self {
         self.label_element = Some(label.into_any_element());
         self
@@ -94,8 +91,7 @@ impl MenuRow {
         self
     }
 
-    /// Whether the menu draws a mark column. On by default; a menu where no row has an icon or a
-    /// check leaves it out, so the labels start at the edge.
+    /// Whether the menu draws a mark column. On by default; a menu where no row has an icon or a check leaves it out, so the labels start at the edge.
     pub fn marks(mut self, marks: bool) -> Self {
         self.marks = marks;
         self
@@ -119,14 +115,7 @@ impl MenuRow {
         self
     }
 
-    /// Greyed out and inert: no hover, no click, and read as unavailable.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// The row the arrow keys are on: the strong wash, and read as focused while its menu has
-    /// the keyboard.
+    /// The row the arrow keys are on: the strong wash, and read as focused while its menu has the keyboard.
     pub fn highlighted(mut self, highlighted: bool) -> Self {
         self.highlighted = highlighted;
         self
@@ -144,31 +133,13 @@ impl MenuRow {
         self
     }
 
-    /// The row opens a submenu: an arrow at its end, pointing left when the submenu opens to the
-    /// left (`opens_left`).
+    /// The row opens a submenu: an arrow at its end, pointing left when the submenu opens to the left (`opens_left`).
     pub fn submenu(mut self, opens_left: bool) -> Self {
         self.submenu = Some(opens_left);
         self
     }
 
-    /// The debug selector tests find it by, when it isn't the id.
-    pub fn selector(mut self, selector: impl Into<String>) -> Self {
-        self.selector = Some(selector.into());
-        self
-    }
-
-    /// What a click runs (a popup's rows use [`crate::popup::listener_in`], to run it in the
-    /// window that owns the menu).
-    pub fn on_click(
-        mut self,
-        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.on_click = Some(Box::new(handler));
-        self
-    }
-
-    /// What the pointer entering (`true`) or leaving the row runs (moving the highlight, opening
-    /// a submenu after a pause).
+    /// What the pointer entering (`true`) or leaving the row runs (moving the highlight, opening a submenu after a pause).
     pub fn on_hover(mut self, handler: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.on_hover = Some(Box::new(handler));
         self
@@ -272,8 +243,7 @@ fn mark(checked: bool, icon: Option<Icon>, icon_element: Option<AnyElement>, ena
         })
 }
 
-/// A quieter part of a row (its mark, detail, shortcut and arrow) in `color`, or grey with the
-/// rest of a disabled row.
+/// A quieter part of a row (its mark, detail, shortcut and arrow) in `color`, or grey with the rest of a disabled row.
 fn quieter(color: gpui::Rgba, enabled: bool) -> gpui::Rgba {
     if enabled {
         color
@@ -321,11 +291,7 @@ fn submenu_arrow(left: bool, enabled: bool) -> gpui::Svg {
         })
 }
 
-impl Styled for MenuRow {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(MenuRow);
 
 impl ParentElement for MenuRow {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
@@ -333,11 +299,7 @@ impl ParentElement for MenuRow {
     }
 }
 
-impl RenderOnce for MenuRow {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.into_div()
-    }
-}
+render_into_div!(MenuRow);
 
 #[cfg(test)]
 mod tests {
@@ -389,3 +351,7 @@ mod tests {
         assert!(aria.contains("\"keyboard_shortcut\": \"Ctrl+H\""), "{aria}");
     }
 }
+
+disabled_method!(MenuRow);
+selector_method!(MenuRow);
+click_handler_method!(MenuRow);

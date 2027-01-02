@@ -1,9 +1,7 @@
-//! Taskbar button rules: which windows get a taskbar button, how windows group into buttons,
-//! click behavior, and when a window is held invisible.
+//! Taskbar button rules: which windows get a taskbar button, how windows group into buttons, click behavior, and when a window is held invisible.
 //!
 //! Ported from RustyFiles `rf-win/src/tasklist.rs` and the grouping in `rf-app/src/taskbar_preview.rs`
-//! (MIT), plus the click rule from the bar preview. Win32 enumeration, icons and window calls stay
-//! in the app.
+//! (MIT), plus the click rule from the bar preview. Win32 enumeration, icons and window calls stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -94,8 +92,7 @@ impl Task {
         self.group_key()
     }
 
-    /// Group identity: explicit AppUserModelID (case-insensitive), else program path
-    /// (case-insensitive), else the process id.
+    /// Group identity: explicit AppUserModelID (case-insensitive), else program path (case-insensitive), else the process id.
     #[must_use]
     pub fn group_key(&self) -> String {
         match (&self.app_id, &self.exe) {
@@ -124,8 +121,7 @@ pub fn with_process_ids(
         .collect()
 }
 
-/// Tasks grouped like taskbar buttons: `(group key, its windows)` in order of first appearance,
-/// windows within a group in input order.
+/// Tasks grouped like taskbar buttons: `(group key, its windows)` in order of first appearance, windows within a group in input order.
 #[must_use]
 pub fn grouped(tasks: &[Task]) -> Vec<(String, Vec<Task>)> {
     let mut groups: Vec<(String, Vec<Task>)> = Vec::new();

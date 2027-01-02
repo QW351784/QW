@@ -1,5 +1,4 @@
-//! Network location dialogs, drawn by Arke in place of the Windows credential prompt and Map
-//! Network Drive wizard.
+//! Network location dialogs, drawn by Arke in place of the Windows credential prompt and Map Network Drive wizard.
 //!
 //! Kinds:
 //! - **Sign in**: asks for credentials when `\\server\share` won't open.
@@ -16,8 +15,7 @@
 //! "reconnect at sign-in"); the dialog can hand off to the Windows dialog for that.
 //!
 //! SSH host keys: on the first connection the dialog shows the server's fingerprint and connects
-//! only after "Trust and connect". A key that changed since is shown as a warning in the danger
-//! color; replacing it takes a separate, explicit click.
+//! only after "Trust and connect". A key that changed since is shown as a warning in the danger color; replacing it takes a separate, explicit click.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -54,8 +52,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
 pub(crate) enum NetDialogKind {
     /// Sign in to this share
     Login { share: PathBuf },
-    /// Add a network location: map a drive (`letters` are the unused drive letters) or add an
-    /// SFTP, WebDAV or FTP server
+    /// Add a network location: map a drive (`letters` are the unused drive letters) or add an SFTP, WebDAV or FTP server
     Map { letters: Vec<char> },
     /// Sign in to an SFTP, WebDAV or FTP location (password, passphrase or host key)
     RemoteLogin {
@@ -66,8 +63,7 @@ pub(crate) enum NetDialogKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum NetDialogEvent {
-    /// Connected. `not_remembered`: "Remember my credentials" was ticked and Windows refused to
-    /// save them (its error code).
+    /// Connected. `not_remembered`: "Remember my credentials" was ticked and Windows refused to save them (its error code).
     Connected { not_remembered: Option<u32> },
     /// Connected to an SFTP, WebDAV or FTP server; `save` adds it to the sidebar.
     RemoteConnected { place: RemotePlace, save: bool },
@@ -140,8 +136,7 @@ pub(crate) struct NetDialog {
     focus: FocusHandle,
     /// The rows of choices (protocol, sign-in method), each one Tab stop whose arrows pick (#795).
     chip_keys: [FocusHandle; 2],
-    /// The drive letter's dropdown: its button's focus and place in the window, and its list
-    /// while that is open.
+    /// The drive letter's dropdown: its button's focus and place in the window, and its list while that is open.
     letter_key: FocusHandle,
     letter_button: Rc<Cell<Option<Bounds<Pixels>>>>,
     letter_list: Option<LetterList>,
@@ -164,11 +159,9 @@ pub(crate) struct NetDialog {
     leaving: bool,
     error: Option<SharedString>,
     pending_key: Option<PendingKey>,
-    /// Origin of a server (WebDAV over plain http, FTP) waiting for the user to allow an
-    /// unencrypted connection.
+    /// Origin of a server (WebDAV over plain http, FTP) waiting for the user to allow an unencrypted connection.
     pending_insecure: Option<String>,
-    /// The location's origin and the other server it sent the sign-in check on to, waiting for
-    /// the user to allow it (#381).
+    /// The location's origin and the other server it sent the sign-in check on to, waiting for the user to allow it (#381).
     pending_redirect: Option<(String, String)>,
     _inputs: Vec<Subscription>,
 }
@@ -226,8 +219,7 @@ impl NetDialog {
                 });
             }
         }
-        // Ready to type right away: sign-in focuses the user name (or the password when the user
-        // is known), mapping focuses the folder.
+        // Ready to type right away: sign-in focuses the user name (or the password when the user is known), mapping focuses the folder.
         let first = match &kind {
             NetDialogKind::Login { .. } => user.focus_handle(cx),
             NetDialogKind::Map { .. } => folder.focus_handle(cx),
@@ -361,8 +353,7 @@ impl NetDialog {
     }
 
     /// A whole URL in the Server field wins over the Port and folder fields: its port and path
-    /// (empty while the URL doesn't parse), which the form shows dimmed in their place. `None`
-    /// when the field holds no URL.
+    /// (empty while the URL doesn't parse), which the form shows dimmed in their place. `None` when the field holds no URL.
     fn url_in_host(&self, cx: &App) -> Option<(String, String)> {
         let host = self.host.read(cx).committed_text().trim().to_owned();
         host.contains("://").then(|| {
@@ -453,8 +444,7 @@ impl NetDialog {
         self.busy = true;
         self.error = None;
         cx.notify();
-        // No letter: the share is kept as a network location, which Windows lists under
-        // Network by its name, and signs in to with the credentials it keeps (#1291).
+        // No letter: the share is kept as a network location, which Windows lists under Network by its name, and signs in to with the credentials it keeps (#1291).
         let locate = matches!(self.kind, NetDialogKind::Map { .. }) && self.letter.is_none();
         let shell = Arc::clone(&self.shell);
         let (tx, rx) = flume::bounded(1);
@@ -479,8 +469,7 @@ impl NetDialog {
                 // Opened while connecting: it goes with the dialog.
                 this.letter_list = None;
                 match result {
-                    // Connected either way; when Windows wouldn't keep the credentials the window
-                    // that receives this says so after it has closed the dialog.
+                    // Connected either way; when Windows wouldn't keep the credentials the window that receives this says so after it has closed the dialog.
                     Ok(not_remembered) => cx.emit(NetDialogEvent::Connected { not_remembered }),
                     Err(why) => {
                         this.error = Some(
@@ -499,8 +488,7 @@ impl NetDialog {
         .detach();
     }
 
-    /// SFTP or WebDAV: trusts a confirmed host key, signs in and checks the folder opens, all in
-    /// the background.
+    /// SFTP or WebDAV: trusts a confirmed host key, signs in and checks the folder opens, all in the background.
     #[expect(
         clippy::too_many_lines,
         reason = "one flow: host key, plain-http consent, sign-in and the folder check in order"
@@ -536,8 +524,7 @@ impl NetDialog {
             .take()
             .filter(|p| p.key.host == arke_remote::known_hosts::host_pattern(&url.host, url.port))
             .map(|p| p.key);
-        // The user said "Allow for this location" for exactly this server (editing the address
-        // in the meantime asks again).
+        // The user said "Allow for this location" for exactly this server (editing the address in the meantime asks again).
         let was_allowed = self.remotes.insecure_allowed(&url);
         let newly_allowed = self
             .pending_insecure
@@ -647,8 +634,7 @@ impl NetDialog {
         .detach();
     }
 
-    /// The location the form describes. Kept for tests: it is only seen once it connects, and
-    /// the tests have no WebDAV server to connect to.
+    /// The location the form describes. Kept for tests: it is only seen once it connects, and the tests have no WebDAV server to connect to.
     #[cfg(test)]
     pub(crate) fn remote_url_for_test(&self, cx: &App) -> Result<RemoteUrl, String> {
         self.remote_url(cx)
@@ -700,8 +686,7 @@ fn labeled(text: impl Into<SharedString>, input: gpui::Div) -> gpui::Div {
 }
 
 /// A row of chips read as one radio group: one Tab stop, where the arrows, Home and End pick the
-/// chip before, after, first or last, as in a Windows radio group (#795). `selected` is the chip
-/// picked, `pick` picks one.
+/// chip before, after, first or last, as in a Windows radio group (#795). `selected` is the chip picked, `pick` picks one.
 fn chip_group(
     id: &'static str,
     label: String,
@@ -770,8 +755,7 @@ fn chip(
         .child(text)
 }
 
-/// The bold first line of a warning box. In the danger color it starts with an icon, so it
-/// doesn't rely on the color alone.
+/// The bold first line of a warning box. In the danger color it starts with an icon, so it doesn't rely on the color alone.
 fn warning_title(text: String, danger: bool) -> gpui::Div {
     div()
         .flex()
@@ -790,8 +774,7 @@ fn warning_title(text: String, danger: bool) -> gpui::Div {
         .child(text)
 }
 
-/// A warning's title, read out as it appears: the dialog's button changes with it, and a screen
-/// reader user needs to know why before pressing it.
+/// A warning's title, read out as it appears: the dialog's button changes with it, and a screen reader user needs to know why before pressing it.
 fn warning(id: &'static str, title: String, danger: bool) -> gpui::Stateful<gpui::Div> {
     warning_title(title.clone(), danger)
         .id(id)
@@ -936,8 +919,7 @@ impl NetDialog {
 
     /// The keys of the letters' button: closed, the arrows, Home, End and a typed letter choose,
     /// and Alt+Down or F4 opens the list; open, they move in it, and Enter or Space choose. (Esc
-    /// and Tab are the dialog's.) They come here before GPUI counts an Enter as a press of the
-    /// button, which would open the list again.
+    /// and Tab are the dialog's.) They come here before GPUI counts an Enter as a press of the button, which would open the list again.
     fn letter_key_down(
         &mut self,
         event: &KeyDownEvent,
@@ -984,8 +966,7 @@ impl NetDialog {
         cx.notify();
     }
 
-    /// Before the dialog draws: an open list of letters is shown in a window of its own under its
-    /// button. It closes when the keyboard went to another control.
+    /// Before the dialog draws: an open list of letters is shown in a window of its own under its button. It closes when the keyboard went to another control.
     fn sync_letter_list(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.letter_list.is_some() && !self.letter_key.is_focused(window) {
             self.close_letters(cx);
@@ -1142,8 +1123,7 @@ impl NetDialog {
     }
 
     /// "Browse" beside the key file (#1011): the Windows "Open" dialog (in its own process, owned
-    /// by this window) on a background thread, opening where the typed file is; the chosen path
-    /// goes into the box when it closes.
+    /// by this window) on a background thread, opening where the typed file is; the chosen path goes into the box when it closes.
     fn browse_key_file(&self, window: &Window, cx: &mut Context<Self>) {
         let typed = self
             .key_file

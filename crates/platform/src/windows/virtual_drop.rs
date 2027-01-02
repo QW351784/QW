@@ -4,15 +4,13 @@
 //! each item (`FileGroupDescriptorW`, or the ANSI `FileGroupDescriptor`) and hand over its bytes
 //! through `FileContents` when asked: Outlook attachments and messages, images dragged out of a
 //! browser, files inside a zip folder in File Explorer, a phone's files. The platform layer drops
-//! those as a marker path and keeps the data object for the drop handler to take
-//! ([`dropped_data`]).
+//! those as a marker path and keeps the data object for the drop handler to take ([`dropped_data`]).
 //!
 //! The data object belongs to the thread that received the drop, so the drop is read there:
 //! the descriptor, and (unless the source can finish later) each item's contents. Bytes in
 //! memory are copied out; streams and storages are handed to the worker thread through agile
 //! references. A source that supports `IDataObjectAsyncCapability` (File Explorer's zip
-//! folders, browsers) is told the drop finishes later, and the worker asks it for the contents
-//! itself.
+//! folders, browsers) is told the drop finishes later, and the worker asks it for the contents itself.
 //!
 //! The worker writes the items into a folder of Arke's own in the temp folder (folders, the
 //! relative names inside them, sizes and times from the descriptor), a chunk at a time with
@@ -65,8 +63,7 @@ use crate::windows::fast_copy::{Chunks, Refused, copy_one};
 
 use crate::error::PlatformError;
 
-/// The most read from a stream at a time (reads start smaller, see [`reader::ChunkSize`]), and
-/// the pieces contents in memory are written in.
+/// The most read from a stream at a time (reads start smaller, see [`reader::ChunkSize`]), and the pieces contents in memory are written in.
 pub const CHUNK: usize = 1 << 20;
 
 mod reader;
@@ -98,8 +95,7 @@ pub fn clipboard_virtual_files() -> Result<Option<VirtualDrop>, PlatformError> {
     VirtualDrop::take(&data).map(Some)
 }
 
-/// The clipboard's data object while its files are copied, from [`ask_for_files`]. Told that the
-/// copy is over when dropped.
+/// The clipboard's data object while its files are copied, from [`ask_for_files`]. Told that the copy is over when dropped.
 pub struct AskedFiles {
     _data: IDataObject,
     operation: Option<AsyncOperation>,
@@ -143,14 +139,12 @@ pub fn ask_for_files() -> Option<AskedFiles> {
     })
 }
 
-/// The data object of the shell items `data` lists (`Shell IDList Array`), made in this process,
-/// when it describes virtual files too; `None` otherwise.
+/// The data object of the shell items `data` lists (`Shell IDList Array`), made in this process, when it describes virtual files too; `None` otherwise.
 ///
 /// Items copied in a zip folder in File Explorer are on the clipboard as their shell items and
 /// as virtual files, but the clipboard's copy of that data object refuses `FileContents` for an
 /// item (`DV_E_FORMATETC`): only the descriptor comes through, so pasting them wrote nothing.
-/// The data object the items themselves give (`BHID_DataObject`, what a drag out of the zip
-/// hands over) answers like a drop, finishing later included.
+/// The data object the items themselves give (`BHID_DataObject`, what a drag out of the zip hands over) answers like a drop, finishing later included.
 pub fn from_shell_items(data: &IDataObject) -> Option<IDataObject> {
     // SAFETY: plain call on a live data object; fails when it lists no shell items.
     let items: IShellItemArray = unsafe { SHCreateShellItemArrayFromDataObject(data) }.ok()?;
@@ -207,11 +201,9 @@ pub struct VirtualDrop {
     items: Vec<Item>,
     format: u16,
     source: Source,
-    /// The thread that took it: the window's for a drop, the paste's own for a paste, which
-    /// writes the files too.
+    /// The thread that took it: the window's for a drop, the paste's own for a paste, which writes the files too.
     owner: u32,
-    /// The source makes files on disk once the drop has returned, taken instead of `items`
-    /// ([`makes_files_later`]).
+    /// The source makes files on disk once the drop has returned, taken instead of `items` ([`makes_files_later`]).
     made_later: bool,
 }
 
@@ -317,8 +309,7 @@ impl VirtualDrop {
     }
 
     /// Writes the items into `stage`, an empty folder. Background thread, which must not have
-    /// COM initialized as single-threaded ([`ComThread`] sets it up), unless it keeps the
-    /// objects of a paste that lives there ([`ComThread::ole`]).
+    /// COM initialized as single-threaded ([`ComThread`] sets it up), unless it keeps the objects of a paste that lives there ([`ComThread::ole`]).
     pub fn extract(self, stage: &Path, progress: &OpProgress) -> Extraction {
         let Self {
             items,
@@ -485,8 +476,7 @@ unsafe fn global_bytes(global: HGLOBAL, limit: Option<u64>) -> Option<Vec<u8>> {
     let len = limit.map_or(size, |l| size.min(usize::try_from(l).unwrap_or(usize::MAX)));
     // SAFETY: the block is locked and `size` bytes long, and `len` is at most `size`.
     let bytes = unsafe { std::slice::from_raw_parts(ptr.cast::<u8>(), len) }.to_vec();
-    // The last unlock reports itself as a failure (zero with NO_ERROR), and the bytes are copied
-    // already: nothing to do either way.
+    // The last unlock reports itself as a failure (zero with NO_ERROR), and the bytes are copied already: nothing to do either way.
     // SAFETY: pairs with the GlobalLock above.
     let _ = unsafe { GlobalUnlock(global) };
     Some(bytes)
@@ -549,8 +539,7 @@ fn parse_descriptor(bytes: &[u8], wide: bool) -> Vec<Item> {
     items
 }
 
-/// An item from the fields both descriptor layouts share; `times` are creation, last access and
-/// last write.
+/// An item from the fields both descriptor layouts share; `times` are creation, last access and last write.
 fn describe(
     index: usize,
     name: &str,
@@ -657,8 +646,7 @@ fn contents(data: &IDataObject, format: u16, item: &Item) -> windows::core::Resu
                 continue;
             }
         };
-        // Each union field is read only for the tymed the medium says it holds; the interfaces
-        // are AddRef'd (cloned) before the medium is released.
+        // Each union field is read only for the tymed the medium says it holds; the interfaces are AddRef'd (cloned) before the medium is released.
         let got = match TYMED(medium.tymed.cast_signed()) {
             TYMED_HGLOBAL => {
                 // SAFETY: the medium holds an HGLOBAL, as its tymed says.
@@ -732,8 +720,7 @@ impl<'a> Writer<'a> {
     }
 
     /// Writes every item, with their contents from the source's thread, or copies the files the
-    /// source makes once the drop has returned (`made_later`), then tells a source that finishes
-    /// later how the drop went.
+    /// source makes once the drop has returned (`made_later`), then tells a source that finishes later how the drop went.
     fn write_all(&mut self, link: &Link, items: &[Item], later: bool, made_later: bool) {
         if made_later {
             self.copy_made(link);
@@ -756,8 +743,7 @@ impl<'a> Writer<'a> {
         }
     }
 
-    /// Writes item `n`, with its contents from the source's thread; `false` once cancelled. A
-    /// failure is noted and the next item tried.
+    /// Writes item `n`, with its contents from the source's thread; `false` once cancelled. A failure is noted and the next item tried.
     fn write(&mut self, link: &Link, n: usize, item: &Item) -> bool {
         self.progress.wait_if_paused();
         if self.progress.cancel.load(Ordering::Relaxed) {
@@ -798,8 +784,7 @@ impl<'a> Writer<'a> {
     /// Copies the files the source makes once the drop has returned ([`makes_files_later`]):
     /// asks the source's thread for them, which lasts as long as the making (a browser's
     /// download, whose size isn't known before), then copies each into the stage, counting
-    /// bytes. A source that makes none, or fails to, handed nothing over; a file it made that
-    /// can't be copied is named.
+    /// bytes. A source that makes none, or fails to, handed nothing over; a file it made that can't be copied is named.
     fn copy_made(&mut self, link: &Link) {
         let listed = if link.ask(Ask::List) {
             link.answer(&self.progress.cancel)
@@ -861,8 +846,7 @@ impl<'a> Writer<'a> {
         }
     }
 
-    /// Copies the file or folder `from` to `to`, a new name in the stage. Links inside a folder
-    /// are left out: they could lead back up the tree.
+    /// Copies the file or folder `from` to `to`, a new name in the stage. Links inside a folder are left out: they could lead back up the tree.
     fn copy_tree(&self, from: &Path, to: &Path) -> Result<(), Stop> {
         self.check_cancel()?;
         if !from.is_dir() {
@@ -923,8 +907,7 @@ impl<'a> Writer<'a> {
         Ok(())
     }
 
-    /// Asks the source's thread for item `n`'s contents. Answers to reads of the item before
-    /// that were still on their way are passed over.
+    /// Asks the source's thread for item `n`'s contents. Answers to reads of the item before that were still on their way are passed over.
     fn open(&self, link: &Link, n: usize) -> Result<Opened, Stop> {
         if !link.ask(Ask::Open(n)) {
             return Err(reader::gone());
@@ -957,8 +940,7 @@ impl<'a> Writer<'a> {
         let (mut asked, mut on_the_way) = (0u64, 0usize);
         loop {
             self.check_cancel()?;
-            // Past the size the descriptor gave, a read is only asked to see the end, as the
-            // stream may be longer.
+            // Past the size the descriptor gave, a read is only asked to see the end, as the stream may be longer.
             while on_the_way < reader::AHEAD
                 && (on_the_way == 0 || size.is_none_or(|size| asked < size))
             {
@@ -1035,14 +1017,12 @@ fn failure(item: &Item, error: PlatformError) -> PlatformError {
 
 /// Whether `data` lists files on disk (`CF_HDROP`) that it only makes once the drop has returned,
 /// and puts them before the virtual files it describes (`described`): then the drop takes them,
-/// as File Explorer does. Sources list their formats best first, and a drop takes the first it
-/// can use (Microsoft's "Handling Shell Data Transfer Scenarios").
+/// as File Explorer does. Sources list their formats best first, and a drop takes the first it can use (Microsoft's "Handling Shell Data Transfer Scenarios").
 ///
 /// A browser offers a file a web page drags out (a mail's attachment) that way: it says it has the
 /// file but hands it over only to a drop that told it it finishes later
 /// (`IDataObjectAsyncCapability`), downloading it then; beside it, a link's shortcut comes as a
-/// virtual file. A source that hands its files over now isn't asked here: those are dropped as
-/// files.
+/// virtual file. A source that hands its files over now isn't asked here: those are dropped as files.
 fn makes_files_later(data: &IDataObject, described: bool) -> bool {
     let Ok(capability) = data.cast::<IDataObjectAsyncCapability>() else {
         return false;
@@ -1066,8 +1046,7 @@ fn makes_files_later(data: &IDataObject, described: bool) -> bool {
     !described || files_listed_first(data)
 }
 
-/// Whether `data` lists `CF_HDROP` before its descriptor of virtual files; `false` when it
-/// doesn't list its formats.
+/// Whether `data` lists `CF_HDROP` before its descriptor of virtual files; `false` when it doesn't list its formats.
 fn files_listed_first(data: &IDataObject) -> bool {
     let descriptors = [
         registered(w!("FileGroupDescriptorW")),
@@ -1131,8 +1110,7 @@ fn bytes_in(path: &Path) -> u64 {
 }
 
 /// Copies the file `from` to `to`, a new name, with `CopyFile2` as any copy: its alternate
-/// streams go with it (the mark of the web a download carries), its bytes count as they go, and
-/// Cancel stops it, `CopyFile2` removing what it wrote.
+/// streams go with it (the mark of the web a download carries), its bytes count as they go, and Cancel stops it, `CopyFile2` removing what it wrote.
 fn copy_file(from: &Path, to: &Path, progress: &OpProgress, refused: &Refused) -> Result<(), Stop> {
     let size = std::fs::metadata(from)?.len();
     let chunks = Chunks {
@@ -1161,8 +1139,7 @@ fn copy_file(from: &Path, to: &Path, progress: &OpProgress, refused: &Refused) -
 
 /// Removes what a copy that stopped short left at `path`, a new name in the stage.
 fn remove_partial(path: &Path) {
-    // Ignored: gone already (`CopyFile2` removes its half-written copy), or else removed with the
-    // stage.
+    // Ignored: gone already (`CopyFile2` removes its half-written copy), or else removed with the stage.
     let _ = if path.is_dir() {
         std::fs::remove_dir_all(path)
     } else {

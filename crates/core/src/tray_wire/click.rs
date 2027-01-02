@@ -285,8 +285,7 @@ pub fn callbacks(icon: IconRef, ev: HostEvent, anchor: Point, opts: ClickOptions
 ///   is the bare event, as Explorer sends it). One that waits for `WM_CONTEXTMENU` alone under another id is not reached: sending
 ///   that message in the version 3 packing as well would open a version 4 program's menu twice.
 ///
-/// No program that works with Explorer gets two triggers from this: Explorer itself sends a version 3 or 4 program both the button
-/// messages and the last one.
+/// No program that works with Explorer gets two triggers from this: Explorer itself sends a version 3 or 4 program both the button messages and the last one.
 pub fn callbacks_unknown(
     uid: u32,
     ev: HostEvent,
@@ -322,8 +321,7 @@ pub fn callbacks_unknown(
     out
 }
 
-/// The anchor for a host event: keyboard events anchor at the icon's upper-left corner (the documented rule), the others at the
-/// pointer.
+/// The anchor for a host event: keyboard events anchor at the icon's upper-left corner (the documented rule), the others at the pointer.
 pub fn anchor_for(ev: HostEvent, cursor: Point, icon_top_left: Point) -> Point {
     match ev {
         HostEvent::KeyboardSelect | HostEvent::ContextMenuKey => icon_top_left,
@@ -332,8 +330,7 @@ pub fn anchor_for(ev: HostEvent, cursor: Point, icon_top_left: Point) -> Point {
 }
 
 /// Whether the owner must be given the right to take the foreground (`AllowSetForegroundWindow(pid)`) just before the first message
-/// of this event: the events after which an app opens a menu or a window. Without it a popup menu often does not take focus or close
-/// on an outside click.
+/// of this event: the events after which an app opens a menu or a window. Without it a popup menu often does not take focus or close on an outside click.
 pub fn grants_foreground(ev: HostEvent) -> bool {
     matches!(
         ev,
@@ -347,8 +344,7 @@ pub fn grants_foreground(ev: HostEvent) -> bool {
     )
 }
 
-/// What the receiving side reads out of a callback (the inverse of [`pack`]): used to test the packing and by a tray host that talks to
-/// its own icon.
+/// What the receiving side reads out of a callback (the inverse of [`pack`]): used to test the packing and by a tray host that talks to its own icon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decoded {
     /// Callback event number.

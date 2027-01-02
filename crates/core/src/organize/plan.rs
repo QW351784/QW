@@ -1,6 +1,5 @@
 //! Rules + file facts -> a plan. Pure: nothing here reads or writes a file. Whether a name
-//! exists is asked through `PlanContext::exists`, so the tests can answer from a set.
-//! Ported from RustyFiles `rf-core/organize/plan.rs` (MIT).
+//! exists is asked through `PlanContext::exists`, so the tests can answer from a set. Ported from RustyFiles `rf-core/organize/plan.rs` (MIT).
 //!
 //! What a plan guarantees:
 //! * the first enabled rule that matches a file decides what happens to it;
@@ -21,8 +20,7 @@ use super::safety::{ProtectedPaths, Refusal, is_inside, is_partial_download, nor
 use crate::bulk_rename as rename;
 
 /// The longest path the organizer makes, in UTF-16 units: Windows' extended-length maximum
-/// (32 767, the terminating NUL included) less that NUL and the eight units of the longest
-/// extended-length prefix the move engine adds.
+/// (32 767, the terminating NUL included) less that NUL and the eight units of the longest extended-length prefix the move engine adds.
 pub const MAX_PATH_UNITS: usize = 32_767 - 8 - 1;
 /// The longest file name NTFS takes (UTF-16 units).
 pub const MAX_NAME_UNITS: usize = 255;
@@ -54,8 +52,7 @@ pub struct Step {
     /// Whether the rule also covers subfolders of `root`.
     pub subfolders: bool,
     /// What the file looked like when it was planned. The runner leaves a file alone when it is
-    /// not the same any more (a preview can stay open for minutes; something else may have been
-    /// written to that name since).
+    /// not the same any more (a preview can stay open for minutes; something else may have been written to that name since).
     pub size: u64,
     /// Modified time in Unix milliseconds when it was planned.
     pub modified_ms: i64,
@@ -72,8 +69,7 @@ pub enum SkipReason {
     NoDate,
     /// Thousands of files already have the name.
     TooManyClashes,
-    /// The rule sends files into a place that is kept free of them (Windows, Program Files,
-    /// AppData, the app's own folders).
+    /// The rule sends files into a place that is kept free of them (Windows, Program Files, AppData, the app's own folders).
     ProtectedDest,
 }
 
@@ -128,8 +124,7 @@ pub struct Plan {
     pub unusable: Vec<(u32, String, Unusable)>,
     /// Matched files that already are where the rule wants them.
     pub in_place: usize,
-    /// Files left alone without a word: hidden or system, partial downloads, the app's own
-    /// files, shortcuts to a destination.
+    /// Files left alone without a word: hidden or system, partial downloads, the app's own files, shortcuts to a destination.
     pub ignored: usize,
 }
 
@@ -137,8 +132,7 @@ pub struct Plan {
 pub struct PlanContext<'a> {
     /// Current time, Unix milliseconds (for `Age` conditions and `{today}`-like checks).
     pub now_ms: i64,
-    /// The offset from UTC the dates of `{year}` `{month}` `{day}` are taken in; `None` = the
-    /// computer's time zone at that moment.
+    /// The offset from UTC the dates of `{year}` `{month}` `{day}` are taken in; `None` = the computer's time zone at that moment.
     pub offset_secs: Option<i32>,
     /// Kind from a lower-case extension (to judge the result of a rename).
     pub classify: fn(&str) -> FileKind,
@@ -184,8 +178,7 @@ fn truncate_units(s: &str, budget: usize) -> &str {
     s
 }
 
-/// `name` with " (n)" before the extension, shortened to fit a file name if it has to:
-/// `foto.jpg`, 2 -> `foto (2).jpg`.
+/// `name` with " (n)" before the extension, shortened to fit a file name if it has to: `foto.jpg`, 2 -> `foto (2).jpg`.
 pub fn numbered_name(name: &str, n: u32) -> String {
     let (stem, ext) = (stem_of(name), ext_of(name));
     let suffix = format!(" ({n})");
@@ -279,8 +272,7 @@ fn absolute(folder: &Path, base: &Path) -> PathBuf {
     }
 }
 
-/// The folder a template makes for a file: every part is expanded and checked on its own, so
-/// nothing a file name holds can add a folder level.
+/// The folder a template makes for a file: every part is expanded and checked on its own, so nothing a file name holds can add a folder level.
 fn expand_dir(
     template: &str,
     rule: &Rule,
@@ -342,8 +334,7 @@ pub fn preview_dest(rule: &Rule, f: &FileFact, ctx: &PlanContext) -> Result<Dest
     Ok(d)
 }
 
-/// The folder a rule moves files into, as far as it is fixed (the part of a template before the
-/// first variable). Shortcuts to it are left alone.
+/// The folder a rule moves files into, as far as it is fixed (the part of a template before the first variable). Shortcuts to it are left alone.
 fn dest_root(rule: &Rule) -> Option<PathBuf> {
     match &rule.action {
         Action::MoveTo { folder } => Some(absolute(folder, &rule.folder)),
@@ -547,8 +538,7 @@ fn assign_steps(
     }
 }
 
-/// The first free name for `base`: the name itself, or `name (2)`, `name (3)` ... before the
-/// extension. `None` when `base` has no file name at all.
+/// The first free name for `base`: the name itself, or `name (2)`, `name (3)` ... before the extension. `None` when `base` has no file name at all.
 fn unique_dest(base: &Path, taken: &HashSet<String>, ctx: &PlanContext) -> Option<(PathBuf, bool)> {
     let dir = base.parent().map_or_else(PathBuf::new, Path::to_path_buf);
     let name = base.file_name()?.to_string_lossy().into_owned();

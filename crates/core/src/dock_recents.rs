@@ -230,8 +230,7 @@ pub fn load(path: &Path, exists: impl Fn(&Path) -> bool) -> Vec<Recent> {
     apps
 }
 
-/// Writes the list whole to a temporary file next to `path` and renames it over the old one, so a crash in the middle leaves the
-/// old list.
+/// Writes the list whole to a temporary file next to `path` and renames it over the old one, so a crash in the middle leaves the old list.
 pub fn save(path: &Path, list: &[Recent]) -> std::io::Result<()> {
     let text = serde_json::to_string_pretty(&RecentFile {
         apps: list.to_vec(),
@@ -404,8 +403,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["a"]
         );
-        // an entry saved before this rule leaves on the next note and on load: its name is Search and only
-        // the program it starts carries SearchHost
+        // an entry saved before this rule leaves on the next note and on load: its name is Search and only the program it starts carries SearchHost
         let mut saved = list[0].clone();
         saved.key =
             r"c:\windows\systemapps\microsoftwindows.client.cbs_cw5n1h2txyewy\searchhost.exe"

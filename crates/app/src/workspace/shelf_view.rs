@@ -27,8 +27,7 @@ use crate::settings::SidebarSection;
 use crate::shelf::{ShelfItem, ShelfStore};
 use crate::theme;
 
-/// The empty shelf's tooltip: what it is for, and the key that adds the selection to it when it
-/// has one (it can be changed or cleared in Settings).
+/// The empty shelf's tooltip: what it is for, and the key that adds the selection to it when it has one (it can be changed or cleared in Settings).
 fn shelf_tip(cx: &gpui::App) -> String {
     let gap = t!("fail.sentence_gap");
     let tip = t!("shelf.tip");
@@ -61,8 +60,7 @@ fn folder_name(path: &Path) -> String {
 }
 
 impl Workspace {
-    /// Where "Copy here" and "Move here" go: the active tab's folder, unless a page (Settings,
-    /// Recycle Bin, Home) covers it.
+    /// Where "Copy here" and "Move here" go: the active tab's folder, unless a page (Settings, Recycle Bin, Home) covers it.
     pub(super) fn shelf_destination(&self, cx: &gpui::App) -> Option<PathBuf> {
         let view = self.active_view();
         if self.page_title(view.entity_id()).is_some() {
@@ -162,11 +160,9 @@ impl Workspace {
     }
 }
 
-/// The Shelf's rows in the sidebar: what they do to the window's tabs goes through
-/// [`Sidebar::on_window`].
+/// The Shelf's rows in the sidebar: what they do to the window's tabs goes through [`Sidebar::on_window`].
 impl Sidebar {
-    /// Where "Copy here" and "Move here" go: the active tab's folder, unless a page (Settings,
-    /// Recycle Bin, Home) covers it.
+    /// Where "Copy here" and "Move here" go: the active tab's folder, unless a page (Settings, Recycle Bin, Home) covers it.
     fn shelf_destination(&self, cx: &gpui::App) -> Option<PathBuf> {
         if self.props.page_shown() {
             return None;
@@ -240,8 +236,7 @@ impl Sidebar {
             .items_center()
             .group("shelf-row")
             .gap(theme::s_4())
-            // A section of its own has its icon where the other top-level rows have theirs
-            // (Home, the headings: the row's 8 px); under the favorites it keeps the tree's
+            // A section of its own has its icon where the other top-level rows have theirs (Home, the headings: the row's 8 px); under the favorites it keeps the tree's
             // chevron box before the icon, so the icon lines up with the favorites' (#1028).
             .pl(if indent { theme::s_4() } else { theme::s_8() })
             .pr(theme::s_8())
@@ -278,8 +273,7 @@ impl Sidebar {
                             .truncate()
                             .child(t!("shelf.title").into_owned()),
                     )
-                    // The chevron follows the name, as on a heading: seen on hover, and always
-                    // while the shelf is closed.
+                    // The chevron follows the name, as on a heading: seen on hover, and always while the shelf is closed.
                     .children(trail.map(|glyph| {
                         div()
                             .h(theme::h_row_side())
@@ -451,8 +445,7 @@ impl Sidebar {
                             .when(missing, gpui::Styled::line_through)
                             .child(name),
                     )
-                    // Where it is, smaller and fainter than its name; a long path loses its
-                    // middle, keeping the drive and the folder it is in. It gives way long
+                    // Where it is, smaller and fainter than its name; a long path loses its middle, keeping the drive and the folder it is in. It gives way long
                     // before the name does.
                     .child(
                         div()
@@ -514,8 +507,7 @@ impl Sidebar {
     }
 
     /// "Copy here", "Move here" and "Clear" under the items: small subtle buttons with icons in
-    /// one group, their icons lined up with the items' icons above, Clear (just its ×) quieter and
-    /// a little apart.
+    /// one group, their icons lined up with the items' icons above, Clear (just its ×) quieter and a little apart.
     fn shelf_actions(&self, held: &crate::shelf::Shelf, cx: &App) -> AnyElement {
         use crate::components::{Button, ButtonVariant, IconButton, IconButtonSize};
         let target = self.shelf_destination(cx);
@@ -578,8 +570,7 @@ impl Sidebar {
                 }),
             )
             .child(
-                // Just its icon, so the three fit one row of the sidebar; the label is the
-                // tooltip and what screen readers say.
+                // Just its icon, so the three fit one row of the sidebar; the label is the tooltip and what screen readers say.
                 IconButton::new("shelf-clear", Icon::Close, t!("shelf.clear_short").into_owned())
                     .size(IconButtonSize::Small)
                     .icon_color(theme::text_subtle())
@@ -595,8 +586,7 @@ impl Sidebar {
     }
 }
 
-/// How far in the shelf's items start, under the Shelf label like a tree child: the row's
-/// padding, the chevron's box and the gap after it.
+/// How far in the shelf's items start, under the Shelf label like a tree child: the row's padding, the chevron's box and the gap after it.
 fn item_indent() -> gpui::Pixels {
     theme::s_4() + theme::s_20() + theme::s_4()
 }

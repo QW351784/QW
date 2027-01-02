@@ -1,12 +1,10 @@
 //! Home page: a page title, then the favorites (the sidebar's, as large cards), drives with
 //! capacity, network locations, and the most recent files (Windows' own recent list).
 //!
-//! Recent files load in the background from the shortcut targets without touching the targets, so
-//! network files can't stall it.
+//! Recent files load in the background from the shortcut targets without touching the targets, so network files can't stall it.
 //!
 //! Each of those parts can be hidden in Settings (`HomePart`, #1551): a hidden one builds no
-//! cards, reads nothing and has no keyboard stops. With all of them hidden the page says so and
-//! offers the setting.
+//! cards, reads nothing and has no keyboard stops. With all of them hidden the page says so and offers the setting.
 //!
 //! The keyboard (#322), as on File Explorer's Home: Tab brings it to the page and a ring shows
 //! the picked card, or the first one. The arrow keys move between the cards of a section (Up and
@@ -15,8 +13,7 @@
 //! under the ring is reported to screen readers as the focused item.
 //!
 //! The search box in the title row (Ctrl+F) searches this PC (#559): Home lists places from all
-//! over it, so that is the scope its box names. What is typed there goes on in the tab's own box,
-//! with Home giving way to the results (`page_filter.rs`).
+//! over it, so that is the scope its box names. What is typed there goes on in the tab's own box, with Home giving way to the results (`page_filter.rs`).
 
 use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
@@ -155,8 +152,7 @@ impl KeySpot {
 enum Ring {
     /// Not shown: the page doesn't have the keyboard, or the mouse is in use.
     Off,
-    /// Brought up by the key being handled now: the user hasn't seen where it is, so that key
-    /// only shows it.
+    /// Brought up by the key being handled now: the user hasn't seen where it is, so that key only shows it.
     Fresh,
     /// Shown since an earlier frame (the keyboard came to the page, or an earlier key).
     Shown,
@@ -279,14 +275,12 @@ fn recent_row_h() -> gpui::Pixels {
 /// A favorite as the sidebar shows it: folder, its name (a name of its own first) and icon.
 pub(crate) type Favorite = (PathBuf, String, Icon);
 
-/// Whether a click on a recent file or a card opens it: always with "Single click to open",
-/// otherwise on the second click of a double click.
+/// Whether a click on a recent file or a card opens it: always with "Single click to open", otherwise on the second click of a double click.
 const fn recent_click_opens(single_click: bool, click_count: usize) -> bool {
     single_click || is_double_click(click_count)
 }
 
-/// The pointer over a recent file or a card: a hand where one click opens it, otherwise the arrow
-/// the file list has (#1448).
+/// The pointer over a recent file or a card: a hand where one click opens it, otherwise the arrow the file list has (#1448).
 fn card_cursor() -> gpui::CursorStyle {
     if crate::prefs::single_click() {
         gpui::CursorStyle::PointingHand
@@ -329,8 +323,7 @@ fn usage_bar(used: f32) -> gpui::Div {
 fn drive_card_space(place: &Place, network_hidden: bool) -> Option<Option<(u64, u64)>> {
     match place.kind {
         PlaceKind::Drive { remote, space } if !remote || network_hidden => Some(space),
-        // Phones are listed among the drives as This PC lists them (#1713); a device reports no
-        // free space to the list.
+        // Phones are listed among the drives as This PC lists them (#1713); a device reports no free space to the list.
         PlaceKind::Phone => Some(None),
         _ => None,
     }
@@ -353,15 +346,13 @@ pub(crate) struct RecentFile {
 pub(crate) enum HomeEvent {
     /// Open the folder in the current tab (drive, network location)
     OpenFolder(PathBuf),
-    /// Open the folder in a new tab (middle click or Ctrl+click), in the background unless
-    /// `activate` (Ctrl+Shift+click); Home stays then.
+    /// Open the folder in a new tab (middle click or Ctrl+click), in the background unless `activate` (Ctrl+Shift+click); Home stays then.
     OpenInNewTab { path: PathBuf, activate: bool },
     /// Go to the file's folder and select it
     Reveal(PathBuf),
     /// Open the Recycle Bin page (listed here only while it is unpinned from the sidebar).
     OpenRecycle,
-    /// Right click on a card or a recent file, or (`by_key`) Shift+F10 on it: the workspace opens
-    /// its menu.
+    /// Right click on a card or a recent file, or (`by_key`) Shift+F10 on it: the workspace opens its menu.
     Menu {
         of: MenuOf,
         path: PathBuf,
@@ -375,8 +366,7 @@ pub(crate) enum HomeEvent {
     },
     /// F2 on a favorite: its rename box, as Rename in its menu opens (#795).
     RenameFavorite(PathBuf),
-    /// A favorite card dragged over another: the favorite goes to slot `to` of the favorites, as
-    /// a tile dragged in the sidebar (Home shows the same favorites).
+    /// A favorite card dragged over another: the favorite goes to slot `to` of the favorites, as a tile dragged in the sidebar (Home shows the same favorites).
     MoveFavorite { path: PathBuf, to: usize },
     /// Something was typed in Home's search box: the tab searches `scope` for it (#559).
     Search { scope: Scope, text: String },
@@ -384,8 +374,7 @@ pub(crate) enum HomeEvent {
     OpenSettings,
 }
 
-/// How much bigger a dragged card is drawn under the pointer: lifted off the grid, as the
-/// sidebar's tiles.
+/// How much bigger a dragged card is drawn under the pointer: lifted off the grid, as the sidebar's tiles.
 const CARD_LIFT: f32 = 1.1;
 
 /// A favorite card being dragged on Home to reorder the favorites.
@@ -396,8 +385,7 @@ pub(crate) struct DraggedCard {
     icon: Icon,
 }
 
-/// What follows the pointer: the card itself, a little bigger, with a soft shadow, held where it
-/// was taken hold of.
+/// What follows the pointer: the card itself, a little bigger, with a soft shadow, held where it was taken hold of.
 struct CardPreview {
     card: DraggedCard,
     grab: Point<Pixels>,
@@ -478,8 +466,7 @@ pub(crate) struct HomePage {
     places: Arc<[Place]>,
     /// The sidebar's favorites, in its order with its names (edited there, not here).
     favorites: Vec<Favorite>,
-    /// The custom icons of the favorites that have one (#274), as the sidebar's tiles show them;
-    /// the other cards keep their glyph.
+    /// The custom icons of the favorites that have one (#274), as the sidebar's tiles show them; the other cards keep their glyph.
     favorite_images: HashMap<PathBuf, Arc<gpui::RenderImage>>,
     /// Recently opened shares (`\\server\share`)
     shares: Vec<PathBuf>,
@@ -487,11 +474,9 @@ pub(crate) struct HomePage {
     names: crate::place_names::Names,
     /// The place being renamed here and its box.
     rename: Option<(PathBuf, Entity<TextInput>)>,
-    /// The recent file picked with one click (a double click opens it, or one click with
-    /// "Single click to open").
+    /// The recent file picked with one click (a double click opens it, or one click with "Single click to open").
     selected_recent: Option<PathBuf>,
-    /// The recent file the last click launched: a later click of the same quick run on it must
-    /// not launch it again (single-click mode, where every click opens).
+    /// The recent file the last click launched: a later click of the same quick run on it must not launch it again (single-click mode, where every click opens).
     launched_recent: Option<PathBuf>,
     /// The card (favorite, drive, network location) picked with one click, by its id.
     selected_card: Option<String>,
@@ -500,13 +485,11 @@ pub(crate) struct HomePage {
     /// The favorite cards' drag to reorder, as the sidebar's tiles: the dragged card's cell stays
     /// empty while the card is under the pointer, the others slide into their new cells.
     cards: crate::reorder::Reorder<PathBuf>,
-    /// The cards and recent files drawn this frame, in order; only recorded while the page has
-    /// the keyboard or a screen reader is attached.
+    /// The cards and recent files drawn this frame, in order; only recorded while the page has the keyboard or a screen reader is attached.
     spots: RefCell<Vec<KeySpot>>,
     /// The page has the keyboard (as of the last frame).
     focused: bool,
-    /// The focus ring: whether it shows (the page has the keyboard and it is in use) and since
-    /// when (as of the last frame).
+    /// The focus ring: whether it shows (the page has the keyboard and it is in use) and since when (as of the last frame).
     ring: Ring,
     /// Scroll the cursor's card into view when it is next drawn.
     reveal: Rc<Cell<bool>>,
@@ -515,16 +498,13 @@ pub(crate) struct HomePage {
     /// The search box in the page's title row (#559).
     search: Entity<SearchBox>,
     _search: gpui::Subscription,
-    /// Redraws when the settings change: the sections shown (favorites, network, the Recycle
-    /// Bin) follow the sidebar's.
+    /// Redraws when the settings change: the sections shown (favorites, network, the Recycle Bin) follow the sidebar's.
     _redraw: Vec<gpui::Subscription>,
     /// The tab the page covers, which runs drops on the favorite cards and their countdowns.
     drop_tab: Option<crate::spring::Target>,
-    /// The favorites' order when a card drag started: the drag reorders them live, and Esc puts
-    /// them back. Dropped when the drag ends.
+    /// The favorites' order when a card drag started: the drag reorders them live, and Esc puts them back. Dropped when the drag ends.
     cards_origin: Option<Vec<PathBuf>>,
-    /// Where the favorite card under the ring was just moved with the keyboard, as screen
-    /// readers are told it ("2 of 6", #836), until the ring moves.
+    /// Where the favorite card under the ring was just moved with the keyboard, as screen readers are told it ("2 of 6", #836), until the ring moves.
     said: Option<String>,
     /// Every part is hidden (as of the last frame): the page says so and offers the setting.
     nothing_shown: bool,
@@ -572,8 +552,7 @@ pub(crate) enum Ago {
     Date,
 }
 
-/// `then` relative to `now`. "Yesterday" means 24 to 48 hours, not the calendar day, so it needs no
-/// time zone.
+/// `then` relative to `now`. "Yesterday" means 24 to 48 hours, not the calendar day, so it needs no time zone.
 pub(crate) fn ago(now: SystemTime, then: SystemTime) -> Ago {
     const MINUTE: u64 = 60;
     const HOUR: u64 = 60 * MINUTE;
@@ -594,8 +573,7 @@ pub(crate) fn ago(now: SystemTime, then: SystemTime) -> Ago {
 }
 
 /// Short folder for a recent file: the closest known place's name plus at most the last two
-/// folders under it ("Pictures › Screenshots"); otherwise the drive or share with the last two
-/// folders ("C:\ › … › garden-planner › docs").
+/// folders under it ("Pictures › Screenshots"); otherwise the drive or share with the last two folders ("C:\ › … › garden-planner › docs").
 pub(crate) fn short_folder(folder: &Path, places: &[Place]) -> String {
     const SEP: &str = " › ";
     let tail = |rest: Vec<String>| -> Vec<String> {
@@ -615,8 +593,7 @@ pub(crate) fn short_folder(folder: &Path, places: &[Place]) -> String {
             })
             .collect()
     };
-    // The deepest place that contains the folder (Pictures before the profile, the profile
-    // before C:\).
+    // The deepest place that contains the folder (Pictures before the profile, the profile before C:\).
     let best = places
         .iter()
         .filter(|p| folder.starts_with(&p.path))
@@ -711,14 +688,12 @@ impl HomePage {
         cx.notify();
     }
 
-    /// The tab the page covers: files dropped on a favorite card are moved or copied by its
-    /// list, and a drag resting on a card opens the folder in it.
+    /// The tab the page covers: files dropped on a favorite card are moved or copied by its list, and a drag resting on a card opens the folder in it.
     pub(crate) fn set_drop_tab(&mut self, tab: crate::spring::Target) {
         self.drop_tab = Some(tab);
     }
 
-    /// Typing in Home's box hands the text on to the tab's search (the workspace does that);
-    /// Esc, × or Down bring the keyboard back to the page.
+    /// Typing in Home's box hands the text on to the tab's search (the workspace does that); Esc, × or Down bring the keyboard back to the page.
     fn on_search(
         &mut self,
         search: &Entity<SearchBox>,
@@ -806,8 +781,7 @@ impl HomePage {
     }
 
     /// Drives or network locations changed (plugged, connected): swap in the new list.
-    /// The workspace passes them on every frame Home is shown: the places are shared, and the
-    /// shares copied only when they changed.
+    /// The workspace passes them on every frame Home is shown: the places are shared, and the shares copied only when they changed.
     pub(crate) fn set_locations(&mut self, places: Arc<[Place]>, shares: &[PathBuf]) {
         self.places = places;
         if self.shares != shares {
@@ -849,8 +823,7 @@ impl HomePage {
         )
     }
 
-    /// Custom place names changed, or a place is (no longer) being renamed.
-    /// Passed on every frame Home is shown: the names are copied only when they changed.
+    /// Custom place names changed, or a place is (no longer) being renamed. Passed on every frame Home is shown: the names are copied only when they changed.
     pub(crate) fn set_names(
         &mut self,
         names: &crate::place_names::Names,
@@ -913,8 +886,7 @@ impl HomePage {
         });
     }
 
-    /// Section heading, the same for every section: a heading screen readers can jump to, as
-    /// Settings' are. A right click on it offers to hide `part`.
+    /// Section heading, the same for every section: a heading screen readers can jump to, as Settings' are. A right click on it offers to hide `part`.
     fn section(
         title: impl Into<SharedString>,
         part: HomePart,
@@ -943,8 +915,7 @@ impl HomePage {
             .child(title)
     }
 
-    /// The page while every part is hidden (#1551): one line and the way to the setting, as the
-    /// folder list's empty states.
+    /// The page while every part is hidden (#1551): one line and the way to the setting, as the folder list's empty states.
     fn render_nothing(cx: &mut Context<Self>) -> AnyElement {
         div()
             .py(theme::s_32())
@@ -1090,8 +1061,7 @@ impl HomePage {
                 .on_click(cx.listener(move |this, e: &ClickEvent, _, cx| {
                     let launched = this.launched_recent.take();
                     if recent_click_opens(crate::prefs::single_click(), e.click_count()) {
-                        // The file is still under the cursor after it launched: the next click
-                        // of the run (counts 2, 3...) would launch it again.
+                        // The file is still under the cursor after it launched: the next click of the run (counts 2, 3...) would launch it again.
                         if e.click_count() > 1 && launched.as_ref() == Some(&open) {
                             this.launched_recent = launched;
                             return;
@@ -1154,8 +1124,7 @@ impl HomePage {
     }
 
     /// Click opens (a double click, unless "Single click to open"; the first click of a double
-    /// click only picks the card); middle click or Ctrl+click opens in a new tab (when there's a
-    /// folder to open).
+    /// click only picks the card); middle click or Ctrl+click opens in a new tab (when there's a folder to open).
     fn card_actions(
         el: gpui::Stateful<gpui::Div>,
         key: String,
@@ -1195,8 +1164,7 @@ impl HomePage {
     }
 
     /// A favorite as a large card, icon over name; a long name is cut and shown whole in the tooltip.
-    /// A favorite card reports its cell while a card is dragged; the dragged card entering it
-    /// takes its place, and the cards in between slide over (#173).
+    /// A favorite card reports its cell while a card is dragged; the dragged card entering it takes its place, and the cards in between slide over (#173).
     fn card_drag_move(
         &mut self,
         path: &Path,
@@ -1243,8 +1211,7 @@ impl HomePage {
         };
         let card_id = format!("home-quick-{}", path.display());
         let selected = self.selected_card.as_deref() == Some(card_id.as_str());
-        // Known by its folder, not its place: after a reorder the card under the pointer is
-        // another one, and its hover and tooltip must not carry over.
+        // Known by its folder, not its place: after a reorder the card under the pointer is another one, and its hover and tooltip must not carry over.
         let card = div()
             .id(SharedString::from(card_id.clone()))
             .relative()
@@ -1339,8 +1306,7 @@ impl HomePage {
         let home = cx.entity().downgrade();
         let key = drag.path.clone();
         // The cell holds still while its card slides (only the card's drawing moves): drag moves
-        // are read against where the cells are, never against a card midway through a slide
-        // (which threw reorders off).
+        // are read against where the cells are, never against a card midway through a slide (which threw reorders off).
         div()
             .id(("home-quick-cell", ix))
             .w(quick_w())
@@ -1374,8 +1340,7 @@ impl HomePage {
             .into_any_element()
     }
 
-    /// Drive, network location or Recycle Bin card: large icon, name, and for drives a usage bar
-    /// with free space.
+    /// Drive, network location or Recycle Bin card: large icon, name, and for drives a usage bar with free space.
     fn place_card(
         id: (&'static str, usize),
         selected: bool,
@@ -1509,8 +1474,7 @@ impl HomePage {
 
     /// Gives a card or recent file (`el`) what the keyboard and screen readers need: its place
     /// in the keyboard's order, the focus ring while the cursor is on it, the focused-item
-    /// report, and a screen reader's click. `spot` only runs while the page has the keyboard or a
-    /// screen reader is attached; otherwise `el` is left as it is.
+    /// report, and a screen reader's click. `spot` only runs while the page has the keyboard or a screen reader is attached; otherwise `el` is left as it is.
     fn key_spot(
         &self,
         el: Stateful<Div>,
@@ -1625,8 +1589,7 @@ impl HomePage {
     }
 
     /// Shift+Alt with the arrows, Home or End on a favorite card: it moves among the favorites,
-    /// saved as a drag saves it (the sidebar's order), with the ring staying on it, and screen
-    /// readers are told its new place (#836). Other cards don't move.
+    /// saved as a drag saves it (the sidebar's order), with the ring staying on it, and screen readers are told its new place (#836). Other cards don't move.
     fn move_card(&mut self, to: KeyMove, cx: &mut Context<Self>) {
         let Some(ix) = self.acting_ix() else {
             return;
@@ -1681,8 +1644,7 @@ impl HomePage {
     }
 
     /// Tab (`forward`) or Shift+Tab inside the page: the first card of the next or previous
-    /// section (favorites, drives, network, recent files). `false` at the last or first section,
-    /// where the keyboard goes on to the rest of the window.
+    /// section (favorites, drives, network, recent files). `false` at the last or first section, where the keyboard goes on to the rest of the window.
     pub(crate) fn tab_section(&mut self, forward: bool, cx: &mut Context<Self>) -> bool {
         // The ring isn't on screen (the mouse moved after Tab brought the keyboard here): the
         // first card was never seen as the stop, so Tab shows it instead of walking past it.
@@ -1696,8 +1658,7 @@ impl HomePage {
                 return true;
             }
         }
-        // Nothing picked, ring showing or not: the keyboard is on the first card (the one a
-        // screen reader reports as focused), so Tab goes on from there.
+        // Nothing picked, ring showing or not: the keyboard is on the first card (the one a screen reader reports as focused), so Tab goes on from there.
         let at = self.acting_ix().unwrap_or(0);
         let to = {
             let spots = self.spots.borrow();
@@ -1754,8 +1715,7 @@ impl HomePage {
     /// Tab (`forward`) or Shift+Tab into the page from the rest of the window: the first card of
     /// its first or last section, so a round visits every section, whatever was picked before.
     /// The cards are only recorded while the page has the keyboard, so Shift+Tab picks the last
-    /// section's card in the next frame (`enter_last`); Tab just forgets the pick, which puts the
-    /// ring on the first card.
+    /// section's card in the next frame (`enter_last`); Tab just forgets the pick, which puts the ring on the first card.
     pub(crate) fn enter(&mut self, forward: bool, cx: &mut Context<Self>) {
         self.selected_card = None;
         self.selected_recent = None;
@@ -1831,8 +1791,7 @@ impl HomePage {
         });
     }
 
-    /// F2: the favorite the keyboard is on gets its rename box; other cards have no name to
-    /// change here.
+    /// F2: the favorite the keyboard is on gets its rename box; other cards have no name to change here.
     fn home_rename(&mut self, _: &HomeRename, _: &mut Window, cx: &mut Context<Self>) {
         let Some(ix) = self.acting_ix() else {
             return;
@@ -1851,8 +1810,7 @@ impl Render for HomePage {
     )]
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::redraw::drawing(cx.entity_id());
-        // A card drag that ended without a drop on a card (empty space, Esc): forgotten, so a
-        // later drag of something else doesn't hide that card.
+        // A card drag that ended without a drop on a card (empty space, Esc): forgotten, so a later drag of something else doesn't hide that card.
         self.cards.frame(cx.has_active_drag());
         if !cx.has_active_drag() {
             self.cards_origin = None;
@@ -1873,8 +1831,7 @@ impl Render for HomePage {
         }
         self.spots.borrow_mut().clear();
         // The recent files, unless Windows' own list is off or Settings hides them (#710 #1021).
-        // Each part can be taken off Home (#1551); favorites and network hidden in the sidebar
-        // (#323) are hidden here too (#539, #584), collapsed is not.
+        // Each part can be taken off Home (#1551); favorites and network hidden in the sidebar (#323) are hidden here too (#539, #584), collapsed is not.
         let (favorites_shown, drives_shown, network_shown, recent_wanted) = {
             let settings = &SettingsStore::global(cx).read(cx).settings;
             (
@@ -1896,8 +1853,7 @@ impl Render for HomePage {
             Vec::new()
         };
         // Network hidden in the sidebar (#584) hides the block here too, as for Favorites (#539);
-        // the mapped drives then stay in reach among the drives, as the sidebar keeps them under
-        // This PC (#387). Collapsed is not hidden.
+        // the mapped drives then stay in reach among the drives, as the sidebar keeps them under This PC (#387). Collapsed is not hidden.
         let network_hidden = !network_shown;
         let places = Arc::clone(&self.places);
         let mut drives: Vec<AnyElement> = places
@@ -1988,8 +1944,7 @@ impl Render for HomePage {
             .into_iter()
             .enumerate()
             .map(|(ix, (label, path))| {
-                // The path under the name, unless the name already is the path, or it is a
-                // mapped drive's `Z:\`, whose letter the name already ends with.
+                // The path under the name, unless the name already is the path, or it is a mapped drive's `Z:\`, whose letter the name already ends with.
                 let detail = (label != path.display().to_string()
                     && crate::place_names::drive_letter(&path).is_none())
                 .then(|| path.display().to_string());
@@ -2097,8 +2052,7 @@ impl Render for HomePage {
                             .when(self.nothing_shown, |d| d.child(Self::render_nothing(cx))),
                     ),
             );
-        // The picked card is gone (a favorite removed, a drive unplugged): the ring goes back to
-        // the first card, on the next frame.
+        // The picked card is gone (a favorite removed, a drive unplugged): the ring goes back to the first card, on the next frame.
         if self.focused
             && self.has_pick()
             && !self.spots.borrow().iter().any(|s| self.is_picked(&s.spot))

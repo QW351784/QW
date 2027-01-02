@@ -3,16 +3,13 @@
 //! The menu is plain GPUI and draws on the same frame as the right-click, without waiting for
 //! the Shell. In parallel a separate process (`shell_host.rs`, the only place third-party shell
 //! extensions get loaded) reads the Windows context menu. Its items land in the "Show more
-//! options" submenu with icons and nested submenus, and a chosen item is sent back to that
-//! process to run. No native Windows menu is ever shown.
+//! options" submenu with icons and nested submenus, and a chosen item is sent back to that process to run. No native Windows menu is ever shown.
 //!
 //! Commands pinned from "Show more options" to the top (or whole submenus, #88) don't wait for
 //! the whole Windows menu: their extensions are read on their own beside it
-//! (`explorer/menu/parts.rs`). Windows submenus that are filled only when opened are filled then
-//! (`explorer/menu/lazy.rs`).
+//! (`explorer/menu/parts.rs`). Windows submenus that are filled only when opened are filled then (`explorer/menu/lazy.rs`).
 //!
-//! Extraction runs on a background thread (`arke_core::archive`) with cancellable progress in the
-//! status bar. The extracted folder is selected when done.
+//! Extraction runs on a background thread (`arke_core::archive`) with cancellable progress in the status bar. The extracted folder is selected when done.
 //!
 //! The parts, in `explorer/menu/`:
 //! - `build.rs`: opening a menu and the rows it holds;
@@ -104,8 +101,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("shift-f10", OpenContextMenu, Some("FileList")),
         // The Menu key, which is what most keyboard and screen reader users press (#322).
         KeyBinding::new("menu", OpenContextMenu, Some("FileList")),
-        // Shift+Menu, like a right click with Shift held: the extended menu. Without it the key
-        // did nothing (#795).
+        // Shift+Menu, like a right click with Shift held: the extended menu. Without it the key did nothing (#795).
         KeyBinding::new("shift-menu", OpenExtendedContextMenu, Some("FileList")),
         KeyBinding::new("up", MenuUp, menu),
         KeyBinding::new("down", MenuDown, menu),
@@ -123,8 +119,7 @@ const LEVEL_STRIDE: usize = 1000;
 static NEXT_MENU: AtomicU64 = AtomicU64::new(1);
 
 /// A new id for a read of Windows menus: the whole menu, or the menus read on their own for a
-/// context menu or a drop menu. One count for all, since the menu host releases the menus of
-/// every id older than the newest asked for.
+/// context menu or a drop menu. One count for all, since the menu host releases the menus of every id older than the newest asked for.
 fn next_request() -> u64 {
     static NEXT_REQUEST: AtomicU64 = AtomicU64::new(1);
     NEXT_REQUEST.fetch_add(1, Ordering::Relaxed)
@@ -140,8 +135,7 @@ pub(crate) fn open_in_file_manager_label() -> std::borrow::Cow<'static, str> {
     }
 }
 
-/// The row that shows an item in the system's file manager, as
-/// [`open_in_file_manager_label`].
+/// The row that shows an item in the system's file manager, as [`open_in_file_manager_label`].
 pub(crate) fn reveal_in_file_manager_label() -> std::borrow::Cow<'static, str> {
     if cfg!(target_os = "linux") {
         t!("menu.reveal_in_file_manager")
@@ -152,8 +146,7 @@ pub(crate) fn reveal_in_file_manager_label() -> std::borrow::Cow<'static, str> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MenuCommand {
-    /// The drop menu (Alt, or a right drag): on a folder move, copy, create shortcut; on the
-    /// Recycle Bin recycle, delete permanently; and cancel.
+    /// The drop menu (Alt, or a right drag): on a folder move, copy, create shortcut; on the Recycle Bin recycle, delete permanently; and cancel.
     DropMove,
     DropCopy,
     DropShortcut,
@@ -243,18 +236,15 @@ pub(crate) enum MenuCommand {
     ExpandAllGroups,
     RevealInExplorer,
     MoreOptions,
-    /// Pin or unpin (the current folder if nothing is selected). Goes to the tiles if one is free,
-    /// else the list below.
+    /// Pin or unpin (the current folder if nothing is selected). Goes to the tiles if one is free, else the list below.
     TogglePin,
     /// Open this folder in a new window.
     OpenInNewWindow,
-    /// Windows Properties dialog, opened in the menu process so third-party property sheets stay
-    /// out of Arke.
+    /// Windows Properties dialog, opened in the menu process so third-party property sheets stay out of Arke.
     Properties,
     /// Open with the nth app the user added (see [`open_with_list`]).
     OpenWith(usize),
-    /// A file's "Open with" submenu: open with the nth app Windows offers for its type, as read
-    /// when the submenu opened (`explorer/menu/open_with.rs`, #821).
+    /// A file's "Open with" submenu: open with the nth app Windows offers for its type, as read when the submenu opened (`explorer/menu/open_with.rs`, #821).
     OpenWithType(usize),
     /// Windows menu item read for "Show more options".
     Shell(u32),
@@ -266,8 +256,7 @@ pub(crate) enum MenuCommand {
     /// A pinned Windows command known to show here, drawn before its source has answered
     /// (#278), by index in the menu's `coming` list. Clicked, it runs once the source is in.
     PinPending(usize),
-    /// An item of another program as it was the last time, in this place among them, drawn until
-    /// the real one is read (`recall.rs`). Clicked, that one runs then.
+    /// An item of another program as it was the last time, in this place among them, drawn until the real one is read (`recall.rs`). Clicked, that one runs then.
     Recalled(usize),
     /// Cloud files: toggle "Always keep on this device".
     KeepOnDevice,
@@ -277,8 +266,7 @@ pub(crate) enum MenuCommand {
     OpenFileLocation,
     /// Search result: go to the folder it is in and select it (#487, #695).
     OpenHitLocation,
-    /// Search results: open the folder of each selected hit in a tab of its own, with the hits
-    /// selected there.
+    /// Search results: open the folder of each selected hit in a tab of its own, with the hits selected there.
     OpenHitLocationInNewTab,
     /// Symlink or junction: go to the folder its target is in and select the target.
     GoToLinkTarget,
@@ -290,8 +278,7 @@ pub(crate) enum MenuCommand {
     FitColumns,
     /// Column header menu: put the columns back in their default order.
     ResetColumnOrder,
-    /// Folder on the network: add to or remove from whole-PC search. Local folder: exclude or
-    /// re-include.
+    /// Folder on the network: add to or remove from whole-PC search. Local folder: exclude or re-include.
     ToggleSearchNetwork,
     /// Cloud files: free up space (online-only).
     FreeUpSpace,
@@ -305,8 +292,7 @@ pub(crate) enum MenuCommand {
     CopyText,
     /// The preview's text menu: select all of the text.
     SelectAllText,
-    /// A row of the window's that the file list's menus have no command for, by its place among
-    /// the rows given (`side.rs`); the window runs it.
+    /// A row of the window's that the file list's menus have no command for, by its place among the rows given (`side.rs`); the window runs it.
     Side(usize),
 }
 
@@ -333,8 +319,7 @@ pub(crate) fn app_name(exe: &std::path::Path) -> String {
     arke_core::openrules::program_label(&exe.to_string_lossy())
 }
 
-/// Icons for Arke's own commands (every item has one, like the Windows 11 menu), in the menus
-/// outside the file list too.
+/// Icons for Arke's own commands (every item has one, like the Windows 11 menu), in the menus outside the file list too.
 pub(crate) const fn glyph_for(command: MenuCommand) -> Option<Icon> {
     use MenuCommand as C;
     Some(match command {
@@ -446,8 +431,7 @@ pub(crate) const fn command_id(command: MenuCommand) -> Option<&'static str> {
 /// menu is made. A row built with `None` shows no key, as one built with a key written in.
 pub(crate) const KEYED: Option<&'static str> = Some("\u{1}");
 
-/// Puts the key each [`KEYED`] row's command has now in its shortcut column: a lookup for a row,
-/// made when the menu is built, never while it is drawn.
+/// Puts the key each [`KEYED`] row's command has now in its shortcut column: a lookup for a row, made when the menu is built, never while it is drawn.
 pub(crate) fn show_keys(entries: &mut [MenuEntry], cx: &App) {
     fn key_row(item: &mut MenuItem, cx: &App) {
         if item.shortcut == KEYED {
@@ -522,19 +506,16 @@ pub(crate) enum MenuEntry {
         /// Arke's own icon for its own submenus (`icon` is the one Windows gives its submenus).
         glyph: Option<Icon>,
         children: Vec<Self>,
-        /// "Show more options" and the submenus read from Windows inside it; `false` for Arke's
-        /// own View and New submenus.
+        /// "Show more options" and the submenus read from Windows inside it; `false` for Arke's own View and New submenus.
         shell: bool,
         /// A Windows submenu filled only when it is opened (`explorer/menu/lazy.rs`).
         lazy: Option<lazy::LazySubmenu>,
         /// Arke's own submenus: which entry of Settings › Context menu it is (`view`, `new`).
         key: Option<&'static str>,
-        /// Windows submenus: key used to pin the whole submenu to the main menu (see
-        /// [`pin_key`]), as for an item (#88).
+        /// Windows submenus: key used to pin the whole submenu to the main menu (see [`pin_key`]), as for an item (#88).
         pin: Option<String>,
     },
-    /// Row of icon buttons (a folder's new folder, cut, copy, rename, delete) at the bottom, as in
-    /// the Windows 11 menu.
+    /// Row of icon buttons (a folder's new folder, cut, copy, rename, delete) at the bottom, as in the Windows 11 menu.
     Actions(Vec<MenuItem>),
     Separator,
 }
@@ -544,8 +525,7 @@ impl MenuEntry {
         match self {
             Self::Item(i) => i.enabled,
             Self::Submenu { enabled, .. } => *enabled,
-            // Not a row Home, End or a submenu starts on: Up and Down reach its buttons one by
-            // one (`move_highlight`), and Left and Right move along it.
+            // Not a row Home, End or a submenu starts on: Up and Down reach its buttons one by one (`move_highlight`), and Left and Right move along it.
             Self::Actions(_) | Self::Separator => false,
         }
     }
@@ -558,10 +538,8 @@ impl MenuEntry {
         }
     }
 
-    /// Converts a Windows menu entry (icons become GPUI images). `parent` holds enclosing submenu
-    /// names, for the pin key.
-    /// `session` is set for an item from one extension's menu (read on its own), which runs in
-    /// that menu rather than the whole Windows menu.
+    /// Converts a Windows menu entry (icons become GPUI images). `parent` holds enclosing submenu names, for the pin key.
+    /// `session` is set for an item from one extension's menu (read on its own), which runs in that menu rather than the whole Windows menu.
     fn from_shell_in(entry: ShellMenuEntry, parent: &[&str], session: Option<u64>) -> Self {
         let icon = |t: Option<arke_core::thumbs::Thumbnail>| {
             t.and_then(crate::media::to_render_image).map(MenuIcon::new)
@@ -636,8 +614,7 @@ impl MenuEntry {
     }
 }
 
-/// The text of one of Arke's own menu rows, and which `access.*` letter it takes (none for text that
-/// isn't ours to key, like "Loading…" or an app's name).
+/// The text of one of Arke's own menu rows, and which `access.*` letter it takes (none for text that isn't ours to key, like "Loading…" or an app's name).
 pub(crate) struct Label {
     text: SharedString,
     name: Option<&'static str>,
@@ -768,8 +745,7 @@ fn placeholder(label: impl Into<SharedString>) -> MenuEntry {
     ))
 }
 
-/// Error row, e.g. failed to load. Not clickable, but drawn in the danger color since disabled gray
-/// is too faint.
+/// Error row, e.g. failed to load. Not clickable, but drawn in the danger color since disabled gray is too faint.
 fn error_line(label: impl Into<SharedString>) -> MenuEntry {
     MenuEntry::Item(MenuItem {
         danger: true,
@@ -786,8 +762,7 @@ fn item_if(
     plain(label.into(), shortcut, command, enabled)
 }
 
-/// Positions known only after paint: bounds of every row and menu level, each in the window of
-/// its own level. Submenus are placed beside their row.
+/// Positions known only after paint: bounds of every row and menu level, each in the window of its own level. Submenus are placed beside their row.
 #[derive(Default)]
 struct MenuGeometry {
     rows: HashMap<usize, Bounds<Pixels>>,
@@ -833,28 +808,24 @@ pub(crate) struct ContextMenu {
     shell_session: Option<u64>,
     /// "Show more options" still loading: id of this request.
     shell_request: Option<u64>,
-    /// The request the whole Windows menu came in for, once it is in: a command pinned from it
-    /// learns its source at once (`toggle_shell_pin`).
+    /// The request the whole Windows menu came in for, once it is in: a command pinned from it learns its source at once (`toggle_shell_pin`).
     whole_request: Option<u64>,
     /// The whole Windows menu came in only partly read ([`ShellMenu::partial`]), and not just for
-    /// submenus still to fill: any pinned command missing from it may still be there, so it
-    /// doesn't decide which pinned rows are greyed (#278).
+    /// submenus still to fill: any pinned command missing from it may still be there, so it doesn't decide which pinned rows are greyed (#278).
     ///
     /// [`ShellMenu::partial`]: crate::shell::ShellMenu::partial
     whole_partial: bool,
     /// "Send to" as the menu host lists it (label, targets), put in place of Windows' own under
     /// "Show more options", which fills slowly and was often cut short (#278).
     send_to: Option<(SharedString, Vec<MenuEntry>)>,
-    /// Submenus of the whole Windows menu left still filling ([`ShellMenu::filling`]), by number:
-    /// one that comes back with nothing to show goes (#278).
+    /// Submenus of the whole Windows menu left still filling ([`ShellMenu::filling`]), by number: one that comes back with nothing to show goes (#278).
     ///
     /// [`ShellMenu::filling`]: crate::shell::ShellMenu::filling
     left_filling: Vec<u32>,
     /// Top-level row index of the "Show more options" submenu.
     shell_slot: Option<usize>,
     /// The Windows menu's items are in the main menu instead of under "More options": its rows
-    /// are kept in `source`, and `entries[shell_slot..][..inline_len]` are copies of them
-    /// (`refresh_inline`).
+    /// are kept in `source`, and `entries[shell_slot..][..inline_len]` are copies of them (`refresh_inline`).
     expanded: bool,
     /// While `expanded`: the Windows menu's rows as read (what "More options" would hold).
     source: Vec<MenuEntry>,
@@ -864,8 +835,7 @@ pub(crate) struct ContextMenu {
     loading_rows: usize,
     /// While `expanded`: the pinned keys last synced, whose rows are drawn at the top instead.
     pinned_keys: Vec<String>,
-    /// Expanded for the first time: a strip at the top says the items can be pinned, and the
-    /// first pin flashes.
+    /// Expanded for the first time: a strip at the top says the items can be pinned, and the first pin flashes.
     pin_tip: bool,
     /// The first pin among the items flashes, once (with `pin_tip`).
     pin_flash: bool,
@@ -879,11 +849,9 @@ pub(crate) struct ContextMenu {
     parts: Vec<(u64, Vec<MenuEntry>)>,
     /// Id those were asked for with (the whole menu's request).
     parts_request: Option<u64>,
-    /// A drop menu: id its folder's drag-and-drop handlers were asked for with
-    /// (`explorer/menu/drop_parts.rs`).
+    /// A drop menu: id its folder's drag-and-drop handlers were asked for with (`explorer/menu/drop_parts.rs`).
     drop_request: Option<u64>,
-    /// A drop menu: the drag-and-drop handlers' rows shown, as (the handler's place in the
-    /// folder's list, how many rows), in that order.
+    /// A drop menu: the drag-and-drop handlers' rows shown, as (the handler's place in the folder's list, how many rows), in that order.
     drop_rows: Vec<(usize, usize)>,
     /// Opened with Shift held: the Windows menu includes its Shift-only commands (#272).
     pub(super) extended: bool,
@@ -896,11 +864,9 @@ pub(crate) struct ContextMenu {
     /// Pinned commands known to show here (registry and packaged-app commands), drawn as soon
     /// as that is known, before their sources answer, so the menu doesn't move (#278).
     pub(super) coming: Vec<String>,
-    /// The ones of `coming` from packaged apps whose own source hasn't answered: the whole
-    /// Windows menu may leave them out, so it doesn't decide about them.
+    /// The ones of `coming` from packaged apps whose own source hasn't answered: the whole Windows menu may leave them out, so it doesn't decide about them.
     apart: Vec<String>,
-    /// Pinned commands that were in `coming` and aren't offered this time: their rows stay where
-    /// they are, greyed.
+    /// Pinned commands that were in `coming` and aren't offered this time: their rows stay where they are, greyed.
     gone_pins: Vec<String>,
     /// Other programs' items Settings leaves out of the main menu, by name; none with Shift held.
     hidden_items: Vec<String>,
@@ -910,19 +876,16 @@ pub(crate) struct ContextMenu {
     recall: Option<recall::Recall>,
     /// The rows that came or moved last, where a click may be meant for another one.
     moved: std::cell::Cell<Option<recall::Moved>>,
-    /// A file's "Open with" submenu (#821): the apps Windows offers for its type, by place
-    /// (`OpenWithType`), once read; read when the submenu first opens.
+    /// A file's "Open with" submenu (#821): the apps Windows offers for its type, by place (`OpenWithType`), once read; read when the submenu first opens.
     type_apps: Vec<crate::shell::TypeApp>,
     /// Those apps were asked for.
     type_apps_asked: bool,
     /// Differs per menu open; used as the animation id so only a new menu replays the entrance.
     serial: u64,
-    /// When it was made, and whether its first level was drawn since: for the log (debug), which
-    /// says how long each part of a menu took to come.
+    /// When it was made, and whether its first level was drawn since: for the log (debug), which says how long each part of a menu took to come.
     made: std::time::Instant,
     drawn: std::cell::Cell<bool>,
-    /// Last input was keyboard: when submenu items arrive late, keyboard users get the first item
-    /// selected.
+    /// Last input was keyboard: when submenu items arrive late, keyboard users get the first item selected.
     keyboard: bool,
     /// Whether the access keys are drawn underlined.
     cues: Cues,
@@ -932,36 +895,30 @@ pub(crate) struct ContextMenu {
     hover_task: Option<Task<()>>,
     /// The pointer has left the spot the menu opened at. Until then a row under it is not
     /// hovered: a menu that opens over the pointer (one too tall to flip, or one that grows as
-    /// the Windows menu comes in) is told of a hover that nobody made, and "More options" opened
-    /// by itself (#601).
+    /// the Windows menu comes in) is told of a hover that nobody made, and "More options" opened by itself (#601).
     pointer_moved: bool,
     /// A submenu of one of the window's own menus, whose first level is drawn there (`side.rs`).
     side: Option<SideMenu>,
-    /// Arke commands whose rows of Windows' are left out although the menu may not have them
-    /// itself, as for the ones in `entries` (`side.rs`).
+    /// Arke commands whose rows of Windows' are left out although the menu may not have them itself, as for the ones in `entries` (`side.rs`).
     covers: Vec<MenuCommand>,
-    /// A menu of a place outside the file list (`side.rs`): the window runs its rows and keeps its
-    /// keys, since this pane may be under a page.
+    /// A menu of a place outside the file list (`side.rs`): the window runs its rows and keeps its keys, since this pane may be under a page.
     by_window: bool,
     /// What had the keyboard when such a menu opened: it goes back there.
     back: Option<FocusHandle>,
 }
 
-/// A pane's context menu through its life: made on a right press, shown on the release, and
-/// fading out once dismissed.
+/// A pane's context menu through its life: made on a right press, shown on the release, and fading out once dismissed.
 #[derive(Default)]
 pub(crate) struct Menus {
     /// The menu shown.
     pub(crate) open: Option<ContextMenu>,
-    /// The menu for a right press on an item, made on the press so the Windows menu is read
-    /// while the button is still down; shown on release (#278).
+    /// The menu for a right press on an item, made on the press so the Windows menu is read while the button is still down; shown on release (#278).
     pub(crate) early: Option<EarlyMenu>,
     /// A dismissed context menu fading out (drawn inert, see `motion::Leaving`).
     pub(crate) closing: Option<crate::motion::Leaving<ContextMenu>>,
 }
 
-/// A menu made on a right press, before it shows on release: what comes back for it meanwhile
-/// waits here (#278).
+/// A menu made on a right press, before it shows on release: what comes back for it meanwhile waits here (#278).
 pub(crate) struct EarlyMenu {
     menu: ContextMenu,
     events: Vec<ShellMenuEvent>,
@@ -993,8 +950,7 @@ impl ContextMenu {
     ) -> Self {
         // Every menu variant (single, multi, background) gets icons.
         decorate(&mut entries);
-        // The list's menus show the keys of the list's commands. The menus of places (sidebar,
-        // favorites, tiles, network) don't: Ctrl+C there isn't about that row.
+        // The list's menus show the keys of the list's commands. The menus of places (sidebar, favorites, tiles, network) don't: Ctrl+C there isn't about that row.
         if let Some(cx) = list_keys {
             show_keys(&mut entries, cx);
         }
@@ -1082,8 +1038,7 @@ impl ContextMenu {
     }
 
     /// Scrolls row `ix` of `level` into view when next drawn. The rows of the pinned footer
-    /// ([`footer_start`]) are always in view; the others are the children of the level's scroll
-    /// area, one per entry.
+    /// ([`footer_start`]) are always in view; the others are the children of the level's scroll area, one per entry.
     fn scroll_row_into_view(&self, level: usize, ix: usize) {
         if ix < footer_start(self.level(level)) {
             self.scroll(level).scroll_to_item(ix);
@@ -1151,8 +1106,7 @@ impl ContextMenu {
         }
     }
 
-    /// Test helper: the pin key of row `ix` of `level`, an item's or a whole submenu's (the row
-    /// has a pin button).
+    /// Test helper: the pin key of row `ix` of `level`, an item's or a whole submenu's (the row has a pin button).
     #[cfg(test)]
     pub(crate) fn pin_at(&self, level: usize, ix: usize) -> Option<String> {
         self.level(level)
@@ -1161,8 +1115,7 @@ impl ContextMenu {
             .map(str::to_owned)
     }
 
-    /// Test helper: how the top level's rows and icon buttons look beside their text: each one's
-    /// label, icon and the key on its right.
+    /// Test helper: how the top level's rows and icon buttons look beside their text: each one's label, icon and the key on its right.
     #[cfg(test)]
     pub(crate) fn looks(&self) -> Vec<(String, Option<Icon>, Option<&'static str>)> {
         let item = |i: &MenuItem| (i.label.to_string(), i.glyph, i.shortcut);
@@ -1195,8 +1148,7 @@ impl ContextMenu {
             .collect()
     }
 
-    /// Test helper: the access key of the top-level row `label` (upper case), and its text as
-    /// drawn (the CJK form with the key after it, as `(N)`).
+    /// Test helper: the access key of the top-level row `label` (upper case), and its text as drawn (the CJK form with the key after it, as `(N)`).
     #[cfg(test)]
     pub(crate) fn key_of(&self, label: &str) -> Option<(char, String)> {
         self.level(0).iter().find_map(|entry| match entry {
@@ -1232,8 +1184,7 @@ impl ContextMenu {
         self.parts.len()
     }
 
-    /// Test helper: the rows under "Show more options" (submenus with ` ›`, separators as `—`),
-    /// whether or not it is open.
+    /// Test helper: the rows under "Show more options" (submenus with ` ›`, separators as `—`), whether or not it is open.
     #[cfg(test)]
     pub(crate) fn more_options_labels(&self) -> Vec<String> {
         let Some(children) = self.shell_children() else {
@@ -1259,8 +1210,7 @@ impl ContextMenu {
         })
     }
 
-    /// Test helper: the items of Windows submenu `label` under "Show more options", and whether
-    /// it is still left to fill when opened.
+    /// Test helper: the items of Windows submenu `label` under "Show more options", and whether it is still left to fill when opened.
     #[cfg(test)]
     pub(crate) fn shell_submenu_for_test(&self, label: &str) -> Option<(Vec<String>, bool)> {
         self.shell_children()?.iter().find_map(|e| match e {
@@ -1322,8 +1272,7 @@ impl ContextMenu {
         self.cues.shown()
     }
 
-    /// Test helper: the icon buttons of the innermost level, each with the text it draws and the
-    /// key shown beside its icon.
+    /// Test helper: the icon buttons of the innermost level, each with the text it draws and the key shown beside its icon.
     #[cfg(test)]
     pub(crate) fn icon_row_for_test(&self) -> Vec<(String, Option<char>)> {
         self.level(self.open.len())
@@ -1350,8 +1299,7 @@ impl ContextMenu {
         )
     }
 
-    /// Test helper: how far the rows of `level` are scrolled, how far they can be, and the box
-    /// they scroll in (in that level's window).
+    /// Test helper: how far the rows of `level` are scrolled, how far they can be, and the box they scroll in (in that level's window).
     #[cfg(test)]
     pub(crate) fn rows_scroll_for_test(&self, level: usize) -> (Pixels, Pixels, Bounds<Pixels>) {
         let scroll = self.scroll(level);
@@ -1368,8 +1316,7 @@ impl ContextMenu {
         Some(bounds)
     }
 
-    /// Test helper: the rows of `level` the keys can highlight, and the first entry of the part
-    /// kept in view below the rows.
+    /// Test helper: the rows of `level` the keys can highlight, and the first entry of the part kept in view below the rows.
     #[cfg(test)]
     pub(crate) fn rows_for_test(&self, level: usize) -> (Vec<usize>, usize) {
         let entries = self.level(level);

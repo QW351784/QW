@@ -5,8 +5,7 @@
 //! caption buttons get the snap layouts menu, while the system's invisible border resizes it.
 //!
 //! X11 and Wayland ask no such question: with client-side decorations the window does all of it
-//! itself, from the mouse events. [`ChromeExt::caption_area`] does that for each area, and
-//! [`resize_frame`] gives the window edges to resize it by.
+//! itself, from the mouse events. [`ChromeExt::caption_area`] does that for each area, and [`resize_frame`] gives the window edges to resize it by.
 
 #[cfg(not(windows))]
 use gpui::{
@@ -17,8 +16,7 @@ use gpui::{InteractiveElement, WindowControlArea};
 
 /// Title bar parts for elements.
 pub trait ChromeExt: InteractiveElement + Sized {
-    /// Marks this element as `area` of the title bar: an empty stretch that moves the window
-    /// (double click maximizes or restores it), or a caption button.
+    /// Marks this element as `area` of the title bar: an empty stretch that moves the window (double click maximizes or restores it), or a caption button.
     ///
     /// Only ever a sibling of other controls, never around one: on Windows the system asks about
     /// the topmost area under the pointer, so an area around a control takes its clicks.
@@ -99,8 +97,7 @@ const RESIZE_REACH: f32 = 5.;
 
 /// The window's edges and corners as handles that resize it, laid over the content (put it last
 /// in the window's root, which must be `relative`). `None` where the system resizes the window
-/// itself: with server-side decorations, and while the window is maximized or full screen. An
-/// edge tiled against another window or the screen has no handle.
+/// itself: with server-side decorations, and while the window is maximized or full screen. An edge tiled against another window or the screen has no handle.
 #[cfg(not(windows))]
 pub fn resize_frame(window: &Window) -> Option<AnyElement> {
     let Decorations::Client { tiling } = window.window_decorations() else {

@@ -272,8 +272,7 @@ fn counted(index: &Index, fs: &FakeFs, overlay: &Overlay) -> (crate::dirsize::Us
 /// A whole-volume listing has the contents of the folders the rules skip: the index counts
 /// them while it's built (build folders, one inside another, an exclusion), so a count walks
 /// only what the listing doesn't go into (a hidden system folder, and the build folder that
-/// has one) and gets what walking everything gets. The totals survive saving, mapping and
-/// folding changes in; an index built by walking has none.
+/// has one) and gets what walking everything gets. The totals survive saving, mapping and folding changes in; an index built by walking has none.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn skipped_folders_are_counted_from_the_listing() {
@@ -454,8 +453,7 @@ fn folder_sizes_follow_the_overlay() {
         })
     };
     let mut overlay = Overlay::default();
-    // Modified, deleted, a deleted folder, new files in an old and in a new folder, and a
-    // change inside a folder that is walked anyway (must not count twice).
+    // Modified, deleted, a deleted folder, new files in an old and in a new folder, and a change inside a folder that is walked anyway (must not count twice).
     overlay.record(PathBuf::from(r"C:\w\app\src\main.rs"), file(150));
     overlay.record(PathBuf::from(r"C:\w\app\src\lib.rs"), None);
     overlay.record(PathBuf::from(r"C:\w\docs\old"), None);

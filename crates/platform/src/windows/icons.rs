@@ -1,10 +1,8 @@
 //! System icons (for `.exe`, `.lnk`, `.ico` only), icons from icon files and program resources
-//! (folders' custom icons, the default apps' icons on Arke's type icons), and local-disk
-//! detection.
+//! (folders' custom icons, the default apps' icons on Arke's type icons), and local-disk detection.
 //!
 //! Icons come from `IShellItemImageFactory::GetImage(SIIGBF_ICONONLY)`, which skips
-//! thumbnail providers (third-party shell extensions). An STA is initialized on the
-//! caller's background thread.
+//! thumbnail providers (third-party shell extensions). An STA is initialized on the caller's background thread.
 
 use std::path::{Component, Path, Prefix};
 
@@ -33,14 +31,12 @@ const DRIVE_FIXED: u32 = 3;
 const DRIVE_RAMDISK: u32 = 6;
 
 /// The one definition of "local" for a `GetDriveTypeW` result: internal disks, USB sticks, SD
-/// cards and RAM disks. Network and optical drives are not local (thumbnails, folder sizes and
-/// cloud status skip them).
+/// cards and RAM disks. Network and optical drives are not local (thumbnails, folder sizes and cloud status skip them).
 pub(crate) const fn is_local_drive_type(drive_type: u32) -> bool {
     matches!(drive_type, DRIVE_FIXED | DRIVE_REMOVABLE | DRIVE_RAMDISK)
 }
 
-/// `GetDriveTypeW` of the drive the path is on; `None` for UNC and relative paths.
-/// It doesn't hit the network, but call from a background thread anyway.
+/// `GetDriveTypeW` of the drive the path is on; `None` for UNC and relative paths. It doesn't hit the network, but call from a background thread anyway.
 fn drive_type_of(path: &Path) -> Option<u32> {
     let Some(Component::Prefix(prefix)) = path.components().next() else {
         return None;
@@ -53,14 +49,12 @@ fn drive_type_of(path: &Path) -> Option<u32> {
     Some(unsafe { GetDriveTypeW(PCWSTR(root.as_ptr())) })
 }
 
-/// Whether the path is on a local disk: internal, USB, SD card or RAM disk (not UNC, network or
-/// optical). See [`is_local_drive_type`].
+/// Whether the path is on a local disk: internal, USB, SD card or RAM disk (not UNC, network or optical). See [`is_local_drive_type`].
 pub fn is_local_disk(path: &Path) -> bool {
     drive_type_of(path).is_some_and(is_local_drive_type)
 }
 
-/// Whether the path is on an internal fixed disk (not removable media). For what should not
-/// touch a USB stick on its own, such as the global search index.
+/// Whether the path is on an internal fixed disk (not removable media). For what should not touch a USB stick on its own, such as the global search index.
 pub fn is_fixed_disk(path: &Path) -> bool {
     drive_type_of(path) == Some(DRIVE_FIXED)
 }
@@ -84,8 +78,7 @@ pub fn file_icon(path: &Path, size: u32) -> Option<Thumbnail> {
     Some(icon)
 }
 
-/// Whether files with this extension are shortcuts (`.lnk`, `.url`), which File Explorer draws
-/// with the small arrow in the corner.
+/// Whether files with this extension are shortcuts (`.lnk`, `.url`), which File Explorer draws with the small arrow in the corner.
 pub(crate) fn is_link_extension(ext: &std::ffi::OsStr) -> bool {
     ext.eq_ignore_ascii_case("lnk") || ext.eq_ignore_ascii_case("url")
 }
@@ -126,14 +119,12 @@ const LARGEST_ICON: u32 = 256;
 /// The icon at `index` in an icon file or a program's resources (`.ico`, `.icl`, `.dll`, `.exe`;
 /// a negative index is a resource id, as `desktop.ini`'s `IconResource` writes it), `px` pixels
 /// wide: the frame made for that size where there is one, else the nearest larger one shrunk, so
-/// a 256 px `.ico` frame stays sharp at 256. The file is read as data; nothing in it runs. `None`
-/// when it has no such icon.
+/// a 256 px `.ico` frame stays sharp at 256. The file is read as data; nothing in it runs. `None` when it has no such icon.
 pub fn resource_icon(path: &Path, index: i32, px: u32) -> Option<Thumbnail> {
     let w = wide(path.as_os_str());
     let side = px.clamp(16, LARGEST_ICON);
     let mut large = HICON::default();
-    // SAFETY: w is NUL-terminated and outlives the call; `large` is a valid out pointer, and no
-    // small icon is asked for.
+    // SAFETY: w is NUL-terminated and outlives the call; `large` is a valid out pointer, and no small icon is asked for.
     unsafe {
         SHDefExtractIconW(
             PCWSTR(w.as_ptr()),
@@ -168,8 +159,7 @@ const APP_LOGO_MAX: u64 = 1024 * 1024;
 /// pixels wide, for the badge on Arke's own type icons (#280). Windows' associations name it
 /// (`ASSOCSTR_APPICONREFERENCE`, as Default apps shows the app): a program's icon is read from
 /// its file as data, as [`resource_icon`] does, and a packaged app's from the logo its package
-/// names (`@{…}`). Nothing of the app runs and no file of the type is read. `None` when no app is
-/// associated or its icon can't be read. Background thread.
+/// names (`@{…}`). Nothing of the app runs and no file of the type is read. `None` when no app is associated or its icon can't be read. Background thread.
 pub fn default_app_icon(ext: &str, px: u32) -> Option<Thumbnail> {
     use windows::Win32::UI::Shell::ASSOCSTR_APPICONREFERENCE;
     let _com = Com::init().ok()?;
@@ -195,15 +185,13 @@ pub fn default_app_icon(ext: &str, px: u32) -> Option<Thumbnail> {
 }
 
 /// The app is File Explorer itself (its compressed folders open .zip, and on recent Windows .7z
-/// and .rar too): its folder on an archive's icon says nothing and only crowds it, so such types
-/// get no badge.
+/// and .rar too): its folder on an archive's icon says nothing and only crowds it, so such types get no badge.
 fn is_file_explorer(app: &Path) -> bool {
     app.file_name()
         .is_some_and(|name| name.eq_ignore_ascii_case("explorer.exe"))
 }
 
-/// `"C:\app\app.exe",-101` as its file (unquoted) and index; a reference without an index is
-/// the file's first icon.
+/// `"C:\app\app.exe",-101` as its file (unquoted) and index; a reference without an index is the file's first icon.
 fn split_icon_reference(reference: &str) -> (&str, i32) {
     let reference = reference.trim();
     let (file, index) = match reference.rsplit_once(',') {
@@ -267,8 +255,7 @@ pub fn video_thumbnail_why(path: &Path, size: u32) -> Result<Thumbnail, String> 
 /// The thumbnail of `path`, an online-only cloud file, fitted within `size`, without downloading it
 /// (#1317). With `cached_only` the one Windows' thumbnail cache already holds (File Explorer showed
 /// the file before): no thumbnail provider is run, so nothing is read from the file. Otherwise the
-/// sync client's provider is asked too, which gets one from its server and says so meanwhile
-/// (`WTS_E_EXTRACTIONPENDING`).
+/// sync client's provider is asked too, which gets one from its server and says so meanwhile (`WTS_E_EXTRACTIONPENDING`).
 pub fn cloud_thumbnail(path: &Path, size: u32, cached_only: bool) -> CloudThumb {
     let mut error = None;
     match thumbnail_of(path, size, cached_only, &mut error) {
@@ -291,8 +278,7 @@ fn no_picture(error: &windows::core::Error) -> String {
 }
 
 /// The thumbnail of `path`, or with `cached_only` only what the thumbnail cache holds, with the error of the last attempt in `last_error`: also beside a
-/// picture, when that is a cached one smaller than asked for and no larger one could be had. `Err`:
-/// Windows couldn't be asked.
+/// picture, when that is a cached one smaller than asked for and no larger one could be had. `Err`: Windows couldn't be asked.
 fn thumbnail_of(
     path: &Path,
     size: u32,
@@ -308,8 +294,7 @@ fn thumbnail_of(
     let edge = i32::try_from(size).map_err(|e| format!("size {size} is out of range: {e}"))?;
     // The cache-only attempt failing first is expected.
     let mut request = |flags: SIIGBF| {
-        // SAFETY: factory is a valid interface; THUMBNAILONLY returns no icon in place of a
-        // picture, and INCACHEONLY never runs a thumbnail provider.
+        // SAFETY: factory is a valid interface; THUMBNAILONLY returns no icon in place of a picture, and INCACHEONLY never runs a thumbnail provider.
         let bitmap = match unsafe { factory.GetImage(SIZE { cx: edge, cy: edge }, flags) } {
             Ok(bitmap) => bitmap,
             Err(e) => {
@@ -330,8 +315,7 @@ fn thumbnail_of(
 }
 
 /// Asks `request` for a thumbnail already in Windows' thumbnail cache first (instant), and only
-/// on a miss for one Windows has to generate (seconds for a cold 8K video). The cached picture
-/// may be another size than the one asked for; callers fit it.
+/// on a miss for one Windows has to generate (seconds for a cold 8K video). The cached picture may be another size than the one asked for; callers fit it.
 ///
 /// With a cached picture whose long side is under `min_side`, Windows is asked to make a larger one
 /// (see [`cached_side_wanted`]); the cached one is taken if it can't. 0 takes whatever is cached.
@@ -351,8 +335,7 @@ fn cache_first(
 
 /// The smallest cached picture taken for `path` asked at `size`: three quarters of it. Windows gives
 /// the one it has at any size asked for, so a file first seen at small icons stayed at 96 px, drawn
-/// blurry at large ones (#1377) and small in a preview (#1392). Any for a video, whose frame can
-/// take seconds to make.
+/// blurry at large ones (#1377) and small in a preview (#1392). Any for a video, whose frame can take seconds to make.
 fn cached_side_wanted(path: &Path, size: u32) -> u32 {
     let video = path.extension().is_some_and(|ext| {
         let ext = ext.to_string_lossy().to_lowercase();
@@ -414,8 +397,7 @@ fn bitmap_bgra(bitmap: HBITMAP) -> Option<(u32, u32, Vec<u8>)> {
         ..Default::default()
     };
     let mut buf = vec![0u8; (width * height * 4) as usize];
-    // SAFETY: the screen's device context, released below. Not an `Owned`: a DC from GetDC is
-    // released with ReleaseDC, not deleted.
+    // SAFETY: the screen's device context, released below. Not an `Owned`: a DC from GetDC is released with ReleaseDC, not deleted.
     let hdc = unsafe { GetDC(None) };
     // SAFETY: buf holds exactly width*height 32-bit pixels, the format described by info.
     let lines = unsafe {
@@ -429,14 +411,12 @@ fn bitmap_bgra(bitmap: HBITMAP) -> Option<(u32, u32, Vec<u8>)> {
             DIB_RGB_COLORS,
         )
     };
-    // Ignored: nothing to do if releasing fails.
-    // SAFETY: hdc came from GetDC above and is released once.
+    // Ignored: nothing to do if releasing fails. SAFETY: hdc came from GetDC above and is released once.
     unsafe { ReleaseDC(None, hdc) };
     (lines != 0).then_some((width as u32, height as u32, buf))
 }
 
-/// The shell's pictures (`IShellItemImageFactory`, menu bitmaps) are premultiplied BGRA. One
-/// whose alpha channel is missing is opaque.
+/// The shell's pictures (`IShellItemImageFactory`, menu bitmaps) are premultiplied BGRA. One whose alpha channel is missing is opaque.
 fn bgra_premultiplied_to_rgba(buf: Vec<u8>) -> Vec<u8> {
     let mut rgba = icon_bgra_to_rgba(buf, None);
     for p in rgba.as_chunks_mut::<4>().0 {
@@ -451,13 +431,11 @@ fn bgra_premultiplied_to_rgba(buf: Vec<u8>) -> Vec<u8> {
 }
 
 /// An icon's colour bitmap (`ICONINFO::hbmColor`) is straight BGRA: its colours are taken as they
-/// are (#1093). Without an alpha channel it is opaque, or, with the icon's `mask` (BGRA of its AND
-/// mask: white is transparent), opaque where the mask says so.
+/// are (#1093). Without an alpha channel it is opaque, or, with the icon's `mask` (BGRA of its AND mask: white is transparent), opaque where the mask says so.
 ///
 /// The alpha channel counts as missing when it is empty, and also when only a few pixels have
 /// any while many more have colour at alpha 0: a type's icon built from an old-style resource
-/// can come back with a stray pixel or two of alpha, and trusting that drew the whole icon
-/// transparent except for a dot.
+/// can come back with a stray pixel or two of alpha, and trusting that drew the whole icon transparent except for a dot.
 fn icon_bgra_to_rgba(mut buf: Vec<u8>, mask: Option<&[u8]>) -> Vec<u8> {
     let (mut with_alpha, mut hidden) = (0usize, 0usize);
     for p in buf.as_chunks::<4>().0 {
@@ -509,8 +487,7 @@ mod tests {
         assert!(!is_fixed_disk(Path::new(r"\\server\share\a.png")));
     }
 
-    /// An icon from a system library at a list size and at the largest, by index and by resource
-    /// id; one that isn't there is `None`.
+    /// An icon from a system library at a list size and at the largest, by index and by resource id; one that isn't there is `None`.
     #[test]
     fn icons_come_from_a_library_at_the_size_asked() {
         let windir = std::env::var("windir").unwrap_or_else(|_| r"C:\Windows".into());
@@ -540,8 +517,7 @@ mod tests {
         );
     }
 
-    /// The shell's shortcut overlay is the arrow in the bottom-left corner, and drawing it over
-    /// an icon changes the corner and nothing in the opposite one.
+    /// The shell's shortcut overlay is the arrow in the bottom-left corner, and drawing it over an icon changes the corner and nothing in the opposite one.
     #[test]
     fn the_shortcut_arrow_sits_in_the_bottom_left_corner() {
         let arrow = crate::windows::dragimage::link_overlay(64).expect("the shell's link overlay");
@@ -642,8 +618,7 @@ mod tests {
         assert_eq!(asked[0] & SIIGBF_INCACHEONLY, SIIGBF_INCACHEONLY);
     }
 
-    /// A preview asking for a large picture isn't given the small one a list cached (#1392),
-    /// while a list's own size takes what is cached.
+    /// A preview asking for a large picture isn't given the small one a list cached (#1392), while a list's own size takes what is cached.
     #[test]
     fn a_cached_picture_too_small_for_a_preview_is_made_again() {
         let sized = |side: u32| Thumbnail {
@@ -738,8 +713,7 @@ mod tests {
         assert_eq!(&out[12..], &[0, 0, 0, 0]);
     }
 
-    /// One stray pixel of alpha in an icon whose colour sits at alpha 0 used to hide the rest:
-    /// the icon came out as a dot.
+    /// One stray pixel of alpha in an icon whose colour sits at alpha 0 used to hide the rest: the icon came out as a dot.
     #[test]
     fn a_stray_alpha_pixel_does_not_hide_the_icon() {
         let mut color = [10, 120, 10, 0].repeat(64);
@@ -767,8 +741,7 @@ mod tests {
         assert_eq!(visible, 20);
     }
 
-    /// An app's icon reference is a file, quoted or not, and an index that may be a resource id;
-    /// a comma in a folder's name isn't taken for one (#280).
+    /// An app's icon reference is a file, quoted or not, and an index that may be a resource id; a comma in a folder's name isn't taken for one (#280).
     #[test]
     fn icon_references_are_split_into_file_and_index() {
         use super::split_icon_reference;
@@ -790,8 +763,7 @@ mod tests {
         );
     }
 
-    /// Archives File Explorer opens as compressed folders get no badge: its folder on them says
-    /// nothing. Other apps keep theirs.
+    /// Archives File Explorer opens as compressed folders get no badge: its folder on them says nothing. Other apps keep theirs.
     #[test]
     fn file_explorer_as_the_app_gives_no_badge() {
         use super::is_file_explorer;
@@ -804,8 +776,7 @@ mod tests {
         assert!(!is_file_explorer(Path::new(r"C:\Tools\explorer.exe.bak")));
     }
 
-    /// A type nothing is registered for has no badge: not the icon of Windows' "Choose an app"
-    /// dialog.
+    /// A type nothing is registered for has no badge: not the icon of Windows' "Choose an app" dialog.
     #[test]
     fn an_unregistered_type_has_no_badge() {
         assert!(super::default_app_icon("arke-test-no-such-type", 16).is_none());

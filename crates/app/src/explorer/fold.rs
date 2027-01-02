@@ -1,5 +1,4 @@
-//! How the pane row gives way (#388, #474, #528), kept free of gpui state so it can be tested
-//! over generated widths.
+//! How the pane row gives way (#388, #474, #528), kept free of gpui state so it can be tested over generated widths.
 //!
 //! The row holds Up, the path bar, the folder's buttons or the selection's, and the view tools.
 //! The item count and the selection's summary aren't in it: they are in the status row along the
@@ -11,8 +10,7 @@
 //! (the drive and the current folder stay, the middle levels go first; see
 //! `layout::collapse_crumbs`); a click on the bar's blank end shows the whole path as text.
 //!
-//! In the room beside that share, the rest gives way one step at a time, the way File
-//! Explorer's and Finder's toolbars do:
+//! In the room beside that share, the rest gives way one step at a time, the way File Explorer's and Finder's toolbars do:
 //!
 //! 1. everything: the view switcher, Sort, synchronized browsing and compare (split view), every
 //!    button;
@@ -29,18 +27,15 @@
 //! "⋯" is one per row: the selection's, or with nothing selected one among the view tools. The
 //! view options button, new folder, paste and the preview and split toggles never fold: the
 //! flyout holds settings found nowhere else in the row's menus, and a toggle that changes the
-//! pane's width would fold away under the pointer that pressed it (and is the way out of a narrow
-//! pane).
+//! pane's width would fold away under the pointer that pressed it (and is the way out of a narrow pane).
 //!
 //! Text is measured by the caller; this only adds widths up.
 
 /// The path bar's share of the pane row, before [`PATH_BAR_MIN`] and [`PATH_BAR_MAX`] (#528).
 pub(super) const PATH_BAR_SHARE: f32 = 0.4;
-/// The narrowest the path bar's share gets, at 100 % (it scales with the UI): about
-/// "C: › … › a folder" and the blank end to click.
+/// The narrowest the path bar's share gets, at 100 % (it scales with the UI): about "C: › … › a folder" and the blank end to click.
 pub(super) const PATH_BAR_MIN: f32 = 240.;
-/// The widest the path bar's share gets, at 100 %: past it, a wide pane's room goes to the
-/// buttons first (and to the path bar again once they all show).
+/// The widest the path bar's share gets, at 100 %: past it, a wide pane's room goes to the buttons first (and to the path bar again once they all show).
 pub(super) const PATH_BAR_MAX: f32 = 520.;
 
 /// The width the path bar keeps in a pane row `pane` wide, whatever folder it shows (#528):
@@ -74,8 +69,7 @@ pub(super) struct SelectionLayout {
     pub(super) hidden: usize,
     /// How many buttons there are.
     pub(super) buttons: usize,
-    /// Some of the view tools (Sort, the dual pane toggles) are in the selection's "⋯" too,
-    /// which shows even with every button drawn.
+    /// Some of the view tools (Sort, the dual pane toggles) are in the selection's "⋯" too, which shows even with every button drawn.
     pub(super) tools: bool,
 }
 
@@ -113,8 +107,7 @@ impl SelectionParts {
     }
 
     /// The selection's layouts from the roomiest to the narrowest, each one step shorter than the
-    /// one before: the labels go, then the buttons one by one. `tools`: some view tools are in
-    /// "⋯".
+    /// one before: the labels go, then the buttons one by one. `tools`: some view tools are in "⋯".
     fn steps(&self, tools: bool) -> impl Iterator<Item = SelectionLayout> + use<> {
         let buttons = self.buttons.len();
         let labels = self.labels > 0.;
@@ -153,8 +146,7 @@ impl SelectionParts {
 /// What the row shows between the path bar and the view tools.
 #[derive(Clone, Debug)]
 pub(super) enum Info {
-    /// Nothing selected: paste, new folder and the comparison's chip, as wide as they were
-    /// drawn, which don't fold.
+    /// Nothing selected: paste, new folder and the comparison's chip, as wide as they were drawn, which don't fold.
     Folder { rest: f32 },
     /// The selection's buttons, which give way in steps.
     Selection(SelectionParts),
@@ -165,21 +157,18 @@ pub(super) enum Info {
 pub(super) struct RowParts {
     /// The view switcher.
     pub(super) switcher: f32,
-    /// The view options button that stands in for it (as wide as the switcher: there is none,
-    /// in split panes).
+    /// The view options button that stands in for it (as wide as the switcher: there is none, in split panes).
     pub(super) view: f32,
     /// Sort, with the gap after it (zero: there is none, while searching).
     pub(super) sort: f32,
-    /// Synchronized browsing and compare, with the gap before them (zero: there are none, but in
-    /// a split tab's last pane).
+    /// Synchronized browsing and compare, with the gap before them (zero: there are none, but in a split tab's last pane).
     pub(super) toggles: f32,
     /// "⋯" among the view tools, with the gap after it, where nothing is selected to hold it.
     pub(super) more: f32,
     pub(super) info: Info,
 }
 
-/// How far the view tools have given way, in the order they do: each step keeps the ones
-/// before it.
+/// How far the view tools have given way, in the order they do: each step keeps the ones before it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Tools {
     /// Everything drawn.
@@ -226,8 +215,7 @@ pub(super) struct RowLayout {
     pub(super) in_more: bool,
     /// The selection's layout; `None` with nothing selected.
     pub(super) selection: Option<SelectionLayout>,
-    /// Even everything folded leaves the path bar short of its share (a very narrow pane): it
-    /// takes what is left, down to just the current folder.
+    /// Even everything folded leaves the path bar short of its share (a very narrow pane): it takes what is left, down to just the current folder.
     pub(super) squeezed: bool,
 }
 
@@ -261,8 +249,7 @@ impl RowLayout {
 
 impl RowParts {
     /// How wide the row's info (the folder's buttons or the selection's) and its foldable view
-    /// tools ("⋯", Sort, the view switcher or button, the dual pane toggles) are drawn in
-    /// `layout`.
+    /// tools ("⋯", Sort, the view switcher or button, the dual pane toggles) are drawn in `layout`.
     pub(super) fn widths(&self, layout: &RowLayout) -> (f32, f32) {
         let info = match (&self.info, &layout.selection) {
             (Info::Folder { rest }, _) => *rest,
@@ -293,8 +280,7 @@ impl RowParts {
         info.ceil() + tools.ceil() + path_bar <= room
     }
 
-    /// The row with its view tools given way as far as `tools`, and the selection, if any, all
-    /// drawn.
+    /// The row with its view tools given way as far as `tools`, and the selection, if any, all drawn.
     pub(super) const fn at(&self, tools: Tools) -> RowLayout {
         let in_more = (tools.sort_folded() && self.sort > 0.)
             || (tools.toggles_folded() && self.toggles > 0.);
@@ -362,8 +348,7 @@ mod tests {
 
     use super::*;
 
-    /// One selected file in a pane as measured on the machine at 100 %: Open, Rename, Cut, Copy
-    /// and Delete come to 156 px.
+    /// One selected file in a pane as measured on the machine at 100 %: Open, Rename, Cut, Copy and Delete come to 156 px.
     fn measured() -> SelectionParts {
         SelectionParts {
             buttons: vec![28.; 5],
@@ -413,8 +398,7 @@ mod tests {
         // Everything, down to 156 + the share.
         assert_eq!(at(1200.), layout(0));
         assert_eq!(at(648.), layout(0));
-        // Then the buttons, one by one: Open, Rename, Cut, Copy, Delete. The first one only
-        // trades for "⋯".
+        // Then the buttons, one by one: Open, Rename, Cut, Copy, Delete. The first one only trades for "⋯".
         assert_eq!(at(647.), layout(1));
         assert_eq!(at(646.), layout(1));
         assert_eq!(at(645.), layout(2));
@@ -484,8 +468,7 @@ mod tests {
     }
 
     /// #474: the measured selection in a row with the view switcher (114 px, the view options
-    /// button alone 42) and Sort (42 and its 4 px gap). The switcher gives way first, then Sort
-    /// moves into the selection's "⋯", then the selection's own buttons.
+    /// button alone 42) and Sort (42 and its 4 px gap). The switcher gives way first, then Sort moves into the selection's "⋯", then the selection's own buttons.
     #[test]
     fn the_view_tools_give_way_before_the_selection() {
         let parts = RowParts {
@@ -575,8 +558,7 @@ mod tests {
         assert_eq!(row, parts.everything());
         assert!(!row.squeezed);
         assert!(!row_layout(857., 532.6, &parts).switcher());
-        // Wider buttons selected: Sort in "⋯", the selection 396.08 wide (397 laid out), the view
-        // button 42.
+        // Wider buttons selected: Sort in "⋯", the selection 396.08 wide (397 laid out), the view button 42.
         let parts = tools(Info::Selection(SelectionParts {
             buttons: vec![70.08, 70., 70., 70., 70.],
             ..measured()
@@ -595,8 +577,7 @@ mod tests {
 
     /// #474: a split tab's last pane at about 1500 px, nothing selected, a share of 532.6. Token
     /// widths: the view options button 42, Sort 42 and a gap, "⋯" 26 and a gap, synchronized
-    /// browsing and compare 28 each, 4 apart, and a gap; new folder 28. Sort goes first, then the
-    /// toggles, and only then the share.
+    /// browsing and compare 28 each, 4 apart, and a gap; new folder 28. Sort goes first, then the toggles, and only then the share.
     #[test]
     fn a_split_pane_folds_its_toggles_before_the_share() {
         let parts = RowParts {
@@ -622,8 +603,7 @@ mod tests {
         assert!(last.squeezed && last.toggles_folded());
     }
 
-    /// The path bar's share: 40 % of the pane row, between 240 and 520 px at 100 %, scaled with
-    /// the UI.
+    /// The path bar's share: 40 % of the pane row, between 240 and 520 px at 100 %, scaled with the UI.
     #[test]
     fn the_path_bar_takes_its_share_of_the_pane() {
         for (pane, scale, share) in [
@@ -694,8 +674,7 @@ mod tests {
     prop_compose! {
         /// Widths like the pane row's: a view switcher or none (split view), Sort or none
         /// (searching), the dual pane toggles or none, and the folder's buttons or a selection.
-        /// Folding into "⋯" always saves room, as on screen (Sort is 46 px with its gap, the
-        /// toggles 64, "⋯" 30).
+        /// Folding into "⋯" always saves room, as on screen (Sort is 46 px with its gap, the toggles 64, "⋯" 30).
         fn row()(
             view in 30_f32..50.,
             switcher in prop_oneof![Just(0_f32), 40_f32..120.],
@@ -760,8 +739,7 @@ mod tests {
         }
     }
 
-    /// The path bar's room outside its crumbs, at 100 %: its line and padding, the leading and
-    /// trailing › and the blank end (`Explorer::path_chrome`).
+    /// The path bar's room outside its crumbs, at 100 %: its line and padding, the leading and trailing › and the blank end (`Explorer::path_chrome`).
     const CHROME: f32 = 90.;
     /// The collapsed "…" with its ›.
     const MORE: f32 = 42.;
@@ -772,8 +750,7 @@ mod tests {
     }
 
     /// The pane row as `Explorer::row_layout` and the path bar draw it for `room` in a pane row
-    /// `pane` wide, with a path whose crumbs are `levels` wide: the layout, the path bar's box
-    /// beside the rest, and the levels that collapse into "…" in that box.
+    /// `pane` wide, with a path whose crumbs are `levels` wide: the layout, the path bar's box beside the rest, and the levels that collapse into "…" in that box.
     fn drawn(
         room: f32,
         pane: f32,
@@ -822,8 +799,7 @@ mod tests {
         }
 
         /// #528: a wider pane never folds more either. Its room grows with it pixel for pixel
-        /// (Up, the padding and the toggles that never fold stay as wide), the path bar's share by
-        /// at most 0.4 px a pixel.
+        /// (Up, the padding and the toggles that never fold stay as wide), the path bar's share by at most 0.4 px a pixel.
         #[test]
         fn a_wider_pane_never_folds_more(
             parts in row(),
@@ -909,8 +885,7 @@ mod tests {
             }
         }
 
-        /// Folding follows the order strictly: the switcher, Sort, the toggles, then the
-        /// selection's labels and buttons.
+        /// Folding follows the order strictly: the switcher, Sort, the toggles, then the selection's labels and buttons.
         #[test]
         fn folding_follows_the_order(
             parts in row(),
@@ -918,8 +893,7 @@ mod tests {
             room in 0_f32..1600.,
         ) {
             let layout = row_layout(room, share, &parts);
-            // The view tools' own order is the order of [`Tools`]: a step keeps the ones before
-            // it. What "⋯" holds of them is what the row has of the steps taken.
+            // The view tools' own order is the order of [`Tools`]: a step keeps the ones before it. What "⋯" holds of them is what the row has of the steps taken.
             let held = (layout.sort_folded() && parts.sort > 0.)
                 || (layout.toggles_folded() && parts.toggles > 0.);
             prop_assert_eq!(layout.tools_folded(), held);
@@ -936,8 +910,7 @@ mod tests {
         }
 
         /// "⋯" shows exactly when something is in it: Sort, the toggles, or some of the
-        /// selection's buttons; once, with the selection's if there is one. The labels go before
-        /// any button.
+        /// selection's buttons; once, with the selection's if there is one. The labels go before any button.
         #[test]
         fn more_shows_with_what_is_in_it(
             parts in row(),
@@ -967,8 +940,7 @@ mod tests {
             room in 0_f32..1600.,
         ) {
             let layout = row_layout(room, share, &parts);
-            // Folding adds the "more" button, so with no sort or toggles to fold it isn't the
-            // narrowest: what is chosen may fit where everything folded doesn't.
+            // Folding adds the "more" button, so with no sort or toggles to fold it isn't the narrowest: what is chosen may fit where everything folded doesn't.
             if parts.fits(&parts.folded(), share, room) || parts.fits(&layout, share, room) {
                 prop_assert!(!layout.squeezed, "{:?}", layout);
                 prop_assert!(parts.fits(&layout, share, room), "{:?}", layout);

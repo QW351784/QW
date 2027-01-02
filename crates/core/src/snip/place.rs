@@ -1,7 +1,6 @@
 //! Pure Win32 overlay rules for the snip cover windows: style constants, the never-activate
 //! reply to `WM_MOUSEACTIVATE`, and the rectangle guard that keeps a placed window at its
-//! monitor rectangle when the toolkit tries to resize or move it. Window procedures and Win32
-//! calls stay in the app.
+//! monitor rectangle when the toolkit tries to resize or move it. Window procedures and Win32 calls stay in the app.
 //!
 //! Ported from RustyFiles `rf-win/src/snip/place.rs` (MIT).
 
@@ -33,16 +32,14 @@ pub fn overlay_ex_style(ex: u32) -> u32 {
     (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & !WS_EX_APPWINDOW
 }
 
-/// The reply a snip window gives to a message itself before the toolkit sees it:
-/// `MA_NOACTIVATE` for `WM_MOUSEACTIVATE`, `None` for every other message.
+/// The reply a snip window gives to a message itself before the toolkit sees it: `MA_NOACTIVATE` for `WM_MOUSEACTIVATE`, `None` for every other message.
 pub fn no_activate_reply(msg: u32) -> Option<isize> {
     (msg == WM_MOUSEACTIVATE).then_some(MA_NOACTIVATE)
 }
 
 /// What a size or position about to be applied becomes: `None` when the window has no place
 /// yet or the change does not touch the rectangle; otherwise the window's own placed
-/// rectangle, whatever was asked. `moves` and `sizes` say whether the change attempts to
-/// move or resize the window.
+/// rectangle, whatever was asked. `moves` and `sizes` say whether the change attempts to move or resize the window.
 pub fn guarded_rect(want: Option<Rect>, moves: bool, sizes: bool, asked: Rect) -> Option<Rect> {
     let want = want?;
     ((moves || sizes) && asked != want).then_some(want)

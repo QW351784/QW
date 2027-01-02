@@ -125,8 +125,7 @@ fn load_levels_with(
 }
 
 /// [`rank`], but with the first window whose icon is its own moved to the front: Windows' taskbar draws the window's icon, so a mini
-/// program hosted in a web engine's window shows the mini program's logo, not the engine's. Public so the probe counts the order the
-/// dock loads in.
+/// program hosted in a web engine's window shows the mini program's logo, not the engine's. Public so the probe counts the order the dock loads in.
 pub fn order(srcs: &[IconSource]) -> Vec<usize> {
     let mut order = rank(srcs);
     if srcs.iter().any(|s| matches!(s, IconSource::File(p) | IconSource::Resource { file: p, .. } if is_office_host(p))) {
@@ -173,8 +172,7 @@ fn replaced_logo(a: &Bgra, b: &Bgra) -> bool {
 }
 
 /// Whether two pictures are the same icon: at [`COMPARE_PX`], all but a few pixels are the same drawing. (Measured: one logo from a
-/// program's 32 px frame and from a window's 48 px one differed on 3 % of the pixels; a mini program's logo and its runtime's icon on
-/// 95 %.) Pure.
+/// program's 32 px frame and from a window's 48 px one differed on 3 % of the pixels; a mini program's logo and its runtime's icon on 95 %.) Pure.
 #[cfg(test)]
 fn same_picture(a: &Bgra, b: &Bgra) -> bool {
     let (a, b) = (

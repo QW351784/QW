@@ -3,8 +3,7 @@
 //! `playbin` picks the demuxer, the decoders and the sound sink (PulseAudio, PipeWire, ALSA:
 //! what the desktop has); its picture goes to an `appsink` that asks for NV12 at no more than the
 //! size Quick Look shows, and [`GstPlayer::tick`] copies the newest frame into the ring of frames
-//! shared with Arke (`arke_video::ring`). GStreamer keeps time: the appsink hands a frame over
-//! when it is due, and the sound plays on its own.
+//! shared with Arke (`arke_video::ring`). GStreamer keeps time: the appsink hands a frame over when it is due, and the sound plays on its own.
 //!
 //! Decoding is on the GPU where the system can (`hardware.rs` ranks its decoders first). Frames
 //! still reach the appsink in system memory: a VA-API decoder hands them over at the video's
@@ -34,11 +33,9 @@ use parking_lot::Mutex;
 
 use crate::hardware;
 
-/// Longest a video may take to load before it counts as unplayable (Arke gives up on the host
-/// after 15 s).
+/// Longest a video may take to load before it counts as unplayable (Arke gives up on the host after 15 s).
 const LOAD_TIMEOUT: Duration = Duration::from_secs(10);
-/// ... with a hardware decoder, before the host tries software instead (which may take
-/// [`LOAD_TIMEOUT`] more).
+/// ... with a hardware decoder, before the host tries software instead (which may take [`LOAD_TIMEOUT`] more).
 const HARDWARE_LOAD_TIMEOUT: Duration = Duration::from_secs(4);
 /// While it plays, a hardware decoder that gives no frame for this long counts as stuck (well
 /// before Quick Look gives up on a video that makes no progress, after 5 s).
@@ -63,8 +60,7 @@ pub(crate) struct GstPlayer {
     ended: Cell<bool>,
     /// The last frame's position, for when GStreamer can't say.
     position: Cell<f64>,
-    /// When the last frame came, or playing (re)started: a hardware decoder's stall is counted
-    /// from it.
+    /// When the last frame came, or playing (re)started: a hardware decoder's stall is counted from it.
     shown_at: Cell<Instant>,
     /// The volume and muting asked for, for a pipeline loaded again.
     volume: Cell<f64>,
@@ -149,8 +145,7 @@ impl Pipeline {
         })
     }
 
-    /// Loads `uri` paused, with its first frame, waiting no longer than [`LOAD_TIMEOUT`] (or
-    /// [`HARDWARE_LOAD_TIMEOUT`] with a hardware decoder).
+    /// Loads `uri` paused, with its first frame, waiting no longer than [`LOAD_TIMEOUT`] (or [`HARDWARE_LOAD_TIMEOUT`] with a hardware decoder).
     fn load(uri: &str, max: (u32, u32)) -> Result<Self, Failed> {
         let pipeline = Self::new(uri, max).map_err(|error| Failed {
             error,
@@ -189,8 +184,7 @@ impl Pipeline {
         }
     }
 
-    /// Why the video doesn't load: a decoder or demuxer GStreamer lacks (said with what it is,
-    /// so the log names what to install), or GStreamer's own error.
+    /// Why the video doesn't load: a decoder or demuxer GStreamer lacks (said with what it is, so the log names what to install), or GStreamer's own error.
     fn why_not(&self) -> OpenError {
         let (missing, error) = drain(&self.bus);
         OpenError::CantPlay(match (missing.is_empty(), error) {
@@ -212,8 +206,7 @@ impl Pipeline {
             .map_or_else(|| "no video decoder yet".to_owned(), |d| d.name.clone())
     }
 
-    /// Says (in the debug log) which decoder plays the video, how its frames come out, and at
-    /// what size they reach Arke.
+    /// Says (in the debug log) which decoder plays the video, how its frames come out, and at what size they reach Arke.
     fn log_decoder(&self, width: u32, height: u32) {
         let Some(decoder) = self.decoder.lock().clone() else {
             return;
@@ -267,8 +260,7 @@ impl Drop for Pipeline {
 }
 
 impl GstPlayer {
-    /// Copies a sample's picture into the ring (a new ring when its size changed) and returns the
-    /// slot and position to report.
+    /// Copies a sample's picture into the ring (a new ring when its size changed) and returns the slot and position to report.
     fn show(&mut self, sample: &gst::Sample) -> Option<(usize, f64)> {
         let info = gst_video::VideoInfo::from_caps(sample.caps()?).ok()?;
         let buffer = sample.buffer()?;
@@ -330,8 +322,7 @@ impl GstPlayer {
 
     /// The hardware decoder failed (`why`): turns hardware decoding off, loads the video again
     /// in software and goes on from the last frame, as it was (playing or paused, its volume).
-    /// False when the video wasn't decoded on a GPU, or loading it again failed (then said as an
-    /// error).
+    /// False when the video wasn't decoded on a GPU, or loading it again failed (then said as an error).
     fn fall_back(&mut self, why: &str) -> bool {
         if !self.pipeline.hardware() || !hardware::enabled() {
             return false;
@@ -398,8 +389,7 @@ impl Player for GstPlayer {
         let n_video = pipeline.playbin.property::<i32>("n-video");
         let n_audio = pipeline.playbin.property::<i32>("n-audio");
         let (missing, _) = drain(&pipeline.bus);
-        // A picture it can't decode, with or without sound: as unplayable, so Quick Look keeps
-        // the poster frame rather than play sound over nothing.
+        // A picture it can't decode, with or without sound: as unplayable, so Quick Look keeps the poster frame rather than play sound over nothing.
         if !missing.is_empty() && n_video == 0 {
             return Err(OpenError::CantPlay(missing_text(&missing)));
         }
@@ -505,8 +495,7 @@ impl Player for GstPlayer {
         while let Some(message) = self.pipeline.bus.pop() {
             match message.view() {
                 gst::MessageView::Eos(_) => {
-                    // Where playback is, not the last frame: the sound may go on after the
-                    // picture ends.
+                    // Where playback is, not the last frame: the sound may go on after the picture ends.
                     let at = self.position();
                     let early = self.duration.is_some_and(|d| at < d - EARLY_END);
                     if early && self.fall_back("the video ended early") {
@@ -564,8 +553,7 @@ impl Player for GstPlayer {
 }
 
 /// The sink the picture goes to: a bin around an appsink that takes NV12, no larger than `max`
-/// (0: any), square pixels (the converter in playbin scales), each frame when it is due. The
-/// flag is set when it has a new preroll frame.
+/// (0: any), square pixels (the converter in playbin scales), each frame when it is due. The flag is set when it has a new preroll frame.
 fn picture_sink(
     max: (u32, u32),
 ) -> Result<(gst::Element, gst_app::AppSink, Arc<AtomicBool>), OpenError> {
@@ -677,8 +665,7 @@ fn drain(bus: &gst::Bus) -> (Vec<String>, Option<String>) {
     (missing, error)
 }
 
-/// What to say when GStreamer lacks what plays a file: with Fedora's or Debian's packages that
-/// have it (H.264's decoder isn't in Fedora's own repositories).
+/// What to say when GStreamer lacks what plays a file: with Fedora's or Debian's packages that have it (H.264's decoder isn't in Fedora's own repositories).
 fn missing_text(missing: &[String]) -> String {
     format!(
         "GStreamer has no {} installed (gst-libav or the good, bad and ugly plugin sets have \

@@ -1,5 +1,4 @@
-//! GPUI tests for a previewed file that is saved again: the preview and the details follow the
-//! file, whichever way the editor saved it (#434).
+//! GPUI tests for a previewed file that is saved again: the preview and the details follow the file, whichever way the editor saved it (#434).
 
 use super::*;
 use crate::explorer::{PreviewBody, Saved, saved_since};
@@ -75,8 +74,7 @@ fn written_in_place_updates_the_preview_and_the_size(cx: &mut TestAppContext) {
     assert_eq!(modified, Some(at(5)));
 }
 
-/// Replaced under the same name with the same size (a rename over it, ReplaceFile): only the write
-/// time says it is another file.
+/// Replaced under the same name with the same size (a rename over it, ReplaceFile): only the write time says it is another file.
 #[gpui::test]
 fn replaced_with_the_same_size_updates_the_preview(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -164,8 +162,7 @@ fn saved_since_tells_content_from_details() {
     );
 }
 
-/// Deleted first and made again a moment later, in another batch (Word's save on a slow disk):
-/// the item is selected again and its preview shows the new text.
+/// Deleted first and made again a moment later, in another batch (Word's save on a slow disk): the item is selected again and its preview shows the new text.
 #[gpui::test]
 fn deleted_then_made_again_is_selected_and_previewed_again(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

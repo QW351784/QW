@@ -12,16 +12,14 @@
 //! a build) gets an ID of its own from where its exe is, so two copies don't share a taskbar
 //! button or a jump list, as before when Windows derived the ID from the exe path.
 //!
-//! A window's properties must be taken off before it is gone, or Windows keeps them: that is done
-//! as it is destroyed ([`forget_window`]).
+//! A window's properties must be taken off before it is gone, or Windows keeps them: that is done as it is destroyed ([`forget_window`]).
 //!
 //! Pins made before Arke had its ID are shortcuts without one: Windows would show them as a
 //! button apart from Arke's windows. Once per ID, Arke gives its ID to the user's pinned shortcuts
 //! that start this very exe ([`update_shortcuts`]), as Chromium does when its ID changes: the
 //! taskbar's own pins and the shortcuts Windows made for pins of programs that had none, plus
 //! Arke's Start menu shortcut. A pin of a window that took `--background` along loses it there,
-//! so it opens a window again. Shortcuts of anything else are never opened for writing, and no
-//! pin is made or removed.
+//! so it opens a window again. Shortcuts of anything else are never opened for writing, and no pin is made or removed.
 
 use std::path::{Path, PathBuf};
 
@@ -87,8 +85,7 @@ fn icon_resource(exe: &Path) -> String {
     format!("{},0", exe.display())
 }
 
-/// Gives this process the ID `id`, before it opens a window or writes its jump list. Logged
-/// when Windows refuses: the windows then go by the exe again.
+/// Gives this process the ID `id`, before it opens a window or writes its jump list. Logged when Windows refuses: the windows then go by the exe again.
 pub fn set_for_process(id: &str) {
     let name = id;
     let id = wide(id);
@@ -103,8 +100,7 @@ pub fn set_for_process(id: &str) {
 /// The steps of the taskbar identity already logged in this run, with their outcome.
 static STEPS_LOGGED: arke_core::once::Seen = arke_core::once::Seen::new();
 
-/// What [`note_step`] says about a step: the case (the step with its outcome, so each outcome is
-/// logged once) and the line.
+/// What [`note_step`] says about a step: the case (the step with its outcome, so each outcome is logged once) and the line.
 fn step_line(step: &str, result: &windows::core::Result<()>) -> (String, String) {
     match result {
         Ok(()) => (format!("{step} ok"), format!("taskbar: {step} set")),
@@ -118,8 +114,7 @@ fn step_line(step: &str, result: &windows::core::Result<()>) -> (String, String)
     }
 }
 
-/// Logs how a step of the taskbar identity went, once per run for each outcome: there is a
-/// window each time, and a failure repeats for every one of them.
+/// Logs how a step of the taskbar identity went, once per run for each outcome: there is a window each time, and a failure repeats for every one of them.
 fn note_step(step: &str, result: &windows::core::Result<()>) {
     let (case, line) = step_line(step, result);
     if STEPS_LOGGED.first(&case) {
@@ -127,8 +122,7 @@ fn note_step(step: &str, result: &windows::core::Result<()>) {
     }
 }
 
-/// Gives the shortcut `link` (before it is saved) the ID `id`, so that pinned from the Start
-/// menu it shares the taskbar button of the windows.
+/// Gives the shortcut `link` (before it is saved) the ID `id`, so that pinned from the Start menu it shares the taskbar button of the windows.
 pub fn set_for_link(link: &IShellLinkW, id: &str) -> windows::core::Result<()> {
     use windows::core::Interface as _;
     let store: IPropertyStore = link.cast()?;
@@ -173,8 +167,7 @@ pub fn label_window(window: WindowRef, id: &str, exe: &Path) {
         let Some(value) = crate::windows::jumplist::string_variant(&text) else {
             continue;
         };
-        // SAFETY: a COM call on the window's store; key and value outlive it. The store keeps a
-        // copy of the value, which is freed when it drops.
+        // SAFETY: a COM call on the window's store; key and value outlive it. The store keeps a copy of the value, which is freed when it drops.
         let result = unsafe { store.SetValue(key, &raw const value) };
         if let Err(err) = &result {
             log::debug!("window {hwnd:#x} keeps no taskbar property: {err}");
@@ -189,8 +182,7 @@ pub fn label_window(window: WindowRef, id: &str, exe: &Path) {
 
 /// Gives the notification area icon's window `hwnd` the ID Arke's name: Windows says a notification
 /// is from the program with the ID, by its Start menu shortcut, and shows the ID itself where there
-/// is none, as for a portable copy ("Koimsurai.Arke.8a9d…"). Taken off by [`forget_window`]. UI
-/// thread.
+/// is none, as for a portable copy ("Koimsurai.Arke.8a9d…"). Taken off by [`forget_window`]. UI thread.
 pub(crate) fn name_notifier(hwnd: isize) {
     if LABELED.lock().contains(&hwnd) {
         return;
@@ -246,8 +238,7 @@ pub fn pin_folders(appdata: &Path) -> [PathBuf; 2] {
 /// How deep [`shortcuts_in`] looks into subfolders: Windows puts one folder per program.
 const PIN_DEPTH: usize = 2;
 
-/// The `.lnk` files in `folder`, and with `deep` in its subfolders too (two levels). A folder that
-/// isn't there, or can't be read, has none.
+/// The `.lnk` files in `folder`, and with `deep` in its subfolders too (two levels). A folder that isn't there, or can't be read, has none.
 pub fn shortcuts_in(folder: &Path, deep: bool) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut pending = vec![(folder.to_path_buf(), 0usize)];
@@ -281,8 +272,7 @@ fn is_lnk(path: &Path) -> bool {
 }
 
 /// Whether a shortcut whose target is `target` starts the exe `exe`: the same path however it is
-/// spelled (case, `/`, `\\?\`). An empty target (a shortcut to something that isn't a file) never
-/// is.
+/// spelled (case, `/`, `\\?\`). An empty target (a shortcut to something that isn't a file) never is.
 pub fn starts_exe(target: &Path, exe: &Path) -> bool {
     !target.as_os_str().is_empty() && arke_core::path::same(target, exe)
 }
@@ -299,8 +289,7 @@ pub struct ShortcutsUpdated {
 /// Gives each of `shortcuts` that starts the exe `exe` the ID `id`, when it doesn't carry it yet,
 /// and saves it. Arguments that `process_flags` says are only the flags of one of Arke's own
 /// processes (`--background`: what a pin of a window took along before the ID) go too, as such a
-/// pin started Arke with no window. Any other shortcut is only read. Background thread;
-/// initializes COM.
+/// pin started Arke with no window. Any other shortcut is only read. Background thread; initializes COM.
 pub fn update_shortcuts(
     shortcuts: &[PathBuf],
     exe: &Path,
@@ -322,8 +311,7 @@ pub fn update_shortcuts(
     Ok(done)
 }
 
-/// [`update_shortcuts`] for one shortcut: whether it was changed. COM must be initialized on this
-/// thread.
+/// [`update_shortcuts`] for one shortcut: whether it was changed. COM must be initialized on this thread.
 fn update_shortcut(
     path: &Path,
     exe: &Path,
@@ -335,19 +323,16 @@ fn update_shortcut(
     };
     use windows::Win32::UI::Shell::ShellLink;
     use windows::core::Interface as _;
-    // SAFETY: COM is initialized on this thread (the caller's word). ShellLink is a built-in
-    // Windows component, not a third-party extension.
+    // SAFETY: COM is initialized on this thread (the caller's word). ShellLink is a built-in Windows component, not a third-party extension.
     let link: IShellLinkW = unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER) }?;
     let file: IPersistFile = link.cast()?;
     let path_w = wide(path.as_os_str());
-    // Read only: the file is written below only if it is Arke's.
-    // SAFETY: a COM call on the link; path_w is NUL-terminated and outlives it.
+    // Read only: the file is written below only if it is Arke's. SAFETY: a COM call on the link; path_w is NUL-terminated and outlives it.
     unsafe { file.Load(PCWSTR(path_w.as_ptr()), STGM_READ) }?;
     if !target_of(&link).is_some_and(|target| starts_exe(&target, exe)) {
         return Ok(false);
     }
-    // Arke's: loaded again to write, since a shortcut loaded to read keeps its properties
-    // read-only (setting the ID failed with STG_E_ACCESSDENIED).
+    // Arke's: loaded again to write, since a shortcut loaded to read keeps its properties read-only (setting the ID failed with STG_E_ACCESSDENIED).
     // SAFETY: as above.
     unsafe { file.Load(PCWSTR(path_w.as_ptr()), STGM_READWRITE) }?;
     let store: IPropertyStore = link.cast()?;
@@ -387,8 +372,7 @@ fn arguments_of(link: &IShellLinkW) -> String {
 /// The file a shortcut starts, `None` when it starts no file (a shell item, a URL).
 fn target_of(link: &IShellLinkW) -> Option<PathBuf> {
     let mut buf = vec![0u16; 32_768];
-    // Flags 0: the long path, environment variables expanded.
-    // SAFETY: a COM call on the link; the buffer is writable for its whole length, and no find
+    // Flags 0: the long path, environment variables expanded. SAFETY: a COM call on the link; the buffer is writable for its whole length, and no find
     // data is asked for.
     unsafe { link.GetPath(&mut buf, std::ptr::null_mut(), 0) }.ok()?;
     let len = buf.iter().position(|&c| c == 0)?;
@@ -397,8 +381,7 @@ fn target_of(link: &IShellLinkW) -> Option<PathBuf> {
 
 /// Tells the shell the shortcuts in `updated` changed, so the taskbar reads them again: each one
 /// (`SHCNE_UPDATEITEM`), then, when there were any, that associations changed
-/// (`SHCNE_ASSOCCHANGED`), what Chromium sends after it rewrites shortcuts. That happens once per
-/// ID at most. Background thread.
+/// (`SHCNE_ASSOCCHANGED`), what Chromium sends after it rewrites shortcuts. That happens once per ID at most. Background thread.
 pub fn announce(updated: &[PathBuf]) {
     use windows::Win32::UI::Shell::{SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNotify};
     if updated.is_empty() {

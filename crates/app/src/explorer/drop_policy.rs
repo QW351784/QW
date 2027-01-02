@@ -79,12 +79,10 @@
 //! files from another program, virtual files and shell drops. A folder doesn't take a drop into
 //! the folder the items are in already, or into one of the dragged folders ([`Dest::useful`]), and
 //! one in an archive that can't be changed takes none. A zip's own icon takes them as the folder
-//! it is (#1490), also among the favorites ([`Role::FavoriteZip`]).
-//! With Alt or the right button, the folder the items are in already ([`Dest::here`]) asks
+//! it is (#1490), also among the favorites ([`Role::FavoriteZip`]). With Alt or the right button, the folder the items are in already ([`Dest::here`]) asks
 //! with a copy first and shortcuts, and no move, as File Explorer's right drag offers "Copy
 //! here" and "Create shortcuts here" there (#667). Ctrl alone there makes a copy beside the items
-//! ("a - Copy.txt", which Windows names), as File Explorer's Ctrl drag does; Shift and
-//! Ctrl+Shift do nothing there.
+//! ("a - Copy.txt", which Windows names), as File Explorer's Ctrl drag does; Shift and Ctrl+Shift do nothing there.
 //!
 //! # The Recycle Bin
 //!
@@ -192,8 +190,7 @@
 //!
 //! # Where nothing takes the drop
 //!
-//! `accepts` is false, nothing is highlighted, and the cursor shows no drop
-//! ([`DropDecision::ole_effect`] is `None`). The card says to drag onto a folder.
+//! `accepts` is false, nothing is highlighted, and the cursor shows no drop ([`DropDecision::ole_effect`] is `None`). The card says to drag onto a folder.
 //!
 //! # Feedback
 //!
@@ -235,12 +232,10 @@ pub(crate) enum Source {
     /// Files another program has that aren't on disk yet (an Outlook attachment, a browser image,
     /// a zip folder): read from it while the drop is handled, so they can only be copied.
     Virtual,
-    /// A drag from another program that lists files but names none (#553): the drop goes to the
-    /// folder's own drop target in the shell.
+    /// A drag from another program that lists files but names none (#553): the drop goes to the folder's own drop target in the shell.
     Shell,
     /// Items dragged out of the Recycle Bin page. They can only be moved out of the bin (restored
-    /// where they are let go), as in File Explorer: there is no copy and no shortcut, and the
-    /// keys and the button change nothing.
+    /// where they are let go), as in File Explorer: there is no copy and no shortcut, and the keys and the button change nothing.
     Recycled,
     /// A favorite dragged from the sidebar. Never a file drag.
     Favorite,
@@ -262,11 +257,9 @@ pub(crate) enum Folders {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Payload<'a> {
     pub(crate) folders: Folders,
-    /// Files another program extracted to the temp folder for this drop, which Arke holds: they
-    /// are gone from where they were once the drop returns.
+    /// Files another program extracted to the temp folder for this drop, which Arke holds: they are gone from where they were once the drop returns.
     pub(crate) in_temp: bool,
-    /// The volume every dragged item is on (a drive or share root, lowercased; a server's or a
-    /// phone's origin). `None` when they are on several or it isn't known.
+    /// The volume every dragged item is on (a drive or share root, lowercased; a server's or a phone's origin). `None` when they are on several or it isn't known.
     pub(crate) volume: Option<&'a str>,
 }
 
@@ -327,8 +320,7 @@ impl Allowed {
 pub(crate) enum Target {
     /// A place that shows a folder; [`DropInput::dest`] says which.
     Folder(Role),
-    /// A program, a batch script or a shortcut to a file in the list (a row or a tile), which
-    /// opens files dropped on it; [`DropInput::dest`] is it.
+    /// A program, a batch script or a shortcut to a file in the list (a row or a tile), which opens files dropped on it; [`DropInput::dest`] is it.
     Program,
     /// A shortcut that isn't read yet: it may lead to a folder or to a file.
     UnreadShortcut,
@@ -338,8 +330,7 @@ pub(crate) enum Target {
     RecycleBin,
     /// The shelf: its sidebar row or the rail's Shelf button.
     Shelf,
-    /// Where folders are added to the favorites and nothing else: a gap between favorites, the
-    /// Favorites heading, the "Add to favorites" slot.
+    /// Where folders are added to the favorites and nothing else: a gap between favorites, the Favorites heading, the "Add to favorites" slot.
     FavoritesGap,
     /// A Back button.
     Back,
@@ -385,8 +376,7 @@ pub(crate) enum Role {
     HomeCard,
 }
 
-/// Which part of the place the pointer is in. Only favorites and the Recycle Bin row have edges;
-/// elsewhere it is always [`Zone::Middle`].
+/// Which part of the place the pointer is in. Only favorites and the Recycle Bin row have edges; elsewhere it is always [`Zone::Middle`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Zone {
     Middle,
@@ -407,8 +397,7 @@ pub(crate) enum DestKind {
     Remote,
     /// On a phone or other portable device.
     Phone,
-    /// On a device where it said nothing can go: a read-only storage (an iPhone, a camera, a
-    /// locked card), or its top, which holds only its storages (#737).
+    /// On a device where it said nothing can go: a read-only storage (an iPhone, a camera, a locked card), or its top, which holds only its storages (#737).
     FixedPhone,
     /// In a zip, the top of one included.
     Archive,
@@ -417,8 +406,7 @@ pub(crate) enum DestKind {
 }
 
 impl DestKind {
-    /// Windows' shell has the folder: shortcuts can be made in it, and it has a drop target of
-    /// its own for shell drops.
+    /// Windows' shell has the folder: shortcuts can be made in it, and it has a drop target of its own for shell drops.
     const fn in_shell(self) -> bool {
         matches!(self, Self::Local | Self::Unc)
     }
@@ -430,11 +418,9 @@ pub(crate) struct Dest<'a> {
     pub(crate) kind: DestKind,
     /// Its volume, as [`Payload::volume`].
     pub(crate) volume: Option<&'a str>,
-    /// False when the dragged items are in this folder already, or it is one of them or inside
-    /// one: such a drop does nothing.
+    /// False when the dragged items are in this folder already, or it is one of them or inside one: such a drop does nothing.
     pub(crate) useful: bool,
-    /// The dragged items are all in this folder already: a move does nothing, but the menu (Alt,
-    /// the right button) can still copy them or make shortcuts here.
+    /// The dragged items are all in this folder already: a move does nothing, but the menu (Alt, the right button) can still copy them or make shortcuts here.
     pub(crate) here: bool,
 }
 
@@ -461,8 +447,7 @@ impl From<gpui::Modifiers> for Keys {
 pub(crate) enum Button {
     Left,
     Right,
-    /// A finger, after a press and hold. Can't be handed to Windows: its drag loop reads the
-    /// mouse button, which a finger doesn't hold.
+    /// A finger, after a press and hold. Can't be handed to Windows: its drag loop reads the mouse button, which a finger doesn't hold.
     Touch,
 }
 
@@ -683,8 +668,7 @@ pub(crate) struct Spring {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct DropDecision {
     pub(crate) op: Op,
-    /// The place takes the drag (`can_drop`). False where letting go does nothing, and where a
-    /// favorite would leave the favorites.
+    /// The place takes the drag (`can_drop`). False where letting go does nothing, and where a favorite would leave the favorites.
     pub(crate) accepts: bool,
     /// What the cursor shows for a drag from another program; `None` shows no drop.
     pub(crate) ole_effect: Option<DropEffect>,
@@ -697,8 +681,7 @@ pub(crate) struct DropDecision {
 }
 
 impl DropDecision {
-    /// The keys hint's locale key, where the keys matter: the Recycle Bin's keys (Shift deletes
-    /// permanently, Alt chooses) or a folder's (Ctrl, Shift, Alt).
+    /// The keys hint's locale key, where the keys matter: the Recycle Bin's keys (Shift deletes permanently, Alt chooses) or a folder's (Ctrl, Shift, Alt).
     pub(crate) const fn keys_hint(&self) -> Option<&'static str> {
         if !self.keys_matter {
             return None;
@@ -744,8 +727,7 @@ pub(crate) fn decide(input: &DropInput<'_>) -> DropDecision {
 }
 
 /// Items of the Recycle Bin let go on a folder: moved out of the bin, restoring them there. The
-/// keys and the button don't matter (there is no copy or shortcut to choose, and no menu); a
-/// server or a phone can't take them.
+/// keys and the button don't matter (there is no copy or shortcut to choose, and no menu); a server or a phone can't take them.
 fn restore_into(input: &DropInput<'_>, role: Role) -> DropDecision {
     let spring = folder_spring(role);
     let takes = input
@@ -988,8 +970,7 @@ fn open_with(input: &DropInput<'_>) -> DropDecision {
     }
 }
 
-/// Files let go on a shortcut that isn't read yet: the drop waits for where it leads, unless it has
-/// to be handed on before it returns.
+/// Files let go on a shortcut that isn't read yet: the drop waits for where it leads, unless it has to be handed on before it returns.
 fn wait_for_shortcut(input: &DropInput<'_>) -> DropDecision {
     let can_wait = match input.source {
         Source::Files | Source::Shelf | Source::Virtual | Source::Recycled => true,
@@ -1059,8 +1040,7 @@ fn shelf(input: &DropInput<'_>) -> DropDecision {
     if !matches!(input.source, Source::Files | Source::External) {
         return refused(Some(Label::NoTarget), None);
     }
-    // The shelf holds references: what the cursor shows is a shortcut, or a copy if the program
-    // doesn't allow one.
+    // The shelf holds references: what the cursor shows is a shortcut, or a copy if the program doesn't allow one.
     let Some(shown) = input.allowed.pick(Transfer::Link) else {
         return refused(Some(Label::NoTarget), None);
     };
@@ -1228,8 +1208,7 @@ mod tests {
         links: true,
     };
 
-    /// A plain left drag of `source` over `target`, of items that aren't all folders, all on C:,
-    /// into a local folder on C: that can take them.
+    /// A plain left drag of `source` over `target`, of items that aren't all folders, all on C:, into a local folder on C: that can take them.
     fn drag(source: Source, target: Target) -> DropInput<'static> {
         DropInput {
             source,
@@ -2494,8 +2473,7 @@ mod tests {
     }
 
     /// The menu's first item is what the same drop does with no key held; on the Recycle Bin,
-    /// with Shift still held (without Alt and the right button). In the folder the items are in
-    /// already, where that drop does nothing, a copy.
+    /// with Shift still held (without Alt and the right button). In the folder the items are in already, where that drop does nothing, a copy.
     #[test]
     fn the_menu_offers_the_plain_drop_first() {
         for (name, input, _) in table() {
@@ -2541,8 +2519,7 @@ mod tests {
         assert!(!Offers::Transfers(Allowed::COPY).has(Choice::Transfer(Transfer::Link)));
     }
 
-    /// Every place that shows a folder takes every drag of files the same way, highlighted the
-    /// same whatever the drag came from.
+    /// Every place that shows a folder takes every drag of files the same way, highlighted the same whatever the drag came from.
     #[test]
     fn every_folder_takes_the_same_drags() {
         let roles = [

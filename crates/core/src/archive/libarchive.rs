@@ -7,8 +7,7 @@
 //!
 //! Only the reading side is used, and entries are written by the shared code in `archive.rs`, so
 //! libarchive never touches the destination. Compression filters are enabled one by one instead
-//! of `archive_read_support_filter_all`, which would also allow filters that run external
-//! programs (lrzip, lzop, grzip) found on `PATH`.
+//! of `archive_read_support_filter_all`, which would also allow filters that run external programs (lrzip, lzop, grzip) found on `PATH`.
 
 use super::contents::{Each, Found, FoundKind};
 use super::{
@@ -65,8 +64,7 @@ macro_rules! api {
         impl Api {
             fn load() -> Option<Self> {
                 // SAFETY: plain DLL load restricted to System32 (no current-directory or PATH
-                // search, so no planted copy). The module is never freed: the function pointers
-                // below live for the rest of the process.
+                // search, so no planted copy). The module is never freed: the function pointers below live for the rest of the process.
                 let module = unsafe {
                     LoadLibraryExW(w!("archiveint.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32)
                 }
@@ -77,8 +75,7 @@ macro_rules! api {
                         let proc = unsafe {
                             GetProcAddress(module, PCSTR(concat!($symbol, "\0").as_ptr()))
                         }?;
-                        // SAFETY: the signature is the one in libarchive's public archive.h /
-                        // archive_entry.h (3.x, a stable C ABI; x64 and ARM64 each have one C
+                        // SAFETY: the signature is the one in libarchive's public archive.h / archive_entry.h (3.x, a stable C ABI; x64 and ARM64 each have one C
                         // calling convention, so `extern "C"` matches the DLL on both).
                         unsafe {
                             std::mem::transmute::<
@@ -162,14 +159,12 @@ struct Reader<'a> {
 
 impl Drop for Reader<'_> {
     fn drop(&mut self) {
-        // Its status is ignored: the handle is gone either way, and nothing is left to do.
-        // SAFETY: `raw` came from archive_read_new and is freed exactly once, here.
+        // Its status is ignored: the handle is gone either way, and nothing is left to do. SAFETY: `raw` came from archive_read_new and is freed exactly once, here.
         unsafe { (self.api.read_free)(self.raw) };
     }
 }
 
-/// libarchive wants Windows paths as NUL-terminated UTF-16; long paths need the `\\?\` form
-/// because it calls CreateFileW directly.
+/// libarchive wants Windows paths as NUL-terminated UTF-16; long paths need the `\\?\` form because it calls CreateFileW directly.
 fn wide_path(path: &Path) -> Vec<u16> {
     let raw: Vec<u16> = path.as_os_str().encode_wide().collect();
     let long = raw.len() >= 240;
@@ -223,8 +218,7 @@ impl<'a> Reader<'a> {
         for support in enable {
             // SAFETY: `raw` is a fresh, unopened read handle.
             let status = unsafe { support(raw) };
-            // ARCHIVE_WARN means "built without the library, will run an external program
-            // instead"; refuse rather than run whatever `xz` is on PATH.
+            // ARCHIVE_WARN means "built without the library, will run an external program instead"; refuse rather than run whatever `xz` is on PATH.
             if status != ARCHIVE_OK {
                 return Err(ArchiveError::SystemUnsupported {
                     format: kind.label(),
@@ -235,8 +229,7 @@ impl<'a> Reader<'a> {
         let wide: Vec<Vec<u16>> = volumes.iter().map(|p| wide_path(p)).collect();
         let mut names: Vec<*const u16> = wide.iter().map(Vec::as_ptr).collect();
         names.push(std::ptr::null());
-        // SAFETY: `names` is a NULL-terminated array of NUL-terminated UTF-16 strings that
-        // outlives the call; libarchive copies the names while opening.
+        // SAFETY: `names` is a NULL-terminated array of NUL-terminated UTF-16 strings that outlives the call; libarchive copies the names while opening.
         let status = unsafe { (api.open_filenames_w)(raw, names.as_ptr(), BLOCK_SIZE) };
         if status != ARCHIVE_OK && status != ARCHIVE_WARN {
             reader.fatal |= status == ARCHIVE_FATAL;
@@ -292,14 +285,12 @@ impl<'a> Reader<'a> {
         self.update_position();
         match status {
             ARCHIVE_EOF => return Ok(None),
-            // A warning (e.g. a name that doesn't fit the ANSI code page) still gives a usable
-            // entry; the wide name below is unaffected.
+            // A warning (e.g. a name that doesn't fit the ANSI code page) still gives a usable entry; the wide name below is unaffected.
             ARCHIVE_OK | ARCHIVE_WARN if !entry.is_null() => {}
             // Failing on the first header means the format wasn't recognized after all.
             status => return Err(self.classify(kind, status, !self.started)),
         }
-        // SAFETY: `entry` is valid until the next next_header call, and every string it returns
-        // is NUL-terminated and copied out before then.
+        // SAFETY: `entry` is valid until the next next_header call, and every string it returns is NUL-terminated and copied out before then.
         Ok(Some(unsafe { self.header(entry) }))
     }
 
@@ -313,9 +304,7 @@ impl<'a> Reader<'a> {
         // strings libarchive returns for it are NUL-terminated and owned by the entry.
         let wide = unsafe { (api.entry_pathname_w)(entry) };
         let name = if wide.is_null() {
-            // No Unicode form: libarchive's bytes are in the ANSI code page, which
-            // safe_relative_path decodes with the legacy decoder.
-            // SAFETY: as above.
+            // No Unicode form: libarchive's bytes are in the ANSI code page, which safe_relative_path decodes with the legacy decoder. SAFETY: as above.
             let narrow = unsafe { (api.entry_pathname)(entry) };
             if narrow.is_null() {
                 Vec::new()
@@ -425,8 +414,7 @@ pub(super) fn size(kind: ArchiveKind, path: &Path) -> u64 {
         .sum()
 }
 
-/// Lists entries, stopping at item `max` (a solid RAR has to decode to skip, so the rest is not
-/// read just for totals).
+/// Lists entries, stopping at item `max` (a solid RAR has to decode to skip, so the rest is not read just for totals).
 pub(super) fn list(
     api: &'static Api,
     kind: ArchiveKind,

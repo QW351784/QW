@@ -20,16 +20,14 @@ const PROGRESS_EVERY: Duration = Duration::from_millis(120);
 pub(super) struct Fast<'a> {
     /// The search index, when it follows the folder's drive live: one pass in memory.
     pub(super) index: Option<&'a arke_core::index_service::IndexService>,
-    /// The index service, which reads a drive's whole file table ($MFT) in seconds, as WizTree
-    /// does (admin rights, which it has as a service).
+    /// The index service, which reads a drive's whole file table ($MFT) in seconds, as WizTree does (admin rights, which it has as a service).
     pub(super) table: Option<&'a dyn arke_core::journal::Journal>,
     /// How long that took before, per drive (`C:\`), with what this window has learned since.
     pub(super) table_times:
         &'a parking_lot::Mutex<std::collections::BTreeMap<String, crate::settings::TableTime>>,
     /// The profiles the service lists without contents (for the index and the file table).
     pub(super) profiles: Option<&'a dirsize::Profiles>,
-    /// Whether a drive is a spinning disk (`platform::sys::drive_seeks`), where two reads at once slow each
-    /// other down.
+    /// Whether a drive is a spinning disk (`platform::sys::drive_seeks`), where two reads at once slow each other down.
     pub(super) seeks: fn(&Path) -> bool,
 }
 
@@ -41,8 +39,7 @@ pub(super) fn table_reader() -> Option<Arc<dyn arke_core::journal::Journal>> {
     Some(Arc::new(crate::platform::sys::SearchServiceJournal::new()))
 }
 
-/// Whose profile folders the index service lists without contents. None in tests, which don't
-/// depend on the machine's profiles.
+/// Whose profile folders the index service lists without contents. None in tests, which don't depend on the machine's profiles.
 pub(super) fn service_profiles() -> Option<dirsize::Profiles> {
     if cfg!(test) {
         return None;
@@ -53,8 +50,7 @@ pub(super) fn service_profiles() -> Option<dirsize::Profiles> {
 /// Whether the drive's file table can count `dir`: not inside a folder its listing doesn't go
 /// into (hidden system folders such as `C:\Windows\Installer`, the recycle bin), through a link
 /// (a junction, a mount point: not in the listing) or in another user's profile. Otherwise the
-/// table is neither asked (a whole read for nothing) nor handed over to. A stat per folder on the
-/// way, only when the table would start.
+/// table is neither asked (a whole read for nothing) nor handed over to. A stat per folder on the way, only when the table would start.
 fn table_can_count(
     fs: &dyn arke_core::fs::Fs,
     root: &Path,
@@ -196,8 +192,7 @@ fn count_folder_by(
         result
     };
     // The drive itself (the table has everything), or a spinning disk: there the table is one
-    // sweep over the drive, a walk seeks for every folder, and the two at once slow each other
-    // down. The table alone, a walk only when it can't count it.
+    // sweep over the drive, a walk seeks for every folder, and the two at once slow each other down. The table alone, a walk only when it can't count it.
     if dir == root || ((fast.seeks)(&root) && table_can_count(fs, &root, dir, profiles)) {
         let how = Cell::new("file table");
         let space = table_else_walk(
@@ -381,8 +376,7 @@ mod count_folder_tests {
     use std::collections::BTreeMap;
     use std::time::Duration;
 
-    /// A file table that takes `wait` before its first batch, asking the sink meanwhile whether
-    /// to go on, as the service's client does.
+    /// A file table that takes `wait` before its first batch, asking the sink meanwhile whether to go on, as the service's client does.
     struct Slow {
         inner: Arc<FakeJournal>,
         wait: Duration,
@@ -413,8 +407,7 @@ mod count_folder_tests {
     }
 
     /// C:\w holds a.txt (100 bytes) and an empty folder; the file table also has big.bin (a
-    /// million), so a count tells which way it was made. C:\x is on the disk but not in the
-    /// table.
+    /// million), so a count tells which way it was made. C:\x is on the disk but not in the table.
     fn setup() -> (Arc<FakeFs>, Arc<FakeJournal>) {
         let fs = FakeFs::new();
         fs.insert_dir(
@@ -568,8 +561,7 @@ mod count_folder_tests {
     }
 
     /// Not known yet: the table starts with the walk. The walk is done first: its count shows at
-    /// once (the table stops instead of being waited for), and the table is known to take at
-    /// least that long.
+    /// once (the table stops instead of being waited for), and the table is known to take at least that long.
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows drive letters")]
     fn the_walk_does_not_wait_for_the_table_it_beat() {
@@ -593,8 +585,7 @@ mod count_folder_tests {
     }
 
     /// A read stopped because the walk was done first tells that the table isn't worth starting
-    /// before the walk's whole time, not just the part the table ran: the next count of the same
-    /// folder doesn't start it again.
+    /// before the walk's whole time, not just the part the table ran: the next count of the same folder doesn't start it again.
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows drive letters")]
     fn a_stopped_read_learns_the_whole_walk() {
@@ -614,8 +605,7 @@ mod count_folder_tests {
         );
     }
 
-    /// What one folder teaches is used by the next in the same window: the times the window
-    /// counts with have the drive's time as soon as it is read.
+    /// What one folder teaches is used by the next in the same window: the times the window counts with have the drive's time as soon as it is read.
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows drive letters")]
     fn folders_in_one_window_share_what_they_learn() {
@@ -629,8 +619,7 @@ mod count_folder_tests {
         );
     }
 
-    /// On a spinning disk the table goes first and hasn't the folder: it is walked, each folder
-    /// listed once, and the read still tells how long the table takes.
+    /// On a spinning disk the table goes first and hasn't the folder: it is walked, each folder listed once, and the read still tells how long the table takes.
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows drive letters")]
     fn a_walk_handed_over_for_nothing_goes_on() {
@@ -645,8 +634,7 @@ mod count_folder_tests {
         );
     }
 
-    /// A folder the table can't count (inside a hidden system folder, through a junction) is
-    /// only walked: the table is never read for it.
+    /// A folder the table can't count (inside a hidden system folder, through a junction) is only walked: the table is never read for it.
     #[test]
     fn folders_the_table_cannot_count_are_only_walked() {
         let (fs, journal) = setup();
@@ -690,8 +678,7 @@ mod count_folder_tests {
         assert!(learned.is_empty());
     }
 
-    /// On a spinning disk the table counts alone from the start, whatever is known about its
-    /// time: nothing is walked (a walk there seeks for every folder).
+    /// On a spinning disk the table counts alone from the start, whatever is known about its time: nothing is walked (a walk there seeks for every folder).
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows drive letters")]
     fn a_spinning_disk_counts_from_the_table() {
@@ -748,8 +735,7 @@ mod count_folder_tests {
         );
     }
 
-    /// Of a pile of messages only the last count and the last checksum percent are handled; the
-    /// rest stay, in order.
+    /// Of a pile of messages only the last count and the last checksum percent are handled; the rest stay, in order.
     #[test]
     fn a_pile_of_progress_is_handled_as_one() {
         let counted = |bytes, counting| Msg::Space(space_of(bytes), counting);

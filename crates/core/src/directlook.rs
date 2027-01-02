@@ -3,8 +3,7 @@
 //! (magic numbers) — no content parsing, no loading of the whole file.
 //!
 //! Archives are not previewed here (they open in the archive panel), executables and unknown
-//! binary data are refused, and files over [`MAX_PREVIEW_BYTES`] are refused so a huge file can
-//! never be pulled into memory by mistake.
+//! binary data are refused, and files over [`MAX_PREVIEW_BYTES`] are refused so a huge file can never be pulled into memory by mistake.
 
 use std::fs::File;
 use std::io::{self, Read};
@@ -163,8 +162,7 @@ const TEXT_EXT: &[&str] = &[
     "svg",
 ];
 
-/// Lowers the extension of `name` into a fixed buffer-free owned string; empty when there is
-/// none.
+/// Lowers the extension of `name` into a fixed buffer-free owned string; empty when there is none.
 fn extension(name: &str) -> String {
     let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
     match base.rsplit_once('.') {

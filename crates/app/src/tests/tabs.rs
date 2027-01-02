@@ -28,8 +28,7 @@ pub(super) fn split_to(
     cx.run_until_parked();
     let right_view = ws.update(cx, |ws, _| ws.pane_views()[1].clone());
     // The new side opens where the left one is: let it get there first. On a busy machine its
-    // listing thread was still running when the navigation below replaced it, so that folder
-    // never made it into the right side's history.
+    // listing thread was still running when the navigation below replaced it, so that folder never made it into the right side's history.
     wait_until(cx, &right_view, "the new side's first folder", |v| {
         v.model.as_ref().is_some_and(|m| m.complete)
     });
@@ -219,8 +218,7 @@ fn dragging_a_tab_onto_the_pin_zone_pins_it(cx: &mut TestAppContext) {
         "no pin zone without a drag"
     );
 
-    // Dragging c: the Tabs heading becomes the pin zone, and the tabs stay where they were;
-    // dropping there pins c at the top.
+    // Dragging c: the Tabs heading becomes the pin zone, and the tabs stay where they were; dropping there pins c at the top.
     let header = cx.debug_bounds("tabs-header").expect("the Tabs heading");
     let tab_a = cx.debug_bounds("tab-0").expect("tab a");
     start_tab_drag(cx, 2);
@@ -243,8 +241,7 @@ fn dragging_a_tab_onto_the_pin_zone_pins_it(cx: &mut TestAppContext) {
         "the zone goes away after the drop"
     );
 
-    // A pinned tab gets no pin zone; dragged onto the tab below the pinned group, it is unpinned
-    // there.
+    // A pinned tab gets no pin zone; dragged onto the tab below the pinned group, it is unpinned there.
     start_tab_drag(cx, 0);
     assert!(
         cx.debug_bounds("tab-pin-drop").is_none(),
@@ -354,8 +351,7 @@ fn workspaces_error(cx: &mut VisualTestContext) -> Option<String> {
         .next()
 }
 
-/// Types `name` over what the focused name box of the Workspaces panel holds (the suggested
-/// name, or a row's name being renamed) and presses Enter.
+/// Types `name` over what the focused name box of the Workspaces panel holds (the suggested name, or a row's name being renamed) and presses Enter.
 pub(super) fn save_workspace_as(cx: &mut VisualTestContext, name: &str) {
     cx.simulate_keystrokes("ctrl-a");
     cx.simulate_input(name);
@@ -364,8 +360,7 @@ pub(super) fn save_workspace_as(cx: &mut VisualTestContext, name: &str) {
 }
 
 /// Clicks a saved workspace's Update, Rename or Delete button (`ws-update-0`, `ws-rename-0`,
-/// `ws-delete-1`), which shows only while the pointer is over its row: the pointer goes there
-/// first.
+/// `ws-delete-1`), which shows only while the pointer is over its row: the pointer goes there first.
 pub(super) fn click_row_button(cx: &mut VisualTestContext, selector: &'static str) {
     use gpui::Modifiers;
     cx.run_until_parked();
@@ -388,8 +383,7 @@ pub(super) fn click_row_button(cx: &mut VisualTestContext, selector: &'static st
     cx.run_until_parked();
 }
 
-/// The saved workspace the window shows, as a screen reader hears it with the tabs ("Tabs,
-/// Work"); `None` when it shows none.
+/// The saved workspace the window shows, as a screen reader hears it with the tabs ("Tabs, Work"); `None` when it shows none.
 fn shown_workspace(cx: &mut VisualTestContext) -> Option<String> {
     screen::connect(cx);
     let tabs = t!("sidebar.tabs");
@@ -481,8 +475,7 @@ fn saved_workspaces_save_open_and_show_in_ctrl_t(cx: &mut TestAppContext) {
 }
 
 /// The saved workspace a window shows is named beside the tabs (#269): once the tabs are saved
-/// as one or one is opened, following a rename, and gone once its tabs are closed or it is
-/// deleted.
+/// as one or one is opened, following a rename, and gone once its tabs are closed or it is deleted.
 #[gpui::test]
 fn the_tabs_show_the_workspace_name(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -580,8 +573,7 @@ fn a_deleted_workspace_comes_back_with_undo(cx: &mut TestAppContext) {
     assert_eq!(names(cx), ["One", "Two", "Three"], "back in its place");
 }
 
-/// The workspace name comes back with the last session (#269): only on the tabs that came from
-/// it, and the next snapshot carries it again.
+/// The workspace name comes back with the last session (#269): only on the tabs that came from it, and the next snapshot carries it again.
 #[gpui::test]
 fn the_workspace_name_comes_back_with_the_session(cx: &mut TestAppContext) {
     use crate::settings::{Session, SessionTab, SessionWorkspace};
@@ -850,8 +842,7 @@ fn copies_to_the_other_pane_select_what_arrived(cx: &mut TestAppContext) {
     assert_eq!(left.update(cx, |e, _| selected_names(e)), ["b.txt"]);
 }
 
-/// The item menu offers "Copy to/Move to other pane" (Alt+C / Alt+M) only in a split tab, and
-/// they copy like the shortcuts do.
+/// The item menu offers "Copy to/Move to other pane" (Alt+C / Alt+M) only in a split tab, and they copy like the shortcuts do.
 #[gpui::test]
 fn item_menu_copies_to_the_other_pane_only_when_split(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -909,8 +900,7 @@ fn item_menu_copies_to_the_other_pane_only_when_split(cx: &mut TestAppContext) {
 }
 
 /// Unsplitting from the right side keeps the right side and closes the left one; splitting and
-/// unsplitting again and again leaves one tab (#796). Ctrl+Shift+T brings the closed side back
-/// as the tab before, in its on-screen order.
+/// unsplitting again and again leaves one tab (#796). Ctrl+Shift+T brings the closed side back as the tab before, in its on-screen order.
 #[gpui::test]
 fn unsplitting_from_the_right_keeps_the_left_side_first(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -960,8 +950,7 @@ fn previewing(v: &Explorer, cx: &App) -> Option<String> {
 }
 
 /// A split tab has one preview, at its right end, showing the active side's item: switching
-/// sides switches it over, and the side left behind drops its own copy. Unsplit, the pane draws
-/// its own preview again.
+/// sides switches it over, and the side left behind drops its own copy. Unsplit, the pane draws its own preview again.
 #[gpui::test]
 fn split_tab_shares_one_preview_that_follows_the_active_side(cx: &mut TestAppContext) {
     use gpui::px;
@@ -1224,8 +1213,7 @@ fn mouse_back_and_forward_work_anywhere_in_the_window(cx: &mut TestAppContext) {
 }
 
 /// #497: like File Explorer and browsers, the mouse back/forward buttons act on release. A press
-/// alone does nothing (held for any time), the release goes back once, and a release that went
-/// to another window (the press guard's cancel) doesn't.
+/// alone does nothing (held for any time), the release goes back once, and a release that went to another window (the press guard's cancel) doesn't.
 #[gpui::test]
 fn mouse_back_and_forward_act_on_release(cx: &mut TestAppContext) {
     use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, NavigationDirection};
@@ -1300,8 +1288,7 @@ fn mouse_back_and_forward_act_on_release(cx: &mut TestAppContext) {
 }
 
 /// #70: a two-finger swipe on a touchpad (sideways wheel messages in fractions of a notch) goes
-/// back or forward once per swipe; a mouse wheel tilted sideways (whole notches) and a short swipe
-/// don't, and neither does a swipe with the setting off.
+/// back or forward once per swipe; a mouse wheel tilted sideways (whole notches) and a short swipe don't, and neither does a swipe with the setting off.
 #[gpui::test]
 fn touchpad_swipes_go_back_and_forward(cx: &mut TestAppContext) {
     use gpui::{ScrollDelta, ScrollEvent, point, px};
@@ -1355,8 +1342,7 @@ fn touchpad_swipes_go_back_and_forward(cx: &mut TestAppContext) {
 }
 
 /// #1635: a precision touchpad's swipe comes through Direct Manipulation as pixels, between a
-/// start and an end: fingers right go back, left go forward, once per gesture. A short one
-/// doesn't count, nor one mostly down the list that drifts sideways.
+/// start and an end: fingers right go back, left go forward, once per gesture. A short one doesn't count, nor one mostly down the list that drifts sideways.
 #[gpui::test]
 fn precision_touchpad_swipes_go_back_and_forward(cx: &mut TestAppContext) {
     use gpui::{ScrollDelta, ScrollEvent, TouchPhase, point, px};
@@ -1373,8 +1359,7 @@ fn precision_touchpad_swipes_go_back_and_forward(cx: &mut TestAppContext) {
         cx.run_until_parked();
         view.update(cx, |e, _| e.display_path().map(Path::to_path_buf))
     };
-    // One gesture: a start, `count` steps of (x, y) pixels, an end, as the ARM test machine's
-    // touchpad sends them (steps of 30 to 70 px).
+    // One gesture: a start, `count` steps of (x, y) pixels, an end, as the ARM test machine's touchpad sends them (steps of 30 to 70 px).
     let gesture = |cx: &mut VisualTestContext, x: f32, y: f32, count: usize| {
         let event = |delta: (f32, f32), touch_phase| ScrollEvent {
             position: point(px(400.), px(300.)),
@@ -1407,16 +1392,14 @@ fn precision_touchpad_swipes_go_back_and_forward(cx: &mut TestAppContext) {
     );
 }
 
-/// Home where the tab starts, as when Arke takes File Explorer's Home over: nothing comes
-/// before it in the history.
+/// Home where the tab starts, as when Arke takes File Explorer's Home over: nothing comes before it in the history.
 fn start_on_home(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
     ws.update_in(cx, |ws, window, cx| {
         ws.show_taken_over(arke_core::takeover::Target::Home, Vec::new(), window, cx);
     });
 }
 
-/// Opens `path` from its card on Home, as a screen reader's click on the card does. The folder
-/// becomes the one favorite first, so Home has a card for it.
+/// Opens `path` from its card on Home, as a screen reader's click on the card does. The folder becomes the one favorite first, so Home has a card for it.
 fn open_from_home(cx: &mut VisualTestContext, path: &Path) {
     let folder = path.to_path_buf();
     cx.update(|_, cx| {
@@ -1477,8 +1460,7 @@ fn back_from_a_folder_opened_from_home_returns_to_home(cx: &mut TestAppContext) 
         "Home is where the tab started"
     );
 
-    // Home opened over a folder: back from the folder opened from it shows Home, and back
-    // again closes Home on the folder it was opened from.
+    // Home opened over a folder: back from the folder opened from it shows Home, and back again closes Home on the folder it was opened from.
     open_from_home(cx, &p(r"C:\work"));
     wait_until(cx, &view, "work", loaded(r"C:\work"));
     open_home(cx, false);
@@ -1805,8 +1787,7 @@ fn back_to_a_page_from_the_other_side_of_a_split_shows_it_there(cx: &mut TestApp
     );
 }
 
-/// Home opened in one side of a split tab takes only that side: the folder in the other side is
-/// still drawn beside it (#1031). It used to cover the whole tab.
+/// Home opened in one side of a split tab takes only that side: the folder in the other side is still drawn beside it (#1031). It used to cover the whole tab.
 #[gpui::test]
 fn home_in_a_split_tab_takes_only_its_side(cx: &mut TestAppContext) {
     let fs = folders(&[r"C:\a", r"C:\b"]);
@@ -1835,8 +1816,7 @@ fn home_in_a_split_tab_takes_only_its_side(cx: &mut TestAppContext) {
         "the folder drawn is the right side's: {list:?}"
     );
 
-    // Home from the other side opens there too: the Home the left side shows is in this tab
-    // already, so going to it did nothing (#1031).
+    // Home from the other side opens there too: the Home the left side shows is in this tab already, so going to it did nothing (#1031).
     right.update(cx, |_, cx| cx.emit(ExplorerEvent::Activated));
     cx.run_until_parked();
     open_home(cx, false);
@@ -1941,8 +1921,7 @@ fn within_the_current_tab_back_stays_in_the_tab(cx: &mut TestAppContext) {
     );
 }
 
-/// Folder keys on Home (#77): Home yields to the folder under it, in the same tab, and the key
-/// acts there.
+/// Folder keys on Home (#77): Home yields to the folder under it, in the same tab, and the key acts there.
 #[gpui::test]
 fn folder_keys_work_on_home(cx: &mut TestAppContext) {
     use crate::explorer::scope::Scope;
@@ -1980,8 +1959,7 @@ fn folder_keys_work_on_home(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(shown_page(cx), None);
 
-    // The other pages over a tab do the same. Settings opens in a tab of its own: Ctrl+K closes
-    // that tab and searches from the folder tab it was opened from.
+    // The other pages over a tab do the same. Settings opens in a tab of its own: Ctrl+K closes that tab and searches from the folder tab it was opened from.
     cx.simulate_keystrokes("escape");
     cx.dispatch_action(crate::workspace::OpenSettings);
     cx.run_until_parked();
@@ -2000,8 +1978,7 @@ fn folder_keys_work_on_home(cx: &mut TestAppContext) {
     shown.update(cx, |v, _| assert_eq!(v.scope(), Scope::Computer));
 }
 
-/// Enter on a folder found from the search box opens it with the cursor in the list, as a click
-/// does, not in the search box with its options open (#76).
+/// Enter on a folder found from the search box opens it with the cursor in the list, as a click does, not in the search box with its options open (#76).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn enter_on_a_found_folder_moves_to_the_list(cx: &mut TestAppContext) {
@@ -2068,8 +2045,7 @@ fn a_page_over_a_folder_does_not_mark_the_folder_in_the_sidebar(cx: &mut TestApp
         "the folder is marked again once nothing covers it"
     );
 
-    // Clicking the folder under a page in the sidebar shows it: the page gives way, the tab
-    // stays.
+    // Clicking the folder under a page in the sidebar shows it: the page gives way, the tab stays.
     for settings in [false, true] {
         if settings {
             cx.dispatch_action(crate::workspace::OpenSettings);
@@ -2091,8 +2067,7 @@ fn a_page_over_a_folder_does_not_mark_the_folder_in_the_sidebar(cx: &mut TestApp
     }
 }
 
-/// A page that opened its own tab (Settings) closes back to the tab it was opened from, not to
-/// whichever tab is next to it.
+/// A page that opened its own tab (Settings) closes back to the tab it was opened from, not to whichever tab is next to it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn closing_a_page_tab_returns_to_the_tab_it_came_from(cx: &mut TestAppContext) {
@@ -2123,8 +2098,7 @@ fn closing_a_page_tab_returns_to_the_tab_it_came_from(cx: &mut TestAppContext) {
 }
 
 /// #116: a window opened with no path after the settings were already read (a resident Arke, or
-/// the read finishing before the window listens for it) still goes where Startup says, without
-/// waiting for some later settings change to notice.
+/// the read finishing before the window listens for it) still goes where Startup says, without waiting for some later settings change to notice.
 #[gpui::test]
 fn a_new_window_follows_startup_when_settings_are_already_read(cx: &mut TestAppContext) {
     use crate::settings::{SettingsStore, StartLocation};
@@ -2209,8 +2183,7 @@ fn ctrl_b_collapses_the_sidebar(cx: &mut TestAppContext) {
 
 /// Ctrl+B gives the sidebar's column its new width at once, so the panes are laid out once, at
 /// their new size, and nothing waits on the motion. Collapsing, the full sidebar goes at once,
-/// leaving no ghost over the column and the content (#1046); expanding, it slides out from the
-/// column, already drawn where it takes clicks.
+/// leaving no ghost over the column and the content (#1046); expanding, it slides out from the column, already drawn where it takes clicks.
 #[gpui::test]
 fn ctrl_b_slides_the_sidebar(cx: &mut TestAppContext) {
     crate::motion::force_for_test(true);
@@ -2306,8 +2279,7 @@ fn the_collapsed_sidebar_has_pins_and_drives(cx: &mut TestAppContext) {
     wait_until(cx, &view, "work", loaded(r"C:\work"));
 
     // #323: the hidden sections leave the column too. Home takes its button, Favorites the
-    // tiles and the pinned folders (#463), This PC the drives; the Shelf and the Recycle Bin,
-    // sections of their own (#1026), stay.
+    // tiles and the pinned folders (#463), This PC the drives; the Shelf and the Recycle Bin, sections of their own (#1026), stay.
     let [_, bin, kept_shelf, letter] = wanted[..] else {
         unreachable!()
     };
@@ -2347,8 +2319,7 @@ fn the_collapsed_sidebar_has_pins_and_drives(cx: &mut TestAppContext) {
 
 /// #122: resting the pointer at the window's left edge, beside the collapsed column's buttons,
 /// opens the full sidebar over the content; it closes once the pointer moves past it, and a pass
-/// straight across opens nothing. Resting on the buttons themselves opens nothing (#1154). Right
-/// click turns it off.
+/// straight across opens nothing. Resting on the buttons themselves opens nothing (#1154). Right click turns it off.
 #[gpui::test]
 fn the_collapsed_sidebar_opens_while_the_pointer_rests_at_the_edge(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -2448,8 +2419,7 @@ fn the_collapsed_sidebar_opens_while_the_pointer_rests_at_the_edge(cx: &mut Test
 }
 
 /// #841: the pointer leaving the window (to the left, with no move over the content) closes the
-/// sidebar opened over the collapsed one, after the same moment as moving past its edge; coming
-/// back in before then keeps it.
+/// sidebar opened over the collapsed one, after the same moment as moving past its edge; coming back in before then keeps it.
 #[gpui::test]
 fn the_open_collapsed_sidebar_closes_when_the_pointer_leaves_the_window(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -2575,8 +2545,7 @@ fn tab_shown(cx: &mut VisualTestContext, ix: usize) -> bool {
         .is_some_and(|b| b.top() >= list.top() && b.bottom() <= list.bottom() + gpui::px(1.))
 }
 
-/// Many tabs don't squeeze the places (This PC, drives) above them: the tab list gives way
-/// first and scrolls.
+/// Many tabs don't squeeze the places (This PC, drives) above them: the tab list gives way first and scrolls.
 #[gpui::test]
 fn many_tabs_leave_the_places_alone(cx: &mut TestAppContext) {
     let (ws, cx) = sidebar_with_tabs(cx, 20, 1000.);
@@ -2586,8 +2555,7 @@ fn many_tabs_leave_the_places_alone(cx: &mut TestAppContext) {
     assert!(!tab_shown(cx, 19), "the rest scroll");
 }
 
-/// A short window: the tabs give way first, down to a stack of them with the active one on top
-/// (#318), so the places keep as much of their room as they can.
+/// A short window: the tabs give way first, down to a stack of them with the active one on top (#318), so the places keep as much of their room as they can.
 #[gpui::test]
 fn a_short_window_stacks_the_tabs_before_the_places_shrink(cx: &mut TestAppContext) {
     let (ws, cx) = sidebar_with_tabs(cx, 20, 520.);
@@ -2648,8 +2616,7 @@ fn the_strip_under_few_tabs_keeps_its_least_height(cx: &mut TestAppContext) {
 }
 
 /// A folder whose name alone is wider than the path bar (a narrow, not maximized window):
-/// the name truncates inside the bar instead of running over the title bar next to it, with
-/// tabs on the left or on top.
+/// the name truncates inside the bar instead of running over the title bar next to it, with tabs on the left or on top.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_very_long_folder_name_stays_inside_the_path_bar(cx: &mut TestAppContext) {
@@ -2697,8 +2664,7 @@ fn a_very_long_folder_name_stays_inside_the_path_bar(cx: &mut TestAppContext) {
 
 /// Opens the back (or forward) button's menu with a right click on the button, and reads its
 /// folders: the rows that move the navigation group, under them (R-6), are left out, and a menu
-/// with no folder reads as none. The buttons list the active pane's history: `view` must be that
-/// pane.
+/// with no folder reads as none. The buttons list the active pane's history: `view` must be that pane.
 fn open_history_menu(
     ws: &Entity<Workspace>,
     view: &Entity<Explorer>,
@@ -2953,8 +2919,7 @@ fn a_pinned_tab_opens_other_folders_in_a_new_tab(cx: &mut TestAppContext) {
         Some(p(r"C:\p"))
     );
 
-    // The sidebar too: a new tab the first time, the tab already on it the second (a tile with
-    // another spelling of the folder).
+    // The sidebar too: a new tab the first time, the tab already on it the second (a tile with another spelling of the folder).
     favorite_tiles(cx, &[r"C:\other", r"C:\Other\"]);
     click_tile(cx, "other", gpui::Modifiers::none());
     cx.run_until_parked();
@@ -3264,8 +3229,7 @@ fn go(view: &Entity<Explorer>, cx: &mut VisualTestContext, path: &str) {
 }
 
 /// A row chosen after the pane's history moved under the open menu (a slow folder finished
-/// loading) still goes to the folder it named; one whose folder left that side does nothing.
-/// Rows tell two folders of the same name apart by where they are.
+/// loading) still goes to the folder it named; one whose folder left that side does nothing. Rows tell two folders of the same name apart by where they are.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_history_menu_row_goes_to_its_folder_after_the_history_moved(cx: &mut TestAppContext) {
@@ -3335,8 +3299,7 @@ fn a_history_jump_that_fails_leaves_the_timeline_alone(cx: &mut TestAppContext) 
 }
 
 /// Back and forward across two tabs with a history jump in between: the jump takes the steps it
-/// passed over, and the round trip comes back the way it went. With back and forward across
-/// tabs, the menu's first row is where the button goes.
+/// passed over, and the round trip comes back the way it went. With back and forward across tabs, the menu's first row is where the button goes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn history_jumps_and_the_timeline_round_trip_across_tabs(cx: &mut TestAppContext) {
@@ -3407,8 +3370,7 @@ fn history_jumps_and_the_timeline_round_trip_across_tabs(cx: &mut TestAppContext
     assert_eq!(here(cx), (0, p(r"C:\f")));
 }
 
-/// A history menu on the side of a split tab that isn't active: the jump happens there and
-/// that side becomes the active one.
+/// A history menu on the side of a split tab that isn't active: the jump happens there and that side becomes the active one.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_history_jump_on_the_other_side_of_a_split(cx: &mut TestAppContext) {
@@ -3421,8 +3383,7 @@ fn a_history_jump_on_the_other_side_of_a_split(cx: &mut TestAppContext) {
     assert_eq!(ws.update(cx, |ws, _| ws.active_pane()), 1);
     // The buttons' menu is the active side's: open it on the left, then the right side becomes
     // the active one while the menu is still open, and the choice is made from it there. The menu
-    // takes the keyboard and a click elsewhere closes it, so the right side is made active as its
-    // own click would (`Activated`).
+    // takes the keyboard and a click elsewhere closes it, so the right side is made active as its own click would (`Activated`).
     left.update(cx, |_, cx| cx.emit(ExplorerEvent::Activated));
     cx.run_until_parked();
     assert_eq!(ws.update(cx, |ws, _| ws.active_pane()), 0);
@@ -3464,8 +3425,7 @@ fn a_history_jump_on_the_other_side_of_a_split(cx: &mut TestAppContext) {
     }
     // The steps stay in line: forward on the left comes back after the right's own step. Back
     // and forward go through the workspace as the keys' handler does (the keys themselves are
-    // covered by the tests above): a key reaches it through the window's last drawn frame and
-    // the focus, which a test can't wait on.
+    // covered by the tests above): a key reaches it through the window's last drawn frame and the focus, which a test can't wait on.
     let step = |cx: &mut VisualTestContext, back: bool| {
         ws.update_in(cx, |ws, window, cx| ws.go_in_history(back, window, cx));
         cx.run_until_parked();
@@ -3478,8 +3438,7 @@ fn a_history_jump_on_the_other_side_of_a_split(cx: &mut TestAppContext) {
     wait_until(cx, &left, "left forward to b", loaded(r"C:\b"));
 }
 
-/// Jumping back to Home shows it, as pressing Back that many times does; with Home where the
-/// tab started, the folders under it aren't offered.
+/// Jumping back to Home shows it, as pressing Back that many times does; with Home where the tab started, the folders under it aren't offered.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_history_jump_back_to_home_shows_home(cx: &mut TestAppContext) {
@@ -3505,8 +3464,7 @@ fn a_history_jump_back_to_home_shows_home(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), Some(t!("home.title").into_owned()));
 }
 
-/// A key closes the open menu even with nothing focused (the key then never reaches the
-/// workspace's elements).
+/// A key closes the open menu even with nothing focused (the key then never reaches the workspace's elements).
 #[gpui::test]
 fn a_key_closes_the_menu_with_nothing_focused(cx: &mut TestAppContext) {
     // Nothing focused is what this tests (below, `blur`).
@@ -3703,8 +3661,7 @@ fn no_spring_countdown_over_a_pinned_tab(cx: &mut TestAppContext) {
     assert_eq!(hover(cx, true), None);
 }
 
-/// Middle click on a folder already open in a tab: that tab flashes instead of nothing
-/// happening.
+/// Middle click on a folder already open in a tab: that tab flashes instead of nothing happening.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows folder names ignore case")]
 fn a_folder_already_open_flashes_its_tab(cx: &mut TestAppContext) {
@@ -3733,8 +3690,7 @@ fn a_folder_already_open_flashes_its_tab(cx: &mut TestAppContext) {
     assert_ne!(ws.update(cx, |ws, _| ws.tab_flash_for_test(1)), flash);
 }
 
-/// A saved workspace's pinned tab in another spelling of an open pinned tab's folder isn't
-/// opened a second time.
+/// A saved workspace's pinned tab in another spelling of an open pinned tab's folder isn't opened a second time.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows folder names ignore case")]
 fn saved_workspaces_match_pinned_tabs_in_any_spelling(cx: &mut TestAppContext) {
@@ -3774,8 +3730,7 @@ fn saved_workspaces_match_pinned_tabs_in_any_spelling(cx: &mut TestAppContext) {
     });
 }
 
-/// A pinned split tab keeps both folders: a move on either side opens a new tab, and
-/// synchronized browsing can't be turned on there.
+/// A pinned split tab keeps both folders: a move on either side opens a new tab, and synchronized browsing can't be turned on there.
 #[gpui::test]
 fn a_pinned_split_tab_keeps_both_sides(cx: &mut TestAppContext) {
     let fs = folders(&[r"C:\l", r"C:\l\sub", r"C:\r", r"C:\r\sub"]);
@@ -3799,8 +3754,7 @@ fn a_pinned_split_tab_keeps_both_sides(cx: &mut TestAppContext) {
 }
 
 /// A pinned tab split afterwards: the new side opens on the pinned folder and browses like any
-/// other, also to a folder another tab shows; the first side keeps the pinned folder. Pinned anew,
-/// both keep theirs (#1366).
+/// other, also to a folder another tab shows; the first side keeps the pinned folder. Pinned anew, both keep theirs (#1366).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_side_a_pinned_tab_is_split_into_goes_anywhere(cx: &mut TestAppContext) {
@@ -3906,8 +3860,7 @@ fn a_pinned_tab_dragged_into_a_split_stays_pinned(cx: &mut TestAppContext) {
 }
 
 /// Two tabs put together into a split by dragging one onto the other come apart into the same two
-/// tabs when the split is closed, the side that was active shown (#1300). A tab split with the
-/// button keeps only the active side, as before (#796).
+/// tabs when the split is closed, the side that was active shown (#1300). A tab split with the button keeps only the active side, as before (#796).
 #[gpui::test]
 fn closing_a_split_made_by_dragging_gives_both_tabs_back(cx: &mut TestAppContext) {
     let fs = folders(&[r"C:\a", r"C:\b", r"C:\c"]);
@@ -3935,8 +3888,7 @@ fn closing_a_split_made_by_dragging_gives_both_tabs_back(cx: &mut TestAppContext
     });
 }
 
-/// Home or Settings over a pinned tab: a folder chosen from Home or the sidebar opens in a new
-/// tab and the pinned one keeps its folder.
+/// Home or Settings over a pinned tab: a folder chosen from Home or the sidebar opens in a new tab and the pinned one keeps its folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_page_over_a_pinned_tab_opens_folders_beside_it(cx: &mut TestAppContext) {
@@ -3966,8 +3918,7 @@ fn a_page_over_a_pinned_tab_opens_folders_beside_it(cx: &mut TestAppContext) {
     });
 }
 
-/// Home from a pinned tab opens in a new tab, as any other place does from there; the pinned tab
-/// keeps showing its folder (#1558).
+/// Home from a pinned tab opens in a new tab, as any other place does from there; the pinned tab keeps showing its folder (#1558).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn home_from_a_pinned_tab_opens_in_a_new_tab(cx: &mut TestAppContext) {
@@ -4077,8 +4028,7 @@ fn restored_pinned_tabs_are_locked(cx: &mut TestAppContext) {
     assert_eq!(locks(cx), [true, false]);
 }
 
-/// The back and forward buttons name the folder they go to, and follow the history; a button
-/// that is off keeps the plain tooltip.
+/// The back and forward buttons name the folder they go to, and follow the history; a button that is off keeps the plain tooltip.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn back_and_forward_tooltips_name_the_destination(cx: &mut TestAppContext) {
@@ -4134,8 +4084,7 @@ fn back_and_forward_tooltips_name_the_destination(cx: &mut TestAppContext) {
     );
 }
 
-/// A tab row's element id (which holds its hover and tooltip state) follows the tab through a
-/// reorder, so a moved tab never shows another tab's path.
+/// A tab row's element id (which holds its hover and tooltip state) follows the tab through a reorder, so a moved tab never shows another tab's path.
 #[gpui::test]
 fn a_tab_row_id_follows_the_tab_through_a_reorder(cx: &mut TestAppContext) {
     let fs = folders(&[r"C:\a", r"C:\b"]);
@@ -4597,8 +4546,7 @@ fn split_panes_show_the_type_column_when_there_is_room(cx: &mut TestAppContext) 
 
 /// Tabs drag with the favorites' reorder (`arke_ui::reorder`): the dragged tab's place stays
 /// empty while its copy follows the pointer, the tab it passes slides into its new place, and let
-/// go over its own empty place it stays there (not sent to the end), gliding in from under the
-/// pointer.
+/// go over its own empty place it stays there (not sent to the end), gliding in from under the pointer.
 #[gpui::test]
 fn tabs_reorder_with_the_shared_drag(cx: &mut TestAppContext) {
     use gpui::{Modifiers, MouseButton, point, px};
@@ -4920,8 +4868,7 @@ fn new_tabs_go_to_the_end_and_tabs_from_content_follow_their_opener(cx: &mut Tes
     assert_eq!(active(&ws, cx), 1);
 }
 
-/// "Double-click closes a tab" (#471) is off at first: a double click on a tab only shows it, as
-/// before. On, it closes the tab, but never a pinned one.
+/// "Double-click closes a tab" (#471) is off at first: a double click on a tab only shows it, as before. On, it closes the tab, but never a pinned one.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_double_click_closes_a_tab_when_set_to(cx: &mut TestAppContext) {

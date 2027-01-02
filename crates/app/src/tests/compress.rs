@@ -2,13 +2,11 @@
 //! and a finished archive is selected and renamed unless the user went elsewhere.
 //!
 //! Compressing reads and writes a real disk, so the FakeFs folder is a real folder under %TEMP%.
-//! The archive is made on disk by the app; the test adds it to the FakeFs listing and sends the
-//! watcher event, as the file system would.
+//! The archive is made on disk by the app; the test adds it to the FakeFs listing and sends the watcher event, as the file system would.
 
 use super::*;
 
-/// `%TEMP%\arke-compress-<tag>-<random>\Report` with `a.txt`, `b.txt` and `c.txt`. The guard
-/// deletes the folder when dropped.
+/// `%TEMP%\arke-compress-<tag>-<random>\Report` with `a.txt`, `b.txt` and `c.txt`. The guard deletes the folder when dropped.
 fn sandbox(tag: &str) -> (PathBuf, tempfile::TempDir) {
     let guard = tempfile::Builder::new()
         .prefix(&format!("arke-compress-{tag}-"))

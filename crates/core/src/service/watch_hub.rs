@@ -1,5 +1,4 @@
-//! The one thread (`watch-batch`) that turns the change notifications of every watched folder
-//! into deltas.
+//! The one thread (`watch-batch`) that turns the change notifications of every watched folder into deltas.
 //!
 //! Each watched folder used to have a thread of its own, asleep until the folder changed. Here
 //! they share one: it gathers each folder's changes until they pause for [`WATCH_DEBOUNCE`] (or
@@ -32,8 +31,7 @@ pub(super) type WatchId = u64;
 
 /// What the hub is told.
 pub(super) enum Msg {
-    /// A folder is about to be watched (its OS watch is opening on another thread, so changes
-    /// can come before [`Msg::Armed`]).
+    /// A folder is about to be watched (its OS watch is opening on another thread, so changes can come before [`Msg::Armed`]).
     Add(WatchId, Box<Watched>),
     /// The OS watch is open; dropping this stops it.
     Armed(WatchId, Box<dyn Send>),
@@ -105,8 +103,7 @@ impl Watched {
         }
     }
 
-    /// When the pending batch (or a relist that waits) is due; `None` if there is none, or one is
-    /// still being stat'ed.
+    /// When the pending batch (or a relist that waits) is due; `None` if there is none, or one is still being stat'ed.
     fn due(&self) -> Option<Instant> {
         if self.busy {
             return None;
@@ -140,8 +137,7 @@ impl Watched {
 
     /// Sends the pending batch: a relist if changes were lost or there are too many (unless the
     /// folder was relisted less than [`RELIST_EVERY`] ago: then it waits, and the changes go out
-    /// as a delta meanwhile), else the delta, made here or (when something has to be stat'ed) on
-    /// a thread of its own.
+    /// as a delta meanwhile), else the delta, made here or (when something has to be stat'ed) on a thread of its own.
     fn flush(
         &mut self,
         id: WatchId,
@@ -218,8 +214,7 @@ struct Relisted {
 
 impl Relists {
     /// A relist of `dir` is asked for at `now`: when it may go out (`now`, or [`RELIST_EVERY`]
-    /// after the last one). The first time one has to wait is logged, so a reporter's log shows
-    /// a folder that keeps asking.
+    /// after the last one). The first time one has to wait is logged, so a reporter's log shows a folder that keeps asking.
     fn ask(&mut self, dir: &Path, now: Instant) -> Instant {
         let Some(last) = self.0.get_mut(dir) else {
             return now;
@@ -371,8 +366,7 @@ mod tests {
 
     /// A folder whose watch asks for a relist after every listing (#536): ten requests within a
     /// second relist it at once and once more at the end of the second, not ten times; a request
-    /// a second later relists it at once. Each relist opens a new watch, as the service does, and
-    /// the throttle holds across them.
+    /// a second later relists it at once. Each relist opens a new watch, as the service does, and the throttle holds across them.
     #[test]
     fn relists_of_one_folder_go_out_at_most_once_a_second() {
         let mut relists = Relists::default();
@@ -429,8 +423,7 @@ mod tests {
     }
 
     /// While a relist waits, changes of single items still go out as deltas right away; the
-    /// relist follows at the end of the second. With nothing being relisted, deltas are as
-    /// before and nothing is remembered.
+    /// relist follows at the end of the second. With nothing being relisted, deltas are as before and nothing is remembered.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn deltas_are_not_held_back() {

@@ -5,12 +5,10 @@
 //! Explorer. In the sidebar the arrow keys move a cursor over its rows (favorites, the Recycle
 //! Bin, section headings, the folder tree): Right expands or steps into a folder, Left collapses
 //! it or goes up to its parent, Enter or Space opens it (the keyboard then goes to the list, as
-//! after a click) and Escape goes back to the list. The row under the cursor is reported to
-//! screen readers as the focused item.
+//! after a click) and Escape goes back to the list. The row under the cursor is reported to screen readers as the focused item.
 //!
 //! The sidebar takes the keyboard only through F6: it tracks its focus handle only while that
-//! handle is focused, so a click in the sidebar leaves the keyboard where it was (in the list), as
-//! before.
+//! handle is focused, so a click in the sidebar leaves the keyboard where it was (in the list), as before.
 //!
 //! Rows say what they do through [`NavRow`]; the same actions answer a screen reader asking to
 //! click, expand or collapse a row (which also works for a row scrolled out of sight). Rows are
@@ -35,8 +33,7 @@ use crate::theme;
 actions!(
     sidebar_keys,
     [
-        /// F6: the keyboard goes to the next part of the window (list, sidebar, path bar, the pane
-        /// row's buttons, search).
+        /// F6: the keyboard goes to the next part of the window (list, sidebar, path bar, the pane row's buttons, search).
         FocusNextRegion,
         /// Shift+F6: the previous part.
         FocusPrevRegion,
@@ -58,8 +55,7 @@ actions!(
         SidebarLeave,
         /// Shift+F10 or the Menu key (with or without Shift): the row's menu, beside it.
         SidebarMenu,
-        /// F2: renames the row, where its menu has Rename (a favorite, a drive, a network
-        /// place), as that item does (#795).
+        /// F2: renames the row, where its menu has Rename (a favorite, a drive, a network place), as that item does (#795).
         SidebarRename
     ]
 );
@@ -86,8 +82,7 @@ pub(crate) fn bind_keys(cx: &mut gpui::App) {
     // Tab walks the stops from the places that are one (the list, the tree, the Home page, the
     // pane row). Anywhere else Tab keeps its own meaning: menus, dialogs, a rename box, the
     // settings pages. The path bar and the search box use Tab themselves (completing a path,
-    // entering the search panel) and hand it on when they have nothing to do with it, so only
-    // Shift+Tab is bound there.
+    // entering the search panel) and hand it on when they have nothing to do with it, so only Shift+Tab is bound there.
     // A page's own search box (Home, the Recycle Bin) too: it has no use for Tab, and it isn't
     // always drawn inside one of the others (not with the sidebar collapsed, #795).
     for context in [
@@ -126,8 +121,7 @@ type DrawnAt = Rc<Cell<Option<Bounds<Pixels>>>>;
 /// What a sidebar row does, for the keyboard and screen readers.
 #[derive(Clone)]
 pub(super) struct NavRow {
-    /// Nesting: 0 for section headings, more for what is under them (Left goes up to the row
-    /// before it with less).
+    /// Nesting: 0 for section headings, more for what is under them (Left goes up to the row before it with less).
     pub(super) depth: usize,
     /// Expanded or not, for rows that can be.
     pub(super) expanded: Option<bool>,
@@ -135,8 +129,7 @@ pub(super) struct NavRow {
     pub(super) expand: Option<Expand>,
     /// The rows of its right-click menu, which Shift+F10 and the Menu key open too (#795).
     pub(super) menu: Option<RowMenu>,
-    /// A favorite that Shift+Alt with the arrows moves, as a drag does (#836): its folder, and
-    /// its place among the tiles or in the list.
+    /// A favorite that Shift+Alt with the arrows moves, as a drag does (#836): its folder, and its place among the tiles or in the list.
     pub(super) pin: Option<(std::path::PathBuf, PinSlot)>,
     /// A section's heading, which Shift+Alt with Up and Down moves among the sections (R-2).
     pub(super) section: Option<crate::layout::Item>,
@@ -147,33 +140,27 @@ pub(super) struct NavRow {
 pub(super) struct SidebarKeys {
     /// The keyboard is in the sidebar (as of this frame).
     pub(super) focused: Cell<bool>,
-    /// Rows drawn this frame, by key, with where they were drawn (set while painting) and
-    /// whether they are in the places below the tabs.
+    /// Rows drawn this frame, by key, with where they were drawn (set while painting) and whether they are in the places below the tabs.
     rows: RefCell<HashMap<SharedString, (NavRow, DrawnAt, bool)>>,
-    /// The rows being drawn are in the places below the tabs (sections moved after them), which
-    /// scroll on their own.
+    /// The rows being drawn are in the places below the tabs (sections moved after them), which scroll on their own.
     pub(super) below: Cell<bool>,
     /// The row under the cursor.
     pub(super) cursor: RefCell<Option<SharedString>>,
-    /// A sidebar row was clicked last (#1045): the keyboard stays in the list, but F2 there with
-    /// nothing selected renames the favorite of the folder shown.
+    /// A sidebar row was clicked last (#1045): the keyboard stays in the list, but F2 there with nothing selected renames the favorite of the folder shown.
     clicked: Rc<Cell<bool>>,
     /// The current folder's row, where the cursor starts.
     here: RefCell<Option<SharedString>>,
-    /// When the current folder has no row (its parents are collapsed), the row of its nearest
-    /// drawn ancestor, with how deep that folder is: the deepest one wins.
+    /// When the current folder has no row (its parents are collapsed), the row of its nearest drawn ancestor, with how deep that folder is: the deepest one wins.
     nearest: RefCell<Option<(usize, SharedString)>>,
     /// Scroll the cursor's row into view once it has been drawn.
     reveal: Cell<bool>,
-    /// Where the favorite under the cursor was just moved with the keyboard, as screen readers
-    /// are told it ("2 of 6", #836), until the cursor moves.
+    /// Where the favorite under the cursor was just moved with the keyboard, as screen readers are told it ("2 of 6", #836), until the cursor moves.
     said: RefCell<Option<String>>,
 }
 
 impl SidebarKeys {
     /// A new frame of the sidebar: forgets the rows (they are recorded again as they are drawn).
-    /// Returns where the cursor's row was drawn last frame, when it is to be scrolled into view,
-    /// and whether it is in the places below the tabs.
+    /// Returns where the cursor's row was drawn last frame, when it is to be scrolled into view, and whether it is in the places below the tabs.
     pub(super) fn start_frame(&self) -> Option<(Bounds<Pixels>, bool)> {
         self.below.set(false);
         let reveal = self
@@ -192,8 +179,7 @@ impl SidebarKeys {
         reveal
     }
 
-    /// Rows in the order they were drawn: top to bottom, then left to right. Rows not drawn yet
-    /// come last, in no particular order.
+    /// Rows in the order they were drawn: top to bottom, then left to right. Rows not drawn yet come last, in no particular order.
     fn ordered(&self) -> Vec<(SharedString, NavRow)> {
         let rows = self.rows.borrow();
         let mut out: Vec<_> = rows
@@ -238,8 +224,7 @@ impl SidebarKeys {
     }
 
     /// Notes that the row `key`, drawn this frame, is the favorite `path` at `slot`: Shift+Alt
-    /// with the arrows moves it (#836). For a row drawn by code that doesn't know its place
-    /// among the favorites (the folder tree's).
+    /// with the arrows moves it (#836). For a row drawn by code that doesn't know its place among the favorites (the folder tree's).
     pub(super) fn set_pin(&self, key: &SharedString, path: &std::path::Path, slot: PinSlot) {
         if let Some((row, ..)) = self.rows.borrow_mut().get_mut(key) {
             row.pin = Some((path.to_path_buf(), slot));
@@ -251,8 +236,7 @@ impl SidebarKeys {
         self.said.borrow().clone()
     }
 
-    /// Tells screen readers `text` (a section moved, hidden or shown, the sections reset), until
-    /// the cursor moves.
+    /// Tells screen readers `text` (a section moved, hidden or shown, the sections reset), until the cursor moves.
     pub(super) fn tell(&self, text: String) {
         *self.said.borrow_mut() = Some(text);
     }
@@ -336,8 +320,7 @@ impl Workspace {
         }
     }
 
-    /// The stop the keyboard is on, or `None` when it is somewhere that keeps Tab: a menu, a
-    /// dialog, a rename box, a page, Quick Look.
+    /// The stop the keyboard is on, or `None` when it is somewhere that keeps Tab: a menu, a dialog, a rename box, a page, Quick Look.
     fn stop(&self, window: &Window, cx: &gpui::App) -> Option<Stop> {
         if self.sidebar.read(cx).focus.is_focused(window) {
             return Some(Stop::Sidebar);
@@ -387,8 +370,7 @@ impl Workspace {
         if !page {
             ring.extend([Stop::PathBar, Stop::Toolbar, Stop::Search]);
         } else if !Self::sidebar_takes_keys(cx) && self.shown_page_search(cx).is_some() {
-            // With the sidebar collapsed the page would be the only stop and Tab would go
-            // nowhere: its search box is in the round then (#795).
+            // With the sidebar collapsed the page would be the only stop and Tab would go nowhere: its search box is in the round then (#795).
             ring.push(Stop::Search);
         }
         ring
@@ -400,8 +382,7 @@ impl Workspace {
             .is_some_and(|search| search.read(cx).is_focused(window, cx))
     }
 
-    /// Tab (`forward`) or Shift+Tab: one stop on. `false` when the keyboard isn't on a stop, so
-    /// the key is left to whatever else wants it.
+    /// Tab (`forward`) or Shift+Tab: one stop on. `false` when the keyboard isn't on a stop, so the key is left to whatever else wants it.
     pub(super) fn step_stop(
         &mut self,
         forward: bool,
@@ -416,8 +397,7 @@ impl Workspace {
             return true;
         }
         let ring = self.stops(cx);
-        // From a page's own search box: Tab goes on into the page, Shift+Tab to the stop before
-        // it, as from the folder's box.
+        // From a page's own search box: Tab goes on into the page, Shift+Tab to the stop before it, as from the folder's box.
         if now == Stop::Search && self.page_focus(cx).is_some() && !ring.contains(&Stop::Search) {
             let next = if forward {
                 ring[0]
@@ -427,8 +407,7 @@ impl Workspace {
             self.focus_stop(next, forward, window, cx);
             return true;
         }
-        // Home's path bar (#479) is reached with Ctrl+L and F6, not in the round: Tab goes on
-        // into the page under it, Shift+Tab back to the stop before the page.
+        // Home's path bar (#479) is reached with Ctrl+L and F6, not in the round: Tab goes on into the page under it, Shift+Tab back to the stop before the page.
         if now == Stop::PathBar && !ring.contains(&Stop::PathBar) {
             self.active_view()
                 .update(cx, |e, cx| e.cancel_path_edit(window, cx));
@@ -486,8 +465,7 @@ impl Workspace {
         let at = order.iter().position(|r| *r == now).unwrap_or(0);
         let sidebar = Self::sidebar_takes_keys(cx);
         // A page replaces the pane row, the search box and (but on Home, #479) the path bar
-        // with it: F6 skips them, as Tab does (`stops`), or the keyboard is left on something
-        // not drawn (#795). A page's own search box is an area of its own.
+        // with it: F6 skips them, as Tab does (`stops`), or the keyboard is left on something not drawn (#795). A page's own search box is an area of its own.
         let page = self.page_focus(cx).is_some();
         let error = self.active_view().read(cx).error_toast_shown();
         let drawn = |region: Region| match region {
@@ -769,8 +747,7 @@ impl Workspace {
 
     /// F2 in the list with nothing to rename there, the folder shown being `path`: right after a
     /// click in the sidebar, renames that folder's favorite, as File Explorer renames the
-    /// navigation pane's item just clicked (#1045); otherwise `path` itself when it is a place
-    /// that can be (a mapped drive, a network place).
+    /// navigation pane's item just clicked (#1045); otherwise `path` itself when it is a place that can be (a mapped drive, a network place).
     pub(super) fn rename_shown_place(
         &mut self,
         path: &std::path::Path,
@@ -898,8 +875,7 @@ impl Region {
 impl super::sidebar::Sidebar {
     /// Gives `el` (a sidebar row with an id and a role) what the keyboard and screen readers
     /// need: the actions `row` makes, run on the window `ws`, the cursor's outline and focus
-    /// report. `here`: it is the current folder's row. `row` only runs while the keyboard is in
-    /// the sidebar or a screen reader is attached.
+    /// report. `here`: it is the current folder's row. `row` only runs while the keyboard is in the sidebar or a screen reader is attached.
     pub(super) fn nav_row(
         &self,
         el: Stateful<Div>,

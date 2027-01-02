@@ -8,8 +8,7 @@
 //! - The clipboard uses CF_HDROP + "Preferred DropEffect", the format Explorer reads and
 //!   writes, so copy/paste works between Arke and Explorer in both directions.
 //!
-//! Everything here can block (dialogs, clipboard held by another app, network paths), so
-//! call only from background threads.
+//! Everything here can block (dialogs, clipboard held by another app, network paths), so call only from background threads.
 
 use std::path::{Path, PathBuf};
 
@@ -65,8 +64,7 @@ pub use undo::{undo, undo_tracked};
 /// Cancel pressed in a copy engine dialog.
 const COPYENGINE_E_USER_CANCELLED: HRESULT = HRESULT(0x8027_0000_u32.cast_signed());
 /// `HRESULT_FROM_WIN32(ERROR_FILE_EXISTS)`: what an item of a copy or move (or of an operation
-/// run as administrator) is stopped with when its name is taken by something nobody decided to
-/// replace ([`guard`]).
+/// run as administrator) is stopped with when its name is taken by something nobody decided to replace ([`guard`]).
 const NAME_TAKEN: HRESULT = HRESULT(0x8007_0050_u32.cast_signed());
 /// `DROPEFFECT_COPY`, as the drop effect format holds it.
 pub const DROPEFFECT_COPY: u32 = 1;
@@ -86,20 +84,17 @@ pub(crate) fn message(err: &windows::core::Error) -> String {
 
 /// COM (STA) on the current thread, uninitialized on drop.
 pub struct Com {
-    /// Whether this guard owns an initialization: false when the thread already had COM in
-    /// another mode (`RPC_E_CHANGED_MODE`), which stays as it is.
+    /// Whether this guard owns an initialization: false when the thread already had COM in another mode (`RPC_E_CHANGED_MODE`), which stays as it is.
     owned: bool,
 }
 
 impl Com {
     /// Initializes COM as a single-threaded apartment on this thread, until the guard drops.
     pub fn init() -> Result<Self, PlatformError> {
-        // SAFETY: initializes an STA on the caller's thread; on success (including S_FALSE)
-        // Drop pairs it with CoUninitialize.
+        // SAFETY: initializes an STA on the caller's thread; on success (including S_FALSE) Drop pairs it with CoUninitialize.
         let hr = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
         if hr == RPC_E_CHANGED_MODE {
-            // A thread that is already multithreaded (#461): COM is usable, so go on, and
-            // leave it initialized.
+            // A thread that is already multithreaded (#461): COM is usable, so go on, and leave it initialized.
             return Ok(Self { owned: false });
         }
         hr.ok()?;
@@ -118,8 +113,7 @@ impl Drop for Com {
 
 /// Runs `f` on a thread of its own, which COM sets up as a single-threaded apartment on first
 /// use ([`Com::init`]), and waits for it. For work that needs an STA (the copy engine) called
-/// from a worker that is multithreaded for other reasons, which can't change its mode (#461).
-/// Fails only when the thread can't be started.
+/// from a worker that is multithreaded for other reasons, which can't change its mode (#461). Fails only when the thread can't be started.
 pub fn run_on_sta<T: Send>(f: impl FnOnce() -> T + Send) -> std::io::Result<T> {
     std::thread::scope(|scope| {
         let handle = std::thread::Builder::new()
@@ -186,8 +180,7 @@ impl TopItems {
     }
 }
 
-/// The engine finished the item. Success codes include a recycled folder's "don't process
-/// children"; skipped and retried items are not done.
+/// The engine finished the item. Success codes include a recycled folder's "don't process children"; skipped and retried items are not done.
 fn finished(hr: HRESULT) -> bool {
     use windows::Win32::UI::Shell::{
         COPYENGINE_S_NOT_HANDLED, COPYENGINE_S_PENDING, COPYENGINE_S_USER_IGNORED,
@@ -245,8 +238,7 @@ pub(crate) fn explain_calls() -> usize {
 
 /// Adds which programs hold the first few items that failed because they were in use, so the
 /// report can say "in use by Word (PID 1234)". An "access denied" item that turns out to be held
-/// by a program (a running .exe, a file mapped into memory) is reported as in use: closing that
-/// program is what fixes it. Background thread.
+/// by a program (a running .exe, a file mapped into memory) is reported as in use: closing that program is what fixes it. Background thread.
 pub(crate) fn explain(failed: &mut [ItemFailure]) {
     use arke_core::failure::FailReason;
     #[cfg(test)]
@@ -275,8 +267,7 @@ thread_local! {
 
 /// What the progress sink checks before each item it is about to write ([`guard`]).
 struct Guard {
-    /// The files the user chose to replace, as they saw them, by
-    /// [`arke_core::path::key`]: looked up once per item, so thousands of them cost no
+    /// The files the user chose to replace, as they saw them, by [`arke_core::path::key`]: looked up once per item, so thousands of them cost no
     /// more per item than one (#642).
     replaced: crate::fast::Map<String, Seen>,
     /// Targets found free so far ([`arke_core::path::key`]). The operation makes them,
@@ -367,8 +358,7 @@ fn guard(
         return Err(source.map_or_default(Path::to_path_buf));
     };
     let target = folder.join(name);
-    // Arke itself may not be allowed to look (a folder only administrators can read): then it
-    // can't be told free either.
+    // Arke itself may not be allowed to look (a folder only administrators can read): then it can't be told free either.
     let found = match std::fs::symlink_metadata(arke_core::path::verbatim(&target)) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
         Err(_) => Some(Found::UNKNOWN),
@@ -393,8 +383,7 @@ mod mta_worker_tests {
     use crate::types::{FileOp, OpOutcome};
     use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 
-    /// A worker that is multithreaded for another reason (a virtual drop reading the other
-    /// program's data) can't set up an STA itself (#461).
+    /// A worker that is multithreaded for another reason (a virtual drop reading the other program's data) can't set up an STA itself (#461).
     #[test]
     fn com_on_a_multithreaded_thread_goes_on_without_owning_it() {
         std::thread::spawn(|| {
@@ -412,8 +401,7 @@ mod mta_worker_tests {
         .unwrap();
     }
 
-    /// The copy engine runs on its own STA thread when the caller is multithreaded, and the
-    /// moved file arrives.
+    /// The copy engine runs on its own STA thread when the caller is multithreaded, and the moved file arrives.
     #[test]
     fn a_move_from_a_multithreaded_thread_runs_on_its_own_sta_thread() {
         let tmp = crate::windows::long_tempdir("arke-mta-");

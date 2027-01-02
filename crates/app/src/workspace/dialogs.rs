@@ -1,6 +1,5 @@
 //! The dialogs the window opens over its tabs: Arke's own network sign-in and connect dialog, and
-//! the password of an archive being extracted (#346) or looked into (#515), asked for one archive
-//! after another when several want one (#407).
+//! the password of an archive being extracted (#346) or looked into (#515), asked for one archive after another when several want one (#407).
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -28,8 +27,7 @@ pub(super) struct Dialogs {
     net: Option<NetDialogSlot>,
     /// An archive's password, asked when extracting it (#346).
     archive_password: Option<ArchivePasswordSlot>,
-    /// Further archives asking for their password while that dialog is open (several extracted
-    /// at once, #407): asked one after another.
+    /// Further archives asking for their password while that dialog is open (several extracted at once, #407): asked one after another.
     password_waiting: Vec<Wanted>,
     /// A cancelled network dialog fading out (it draws itself leaving).
     net_closing: Option<Leaving<Entity<NetDialog>>>,
@@ -159,8 +157,7 @@ impl Workspace {
         self.want_password(Wanted::Extract(view.clone(), ask.clone()), window, cx);
     }
 
-    /// Asks for the password something in the background waits for. The dialog goes by itself when
-    /// that stops waiting.
+    /// Asks for the password something in the background waits for. The dialog goes by itself when that stops waiting.
     pub(crate) fn answer_password(
         &mut self,
         question: PasswordQuestion,
@@ -323,8 +320,7 @@ impl Workspace {
                         v.navigate(path, arke_core::NavKind::New, cx);
                     });
                 }
-                // Connected all the same; the error line says what didn't work (after the
-                // navigation, which clears it).
+                // Connected all the same; the error line says what didn't work (after the navigation, which clears it).
                 if let Some(code) = *not_remembered {
                     let text = rust_i18n::t!("net.not_remembered", code = code).into_owned();
                     view.update(cx, |v, cx| {
@@ -355,8 +351,7 @@ impl Workspace {
                         );
                     });
                 }
-                // Reopen where sign-in was asked for (that folder, not just the server), or open
-                // the new location in the active tab.
+                // Reopen where sign-in was asked for (that folder, not just the server), or open the new location in the active tab.
                 let (view, path) = match slot.after {
                     Some((view, path)) => (view, reopen_path_after_sign_in(path, &place.url)),
                     None => (self.active_view().clone(), url),

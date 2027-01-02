@@ -85,8 +85,7 @@ impl Render for PinPreview {
             })
         });
         let lift = TILE_LIFT;
-        // The row: as tall as a list row, as wide as its icon and name; taken as a tile, placed
-        // with the pointer on its icon.
+        // The row: as tall as a list row, as wide as its icon and name; taken as a tile, placed with the pointer on its icon.
         let label_w = {
             let run = gpui::TextRun {
                 len: pin.label.len(),
@@ -142,8 +141,7 @@ impl Render for PinPreview {
         };
         let lerp = |a: Pixels, b: Pixels, k: f32| a + (b - a) * k;
         let radius = (theme::r_8() * lift, theme::r_8());
-        // One card, the same surface in both shapes; what is inside fades from one layout to
-        // the other while the card changes size.
+        // One card, the same surface in both shapes; what is inside fades from one layout to the other while the card changes size.
         // Both fill the card as it changes size, so what fades out stays centered in it.
         let tile_face = div()
             .absolute()
@@ -197,8 +195,7 @@ impl Render for PinPreview {
                 .h(lerp(row_h, th, k))
                 .overflow_hidden()
                 .rounded(lerp(radius.1, radius.0, k))
-                // Opaque under the hover wash: it floats over rows, and a shadow under a
-                // see-through surface would darken it.
+                // Opaque under the hover wash: it floats over rows, and a shadow under a see-through surface would darken it.
                 .bg(theme::frame_solid())
                 .shadow(theme::elev_float())
                 .ui_font()
@@ -210,8 +207,7 @@ impl Render for PinPreview {
         let shape = if animate {
             // How much of a tile it is at `t`: the faces fade evenly, the card springs into its
             // new shape like jelly, its height a moment ahead of its width (squashed, then
-            // stretched) and both passing the shape a little before they settle. Kept around the
-            // same center, so it wobbles in place under the pointer.
+            // stretched) and both passing the shape a little before they settle. Kept around the same center, so it wobbles in place under the pointer.
             let toward = move |k: f32| if target > 0.5 { k } else { 1. - k };
             let fade = move |t: f32| toward(crate::motion::ease_out(t));
             let lag = |t: f32| ((t - 0.08) / 0.92).max(0.);
@@ -274,8 +270,7 @@ impl Render for PinPreview {
     }
 }
 
-/// How long a dragged favorite takes to change shape between a row and a tile, wobble included
-/// (`motion::spring` has settled well before the end).
+/// How long a dragged favorite takes to change shape between a row and a tile, wobble included (`motion::spring` has settled well before the end).
 const MORPH: std::time::Duration = std::time::Duration::from_millis(340);
 
 /// Starts a pin drag, taken hold of at `grab`: records it (an empty list needs a drop target, and
@@ -316,8 +311,7 @@ fn pin_outside(sidebar: Bounds<Pixels>, at: Point<Pixels>, window: gpui::Size<Pi
 }
 
 /// Whether letting go of a dragged favorite at `at` removes it: outside the sidebar, but not over
-/// the tab area (`tabs`), which takes no favorite and where the drag ends as dropped nowhere, so
-/// the favorite goes back (#548).
+/// the tab area (`tabs`), which takes no favorite and where the drag ends as dropped nowhere, so the favorite goes back (#548).
 fn pin_removed(
     sidebar: Bounds<Pixels>,
     tabs: Option<Bounds<Pixels>>,
@@ -344,8 +338,7 @@ impl Workspace {
         self.move_pin(path, slot, cx);
     }
 
-    /// A pin dropped in a gap of the tile grid. A list entry goes in the last slot; a tile keeps the
-    /// slot it reached while dragging and settles into it.
+    /// A pin dropped in a gap of the tile grid. A list entry goes in the last slot; a tile keeps the slot it reached while dragging and settles into it.
     pub(super) fn drop_pin_between_tiles(
         &mut self,
         dragged: &DraggedPin,
@@ -418,8 +411,7 @@ impl Workspace {
 
     /// A favorite dragged over the list at slot `at` (a row's place, the heading's first slot, the
     /// Recycle Bin's last): it goes there at once and its row is the gap where it would land, the
-    /// rows making room, as tiles do among the tiles. A tile turns into a list entry on the way,
-    /// its copy under the pointer turning into a row.
+    /// rows making room, as tiles do among the tiles. A tile turns into a list entry on the way, its copy under the pointer turning into a row.
     pub(super) fn pin_over_list(
         &mut self,
         at: usize,
@@ -448,8 +440,7 @@ impl Workspace {
 
     /// A favorite dragged over the list row of slot `ix`. One already in the list takes its place
     /// only once the pointer is past the row's middle, coming from where it is, as tabs do:
-    /// swapped at the row's edge, the rows would trade places back and forth under a pointer
-    /// resting between them.
+    /// swapped at the row's edge, the rows would trade places back and forth under a pointer resting between them.
     pub(super) fn pin_over_row(
         &mut self,
         ix: usize,
@@ -491,14 +482,12 @@ impl Workspace {
             .update(cx, |s, _| s.favorite_drag.pin_dragging = false);
         self.sidebar.update(cx, |s, _| s.favorite_drag.end_tile());
         pindrop::clear(cx);
-        // It may have become a list entry or a tile on its way out, moving others: the order
-        // goes back to how it was, so Undo puts it back where the drag started.
+        // It may have become a list entry or a tile on its way out, moving others: the order goes back to how it was, so Undo puts it back where the drag started.
         self.restore_pins(cx);
         self.remove_favorite(&path, cx);
     }
 
-    /// The drag ended where nothing took it (This PC, the tabs, a folder outside the sidebar): the
-    /// favorite goes back where it was when the drag started.
+    /// The drag ended where nothing took it (This PC, the tabs, a folder outside the sidebar): the favorite goes back where it was when the drag started.
     fn end_pin_drag_nowhere(&mut self, cx: &mut Context<Self>) {
         if !self.sidebar.read(cx).favorite_drag.pin_dragging {
             return;
@@ -534,8 +523,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Takes `path` off the favorites (tiles or list) and offers Undo on a toast for a while: a
-    /// drag off the sidebar, or "Remove from favorites" in a menu.
+    /// Takes `path` off the favorites (tiles or list) and offers Undo on a toast for a while: a drag off the sidebar, or "Remove from favorites" in a menu.
     pub(in crate::workspace) fn remove_favorite(&self, path: &Path, cx: &mut Context<Self>) {
         // The toast shows where all the others do (the file list's notice).
         self.active_view()
@@ -561,8 +549,7 @@ impl Sidebar {
             canvas(
                 |_, _, _| (),
                 move |sidebar, (), window, _| {
-                    // The mouse stays captured by the window during a drag: moves and the release
-                    // past its edge arrive here too. Heard in the capture phase, before anything
+                    // The mouse stays captured by the window during a drag: moves and the release past its edge arrive here too. Heard in the capture phase, before anything
                     // under the pointer could keep the event to itself.
                     let mover = workspace.clone();
                     let ender = workspace.clone();
@@ -573,9 +560,7 @@ impl Sidebar {
                         }
                         let area = layout.borrow().area();
                         let out = pin_removed(sidebar, area, e.position, window.viewport_size());
-                        // The folders under the pointer report themselves during this same move,
-                        // after this listener: once it has been handled, it is known whether one
-                        // is there.
+                        // The folders under the pointer report themselves during this same move, after this listener: once it has been handled, it is known whether one is there.
                         let (mover, at) = (mover.clone(), e.position);
                         cx.defer(move |cx| {
                             let out = out && crate::explorer::favorite_leaves_at(at, cx);
@@ -600,16 +585,14 @@ impl Sidebar {
                                 e.position,
                                 window.viewport_size(),
                             )
-                            // Over a place that takes drops (as the last move found): the
-                            // favorite stays, as the drop policy says.
+                            // Over a place that takes drops (as the last move found): the favorite stays, as the drop policy says.
                             || !crate::explorer::favorite_leaves_at(e.position, cx)
                         {
                             return;
                         }
                         let _ = workspace.update(cx, Workspace::drop_pin_outside);
                     });
-                    // Let go anywhere else (in the sidebar, not on a place that takes it): once
-                    // the drops have run, the favorite goes back where it was and nothing the drag
+                    // Let go anywhere else (in the sidebar, not on a place that takes it): once the drops have run, the favorite goes back where it was and nothing the drag
                     // showed stays behind.
                     window.on_mouse_event(move |e: &MouseUpEvent, phase, _, cx| {
                         if phase != DispatchPhase::Capture || e.button != MouseButton::Left {

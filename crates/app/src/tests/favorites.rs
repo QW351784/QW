@@ -1,8 +1,7 @@
 //! GPUI tests for the favorites at the top of the sidebar (`workspace/sidebar.rs`): a tile dragged
 //! like an app icon (lifted under the pointer, an empty slot the others slide around, settling
 //! back when dropped), removal by dragging one out of the sidebar (with Undo), long names kept on
-//! their tiles, names of their own (#259), and where the Recycle Bin goes
-//! when it leaves the sidebar (#31).
+//! their tiles, names of their own (#259), and where the Recycle Bin goes when it leaves the sidebar (#31).
 
 use gpui::{Bounds, Modifiers, MouseButton, Pixels, Point, point, px};
 
@@ -11,8 +10,7 @@ use super::*;
 /// Too long for a tile.
 const LONG: &str = "Quarterly reports for the board";
 
-/// A window on `C:\w`, whose folders `a` to `d` and [`LONG`] can be favorites, and the shell that
-/// would run any file operation.
+/// A window on `C:\w`, whose folders `a` to `d` and [`LONG`] can be favorites, and the shell that would run any file operation.
 fn window_and_shell(
     cx: &mut TestAppContext,
 ) -> (Entity<Workspace>, Arc<FakeShell>, &mut VisualTestContext) {
@@ -37,8 +35,7 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext
     (ws, cx)
 }
 
-/// Over the file list, outside the sidebar: its blank space below the folders, where nothing
-/// takes a favorite.
+/// Over the file list, outside the sidebar: its blank space below the folders, where nothing takes a favorite.
 fn over_the_content() -> Point<Pixels> {
     point(px(700.), px(600.))
 }
@@ -50,8 +47,7 @@ fn click(cx: &mut VisualTestContext, at: Point<Pixels>) {
     refresh(cx);
 }
 
-/// Drags what was picked up out over the content and lets go there: it shows it would be removed
-/// first.
+/// Drags what was picked up out over the content and lets go there: it shows it would be removed first.
 fn drop_outside(cx: &mut VisualTestContext) {
     assert!(
         !drawn(cx, "pin-remove-cue"),
@@ -67,8 +63,7 @@ fn drop_outside(cx: &mut VisualTestContext) {
     cx.update(|_, cx| assert!(!cx.has_active_drag()));
 }
 
-/// The tiles show a favorite dragged from the list can go up there: the "Move to the tiles" slot
-/// where it fits beside the last tiles, else their wash.
+/// The tiles show a favorite dragged from the list can go up there: the "Move to the tiles" slot where it fits beside the last tiles, else their wash.
 fn invited(cx: &mut VisualTestContext) -> bool {
     drawn(cx, "tile-add-favorite") || drawn(cx, "tiles-invite")
 }
@@ -100,16 +95,14 @@ fn hover_for_tooltip(cx: &mut VisualTestContext, at: Point<Pixels>) {
     refresh(cx);
 }
 
-/// Picks "Rename" in a favorite's menu, opened with a right click on what is drawn as `selector`
-/// (its tile or list row).
+/// Picks "Rename" in a favorite's menu, opened with a right click on what is drawn as `selector` (its tile or list row).
 fn rename_from_menu(cx: &mut VisualTestContext, selector: &str) {
     side_menus::right_click(cx, selector);
     side_menus::pick(cx, &t!("menu.rename"));
     refresh(cx);
 }
 
-/// Starts renaming the favorite at `path`, drawn as `selector`, from its menu, types `name` and
-/// presses Enter.
+/// Starts renaming the favorite at `path`, drawn as `selector`, from its menu, types `name` and presses Enter.
 fn rename(
     ws: &Entity<Workspace>,
     cx: &mut VisualTestContext,
@@ -128,8 +121,7 @@ fn rename(
 }
 
 /// Like an app dragged off the macOS Dock: a tile dragged out of the sidebar and let go there
-/// leaves the favorites (its name with it), and nothing else happens to the folder. The toast's
-/// Undo puts it back in its slot, name and all.
+/// leaves the favorites (its name with it), and nothing else happens to the folder. The toast's Undo puts it back in its slot, name and all.
 #[gpui::test]
 fn a_tile_dropped_outside_the_sidebar_is_removed_until_undone(cx: &mut TestAppContext) {
     let (_ws, shell, cx) = window_and_shell(cx);
@@ -194,8 +186,7 @@ fn a_list_entry_dropped_outside_the_sidebar_is_removed_until_undone(cx: &mut Tes
     );
 }
 
-/// "Remove from favorites" in a tile's menu offers Undo too, as a drag off the sidebar does: a
-/// favorite removed by mistake comes back in its slot (#1081).
+/// "Remove from favorites" in a tile's menu offers Undo too, as a drag off the sidebar does: a favorite removed by mistake comes back in its slot (#1081).
 #[gpui::test]
 fn removing_a_favorite_from_its_menu_can_be_undone(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -262,8 +253,7 @@ fn a_favorite_undone_from_the_sidebar_is_as_it_was(cx: &mut TestAppContext) {
     }
 }
 
-/// "Remove from favorites" in the file list's menu offers the same Undo: a folder comes back in
-/// its slot with its name, and a file is still opened as a file.
+/// "Remove from favorites" in the file list's menu offers the same Undo: a folder comes back in its slot with its name, and a file is still opened as a file.
 #[gpui::test]
 fn removing_a_favorite_from_the_file_list_can_be_undone(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -297,8 +287,7 @@ fn removing_a_favorite_from_the_file_list_can_be_undone(cx: &mut TestAppContext)
 }
 
 /// The Favorites heading's "Add back default folders ›" lists Windows' own folders that aren't
-/// favorites any more, where Windows has them, and adds one back; with all of them favorites the
-/// row isn't there (#1081).
+/// favorites any more, where Windows has them, and adds one back; with all of them favorites the row isn't there (#1081).
 #[gpui::test]
 fn a_default_folder_taken_off_comes_back_from_the_heading(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -355,8 +344,7 @@ fn a_favorite_dragged_out_and_back_stays(cx: &mut TestAppContext) {
 }
 
 /// With the tabs on top, a favorite let go over the tab strip is not dragged off the sidebar: the
-/// strip takes no favorite, so it goes back where it was and nothing says it was removed (#548).
-/// Let go over the file list, it is still removed.
+/// strip takes no favorite, so it goes back where it was and nothing says it was removed (#548). Let go over the file list, it is still removed.
 #[gpui::test]
 fn a_favorite_let_go_over_the_tab_strip_goes_back(cx: &mut TestAppContext) {
     let (_ws, shell, cx) = window_and_shell(cx);
@@ -568,8 +556,7 @@ fn f2_after_clicking_a_favorite_renames_it(cx: &mut TestAppContext) {
     let tile = cx.debug_bounds("tile-slot-0").expect("the tile");
     cx.simulate_click(tile.center(), gpui::Modifiers::none());
     cx.run_until_parked();
-    // F2 renames the favorite of the folder shown: the click has to have been followed by the
-    // folder's load, until then the one shown is still the old one.
+    // F2 renames the favorite of the folder shown: the click has to have been followed by the folder's load, until then the one shown is still the old one.
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
     // As the favorite's path is made (`p`), which joins with `/` off Windows.
     let folder = p("a").to_string_lossy().into_owned();
@@ -611,8 +598,7 @@ fn f2_after_clicking_a_favorite_renames_it(cx: &mut TestAppContext) {
 }
 
 /// #259: "Rename" in a favorite's menu gives it a name of its own on its tile or row; the folder
-/// keeps its name everywhere else, an empty name brings the folder's back, and removing the
-/// favorite forgets it.
+/// keeps its name everywhere else, an empty name brings the folder's back, and removing the favorite forgets it.
 #[gpui::test]
 fn a_favorite_is_renamed_where_it_shows(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -814,8 +800,7 @@ fn the_tiles_invite_a_list_entry_being_dragged(cx: &mut TestAppContext) {
 }
 
 /// A tile dragged down: the list shows a block where it can go; over a list row it becomes a list
-/// entry at once (its row the gap, no insertion line), and back over the tiles a tile again, the
-/// tiles inviting it once more whenever it is a list entry.
+/// entry at once (its row the gap, no insertion line), and back over the tiles a tile again, the tiles inviting it once more whenever it is a list entry.
 #[gpui::test]
 fn a_favorite_takes_the_shape_of_where_it_is(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -859,8 +844,7 @@ fn a_favorite_takes_the_shape_of_where_it_is(cx: &mut TestAppContext) {
     assert!(!drawn(cx, "pin-list-drop"), "nothing left behind");
     assert!(!drawn(cx, "tile-add-favorite"));
 
-    // The other way: a list entry shows the tiles take it, and once a tile, the list it left
-    // shows nothing.
+    // The other way: a list entry shows the tiles take it, and once a tile, the list it left shows nothing.
     let row = bounds(cx, "pin-row-0");
     pick_up(cx, row);
     assert!(invited(cx), "the tiles show it can go there");
@@ -1065,8 +1049,7 @@ fn a_tile_back_over_the_empty_cell_is_a_tile_again(cx: &mut TestAppContext) {
     );
 }
 
-/// A press on the line above the tabs that doesn't move keeps the room shared by itself: only a
-/// drag sets the places' height.
+/// A press on the line above the tabs that doesn't move keeps the room shared by itself: only a drag sets the places' height.
 #[gpui::test]
 fn a_click_on_the_line_above_the_tabs_changes_nothing(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1136,8 +1119,7 @@ fn the_line_above_the_tabs_sets_the_places_height(cx: &mut TestAppContext) {
     ));
 }
 
-/// Let go over the sidebar where nothing takes it (This PC), a list entry stays where the drag
-/// left it and nothing the drag showed stays behind.
+/// Let go over the sidebar where nothing takes it (This PC), a list entry stays where the drag left it and nothing the drag showed stays behind.
 #[gpui::test]
 fn a_pin_drag_let_go_elsewhere_in_the_sidebar_leaves_nothing_behind(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
@@ -1229,8 +1211,7 @@ fn a_favorite_goes_back_where_its_drag_started(cx: &mut TestAppContext) {
     assert_eq!(current(cx).pinned, vec![p("c")]);
 }
 
-/// Esc during a favorite drag (no drop at all): the favorites go back the way they were,
-/// including where the drag moved them on the way.
+/// Esc during a favorite drag (no drop at all): the favorites go back the way they were, including where the drag moved them on the way.
 #[gpui::test]
 fn esc_puts_dragged_favorites_back(cx: &mut TestAppContext) {
     let (_ws, _shell, cx) = window_and_shell(cx);
@@ -1300,8 +1281,7 @@ fn folder_menus_match_wherever_the_folder_is(cx: &mut TestAppContext) {
         st.pinned = vec![p("c"), PathBuf::from(r"C:\w")];
     });
     refresh(cx);
-    // `C:\w` opened in the list, so its folder `d` has a row in the tree. Before any menu is
-    // open, which would take the click.
+    // `C:\w` opened in the list, so its folder `d` has a row in the tree. Before any menu is open, which would take the click.
     click_drawn(cx, r"fchev-0-C:\w");
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
     while !drawn(cx, "sidebar d") {
@@ -1349,8 +1329,7 @@ fn folder_menus_match_wherever_the_folder_is(cx: &mut TestAppContext) {
         "a list row"
     );
     // A folder in the tree: under the favorite `C:\w` (see above). It is the folder itself, not a
-    // link to it, so it has the list's row of buttons, Copy among them: nearest the pointer, so last
-    // here, where the menu opens upward.
+    // link to it, so it has the list's row of buttons, Copy among them: nearest the pointer, so last here, where the menu opens upward.
     let copy = t!("menu.copy").into_owned();
     let mut in_tree = with(&["sidebar.add_favorite"]);
     in_tree.retain(|row| *row != copy);
@@ -1374,8 +1353,7 @@ fn folder_menus_match_wherever_the_folder_is(cx: &mut TestAppContext) {
         "a card on Home, which has no list below"
     );
 
-    // A right click on the tile opens that menu (built then, not when the tile is drawn).
-    // The last menu closes first, as a click elsewhere closes it.
+    // A right click on the tile opens that menu (built then, not when the tile is drawn). The last menu closes first, as a click elsewhere closes it.
     click(cx, over_the_content());
     assert_eq!(side_menus::labels(cx), None);
     let at = bounds(cx, "tile-slot-0").center();
@@ -1385,8 +1363,7 @@ fn folder_menus_match_wherever_the_folder_is(cx: &mut TestAppContext) {
     assert_eq!(side_menus::drawn(cx), Some(tile));
 }
 
-/// On Home, a favorite's menu has the items of "More options" in it as well when Settings ›
-/// Context menu says so (#885): Arke's rows first, then Windows'.
+/// On Home, a favorite's menu has the items of "More options" in it as well when Settings › Context menu says so (#885): Arke's rows first, then Windows'.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_home_favorites_menu_has_the_windows_items_in_it(cx: &mut TestAppContext) {
@@ -1425,8 +1402,7 @@ fn a_home_favorites_menu_has_the_windows_items_in_it(cx: &mut TestAppContext) {
     assert_eq!(rows.first(), Some(&first), "{rows:?}");
 }
 
-/// The tab menu shows its keys on the right, as the file list's menu does, instead of in the
-/// label: Ctrl+W on the active tab only, where it works.
+/// The tab menu shows its keys on the right, as the file list's menu does, instead of in the label: Ctrl+W on the active tab only, where it works.
 #[gpui::test]
 fn the_tab_menu_shows_its_keys_on_the_right(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
@@ -1443,8 +1419,7 @@ fn the_tab_menu_shows_its_keys_on_the_right(cx: &mut TestAppContext) {
 }
 
 /// The dragged height is an upper limit (#453): when the places get shorter than it (Favorites
-/// collapsed), the line moves up under them; expanded again, it goes back down to the dragged
-/// height. The saved height stays what the drag set.
+/// collapsed), the line moves up under them; expanded again, it goes back down to the dragged height. The saved height stays what the drag set.
 #[gpui::test]
 fn the_dragged_places_height_is_only_an_upper_limit(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);

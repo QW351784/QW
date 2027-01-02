@@ -50,8 +50,7 @@ fn quick_look_turns_pdf_pages(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(view.update(cx, |v, cx| pdf_page(v, cx)), Some((0, 5)));
     assert_eq!(view.update(cx, |v, _| selected_names(v)), ["a.pdf"]);
-    // Every page was rendered off the UI thread for Quick Look's box; page 0 came from the cache
-    // the second time.
+    // Every page was rendered off the UI thread for Quick Look's box; page 0 came from the cache the second time.
     let renders = shell.pdf_renders.lock().clone();
     let pages: Vec<u32> = renders.iter().map(|(_, page, _)| *page).collect();
     assert_eq!(pages, [0, 1, 2, 4]);
@@ -150,8 +149,7 @@ fn a_pdf_that_cant_be_opened_keeps_its_text(cx: &mut TestAppContext) {
 }
 
 /// Sync states come from the shell's scan (placeholders not in sync) and from attributes (plain
-/// files inside a sync root). The folder counts as a cloud folder even though no sidebar place
-/// lists it.
+/// files inside a sync root). The folder counts as a cloud folder even though no sidebar place lists it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn cloud_states_come_from_the_scan(cx: &mut TestAppContext) {
@@ -213,8 +211,7 @@ fn cloud_states_come_from_the_scan(cx: &mut TestAppContext) {
 /// A folder inside a sync root is announced to the shell while the pane shows it (some sync
 /// clients only fill a folder when a shell window shows it, #319); one outside isn't. A hint that
 /// its items changed shows items added without a watcher event, without F5; F5 tells the shell of
-/// the visit again on the same announcement; a "Show in folder" caller that found the
-/// announcement selects in the pane.
+/// the visit again on the same announcement; a "Show in folder" caller that found the announcement selects in the pane.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn cloud_folders_are_announced_and_rechecked(cx: &mut TestAppContext) {
@@ -302,8 +299,7 @@ fn cloud_folders_are_announced_and_rechecked(cx: &mut TestAppContext) {
 }
 
 /// A folder whose files are online-only looks like any folder by its attributes: it shows the
-/// cloud, as the sync client says, not the check of a folder that is all here. The sync client is
-/// asked once per folder drawn, as before.
+/// cloud, as the sync client says, not the check of a folder that is all here. The sync client is asked once per folder drawn, as before.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_of_online_only_files_shows_the_cloud(cx: &mut TestAppContext) {
@@ -337,8 +333,7 @@ fn a_folder_of_online_only_files_shows_the_cloud(cx: &mut TestAppContext) {
 }
 
 /// #1059: a hint that changed nothing reads again only the items still uploading, not every drawn
-/// item (each read asks the sync client, which may answer with another hint); a file written is
-/// read again.
+/// item (each read asks the sync client, which may answer with another hint); a file written is read again.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_hint_that_changes_nothing_reads_only_the_uploads_again(cx: &mut TestAppContext) {
@@ -395,8 +390,7 @@ fn a_hint_that_changes_nothing_reads_only_the_uploads_again(cx: &mut TestAppCont
 }
 
 /// A recheck that finds the sync client's items while the list changes under it (a watcher
-/// delta for another item) doesn't drop them: it runs once more against the new list and
-/// reloads, so they show without F5 (#319).
+/// delta for another item) doesn't drop them: it runs once more against the new list and reloads, so they show without F5 (#319).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_recheck_racing_a_watcher_delta_still_shows_the_items(cx: &mut TestAppContext) {
@@ -659,8 +653,7 @@ fn dragging_the_preview_edge_resizes_and_saves_it(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx, fs, Arc::clone(&shell), r"C:\p");
     wait_until(cx, &view, "load", loaded(r"C:\p"));
     cx.simulate_resize(gpui::size(px(1500.), px(800.)));
-    // Through settings, like the toolbar button: saving the width writes settings too, which
-    // would turn a preview switched on only in the view back off.
+    // Through settings, like the toolbar button: saving the width writes settings too, which would turn a preview switched on only in the view back off.
     cx.update(|_, cx| {
         crate::settings::SettingsStore::global(cx)
             .update(cx, |s, cx| s.update(|st| st.preview_pane = true, cx));
@@ -863,8 +856,7 @@ fn quick_look_previews_office_files(cx: &mut TestAppContext) {
     });
 }
 
-/// Turns the preview pane on (through settings, like the toolbar button) in a window wide enough
-/// for it.
+/// Turns the preview pane on (through settings, like the toolbar button) in a window wide enough for it.
 fn show_preview_pane(cx: &mut VisualTestContext) {
     cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(800.)));
     cx.update(|_, cx| {
@@ -939,8 +931,7 @@ fn the_pane_scrolls_through_every_pdf_page(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("pane-pdf-page-1").is_some());
 }
 
-/// A presentation in the preview pane lists every slide: the embedded thumbnail as the first, the
-/// others as their text.
+/// A presentation in the preview pane lists every slide: the embedded thumbnail as the first, the others as their text.
 #[gpui::test]
 fn the_pane_lists_every_slide(cx: &mut TestAppContext) {
     use arke_core::office::fixtures;

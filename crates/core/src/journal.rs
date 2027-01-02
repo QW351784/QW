@@ -2,18 +2,15 @@
 //!
 //! `Fs::watch_tree` only works while Arke is running and overflows under load. The USN
 //! journal is kept by the file system even while Arke is closed, so we store a journal
-//! position ([`Cursor`]) with the index before building it, replay what changed while we
-//! were closed on the next start, and then keep following.
+//! position ([`Cursor`]) with the index before building it, replay what changed while we were closed on the next start, and then keep following.
 //!
 //! Reading the journal needs admin rights, so an optional background service
-//! (`arke-indexd`) reads it and hands paths to Arke. Without the service, or on non-NTFS
-//! volumes, we fall back to watching.
+//! (`arke-indexd`) reads it and hands paths to Arke. Without the service, or on non-NTFS volumes, we fall back to watching.
 
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Position in the journal. `journal` changes when the journal is deleted and recreated,
-/// which invalidates old positions.
+/// Position in the journal. `journal` changes when the journal is deleted and recreated, which invalidates old positions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cursor {
     /// Journal ID (UsnJournalID).
@@ -46,8 +43,7 @@ pub enum JournalEvent {
     /// Gap in the journal (cleared, wrapped): rebuild the index.
     Lost,
     /// The connection to the journal ended (the index service stopped or was updated), but the
-    /// journal itself may be intact: follow it again from the last position, and rebuild only if
-    /// that fails (#343).
+    /// journal itself may be intact: follow it again from the last position, and rebuild only if that fails (#343).
     Disconnected,
 }
 
@@ -57,8 +53,7 @@ pub type JournalCallback = Box<dyn Fn(JournalEvent) + Send + Sync>;
 /// [`Listed::parent`] value for the root.
 pub const LISTED_ROOT: u32 = u32::MAX;
 
-/// One item of a whole-volume listing (the service reads the NTFS MFT).
-/// Parents always come before their children, and siblings are contiguous.
+/// One item of a whole-volume listing (the service reads the NTFS MFT). Parents always come before their children, and siblings are contiguous.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Listed {
     /// Index of the parent in the listing; [`LISTED_ROOT`] for the root.
@@ -105,11 +100,9 @@ pub type ListSink<'a> = &'a mut dyn FnMut(Vec<Listed>) -> bool;
 
 /// Source of change-journal positions, change streams and MFT listings for a volume root.
 pub trait Journal: Send + Sync + 'static {
-    /// Current journal position for this root; `None` if unsupported (no service, not NTFS).
-    /// Connects to the service, so call it on a background thread.
+    /// Current journal position for this root; `None` if unsupported (no service, not NTFS). Connects to the service, so call it on a background thread.
     fn cursor(&self, root: &Path) -> Option<Cursor>;
-    /// Sends changes from `from` on, then keeps sending new ones. Stops when the return value is
-    /// dropped.
+    /// Sends changes from `from` on, then keeps sending new ones. Stops when the return value is dropped.
     fn follow(
         &self,
         root: &Path,
@@ -136,8 +129,7 @@ mod fake {
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
 
-    /// Fake journal for tests: push changes by hand; `follow` replays everything after `from`,
-    /// then forwards new ones live.
+    /// Fake journal for tests: push changes by hand; `follow` replays everything after `from`, then forwards new ones live.
     #[derive(Default)]
     pub struct FakeJournal {
         state: Mutex<State>,
@@ -249,8 +241,7 @@ mod fake {
         }
 
         /// Makes [`Journal::list`] return for `root` what the index service lists of what `fs`
-        /// holds there: breadth first, each folder's items together, nothing from inside the
-        /// folders it doesn't go into ([`crate::index::lists_into`]).
+        /// holds there: breadth first, each folder's items together, nothing from inside the folders it doesn't go into ([`crate::index::lists_into`]).
         pub fn set_listing_from(&self, fs: &dyn crate::fs::Fs, root: impl Into<PathBuf>) {
             let root = root.into();
             let mut listing: Vec<Listed> = Vec::new();

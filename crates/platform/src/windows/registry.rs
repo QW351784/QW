@@ -1,11 +1,9 @@
-//! The real registry behind `arke_core::folder_handler::Registry`: the per-user one
-//! ([`UserRegistry`]) and the machine-wide one ([`MachineRegistry`]).
+//! The real registry behind `arke_core::folder_handler::Registry`: the per-user one ([`UserRegistry`]) and the machine-wide one ([`MachineRegistry`]).
 //!
 //! Every call is refused for keys outside `Software\Classes` (the registration logic checks too;
 //! this is the second lock). Nothing here writes unless the user turned on "Open folders in Arke"
 //! or ran `arke --restore-explorer`; the machine-wide registry is only written by the short
-//! elevated run of Arke that registers its COM class for programs running as administrator
-//! (`arke_core::folder_handler::machine`), and only read otherwise.
+//! elevated run of Arke that registers its COM class for programs running as administrator (`arke_core::folder_handler::machine`), and only read otherwise.
 
 use arke_core::folder_handler::{CLASSES, Error, RegValue, Registry};
 use arke_core::wide;
@@ -20,8 +18,7 @@ use windows::core::{Owned, PCWSTR};
 /// `HKEY_CURRENT_USER`, through the Win32 API.
 pub struct UserRegistry;
 
-/// `HKEY_LOCAL_MACHINE`, through the Win32 API. Reading needs no rights; writing needs an
-/// administrator.
+/// `HKEY_LOCAL_MACHINE`, through the Win32 API. Reading needs no rights; writing needs an administrator.
 pub struct MachineRegistry;
 
 /// One of the two roots.

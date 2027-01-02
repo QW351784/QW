@@ -1,5 +1,4 @@
-//! Compressing and extracting: the archive jobs of a tab, run one after another in the
-//! background, with their progress in the operation center.
+//! Compressing and extracting: the archive jobs of a tab, run one after another in the background, with their progress in the operation center.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -25,13 +24,11 @@ pub(crate) struct ExtractJob {
     archive: Option<(PathBuf, bool)>,
     /// Compressing rather than extracting; changes the banner text.
     pub(crate) compress: bool,
-    /// Progress center job. Cancelling sets its `cancel`; the progress center and banner share one
-    /// cancel button.
+    /// Progress center job. Cancelling sets its `cancel`; the progress center and banner share one cancel button.
     job: u64,
     ops: Arc<crate::shell::OpProgress>,
     pub(crate) progress: ExtractProgress,
-    /// The folder it makes its new folder or zip in, and that name (lowercase): taken for the jobs
-    /// queued after it, before it exists.
+    /// The folder it makes its new folder or zip in, and that name (lowercase): taken for the jobs queued after it, before it exists.
     claim: Option<(PathBuf, String)>,
 }
 
@@ -43,8 +40,7 @@ pub(super) fn is_archive(path: &Path) -> bool {
 
 /// A tab's extractions and compressions and its place in the process's archive queue.
 pub(crate) struct Archives {
-    /// This tab's extractions and compressions, in line (#407): the first runs, the others wait
-    /// for it.
+    /// This tab's extractions and compressions, in line (#407): the first runs, the others wait for it.
     pub(crate) jobs: Vec<ExtractJob>,
     /// This tab's place in the archive queue (`op_queue::enter_archive`), unique in the process.
     pub(crate) line: u64,
@@ -59,8 +55,7 @@ impl Archives {
     }
 }
 
-/// A new tab's key in the archive queue: unique in the process (entity ids start over in every
-/// test app, and those share the queue).
+/// A new tab's key in the archive queue: unique in the process (entity ids start over in every test app, and those share the queue).
 fn next_archive_line() -> u64 {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     NEXT.fetch_add(1, Ordering::Relaxed)
@@ -70,8 +65,7 @@ fn next_archive_line() -> u64 {
 type ArchiveProgress<'a> = dyn Fn(ExtractProgress) + Sync + 'a;
 
 /// How many threads to extract `archive` into `folder` with: several only when both are on
-/// solid-state drives, where writing many small files at once is faster; one on a hard disk, a
-/// network share, or when that can't be told. Background thread.
+/// solid-state drives, where writing many small files at once is faster; one on a hard disk, a network share, or when that can't be told. Background thread.
 fn archive_workers(shell: &dyn crate::shell::Shell, archive: &Path, folder: &Path) -> usize {
     if shell.solid_state(archive) && shell.solid_state(folder) {
         std::thread::available_parallelism().map_or(1, std::num::NonZero::get)
@@ -99,8 +93,7 @@ const fn can_not_read(e: &archive::ArchiveError) -> bool {
 }
 
 /// On Windows 10, a format only Windows 11 reads (RAR, 7z, tar.xz...): said as it is, rather than
-/// "may be damaged" (#858). The Open button next to it hands the file to the program Windows has
-/// for it.
+/// "may be damaged" (#858). The Open button next to it hands the file to the program Windows has for it.
 fn windows10_format(e: &archive::ArchiveError, windows_11: bool) -> Option<String> {
     match e {
         archive::ArchiveError::SystemUnsupported { format, .. } if !windows_11 => {
@@ -131,16 +124,14 @@ fn outcome(
     })
 }
 
-/// `folder` with a number after it when something in `parent` is called so already. Reads the
-/// disk: background threads only.
+/// `folder` with a number after it when something in `parent` is called so already. Reads the disk: background threads only.
 fn free_folder(parent: &Path, folder: &str) -> String {
     let taken = crate::remote_shell::local_names(parent);
     arke_core::path::unique_name(folder, |name| taken.contains(name))
 }
 
 impl Explorer {
-    /// The archive the pane is in, to extract it whole. `None` outside of one, in a search, and in
-    /// an archive in another, which is no file to extract.
+    /// The archive the pane is in, to extract it whole. `None` outside of one, in a search, and in an archive in another, which is no file to extract.
     pub(in crate::explorer) fn archive_to_extract(&self) -> Option<PathBuf> {
         if self.search.mode {
             return None;
@@ -158,8 +149,7 @@ impl Explorer {
 
     /// Extracts `archive_path` into a new folder next to it, or `here`; `password` for a
     /// protected zip or 7z (#346), asked for after a first try without one. Waits for this tab's
-    /// extraction or compression running now, if any (#407). In the archive itself, the new folder
-    /// goes beside the archive, in a folder that isn't the one listed.
+    /// extraction or compression running now, if any (#407). In the archive itself, the new folder goes beside the archive, in a folder that isn't the one listed.
     pub(crate) fn extract_archive(
         &mut self,
         archive_path: PathBuf,
@@ -240,8 +230,7 @@ impl Explorer {
                     },
                 );
                 drop(password);
-                // An archive that is one folder doesn't get a second one around it (#450): its
-                // contents go straight into the new folder. Several items stay as they are.
+                // An archive that is one folder doesn't get a second one around it (#450): its contents go straight into the new folder. Several items stay as they are.
                 if folder.is_some()
                     && result.as_ref().is_ok_and(|s| !s.cancelled)
                     && let Err(e) = archive::flatten_single_folder(&dest)
@@ -363,8 +352,7 @@ impl Explorer {
     }
 
     /// Puts `job` in this tab's line (#407) and starts its thread, which waits for the jobs before
-    /// it (Cancel while waiting takes it out of the line), then runs `work` with the progress
-    /// callback and sends back the event `work` returns.
+    /// it (Cancel while waiting takes it out of the line), then runs `work` with the progress callback and sends back the event `work` returns.
     fn queue_archive_job(
         &mut self,
         job: ExtractJob,
@@ -389,15 +377,13 @@ impl Explorer {
                 let _ = tx.send(AppEvent::ArchiveJobDropped(id));
                 return;
             };
-            // Banner progress is sent at most every 100 ms to avoid flooding the UI; the progress
-            // center reads counters directly.
+            // Banner progress is sent at most every 100 ms to avoid flooding the UI; the progress center reads counters directly.
             let last = Mutex::new(Instant::now());
             let progress_tx = tx.clone();
             let counters = Arc::clone(&ops);
             let progress = move |p: ExtractProgress| {
                 report(&counters, p);
-                // Reported on the threads doing the work, between entries and pieces of one: a
-                // paused job waits here.
+                // Reported on the threads doing the work, between entries and pieces of one: a paused job waits here.
                 counters.wait_if_paused();
                 let mut last = last.lock();
                 if last.elapsed() >= Duration::from_millis(100) {
@@ -585,8 +571,7 @@ impl Explorer {
                         usize::try_from(s.skipped_unsafe).unwrap_or(usize::MAX)
                     ));
                 }
-                // A clean, complete run is in the operation center only (#266). In the archive,
-                // where the new folder doesn't show, it is said.
+                // A clean, complete run is in the operation center only (#266). In the archive, where the new folder doesn't show, it is said.
                 let inside = self.current_path().is_some_and(in_archive);
                 if s.cancelled || s.skipped_existing > 0 || s.skipped_unsafe > 0 || inside {
                     self.notice.text = Some(msg);
@@ -690,8 +675,7 @@ mod compress_name_tests {
         );
     }
 
-    /// One document saved in several formats is named after it, a folder of that name with them
-    /// too; a folder's dot is no extension.
+    /// One document saved in several formats is named after it, a folder of that name with them too; a folder's dot is no extension.
     #[test]
     fn items_of_one_name_keep_it() {
         let dir = Path::new("Work").join("Report");

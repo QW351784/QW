@@ -1,12 +1,9 @@
 //! The rule of the thumbnail cache's limit. The cache itself is memory only: decoded pictures of
-//! thumbnails and of per-file icons, kept least recently used first. Nothing here reads, writes
-//! or deletes Windows' own thumbnail cache (`thumbcache_*.db`).
+//! thumbnails and of per-file icons, kept least recently used first. Nothing here reads, writes or deletes Windows' own thumbnail cache (`thumbcache_*.db`).
 //!
-//! (Arke's on-disk thumbnail cache is [`crate::thumb_cache`]; this module is the in-memory
-//! budget rule for decoded pictures.)
+//! (Arke's on-disk thumbnail cache is [`crate::thumb_cache`]; this module is the in-memory budget rule for decoded pictures.)
 //!
-//! What is here is pure: how the user's setting becomes a byte budget, what a tracked picture is
-//! charged, and which pictures go when the budget is exceeded.
+//! What is here is pure: how the user's setting becomes a byte budget, what a tracked picture is charged, and which pictures go when the budget is exceeded.
 //!
 //! Ported from RustyFiles `rf-core/thumbcache.rs` (MIT).
 
@@ -58,8 +55,7 @@ pub fn budget_bytes(setting: Option<u32>) -> usize {
     limit_mb(setting) as usize * 1024 * 1024
 }
 
-/// What to store in the settings file for a chosen limit: nothing for the default, so a user who
-/// never touches the limit has no new key in the file.
+/// What to store in the settings file for a chosen limit: nothing for the default, so a user who never touches the limit has no new key in the file.
 pub fn setting_for(mb: u32) -> Option<u32> {
     let limit = limit_mb(Some(mb));
     (limit != DEFAULT_MB).then_some(limit)
@@ -67,8 +63,7 @@ pub fn setting_for(mb: u32) -> Option<u32> {
 
 /// Which tracked pictures to drop. `items` are `(key, last use, pixel bytes)`; `total` is what
 /// they are charged altogether. Within the budget nothing goes; over it, the least recently used
-/// go until the total is down to 90 % of the budget (a batch, so that the cache does not sort
-/// again on every frame it is a little over).
+/// go until the total is down to 90 % of the budget (a batch, so that the cache does not sort again on every frame it is a little over).
 pub fn eviction_victims(items: &[(u64, u64, usize)], total: usize, budget: usize) -> Vec<u64> {
     if total <= budget {
         return Vec::new();

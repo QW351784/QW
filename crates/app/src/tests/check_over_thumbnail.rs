@@ -1,6 +1,5 @@
 //! Item check boxes in the Icons view (#746): the box sits in the tile's top-left corner, drawn
-//! over a thumbnail that reaches it like File Explorer's, and a click on it toggles the item at
-//! every icon size.
+//! over a thumbnail that reaches it like File Explorer's, and a click on it toggles the item at every icon size.
 
 use gpui::{Bounds, Modifiers, Pixels, px};
 
@@ -110,8 +109,7 @@ fn check_box_draws_over_the_thumbnail(cx: &mut TestAppContext) {
             ["photo.png"],
             "a click on the box checks the item at {keys}"
         );
-        // A thumbnail wider than an icon fills the picture area; where the box lies on it, the
-        // box must come after it.
+        // A thumbnail wider than an icon fills the picture area; where the box lies on it, the box must come after it.
         let overlap = check.intersect(&visual);
         if width > 64 && overlap.size.width > px(2.) && overlap.size.height > px(2.) {
             let (on_top, under) = box_and_under_orders(cx, check);

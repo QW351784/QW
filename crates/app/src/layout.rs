@@ -1,14 +1,12 @@
 //! The user's arrangement of the window's regions (#521, #614, #646, #648, #707): which buttons
-//! of the navigation group and the pane bar show, in what order the pane bar's buttons and the
-//! sidebar's sections come, and where the navigation group goes.
+//! of the navigation group and the pane bar show, in what order the pane bar's buttons and the sidebar's sections come, and where the navigation group goes.
 //!
 //! Each region has items with stable keys ([`Item::key`]). The order and what is hidden are kept
 //! apart in the settings (`sidebar_order`, `pane_bar_order`, `pane_bar_hidden`, `nav_hidden`, and
 //! the sidebar's `hidden_sections`, which 0.11 reads too): a button added in a later version shows
 //! where it belongs, and one the user took off doesn't come back. The orders follow the rules of
 //! the context menu's (`menu_order.rs`): keys this version doesn't know are skipped, an item a
-//! stored order doesn't name keeps its built-in place after the item before it there, and an
-//! empty list is the built-in order, drawn just as before.
+//! stored order doesn't name keeps its built-in place after the item before it there, and an empty list is the built-in order, drawn just as before.
 //!
 //! The pane bar has two segments that are ordered apart (R-3): its actions (the folder's and the
 //! selection's, which take turns) and its view tools. Up, the path bar, View options and "⋯" stay
@@ -39,14 +37,12 @@ pub(crate) mod marks;
 gpui::actions!(
     workspace,
     [
-        /// The pen in the navigation group, "Edit layout…" in the regions' menus and the command
-        /// palette: the layout editor (`workspace/edit_layout.rs`).
+        /// The pen in the navigation group, "Edit layout…" in the regions' menus and the command palette: the layout editor (`workspace/edit_layout.rs`).
         EditLayout
     ]
 );
 
-/// A part of the window the user arranges, as its right-click menu, "Reset" and "Show hidden
-/// items" treat it.
+/// A part of the window the user arranges, as its right-click menu, "Reset" and "Show hidden items" treat it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Area {
     /// Back, Forward, Refresh and Edit layout, wherever they are.
@@ -79,8 +75,7 @@ pub(crate) enum Item {
     /// The pen that opens the layout editor.
     EditLayout,
     /// The button that collapses and expands the sidebar, at the right of the sidebar's top row
-    /// (#948): it can be hidden (Ctrl+B still works) but stays where it is, so it is in no
-    /// region's order.
+    /// (#948): it can be hidden (Ctrl+B still works) but stays where it is, so it is in no region's order.
     SidebarToggle,
     Paste,
     NewFolder,
@@ -105,8 +100,7 @@ pub(crate) enum Item {
     Favorites,
     /// The Recycle Bin's row, under the favorites as built (#1026).
     RecycleBin,
-    /// The Shelf's row and its items, under the Recycle Bin as built; it moves on its own since
-    /// 0.13 (#1028).
+    /// The Shelf's row and its items, under the Recycle Bin as built; it moves on its own since 0.13 (#1028).
     Shelf,
     ThisPc,
     Network,
@@ -165,8 +159,7 @@ impl Area {
         }
     }
 
-    /// The items that can be hidden in it, in their built-in order (the sidebar's button after
-    /// the navigation group's).
+    /// The items that can be hidden in it, in their built-in order (the sidebar's button after the navigation group's).
     fn hideable(self) -> impl Iterator<Item = Item> {
         let toggle = (self == Self::Nav).then_some(Item::SidebarToggle);
         self.regions()
@@ -287,15 +280,13 @@ impl Item {
 
     /// Whether it can be taken off. The tabs stay, as they are what is open (moving them on top
     /// is the tab strip's own button). Back and Forward can go too (#948): Alt+Left and Alt+Right
-    /// and the mouse's side buttons still go back and forward, and the path bar's ⌄ still lists
-    /// the folders visited last.
+    /// and the mouse's side buttons still go back and forward, and the path bar's ⌄ still lists the folders visited last.
     pub(crate) const fn hideable(self) -> bool {
         !matches!(self, Self::Tabs)
     }
 
     /// Whether it moves among the others of its region (for the navigation group's buttons,
-    /// among those at its place): all but the sidebar's button, which stays at the right of the
-    /// sidebar's top row.
+    /// among those at its place): all but the sidebar's button, which stays at the right of the sidebar's top row.
     pub(crate) const fn orderable(self) -> bool {
         !matches!(self, Self::SidebarToggle)
     }
@@ -357,8 +348,7 @@ impl Item {
         }
     }
 
-    /// The item a pane bar button is (its toolbar id, `explorer/toolbar.rs`); `None` for the ones
-    /// that stay where they are (Up, "⋯").
+    /// The item a pane bar button is (its toolbar id, `explorer/toolbar.rs`); `None` for the ones that stay where they are (Up, "⋯").
     pub(crate) fn of_button(id: &str) -> Option<Self> {
         Some(match id {
             "back" => Self::Back,
@@ -420,8 +410,7 @@ fn resolve(builtin: &[Item], stored: &[String]) -> Vec<Item> {
 }
 
 thread_local! {
-    /// The stored orders last asked about, with their items: worked out again only when the
-    /// stored order changed, so drawing costs a comparison.
+    /// The stored orders last asked about, with their items: worked out again only when the stored order changed, so drawing costs a comparison.
     static ORDERS: RefCell<Vec<KnownOrder>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -616,8 +605,7 @@ pub(crate) fn set_hidden(s: &mut Settings, item: Item, hidden: bool) {
 /// Moves `item` one place (or to an end, `to`) among `shown`, the items of its region drawn now
 /// in their order: it lands just before or after the one it passes, wherever the items not
 /// drawn now (the selection's buttons with nothing selected, a hidden one) are. Returns its new
-/// place among `shown` and how many there are, for what screen readers are told; `None` when it
-/// stays (already first or last, or not among them).
+/// place among `shown` and how many there are, for what screen readers are told; `None` when it stays (already first or last, or not among them).
 pub(crate) fn move_among(
     s: &mut Settings,
     item: Item,
@@ -747,8 +735,7 @@ impl Saved {
     }
 }
 
-/// Arranges `area` as built in again: every item back, in its built-in order and place.
-/// Returns what it was, for Undo.
+/// Arranges `area` as built in again: every item back, in its built-in order and place. Returns what it was, for Undo.
 pub(crate) fn reset(s: &mut Settings, area: Area) -> Saved {
     let saved = save(s, area);
     // An empty arrangement of the area, put in its place, is the built-in one.
@@ -798,8 +785,7 @@ fn save(s: &Settings, area: Area) -> Saved {
     }
 }
 
-/// The whole arrangement (every area, and where the tab strip goes), as the layout editor found
-/// it when it opened: Cancel and Esc put it back in one step.
+/// The whole arrangement (every area, and where the tab strip goes), as the layout editor found it when it opened: Cancel and Esc put it back in one step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Snapshot {
     areas: [Saved; 3],
@@ -825,8 +811,7 @@ impl Snapshot {
 }
 
 /// Arranges the whole window as built in: every area, and where the navigation group and the
-/// tab strip go ("Reset layout" in Settings and the layout editor's dock). Returns what it was,
-/// for Undo.
+/// tab strip go ("Reset layout" in Settings and the layout editor's dock). Returns what it was, for Undo.
 pub(crate) fn reset_all(s: &mut Settings) -> Snapshot {
     let before = Snapshot::of(s);
     Snapshot::of(&Settings::default()).restore(s);
@@ -838,8 +823,7 @@ pub(crate) fn is_all_builtin(s: &Settings) -> bool {
     Snapshot::of(s) == Snapshot::of(&Settings::default())
 }
 
-/// The pane bar's arrangement as a pane draws it, worked out when the settings change
-/// (`Explorer::on_settings_changed`), not on every frame.
+/// The pane bar's arrangement as a pane draws it, worked out when the settings change (`Explorer::on_settings_changed`), not on every frame.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Bar {
     /// The actions in their order.
@@ -848,11 +832,9 @@ pub(crate) struct Bar {
     pub(crate) tools: Vec<Item>,
     /// The pane bar's and the navigation group's items taken off.
     hidden: Vec<Item>,
-    /// The navigation group's buttons put at the start of each pane's bar, in their order,
-    /// hidden ones too ([`nav_order`]): the layout editor draws those faded.
+    /// The navigation group's buttons put at the start of each pane's bar, in their order, hidden ones too ([`nav_order`]): the layout editor draws those faded.
     pub(crate) nav: Vec<Item>,
-    /// The ones put in the sidebar's top row: the panes' bars draw them first while the sidebar
-    /// isn't drawn (`theme::sidebar_gone`).
+    /// The ones put in the sidebar's top row: the panes' bars draw them first while the sidebar isn't drawn (`theme::sidebar_gone`).
     top: Vec<Item>,
 }
 
@@ -877,8 +859,7 @@ impl Bar {
     }
 
     /// The navigation group's buttons drawn at the start of each pane's bar: the ones shown,
-    /// and the hidden ones too while the layout editor is open (`editing`); while the sidebar
-    /// isn't drawn, the sidebar's top row's first.
+    /// and the hidden ones too while the layout editor is open (`editing`); while the sidebar isn't drawn, the sidebar's top row's first.
     pub(crate) fn nav_drawn(&self, editing: bool) -> Vec<Item> {
         let top = if crate::theme::sidebar_gone() {
             self.top.as_slice()
@@ -984,8 +965,7 @@ mod tests {
         );
     }
 
-    /// Shift+Alt with an arrow moves an item past the next one drawn, skipping the ones not drawn
-    /// now, and says where it went; the built-in order stores nothing.
+    /// Shift+Alt with an arrow moves an item past the next one drawn, skipping the ones not drawn now, and says where it went; the built-in order stores nothing.
     #[test]
     fn an_item_moves_among_the_ones_drawn() {
         let mut s = Settings::default();
@@ -1153,8 +1133,7 @@ mod tests {
     }
 
     /// Back, Forward and the sidebar's button can be hidden (#948), the button with the
-    /// navigation group's, and come back from its "Show hidden items"; the button stays where it
-    /// is.
+    /// navigation group's, and come back from its "Show hidden items"; the button stays where it is.
     #[test]
     fn back_and_the_sidebar_button_hide_too() {
         let mut s = Settings::default();
@@ -1178,8 +1157,7 @@ mod tests {
         assert!(is_builtin(Area::Nav, &s));
     }
 
-    /// Hiding keeps the sidebar's sections in `hidden_sections` (0.11 reads it), the rest in
-    /// their own lists; the tabs stay.
+    /// Hiding keeps the sidebar's sections in `hidden_sections` (0.11 reads it), the rest in their own lists; the tabs stay.
     #[test]
     fn hidden_items_come_back_from_their_area() {
         let mut s = Settings::default();
@@ -1212,8 +1190,7 @@ mod tests {
 
     /// Each of the navigation group's buttons goes on its own, to either place, before another
     /// or at the end, and moves among those beside it; all back in the sidebar's top row as built
-    /// stores nothing. Hidden, a button keeps its place but isn't drawn (but by the editor). A
-    /// reset of the group puts all four back; unknown keys are skipped.
+    /// stores nothing. Hidden, a button keeps its place but isn't drawn (but by the editor). A reset of the group puts all four back; unknown keys are skipped.
     #[test]
     fn each_navigation_button_goes_on_its_own() {
         let mut s = Settings::default();
@@ -1292,8 +1269,7 @@ mod tests {
         assert_eq!(nav_order(NavPlace::PaneBar, &s), [Item::Refresh]);
     }
 
-    /// "Reset layout" puts every area and both places back as built; what it returns puts the
-    /// arrangement back as it was.
+    /// "Reset layout" puts every area and both places back as built; what it returns puts the arrangement back as it was.
     #[test]
     fn a_whole_reset_is_undone_whole() {
         let mut s = Settings {

@@ -277,8 +277,7 @@ pub struct BalloonRequest {
     pub respect_quiet_time: bool,
     /// `NIF_REALTIME`: drop the balloon if it cannot be shown now.
     pub realtime: bool,
-    /// `hBalloonIcon` (sign-extended) when it is present and non-zero. For `NIIF_USER` the shell falls back to the main icon when this
-    /// is `None` (Chappell).
+    /// `hBalloonIcon` (sign-extended) when it is present and non-zero. For `NIIF_USER` the shell falls back to the main icon when this is `None` (Chappell).
     pub user_icon: Option<isize>,
     /// The union as a timeout in milliseconds. Ignored since Vista; the host clamps its own display time.
     pub timeout_ms: u32,

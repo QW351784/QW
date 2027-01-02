@@ -41,8 +41,7 @@ use crate::prefs::FolderColumns;
 use crate::settings::{FolderOrder, Settings};
 use crate::shell::{KnownFolder, PlaceKind, Shell};
 
-/// What a tab showed before a navigation applied the target's view, to put back if the target
-/// can't be opened.
+/// What a tab showed before a navigation applied the target's view, to put back if the target can't be opened.
 #[derive(Clone, Copy, Debug)]
 struct Before {
     sort: SortSpec,
@@ -74,8 +73,7 @@ pub(super) enum DefaultsPolicy {
     Keep,
     /// The folder shows its own default sort (Downloads): the view follows, the sort stays.
     KeepSort,
-    /// The folder shows in icons for its pictures and videos (#916): the sort follows, the view
-    /// stays.
+    /// The folder shows in icons for its pictures and videos (#916): the sort follows, the view stays.
     KeepView,
 }
 
@@ -88,8 +86,7 @@ pub(super) enum DefaultsPolicy {
 pub(super) struct State {
     /// The setting is on (and this isn't a benchmark, which must not be steered by saved views)
     enabled: bool,
-    /// The current sort and view came from, or were saved to, the memory for this folder (or a
-    /// folder above it)
+    /// The current sort and view came from, or were saved to, the memory for this folder (or a folder above it)
     applied: bool,
     /// The current sort is the Downloads default (newest first): nothing remembered or picked
     downloads: bool,
@@ -102,8 +99,7 @@ pub(super) struct State {
     resets: u64,
     /// The memory had finished loading when last seen
     loaded: bool,
-    /// Last seen default sort, view and icon size. Tabs still on the old defaults follow when
-    /// settings change.
+    /// Last seen default sort, view and icon size. Tabs still on the old defaults follow when settings change.
     defaults: Defaults,
     /// Grouping, folder order and columns the folder shown has, its own or from a folder above
     /// it; with the memory off, what the tab picked. `None` follows the settings.
@@ -144,8 +140,7 @@ impl State {
         (defaults != self.defaults).then(|| std::mem::replace(&mut self.defaults, defaults))
     }
 
-    /// How the folder shown is grouped: as it picked, or as the default in Settings (`default`)
-    /// says.
+    /// How the folder shown is grouped: as it picked, or as the default in Settings (`default`) says.
     pub(super) fn grouping(&self, default: Grouping) -> Grouping {
         self.picked.group.unwrap_or(default)
     }
@@ -161,8 +156,7 @@ impl State {
     }
 }
 
-/// The sort `view` gives, with folders placed as `folders` says, or as in `default`, the
-/// settings' sort.
+/// The sort `view` gives, with folders placed as `folders` says, or as in `default`, the settings' sort.
 const fn spec_of(view: FolderView, folders: Option<FolderOrder>, default: SortSpec) -> SortSpec {
     let spec = SortSpec {
         column: view.column,
@@ -206,16 +200,14 @@ pub(super) fn opening_options(
 
 impl Explorer {
     /// A navigation to `path` is about to be sent: show the target's view, and return what the
-    /// navigation needs to carry. Called before the listing is requested, because the listing is
-    /// sorted with `self.sort`.
+    /// navigation needs to carry. Called before the listing is requested, because the listing is sorted with `self.sort`.
     pub(super) fn folder_view_on_navigate(
         &mut self,
         path: &Path,
         kind: NavKind,
         cx: &mut Context<Self>,
     ) -> PendingView {
-        // The same target sent again (hidden files toggled while it was opening): keep what was
-        // applied, and anything the user picked since.
+        // The same target sent again (hidden files toggled while it was opening): keep what was applied, and anything the user picked since.
         let target = folder_key(path);
         if let Some(pending) = self
             .pending
@@ -255,8 +247,7 @@ impl Explorer {
         }
         let resolved = FolderViewStore::global(cx).update(cx, |s, _| s.resolve(target));
         if self.columns_move(target) {
-            // The columns keep the tab's view, sort and grouping; what the target picked for
-            // itself is still what recording it keeps.
+            // The columns keep the tab's view, sort and grouping; what the target picked for itself is still what recording it keeps.
             self.folder_view.own = resolved.filter(|r| r.own).map_or_default(|r| r.view.picked);
             self.folder_view.media_check = false;
             return;
@@ -284,8 +275,7 @@ impl Explorer {
             Some(r) if !downloads => (
                 spec_of(r.view, picked.folders, self.folder_view.defaults.0),
                 r.view.view,
-                // A size is the folder's own only when it was remembered showing icons or
-                // pictures. In Details, List or Columns it is whatever size the tab had, so icons
+                // A size is the folder's own only when it was remembered showing icons or pictures. In Details, List or Columns it is whatever size the tab had, so icons
                 // or pictures picked there later start at the default in Settings (#1737).
                 if matches!(r.view.view, ViewMode::Icons | ViewMode::Photos) {
                     r.view.icons
@@ -309,8 +299,7 @@ impl Explorer {
         (sort, view, icons)
     }
 
-    /// Whether `path` is the Downloads known folder (from the places loaded off the UI thread; none
-    /// until they arrive).
+    /// Whether `path` is the Downloads known folder (from the places loaded off the UI thread; none until they arrive).
     fn is_downloads(&self, path: &Path) -> bool {
         let key = folder_key(path);
         self.places.iter().any(|p| {
@@ -319,8 +308,7 @@ impl Explorer {
         })
     }
 
-    /// The sort and view of a folder with no remembered view: the Settings defaults, except
-    /// Downloads, which is newest first like in File Explorer.
+    /// The sort and view of a folder with no remembered view: the Settings defaults, except Downloads, which is newest first like in File Explorer.
     fn unremembered_view(&self, path: &Path) -> (SortSpec, ViewMode) {
         let (sort, view, _) = self.folder_view.defaults;
         if self.is_downloads(path) {
@@ -335,8 +323,7 @@ impl Explorer {
 
     /// Columns view moving the way the columns do (to the parent, a subfolder, a folder next to
     /// this one in the parent column, or another drive from a drive root). Switching views on
-    /// every such step would throw the user out of the columns, so these keep the tab's view and
-    /// sort.
+    /// every such step would throw the user out of the columns, so these keep the tab's view and sort.
     fn columns_move(&self, target: &Path) -> bool {
         if self.view_mode != ViewMode::Columns {
             return false;
@@ -561,8 +548,7 @@ impl Explorer {
         }
         if loaded && !self.folder_view.loaded {
             self.folder_view.loaded = true;
-            // The file arrived after this tab opened its folder: show it the way it was left,
-            // unless the user already picked something here
+            // The file arrived after this tab opened its folder: show it the way it was left, unless the user already picked something here
             if self.folder_view.enabled
                 && !self.folder_view.applied
                 && !self.search.mode
@@ -588,8 +574,7 @@ impl Explorer {
         }
     }
 
-    /// The places (and with them the Downloads folder) arrived, maybe after this tab opened its
-    /// folder.
+    /// The places (and with them the Downloads folder) arrived, maybe after this tab opened its folder.
     pub(super) fn folder_view_on_places(&mut self, cx: &mut Context<Self>) {
         // Before the memory is loaded, its own arrival decides (a remembered view wins)
         if self.folder_view.loaded {

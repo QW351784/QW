@@ -1,6 +1,5 @@
 //! Image thumbnails, decoded with the `image` crate on a background thread. Windows
-//! thumbnail providers are not used since they are third-party shell extensions.
-//! Local disks only; the caller decides.
+//! thumbnail providers are not used since they are third-party shell extensions. Local disks only; the caller decides.
 
 use std::io::Cursor;
 
@@ -9,13 +8,11 @@ use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits};
 
 use crate::exif::PhotoInfo;
 
-/// Longest thumbnail side in pixels when nothing asks for a particular size (drag images). The
-/// grid asks for [`source_size`] of its current icon size instead.
+/// Longest thumbnail side in pixels when nothing asks for a particular size (drag images). The grid asks for [`source_size`] of its current icon size instead.
 pub const THUMBNAIL_SIZE: u32 = 192;
 
 /// Sizes thumbnails are decoded at. A few fixed steps rather than the exact pixel size, so
-/// switching icon sizes or moving between monitors reuses what is cached, and every step is at
-/// least as large as what it is drawn at.
+/// switching icon sizes or moving between monitors reuses what is cached, and every step is at least as large as what it is drawn at.
 pub const SOURCE_SIZES: [u32; 6] = [96, 128, 192, 256, 384, 512];
 
 /// Decode size for a thumbnail drawn `logical` pixels wide on a display scaled by `scale`: the
@@ -86,8 +83,7 @@ impl Thumbnail {
     /// pixels wide (at most the whole picture), stretched or shrunk to it: each pixel takes the
     /// average of the overlay pixels it covers, weighted by their alpha, so the edges of a 256 px
     /// overlay stay smooth at 64 px. For the shortcut arrow on a link's icon
-    /// ([`link_overlay_side`]). Does nothing when either picture is empty or its buffer is the
-    /// wrong length.
+    /// ([`link_overlay_side`]). Does nothing when either picture is empty or its buffer is the wrong length.
     pub fn draw_overlay(&mut self, overlay: &Self, side: u32) {
         if !self.is_whole() || !overlay.is_whole() {
             return;
@@ -159,13 +155,11 @@ pub struct Photo {
     pub info: Option<PhotoInfo>,
 }
 
-/// Thumbnail from file content (format sniffed from content, not extension). Phone photos are
-/// rotated upright per EXIF.
+/// Thumbnail from file content (format sniffed from content, not extension). Phone photos are rotated upright per EXIF.
 pub fn decode_thumbnail(bytes: &[u8], max_side: u32) -> Result<Thumbnail, DecodeError> {
     // A JPEG with no EXIF block has no orientation to apply, so its DC-only thumbnail can be
     // decoded straight from the 8x8 block averages by the fast `dcjpeg` path. The decoder returns
-    // `None` for shapes it doesn't handle (too small, CMYK/RGB-coded, arithmetic, odd sampling),
-    // falling back to the full decoder below.
+    // `None` for shapes it doesn't handle (too small, CMYK/RGB-coded, arithmetic, odd sampling), falling back to the full decoder below.
     if max_side > 0 && !bytes.windows(6).any(|w| w == b"Exif\0\0") {
         let prep = || {};
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
@@ -192,8 +186,7 @@ pub fn decode_thumbnail(bytes: &[u8], max_side: u32) -> Result<Thumbnail, Decode
     decode_photo(bytes, max_side).map(|p| p.image)
 }
 
-/// Decodes a whole picture of a known format that Arke or Windows made. For the user's own files
-/// use [`decode_photo`], which limits memory.
+/// Decodes a whole picture of a known format that Arke or Windows made. For the user's own files use [`decode_photo`], which limits memory.
 ///
 /// The other crates call this rather than the `image` crate: each crate that decodes a picture
 /// gets its own copy of every decoder in the exe, and the linker can't tell they are the same.
@@ -219,8 +212,7 @@ fn cur_as_ico(bytes: &[u8]) -> std::borrow::Cow<'_, [u8]> {
 ///
 /// Memory stays low however big the image: a JPEG is decoded straight at a reduced size where
 /// that still covers `max_side`, and the image is shrunk before it is turned upright, so no
-/// second full-size copy is made. What must be decoded at full size and is big takes turns with
-/// other such decodes (thumbnail threads run side by side).
+/// second full-size copy is made. What must be decoded at full size and is big takes turns with other such decodes (thumbnail threads run side by side).
 pub fn decode_photo(bytes: &[u8], max_side: u32) -> Result<Photo, DecodeError> {
     decode_photo_with(bytes, max_side, None)
 }
@@ -301,8 +293,7 @@ pub fn decode_photo_with(
 }
 
 /// How much of a picture file [`picture_thumbnail`] reads first: a JPEG's EXIF block, which holds
-/// its preview, is one segment of at most 64 KB at the file's start, and the frame header giving
-/// the photo's size most often follows within this.
+/// its preview, is one segment of at most 64 KB at the file's start, and the frame header giving the photo's size most often follows within this.
 pub const PICTURE_HEAD: u64 = 128 * 1024;
 
 /// JPEG segments walked through looking for the EXIF block.
@@ -313,8 +304,7 @@ const MAX_SEGMENTS: usize = 32;
 /// preview its EXIF block carries ([`exif_preview`]); the whole file only when that preview is no
 /// use. Both reads are made in one hold of `turn` when there is one, so reads of a spinning disk
 /// take turns without another file's read coming between a file's two (a seek away and back);
-/// decoding happens after it. `Err` when the file can't be read, `Ok(Err)` when it doesn't
-/// decode. Background thread.
+/// decoding happens after it. `Err` when the file can't be read, `Ok(Err)` when it doesn't decode. Background thread.
 pub fn picture_thumbnail(
     fs: &dyn crate::Fs,
     path: &std::path::Path,
@@ -355,8 +345,7 @@ pub fn picture_thumbnail(
 /// only when it is at least `max_side` on its long side, no bigger than the photo, and has the
 /// photo's shape to the pixel; or, where a camera put a 16:9 photo's preview in a 4:3 frame with
 /// black bars, when the picture between the bars is (bars of any other colour: not used). It is
-/// turned upright as the photo is. `None` when `head` isn't the start of a JPEG or
-/// holds no such preview: the photo itself is decoded then.
+/// turned upright as the photo is. `None` when `head` isn't the start of a JPEG or holds no such preview: the photo itself is decoded then.
 pub fn exif_preview(head: &[u8], max_side: u32) -> Option<Thumbnail> {
     let found = preview_of(head, max_side)?;
     let Some(content) = found.letterboxed else {
@@ -410,8 +399,7 @@ struct Preview<'a> {
     letterboxed: Option<(u32, u32, u32, u32)>,
 }
 
-/// The preview [`exif_preview`] decodes. Only parses: whether a letterboxed one's bars are black
-/// is seen once it is decoded.
+/// The preview [`exif_preview`] decodes. Only parses: whether a letterboxed one's bars are black is seen once it is decoded.
 fn preview_of(head: &[u8], max_side: u32) -> Option<Preview<'_>> {
     if !head.starts_with(&[0xFF, 0xD8, 0xFF]) {
         return None;
@@ -477,8 +465,7 @@ fn letterbox(preview: (u32, u32), photo: (u32, u32)) -> Option<(u32, u32, u32, u
 }
 
 /// The part `content` (`x`, `y`, width, height) of a letterboxed preview, when what is around it
-/// is black bars; `None` when it isn't (a camera that cut the photo to the preview's shape
-/// instead), so the photo itself is decoded.
+/// is black bars; `None` when it isn't (a camera that cut the photo to the preview's shape instead), so the photo itself is decoded.
 fn unbarred(preview: &Thumbnail, content: (u32, u32, u32, u32)) -> Option<Thumbnail> {
     let (x, y, w, h) = content;
     if !preview.is_whole() || x + w > preview.width || y + h > preview.height {
@@ -527,8 +514,7 @@ fn frame_of(bytes: &[u8]) -> Option<crate::photo_header::JpegInfo> {
     (info.width > 0 && info.height > 0).then_some(info)
 }
 
-/// The EXIF block (from its `Exif\0\0` on) among the segments before a JPEG's frame header, when
-/// `head` holds all of it.
+/// The EXIF block (from its `Exif\0\0` on) among the segments before a JPEG's frame header, when `head` holds all of it.
 fn jpeg_exif(head: &[u8]) -> Option<&[u8]> {
     let mut at = 2usize;
     for _ in 0..MAX_SEGMENTS {
@@ -566,8 +552,7 @@ fn jpeg_exif(head: &[u8]) -> Option<&[u8]> {
 }
 
 /// Whether a picture `preview` pixels in size shows all of one `photo` pixels in size, shrunk:
-/// the same shape to within a pixel of the preview's (its sides are rounded when it is made), and
-/// no bigger.
+/// the same shape to within a pixel of the preview's (its sides are rounded when it is made), and no bigger.
 fn same_shape(preview: (u32, u32), photo: (u32, u32)) -> bool {
     let (w, h) = (u64::from(preview.0), u64::from(preview.1));
     let (photo_w, photo_h) = (u64::from(photo.0), u64::from(photo.1));
@@ -581,8 +566,7 @@ pub const DESIGN_HEAD: u64 = 8 * 1024 * 1024;
 
 /// The thumbnail a design file carries (#365; an EPUB's cover, #748), fitted within `max_side`: Photoshop's from its
 /// image resources (a few small reads at the start, whatever the file's size), Illustrator's from
-/// the XMP in the first [`DESIGN_HEAD`] bytes. `None` when it carries none or it doesn't decode.
-/// Background thread.
+/// the XMP in the first [`DESIGN_HEAD`] bytes. `None` when it carries none or it doesn't decode. Background thread.
 pub fn design_thumbnail(
     fs: &dyn crate::Fs,
     path: &std::path::Path,
@@ -629,8 +613,7 @@ pub fn raw_thumbnail(
     raw_photo(fs, path, max_side).map(|photo| photo.image)
 }
 
-/// An embedded JPEG decoded and fitted within `max_side`, red and blue put back where they were
-/// swapped.
+/// An embedded JPEG decoded and fitted within `max_side`, red and blue put back where they were swapped.
 fn embedded_thumbnail(embedded: &crate::design::Embedded, max_side: u32) -> Option<Thumbnail> {
     let mut thumb = decode_thumbnail(&embedded.jpeg, max_side).ok()?;
     if embedded.bgr {
@@ -664,8 +647,7 @@ const fn turns_sideways(orientation: Orientation) -> bool {
 
 /// A `width`×`height` JPEG decoded at 1/2, 1/4 or 1/8 of its size (scaled in the DCT, so the
 /// full-size pixels never exist), the smallest of those that still covers the thumbnail fitting
-/// `max_side`. `None` when no reduction covers it, or that decoder can't (CMYK, 12-bit, or a
-/// file it rejects); the full-size decoder does it then.
+/// `max_side`. `None` when no reduction covers it, or that decoder can't (CMYK, 12-bit, or a file it rejects); the full-size decoder does it then.
 fn jpeg_scaled(bytes: &[u8], width: u32, height: u32, max_side: u32) -> Option<DynamicImage> {
     let fit = f64::from(max_side) / f64::from(width.max(height));
     let want = |side: u32| ((f64::from(side) * fit).ceil() as u16).max(1);
@@ -848,8 +830,7 @@ mod tests {
         );
     }
 
-    /// A big JPEG is decoded at a quarter of its size here, the smallest reduction that still
-    /// covers a 512 px thumbnail.
+    /// A big JPEG is decoded at a quarter of its size here, the smallest reduction that still covers a 512 px thumbnail.
     #[test]
     fn large_jpegs_decode_at_a_reduced_size() {
         let _turn = BIG.lock();
@@ -945,8 +926,7 @@ mod tests {
         out.into_inner()
     }
 
-    /// An icon or cursor file holding one PNG (`kind` 1 is an icon, 2 a cursor, whose hotspot
-    /// takes the two fields an icon uses for planes and bits).
+    /// An icon or cursor file holding one PNG (`kind` 1 is an icon, 2 a cursor, whose hotspot takes the two fields an icon uses for planes and bits).
     fn single_png_icon(kind: u8, side: u8) -> Vec<u8> {
         let png = png_bytes(u32::from(side), u32::from(side));
         let mut out = vec![0, 0, kind, 0, 1, 0, side, side, 0, 0, 0, 0, 0, 0];
@@ -1023,8 +1003,7 @@ mod tests {
 
     /// Adds an orientation field to IFD0 of the sample EXIF (big-endian).
     fn with_orientation(tiff: &[u8], orientation: u16) -> Vec<u8> {
-        // The sample IFD0 is at offset 8 with 3 entries; making it 4 inserts 12 bytes, shifting
-        // every later offset by 12.
+        // The sample IFD0 is at offset 8 with 3 entries; making it 4 inserts 12 bytes, shifting every later offset by 12.
         let mut out = tiff[..8].to_vec();
         out.extend_from_slice(&4u16.to_be_bytes());
         let shift = 12u32;
@@ -1094,8 +1073,7 @@ mod tests {
         );
     }
 
-    /// A design file's embedded JPEG decodes like any thumbnail; Photoshop 4's has red and blue
-    /// the other way round, and is put right.
+    /// A design file's embedded JPEG decodes like any thumbnail; Photoshop 4's has red and blue the other way round, and is put right.
     #[test]
     fn embedded_pictures_decode_and_bgr_ones_are_put_right() {
         let red = image::RgbImage::from_pixel(160, 90, image::Rgb([230, 20, 20]));
@@ -1183,8 +1161,7 @@ mod tests {
         jpeg
     }
 
-    /// `photo` with an EXIF block (in either byte order) carrying `preview` as its IFD1
-    /// thumbnail, with an orientation and EXIF's pixel size when given.
+    /// `photo` with an EXIF block (in either byte order) carrying `preview` as its IFD1 thumbnail, with an orientation and EXIF's pixel size when given.
     fn with_exif_preview(
         photo: &[u8],
         preview: &[u8],
@@ -1265,8 +1242,7 @@ mod tests {
         (0..3).all(|c| (t.rgba[c] > 180) == (c == channel))
     }
 
-    /// The preview stands in for the photo at the sizes it covers, in either byte order: red
-    /// here where the photo is blue. Above them the photo itself is decoded.
+    /// The preview stands in for the photo at the sizes it covers, in either byte order: red here where the photo is blue. Above them the photo itself is decoded.
     #[test]
     fn a_big_enough_exif_preview_stands_in_for_the_photo() {
         let photo = solid_jpeg(400, 300, [0, 0, 255]);
@@ -1315,8 +1291,7 @@ mod tests {
     }
 
     /// A 4:3 preview of a 16:9 photo, its picture red between black bars above and below, as a
-    /// camera that makes every preview 4:3 writes it: the bars are cut off. Turned, the photo is
-    /// upright as its own thumbnail is.
+    /// camera that makes every preview 4:3 writes it: the bars are cut off. Turned, the photo is upright as its own thumbnail is.
     #[test]
     fn a_letterboxed_preview_is_cut_out_of_its_bars() {
         let mut boxed = image::RgbImage::new(160, 120);
@@ -1460,8 +1435,7 @@ mod tests {
         );
     }
 
-    /// An EXIF block cut short or damaged anywhere gives no preview or some preview, never a
-    /// panic; other formats give none.
+    /// An EXIF block cut short or damaged anywhere gives no preview or some preview, never a panic; other formats give none.
     #[test]
     fn a_damaged_or_cut_exif_block_falls_back_without_panicking() {
         let photo = solid_jpeg(400, 300, [0, 0, 255]);

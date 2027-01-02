@@ -7,8 +7,7 @@
 //!
 //! Those handlers are third-party shell extensions, which stay out of Arke's process: the data
 //! object is marshaled in Arke ([`marshal`]) and dropped on the folder in the menu host
-//! ([`drop_on_folder`], `shell_host.rs`). The source is still inside its drag while this runs, so it
-//! answers the host's calls on the data object itself.
+//! ([`drop_on_folder`], `shell_host.rs`). The source is still inside its drag while this runs, so it answers the host's calls on the data object itself.
 //!
 //! A paste of files a virtual machine's tools list but haven't brought over (#678) starts the same
 //! way ([`bring_over_clipboard`]): only the shell's own copy makes the tools bring them over.
@@ -45,8 +44,7 @@ mod fake_vm;
 mod paste_data;
 use paste_data::PasteData;
 
-/// `data` marshaled for one use in another process on this machine (the menu host). Call on the
-/// thread the drop came in on, while it is handled.
+/// `data` marshaled for one use in another process on this machine (the menu host). Call on the thread the drop came in on, while it is handled.
 pub fn marshal(data: &IDataObject) -> Result<Vec<u8>, PlatformError> {
     // SAFETY: an empty memory stream; no arguments to keep alive.
     let stream = unsafe { SHCreateMemStream(None) }.ok_or(PlatformError::GlobalMemory)?;
@@ -113,8 +111,7 @@ fn read_all(stream: &IStream) -> Result<Vec<u8>, PlatformError> {
 
 /// Drops the data object `marshaled` (from [`marshal`]) on `folder`'s drop target in the shell,
 /// as File Explorer would on a drop into it: `keys` are the `MK_` flags of the keys held (Ctrl,
-/// Shift, Alt), `allowed` the effects the source allows. Returns once the drop target has taken
-/// the drop or turned it down.
+/// Shift, Alt), `allowed` the effects the source allows. Returns once the drop target has taken the drop or turned it down.
 ///
 /// Runs on a thread of its own, which keeps pumping messages afterwards for handlers that go on
 /// through them (as the menu thread does after a command): run it in the menu host.
@@ -128,8 +125,7 @@ pub fn drop_on_folder(
     std::thread::Builder::new()
         .name("shell-drop".into())
         .spawn(move || {
-            // SAFETY: first OLE call on this new thread; it is never uninitialized, since the
-            // thread pumps messages until the process exits.
+            // SAFETY: first OLE call on this new thread; it is never uninitialized, since the thread pumps messages until the process exits.
             let ole = unsafe { OleInitialize(None) };
             if let Err(err) = ole {
                 let _ = done.send(Err(err.into()));
@@ -152,8 +148,7 @@ fn drop_now(marshaled: &[u8], folder: &Path, keys: u32, allowed: u32) -> Result<
     drop_data(&data, folder, keys, allowed)
 }
 
-/// Drops `data` on `folder`'s drop target in the shell, as [`drop_on_folder`] describes. STA
-/// thread with OLE.
+/// Drops `data` on `folder`'s drop target in the shell, as [`drop_on_folder`] describes. STA thread with OLE.
 fn drop_data(
     data: &IDataObject,
     folder: &Path,
@@ -196,15 +191,13 @@ fn drop_data(
 /// copied them itself all the same (no window of its own; a taken name gets a new one).
 ///
 /// Runs on a thread of its own, which keeps pumping messages afterwards, as [`drop_on_folder`]
-/// does: run it in the menu host. Returns once the files are brought over, however long that
-/// takes.
+/// does: run it in the menu host. Returns once the files are brought over, however long that takes.
 pub fn bring_over_clipboard(folder: PathBuf) -> Result<Option<Vec<PathBuf>>, PlatformError> {
     let (done, result) = flume::bounded(1);
     std::thread::Builder::new()
         .name("shell-paste".into())
         .spawn(move || {
-            // SAFETY: first OLE call on this new thread; it is never uninitialized, since the
-            // thread pumps messages until the process exits.
+            // SAFETY: first OLE call on this new thread; it is never uninitialized, since the thread pumps messages until the process exits.
             let ole = unsafe { OleInitialize(None) };
             if let Err(err) = ole {
                 let _ = done.send(Err(err.into()));
@@ -251,14 +244,12 @@ fn bring_over(inner: IDataObject, folder: &Path) -> Result<Option<Vec<PathBuf>>,
     }
 }
 
-/// The drop target of `path` in the shell (a folder, or a Send To target), as File Explorer
-/// drops on it.
+/// The drop target of `path` in the shell (a folder, or a Send To target), as File Explorer drops on it.
 pub(crate) fn drop_target_of(path: &Path, owner: HWND) -> windows::core::Result<IDropTarget> {
     ui_object_of(path, owner)
 }
 
-/// The UI object `T` (`IDropTarget`, `IContextMenu`, ...) of `path` in the shell, from its
-/// parent folder's `GetUIObjectOf`, as File Explorer asks for it.
+/// The UI object `T` (`IDropTarget`, `IContextMenu`, ...) of `path` in the shell, from its parent folder's `GetUIObjectOf`, as File Explorer asks for it.
 pub(crate) fn ui_object_of<T: Interface>(path: &Path, owner: HWND) -> windows::core::Result<T> {
     let name = wide(path.as_os_str());
     let mut pidl = std::ptr::null_mut();
@@ -272,8 +263,7 @@ pub(crate) fn ui_object_of<T: Interface>(path: &Path, owner: HWND) -> windows::c
         // SAFETY: plain COM call; child is valid for the call.
         unsafe { parent.GetUIObjectOf(owner, &child, None) }
     })();
-    // SAFETY: allocated by SHParseDisplayName and freed once, here; `child` is gone with the
-    // closure.
+    // SAFETY: allocated by SHParseDisplayName and freed once, here; `child` is gone with the closure.
     unsafe { ILFree(Some(pidl.cast_const())) };
     object
 }
@@ -347,8 +337,7 @@ mod tests {
         (rx.recv().unwrap(), thread)
     }
 
-    /// [`bring_over`] of `inner` (made on the thread) into `dest`, on an STA thread of its own:
-    /// where the files are, `None` if the shell copied them itself.
+    /// [`bring_over`] of `inner` (made on the thread) into `dest`, on an STA thread of its own: where the files are, `None` if the shell copied them itself.
     fn bring_over_on_thread(
         inner: impl FnOnce() -> IDataObject + Send + 'static,
         dest: &Path,
@@ -375,8 +364,7 @@ mod tests {
 
     /// #678: files a virtual machine's tools bring over only within the shell's copy (see
     /// `fake_vm.rs`). The shell's drop target makes them do it, its copy is given up once they are
-    /// there, and they are found where the tools put them: the destination is left for Arke to
-    /// copy into.
+    /// there, and they are found where the tools put them: the destination is left for Arke to copy into.
     #[test]
     fn files_a_vm_brings_over_in_the_shells_copy_are_found_and_left_to_copy() {
         let dir = tempfile::tempdir().unwrap();
@@ -410,8 +398,7 @@ mod tests {
         );
     }
 
-    /// Files the clipboard lists that are there from the start: given up at once too, with them,
-    /// and nothing is written by the shell.
+    /// Files the clipboard lists that are there from the start: given up at once too, with them, and nothing is written by the shell.
     #[test]
     fn files_already_there_are_found_without_the_shell_copying() {
         let dir = tempfile::tempdir().unwrap();
@@ -437,8 +424,7 @@ mod tests {
         assert!(names_in(&dest).is_empty());
     }
 
-    /// A data object marshaled and dropped on another folder through the shell's drop target
-    /// lands there.
+    /// A data object marshaled and dropped on another folder through the shell's drop target lands there.
     #[test]
     fn a_marshaled_drop_lands_in_the_folder() {
         let dir = tempfile::tempdir().unwrap();

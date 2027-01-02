@@ -1,6 +1,5 @@
 //! GPUI tests for "Similar results" in search results (#396, `explorer/similar.rs`): names that
-//! only have the letters in order wait behind one closed row, or show under a note when nothing
-//! matches as typed.
+//! only have the letters in order wait behind one closed row, or show under a note when nothing matches as typed.
 
 use super::*;
 use crate::explorer::scope::Scope;
@@ -166,8 +165,7 @@ fn whole_pc_shows_similar_names_when_none_match_as_typed(cx: &mut TestAppContext
 }
 
 /// Subfolders work the same way: the walk matches names as typed, similar names once the row is
-/// opened (the folders aren't walked again), and right away under the note when nothing matches
-/// as typed.
+/// opened (the folders aren't walked again), and right away under the note when nothing matches as typed.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn subfolder_search_lists_similar_names_after_exact_ones(cx: &mut TestAppContext) {
@@ -522,8 +520,7 @@ fn every_view_of_this_folder_draws_the_similar_row(cx: &mut TestAppContext) {
     }
 }
 
-/// The keyboard stops on the row in "This folder" as it does in the other scopes, in Details and,
-/// with Left and Right, in the icons.
+/// The keyboard stops on the row in "This folder" as it does in the other scopes, in Details and, with Left and Right, in the icons.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_similar_results_row_is_a_keyboard_stop_in_this_folder(cx: &mut TestAppContext) {

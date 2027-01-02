@@ -62,8 +62,7 @@ pub(crate) enum RegionalPart {
 
 /// [`Shell::format_time_short`] for `then`, seen at `now`: the time only today and yesterday, the
 /// month and day this year, the full date before. `regional` gives the system's own spelling of
-/// a part of `then` where it has one (Windows' regional format, #467); without, 24-hour time and
-/// Arke's dates.
+/// a part of `then` where it has one (Windows' regional format, #467); without, 24-hour time and Arke's dates.
 pub(crate) fn short_time_text(
     then: WallClock,
     now: WallClock,
@@ -77,8 +76,7 @@ pub(crate) fn short_time_text(
     if days != 0 && days != 1 && then.year == now.year {
         let own = t!("time.this_year", month = m, day = d).into_owned();
         // Words say which number is the month. Numbers alone go in the region's order, as the
-        // full dates above and below them do: the language of the interface may have the other
-        // one (#1494).
+        // full dates above and below them do: the language of the interface may have the other one (#1494).
         if own.contains(char::is_alphabetic) {
             return own;
         }
@@ -108,8 +106,7 @@ pub(crate) fn short_time_text(
 }
 
 /// The month and day of a Windows short date pattern, without the year: `dd.MM.` of `dd.MM.yyyy`,
-/// `MM-dd` of `yyyy-MM-dd`. `None` when the pattern has no day or month number or name, or has
-/// the year between them.
+/// `MM-dd` of `yyyy-MM-dd`. `None` when the pattern has no day or month number or name, or has the year between them.
 #[cfg(any(windows, test))]
 pub(crate) fn month_day_pattern(pattern: &str) -> Option<&str> {
     let (mut day, mut month, mut years) = (None, None, Vec::new());
@@ -286,8 +283,7 @@ pub(crate) fn runs_itself(path: &Path) -> bool {
     })
 }
 
-/// The localized reason a share could not be connected, disconnected or mapped, for Arke's dialog
-/// and notices.
+/// The localized reason a share could not be connected, disconnected or mapped, for Arke's dialog and notices.
 pub(crate) fn net_error_text(error: &NetError) -> String {
     match error {
         NetError::BadLogin => t!("net.bad_login").into_owned(),
@@ -343,15 +339,13 @@ pub(crate) enum ShellError {
     /// The file's type opens with Arke itself, so opening it would only come back here (#913).
     #[error("{}", t!("error.opens_with_arke"))]
     OpensWithArke,
-    /// A remote server sent the file on to another server (`https://host:port`) the user hasn't
-    /// allowed for the location: they are asked (#381, #1404).
+    /// A remote server sent the file on to another server (`https://host:port`) the user hasn't allowed for the location: they are asked (#381, #1404).
     #[error("{}", arke_remote::RemoteError::Elsewhere(.0.clone()))]
     Elsewhere(String),
     /// Not available on this shell (default trait implementations).
     #[error("{}", t!("undo.unsupported"))]
     Unsupported,
-    /// The system has no way to ask for administrator permission (Linux: no `pkexec`, or no
-    /// polkit agent to show its prompt), so nothing ran as administrator.
+    /// The system has no way to ask for administrator permission (Linux: no `pkexec`, or no polkit agent to show its prompt), so nothing ran as administrator.
     #[error("{}", t!("elevate.no_prompt"))]
     #[cfg_attr(
         windows,
@@ -368,8 +362,7 @@ pub(crate) enum ShellError {
         /// The items that failed, in order.
         failed: Vec<ItemFailure>,
     },
-    /// Cancelled partway, after items had already failed or while one was half deleted: says so,
-    /// instead of a plain "cancelled" that would hide them.
+    /// Cancelled partway, after items had already failed or while one was half deleted: says so, instead of a plain "cancelled" that would hide them.
     #[error("{}", stopped(.partial.as_deref(), .failed))]
     Stopped {
         /// The item being deleted when it stopped, if part of it was already gone.
@@ -401,8 +394,7 @@ pub(crate) enum ShellError {
     /// There are no files to put on (or read from) the clipboard.
     #[error("{}", t!("clip.empty"))]
     ClipboardEmpty,
-    /// Remote items that couldn't go on the clipboard as virtual files are too large to download
-    /// for it.
+    /// Remote items that couldn't go on the clipboard as virtual files are too large to download for it.
     #[error("{}", t!("clip.remote_too_large"))]
     RemoteClipTooLarge,
     /// Clipboard memory could not be locked.
@@ -465,8 +457,7 @@ pub(crate) enum ShellError {
 }
 
 impl ShellError {
-    /// Windows has no PDF component (a slimmed-down one answers "Class not registered" when
-    /// asked for it): no PDF can be drawn, whatever the file (#1729).
+    /// Windows has no PDF component (a slimmed-down one answers "Class not registered" when asked for it): no PDF can be drawn, whatever the file (#1729).
     pub(crate) fn pdf_component_missing(&self) -> bool {
         matches!(self, Self::Os(e) if e.is_class_not_registered())
     }
@@ -527,8 +518,7 @@ pub(crate) fn failure_text(failure: &ItemFailure) -> String {
     .into_owned()
 }
 
-/// The failure report: one item's reason, or a summary of several (see [`failures_summary`]),
-/// then what to do about it.
+/// The failure report: one item's reason, or a summary of several (see [`failures_summary`]), then what to do about it.
 pub(crate) fn items_failed(failed: &[ItemFailure]) -> String {
     items_failed_in(failed, &[])
 }
@@ -572,16 +562,14 @@ pub(crate) fn items_failed_in(failed: &[ItemFailure], roots: &[PathBuf]) -> Stri
 }
 
 /// Every failed item of a summarized failure, one line each ("a.txt is in use by Word"), and
-/// whether the full list is open: the toast and the operation center show a summary and offer
-/// this list behind it (#575).
+/// whether the full list is open: the toast and the operation center show a summary and offer this list behind it (#575).
 #[derive(Clone, Debug)]
 pub(crate) struct FailureList {
     pub(crate) lines: Arc<[String]>,
     pub(crate) open: bool,
 }
 
-/// The full list behind the summary of `error`: `None` unless more than one item failed (one
-/// failure is told whole already).
+/// The full list behind the summary of `error`: `None` unless more than one item failed (one failure is told whole already).
 pub(crate) fn failure_list(error: &ShellError) -> Option<FailureList> {
     let (ShellError::Items { failed } | ShellError::Stopped { failed, .. }) = error else {
         return None;
@@ -635,8 +623,7 @@ pub(crate) fn is_internal_name(name: &str) -> bool {
         && stem.bytes().any(|c| c.is_ascii_alphabetic())
 }
 
-/// Counts `failed`, finds their most common reason and picks the names worth showing. A failure
-/// inside one of `roots` counts under that root's name.
+/// Counts `failed`, finds their most common reason and picks the names worth showing. A failure inside one of `roots` counts under that root's name.
 pub(crate) fn failures_summary(failed: &[ItemFailure], roots: &[PathBuf]) -> FailureSummary {
     let mut reasons: Vec<(FailReason, usize)> = Vec::new();
     for f in failed {
@@ -849,8 +836,7 @@ pub(crate) enum KnownFolder {
 }
 
 /// The operation that redoes `op` once its undo `undo` has run: it replays what actually completed
-/// (a move or recycle cancelled halfway redoes only the items it reached). `None` for operations
-/// that can't be redone (permanent delete).
+/// (a move or recycle cancelled halfway redoes only the items it reached). `None` for operations that can't be redone (permanent delete).
 pub(crate) fn redo_of(op: &FileOp, undo: &Undo) -> Option<FileOp> {
     let done: Vec<PathBuf> = match undo {
         Undo::PutBack(items) => items.iter().map(|i| i.parent.join(&i.name)).collect(),
@@ -891,8 +877,7 @@ pub(crate) fn redo_of(op: &FileOp, undo: &Undo) -> Option<FileOp> {
                 .collect();
             (!items.is_empty()).then_some(FileOp::RenameMany { items })
         }
-        // A copy cancelled halfway: copy again the sources whose copies were made (same name),
-        // or all of them when the copies were renamed ("x - Copy").
+        // A copy cancelled halfway: copy again the sources whose copies were made (same name), or all of them when the copies were renamed ("x - Copy").
         FileOp::Copy { sources, dest } => {
             let made: Vec<&std::ffi::OsStr> = match undo {
                 Undo::Remove(paths) => paths.iter().filter_map(|p| p.file_name()).collect(),
@@ -927,8 +912,7 @@ pub(crate) fn redo_of(op: &FileOp, undo: &Undo) -> Option<FileOp> {
 pub(crate) enum DragOutEnd {
     /// Dropped in another program, or cancelled. Arke's drag ends too.
     Finished,
-    /// Dragged back into an Arke window. Windows drag and drop is cancelled and Arke's own drag resumes
-    /// (the drop still picks move or copy as usual).
+    /// Dragged back into an Arke window. Windows drag and drop is cancelled and Arke's own drag resumes (the drop still picks move or copy as usual).
     Returned,
 }
 
@@ -971,8 +955,7 @@ pub(crate) enum FolderAccess {
     /// about it here (a network folder, Arke already runs as administrator): nothing to offer.
     #[default]
     NotDenied,
-    /// Its permissions refuse the user, and an administrator can add the user to them for good,
-    /// as File Explorer's Continue does.
+    /// Its permissions refuse the user, and an administrator can add the user to them for good, as File Explorer's Continue does.
     Grantable,
     /// Its permissions refuse the user, and it is one of Windows' own folders, whose permissions
     /// not even an administrator may change (or File Explorer offers nothing for it).
@@ -990,8 +973,7 @@ pub(crate) enum AccessGrant {
     Granted,
     /// The system's permission prompt was answered no: nothing changed.
     Declined,
-    /// Windows refused even as administrator, or it is one of Windows' own folders: nothing
-    /// changed.
+    /// Windows refused even as administrator, or it is one of Windows' own folders: nothing changed.
     #[cfg_attr(
         all(not(windows), test),
         expect(dead_code, reason = "only Windows grants access to a folder")
@@ -1057,20 +1039,17 @@ pub(crate) fn run_menu_verb(
     Ok(true)
 }
 
-/// The verb of "Share" in the Windows menu. It only works in the process whose window the menu is
-/// in, so it isn't run in the menu host ([`Shell::share`]).
+/// The verb of "Share" in the Windows menu. It only works in the process whose window the menu is in, so it isn't run in the menu host ([`Shell::share`]).
 pub(crate) const SHARE_VERB: &str = "Windows.ModernShare";
 
 pub(crate) trait Shell: Send + Sync + 'static {
-    /// Last access time and space on disk of an item. Reads attributes only: a cloud file that is
-    /// not on this device is never downloaded. Background thread.
+    /// Last access time and space on disk of an item. Reads attributes only: a cloud file that is not on this device is never downloaded. Background thread.
     fn file_details(&self, path: &Path) -> FileDetails {
         let _ = path;
         FileDetails::default()
     }
     /// Folders pinned to Quick Access in Windows' File Explorer, in Explorer's order. `None` when
-    /// they could not be read; `Some` of an empty list when none are pinned. Read only: Arke never
-    /// changes Windows' Quick Access. Background thread.
+    /// they could not be read; `Some` of an empty list when none are pinned. Read only: Arke never changes Windows' Quick Access. Background thread.
     fn quick_access_pinned(&self) -> Option<Vec<PathBuf>> {
         None
     }
@@ -1091,8 +1070,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         None
     }
     /// Whether the file came from the internet and carries the mark Windows warns about
-    /// (`Zone.Identifier`). Only looks for the mark; never for a cloud file that is not on this
-    /// device. Background thread.
+    /// (`Zone.Identifier`). Only looks for the mark; never for a cloud file that is not on this device. Background thread.
     fn is_blocked(&self, path: &Path) -> bool {
         let _ = path;
         false
@@ -1102,8 +1080,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = path;
         Err(ShellError::Unsupported)
     }
-    /// Windows' own Properties window for `paths`, with the pages only Windows has (security,
-    /// sharing, previous versions, ...). Background thread.
+    /// Windows' own Properties window for `paths`, with the pages only Windows has (security, sharing, previous versions, ...). Background thread.
     fn show_properties(
         &self,
         paths: &[PathBuf],
@@ -1114,8 +1091,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
             return Ok(());
         }
         // The item's menu had no Properties item or could not be read (a folder some extension
-        // breaks the menu of, #1188): the shell is asked for the verb by the path instead, which
-        // reads no menu.
+        // breaks the menu of, #1188): the shell is asked for the verb by the path instead, which reads no menu.
         let Some(path) = direct_verb_target(paths) else {
             return from_menu.map(|_| ());
         };
@@ -1125,8 +1101,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         }
     }
     /// Runs the shell's canonical `verb` on `path` by the path alone, with no context menu read
-    /// (`ShellExecuteEx`), in the menu host where third-party code stays. Returns once the verb was
-    /// started. Background thread.
+    /// (`ShellExecuteEx`), in the menu host where third-party code stays. Returns once the verb was started. Background thread.
     fn run_path_verb(&self, path: &Path, verb: &str) -> Result<(), ShellError> {
         let _ = (path, verb);
         Err(ShellError::Unsupported)
@@ -1135,8 +1110,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     fn load_places(&self) -> Vec<Place>;
     /// The drives there are now, each with its kind as the system numbers it, to see whether one
     /// came or went (`drive_check.rs`): what the system has noted about them, no drive is read.
-    /// `None` when that isn't known, or where the system always says when one does (Linux).
-    /// Background thread.
+    /// `None` when that isn't known, or where the system always says when one does (Linux). Background thread.
     fn drives_now(&self) -> Option<Vec<(PathBuf, u32)>> {
         None
     }
@@ -1165,16 +1139,14 @@ pub(crate) trait Shell: Send + Sync + 'static {
             .collect()
     }
     /// Whether the system opens `path`, a file, with this Arke: its type's default program is
-    /// Arke's own exe (#913). Handing such a file to [`Self::open`] only starts Arke with it again,
-    /// so it is never handed over. Background thread.
+    /// Arke's own exe (#913). Handing such a file to [`Self::open`] only starts Arke with it again, so it is never handed over. Background thread.
     fn opens_with_arke(&self, path: &Path) -> bool {
         let _ = path;
         false
     }
     /// Whether the system shows `path`, an archive, as a folder in its file manager, or has no
     /// program for its type: then Arke goes into it instead of handing it over. Asked each time one
-    /// is opened (a couple of registry reads), so a program chosen meanwhile counts at once.
-    /// Background thread.
+    /// is opened (a couple of registry reads), so a program chosen meanwhile counts at once. Background thread.
     fn opens_as_folder(&self, path: &Path) -> bool {
         let _ = path;
         false
@@ -1183,8 +1155,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     fn expand_env(&self, input: &str) -> String;
     /// Local time for display. Pure.
     fn format_time(&self, time: SystemTime) -> String;
-    /// Local time with the long date, for the details of one item (the preview pane, Properties).
-    /// Pure.
+    /// Local time with the long date, for the details of one item (the preview pane, Properties). Pure.
     fn format_time_long(&self, time: SystemTime) -> String {
         self.format_time(time)
     }
@@ -1206,8 +1177,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// Like `file_op_undoable` without the Windows progress window: progress goes to `progress` for Arke to draw,
     /// and setting `progress.cancel` stops it. A copy or move goes under its items' own names: one whose name is
-    /// taken is refused, never replaced, and Windows shows no conflict dialog (`SettledOp::unchecked`). Background
-    /// thread.
+    /// taken is refused, never replaced, and Windows shows no conflict dialog (`SettledOp::unchecked`). Background thread.
     fn file_op_tracked(
         &self,
         op: &FileOp,
@@ -1219,8 +1189,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// Runs a copy or move whose name conflicts Arke has settled with the user (`explorer/conflicts.rs`): every
     /// item lands where `op` says, nothing asks, and a target taken by anything the user didn't choose to replace
-    /// is refused and reported (`FailReason::NameTaken`), never written over. Otherwise as `file_op_tracked`.
-    /// Background thread.
+    /// is refused and reported (`FailReason::NameTaken`), never written over. Otherwise as `file_op_tracked`. Background thread.
     fn file_op_settled(
         &self,
         op: &SettledOp,
@@ -1228,8 +1197,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         progress: &std::sync::Arc<OpProgress>,
     ) -> (Result<OpOutcome, ShellError>, Option<Undo>);
     /// Why `op` can't be done at all where its items are, said before anything is asked or done:
-    /// a phone or other device that doesn't allow it (#737). `None` when nothing stands in the
-    /// way. Background thread.
+    /// a phone or other device that doesn't allow it (#737). `None` when nothing stands in the way. Background thread.
     fn refuses(&self, op: &FileOp) -> Option<ShellError> {
         let _ = op;
         None
@@ -1263,8 +1231,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// #326). Arke, now in the background, can't read whether the button is still down, so the
     /// drag drops only once Windows has seen the button down (otherwise it is cancelled), and
     /// coming back over Arke doesn't hand it back (Arke's own drag is over).
-    /// `offers` is what the program the drag ends in may do with them (the drop policy's
-    /// [`crate::explorer::drop_policy::Op::HandOut`]).
+    /// `offers` is what the program the drag ends in may do with them (the drop policy's [`crate::explorer::drop_policy::Op::HandOut`]).
     fn drag_out(
         &self,
         paths: &[PathBuf],
@@ -1278,8 +1245,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Starts [`Self::drag_out`] on systems where the drag runs in `window`'s own event loop
     /// (Linux: Wayland's and X11's drag and drop), so the call can't wait for the drop: how it
     /// ends comes through the receiver. `None`: the system has no such drag (or it couldn't
-    /// start), and [`Self::drag_out`] runs the drag to its end instead. UI thread, while the
-    /// button is down, outside GPUI's event dispatch.
+    /// start), and [`Self::drag_out`] runs the drag to its end instead. UI thread, while the button is down, outside GPUI's event dispatch.
     fn start_drag_out(
         &self,
         paths: &[PathBuf],
@@ -1292,15 +1258,13 @@ pub(crate) trait Shell: Send + Sync + 'static {
         None
     }
     /// Whether another program's window is on top of `owner` at the cursor, such as a launcher
-    /// toolbar or an always-on-top window: a drag over it belongs to Windows drag and drop even
-    /// inside Arke's bounds (#128). UI thread, no file system access.
+    /// toolbar or an always-on-top window: a drag over it belongs to Windows drag and drop even inside Arke's bounds (#128). UI thread, no file system access.
     fn covered_at_cursor(&self, owner: Option<WindowRef>) -> bool {
         let _ = owner;
         false
     }
     /// Whether Esc is down or was pressed since this was last asked, whoever got the key: Windows
-    /// takes Ctrl+Esc for Start, so the window never sees the Esc that cancels a Ctrl drag.
-    /// UI thread, no file system access.
+    /// takes Ctrl+Esc for Start, so the window never sees the Esc that cancels a Ctrl drag. UI thread, no file system access.
     fn escape_pressed(&self) -> bool {
         false
     }
@@ -1415,14 +1379,12 @@ pub(crate) trait Shell: Send + Sync + 'static {
     fn clipboard_files(&self) -> Result<Option<(ClipboardFiles, u32)>, ShellError>;
     /// Reads virtual files from the clipboard (Remote Desktop, Outlook attachments, files in a zip
     /// folder), which have no `CF_HDROP` list on disk (#221); `None` if there are none. The
-    /// thread must be set up for it (`platform::sys::clipboard_thread`) for as long as the result
-    /// is used. Background thread.
+    /// thread must be set up for it (`platform::sys::clipboard_thread`) for as long as the result is used. Background thread.
     fn clipboard_virtual_files(&self) -> Result<Option<crate::platform::VirtualDrop>, ShellError> {
         Ok(None)
     }
     /// Puts remote items on the clipboard as virtual files (#529): other programs read their
-    /// bytes from the server as they paste. Returns the clipboard sequence number. Downloads and
-    /// lists nothing. Background thread.
+    /// bytes from the server as they paste. Returns the clipboard sequence number. Downloads and lists nothing. Background thread.
     fn set_clipboard_remote(
         &self,
         items: &Arc<crate::remote_shell::RemoteItems>,
@@ -1430,8 +1392,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = items;
         Err(ShellError::Unsupported)
     }
-    /// `paths` as virtual files for another program, when some of them are in an archive and none
-    /// is on the disk. Lists nothing.
+    /// `paths` as virtual files for another program, when some of them are in an archive and none is on the disk. Lists nothing.
     fn archive_items(&self, paths: &[PathBuf]) -> Option<Arc<crate::remote_shell::RemoteItems>> {
         let _ = paths;
         None
@@ -1448,8 +1409,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = (ask, progress);
         Ok(paths.to_vec())
     }
-    /// The same for folders too, with copies that go when the result is dropped. Background
-    /// thread.
+    /// The same for folders too, with copies that go when the result is dropped. Background thread.
     fn staged_copies(
         &self,
         paths: &[PathBuf],
@@ -1458,29 +1418,25 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = progress;
         Ok(crate::remote_shell::Staged::none_needed(paths.to_vec()))
     }
-    /// Whether the file at `path` is in an archive and takes a password nobody has given yet. Asks
-    /// nobody. Background thread.
+    /// Whether the file at `path` is in an archive and takes a password nobody has given yet. Asks nobody. Background thread.
     fn needs_password(&self, path: &Path) -> bool {
         let _ = path;
         false
     }
-    /// Has the user asked for the password the archive item `path` takes, if any. Background
-    /// thread.
+    /// Has the user asked for the password the archive item `path` takes, if any. Background thread.
     fn unlock_archive(&self, path: &Path) -> Result<(), ShellError> {
         let _ = path;
         Ok(())
     }
     /// Whether the remote items [`Shell::set_clipboard_remote`] put there with sequence number
-    /// `seq` are still on the clipboard (programs reading a format can move the number on).
-    /// Does not open the clipboard or block; UI thread safe.
+    /// `seq` are still on the clipboard (programs reading a format can move the number on). Does not open the clipboard or block; UI thread safe.
     fn clipboard_is_remote(&self, seq: u32) -> bool {
         let _ = seq;
         false
     }
     /// Drags remote items into another program as virtual files, offering copy only; like
     /// [`Shell::drag_out`]. Their listing must be made already. A program that only takes files
-    /// with a path has them downloaded once they are dropped on it, which `copies` hears of
-    /// (#1433). UI thread.
+    /// with a path has them downloaded once they are dropped on it, which `copies` hears of (#1433). UI thread.
     fn drag_out_remote(
         &self,
         items: &Arc<crate::remote_shell::RemoteItems>,
@@ -1517,8 +1473,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Whether the path is on an internal fixed disk (not removable). Background thread.
     fn is_fixed_disk(&self, path: &Path) -> bool;
     /// Whether deleting `path` can go to the Recycle Bin. Windows has none on network shares, USB
-    /// sticks and optical discs, and deletes there permanently. Reads local drive info only, so
-    /// it is fine on the UI thread.
+    /// sticks and optical discs, and deletes there permanently. Reads local drive info only, so it is fine on the UI thread.
     fn has_recycle_bin(&self, path: &Path) -> bool {
         let _ = path;
         true
@@ -1528,8 +1483,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
 
     /// The icon Windows has for files of type `ext` (lowercase, no dot) from the program
     /// registered for it; `None` when none is registered (the theme icon stays). Reads no file.
-    /// `px` is the physical size it will be drawn at (the system's own frame for it is used when
-    /// it has one; 0 for the largest available). Background thread.
+    /// `px` is the physical size it will be drawn at (the system's own frame for it is used when it has one; 0 for the largest available). Background thread.
     fn type_icon(&self, _ext: &str, _px: u32) -> Option<arke_core::thumbs::Thumbnail> {
         None
     }
@@ -1563,16 +1517,14 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
 
     /// The small picture a phone has of one of its photos or videos (#1009), undecoded. Background
-    /// thread; the phone does one thing at a time, so it may take a while. `Ok(None)`: it has
-    /// none, or `path` isn't on a phone.
+    /// thread; the phone does one thing at a time, so it may take a while. `Ok(None)`: it has none, or `path` isn't on a phone.
     fn device_thumbnail(&self, path: &Path) -> Result<Option<Vec<u8>>, ShellError> {
         let _ = path;
         Ok(None)
     }
 
     /// A video's or audio file's details (frame size, length, bitrate), from the system's
-    /// property handlers in a separate process, like [`Shell::video_thumbnail`]. Background
-    /// thread. `Ok(None)`: nothing known. `Err`: the process can't start.
+    /// property handlers in a separate process, like [`Shell::video_thumbnail`]. Background thread. `Ok(None)`: nothing known. `Err`: the process can't start.
     fn media_details(
         &self,
         path: &Path,
@@ -1584,8 +1536,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Plays a video in Quick Look (#37), in a separate process (`video_host.rs`): the session's
     /// reports say when it is ready, where each new frame is and whether it plays; dropping the
     /// session closes it. Never waits (the process starts on a thread of its own), so the UI
-    /// thread may call it. `max` is the largest frame worth making, in device pixels. `None`:
-    /// videos can't be played here, and Quick Look shows the poster frame.
+    /// thread may call it. `max` is the largest frame worth making, in device pixels. `None`: videos can't be played here, and Quick Look shows the poster frame.
     fn open_video(&self, path: &Path, max: (u32, u32)) -> Option<crate::video_host::VideoSession> {
         let _ = (path, max);
         None
@@ -1615,14 +1566,12 @@ pub(crate) trait Shell: Send + Sync + 'static {
         background: bool,
         extended: bool,
     ) -> Result<ShellMenu, ShellError>;
-    /// Whether "More options" can be prefetched when the context menu opens. Only possible out of process;
-    /// otherwise it is read when the user opens it.
+    /// Whether "More options" can be prefetched when the context menu opens. Only possible out of process; otherwise it is read when the user opens it.
     fn shell_menu_prefetch(&self) -> bool {
         true
     }
     /// Whether "More options" may hold anything for `items` (full path, whether it is a folder;
-    /// with `background`, the one folder whose empty space it is), to leave it out when it can't.
-    /// Answered from what is known already, without waiting: UI thread.
+    /// with `background`, the one folder whose empty space it is), to leave it out when it can't. Answered from what is known already, without waiting: UI thread.
     fn has_shell_menu(&self, items: &[(PathBuf, bool)], background: bool) -> bool {
         let _ = (items, background);
         true
@@ -1637,8 +1586,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         owner: Option<WindowRef>,
     ) -> Result<(), ShellError>;
     /// Opens the system's share panel over `owner` for `files`, called `title` there, as
-    /// [`SHARE_VERB`] in the Windows menu does for a window of File Explorer's. Returns at once.
-    /// UI thread.
+    /// [`SHARE_VERB`] in the Windows menu does for a window of File Explorer's. Returns at once. UI thread.
     fn share(
         &self,
         files: Vec<PathBuf>,
@@ -1651,8 +1599,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Releases the menu object when the menu closes without a choice. Fire and forget; UI thread safe.
     fn release_shell_menu(&self, session: u64);
     /// Fills and reads a submenu of menu `session` that was empty when the menu was read
-    /// ([`ShellMenuEntry::Submenu`]'s `lazy`), as it is opened. Its items are invoked through
-    /// `session` like the rest. Background thread.
+    /// ([`ShellMenuEntry::Submenu`]'s `lazy`), as it is opened. Its items are invoked through `session` like the rest. Background thread.
     fn fill_shell_submenu(
         &self,
         _session: u64,
@@ -1670,13 +1617,11 @@ pub(crate) trait Shell: Send + Sync + 'static {
     fn packaged_item_types(&self, _clsid: &str) -> Vec<String> {
         Vec::new()
     }
-    /// Every packaged app's context menu command (`{...}`) registered for item kind `kind`
-    /// (`win_packaged::commands`). Background thread.
+    /// Every packaged app's context menu command (`{...}`) registered for item kind `kind` (`win_packaged::commands`). Background thread.
     fn packaged_commands(&self, _kind: &str) -> Vec<String> {
         Vec::new()
     }
-    /// Context menu extensions and registry commands that apply to `paths`, or the folder's
-    /// empty space (`platform/src/windows/menu_parts.rs`). Background thread.
+    /// Context menu extensions and registry commands that apply to `paths`, or the folder's empty space (`platform/src/windows/menu_parts.rs`). Background thread.
     fn shell_menu_handlers(
         &self,
         _paths: &[PathBuf],
@@ -1685,8 +1630,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Ok(Vec::new())
     }
     /// One extension's menu, read on its own beside the whole menu, and how long that took.
-    /// `group` is the Arke menu asking: older menus' extension menus are released. Invoked and
-    /// released like [`Shell::shell_menu`]'s. Background thread.
+    /// `group` is the Arke menu asking: older menus' extension menus are released. Invoked and released like [`Shell::shell_menu`]'s. Background thread.
     fn shell_menu_handler(
         &self,
         _paths: &[PathBuf],
@@ -1699,26 +1643,22 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// The packaged apps' commands registered for item kind `kind` itself (`.txt`, `Directory`,
     /// `Drive`, `Directory\Background`), not only for every file (`*`): the classic Windows
-    /// menu brings most of those already, so only these are read beside every menu (#809).
-    /// Background thread.
+    /// menu brings most of those already, so only these are read beside every menu (#809). Background thread.
     fn packaged_commands_of_type(&self, _kind: &str) -> Vec<String> {
         Vec::new()
     }
     /// Class ids of the shell extensions and commands blocked for File Explorer
-    /// (`Shell Extensions\Blocked`): left out of "More options" too (#731). Kept a few minutes
-    /// by the platform. Background thread.
+    /// (`Shell Extensions\Blocked`): left out of "More options" too (#731). Kept a few minutes by the platform. Background thread.
     fn blocked_shell_extensions(&self) -> Arc<[String]> {
         Vec::new().into()
     }
     /// The file types under "New" in a folder's menu (their `ShellNew` registrations, #735) and
-    /// the shortcut. Reads every extension's key in the registry: a background thread, and the
-    /// caller keeps it.
+    /// the shortcut. Reads every extension's key in the registry: a background thread, and the caller keeps it.
     fn new_file_types(&self) -> NewTypes {
         NewTypes::default()
     }
     /// Gives the file just made at `path` what its type starts with: a template's or the
-    /// registry's bytes, or the type's command run on it (the shortcut wizard). Background
-    /// thread.
+    /// registry's bytes, or the type's command run on it (the shortcut wizard). Background thread.
     fn fill_new_file(&self, path: &Path, fill: &NewFill) -> Result<(), ShellError> {
         let _ = (path, fill);
         Err(ShellError::Unsupported)
@@ -1732,8 +1672,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Ok(Vec::new())
     }
     /// One drag-and-drop handler's menu for `paths` let go on `folder`, and how long that took.
-    /// `group` is the Arke menu asking, as for [`Shell::shell_menu_handler`]; its items are
-    /// invoked and released the same way. Background thread.
+    /// `group` is the Arke menu asking, as for [`Shell::shell_menu_handler`]; its items are invoked and released the same way. Background thread.
     fn shell_drop_handler(
         &self,
         _paths: &[PathBuf],
@@ -1748,14 +1687,12 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Opens in Windows Explorer, selecting the item when `select` is set. Background thread.
     fn reveal_in_explorer(&self, path: &Path, select: bool) -> Result<(), ShellError>;
     /// Whether `text` names a place that isn't a file-system folder (a Control Panel page, a
-    /// virtual `shell:` folder, a `::{CLSID}` object), which only File Explorer shows (#504).
-    /// Background thread.
+    /// virtual `shell:` folder, a `::{CLSID}` object), which only File Explorer shows (#504). Background thread.
     fn is_namespace_path(&self, text: &str) -> bool {
         let _ = text;
         false
     }
-    /// Opens `target`, a place from [`Self::is_namespace_path`] as it was typed, in File Explorer
-    /// (#504). Background thread.
+    /// Opens `target`, a place from [`Self::is_namespace_path`] as it was typed, in File Explorer (#504). Background thread.
     fn open_namespace_in_explorer(&self, target: &str) -> Result<(), ShellError> {
         let _ = target;
         Err(ShellError::Unsupported)
@@ -1766,20 +1703,17 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = root;
     }
     /// Shortcut (`.lnk`) target and whether it is a folder. Uses the data stored in the link (`IShellLink`) without
-    /// touching the target, so disconnected network targets do not hang. `None` for non-file-system targets
-    /// (Control Panel, URLs, ...). Background thread.
+    /// touching the target, so disconnected network targets do not hang. `None` for non-file-system targets (Control Panel, URLs, ...). Background thread.
     fn shortcut_target(&self, path: &Path) -> Option<(PathBuf, bool)> {
         let _ = path;
         None
     }
-    /// [`Self::shortcut_target`], with `None` where the shortcut didn't record whether its target is a folder.
-    /// Background thread.
+    /// [`Self::shortcut_target`], with `None` where the shortcut didn't record whether its target is a folder. Background thread.
     fn shortcut_record(&self, path: &Path) -> Option<(PathBuf, Option<bool>)> {
         self.shortcut_target(path)
             .map(|(target, folder)| (target, Some(folder)))
     }
-    /// The Recycle Bin's per-drive settings and the store they are written back to.
-    /// `None` when this platform has no such settings.
+    /// The Recycle Bin's per-drive settings and the store they are written back to. `None` when this platform has no such settings.
     fn bin_settings(
         &self,
     ) -> Option<(
@@ -1799,8 +1733,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = (path, word);
         Err(ShellError::Unsupported)
     }
-    /// Cloud files "Always keep on this device" / "Free up space", recursive for folders. The sync client does the
-    /// actual download or eviction. Background thread.
+    /// Cloud files "Always keep on this device" / "Free up space", recursive for folders. The sync client does the actual download or eviction. Background thread.
     fn set_cloud_pin(&self, paths: &[PathBuf], pin: CloudPin) -> Result<(), ShellError> {
         let _ = (paths, pin);
         Err(ShellError::Unsupported)
@@ -1816,8 +1749,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Err(ShellError::Unsupported)
     }
     /// Whether File Explorer's "Show recently used files" is on (not `ShowRecent` = 0 and not
-    /// turned off by the "no recent documents history" policy). Home hides its recent files
-    /// when it is off. Reads the registry only. Background thread.
+    /// turned off by the "no recent documents history" policy). Home hides its recent files when it is off. Reads the registry only. Background thread.
     fn recent_files_enabled(&self) -> bool {
         true
     }
@@ -1828,8 +1760,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Vec::new()
     }
     /// Takes `path` off the Windows recent list: deletes its shortcut(s) from the user's Recent
-    /// folder, as File Explorer's "Remove from recent files" does. The file itself is not
-    /// touched. Background thread.
+    /// folder, as File Explorer's "Remove from recent files" does. The file itself is not touched. Background thread.
     fn remove_recent_file(&self, path: &Path) -> Result<(), ShellError> {
         let _ = path;
         Err(ShellError::Unsupported)
@@ -1844,21 +1775,18 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = root;
         false
     }
-    /// Whether the drive at `root` is an optical drive (CD, DVD, a mounted disc image): no disc
-    /// access, fast enough to call while opening a menu.
+    /// Whether the drive at `root` is an optical drive (CD, DVD, a mounted disc image): no disc access, fast enough to call while opening a menu.
     fn is_optical(&self, root: &Path) -> bool {
         let _ = root;
         false
     }
     /// Whether the drive at `root` is an optical drive holding a blank disc (or no disc, or a
-    /// readable one): a few cheap system calls, asked before opening a drive so a blank disc isn't
-    /// listed for many seconds (#470). Background thread.
+    /// readable one): a few cheap system calls, asked before opening a drive so a blank disc isn't listed for many seconds (#470). Background thread.
     fn disc_media(&self, root: &Path) -> DiscMedia {
         let _ = root;
         DiscMedia::NotOptical
     }
-    /// Windows' Format dialog for the drive at `root`, owned by `owner`. Background thread (the
-    /// dialog is modal).
+    /// Windows' Format dialog for the drive at `root`, owned by `owner`. Background thread (the dialog is modal).
     fn format_drive(&self, root: &Path, owner: Option<WindowRef>) -> Result<(), ShellError> {
         let _ = (root, owner);
         Err(ShellError::Unsupported)
@@ -1881,24 +1809,21 @@ pub(crate) trait Shell: Send + Sync + 'static {
         None
     }
     /// Windows' own unlock dialog for the locked drive at `root` (the shell's `unlock-bde` verb).
-    /// Returns once the drive can be listed (`true`) or Arke gave up waiting for it (`false`: the
-    /// dialog was closed, or is still open). Background thread.
+    /// Returns once the drive can be listed (`true`) or Arke gave up waiting for it (`false`: the dialog was closed, or is still open). Background thread.
     fn unlock_drive(&self, root: &Path) -> Result<bool, ShellError> {
         let _ = root;
         Err(ShellError::Unsupported)
     }
     /// How the folder at `path`, which couldn't be listed, stands: whether its permissions refuse
     /// the user and, if so, whether "Get access permanently" can help (#1085). Asked only after a
-    /// listing failed; opens the folder once and reads its attributes and owner. Background
-    /// thread.
+    /// listing failed; opens the folder once and reads its attributes and owner. Background thread.
     fn folder_access(&self, path: &Path) -> FolderAccess {
         let _ = path;
         FolderAccess::NotDenied
     }
     /// "Get access permanently" (#1085): after the system's permission prompt, adds the user to
     /// the permissions of the folder at `path`, and of what is inside it, as File Explorer's
-    /// Continue does. Blocks until the prompt is answered and the change is done. Background
-    /// thread.
+    /// Continue does. Blocks until the prompt is answered and the change is done. Background thread.
     fn grant_folder_access(&self, path: &Path) -> Result<AccessGrant, ShellError> {
         let _ = path;
         Err(ShellError::Unsupported)
@@ -1917,34 +1842,29 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// Whether [`Self::eject_with_windows`] is there to offer for a drive in use: Windows' eject
     /// asks itself what to do about the program holding the drive. Linux's desktops have no such
-    /// question to hand over to (udisks only says the drive is busy), so there a drive in use
-    /// offers Retry alone.
+    /// question to hand over to (udisks only says the drive is busy), so there a drive in use offers Retry alone.
     fn ejects_with_windows(&self) -> bool {
         cfg!(windows)
     }
-    /// Windows "Choose another app" dialog, as Explorer opens it, with "Always" (saved by
-    /// Windows itself, never by Arke). Background thread.
+    /// Windows "Choose another app" dialog, as Explorer opens it, with "Always" (saved by Windows itself, never by Arke). Background thread.
     fn choose_app(&self, path: &Path, owner: Option<WindowRef>) -> Result<(), ShellError> {
         let _ = (path, owner);
         Err(ShellError::Unsupported)
     }
     /// The apps Windows offers for `path`'s type in its "Open with" submenu (#821), in its order,
-    /// with icons `icon_px` pixels wide. Empty when there are none or they can't be read.
-    /// Background thread.
+    /// with icons `icon_px` pixels wide. Empty when there are none or they can't be read. Background thread.
     fn type_apps(&self, path: &Path, icon_px: u32) -> Vec<TypeApp> {
         let _ = (path, icon_px);
         Vec::new()
     }
     /// Opens `path` with the app Windows names `id` (a [`TypeApp::id`] from [`Self::type_apps`]),
-    /// as File Explorer's "Open with" submenu does. `Ok(false)` when Windows no longer offers
-    /// that app for the type. Background thread.
+    /// as File Explorer's "Open with" submenu does. `Ok(false)` when Windows no longer offers that app for the type. Background thread.
     fn open_with_type_app(&self, path: &Path, id: &str) -> Result<bool, ShellError> {
         let _ = (path, id);
         Err(ShellError::Unsupported)
     }
     /// Windows' "How do you want to open .xxx files from now on?" chooser, as File Explorer's
-    /// Properties "Change..." shows it: the pick becomes the default app of the file type, and
-    /// nothing is opened. Background thread.
+    /// Properties "Change..." shows it: the pick becomes the default app of the file type, and nothing is opened. Background thread.
     fn set_default_app(&self, path: &Path, owner: Option<WindowRef>) -> Result<(), ShellError> {
         let _ = (path, owner);
         Err(ShellError::Unsupported)
@@ -1966,15 +1886,13 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Err(ShellError::Unsupported)
     }
     /// Starts `program` (a program, a batch script or a shortcut to one) with `files` as its
-    /// arguments, as File Explorer does for files dropped on it (#458). Returns once it has
-    /// started. Background thread.
+    /// arguments, as File Explorer does for files dropped on it (#458). Returns once it has started. Background thread.
     fn run_with_files(&self, program: &Path, files: &[PathBuf]) -> Result<(), ShellError> {
         let _ = (program, files);
         Err(ShellError::Unsupported)
     }
     /// Writes one line to the named pipe `pipe` (`\\.\pipe\...`) and closes it, for the external
-    /// preview program (`external.rs`). A pipe that doesn't exist is `Io` with `NotFound`, at
-    /// once; a busy one is waited for a short while. Background thread.
+    /// preview program (`external.rs`). A pipe that doesn't exist is `Io` with `NotFound`, at once; a busy one is waited for a short while. Background thread.
     fn write_pipe(&self, pipe: &str, line: &str) -> Result<(), ShellError> {
         let _ = (pipe, line);
         Err(ShellError::Unsupported)
@@ -1987,8 +1905,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Decodes non-UTF-8 archive entry names with the system ANSI code page (Big5 on Traditional Chinese Windows). Pure.
     fn decode_ansi(&self, bytes: &[u8]) -> String;
     /// The local drive holding `path` is solid state, where reading or writing many files at once
-    /// beats one after another (a zip is extracted on several threads). `false` when unknown.
-    /// Background thread.
+    /// beats one after another (a zip is extracted on several threads). `false` when unknown. Background thread.
     fn solid_state(&self, path: &Path) -> bool {
         let _ = path;
         false
@@ -2011,32 +1928,27 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Err(ShellError::Unsupported)
     }
     /// Adds the share `\\server\share` to the user's network locations, as File Explorer's "Add a
-    /// network location" does, so it is listed under Network under its own name without taking a
-    /// drive letter (#1291). Background thread.
+    /// network location" does, so it is listed under Network under its own name without taking a drive letter (#1291). Background thread.
     fn add_network_location(&self, share: &Path) -> Result<(), ShellError> {
         let _ = share;
         Err(ShellError::Unsupported)
     }
-    /// Start at Windows sign-in by adding or removing a shortcut in the user's Startup folder, no registry.
-    /// Background thread.
+    /// Start at Windows sign-in by adding or removing a shortcut in the user's Startup folder, no registry. Background thread.
     fn set_autostart(&self, on: bool) -> Result<(), ShellError> {
         let _ = on;
         Ok(())
     }
-    /// Adds or removes Arke's Start menu shortcut (a file in the user's Start menu folder, no
-    /// registry). Background thread.
+    /// Adds or removes Arke's Start menu shortcut (a file in the user's Start menu folder, no registry). Background thread.
     fn set_start_menu(&self, on: bool) -> Result<(), ShellError> {
         let _ = on;
         Ok(())
     }
-    /// The ID Arke's windows go by on the taskbar (Windows: the AppUserModelID), `None` where
-    /// there is none.
+    /// The ID Arke's windows go by on the taskbar (Windows: the AppUserModelID), `None` where there is none.
     fn taskbar_app_id(&self) -> Option<String> {
         None
     }
     /// Gives Arke's pinned shortcuts [`Self::taskbar_app_id`] (Windows: those made before Arke
-    /// had it, #589), so they share the taskbar button of its windows; how many changed.
-    /// Background thread.
+    /// had it, #589), so they share the taskbar button of its windows; how many changed. Background thread.
     fn update_pinned_shortcuts(&self) -> Result<usize, ShellError> {
         Ok(0)
     }
@@ -2051,8 +1963,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Ok(false)
     }
     /// Windows "Open" dialog for one existing file, owned by `owner`; `None` on cancel. Shown in
-    /// a separate process so its shell extensions never load into Arke (`platform/src/windows/picker.rs`).
-    /// Blocks until the dialog closes; background thread.
+    /// a separate process so its shell extensions never load into Arke (`platform/src/windows/picker.rs`). Blocks until the dialog closes; background thread.
     fn pick_file(
         &self,
         request: &PickRequest,
@@ -2062,8 +1973,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Err(ShellError::Unsupported)
     }
     /// Renders page `page` (0-based) of a PDF to fit within `max` (device pixels), with the
-    /// built-in Windows PDF renderer. Never call it on a cloud placeholder: reading would download
-    /// the file. Background thread.
+    /// built-in Windows PDF renderer. Never call it on a cloud placeholder: reading would download the file. Background thread.
     fn render_pdf(&self, path: &Path, page: u32, max: (u32, u32)) -> Result<PdfRender, ShellError> {
         let _ = (path, page, max);
         Err(ShellError::Unsupported)
@@ -2083,8 +1993,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// Sync state of one folder's items from the Cloud Files API. `items` are the names worth a
     /// per-item read (local placeholders, see `Entry::wants_sync_check`). Reads attributes and
-    /// placeholder info only: nothing is downloaded and the sync client isn't woken. Background
-    /// thread.
+    /// placeholder info only: nothing is downloaded and the sync client isn't woken. Background thread.
     fn cloud_scan(&self, dir: &Path, items: &[Arc<str>]) -> CloudScan {
         let _ = (dir, items);
         CloudScan::default()
@@ -2092,8 +2001,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Of `plain` (items of `dir`, a folder inside a sync root, whose listed attributes say they
     /// aren't placeholders), the ones that really aren't (not synced), and the placeholders among
     /// them the sync client hasn't marked in sync. A listing can give a placeholder without its
-    /// reparse point attribute (#319). Reads placeholder info only, nothing is downloaded.
-    /// Background thread.
+    /// reparse point attribute (#319). Reads placeholder info only, nothing is downloaded. Background thread.
     fn cloud_verify(&self, dir: &Path, plain: Vec<Arc<str>>) -> (Vec<Arc<str>>, Vec<Arc<str>>) {
         let _ = dir;
         (plain, Vec::new())
@@ -2101,8 +2009,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Of `items` in `dir` (inside a sync root; the flag is whether the item is a folder), the
     /// ones whose state their attributes don't tell: uploading or holding something uploading (a
     /// folder's own Cloud Files state says in sync meanwhile, and a file the sync client hasn't
-    /// taken over has none, #619), and folders holding something online-only. One property read
-    /// per item; one that can't be read is left out. Background thread.
+    /// taken over has none, #619), and folders holding something online-only. One property read per item; one that can't be read is left out. Background thread.
     fn cloud_item_states(
         &self,
         dir: &Path,
@@ -2115,26 +2022,22 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// the way File Explorer announces every folder it opens: some sync clients only fill a folder
     /// with its online-only items once a shell window shows it (#319, `platform/src/windows/folder_visit.rs`). The
     /// announcement lasts until the next call for the same pane; `None`: the pane left the folder
-    /// (or closed). Names the folder only, nothing is downloaded. Returns at once (the
-    /// announcement runs on its own thread), so it may be called on the UI thread.
+    /// (or closed). Names the folder only, nothing is downloaded. Returns at once (the announcement runs on its own thread), so it may be called on the UI thread.
     fn folder_visit(&self, slot: u64, visit: Option<FolderVisit>) {
         let _ = (slot, visit);
     }
     /// F5 on the folder the pane `slot` announced with [`Self::folder_visit`]: the shell is told
     /// of the visit again, on the same announcement, so a sync client that fills a folder when a
-    /// shell window navigates to it hears of it again. Nothing when the pane announces nothing.
-    /// Returns at once.
+    /// shell window navigates to it hears of it again. Nothing when the pane announces nothing. Returns at once.
     fn folder_revisit(&self, slot: u64) {
         let _ = slot;
     }
     /// The system's default sound, for a key that did nothing: typing in the file list when no
-    /// name matches (#1693). Nothing where the system has none. Returns at once, so it may be
-    /// called on the UI thread.
+    /// name matches (#1693). Nothing where the system has none. Returns at once, so it may be called on the UI thread.
     fn beep(&self) {}
 }
 
-/// Shortcut file name such as `notes.txt - Shortcut.lnk` (localized; drive roots use the letter).
-/// Adds a number when `taken` reports the name exists.
+/// Shortcut file name such as `notes.txt - Shortcut.lnk` (localized; drive roots use the letter). Adds a number when `taken` reports the name exists.
 #[cfg_attr(
     not(windows),
     expect(dead_code, reason = "shortcut files (.lnk) are Windows'")

@@ -1,6 +1,5 @@
 //! Total Commander's questions of F5, F6 and F8: a dialog that says what is about to be copied,
-//! moved or deleted, lists the items, and for a copy or a move holds the target folder in a box
-//! that can be edited. OK (Enter) does it, Cancel (Esc) does not.
+//! moved or deleted, lists the items, and for a copy or a move holds the target folder in a box that can be edited. OK (Enter) does it, Cancel (Esc) does not.
 //!
 //! Ported from RustyFiles `rf-app/src/tc_confirm.rs` (MIT). The dialog, text box and status-center
 //! transfer calls stay in the app; the pure helpers for item names and the target box are here.
@@ -11,8 +10,7 @@ use std::path::{Path, PathBuf};
 
 use crate::hyperdrive::is_cloud;
 
-/// The names the dialog lists, one per item, in the order given: the last part of each path
-/// (a drive's root shows whole). Works for Windows paths on any host.
+/// The names the dialog lists, one per item, in the order given: the last part of each path (a drive's root shows whole). Works for Windows paths on any host.
 #[must_use]
 pub fn item_names(paths: &[PathBuf]) -> Vec<String> {
     paths.iter().map(|p| display_name(p)).collect()
@@ -32,8 +30,7 @@ fn display_name(p: &Path) -> String {
     }
 }
 
-/// What the target box holds, made into the folder to copy or move into: its edges trimmed and
-/// quotes taken off. `None` when it is empty.
+/// What the target box holds, made into the folder to copy or move into: its edges trimmed and quotes taken off. `None` when it is empty.
 #[must_use]
 pub fn target_from_text(text: &str) -> Option<PathBuf> {
     let t = text.trim().trim_matches('"').trim();
@@ -57,8 +54,7 @@ fn has_windows_root(s: &str) -> bool {
     b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'\\' || b[2] == b'/')
 }
 
-/// Whether a typed target says where it is by itself: a whole path of a disk or a share, or a
-/// shell place. A bare name is not a target.
+/// Whether a typed target says where it is by itself: a whole path of a disk or a share, or a shell place. A bare name is not a target.
 #[must_use]
 pub fn is_whole_target(p: &Path) -> bool {
     p.is_absolute() || has_windows_root(&p.to_string_lossy()) || is_shell_target(p)

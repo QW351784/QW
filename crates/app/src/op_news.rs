@@ -48,8 +48,7 @@ impl OpNews {
         }
     }
 
-    /// `job` ended. Reads out that a long one is done; a failure and a delete have a toast that is
-    /// read out, and whoever cancelled knows.
+    /// `job` ended. Reads out that a long one is done; a failure and a delete have a toast that is read out, and whoever cancelled knows.
     pub(crate) fn finished(&mut self, job: &Job, now: Instant) {
         let told = self.told.remove(&job.id).is_some();
         let JobState::Done { took } = job.state else {

@@ -1,5 +1,4 @@
-//! Drawing an open menu: the element in the menu's own window that keeps its keys, one popup
-//! window per level, and the rows, buttons and pins of a level.
+//! Drawing an open menu: the element in the menu's own window that keeps its keys, one popup window per level, and the rows, buttons and pins of a level.
 
 use std::rc::Rc;
 
@@ -55,8 +54,7 @@ pub(crate) fn widest() -> Pixels {
 
 /// The room at each side of an icon button's label, and at each end of their row inside its margin:
 /// at the menu's edges a label has what the other rows' text has, and never touches the edge. The
-/// buttons share the row evenly while the labels fit; when they don't, they take what they need,
-/// and the menu is as wide as that.
+/// buttons share the row evenly while the labels fit; when they don't, they take what they need, and the menu is as wide as that.
 pub(crate) fn action_room() -> Pixels {
     theme::s_4()
 }
@@ -83,8 +81,7 @@ pub(crate) fn action_label(
 /// Whether a row keeps its plain words, without its key: outside Windows, a key that isn't a
 /// letter of a Western label (File Explorer's X after "Show in File Manager") trails it as `(X)`
 /// only once the keys are shown, so a menu opened with the mouse keeps the plain words, as no
-/// file manager there writes keys after them. Chinese, Japanese and Korean write every key that
-/// way and keep it.
+/// file manager there writes keys after them. Chinese, Japanese and Korean write every key that way and keep it.
 fn hides_trailing_key(access: Access, cues: Cues, locale: &str) -> bool {
     cfg!(not(windows))
         && access.at.is_none()
@@ -118,8 +115,7 @@ impl Explorer {
     /// While a menu is open, what stays in its own window: its keys and focus, and closing on a
     /// press anywhere in the window. Its levels are drawn in windows of their own
     /// (`render_menu_popup`), opened from here as levels open. The menu of a place outside the
-    /// list, and a submenu of one of the window's own menus, are drawn by the window instead
-    /// (`render_window_menu`, `render_side_menu`).
+    /// list, and a submenu of one of the window's own menus, are drawn by the window instead (`render_window_menu`, `render_side_menu`).
     pub(in crate::explorer) fn render_context_menu(
         &mut self,
         cx: &mut Context<Self>,
@@ -129,8 +125,7 @@ impl Explorer {
         (!side).then(|| self.render_menu_keys(cx)).flatten()
     }
 
-    /// What the open menu of a place outside the list (`open_place_menu`) keeps in the window,
-    /// drawn by the window: this pane may be under a page.
+    /// What the open menu of a place outside the list (`open_place_menu`) keeps in the window, drawn by the window: this pane may be under a page.
     pub(crate) fn render_window_menu(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.context_menu
             .open
@@ -175,8 +170,7 @@ impl Explorer {
         )
     }
 
-    /// Opens the windows of the levels that aren't open yet. The windows of levels closed since
-    /// close themselves: their content is gone (`render_menu_popup`).
+    /// Opens the windows of the levels that aren't open yet. The windows of levels closed since close themselves: their content is gone (`render_menu_popup`).
     fn sync_menu_popups(&mut self, cx: &mut Context<Self>) {
         let Some(menu) = self.context_menu.open.as_mut() else {
             return;
@@ -198,8 +192,7 @@ impl Explorer {
         App::defer(cx, move |cx| Self::open_menu_popups(&this, cx));
     }
 
-    /// Opens the missing levels' windows, outer first: a submenu is placed beside its row in the
-    /// window of the level before it.
+    /// Opens the missing levels' windows, outer first: a submenu is placed beside its row in the window of the level before it.
     fn open_menu_popups(this: &WeakEntity<Self>, cx: &mut App) {
         while let Ok(Some((serial, path, owner, anchor, group))) =
             this.update(cx, |this, _| this.next_menu_popup())
@@ -354,8 +347,7 @@ impl Explorer {
         ))
     }
 
-    /// One menu level: frame and rows. Row and frame bounds are recorded in `geometry` after paint
-    /// for submenu alignment.
+    /// One menu level: frame and rows. Row and frame bounds are recorded in `geometry` after paint for submenu alignment.
     fn render_menu_panel(
         menu: &ContextMenu,
         level: usize,
@@ -453,8 +445,7 @@ impl Explorer {
             .children(tip)
             .children(header)
             // Only rows in here, one child per entry, so `scroll_to_item` takes an entry's index.
-            // The measuring canvas stays outside: inside, set off by the padding, it made a level
-            // that fits scroll by that much.
+            // The measuring canvas stays outside: inside, set off by the padding, it made a level that fits scroll by that much.
             .child(
                 div()
                     .id(("context-menu-rows", level))
@@ -467,8 +458,7 @@ impl Explorer {
     }
 
     /// The row of icon buttons, at the top or the bottom of the level (#671): icon above label,
-    /// equal widths. Resting on one closes a submenu left open by the row beside it, as resting
-    /// on any row without a submenu does (#549).
+    /// equal widths. Resting on one closes a submenu left open by the row beside it, as resting on any row without a submenu does (#549).
     fn render_action_row(
         menu: &ContextMenu,
         level: usize,
@@ -534,8 +524,7 @@ impl Explorer {
                             this.hover_row(level, ix, false, cx);
                         }
                     }))
-                    // The icon in a box of its size, which the key is placed against. Every
-                    // icon button has one (`decorate`).
+                    // The icon in a box of its size, which the key is placed against. Every icon button has one (`decorate`).
                     .children(item.glyph.map(|glyph| {
                         div()
                             .relative()
@@ -580,8 +569,7 @@ impl Explorer {
         false
     }
 
-    /// The strip at the top of a menu with the items expanded, the first time: what the pins do,
-    /// and a button to put it away.
+    /// The strip at the top of a menu with the items expanded, the first time: what the pins do, and a button to put it away.
     fn pin_tip_strip(menu: &ContextMenu, cx: &mut Context<Self>) -> AnyElement {
         div()
             .id("menu-pin-tip")
@@ -631,8 +619,7 @@ impl Explorer {
     }
 
     /// Pin on Windows menu rows: shown while the row is under the pointer or the keys, and at
-    /// rest only where [`pin_at_rest`] says (accent when pinned). `flash`: shown for a moment,
-    /// once, to say where it is.
+    /// rest only where [`pin_at_rest`] says (accent when pinned). `flash`: shown for a moment, once, to say where it is.
     fn pin_button(
         key: usize,
         level: usize,
@@ -758,8 +745,7 @@ impl Explorer {
         let geometry = Rc::clone(&menu.geometry);
         let popups = menu.group.clone();
         let mark = marks.then(|| row_mark(icon, glyph, checked));
-        // Chevrons point left when this level's submenu opens to the left, and in a level that
-        // itself opened to the left.
+        // Chevrons point left when this level's submenu opens to the left, and in a level that itself opened to the left.
         let chevron_left = menu
             .popups
             .get(level + 1)
@@ -806,8 +792,7 @@ impl Explorer {
                 d.child(
                     canvas(
                         move |bounds, _, cx| {
-                            // The row moved (e.g. "Show more options" shifted down after a pin):
-                            // its submenu moves along.
+                            // The row moved (e.g. "Show more options" shifted down after a pin): its submenu moves along.
                             let old = geometry.borrow_mut().rows.insert(key, bounds);
                             if old != Some(bounds) {
                                 popups.refresh(cx);
@@ -930,13 +915,11 @@ fn menu_a11y_label(menu: &ContextMenu) -> SharedString {
 /// drawn, under the element that has the keys, the highlighted one reported as focused.
 ///
 /// The levels are drawn in popup windows that are never activated, and a screen reader follows
-/// the focus of the active window only; the keys stay in the menu's own window, so its rows are
-/// told from there too (#322).
+/// the focus of the active window only; the keys stay in the menu's own window, so its rows are told from there too (#322).
 ///
 /// Each row tells its key (Alt+Enter) and its access key (R) the way a Windows menu item does,
 /// as UI Automation's `AcceleratorKey` and `AccessKey`, and the screen reader decides whether to
-/// read them (#795). They come in the order they are drawn in: the icon buttons first when their
-/// row is at the top (#671).
+/// read them (#795). They come in the order they are drawn in: the icon buttons first when their row is at the top (#671).
 fn menu_a11y_items(menu: &ContextMenu) -> Vec<AnyElement> {
     let level = menu.open.len();
     let mut items = Vec::new();
@@ -991,8 +974,7 @@ fn menu_a11y_items(menu: &ContextMenu) -> Vec<AnyElement> {
     }
 }
 
-/// An access key as UI Automation's `AccessKey` gives it for a menu item: the letter, as the menu
-/// underlines it ("R" for "Properties (R)").
+/// An access key as UI Automation's `AccessKey` gives it for a menu item: the letter, as the menu underlines it ("R" for "Properties (R)").
 pub(crate) fn access_key_text(access: Access) -> String {
     access.key.to_uppercase().collect()
 }
@@ -1041,8 +1023,7 @@ impl RowParts {
     }
 }
 
-/// Icon or check mark on the left of a row. If any row in a level has one, the whole level reserves
-/// the space.
+/// Icon or check mark on the left of a row. If any row in a level has one, the whole level reserves the space.
 fn row_mark(icon: Option<MenuIcon>, glyph: Option<Icon>, checked: bool) -> gpui::Div {
     div()
         .size(theme::icon())
@@ -1084,8 +1065,7 @@ pub(crate) fn submenu_chevron(left: bool) -> impl IntoElement {
 /// Whether a row's pin is drawn while the row is neither under the pointer nor under the keys:
 /// only a pinned command's, in "More options" and the submenus below it, where the lit pin says
 /// which commands are pinned. In the main menu, where pinned commands sit as rows of their own,
-/// a pin shows only on the row the pointer or the keys are on: lit on every pinned row, they
-/// made a column of pins down the menu (#822).
+/// a pin shows only on the row the pointer or the keys are on: lit on every pinned row, they made a column of pins down the menu (#822).
 const fn pin_at_rest(on: bool, level: usize) -> bool {
     on && level > 0
 }
@@ -1105,8 +1085,7 @@ mod tests {
         assert!(!pin_at_rest(false, 1));
     }
 
-    /// A key after a Western label waits for the keyboard outside Windows; one under a letter of
-    /// it, and the CJK form, are drawn as before.
+    /// A key after a Western label waits for the keyboard outside Windows; one under a letter of it, and the CJK form, are drawn as before.
     #[test]
     fn a_trailing_key_waits_for_the_keyboard_outside_windows() {
         use super::{Access, Cues, hides_trailing_key};

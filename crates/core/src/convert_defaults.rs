@@ -23,15 +23,13 @@ impl ConvertDefaults {
         Self::default()
     }
 
-    /// The kept rows of `key`, when there are `n` of them. A dialog whose rows changed since
-    /// does not get stale ones.
+    /// The kept rows of `key`, when there are `n` of them. A dialog whose rows changed since does not get stale ones.
     #[must_use]
     pub fn rows(&self, key: &str, n: usize) -> Option<Vec<usize>> {
         self.kept.get(key).filter(|v| v.len() == n).cloned()
     }
 
-    /// Whether `key` has kept rows that still match a dialog with `n` rows (the reset button is
-    /// shown only when it does).
+    /// Whether `key` has kept rows that still match a dialog with `n` rows (the reset button is shown only when it does).
     #[must_use]
     pub fn has(&self, key: &str, n: usize) -> bool {
         self.kept.get(key).is_some_and(|v| v.len() == n)

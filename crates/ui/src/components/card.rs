@@ -1,5 +1,4 @@
-//! The card of the settings pages and the Properties window: a heading, and a box of rows with a
-//! line between them.
+//! The card of the settings pages and the Properties window: a heading, and a box of rows with a line between them.
 
 use gpui::{
     AnyElement, App, Div, Role, SharedString, StyleRefinement, Window, div, prelude::*, svg,
@@ -52,15 +51,13 @@ impl Card {
         self
     }
 
-    /// An icon before the title, as the Properties window's cards have; the heading then sits
-    /// closer to the box above it, the window's own gap doing the spacing.
+    /// An icon before the title, as the Properties window's cards have; the heading then sits closer to the box above it, the window's own gap doing the spacing.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
         self
     }
 
-    /// Passes the heading through `wrap` before it is drawn, for what the app adds to it (the
-    /// settings search lighting up the card it found).
+    /// Passes the heading through `wrap` before it is drawn, for what the app adds to it (the settings search lighting up the card it found).
     pub fn wrap_heading(mut self, wrap: impl FnOnce(Div) -> AnyElement + 'static) -> Self {
         self.wrap_heading = Some(Box::new(wrap));
         self
@@ -73,11 +70,7 @@ impl Default for Card {
     }
 }
 
-impl Styled for Card {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Card);
 
 impl ParentElement for Card {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {

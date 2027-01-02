@@ -10,8 +10,7 @@ use crate::open_request::note_open_by;
 use crate::{platform, settings, update, update_quiet, workspace};
 
 /// Resident mode: a notification area icon so Arke is reachable with all windows closed (left click
-/// opens a window, the menu can quit). `ARKE_NO_TRAY` skips it (temporary processes for automated
-/// tests and screenshots).
+/// opens a window, the menu can quit). `ARKE_NO_TRAY` skips it (temporary processes for automated tests and screenshots).
 pub(crate) fn install_tray(
     cx: &mut App,
     services: &Services,
@@ -24,8 +23,7 @@ pub(crate) fn install_tray(
         return;
     };
     // The setting can turn it off: add or remove when settings load or change. This runs on every
-    // settings save (folder changes included), so do nothing and log nothing if the state is
-    // unchanged.
+    // settings save (folder changes included), so do nothing and log nothing if the state is unchanged.
     let last = std::cell::Cell::new(None);
     let show = move |on: bool| {
         if last.replace(Some(on)) == Some(on) {
@@ -48,8 +46,7 @@ pub(crate) fn install_tray(
             cx.update(|cx| match command {
                 platform::tray::TrayCommand::Open => {
                     platform::tray::apply_activation_token(cx);
-                    // Brings back the window used last (restored if minimized); a new window only
-                    // when none is open, so repeated or double clicks don't pile up windows.
+                    // Brings back the window used last (restored if minimized); a new window only when none is open, so repeated or double clicks don't pile up windows.
                     if let Some(window) = last_window(cx) {
                         let _ = window.update(cx, |_, window, _| bring_to_front(window, None));
                         cx.activate(true);
@@ -103,8 +100,7 @@ pub(crate) fn install_tray(
         }
     })
     .detach();
-    // Quitting from elsewhere (arke --quit, last window closed) also removes the icon, so no ghost
-    // icon lingers until hovered.
+    // Quitting from elsewhere (arke --quit, last window closed) also removes the icon, so no ghost icon lingers until hovered.
     cx.on_app_quit(|_| async { platform::tray::remove() })
         .detach();
     // The menu offers an update that was found (and not yet installed).

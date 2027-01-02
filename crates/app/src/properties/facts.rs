@@ -231,8 +231,7 @@ impl Properties {
         out
     }
 
-    /// Where the space goes: bytes per category (biggest first, none left out when empty), the
-    /// biggest folders inside, and the total they are measured against.
+    /// Where the space goes: bytes per category (biggest first, none left out when empty), the biggest folders inside, and the total they are measured against.
     pub(crate) fn space_view(&self) -> Option<SpaceView> {
         let space = self.space.as_ref()?;
         // An empty folder, once counted, has nothing to break down.

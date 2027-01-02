@@ -50,8 +50,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Context bar chip while comparing: how many items differ here, and a button that selects
-    /// them in both panes. `None` outside a comparison.
+    /// Context bar chip while comparing: how many items differ here, and a button that selects them in both panes. `None` outside a comparison.
     pub(super) fn render_compare_chip(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         if !self.pane.comparing {
             return None;
@@ -123,8 +122,7 @@ impl Explorer {
         )
     }
 
-    /// Synchronized browsing, in a split tab's last pane (a pinned tab keeps both folders, so it
-    /// has none): a wash while on.
+    /// Synchronized browsing, in a split tab's last pane (a pinned tab keeps both folders, so it has none): a wash while on.
     pub(super) fn render_sync_toggle(&self, cx: &mut Context<Self>) -> AnyElement {
         toggle(
             "toggle-sync",

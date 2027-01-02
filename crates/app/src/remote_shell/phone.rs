@@ -15,8 +15,7 @@ use arke_remote::{RemoteError, Remotes};
 use super::remote;
 use crate::shell::{FileOp, ShellError};
 
-/// What the devices said they allow, for the drop policy, which has no hub at hand. Set once, by
-/// [`keep_book`] as the app's hub starts.
+/// What the devices said they allow, for the drop policy, which has no hub at hand. Set once, by [`keep_book`] as the app's hub starts.
 static PHONE_ACCESS: OnceLock<Arc<AccessBook>> = OnceLock::new();
 
 /// Has [`phone_access`] go by what `remotes` learns.
@@ -52,8 +51,7 @@ fn allows(remotes: &Remotes, path: &Path) -> Result<Option<Access>, RemoteError>
     }
 }
 
-/// Whether a move from `source` into `folder` stays on one device that moves items itself, as
-/// far as it said: it needs no room and leaves nothing to delete.
+/// Whether a move from `source` into `folder` stays on one device that moves items itself, as far as it said: it needs no room and leaves nothing to delete.
 pub(super) fn moves_within(remotes: &Remotes, source: &Path, folder: &Path) -> bool {
     let (Some(from), Some(to)) = (on_device(source), on_device(folder)) else {
         return false;
@@ -65,8 +63,7 @@ pub(super) fn moves_within(remotes: &Remotes, source: &Path, folder: &Path) -> b
 }
 
 /// Why `op` can't be done on the devices it touches: one doesn't allow it, or doesn't answer.
-/// `None` when it can, and for an operation that touches no device. Asks the devices not asked
-/// yet: a background thread's.
+/// `None` when it can, and for an operation that touches no device. Asks the devices not asked yet: a background thread's.
 pub(super) fn refused(remotes: &Remotes, op: &FileOp) -> Option<ShellError> {
     check(remotes, op).err().map(ShellError::from)
 }

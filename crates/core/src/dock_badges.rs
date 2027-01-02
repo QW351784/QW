@@ -1,9 +1,7 @@
-//! Pure rules for taskbar overlay badges shown on dock icons: choosing the
-//! forwarding window, keeping per-window badges, badge side sizing, and
+//! Pure rules for taskbar overlay badges shown on dock icons: choosing the forwarding window, keeping per-window badges, badge side sizing, and
 //! pixel-exact repeat / smooth enlarging.
 //!
-//! Ported from RustyFiles `rf-win/src/dock/badges.rs` (MIT). Window messages,
-//! tray-host forwarding, global state and the Win32 icon reader stay in the app.
+//! Ported from RustyFiles `rf-win/src/dock/badges.rs` (MIT). Window messages, tray-host forwarding, global state and the Win32 icon reader stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -31,8 +29,7 @@ pub struct IconBitmap {
 }
 
 impl IconBitmap {
-    /// A bitmap with the given pixels; `None` when the size or byte count is wrong
-    /// or either side exceeds [`MAX_SIDE`].
+    /// A bitmap with the given pixels; `None` when the size or byte count is wrong or either side exceeds [`MAX_SIDE`].
     pub fn new(width: u32, height: u32, bgra: Vec<u8>) -> Option<Self> {
         if width == 0
             || height == 0
@@ -59,16 +56,14 @@ pub struct Badge {
     pub generation: u64,
 }
 
-/// The window named in `TaskbandHWND`: ours while badges are wanted and we have
-/// a window, otherwise Explorer's.
+/// The window named in `TaskbandHWND`: ours while badges are wanted and we have a window, otherwise Explorer's.
 pub fn taskband(wanted: bool, ours: isize, explorers: isize) -> isize {
     if wanted && ours != 0 { ours } else { explorers }
 }
 
 /// Applies one overlay update to `badges`; `true` when the dock's view changed.
 ///
-/// Windows reported dead by `alive` lose their badges first. `hwnd == 0` does
-/// nothing besides that cleanup; `picture == None` removes the window's badge.
+/// Windows reported dead by `alive` lose their badges first. `hwnd == 0` does nothing besides that cleanup; `picture == None` removes the window's badge.
 pub fn apply<S: BuildHasher>(
     badges: &mut std::collections::HashMap<isize, Badge, S>,
     hwnd: isize,
@@ -106,8 +101,7 @@ pub fn of<S: BuildHasher>(
     windows.iter().find_map(|h| badges.get(h).cloned())
 }
 
-/// How a badge whose picture is `src` px is drawn on an icon `icon_px` device px
-/// wide: `(factor, side)`. The picture is the smallest enlargement at least
+/// How a badge whose picture is `src` px is drawn on an icon `icon_px` device px wide: `(factor, side)`. The picture is the smallest enlargement at least
 /// `side`, capped at `available`; invalid inputs draw at original size.
 #[expect(
     clippy::cast_possible_truncation,
@@ -123,8 +117,7 @@ pub fn drawn(src: u32, icon_px: f32, available: u32) -> (u32, f32) {
     (k, side)
 }
 
-/// The picture with every pixel repeated `k` times across and down; `None`
-/// when the result would exceed [`MAX_SIDE`].
+/// The picture with every pixel repeated `k` times across and down; `None` when the result would exceed [`MAX_SIDE`].
 pub fn repeated(p: &IconBitmap, k: u32) -> Option<IconBitmap> {
     let (w, h) = (p.width.checked_mul(k)?, p.height.checked_mul(k)?);
     let mut out = Vec::with_capacity((w as usize).checked_mul(h as usize)?.checked_mul(4)?);
@@ -138,8 +131,7 @@ pub fn repeated(p: &IconBitmap, k: u32) -> Option<IconBitmap> {
     IconBitmap::new(w, h, out)
 }
 
-/// The picture `k` times larger, resized smoothly with Catmull-Rom and
-/// premultiplied alpha so edges keep their colour; `None` when too large.
+/// The picture `k` times larger, resized smoothly with Catmull-Rom and premultiplied alpha so edges keep their colour; `None` when too large.
 pub fn enlarged(p: &IconBitmap, k: u32) -> Option<IconBitmap> {
     if k <= 1 {
         return repeated(p, 1);

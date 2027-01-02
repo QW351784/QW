@@ -3,8 +3,7 @@
 //! The words are read as the searches read them (nucleo's parsing of [`exact_text`]) and compared
 //! as nucleo compares them: whatever the case, and whatever the accents unless the word has one.
 //! So a name found as typed has each of its words marked, and a name that is only similar those it
-//! really has. A word that isn't in a Chinese name as it is written marks the characters it spells
-//! (`crate::pinyin`).
+//! really has. A word that isn't in a Chinese name as it is written marks the characters it spells (`crate::pinyin`).
 
 use std::ops::Range;
 

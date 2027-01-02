@@ -72,8 +72,7 @@ fn actions_stored(cx: &mut VisualTestContext) -> Vec<String> {
 }
 
 /// Shift+Alt with Left moves the button the keyboard is on one place among the ones drawn, Home
-/// to the first: the order is saved for both panes, the keyboard stays on it, and a screen reader
-/// hears its name and new place ("Delete, 4 of 5").
+/// to the first: the order is saved for both panes, the keyboard stays on it, and a screen reader hears its name and new place ("Delete, 4 of 5").
 #[gpui::test]
 fn shift_alt_moves_a_pane_bar_button_and_says_where(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx);
@@ -131,8 +130,7 @@ fn shift_alt_moves_a_pane_bar_button_and_says_where(cx: &mut TestAppContext) {
 }
 
 /// A button's right click offers what it can do there and Hide; hidden, it isn't drawn (its keys
-/// and menus still work), and any button's menu brings it back from "Show hidden items ›", a
-/// submenu.
+/// and menus still work), and any button's menu brings it back from "Show hidden items ›", a submenu.
 #[gpui::test]
 fn a_hidden_button_comes_back_from_show_hidden_items(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx);
@@ -175,8 +173,7 @@ fn a_hidden_button_comes_back_from_show_hidden_items(cx: &mut TestAppContext) {
 }
 
 /// Shift+Alt with Up on a section's heading moves the section among the ones shown: saved, the
-/// keyboard stays on the heading and a screen reader hears where it went. The tabs are a section
-/// too: moved above Network, Network is drawn below them.
+/// keyboard stays on the heading and a screen reader hears where it went. The tabs are a section too: moved above Network, Network is drawn below them.
 #[gpui::test]
 fn shift_alt_moves_a_sidebar_section_and_says_where(cx: &mut TestAppContext) {
     let (ws, _view, cx) = open(cx);
@@ -253,8 +250,7 @@ fn shift_alt_moves_a_sidebar_section_and_says_where(cx: &mut TestAppContext) {
     assert!(bounds(cx, "this-pc-header").top() < bounds(cx, "tabs-header").top());
 }
 
-/// "Reset sidebar sections" puts them back as built at once; the notice's Undo brings back the
-/// order and the hidden sections as they were (R-12).
+/// "Reset sidebar sections" puts them back as built at once; the notice's Undo brings back the order and the hidden sections as they were (R-12).
 #[gpui::test]
 fn a_region_resets_at_once_with_undo(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx);

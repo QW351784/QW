@@ -53,8 +53,7 @@ pub(super) fn recycle_tracked(
     recycle(paths, &mut Limits::default(), batch, progress, &mut engine)
 }
 
-/// [`recycle_tracked`], with the bins' `limits`, the fast Recycle Bin's `batch` (`None` with it
-/// off) and the copy `engine` given.
+/// [`recycle_tracked`], with the bins' `limits`, the fast Recycle Bin's `batch` (`None` with it off) and the copy `engine` given.
 fn recycle(
     paths: &[PathBuf],
     limits: &mut Limits,
@@ -135,8 +134,7 @@ fn recycle_one(
     (result, undo.recorded())
 }
 
-/// Recycles what [`Limits::sort`] left to recycle: Windows' share first, then what fits. The items
-/// that don't fit aren't touched.
+/// Recycles what [`Limits::sort`] left to recycle: Windows' share first, then what fits. The items that don't fit aren't touched.
 fn recycle_sorted(
     sorted: Sorted,
     mut batch: Option<Batch>,
@@ -161,8 +159,7 @@ fn recycle_sorted(
     let mut left = Vec::new();
     let mut cancelled = false;
     for Item { path, bytes, read } in fits {
-        // Like the engine: stop before the next item; what is in the bin stays there, and undo
-        // puts it back. Paused, it waits here.
+        // Like the engine: stop before the next item; what is in the bin stays there, and undo puts it back. Paused, it waits here.
         progress.wait_if_paused();
         if stop() {
             cancelled = true;
@@ -190,8 +187,7 @@ fn recycle_sorted(
             }
             None => {}
         }
-        // Cancelled while the fast path waited for the bin to be counted (#1163): this item stays
-        // where it is too.
+        // Cancelled while the fast path waited for the bin to be counted (#1163): this item stays where it is too.
         if stop() {
             cancelled = true;
             break;
@@ -219,8 +215,7 @@ fn recycle_sorted(
     )
 }
 
-/// Counts an item the fast Recycle Bin took, begun at `began`. Not logged: the summary reads the
-/// spread when the delete ends.
+/// Counts an item the fast Recycle Bin took, begun at `began`. Not logged: the summary reads the spread when the delete ends.
 fn note_fast(progress: &OpProgress, began: Instant) {
     progress.log.files.record(began.elapsed());
     progress.done.fetch_add(1, Ordering::Relaxed);
@@ -343,8 +338,7 @@ mod tests {
         assert_eq!(*asked.lock(), [question], "asked once, about all of them");
     }
 
-    /// Any other answer recycles the nine that fit, all of them in one go with nothing for Windows
-    /// to ask, and leaves the rest to whoever asked.
+    /// Any other answer recycles the nine that fit, all of them in one go with nothing for Windows to ask, and leaves the rest to whoever asked.
     #[test]
     fn a_yes_recycles_only_what_fits() {
         let (dir, paths) = files(20);
@@ -364,8 +358,7 @@ mod tests {
         }
     }
 
-    /// With nobody to ask, what fits goes and the rest is reported; when everything fits, nobody
-    /// is asked.
+    /// With nobody to ask, what fits goes and the rest is reported; when everything fits, nobody is asked.
     #[test]
     fn without_anyone_to_ask_the_rest_is_reported() {
         let (dir, paths) = files(20);

@@ -1,14 +1,12 @@
 //! USB drives that were force-stopped and left the active drive list: kept in memory so the sidebar
-//! can show a greyed row with a Reconnect button until the drive is brought back or appears in the
-//! active list again.
+//! can show a greyed row with a Reconnect button until the drive is brought back or appears in the active list again.
 //!
 //! Ported from RustyFiles `rf-app/src/stopped_drives.rs` (MIT). GPUI global storage and the
 //! Windows device re-enable helper stay in the app; this module owns the state rules.
 
 #![forbid(unsafe_code)]
 
-/// A USB drive that was force-stopped: its letter and label for the sidebar row, and the USB
-/// parent's device instance id needed to enable it again.
+/// A USB drive that was force-stopped: its letter and label for the sidebar row, and the USB parent's device instance id needed to enable it again.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoppedDrive {
     /// Drive letter, kept upper case.
@@ -19,8 +17,7 @@ pub struct StoppedDrive {
     pub device_id: String,
 }
 
-/// The stopped drives in the order they were stopped, and which letter is being reconnected right
-/// now (one at a time).
+/// The stopped drives in the order they were stopped, and which letter is being reconnected right now (one at a time).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StoppedDrives {
     /// Stopped drives, in the order they were stopped.
@@ -36,8 +33,7 @@ impl StoppedDrives {
         Self::default()
     }
 
-    /// Adds a stopped drive, replacing any existing entry with the same letter while keeping the
-    /// original position. Letters are normalized to upper case.
+    /// Adds a stopped drive, replacing any existing entry with the same letter while keeping the original position. Letters are normalized to upper case.
     pub fn add_drive(&mut self, mut drive: StoppedDrive) {
         drive.letter = drive.letter.to_ascii_uppercase();
         if let Some(existing) = self.drives.iter_mut().find(|d| d.letter == drive.letter) {

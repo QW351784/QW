@@ -1,13 +1,10 @@
 //! What the window has the file list's menu draw (`explorer/menu/side.rs`): the menus of places,
-//! and the submenus of the window's small menus ("Show hidden items ›" and "Add back default
-//! folders ›").
+//! and the submenus of the window's small menus ("Show hidden items ›" and "Add back default folders ›").
 //!
-//! The menu of a folder, a drive or a file, wherever it is opened, is the list's menu with the
-//! rows `folder_menu` or `file_menu` give, which the window runs.
+//! The menu of a folder, a drive or a file, wherever it is opened, is the list's menu with the rows `folder_menu` or `file_menu` give, which the window runs.
 //!
 //! The submenus open beside their row when the pointer rests on it, or with Right, Enter or a
-//! click, so every submenu in Arke behaves alike. This keeps the two in step: which row's submenu
-//! is open, and who closes whom.
+//! click, so every submenu in Arke behaves alike. This keeps the two in step: which row's submenu is open, and who closes whom.
 
 use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
@@ -23,8 +20,7 @@ use crate::settings::SettingsStore;
 use crate::workspace::Workspace;
 use crate::workspace::arrange::LayoutAction;
 
-/// Hover delay before a submenu opens or closes, as the file list's menu has
-/// (`explorer/menu/keys.rs`).
+/// Hover delay before a submenu opens or closes, as the file list's menu has (`explorer/menu/keys.rs`).
 const SUBMENU_DELAY: std::time::Duration = std::time::Duration::from_millis(180);
 
 /// Where the rows that open a submenu were drawn, in the menu's popup.
@@ -108,8 +104,7 @@ impl Workspace {
             .is_some_and(|sub| sub.view.read(cx).side_menu_has_keys(window))
     }
 
-    /// The pointer moved over row `ix` of the open menu: after a short wait its submenu opens, or
-    /// another row's closes, as in the file list's menu.
+    /// The pointer moved over row `ix` of the open menu: after a short wait its submenu opens, or another row's closes, as in the file list's menu.
     pub(super) fn hover_sub_menu(&mut self, ix: usize, window: &Window, cx: &mut Context<Self>) {
         let open = self.sub_menu.as_ref().map(|sub| {
             sub.entered.set(false);
@@ -153,8 +148,7 @@ impl Workspace {
         });
     }
 
-    /// Opens the submenu of row `ix` of the open menu. `by_key`: with the keyboard, on its first
-    /// row.
+    /// Opens the submenu of row `ix` of the open menu. `by_key`: with the keyboard, on its first row.
     pub(super) fn open_sub_menu(
         &mut self,
         ix: usize,
@@ -260,8 +254,7 @@ impl Workspace {
     /// Opens `items` at `position`: the menu of a place ([`menu_place`]) as the file list opens
     /// its own (`explorer/menu/side.rs`), so Settings › Context menu, Shift and the pinned
     /// commands do the same in it (#885, #1535, #1538); any other menu as the window's small one.
-    /// `by_key`: opened from the keyboard (where Shift is part of Shift+F10, not a request for the
-    /// whole menu).
+    /// `by_key`: opened from the keyboard (where Shift is part of Shift+F10, not a request for the whole menu).
     pub(in crate::workspace) fn open_folder_menu(
         &mut self,
         position: gpui::Point<Pixels>,
@@ -301,8 +294,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// What the open menu of a place keeps in the window: its keys and what a screen reader is
-    /// told. Forgotten once it closed.
+    /// What the open menu of a place keeps in the window: its keys and what a screen reader is told. Forgotten once it closed.
     pub(in crate::workspace) fn render_place_menu(
         &mut self,
         cx: &mut Context<Self>,
@@ -315,8 +307,7 @@ impl Workspace {
         view.update(cx, Explorer::render_window_menu)
     }
 
-    /// A row of the window's was picked in `view`'s menu: of the menu of a place, or of the
-    /// submenu of one of the window's small menus.
+    /// A row of the window's was picked in `view`'s menu: of the menu of a place, or of the submenu of one of the window's small menus.
     pub(in crate::workspace) fn run_side_menu_row(
         &mut self,
         view: &Entity<Explorer>,
@@ -348,8 +339,7 @@ impl Workspace {
         }
     }
 
-    /// What a row that lists things lists: the hidden items of an area, or the default folders
-    /// that aren't favorites now; picking one puts it back.
+    /// What a row that lists things lists: the hidden items of an area, or the default folders that aren't favorites now; picking one puts it back.
     fn listed_rows(&self, action: &LayoutAction, cx: &gpui::App) -> Vec<SidebarRow> {
         let Some(store) = SettingsStore::try_global(cx) else {
             return Vec::new();
@@ -362,8 +352,7 @@ impl Workspace {
                     .into_iter()
                     .map(|item| row(item.name(), SidebarAction::Layout(LayoutAction::Show(item))))
                     .collect();
-                // The places taken off the sidebar one by one (#670), named as the sidebar names
-                // them, after its sections.
+                // The places taken off the sidebar one by one (#670), named as the sidebar names them, after its sections.
                 if *area == crate::layout::Area::Sidebar {
                     let places = &self.active_view().read(cx).places;
                     rows.extend(settings.hidden_places.iter().map(|path: &PathBuf| {

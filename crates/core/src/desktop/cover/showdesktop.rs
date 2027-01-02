@@ -9,8 +9,7 @@
 
 use super::Hwnd;
 
-/// One top-level window, as the Win32 layer reports it.
-/// One top-level window as the Win32 layer reports it.
+/// One top-level window, as the Win32 layer reports it. One top-level window as the Win32 layer reports it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -157,8 +156,7 @@ impl State {
         }
     }
 
-    /// Brings back what was minimized. `now`: what the system says about the remembered windows (one entry per window; a window
-    /// not listed is taken as gone).
+    /// Brings back what was minimized. `now`: what the system says about the remembered windows (one entry per window; a window not listed is taken as gone).
     pub fn undo(&mut self, now: &[Now]) -> Action {
         let Some(r) = self.current.take() else {
             return Action::Nothing;

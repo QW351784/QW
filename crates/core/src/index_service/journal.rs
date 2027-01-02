@@ -1,5 +1,4 @@
-//! Following the change journal: choosing which roots use it, following each root, taking
-//! its events, and the gaps that force a rebuild.
+//! Following the change journal: choosing which roots use it, following each root, taking its events, and the gaps that force a rebuild.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -33,8 +32,7 @@ impl Shared {
             .map(|root| self.opts.journal.as_ref().and_then(|j| j.cursor(root)))
             .collect();
         *self.journaled.lock() = now.iter().map(Option::is_some).collect();
-        // Silent otherwise: such a root is watched, and changes made while Arke was closed are
-        // only found by the next rebuild (#1389).
+        // Silent otherwise: such a root is watched, and changes made while Arke was closed are only found by the next rebuild (#1389).
         if self.opts.journal.is_some() {
             for (root, _) in self
                 .opts
@@ -60,8 +58,7 @@ impl Shared {
         let mut saved = Vec::with_capacity(now.len());
         let resumed = self.resumed_from.lock().clone();
         for (i, current) in now.iter().enumerate() {
-            // The checkpoint position is newer than the build-time one (still connects after a
-            // reboot when the journal has overwritten the build-time position).
+            // The checkpoint position is newer than the build-time one (still connects after a reboot when the journal has overwritten the build-time position).
             let from = resumed
                 .get(i)
                 .copied()
@@ -69,8 +66,7 @@ impl Shared {
                 .or_else(|| index.cursor(i));
             match (current, from) {
                 (None, _) => saved.push(None),
-                // Same journal and the saved position isn't ahead of now (otherwise, e.g. clock
-                // went back, rebuild).
+                // Same journal and the saved position isn't ahead of now (otherwise, e.g. clock went back, rebuild).
                 (Some(cur), Some(old)) if cur.journal == old.journal && old.usn <= cur.usn => {
                     saved.push(Some(old));
                 }
@@ -86,8 +82,7 @@ impl Shared {
         Start::Resume(saved)
     }
 
-    /// Whether a root is watched instead of followed through the journal. One there is no
-    /// permission for is neither: nothing of it is in the index to go stale.
+    /// Whether a root is watched instead of followed through the journal. One there is no permission for is neither: nothing of it is in the index to go stale.
     pub(super) fn has_unjournaled(&self) -> bool {
         let journaled = self.journaled.lock().clone();
         (0..self.opts.roots.len()).any(|i| {
@@ -104,8 +99,7 @@ impl Shared {
         };
         let journaled = self.journaled.lock().clone();
         *self.latest.lock() = cursors.to_vec();
-        // After `latest`: a batch of changes the drain took before this doesn't count for the
-        // new positions (see `Shared::applied_up_to`).
+        // After `latest`: a batch of changes the drain took before this doesn't count for the new positions (see `Shared::applied_up_to`).
         {
             let mut applied = self.applied.lock();
             applied.0 += 1;
@@ -167,8 +161,7 @@ impl Shared {
 
     /// The index service went away (stopped, or being updated): once it's back, root `i` is
     /// followed again from its last position, which misses nothing, instead of rebuilding the
-    /// whole index (#343). Only if it doesn't come back is it a journal gap. A rebuild that
-    /// starts meanwhile follows every root itself.
+    /// whole index (#343). Only if it doesn't come back is it a journal gap. A rebuild that starts meanwhile follows every root itself.
     fn follow_again(self: &Arc<Self>, i: usize) {
         let weak = Arc::downgrade(self);
         let spawned = std::thread::Builder::new()
@@ -216,8 +209,7 @@ impl Shared {
                         .into_iter()
                         .map(|Change { path, moved_in }| (path, moved_in)),
                 );
-                // Queue first, then record the position, so a checkpoint sees pending work and
-                // the positions the drain counts as applied never cover a change not queued yet.
+                // Queue first, then record the position, so a checkpoint sees pending work and the positions the drain counts as applied never cover a change not queued yet.
                 if let Some(slot) = self.latest.lock().get_mut(root) {
                     *slot = Some(cursor);
                 }
@@ -268,8 +260,7 @@ impl Shared {
 
     /// The journal of root `i` can't be followed any more: rebuild, after a short wait, and spaced
     /// further apart while gaps keep coming back. Until then the current index keeps serving
-    /// searches. Not for a root that couldn't be listed: a rebuild wouldn't get to it either, and
-    /// it has one coming once it can be (#1499).
+    /// searches. Not for a root that couldn't be listed: a rebuild wouldn't get to it either, and it has one coming once it can be (#1499).
     fn journal_gap(self: &Arc<Self>, i: usize) {
         if self.root_failure(i).is_some() {
             return;

@@ -27,8 +27,7 @@ impl Explorer {
         let Some(model) = self.model.as_ref().filter(|m| m.complete) else {
             return;
         };
-        // The usual frame: this listing's names are read already. Compared in place, so a frame
-        // copies no path.
+        // The usual frame: this listing's names are read already. Compared in place, so a frame copies no path.
         if self
             .localized
             .at
@@ -92,8 +91,7 @@ impl Explorer {
         .detach();
     }
 
-    /// Puts the names read onto the listing's entries (and takes them off folders that lost
-    /// theirs), as a change to the listing: it sorts them in again.
+    /// Puts the names read onto the listing's entries (and takes them off folders that lost theirs), as a change to the listing: it sorts them in again.
     fn put_localized_names(&mut self, cx: &mut Context<Self>) {
         let Some(model) = self.model.as_ref() else {
             return;
@@ -136,8 +134,7 @@ impl Explorer {
         }
     }
 
-    /// Renames the folder `name` (named by its desktop.ini) to `shown` as File Explorer does:
-    /// its desktop.ini is rewritten, the folder keeps its own name (#370).
+    /// Renames the folder `name` (named by its desktop.ini) to `shown` as File Explorer does: its desktop.ini is rewritten, the folder keeps its own name (#370).
     pub(super) fn rename_shown(&mut self, name: Arc<str>, shown: String, cx: &mut Context<Self>) {
         let Some(dir) = self.current_path().map(|p| p.join(&*name)) else {
             return;
@@ -170,8 +167,7 @@ impl Explorer {
         .detach();
     }
 
-    /// The name an item is shown by: a folder's localized name (#370), otherwise its own
-    /// (without the extension unless extensions are shown).
+    /// The name an item is shown by: a folder's localized name (#370), otherwise its own (without the extension unless extensions are shown).
     pub(crate) fn shown_name_of(&self, entry: &Entry) -> SharedString {
         match entry.shown_override() {
             Some(shown) => SharedString::from(shown.to_owned()),

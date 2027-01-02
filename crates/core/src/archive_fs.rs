@@ -1,6 +1,5 @@
 //! What [`crate::Fs`] needs of the archive code to show archives as folders: places in archives
-//! ([`ArchivePath`]) are listed and read through [`ArchiveFs`]. `RoutingFs` in arke-remote sends
-//! them here, as it sends servers' to the connections.
+//! ([`ArchivePath`]) are listed and read through [`ArchiveFs`]. `RoutingFs` in arke-remote sends them here, as it sends servers' to the connections.
 
 use crate::fast::Map as HashMap;
 use std::io;
@@ -38,8 +37,7 @@ pub struct ItemFacts {
 }
 
 impl ItemFacts {
-    /// The part of the uncompressed size compression saves, in percent, as File Explorer's "Ratio"
-    /// column has it. `None` without a packed size, and for nothing.
+    /// The part of the uncompressed size compression saves, in percent, as File Explorer's "Ratio" column has it. `None` without a packed size, and for nothing.
     pub fn saved_percent(&self) -> Option<u8> {
         let packed = self.packed.filter(|_| self.size > 0)?;
         let saved = self.size.saturating_sub(packed);
@@ -74,8 +72,7 @@ impl ItemFacts {
     }
 }
 
-/// What an archive says of a folder in it and of the items there ([`ArchiveFs::facts`]): what its
-/// columns, its totals and Properties show.
+/// What an archive says of a folder in it and of the items there ([`ArchiveFs::facts`]): what its columns, its totals and Properties show.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FolderFacts {
     /// The archive's format.
@@ -93,8 +90,7 @@ pub struct FolderFacts {
 }
 
 impl FolderFacts {
-    /// What `tree` says of the folder `id` and the items in it. Goes through everything below it:
-    /// a few milliseconds for 100,000 items, so not for the UI thread.
+    /// What `tree` says of the folder `id` and the items in it. Goes through everything below it: a few milliseconds for 100,000 items, so not for the UI thread.
     pub fn of(tree: &ArchiveTree, id: NodeId) -> Self {
         let items: HashMap<Arc<str>, ItemFacts> = tree
             .children(id)
@@ -128,13 +124,11 @@ impl FolderFacts {
     }
 }
 
-/// Lists and reads what is inside archives. Background threads only, like [`crate::Fs`]; several
-/// threads may ask at once, for the same archive too.
+/// Lists and reads what is inside archives. Background threads only, like [`crate::Fs`]; several threads may ask at once, for the same archive too.
 ///
 /// Errors are the file system's: `NotFound` for an archive or an item that isn't there,
 /// `NotADirectory` for a listing of a file, `PermissionDenied` for an archive file that can't be
-/// opened. Anything else is shown to the user as the error words it, so its text is a localized
-/// one (or a [`crate::net::LocationError`]).
+/// opened. Anything else is shown to the user as the error words it, so its text is a localized one (or a [`crate::net::LocationError`]).
 pub trait ArchiveFs: Send + Sync + 'static {
     /// The items in `folder`, its subfolders as folders and nothing of what is in them. Names are
     /// what [`ArchivePath::join`] takes: one name, no separator, no `..`.
@@ -145,8 +139,7 @@ pub trait ArchiveFs: Send + Sync + 'static {
 
     /// [`Self::list`] for somebody who looks at the folder: an archive that takes long to read
     /// gives the items as they come, until `stale` says that they aren't wanted any more, and the
-    /// user may be asked for the password its names take. [`Listed::outdated`] tells whether the
-    /// archive file has changed since.
+    /// user may be asked for the password its names take. [`Listed::outdated`] tells whether the archive file has changed since.
     fn list_until(&self, folder: &ArchivePath, stale: Stale) -> io::Result<Listed> {
         drop(stale);
         self.list(folder).map(Listed::from)
@@ -164,8 +157,7 @@ pub trait ArchiveFs: Send + Sync + 'static {
     /// A file for reading in any order.
     fn open(&self, file: &ArchivePath) -> io::Result<Box<dyn ReadSeek>>;
 
-    /// What the archive says of `folder` and its items: [`FolderFacts::of`] the tree
-    /// [`Self::list`] answers from. Asked once the folder is listed, never before.
+    /// What the archive says of `folder` and its items: [`FolderFacts::of`] the tree [`Self::list`] answers from. Asked once the folder is listed, never before.
     fn facts(&self, folder: &ArchivePath) -> io::Result<FolderFacts> {
         let _ = folder;
         Err(io::Error::new(io::ErrorKind::Unsupported, not_available()))
@@ -220,8 +212,7 @@ pub mod fake {
     use crate::fs::Fs as _;
     use crate::{EntryKind, archive_path};
 
-    /// Places in archives kept in a [`FakeFs`] of their own, under their canonical paths: fill it,
-    /// make it hang or fail through [`Self::files`].
+    /// Places in archives kept in a [`FakeFs`] of their own, under their canonical paths: fill it, make it hang or fail through [`Self::files`].
     #[derive(Default)]
     pub struct FakeArchives {
         files: Arc<FakeFs>,
@@ -260,8 +251,7 @@ pub mod fake {
             &self.files
         }
 
-        /// Adds `entries` to the folder `place` (a canonical path) and makes the folders above
-        /// it. Panics when `place` isn't in an archive.
+        /// Adds `entries` to the folder `place` (a canonical path) and makes the folders above it. Panics when `place` isn't in an archive.
         pub fn insert(&self, place: &str, entries: Vec<Entry>) {
             let path = std::path::Path::new(place);
             assert!(archive_path::in_archive(path), "{place} is in no archive");
@@ -326,8 +316,7 @@ mod tests {
         assert_eq!(facts(u64::MAX, Some(0)).saved_percent(), Some(100));
     }
 
-    /// A folder's size and counts are those of everything below it, and the archive's those of
-    /// all of it.
+    /// A folder's size and counts are those of everything below it, and the archive's those of all of it.
     #[test]
     fn a_folder_has_the_size_of_what_is_in_it() {
         let dir = tempfile::tempdir().unwrap();

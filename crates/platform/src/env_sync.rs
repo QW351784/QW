@@ -1,6 +1,5 @@
 //! What a program started by Arke gets when the system or user environment variables changed
-//! while Arke ran (Windows: `windows/env_sync.rs`, #1568): which of the process's own variables
-//! to set or remove, kept pure so it can be tested.
+//! while Arke ran (Windows: `windows/env_sync.rs`, #1568): which of the process's own variables to set or remove, kept pure so it can be tested.
 
 /// A variable: its name as spelled, and its value.
 pub type Var = (String, String);
@@ -130,8 +129,7 @@ mod tests {
     }
 
     /// #1568: a changed variable, a new one and a removed one reach the process; one that didn't
-    /// change, a variable Arke was given that the system doesn't have, and a program's own
-    /// additions to PATH stay as they are.
+    /// change, a variable Arke was given that the system doesn't have, and a program's own additions to PATH stay as they are.
     #[test]
     fn changes_reach_the_process_and_the_rest_stays() {
         let before = vars(&[
@@ -170,8 +168,7 @@ mod tests {
         assert!(plan(&same, &same, &process(&[("A", "2")])).is_empty());
     }
 
-    /// A variable the process already has the new value of isn't set again, and one the process
-    /// changed itself isn't taken away.
+    /// A variable the process already has the new value of isn't set again, and one the process changed itself isn't taken away.
     #[test]
     fn the_process_is_left_alone_where_it_already_differs() {
         let before = vars(&[("A", "1"), ("B", "1")]);
@@ -180,8 +177,7 @@ mod tests {
         assert!(plan(&before, &after, &now).is_empty());
     }
 
-    /// What Arke itself is configured by, and where it keeps its files, don't follow the system's
-    /// variables while it runs.
+    /// What Arke itself is configured by, and where it keeps its files, don't follow the system's variables while it runs.
     #[test]
     fn arke_s_own_variables_are_left_alone() {
         let before = vars(&[("ARKE_THEME", "dark"), ("TEMP", r"C:\a"), ("tmp", r"C:\a")]);

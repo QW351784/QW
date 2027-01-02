@@ -57,8 +57,7 @@ pub(crate) fn edge_hit_bounds(
 
 /// Child of a caption button that adds its [`edge_hit_bounds`] as `area`. While the pointer is in
 /// that extra area (outside the button itself, where the button's own hover look doesn't apply)
-/// it paints the hover background, so a flick into the corner lights Close up as it would in
-/// Windows. Put it before the icon so the icon draws on top.
+/// it paints the hover background, so a flick into the corner lights Close up as it would in Windows. Put it before the icon so the icon draws on top.
 pub(crate) fn edge_hit(area: WindowControlArea, last: bool, gap: Pixels) -> impl IntoElement {
     canvas(
         move |bounds, window, _| {

@@ -2,8 +2,7 @@
 //!
 //! Reading them takes from a few hundredths of a second to seconds. Until then the menu has the
 //! items it had the last time for the same kind of item (`menu_rows.rs`), in the same places, under
-//! "More options" or, expanded, in the main menu. One that is picked runs once it is read, as a
-//! pinned command does.
+//! "More options" or, expanded, in the main menu. One that is picked runs once it is read, as a pinned command does.
 //!
 //! When they are read, no row that was there becomes another one or moves:
 //! - an item that was there the last time takes the place it had, with what it says now;
@@ -13,12 +12,10 @@
 //!   the next menu.
 //!
 //! What follows the items in the main menu moves down for new ones, and a menu that no longer fits
-//! is placed again. So for a moment ([`STILL_FOR`]) a click on a row that just came or moved does
-//! nothing: it was meant for what was there before.
+//! is placed again. So for a moment ([`STILL_FOR`]) a click on a row that just came or moved does nothing: it was meant for what was there before.
 //!
 //! An item is the same one when it says the same, names of files aside (`menu_names.rs`), and is a
-//! submenu or not as before. Of two that say the same, none is taken for the other unless both are
-//! there again.
+//! submenu or not as before. Of two that say the same, none is taken for the other unless both are there again.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -32,8 +29,7 @@ use crate::media::MenuIcon;
 use crate::menu_names;
 use crate::menu_rows::{self, Layout, Place, Row};
 
-/// How long a click on a row that came or moved does nothing: longer than it takes to stop a click
-/// one is about to make.
+/// How long a click on a row that came or moved does nothing: longer than it takes to stop a click one is about to make.
 const STILL_FOR: Duration = Duration::from_millis(400);
 /// How many of the selected items are looked at to tell whether they are all of one kind.
 const LOOKED_AT: usize = 200;
@@ -59,8 +55,7 @@ pub(super) struct Recall {
     names: Vec<String>,
     /// What was known as the menu was made.
     before: Option<Layout>,
-    /// The places it opened with (`before`'s), which are the first rows of the other programs'
-    /// items for as long as the menu is open. None when nothing was known.
+    /// The places it opened with (`before`'s), which are the first rows of the other programs' items for as long as the menu is open. None when nothing was known.
     slots: Vec<Slot>,
     /// The place of an item picked before it was read.
     picked: Option<usize>,
@@ -94,8 +89,7 @@ impl Recall {
             MenuEntry::Submenu { label, .. } => (label, true),
             MenuEntry::Actions(_) | MenuEntry::Separator => return None,
         };
-        // Known without a name cut out of it, it has none: a folder was just named like a word in
-        // it ("Git", "Open").
+        // Known without a name cut out of it, it has none: a folder was just named like a word in it ("Git", "Open").
         let whole = menu_names::without_quoted(label);
         let known = |row: &Row| row.text == whole && row.submenu == submenu;
         let text = if self.rows().any(|(_, row)| known(row)) {
@@ -147,8 +141,7 @@ impl Recall {
     }
 
     /// The items are read: `read`, in Windows' order. Puts them among `rows`, what the menu shows
-    /// (see the module's documentation); returns the first row that came after the others, if any
-    /// did.
+    /// (see the module's documentation); returns the first row that came after the others, if any did.
     fn settle(&mut self, rows: &mut Vec<MenuEntry>, mut read: Vec<MenuEntry>) -> Option<usize> {
         // Which place each goes to.
         let names: Vec<Option<(String, bool)>> = read.iter().map(|e| self.name_of(e)).collect();
@@ -243,8 +236,7 @@ impl Recall {
         any
     }
 
-    /// `entry`, read on its own, takes the place it had in `rows`; given back when it had none, or
-    /// when that isn't certain.
+    /// `entry`, read on its own, takes the place it had in `rows`; given back when it had none, or when that isn't certain.
     pub(super) fn take_place(
         &mut self,
         rows: &mut [MenuEntry],
@@ -267,8 +259,7 @@ impl Recall {
         None
     }
 
-    /// `entry`, read on its own, is in the menu: the next one is to have it, too, after the items
-    /// of the Windows menu.
+    /// `entry`, read on its own, is in the menu: the next one is to have it, too, after the items of the Windows menu.
     pub(super) fn note_apart(&mut self, entry: &MenuEntry) {
         let Some(place) = self.place(entry, true) else {
             return;
@@ -292,8 +283,7 @@ impl Recall {
     }
 }
 
-/// `entry` keeps the picture of the row it replaces where it is the same one: it is uploaded
-/// already.
+/// `entry` keeps the picture of the row it replaces where it is the same one: it is uploaded already.
 fn keep_icon(entry: &mut MenuEntry, was: &MenuEntry) {
     const fn icon_of(entry: &MenuEntry) -> Option<&MenuIcon> {
         match entry {
@@ -410,8 +400,7 @@ impl ContextMenu {
     }
 
     /// What the items of this menu go by: the kind of item, and what else other programs tell a
-    /// menu by: several items, Shift held, and a place outside the file list, whose menu has other
-    /// rows of Arke's own. `None` for a selection of several kinds.
+    /// menu by: several items, Shift held, and a place outside the file list, whose menu has other rows of Arke's own. `None` for a selection of several kinds.
     fn kind_to_recall(&self, background: bool) -> Option<String> {
         let first = self.targets.first();
         let mut kind = crate::shell::item_kind_known(first, background)?;
@@ -510,8 +499,7 @@ impl ContextMenu {
         }
     }
 
-    /// No item read on its own comes any more: the ones still waited for aren't there this time.
-    /// Whether there were any.
+    /// No item read on its own comes any more: the ones still waited for aren't there this time. Whether there were any.
     pub(super) fn all_items_in(&mut self) -> bool {
         let Some(recall) = self.recall.as_mut() else {
             return false;
@@ -625,8 +613,7 @@ impl ContextMenu {
         }
     }
 
-    /// The keyboard is in a submenu of the other programs' items that had none to pick: its first
-    /// row now that there is one.
+    /// The keyboard is in a submenu of the other programs' items that had none to pick: its first row now that there is one.
     pub(super) fn highlight_first(&mut self) {
         let Some((&first, slot)) = self.open.first().zip(self.shell_slot) else {
             return;
@@ -647,8 +634,7 @@ impl ContextMenu {
         self.popups.iter().map(|popup| popup.state.moves()).sum()
     }
 
-    /// The rows of `level` from `from` on came or moved. Not in a level that isn't on the screen:
-    /// nothing was seen there to click on.
+    /// The rows of `level` from `from` on came or moved. Not in a level that isn't on the screen: nothing was seen there to click on.
     pub(super) fn note_moved(&self, level: usize, from: usize) {
         if !self.drawn.get() || self.open.len() < level {
             return;
@@ -672,8 +658,7 @@ impl ContextMenu {
         }
     }
 
-    /// Whether row `ix` of `level` came or moved a moment ago, so that a click on it at `now` was
-    /// meant for another one.
+    /// Whether row `ix` of `level` came or moved a moment ago, so that a click on it at `now` was meant for another one.
     pub(super) fn just_moved(&self, level: usize, ix: usize, now: Instant) -> bool {
         let Some(moved) = self.moved.get() else {
             return false;
@@ -691,8 +676,7 @@ mod tests {
 
     use super::*;
 
-    /// Items that say the same are of one kind only with the same extension, whatever its case;
-    /// folders are, whatever they are called.
+    /// Items that say the same are of one kind only with the same extension, whatever its case; folders are, whatever they are called.
     #[test]
     fn a_selection_is_of_one_kind_or_not() {
         let item = |name: &str, folder| (Path::new("x").join(name), folder);
@@ -768,8 +752,7 @@ mod tests {
         assert_eq!(commands(&rows), [None, None, None, run(2)]);
     }
 
-    /// A folder named like a program: its items are still known by their whole text, once they
-    /// were seen elsewhere.
+    /// A folder named like a program: its items are still known by their whole text, once they were seen elsewhere.
     #[test]
     fn a_word_that_is_a_folders_name_stays_in_a_known_item() {
         let (mut known, mut rows) = recall(&["Git here"]);

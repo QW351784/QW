@@ -1,6 +1,5 @@
 //! Lists folders as Arke does, by handle (`by_handle.rs`), and with `FindFirstFileExW` as std asks
-//! it, and compares what they say: `arke --check-listing`. For trying the first on drives and
-//! file systems nobody at hand has.
+//! it, and compares what they say: `arke --check-listing`. For trying the first on drives and file systems nobody at hand has.
 //!
 //! It only reads folders. No file is opened, links and junctions are not followed, and an
 //! online-only folder is not entered, since listing one makes the sync client fetch it.
@@ -33,8 +32,7 @@ pub struct Report {
     pub folders: u64,
     /// Items in them.
     pub items: u64,
-    /// How many of them couldn't be read by handle, so `FindFirstFileExW` was asked instead, as
-    /// Arke does. That listing is compared all the same.
+    /// How many of them couldn't be read by handle, so `FindFirstFileExW` was asked instead, as Arke does. That listing is compared all the same.
     pub fell_back: u64,
     /// Folders not compared, by why.
     pub skipped: BTreeMap<String, u64>,
@@ -68,8 +66,7 @@ impl Report {
     }
 }
 
-/// Compares `root` and every folder below it. `progress` is called now and then, from any of the
-/// threads, with what was found so far.
+/// Compares `root` and every folder below it. `progress` is called now and then, from any of the threads, with what was found so far.
 pub fn check(root: &Path, progress: &(dyn Fn(&Report) + Sync)) -> Report {
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let found = Mutex::new((Report::default(), Instant::now()));
@@ -167,8 +164,7 @@ fn check_folder(dir: &Path) -> Checked {
 /// A listing, or why there is none.
 type Way = Result<Listing, String>;
 
-/// Lists `dir` as Arke does ([`super::read_dir`]), whatever `ARKE_OLD_LISTING` says, and whether
-/// it fell back from reading by handle.
+/// Lists `dir` as Arke does ([`super::read_dir`]), whatever `ARKE_OLD_LISTING` says, and whether it fell back from reading by handle.
 fn new_way(dir: &Path, pattern: &[u16]) -> (Way, bool) {
     if let Some(listed) = by_handle::open(dir, pattern) {
         return (way(listed), false);
@@ -177,8 +173,7 @@ fn new_way(dir: &Path, pattern: &[u16]) -> (Way, bool) {
     (listed, true)
 }
 
-/// Lists `dir` with std: `FindFirstFileExW` too, and none of Arke's own code for it, so it also
-/// tells on what both of Arke's ways would get wrong alike.
+/// Lists `dir` with std: `FindFirstFileExW` too, and none of Arke's own code for it, so it also tells on what both of Arke's ways would get wrong alike.
 fn old_way(dir: &Path) -> Way {
     way(std::fs::read_dir(dir).map(|items| {
         items.filter_map(|item| match item {
@@ -284,8 +279,7 @@ fn describe(entry: Option<&Entry>) -> String {
     )
 }
 
-/// What `new` and `old` don't say alike, item by item; that the order differs only when nothing
-/// else does.
+/// What `new` and `old` don't say alike, item by item; that the order differs only when nothing else does.
 fn differences(new: &Listing, old: &Listing) -> Vec<Difference> {
     let mut found = Vec::new();
     if new.broken != old.broken {
@@ -354,8 +348,7 @@ mod tests {
         }
     }
 
-    /// A folder tree is walked whole and both ways agree on it. A junction back to its root is
-    /// compared as an item and not followed.
+    /// A folder tree is walked whole and both ways agree on it. A junction back to its root is compared as an item and not followed.
     #[test]
     fn a_tree_is_compared_whole_without_following_links() {
         let tmp_dir = tempfile::tempdir().unwrap();
@@ -389,8 +382,7 @@ mod tests {
         assert_eq!(missing.folders, 0);
     }
 
-    /// Every field counts, and so does an item only one way has, the order, and a listing that
-    /// breaks off.
+    /// Every field counts, and so does an item only one way has, the order, and a listing that breaks off.
     #[test]
     fn differences_are_told_item_by_item() {
         let old = || listing(vec![file("a", 1), file("b", 2), file("c", 3)]);
@@ -427,8 +419,7 @@ mod tests {
         assert_eq!(names(broken), [""]);
     }
 
-    /// What changes between the two reads the old way is no difference; what both of them say
-    /// and the new way doesn't is.
+    /// What changes between the two reads the old way is no difference; what both of them say and the new way doesn't is.
     #[test]
     fn only_differences_that_last_count() {
         let before = Ok(listing(vec![file("log", 1), file("wrong", 5)]));
@@ -446,8 +437,7 @@ mod tests {
         assert!(lasting(&denied(), &denied(), &denied()).is_empty());
     }
 
-    /// The first differences are kept in full and the rest counted; skipped folders are counted
-    /// by why.
+    /// The first differences are kept in full and the rest counted; skipped folders are counted by why.
     #[test]
     fn a_report_shows_the_first_differences_and_counts_the_rest() {
         let mut report = Report::default();

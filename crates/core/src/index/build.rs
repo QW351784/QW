@@ -1,5 +1,4 @@
-//! Building an index: walking the roots or adding a whole-volume listing, and refreshing an old
-//! index by listing again only the folders that may have changed.
+//! Building an index: walking the roots or adding a whole-volume listing, and refreshing an old index by listing again only the folders that may have changed.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io;
@@ -37,8 +36,7 @@ pub(super) const SHARED_LANE: usize = 0;
 
 /// Which lane lists each of `roots` roots' folders during a walk, given their `drives` (same
 /// order; a root past their end is [`RootDrive::Parallel`]): [`SHARED_LANE`], or one lane per
-/// hard disk, numbered from 1 in the order the disks first come up, so roots on the same disk
-/// share one. Also returns the disks, lane `k` being disk `k - 1`.
+/// hard disk, numbered from 1 in the order the disks first come up, so roots on the same disk share one. Also returns the disks, lane `k` being disk `k - 1`.
 pub(super) fn plan_lanes(drives: &[RootDrive], roots: usize) -> (Vec<usize>, Vec<String>) {
     let mut disks: Vec<String> = Vec::new();
     let lanes = (0..roots)
@@ -86,8 +84,7 @@ struct DiskLane {
 }
 
 impl Lanes {
-    /// The lanes for `disks` hard disks, with the receiving end of each lane and how many
-    /// threads take from it ([`lane_threads`]).
+    /// The lanes for `disks` hard disks, with the receiving end of each lane and how many threads take from it ([`lane_threads`]).
     fn new(disks: usize, threads: usize) -> (Self, Vec<(usize, flume::Receiver<Folder>, usize)>) {
         let (shared, rx) = flume::unbounded();
         let mut receivers = vec![(SHARED_LANE, rx, lane_threads(SHARED_LANE, threads))];
@@ -105,8 +102,7 @@ impl Lanes {
         (Self { shared, disks }, receivers)
     }
 
-    /// Queues `found` on `lane`, in the order they were found (a listing's subfolders, or the
-    /// roots of the lane): the first of them is listed first.
+    /// Queues `found` on `lane`, in the order they were found (a listing's subfolders, or the roots of the lane): the first of them is listed first.
     fn add(&mut self, lane: usize, found: Vec<Folder>) {
         match lane.checked_sub(1).and_then(|k| self.disks.get_mut(k)) {
             Some(disk) => disk.waiting.extend(found.into_iter().rev()),
@@ -127,8 +123,7 @@ impl Lanes {
 
     /// Hands each hard disk's thread that is free its next folder. With `stop` (cancelled, or
     /// past the item limit or the memory budget) the folders waiting are dropped instead, as the
-    /// shared threads would list them as empty. Returns how many folders were dropped and their
-    /// [`path_bytes`].
+    /// shared threads would list them as empty. Returns how many folders were dropped and their [`path_bytes`].
     fn dispatch(&mut self, stop: bool) -> (usize, usize) {
         let mut dropped = (0, 0);
         for disk in &mut self.disks {
@@ -161,8 +156,7 @@ impl Lanes {
 
 /// Where a walk stays inside its roots. On Unix a root's folders on another file system (a disk
 /// mounted below it, `/proc`, `/sys`) are not entered, and never `/proc`, `/sys`, `/dev` or
-/// `/run`, whatever they are mounted from; on Windows nothing is held back. Linux's tree watcher
-/// keeps to the same folders (`tree_watch.rs`).
+/// `/run`, whatever they are mounted from; on Windows nothing is held back. Linux's tree watcher keeps to the same folders (`tree_watch.rs`).
 pub(crate) struct Boundary {
     /// Each root and the device (`st_dev`) it is on; roots that can't be read are left out.
     #[cfg(unix)]
@@ -181,8 +175,7 @@ impl Boundary {
     }
 
     /// Whether the folder at `dir` is not listed: it is one of the system's own, or on another
-    /// file system than the root holding it. A path that doesn't exist on disk (a fake file
-    /// system in tests) is entered.
+    /// file system than the root holding it. A path that doesn't exist on disk (a fake file system in tests) is entered.
     pub(crate) fn stops(&self, dir: &Path) -> bool {
         use std::os::unix::fs::MetadataExt as _;
         let Some((root, root_dev)) = self
@@ -250,8 +243,7 @@ impl Listing {
     }
 }
 
-/// The previous index during [`Index::refresh`]: which of its folders each new folder is, and
-/// what they held.
+/// The previous index during [`Index::refresh`]: which of its folders each new folder is, and what they held.
 struct Reuse<'a> {
     old: &'a Index,
     /// Children of old node `p`: `kids[offsets[p]..offsets[p + 1]]` (a merged index appends
@@ -261,19 +253,15 @@ struct Reuse<'a> {
     /// New folder id -> the same folder in `old`.
     old_of: HashMap<u32, u32>,
     /// Folder times (Unix seconds) from this on aren't trusted: the folder may have changed in
-    /// the same second `old` listed it, by the server's clock, which may be off from this one
-    /// (see [`CLOCK_MARGIN`]).
+    /// the same second `old` listed it, by the server's clock, which may be off from this one (see [`CLOCK_MARGIN`]).
     trusted_before: u32,
-    /// Folders (lowercase full paths) listed again whatever their time says: changes were seen
-    /// in them since `old` was built.
+    /// Folders (lowercase full paths) listed again whatever their time says: changes were seen in them since `old` was built.
     relist: HashSet<String>,
 }
 
-/// How far a file server's clock may be off from this one: folders changed this close to the
-/// last walk are listed again.
+/// How far a file server's clock may be off from this one: folders changed this close to the last walk are listed again.
 const CLOCK_MARGIN: u64 = 60 * 60;
-/// `FILE_ATTRIBUTE_REPARSE_POINT`: such a folder (a DFS link, a mount point) may show another
-/// folder's contents without its own time ever changing.
+/// `FILE_ATTRIBUTE_REPARSE_POINT`: such a folder (a DFS link, a mount point) may show another folder's contents without its own time ever changing.
 const ATTR_REPARSE_POINT: u32 = 0x400;
 
 impl<'a> Reuse<'a> {
@@ -343,8 +331,7 @@ impl<'a> Reuse<'a> {
 
     /// Whether folder `entry`, just listed in its parent, still holds what old node `was` holds:
     /// a plain folder there too, its time unchanged (and from before `old` was walked), with no
-    /// subfolders that were walked into, and not empty (a folder that couldn't be listed looks
-    /// empty, so empty ones are always listed again).
+    /// subfolders that were walked into, and not empty (a folder that couldn't be listed looks empty, so empty ones are always listed again).
     fn unchanged_leaf(&self, was: u32, entry: &Entry, path: &Path) -> bool {
         let old = self.old;
         let i = was as usize;
@@ -370,8 +357,7 @@ impl<'a> Reuse<'a> {
     }
 
     /// Copies everything below old folder `was` (any depth) under new folder `id`, for a folder
-    /// that couldn't be listed this time; returns how many. Folders `rules` exclude by now come
-    /// without their contents.
+    /// that couldn't be listed this time; returns how many. Folders `rules` exclude by now come without their contents.
     fn copy_subtree(&self, was: u32, id: u32, index: &mut Index, rules: &BuildRules) -> usize {
         let old = self.old;
         let mut queue = std::collections::VecDeque::from([(was, id)]);
@@ -426,8 +412,7 @@ impl<'a> Reuse<'a> {
 
 impl Index {
     /// Walks `roots` to build the index with `threads` listing in parallel. Setting `cancel` stops
-    /// early and returns what was gathered. `thread_init` runs at the start of each walker thread
-    /// (the app lowers I/O priority there).
+    /// early and returns what was gathered. `thread_init` runs at the start of each walker thread (the app lowers I/O priority there).
     pub fn build(
         fs: &dyn Fs,
         roots: &[PathBuf],
@@ -453,8 +438,7 @@ impl Index {
     }
 
     /// Like [`Index::build`], but each root is first offered to `list` (the background service
-    /// reads the MFT and lists a whole drive in seconds). Roots it can't list (no service, not
-    /// NTFS, failure midway) are walked.
+    /// reads the MFT and lists a whole drive in seconds). Roots it can't list (no service, not NTFS, failure midway) are walked.
     pub fn build_listed(
         fs: &dyn Fs,
         roots: &[PathBuf],
@@ -483,8 +467,7 @@ impl Index {
     /// Like [`Index::build_listed`], but the roots it walks on a hard disk (`drives`, in the
     /// order of `roots`) are walked by one thread per disk, depth first and one root of a disk
     /// after the other ([`RootDrive::Seeking`]); the others share the `threads` as before. A root
-    /// that is away ([`RootFailure::Away`]) gets what `keep`, the index this one replaces, has
-    /// below it; one that is denied stays empty.
+    /// that is away ([`RootFailure::Away`]) gets what `keep`, the index this one replaces, has below it; one that is denied stays empty.
     #[expect(
         clippy::too_many_arguments,
         reason = "build_listed's inputs, the drives the roots are on and the index it replaces"
@@ -516,8 +499,7 @@ impl Index {
         )
     }
 
-    /// Whether the walk behind `progress` couldn't list one of its roots
-    /// ([`BuildProgress::failed_roots`] says which and why).
+    /// Whether the walk behind `progress` couldn't list one of its roots ([`BuildProgress::failed_roots`] says which and why).
     pub fn roots_failed(progress: &BuildProgress) -> bool {
         !progress.failed_roots.lock().is_empty()
     }
@@ -588,17 +570,14 @@ impl Index {
         );
         // Work: folders to list (node id, path), in the lane of their root's drive (#1329).
         // Results: the lane, their contents, and the bytes of the path they were asked for.
-        // Listings waiting for the collector are few: the listers wait for it rather than piling
-        // them up (#1242).
+        // Listings waiting for the collector are few: the listers wait for it rather than piling them up (#1242).
         let (root_lanes, disks) = plan_lanes(drives, roots.len());
         let (mut lanes, receivers) = Lanes::new(disks.len(), threads);
         let (done_tx, done_rx) = flume::bounded::<(usize, u32, Listing, usize)>(LISTINGS_WAITING);
         let mut pending = 0usize;
-        // Bytes of the folder paths waiting to be listed, counted with the index against the
-        // memory budget.
+        // Bytes of the folder paths waiting to be listed, counted with the index against the memory budget.
         let mut queued = 0usize;
-        // Roots to walk, with their lanes: queued once all are known, so the roots of one hard
-        // disk are walked in the order given.
+        // Roots to walk, with their lanes: queued once all are known, so the roots of one hard disk are walked in the order given.
         let mut walked: Vec<(usize, Folder)> = Vec::new();
         // Each root's node with its place in `roots`, and the ones that couldn't be listed.
         let mut root_ids: Vec<(u32, usize)> = Vec::with_capacity(roots.len());
@@ -650,8 +629,7 @@ impl Index {
         let boundary = Boundary::of(roots);
         let mut published: Option<(std::time::Instant, usize)> = None;
         // One reading thread: lists `lane`'s folders until the lane is closed. A folder outside
-        // the walk's file systems (on Unix: another disk mounted below a root, `/proc`) is listed
-        // as empty.
+        // the walk's file systems (on Unix: another disk mounted below a root, `/proc`) is listed as empty.
         let read_lane =
             |lane: usize,
              work_rx: flume::Receiver<Folder>,
@@ -681,11 +659,9 @@ impl Index {
                 }
             }
             drop(done_tx);
-            // Collector: this thread owns the index, assigns ids to subfolders and sends them back
-            // to be listed.
+            // Collector: this thread owns the index, assigns ids to subfolders and sends them back to be listed.
             loop {
-                // Each hard disk's thread gets its next folder only once it is done with the
-                // last, so the collector decides the order (depth first) and the disk never
+                // Each hard disk's thread gets its next folder only once it is done with the last, so the collector decides the order (depth first) and the disk never
                 // reads two folders at once.
                 let stop = cancel.load(Ordering::Relaxed) || full.load(Ordering::Relaxed);
                 let (dropped, bytes) = lanes.dispatch(stop);
@@ -719,8 +695,7 @@ impl Index {
                         } else if let Some(reuse) = reuse.as_ref()
                             && let Some(was) = reuse.old_of(parent)
                         {
-                            // Unreadable now (the share dropped, access changed): keep what the
-                            // last walk found there rather than nothing.
+                            // Unreadable now (the share dropped, access changed): keep what the last walk found there rather than nothing.
                             let kept = reuse.copy_subtree(was, parent, &mut index, rules);
                             progress.scanned.fetch_add(kept, Ordering::Relaxed);
                         }
@@ -919,8 +894,7 @@ impl Index {
     /// Returns each entry's id; ones not entered (files, links, skipped folders, failures) get
     /// [`NO_PARENT`], except folders the rules skip that a walk would go into (build folders,
     /// exclusions): their id with [`RULE_SKIPPED`]. `parent_path` is only needed when there are
-    /// excluded folders. `enters` says which folders are gone into at all: [`descends_into`] for
-    /// a walk, [`lists_into`] for a whole-volume listing.
+    /// excluded folders. `enters` says which folders are gone into at all: [`descends_into`] for a walk, [`lists_into`] for a whole-volume listing.
     fn add_entries(
         &mut self,
         parent: u32,
@@ -980,8 +954,7 @@ impl Index {
     }
 
     /// Adds a whole-root listing from `list` under node `root_id` and returns how many were added.
-    /// On failure (unsupported, disconnect, cancel) the partial additions are removed, leaving the
-    /// index as before.
+    /// On failure (unsupported, disconnect, cancel) the partial additions are removed, leaving the index as before.
     fn add_listing(
         &mut self,
         root_id: u32,
@@ -995,13 +968,11 @@ impl Index {
         // Listing position -> index id (NO_PARENT for folders not entered and files: nothing below
         // is added; IN_SKIPPED + k inside the k-th skipped folder, which is counted instead).
         let mut ids: Vec<u32> = Vec::new();
-        // Collect a folder's children (contiguous in the listing) before adding: build folder
-        // detection needs siblings.
+        // Collect a folder's children (contiguous in the listing) before adding: build folder detection needs siblings.
         let mut group: Vec<Listed> = Vec::new();
         // Cloud placeholder folders gone into ([`lists_into`]) that nothing has been listed in
         // yet. Those still empty at the end are marked pruned, so what needs their contents walks
-        // them as before: an older service doesn't list inside them, and a folder the cloud
-        // hasn't filled in yet has nothing in the MFT.
+        // them as before: an older service doesn't list inside them, and a folder the cloud hasn't filled in yet has nothing in the MFT.
         let mut childless: HashSet<u32> = HashSet::default();
         let flush = |index: &mut Self,
                      group: &mut Vec<Listed>,
@@ -1086,8 +1057,7 @@ impl Index {
         Ok(self.nodes.len() - nodes_before)
     }
 
-    /// Starts the totals of folder `id`, which the rules skip, while a listing is added, and
-    /// returns what the items inside it map to ([`IN_SKIPPED`]).
+    /// Starts the totals of folder `id`, which the rules skip, while a listing is added, and returns what the items inside it map to ([`IN_SKIPPED`]).
     fn start_skipped(&mut self, id: u32) -> u32 {
         let Some(k) = u32::try_from(self.skipped_ids.len())
             .ok()
@@ -1106,8 +1076,7 @@ impl Index {
     /// [`crate::dirsize::usage`] counts what it walks: a link not at all, a folder in the
     /// folders, a file in the bytes, space on disk (none for a cloud file not on this device),
     /// files and its category. Returns whether the item is a folder whose contents follow in the
-    /// listing; one the listing doesn't go into makes the totals unknown, since a walk would
-    /// count what is in it.
+    /// listing; one the listing doesn't go into makes the totals unknown, since a walk would count what is in it.
     fn count_skipped(&mut self, k: usize, item: &Listed) -> bool {
         if item.link {
             return false;
@@ -1144,8 +1113,7 @@ impl Index {
         false
     }
 
-    /// Removes everything added after node `nodes` (and shrinks the name pool back to `names`
-    /// bytes).
+    /// Removes everything added after node `nodes` (and shrinks the name pool back to `names` bytes).
     pub(super) fn truncate(&mut self, nodes: usize, names: usize) {
         self.nodes.owned().truncate(nodes);
         self.sizes.owned().truncate(nodes);
@@ -1167,8 +1135,7 @@ impl Index {
         }
     }
 
-    /// After the pool was cut back: drops the marks past its end and counts its entries again
-    /// (from the last mark left, at most [`NAME_CHUNK`] entries).
+    /// After the pool was cut back: drops the marks past its end and counts its entries again (from the last mark left, at most [`NAME_CHUNK`] entries).
     fn recount_names(&mut self) {
         let len = self.names.len();
         let keep = self.name_marks.partition_point(|&at| (at as usize) < len);
@@ -1191,8 +1158,7 @@ impl Index {
 }
 
 /// [`descends_into`] for a listed folder, without making an [`Entry`] of it: an item inside a
-/// skipped folder is only counted. Cloud placeholder folders stay out as in a walk, though the
-/// listing has what is in them ([`lists_into`]).
+/// skipped folder is only counted. Cloud placeholder folders stay out as in a walk, though the listing has what is in them ([`lists_into`]).
 fn listed_descends(item: &Listed) -> bool {
     let hidden_system = ATTR_HIDDEN | ATTR_SYSTEM;
     !item.link

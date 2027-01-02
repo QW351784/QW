@@ -3,8 +3,7 @@
 //! A discrete card's graphics device takes about a hundred milliseconds to make while the software
 //! rasterizer's takes about one; with fast start the window opens on software and the card takes
 //! over a moment later. It pays only where the card's device is slow, so the time the device took
-//! is remembered between starts and fast start is asked for when that was [`SLOW_DEVICE_MS`] or
-//! more. A machine's first start opens on the card.
+//! is remembered between starts and fast start is asked for when that was [`SLOW_DEVICE_MS`] or more. A machine's first start opens on the card.
 //!
 //! Ported from RustyFiles `rf-app/src/fast_start.rs` (MIT). Reading/writing the measurement file,
 //! setting the env var and the GPUI platform call stay in the app.

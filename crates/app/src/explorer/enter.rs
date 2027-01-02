@@ -1,8 +1,7 @@
 //! Going into archives (#515). An archive that is opened, by whichever way a file opens, becomes a
 //! folder in Arke when the system has its own file manager for the type or nothing at all
 //! (`Shell::opens_as_folder`), or Arke itself; a program the user chose for the type gets the file
-//! instead. "Open as a folder" in the menus goes in either way, and so does a path that leads
-//! through the archive.
+//! instead. "Open as a folder" in the menus goes in either way, and so does a path that leads through the archive.
 //!
 //! What the default program is comes from the system, so it is asked on the thread the file would
 //! have been handed over on: the UI thread only looks at the name.
@@ -48,15 +47,13 @@ pub(super) fn is_zip(name: &str) -> bool {
     Unchangeable::by_name(name).is_none()
 }
 
-/// The zip at `path` as the folder that takes what is dropped on it (#1490). `None` for any other
-/// file, and for a zip that can't be changed where it is.
+/// The zip at `path` as the folder that takes what is dropped on it (#1490). `None` for any other file, and for a zip that can't be changed where it is.
 pub(crate) fn into_zip(path: &Path) -> Option<PathBuf> {
     as_folder(path).filter(|folder| super::facts::fixed_by_path(folder).is_none())
 }
 
 /// The place in an archive that the path `path` from outside Arke means: an archive file on the
-/// disk, or a path through one (`C:\docs\pack.zip\photos`). `None` for any other. Reads the disk,
-/// only for names an archive could have: not for the UI thread.
+/// disk, or a path through one (`C:\docs\pack.zip\photos`). `None` for any other. Reads the disk, only for names an archive could have: not for the UI thread.
 pub(crate) fn place_through(path: &Path) -> Option<PathBuf> {
     if arke_core::site::off_disk(path) {
         return None;
@@ -70,8 +67,7 @@ pub(crate) fn opens_here(shell: &dyn Shell, path: &Path) -> bool {
 }
 
 impl Explorer {
-    /// Ctrl+Enter, a middle click and the like on files: the archives among them that Arke goes
-    /// into open where `how` says; nothing happens for the rest.
+    /// Ctrl+Enter, a middle click and the like on files: the archives among them that Arke goes into open where `how` says; nothing happens for the rest.
     pub(super) fn open_archives_in(&self, paths: &[PathBuf], how: EnterIn) {
         let archives: Vec<(PathBuf, PathBuf)> = paths
             .iter()
@@ -95,8 +91,7 @@ impl Explorer {
         });
     }
 
-    /// Opens `folders`, the tops of archives, in tabs or the other pane: as many tabs at once as
-    /// "Open in new tab" opens for folders.
+    /// Opens `folders`, the tops of archives, in tabs or the other pane: as many tabs at once as "Open in new tab" opens for folders.
     pub(super) fn enter_archives(mut folders: Vec<PathBuf>, how: EnterIn, cx: &mut Context<Self>) {
         folders.truncate(MAX_LOCATION_TABS);
         match how {
@@ -119,8 +114,7 @@ impl Explorer {
         }
     }
 
-    /// "Open as a folder": into the archive here, or with several each in a tab of its own. Asks
-    /// for no default program: the menu says what happens.
+    /// "Open as a folder": into the archive here, or with several each in a tab of its own. Asks for no default program: the menu says what happens.
     pub(super) fn open_as_folder(&mut self, archives: &[PathBuf], cx: &mut Context<Self>) {
         let mut folders: Vec<PathBuf> =
             archives.iter().filter_map(|path| as_folder(path)).collect();
@@ -132,8 +126,7 @@ impl Explorer {
     }
 
     /// The location being opened turned out to be the archive `path`, which is `folder` as a
-    /// folder. Goes into it or opens it as any other file, once it is known what opens it; the
-    /// pane waits as for a listing meanwhile.
+    /// folder. Goes into it or opens it as any other file, once it is known what opens it; the pane waits as for a listing meanwhile.
     pub(super) fn arrived_at_archive(&self, path: PathBuf, folder: PathBuf) {
         let shell = Arc::clone(&self.services.shell);
         let tx = self.events_tx.clone();
@@ -148,8 +141,7 @@ impl Explorer {
         });
     }
 
-    /// The answer to [`Self::arrived_at_archive`]: into `folder`, or `path` is a file like any.
-    /// Too late when something else is being opened by now.
+    /// The answer to [`Self::arrived_at_archive`]: into `folder`, or `path` is a file like any. Too late when something else is being opened by now.
     pub(super) fn archive_opens(
         &mut self,
         generation: arke_core::Gen,
@@ -166,8 +158,7 @@ impl Explorer {
         }
     }
 
-    /// What is being opened is really at `place`: goes on there, in the same step of the history
-    /// and with the same items to select.
+    /// What is being opened is really at `place`: goes on there, in the same step of the history and with the same items to select.
     pub(super) fn go_on_to(&mut self, place: PathBuf, cx: &mut Context<Self>) {
         let (kind, select) = self
             .pending

@@ -2,8 +2,7 @@
 //!
 //! Runs on a background thread through `Fs` ([`Fs::scan_sizes`], which on the real file system
 //! reads directories without building an entry per file). Links and junctions are not followed
-//! (no double counting, no cycles). Cloud placeholders count their recorded size without
-//! triggering a download. Checks for cancellation once per directory.
+//! (no double counting, no cycles). Cloud placeholders count their recorded size without triggering a download. Checks for cancellation once per directory.
 
 use std::ops::AddAssign;
 use std::path::{Path, PathBuf};
@@ -83,8 +82,7 @@ pub fn dir_size(fs: &dyn Fs, path: &Path, cancel: &AtomicBool) -> Option<DirSize
 }
 
 /// Like [`dir_size`], and also reports the totals of the subfolders up to `depth` levels below
-/// `path` as each one finishes, so opening one of them later finds its subfolders already
-/// computed. Walks exactly as much as [`dir_size`].
+/// `path` as each one finishes, so opening one of them later finds its subfolders already computed. Walks exactly as much as [`dir_size`].
 pub fn dir_size_tree(
     fs: &dyn Fs,
     path: &Path,
@@ -123,8 +121,7 @@ pub fn dir_size_tree(
 pub struct Usage {
     /// Total size of all files in bytes.
     pub bytes: u64,
-    /// Space the files take on disk, estimated from the cluster size. Cloud placeholders that are
-    /// not on this device take none.
+    /// Space the files take on disk, estimated from the cluster size. Cloud placeholders that are not on this device take none.
     pub on_disk: u64,
     /// Files, recursively.
     pub files: u64,
@@ -255,8 +252,7 @@ impl Category {
     }
 }
 
-/// What is known about a folder so far: the totals, and how much each folder directly inside it
-/// holds.
+/// What is known about a folder so far: the totals, and how much each folder directly inside it holds.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Space {
     /// Totals, with the split by category.
@@ -268,8 +264,7 @@ pub struct Space {
 impl Space {
     /// The `n` biggest folders directly inside, biggest first; empty ones are left out.
     pub fn largest(&self, n: usize) -> Vec<(PathBuf, u64)> {
-        // Sorted by reference: a folder with thousands of subfolders is asked about on every
-        // frame, and only the `n` that stay are copied.
+        // Sorted by reference: a folder with thousands of subfolders is asked about on every frame, and only the `n` that stay are copied.
         let mut all: Vec<&(PathBuf, u64)> = self
             .children
             .iter()
@@ -281,8 +276,7 @@ impl Space {
     }
 }
 
-/// `FILE_ATTRIBUTE_SPARSE_FILE` and `FILE_ATTRIBUTE_COMPRESSED`: files whose size on disk is not
-/// their size rounded up to clusters.
+/// `FILE_ATTRIBUTE_SPARSE_FILE` and `FILE_ATTRIBUTE_COMPRESSED`: files whose size on disk is not their size rounded up to clusters.
 const ATTR_SPARSE_OR_COMPRESSED: u32 = 0x200 | 0x800;
 
 /// Counts one listed file into `total`.
@@ -319,8 +313,7 @@ fn count_with(total: &mut Usage, entry: &Entry, on_disk: u64) {
 }
 
 /// Threads walking a folder at once for [`usage`]. Measured on a whole SSD (C:, 3.3 million
-/// files): 182 s alone, 69 s with 4; more don't help (the file system and antivirus are the
-/// limit then).
+/// files): 182 s alone, 69 s with 4; more don't help (the file system and antivirus are the limit then).
 const WALKERS: usize = 4;
 
 /// How often [`usage`] reports while its walkers work.
@@ -328,8 +321,7 @@ const PROGRESS_TICK: std::time::Duration = std::time::Duration::from_millis(100)
 
 /// Walks everything below the folder `root` and counts it, calling `progress` now and then with
 /// what is known so far. Only lists folders (names, sizes, attributes), so files are never opened
-/// and cloud placeholders are not downloaded. Links are not followed. `None` when cancelled; an
-/// unreadable folder makes the result `partial`.
+/// and cloud placeholders are not downloaded. Links are not followed. `None` when cancelled; an unreadable folder makes the result `partial`.
 ///
 /// [`WALKERS`] threads share the folders still to list; `progress` runs on the calling thread.
 pub fn usage(
@@ -478,8 +470,7 @@ fn run_walkers<T>(
         drop(state);
         walk.work.notify_all();
         for walker in walkers {
-            // Joined here so a walker's panic doesn't take the count down with it; its folder
-            // is already counted as unread (`Leaving`).
+            // Joined here so a walker's panic doesn't take the count down with it; its folder is already counted as unread (`Leaving`).
             if walker.join().is_err() {
                 log::warn!("a folder size walker panicked");
             }
@@ -500,8 +491,7 @@ struct WalkState {
     space: Space,
     /// Folders still to list, each with the child of the root it is in.
     todo: Vec<(PathBuf, usize)>,
-    /// With [`usage_of_many`]: each group's totals, by the number `todo` names it with. Empty
-    /// for [`usage`].
+    /// With [`usage_of_many`]: each group's totals, by the number `todo` names it with. Empty for [`usage`].
     groups: Vec<Usage>,
     /// Folders being listed right now.
     busy: usize,
@@ -510,8 +500,7 @@ struct WalkState {
 }
 
 /// Keeps [`WalkState`] true when a walker ends, also by a panic (a bug, a file system driver's):
-/// the folder it was listing is no longer busy and counts as unread, and once no walker is left
-/// [`usage`] stops waiting for them.
+/// the folder it was listing is no longer busy and counts as unread, and once no walker is left [`usage`] stops waiting for them.
 struct Leaving<'a> {
     walk: &'a Walk,
     /// Between taking a folder and adding what was in it.
@@ -538,8 +527,7 @@ impl Drop for Leaving<'_> {
     }
 }
 
-/// One of [`usage`]'s threads: lists folders until there are none left (and none being listed
-/// that could add more), adding what it finds to the shared totals.
+/// One of [`usage`]'s threads: lists folders until there are none left (and none being listed that could add more), adding what it finds to the shared totals.
 #[expect(
     clippy::significant_drop_tightening,
     reason = "the lock is taken back after each folder; waiting releases it"
@@ -610,8 +598,7 @@ fn walker(fs: &dyn Fs, cluster: u64, cancel: &AtomicBool, walk: &Walk) {
 }
 
 /// Where user profiles live and which one is the user's. The index service lists the other
-/// profile folders without their contents (privacy), `C:\Users\Default` too, which anyone can
-/// read: counts from its listing walk those instead.
+/// profile folders without their contents (privacy), `C:\Users\Default` too, which anyone can read: counts from its listing walk those instead.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Profiles {
     /// Where all profiles live (`C:\Users`).
@@ -621,8 +608,7 @@ pub struct Profiles {
 }
 
 impl Profiles {
-    /// Whether the service lists the profile folder `name` (directly in [`Self::dir`]) without
-    /// its contents: every one but the user's own and Public.
+    /// Whether the service lists the profile folder `name` (directly in [`Self::dir`]) without its contents: every one but the user's own and Public.
     pub fn hides(&self, name: &str) -> bool {
         let name = name.to_lowercase();
         name != "public"
@@ -650,8 +636,7 @@ impl Profiles {
     }
 }
 
-/// The components of `path` below `base` (lowercase), whatever the letter case of either;
-/// `None` when it isn't `base` or below it.
+/// The components of `path` below `base` (lowercase), whatever the letter case of either; `None` when it isn't `base` or below it.
 fn below(path: &Path, base: &Path) -> Option<Vec<String>> {
     let mut parts = path.components();
     for want in base.components() {
@@ -692,8 +677,7 @@ pub fn listed_to_end(err: &std::io::Error) -> bool {
 /// drive (the index service reads the NTFS MFT, as WizTree does: a whole C: drive in seconds
 /// instead of a minute of walking). The listing is summed as it streams in, nothing kept but two
 /// numbers per item and the names of folders. Errors when the listing can't be had (no service,
-/// not NTFS) or `dir` isn't in it (`NotFound`, as through a junction); `Interrupted` when
-/// cancelled. Background thread.
+/// not NTFS) or `dir` isn't in it (`NotFound`, as through a junction); `Interrupted` when cancelled. Background thread.
 ///
 /// The listing is the search index's, which doesn't go into some folders
 /// ([`crate::index::descends_into`]: hidden system folders such as `C:\Windows\Installer`, the
@@ -704,8 +688,7 @@ pub fn listed_to_end(err: &std::io::Error) -> bool {
 ///
 /// The service lists other people's profile folders (`profiles`) without their contents: those
 /// below `dir` are walked too, so what the user can read counts (`C:\Users\Default`) and the rest
-/// makes the count `partial`, as a walk would. `PermissionDenied` at once when `dir` is in one
-/// of them: walk it instead.
+/// makes the count `partial`, as a walk would. `PermissionDenied` at once when `dir` is in one of them: walk it instead.
 #[expect(
     clippy::too_many_lines,
     reason = "one pass over the streamed listing, its state shared by the steps"
@@ -721,8 +704,7 @@ pub fn usage_from_listing(
     use crate::journal::LISTED_ROOT;
     const OUT: u32 = u32::MAX;
     const TARGET: u32 = u32::MAX - 1;
-    // How far down the way to `dir` each item is (its components matched), OFF once off it.
-    // Below `dir` the same for the way from `dir` to the profiles folder.
+    // How far down the way to `dir` each item is (its components matched), OFF once off it. Below `dir` the same for the way from `dir` to the profiles folder.
     const OFF: u16 = u16::MAX;
     if profiles.is_some_and(|p| p.hidden(dir)) {
         return Err(std::io::Error::new(
@@ -798,8 +780,7 @@ pub fn usage_from_listing(
                     if !descends {
                         unlisted.push((ix, here_slot));
                     }
-                    // On the way to the profiles folder, or a profile in it listed without
-                    // contents: walked like the folders the listing doesn't go into.
+                    // On the way to the profiles folder, or a profile in it listed without contents: walked like the folders the listing doesn't go into.
                     if let Some((profiles, way)) = &way_down
                         && parent_level != OFF
                     {
@@ -812,8 +793,7 @@ pub fn usage_from_listing(
                         }
                     }
                     if !descends {
-                        // Walked afterwards: what the listing has inside it (a cloud placeholder
-                        // folder's items) isn't counted twice.
+                        // Walked afterwards: what the listing has inside it (a cloud placeholder folder's items) isn't counted twice.
                         here_slot = OUT;
                         here_level = OFF;
                     }
@@ -855,8 +835,7 @@ pub fn usage_from_listing(
     Ok(space)
 }
 
-/// The path of listed folder `ix` below `dir` (listing index `dir_ix`), from each folder's parent
-/// and name.
+/// The path of listed folder `ix` below `dir` (listing index `dir_ix`), from each folder's parent and name.
 fn listed_path(
     dir: &Path,
     dir_ix: u32,
@@ -1015,8 +994,7 @@ mod tests {
     }
 
     /// The file table listing has what is in a cloud placeholder folder (OneDrive), which is
-    /// still walked as before: nothing in it is counted twice, and the count matches a walk
-    /// (#827).
+    /// still walked as before: nothing in it is counted twice, and the count matches a walk (#827).
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn cloud_folders_in_the_file_table_count_once() {
@@ -1306,8 +1284,7 @@ mod tests {
     }
 
     /// The space bar's data: bytes per category, and the folders directly inside with everything
-    /// below each (files directly in the root belong to none of them); the walk reports as it
-    /// goes.
+    /// below each (files directly in the root belong to none of them); the walk reports as it goes.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn space_splits_by_category_and_by_folder() {
@@ -1444,8 +1421,7 @@ mod tests {
         );
     }
 
-    /// The real file system's own directory read counts the same as listing entries, and reports
-    /// subfolder times the way a listing shows them.
+    /// The real file system's own directory read counts the same as listing entries, and reports subfolder times the way a listing shows them.
     #[test]
     fn real_fs_walk_matches_listing() {
         let tmp_dir = tempfile::tempdir().unwrap();

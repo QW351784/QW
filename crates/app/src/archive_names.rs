@@ -4,8 +4,7 @@
 //! code page is the right answer on most machines, but a Chinese, Japanese or Korean archive
 //! opened on a PC of another region shows mojibake. Before listing or extracting, read the raw
 //! directory names of a local ZIP and let `legacynames::guess` pick GBK, Big5, Shift_JIS or
-//! EUC-KR when the names clearly belong to one of them; otherwise the caller's ANSI decoder is
-//! used as before.
+//! EUC-KR when the names clearly belong to one of them; otherwise the caller's ANSI decoder is used as before.
 
 use std::fs::File;
 use std::io::BufReader;
@@ -20,8 +19,7 @@ const MAX_NAMES: usize = 4096;
 const MAX_LEGACY: usize = 512;
 
 /// The guessed decoder for the ZIP at `path`, if its legacy names are clearly CJK. `None` for
-/// non-ZIP archives, unreadable files, UTF-8-only archives, or names that don't identify one
-/// code page.
+/// non-ZIP archives, unreadable files, UTF-8-only archives, or names that don't identify one code page.
 pub(crate) fn guess_zip(path: &Path) -> Option<Decoder> {
     let file = File::open(path).ok()?;
     let zip = zip::ZipArchive::new(BufReader::new(file)).ok()?;

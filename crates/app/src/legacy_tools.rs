@@ -1,8 +1,7 @@
 //! Converts the TeraCopy and QuickLook switches of Arke before 0.10 (`use_teracopy`,
 //! `space_quicklook`) to the generic external copy and preview programs (`external.rs`), so a user
 //! who had one on keeps the same hand-off: it finds where that program is, once, while reading a
-//! settings file that still has the old switch on. Nothing else uses it; it can go once settings
-//! files from 0.9 no longer need converting.
+//! settings file that still has the old switch on. Nothing else uses it; it can go once settings files from 0.9 no longer need converting.
 //!
 //! - TeraCopy: `TeraCopy\TeraCopy.exe` in the Program Files folders. Its documented command line
 //!   is `TeraCopy.exe Copy|Move <source> <target>`, where the source may be `*"<list file>"`.
@@ -27,8 +26,7 @@ const QUICKLOOK_PIPE: &str =
     r"pipe:\\.\pipe\QuickLook.App.Pipe.{sid} QuickLook.App.PipeMessages.Toggle|{file}";
 
 /// The external preview setting that does what `space_quicklook` did: the pipe, then QuickLook's
-/// exe as the fallback when it was found. Without the exe the pipe stands alone, and Space opens
-/// Arke's own Quick Look while QuickLook isn't running.
+/// exe as the fallback when it was found. Without the exe the pipe stands alone, and Space opens Arke's own Quick Look while QuickLook isn't running.
 pub(crate) fn quicklook_setting(exe: Option<&Path>) -> String {
     match exe {
         Some(exe) => format!(
@@ -150,8 +148,7 @@ fn find_quicklook() -> Option<PathBuf> {
     )
 }
 
-/// [`find_quicklook`] with the environment, the uninstall entry's folder and shortcut reading
-/// given.
+/// [`find_quicklook`] with the environment, the uninstall entry's folder and shortcut reading given.
 fn find_quicklook_with(
     env: impl Fn(&str) -> Option<OsString>,
     install_location: impl FnOnce() -> Option<String>,
@@ -234,8 +231,7 @@ mod tests {
     use super::*;
 
     /// The TeraCopy and QuickLook switches of 0.9 become the generic programs with the same
-    /// arguments, once, and only when the program is found; a file that already has the generic
-    /// setting keeps it.
+    /// arguments, once, and only when the program is found; a file that already has the generic setting keeps it.
     #[test]
     fn old_teracopy_and_quicklook_switches_become_the_external_programs() {
         use crate::external::{Command, Preview, Use};
@@ -269,8 +265,7 @@ mod tests {
             )
         );
         assert!(s.show_hidden);
-        // What the old hand-offs did: TeraCopy got moves too; QuickLook the item over its pipe,
-        // and its exe when the pipe wasn't there.
+        // What the old hand-offs did: TeraCopy got moves too; QuickLook the item over its pipe, and its exe when the pipe wasn't there.
         let copy = Command::parse(&s.external_copy, Use::Copy)
             .unwrap()
             .unwrap();

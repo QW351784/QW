@@ -1,8 +1,7 @@
 //! HTTPS GETs for update checks and downloads, and the HTTP agent WebDAV uses ([`super::dav`]).
 //! Pure Rust (ureq with rustls); the certificates are the distribution's own store, through
 //! `rustls-platform-verifier`, and the proxy is the one the environment names
-//! (`HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`) unless the caller gives one. Call from a background
-//! thread.
+//! (`HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`) unless the caller gives one. Call from a background thread.
 
 use std::io::{self, Read};
 use std::time::Duration;
@@ -20,15 +19,13 @@ pub struct Options {
     /// Refuse to talk plain `http` (also after a redirect): the update check.
     pub https_only: bool,
     /// Follow redirects (without the `Authorization` header): the update check, whose downloads
-    /// redirect to GitHub's file servers. WebDAV follows its own instead ([`super::dav`]), only
-    /// within the same server, as on Windows.
+    /// redirect to GitHub's file servers. WebDAV follows its own instead ([`super::dav`]), only within the same server, as on Windows.
     pub follow_redirects: bool,
     /// How long connecting may take.
     pub connect: Duration,
 }
 
-/// `proxy` (`host:port`, or a URL) as the URL ureq's proxy parser wants: a bare `host:port` is an
-/// HTTP proxy.
+/// `proxy` (`host:port`, or a URL) as the URL ureq's proxy parser wants: a bare `host:port` is an HTTP proxy.
 #[must_use]
 pub fn proxy_url(proxy: &str) -> String {
     let proxy = proxy.trim();
@@ -40,10 +37,8 @@ pub fn proxy_url(proxy: &str) -> String {
 }
 
 /// A client with Arke's settings: the system's certificates, no compression, every status
-/// returned as such (not an error), any method, redirects followed or returned as they are
-/// ([`Options::follow_redirects`]). Through the HTTP proxy
-/// `proxy` (`host:port`) when given, else the environment's. Resolve 10 s, connect
-/// `options.connect`, send and wait for the response headers 30 s each.
+/// returned as such (not an error), any method, redirects followed or returned as they are ([`Options::follow_redirects`]). Through the HTTP proxy
+/// `proxy` (`host:port`) when given, else the environment's. Resolve 10 s, connect `options.connect`, send and wait for the response headers 30 s each.
 ///
 /// # Errors
 ///
@@ -70,8 +65,7 @@ pub fn agent(
         .timeout_connect(Some(options.connect))
         .timeout_send_request(Some(Duration::from_secs(30)))
         .timeout_recv_response(Some(Duration::from_secs(30)))
-        // A download may take as long as it likes, but not stand still: as WinHTTP's 30 s per
-        // receive and per send.
+        // A download may take as long as it likes, but not stand still: as WinHTTP's 30 s per receive and per send.
         .timeout_per_read(Some(Duration::from_secs(30)))
         .timeout_per_write(Some(Duration::from_secs(30)));
     if let Some(proxy) = proxy {
@@ -81,8 +75,7 @@ pub fn agent(
 }
 
 /// Whether `text` (a failure's message) says the server's certificate wasn't accepted. rustls
-/// words it "invalid peer certificate: ..."; the platform verifier's own failures come through
-/// the same error.
+/// words it "invalid peer certificate: ..."; the platform verifier's own failures come through the same error.
 #[must_use]
 pub fn is_certificate_text(text: &str) -> bool {
     let text = text.to_ascii_lowercase();
@@ -213,8 +206,7 @@ fn split_header(line: &str) -> Option<(&str, &str)> {
     (!name.is_empty()).then_some((name, value.trim()))
 }
 
-/// GETs `url` into `body`, through the HTTP proxy `proxy` (`host:port`) when given, else the
-/// one the environment names. `agent` is the User-Agent.
+/// GETs `url` into `body`, through the HTTP proxy `proxy` (`host:port`) when given, else the one the environment names. `agent` is the User-Agent.
 fn fetch(
     agent: &str,
     url: &str,
@@ -264,8 +256,7 @@ fn fetch(
 
 /// GETs `url` into `file`, continuing after what the file already holds (a download stopped
 /// earlier): asks for the rest and appends it when the server sends only that (206), starts the
-/// file over when it sends everything (200). `progress(done, total)` counts the whole file and
-/// returns `false` to stop ([`HttpError::Stopped`]).
+/// file over when it sends everything (200). `progress(done, total)` counts the whole file and returns `false` to stop ([`HttpError::Stopped`]).
 /// Through the HTTP proxy `proxy` (`host:port`) when given; `agent` is the User-Agent.
 ///
 /// # Errors
@@ -409,8 +400,7 @@ mod tests {
     }
 }
 
-/// Live GitHub request. Needs network, so ignored by default:
-/// `cargo test -p arke-platform -- --ignored reaches_github`.
+/// Live GitHub request. Needs network, so ignored by default: `cargo test -p arke-platform -- --ignored reaches_github`.
 #[cfg(test)]
 mod network_tests {
     #[test]

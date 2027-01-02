@@ -34,8 +34,7 @@ impl DockSize {
         }
     }
 
-    /// Maps a stored or configured factor back to the nearest offered size, choosing the
-    /// default for nonsense values.
+    /// Maps a stored or configured factor back to the nearest offered size, choosing the default for nonsense values.
     pub fn from_factor(factor: f32) -> Self {
         let factor = sane(factor);
         Self::ALL
@@ -51,8 +50,7 @@ impl DockSize {
 
 /// The factor a caller may have been handed by something that is not a [`DockSize`] (a stale
 /// global, a test): anything that is not a sensible positive number reads as the default, and
-/// the rest is kept between half and three times the default so a wrong value cannot make the
-/// dock vanish or fill the screen.
+/// the rest is kept between half and three times the default so a wrong value cannot make the dock vanish or fill the screen.
 pub fn sane(factor: f32) -> f32 {
     if factor.is_finite() && factor > 0.0 {
         factor.clamp(0.5, 3.0)
@@ -61,8 +59,7 @@ pub fn sane(factor: f32) -> f32 {
     }
 }
 
-/// Device pixels per dock unit: the monitor's DPI scale times the dock's size factor. A
-/// broken DPI scale reads as 1.
+/// Device pixels per dock unit: the monitor's DPI scale times the dock's size factor. A broken DPI scale reads as 1.
 pub fn unit(dpi_scale: f32, factor: f32) -> f32 {
     let dpi = if dpi_scale.is_finite() && dpi_scale > 0.0 {
         dpi_scale

@@ -2,12 +2,10 @@
 //! scrolls, the close button that only takes room from the title where it shows, and the scroll
 //! buttons at the ends of the strip that show there are more tabs and step to them. With the tabs
 //! in the title bar (`workspace/title_bar.rs`) they shrink further, to their icon, and an "All
-//! tabs" list takes the place of the scroll buttons; what else the row leaves out to keep its
-//! drag area is [`title_fold`]'s.
+//! tabs" list takes the place of the scroll buttons; what else the row leaves out to keep its drag area is [`title_fold`]'s.
 //!
 //! Everything here reads what the strip's scroll handle already holds from the last layout (its
-//! bounds, offset, largest offset and the tabs' places); the title row only measures the parts
-//! of it that don't depend on the tabs ([`TitleCells`]).
+//! bounds, offset, largest offset and the tabs' places); the title row only measures the parts of it that don't depend on the tabs ([`TitleCells`]).
 
 use std::rc::Rc;
 
@@ -36,14 +34,12 @@ pub(super) const TITLE_TAB_MIN_W: f32 = 56.;
 pub(super) const PINNED_TAB_W: f32 = 132.;
 
 /// The least room the title bar keeps empty to drag the window by, with the tabs in it: about a
-/// button and a half, enough to grab the window. The tabs take the rest at their normal width
-/// before they shrink.
+/// button and a half, enough to grab the window. The tabs take the rest at their normal width before they shrink.
 pub(super) fn drag_min() -> Pixels {
     theme::scaled_px(48.)
 }
 
-/// The title row's room besides its controls, with the tabs in it: the drag spaces at its start
-/// and between its groups.
+/// The title row's room besides its controls, with the tabs in it: the drag spaces at its start and between its groups.
 pub(super) fn title_chrome() -> Pixels {
     theme::s_8() + theme::s_4() * 2.
 }
@@ -52,8 +48,7 @@ pub(super) fn title_chrome() -> Pixels {
 const EDGE: Pixels = px(0.5);
 
 /// Where the title row with the tabs in it was laid out last (`workspace/title_bar.rs`): the
-/// row, the navigation group and what follows the drag area (the operations and window
-/// buttons). None of them depends on the tabs, so the row settles at once.
+/// row, the navigation group and what follows the drag area (the operations and window buttons). None of them depends on the tabs, so the row settles at once.
 #[derive(Clone, Default)]
 pub(super) struct TitleCells {
     /// The whole row.
@@ -62,8 +57,7 @@ pub(super) struct TitleCells {
     pub(super) tail: Rc<std::cell::Cell<Pixels>>,
 }
 
-/// Which of the title row's buttons stay on it, with the tabs in the title bar: the rest goes
-/// into the "All tabs" list.
+/// Which of the title row's buttons stay on it, with the tabs in the title bar: the rest goes into the "All tabs" list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct TitleFold {
     /// The Workspaces button, left of the tabs.
@@ -73,8 +67,7 @@ pub(super) struct TitleFold {
 }
 
 impl TitleFold {
-    /// Both buttons keep their place: the "All tabs" list has the tabs alone (the strip on a
-    /// row of its own, the stack in the sidebar).
+    /// Both buttons keep their place: the "All tabs" list has the tabs alone (the strip on a row of its own, the stack in the sidebar).
     pub(super) const KEPT: Self = Self {
         workspaces: true,
         new_tab: true,
@@ -84,8 +77,7 @@ impl TitleFold {
 /// What the title row keeps (`row` wide; `fixed`: its controls that always stay, the navigation
 /// group and the operations and window buttons, with the spaces between). The tabs give way
 /// first, down to nothing beside the "All tabs" button (`list`); then the Workspaces button
-/// (`workspaces`) and then "+" (`new_tab`) go into that list, so the drag area keeps `drag`.
-/// Before the row was laid out (`row` zero) everything stays.
+/// (`workspaces`) and then "+" (`new_tab`) go into that list, so the drag area keeps `drag`. Before the row was laid out (`row` zero) everything stays.
 pub(super) fn title_fold(
     row: Pixels,
     fixed: Pixels,
@@ -132,8 +124,7 @@ pub(super) fn measure_width(cell: &Rc<std::cell::Cell<Pixels>>) -> AnyElement {
     .into_any_element()
 }
 
-/// The room the close button takes at the end of a tab when it shows: the button and the gap
-/// before it.
+/// The room the close button takes at the end of a tab when it shows: the button and the gap before it.
 pub(super) fn close_room() -> Pixels {
     theme::s_20() + theme::s_4()
 }
@@ -143,17 +134,14 @@ pub(super) fn close_room() -> Pixels {
 pub(super) struct Strip {
     /// The strip, which scrolls sideways when the tabs don't fit.
     pub(super) scroll: ScrollHandle,
-    /// The tab last scrolled into view there (the active one, once each time it changes), and
-    /// the strip's width then.
+    /// The tab last scrolled into view there (the active one, once each time it changes), and the strip's width then.
     pub(super) revealed: std::cell::Cell<Option<(usize, Pixels)>>,
-    /// The tab on top the pointer rests on (its place), as the strip was last laid out: its
-    /// close button shows and takes its room from the title.
+    /// The tab on top the pointer rests on (its place), as the strip was last laid out: its close button shows and takes its room from the title.
     pub(super) hovered: Rc<std::cell::Cell<Option<usize>>>,
     /// Where the title row was laid out, with the tabs in the title bar.
     pub(super) title: TitleCells,
     /// After a tab was closed with the mouse, the width the unpinned tabs keep until the pointer
-    /// leaves the strip (#488), as in Chrome: the next tab's close button comes under the
-    /// pointer, so several can be closed in a row.
+    /// leaves the strip (#488), as in Chrome: the next tab's close button comes under the pointer, so several can be closed in a row.
     pub(super) hold: std::cell::Cell<Option<Pixels>>,
 }
 
@@ -184,8 +172,7 @@ impl StripEdges {
 
 /// Where a press on a scroll button moves the strip's offset: the next tab cut off at that end
 /// comes fully into view, about one tab's width. `view` is the strip's visible left and right
-/// edge, `items` each tab's left and right edge unscrolled, `x` the offset now (0 or less) and
-/// `max` the largest scroll.
+/// edge, `items` each tab's left and right edge unscrolled, `x` the offset now (0 or less) and `max` the largest scroll.
 fn step_to(
     view: (Pixels, Pixels),
     items: &[(Pixels, Pixels)],
@@ -208,8 +195,7 @@ fn step_to(
     target.clamp(-max, px(0.))
 }
 
-/// The tab under `mouse` in the strip, if any: only where the strip shows it, not where it is
-/// scrolled out of view.
+/// The tab under `mouse` in the strip, if any: only where the strip shows it, not where it is scrolled out of view.
 fn tab_at(scroll: &ScrollHandle, mouse: Point<Pixels>) -> Option<usize> {
     if !scroll.bounds().contains(&mouse) {
         return None;
@@ -222,8 +208,7 @@ fn tab_at(scroll: &ScrollHandle, mouse: Point<Pixels>) -> Option<usize> {
     })
 }
 
-/// The tab the pointer rests on, as hover styles count it: not while something is dragged or
-/// after a key press.
+/// The tab the pointer rests on, as hover styles count it: not while something is dragged or after a key press.
 fn hovered_tab(scroll: &ScrollHandle, window: &Window, cx: &App) -> Option<usize> {
     if cx.has_active_drag() || window.last_input_was_keyboard() {
         return None;
@@ -306,8 +291,7 @@ impl Workspace {
     /// Draws the strip once more when this frame's layout changed what it was drawn from: the
     /// tabs started or stopped overflowing, reached an end (the active tab was scrolled into
     /// view), or another tab is under the pointer. `drawn` is what this frame's buttons were
-    /// drawn from. It settles at once: neither depends on what it changes (a hovered tab's title
-    /// gives way inside the tab, which keeps its width).
+    /// drawn from. It settles at once: neither depends on what it changes (a hovered tab's title gives way inside the tab, which keeps its width).
     pub(super) fn strip_watch(&self, drawn: StripEdges) -> AnyElement {
         let scroll = self.strip.scroll.clone();
         let hovered = Rc::clone(&self.strip.hovered);
@@ -330,8 +314,7 @@ impl Workspace {
     }
 
     /// The width an unpinned tab on top is given (it shrinks from there, see `TAB_MIN_W`): the
-    /// width of the tab just closed with the mouse while the pointer stays on the strip (#488),
-    /// else the usual one.
+    /// width of the tab just closed with the mouse while the pointer stays on the strip (#488), else the usual one.
     pub(super) fn unpinned_tab_width(&self) -> Pixels {
         self.strip
             .hold
@@ -341,8 +324,7 @@ impl Workspace {
 
     /// The width of the pinned tab `ix` on top (#1513): what its title needs beside the icon and
     /// the pin, up to a normal tab's width, so a name is whole while the strip has room and the
-    /// pin sits by it. It was a fixed width, which cut a name of ten characters in an empty strip.
-    /// A split tab and a tab being renamed get the normal width.
+    /// pin sits by it. It was a fixed width, which cut a name of ten characters in an empty strip. A split tab and a tab being renamed get the normal width.
     pub(super) fn pinned_tab_width(&self, ix: usize, window: &Window, cx: &App) -> Pixels {
         let widest = self.unpinned_tab_width();
         let sidebar = self.sidebar.read(cx);
@@ -403,14 +385,12 @@ impl Workspace {
         }
     }
 
-    /// Whether tab `ix` on top shows its close button: it is the active tab, or the pointer rests
-    /// on it.
+    /// Whether tab `ix` on top shows its close button: it is the active tab, or the pointer rests on it.
     pub(super) fn strip_close_shown(&self, ix: usize) -> bool {
         ix == self.active || self.strip.hovered.get() == Some(ix)
     }
 
-    /// A click on the strip's top edge (maximized, tabs in the title bar): the tab under the
-    /// pointer's column is opened, as a click on the tab itself (#1095).
+    /// A click on the strip's top edge (maximized, tabs in the title bar): the tab under the pointer's column is opened, as a click on the tab itself (#1095).
     pub(super) fn click_tab_column(
         &mut self,
         x: Pixels,
@@ -438,8 +418,7 @@ pub(super) fn top_edge_reach() -> Pixels {
     ((theme::h_bar() - theme::h_row()) / 2.).max(Pixels::ZERO)
 }
 
-/// The tab whose column (its left and right, in the order of the tabs) holds `x`. A tab with no
-/// place yet (empty) holds nothing.
+/// The tab whose column (its left and right, in the order of the tabs) holds `x`. A tab with no place yet (empty) holds nothing.
 fn tab_in_column(places: &[(Pixels, Pixels)], x: Pixels) -> Option<usize> {
     places
         .iter()
@@ -543,8 +522,7 @@ mod tests {
         };
         // Navigation in the sidebar: room for everything (the tabs shrink beside them).
         assert_eq!(fold(472., 0.), all);
-        // The navigation group in the title bar too (three buttons, 100 px): the Workspaces
-        // button goes into the list first, then "+".
+        // The navigation group in the title bar too (three buttons, 100 px): the Workspaces button goes into the list first, then "+".
         assert_eq!(
             fold(472., 100.),
             TitleFold {

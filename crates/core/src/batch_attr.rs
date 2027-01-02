@@ -1,7 +1,6 @@
 //! Batch edits of file timestamps and Windows file attributes: compute a preview first, then
 //! apply. Pure logic; the platform layer turns [`AttrChange`] into `SetFileAttributesW` /
-//! `SetFileTime` calls, and [`AttrFlags::to_bits`] / [`AttrFlags::from_bits`] give the exact
-//! `FILE_ATTRIBUTE_*` bits Windows uses.
+//! `SetFileTime` calls, and [`AttrFlags::to_bits`] / [`AttrFlags::from_bits`] give the exact `FILE_ATTRIBUTE_*` bits Windows uses.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -378,8 +377,7 @@ enum TimeTail {
     Valid(i64, i64, i64),
 }
 
-/// The time right after a date chunk: `HHMMSS`, `HHMM`, or `HH MM SS` split into three 2-digit
-/// chunks by short separators (`_`, `-`, `.`, `:`, space).
+/// The time right after a date chunk: `HHMMSS`, `HHMM`, or `HH MM SS` split into three 2-digit chunks by short separators (`_`, `-`, `.`, `:`, space).
 fn time_tail(name: &str, date: &Chunk, chunks: &[Chunk], next: usize) -> TimeTail {
     let Some(c) = chunks.get(next) else {
         return TimeTail::None;
@@ -526,8 +524,7 @@ pub fn matches_extensions(name: &str, extensions: &[String]) -> bool {
             .any(|e| e.trim().trim_start_matches('.').eq_ignore_ascii_case(&ext))
 }
 
-/// Computes what `spec` would do to `facts`: the preview the UI shows before anything is
-/// written. Nothing here touches the disk.
+/// Computes what `spec` would do to `facts`: the preview the UI shows before anything is written. Nothing here touches the disk.
 pub fn plan(facts: &[AttrFact], spec: &AttrSpec) -> AttrPlan {
     let mut out = AttrPlan::default();
     for f in facts {

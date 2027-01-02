@@ -1,8 +1,6 @@
-//! Pure naming and collection rules for programs currently using the
-//! microphone or camera.
+//! Pure naming and collection rules for programs currently using the microphone or camera.
 //!
-//! Ported from RustyFiles `rf-win/src/sysstatus/inuse.rs` (MIT). Reading the
-//! registry consent store and querying running processes stay in the app.
+//! Ported from RustyFiles `rf-win/src/sysstatus/inuse.rs` (MIT). Reading the registry consent store and querying running processes stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -39,8 +37,7 @@ pub struct UseEntry {
 
 /// A program's short name from its consent-store key.
 ///
-/// A classic program's key is its path with `#` for separators
-/// (`C:#Program Files#App#app.exe`: `app`); a packaged one's is its package
+/// A classic program's key is its path with `#` for separators (`C:#Program Files#App#app.exe`: `app`); a packaged one's is its package
 /// family name (`Microsoft.WindowsCamera_8wekyb3d8bbwe`: `WindowsCamera`).
 pub fn app_name(key: &str, packaged: bool) -> String {
     if packaged {
@@ -68,10 +65,8 @@ pub fn key_file_name(key: &str) -> String {
 
 /// Collects the entries that are in use now.
 ///
-/// Packaged entries count whenever started and not stopped. Classic entries
-/// count only when their process file name is in `running` (guarding against
-/// stale records left by crashed or killed programs). Duplicate names are
-/// dropped while preserving order.
+/// Packaged entries count whenever started and not stopped. Classic entries count only when their process file name is in `running` (guarding against
+/// stale records left by crashed or killed programs). Duplicate names are dropped while preserving order.
 pub fn collect<S: BuildHasher>(
     entries: &[UseEntry],
     running: &std::collections::HashSet<String, S>,

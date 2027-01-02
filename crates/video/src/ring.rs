@@ -5,14 +5,12 @@
 //! host can't take memory away under Arke's mapping (a read past the end of a file would end
 //! Arke with `SIGBUS`); [`Reader::open`] refuses a file that isn't. Everything the reader learns
 //! from the file (the slots' size, each frame's size and strides) is checked against the mapping
-//! before it reads, so a host that writes nonsense gets a wrong picture or none, never a read
-//! outside the mapping.
+//! before it reads, so a host that writes nonsense gets a wrong picture or none, never a read outside the mapping.
 //!
 //! Neither side sees half a frame: each slot has a lock word in the header, which the host holds
 //! while it writes a frame and Arke while it reads one. The host never waits: it writes into a
 //! slot that is neither being read nor the one it handed over last, and drops the frame if there
-//! is none (with [`SLOTS`] slots there always is). Arke doesn't wait either: a slot being
-//! written is skipped, and the picture it drew last stays.
+//! is none (with [`SLOTS`] slots there always is). Arke doesn't wait either: a slot being written is skipped, and the picture it drew last stays.
 //!
 //! Layout, little or big endian as the machine is (both processes are on it):
 //!
@@ -23,15 +21,13 @@
 //! | 128 + i × slot size | slot i: a 64-byte header, then the luma plane, then the interleaved chroma plane |
 //!
 //! A slot's header: serial (u64, new for each frame), position in seconds (f64), width and height,
-//! the luma plane's stride, the chroma plane's offset from the end of the header and its stride
-//! (all u32), and the color space ([`Color`]).
+//! the luma plane's stride, the chroma plane's offset from the end of the header and its stride (all u32), and the color space ([`Color`]).
 
 use std::io;
 use std::os::fd::{AsRawFd as _, BorrowedFd, FromRawFd as _, OwnedFd, RawFd};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-/// The slots a host makes: one Arke may be reading, the last one handed over (which Arke shows
-/// next), and one to write into.
+/// The slots a host makes: one Arke may be reading, the last one handed over (which Arke shows next), and one to write into.
 pub const SLOTS: usize = 3;
 /// The most slots a ring may have.
 pub const MAX_SLOTS: usize = 8;
@@ -61,8 +57,7 @@ pub enum Matrix {
     Bt2020,
 }
 
-/// A frame's color space: its matrix, and whether its values use the full 0 to 255 range or
-/// video's 16 to 235 (chroma 16 to 240).
+/// A frame's color space: its matrix, and whether its values use the full 0 to 255 range or video's 16 to 235 (chroma 16 to 240).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Color {
     /// See above.
@@ -104,8 +99,7 @@ pub struct Layout {
     pub y_stride: usize,
     /// Where the chroma plane starts, after the slot's header.
     pub cb_cr_offset: usize,
-    /// Bytes from one chroma row to the next (each row holds Cb and Cr of
-    /// [`Layout::chroma_width`] pixels).
+    /// Bytes from one chroma row to the next (each row holds Cb and Cr of [`Layout::chroma_width`] pixels).
     pub cb_cr_stride: usize,
 }
 
@@ -207,8 +201,7 @@ impl Map {
         assert!(index < MAX_SLOTS);
         let word = self.at(LOCKS + 4 * index, 4);
         // SAFETY: the lock words lie within the header, which every mapping holds (checked when
-        // it is made), 4-byte aligned on a page-aligned mapping; they live as long as `self`.
-        // Both processes only ever touch them atomically.
+        // it is made), 4-byte aligned on a page-aligned mapping; they live as long as `self`. Both processes only ever touch them atomically.
         unsafe { AtomicU32::from_ptr(word.cast()) }
     }
 
@@ -216,8 +209,7 @@ impl Map {
     fn read<const N: usize>(&self, offset: usize) -> [u8; N] {
         let from = self.at(offset, N);
         let mut bytes = [0; N];
-        // SAFETY: in bounds (`at`); a copy of bytes another process may change, whatever they
-        // are.
+        // SAFETY: in bounds (`at`); a copy of bytes another process may change, whatever they are.
         unsafe {
             std::ptr::copy_nonoverlapping(from, bytes.as_mut_ptr(), N);
         }
@@ -244,8 +236,7 @@ impl Map {
 
 impl Drop for Map {
     fn drop(&mut self) {
-        // SAFETY: the mapping `new` made, unmapped once; nothing borrows from it any more (the
-        // slices handed out borrow `self`).
+        // SAFETY: the mapping `new` made, unmapped once; nothing borrows from it any more (the slices handed out borrow `self`).
         unsafe {
             libc::munmap(self.ptr.cast(), self.len);
         }
@@ -269,15 +260,13 @@ pub struct PlanesMut<'a> {
     pub layout: Layout,
     /// The luma plane: `height` rows of `y_stride` bytes.
     pub y: &'a mut [u8],
-    /// The chroma plane: half as many rows (rounded up) of `cb_cr_stride` bytes, Cb and Cr
-    /// interleaved.
+    /// The chroma plane: half as many rows (rounded up) of `cb_cr_stride` bytes, Cb and Cr interleaved.
     pub cb_cr: &'a mut [u8],
 }
 
 impl PlanesMut<'_> {
     /// Copies an NV12 picture of the slot's size whose rows are `y_stride` and `cb_cr_stride`
-    /// bytes apart (a decoder's strides, often wider than the picture). Rows the planes given
-    /// are too short for are left as they were.
+    /// bytes apart (a decoder's strides, often wider than the picture). Rows the planes given are too short for are left as they were.
     pub fn copy_from(&mut self, y: &[u8], y_stride: usize, cb_cr: &[u8], cb_cr_stride: usize) {
         let layout = self.layout;
         copy_rows(
@@ -395,8 +384,7 @@ impl Writer {
     }
 
     /// Writes a frame at `position` seconds: `fill` fills its planes. Returns the slot it went
-    /// into, to report to Arke; `None` when every slot is busy (Arke reads the one, the other
-    /// was handed over last), and the frame is dropped.
+    /// into, to report to Arke; `None` when every slot is busy (Arke reads the one, the other was handed over last), and the frame is dropped.
     pub fn write(
         &mut self,
         position: f64,
@@ -418,8 +406,7 @@ impl Writer {
         let layout = self.layout;
         let luma = self.map.at(data, layout.cb_cr_offset);
         // SAFETY: the luma plane's room lies within the mapping (`at`), and this writer holds
-        // the slot's lock, so nothing else touches it until it is let go; it ends where the
-        // chroma plane starts.
+        // the slot's lock, so nothing else touches it until it is let go; it ends where the chroma plane starts.
         let y = unsafe { std::slice::from_raw_parts_mut(luma, layout.cb_cr_offset) };
         let chroma_len = layout.data_len() - layout.cb_cr_offset;
         let chroma = self.map.at(data + layout.cb_cr_offset, chroma_len);
@@ -515,8 +502,7 @@ impl Reader {
     }
 
     /// Reads the frame in slot `index` with `read`, holding the slot so the host doesn't write
-    /// into it meanwhile. `None` when the host is writing into it right now, the slot is out of
-    /// range, or holds nothing that reads as a frame.
+    /// into it meanwhile. `None` when the host is writing into it right now, the slot is out of range, or holds nothing that reads as a frame.
     pub fn read<R>(&self, index: usize, read: impl FnOnce(&Frame<'_>) -> R) -> Option<R> {
         if index >= self.slots {
             return None;
@@ -561,8 +547,7 @@ impl Reader {
         let luma_len = layout.y_stride * layout.height as usize;
         let luma = self.map.at(data, luma_len);
         // SAFETY: within the mapping (`at`; `fits` checked that the luma rows end before the
-        // chroma plane, which ends within the slot); the slot is held, so the host doesn't write
-        // it while it is borrowed.
+        // chroma plane, which ends within the slot); the slot is held, so the host doesn't write it while it is borrowed.
         let y = unsafe { std::slice::from_raw_parts(luma, luma_len) };
         let chroma_len = layout.cb_cr_stride * layout.chroma_height() as usize;
         let chroma = self.map.at(data + layout.cb_cr_offset, chroma_len);
@@ -587,8 +572,7 @@ pub fn close(handle: u64) {
     if fd < 0 {
         return;
     }
-    // SAFETY: the caller hands over a descriptor it owns and closes it once (the session's
-    // bookkeeping); nothing uses the number afterwards.
+    // SAFETY: the caller hands over a descriptor it owns and closes it once (the session's bookkeeping); nothing uses the number afterwards.
     drop(unsafe { OwnedFd::from_raw_fd(fd) });
 }
 
@@ -639,8 +623,7 @@ mod tests {
     }
 
     /// A decoder's picture with wider rows than the ring's comes through row by row: each row's
-    /// pixels land at the ring's stride, the decoder's padding doesn't, and odd sizes keep their
-    /// last chroma column and row.
+    /// pixels land at the ring's stride, the decoder's padding doesn't, and odd sizes keep their last chroma column and row.
     #[test]
     fn decoder_strides_are_copied_row_by_row() {
         let (width, height) = (5u32, 3u32);
@@ -686,8 +669,7 @@ mod tests {
         });
     }
 
-    /// What the host writes, Arke reads back: the planes, the position, the color space, and a
-    /// new serial for each frame.
+    /// What the host writes, Arke reads back: the planes, the position, the color space, and a new serial for each frame.
     #[test]
     fn frames_written_read_back() {
         let mut writer = Writer::new(64, 36).unwrap();
@@ -760,8 +742,7 @@ mod tests {
         assert!(Reader::open(writer.fd()).is_ok());
         writer.map.write(0, b"XXXX");
         assert!(Reader::open(writer.fd()).is_err());
-        // The seals hold: the host can't shrink the file under Arke's mapping.
-        // SAFETY: changes the size of a descriptor this test owns (and fails, as it should).
+        // The seals hold: the host can't shrink the file under Arke's mapping. SAFETY: changes the size of a descriptor this test owns (and fails, as it should).
         let shrunk = unsafe { libc::ftruncate(writer.fd().as_raw_fd(), 0) };
         assert_ne!(shrunk, 0);
     }

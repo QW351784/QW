@@ -28,8 +28,7 @@ use crate::workspace::{DraggedTab, Workspace};
 /// `rows` rows `gap` apart; the current folder's row from `here.0` to `here.1`, which must stay
 /// in a view `view_h` high; the edge going no further than `max_top`. Back to the start of the cut
 /// row first, else on to the next row (past the tiles when it is the last one: scrolling up shows
-/// them, and the shadow under Home says there is more above). Never a half row. `None`: leave it
-/// as it is.
+/// them, and the shadow under Home says there is more above). Never a half row. `None`: leave it as it is.
 fn tile_snap(
     top: f32,
     tiles: (f32, f32),
@@ -121,8 +120,7 @@ impl Sidebar {
         gpui::size(px(width), tile_height(layout.large()))
     }
 
-    /// How many of `count` tiles a row (`split_tiles`), in the width the places list had last
-    /// frame (an estimate from the sidebar's width before the first).
+    /// How many of `count` tiles a row (`split_tiles`), in the width the places list had last frame (an estimate from the sidebar's width before the first).
     pub(super) fn tile_layout(&self, count: usize) -> TileLayout {
         split_tiles(self.places_width(), count)
     }
@@ -141,8 +139,7 @@ impl Sidebar {
             return;
         }
         let scroll = self.tiles_scroll();
-        // The tiles' item (under the Favorites heading); rows are laid out unscrolled, as in
-        // `scrolling`.
+        // The tiles' item (under the Favorites heading); rows are laid out unscrolled, as in `scrolling`.
         let (Some(tiles), Some(here)) = (
             scroll.bounds_for_item(self.tiles_item.get()),
             self.here_row
@@ -167,8 +164,7 @@ impl Sidebar {
         scroll.set_offset(gpui::point(scroll.offset().x, px(view_top - top)));
     }
 
-    /// Where the first `count` cells of the tile grid are, in grid order. `None` until every one
-    /// has reported.
+    /// Where the first `count` cells of the tile grid are, in grid order. `None` until every one has reported.
     pub(in crate::workspace) fn tile_slots(&self, count: usize) -> Option<Vec<Bounds<Pixels>>> {
         (0..count)
             .map(|cell| self.favorite_drag.tile_cell(cell))
@@ -214,8 +210,7 @@ impl Sidebar {
         let row_menu = path.to_path_buf();
         let renaming = self.favorite_rename_box(path);
         let renamed = renaming.is_some();
-        // Renaming (#259): the name turns into the box, inside the tile. The box is taller than
-        // the name, which keeps its room, so the icon stays put (#1045).
+        // Renaming (#259): the name turns into the box, inside the tile. The box is taller than the name, which keeps its room, so the icon stays put (#1045).
         let name = match renaming {
             Some(input) => div()
                 .relative()
@@ -352,11 +347,9 @@ impl Sidebar {
     }
 
     /// Wraps a favorite tile like [`Workspace::tab_drag_shell`]: reports drag bounds and slides it from
-    /// its old slot after a reorder. The dragged tile's slot stays empty (the tile is under the
-    /// pointer), keeping its place in the grid.
+    /// its old slot after a reorder. The dragged tile's slot stays empty (the tile is under the pointer), keeping its place in the grid.
     ///
-    /// `ix` is the tile's slot among all the favorites (some are rows, #174), `cell` its place in
-    /// the grid.
+    /// `ix` is the tile's slot among all the favorites (some are rows, #174), `cell` its place in the grid.
     pub(super) fn tile_drag_shell(
         &self,
         ix: usize,
@@ -367,14 +360,12 @@ impl Sidebar {
     ) -> AnyElement {
         let dragged = self.favorite_drag.tile.as_deref() == Some(path) && cx.has_active_drag();
         let key = path.to_path_buf();
-        // Sliding from its old slot: only the drawing moves, like a tab's slide; the cell holds
-        // still and reports where it is laid out.
+        // Sliding from its old slot: only the drawing moves, like a tab's slide; the cell holds still and reports where it is laid out.
         let inner = self.favorite_drag.tiles.item(
             key.clone(),
             crate::reorder::draggable(tile, dragged).into_any_element(),
         );
-        // A folder or tab over its edge (all of it, for a tab) goes in beside it
-        // (`workspace/pindrop.rs`).
+        // A folder or tab over its edge (all of it, for a tab) goes in beside it (`workspace/pindrop.rs`).
         let mark = self
             .pin_target
             .mark()
@@ -487,8 +478,7 @@ impl Sidebar {
                 .is_some_and(|m| m.area == PinArea::Tiles);
         // A favorite dragged from the list: the tiles show it can go up there from the start of
         // the drag, not only once it is over them (it becomes a tile on entering one).
-        // Only one that started in the list: a tile dragged down into the list leaves the tiles
-        // just closing its gap, nothing to add there.
+        // Only one that started in the list: a tile dragged down into the list leaves the tiles just closing its gap, nothing to add there.
         let from_list = self.favorite_drag.pin_dragging
             && cx.has_active_drag()
             && self.favorite_drag.pin_from_list()
@@ -519,8 +509,7 @@ impl Sidebar {
         // A row of its own when it doesn't fit beside the last tiles.
         let own_row = !fits || free == per_row;
         // For a favorite taken from the list, a row of its own would push the list down under
-        // the pointer the moment it is taken: the tiles just wash over instead
-        // (`Workspace::list_invites_tiles`), and take it on any tile.
+        // the pointer the moment it is taken: the tiles just wash over instead (`Workspace::list_invites_tiles`), and take it on any tile.
         if from_list && own_row && !pindrop::over_tiles(cx) {
             return None;
         }
@@ -593,8 +582,7 @@ impl TileLayout {
     }
 }
 
-/// The narrowest a tile's name gets before it is cut to a few letters ("Descargas", "EVO1 (C:)",
-/// four or five CJK characters), at 100%.
+/// The narrowest a tile's name gets before it is cut to a few letters ("Descargas", "EVO1 (C:)", four or five CJK characters), at 100%.
 const TILE_NAME_MIN: f32 = 56.;
 
 /// Lays out `count` favorite tiles in a places list `list` wide: never more a row than leave each
@@ -603,8 +591,7 @@ const TILE_NAME_MIN: f32 = 56.;
 /// whose last row is fuller: six go three and three, eight four and four. Every favorite is a
 /// tile: where a folder goes (the tiles or the list below) is the user's choice, by dragging it or
 /// "Move to the list". A name too long for its tile is cut off, and the tile's tooltip shows the
-/// whole path. (Up to 0.8 such a favorite was drawn as a row instead, #174, which looked like the
-/// list but wasn't.)
+/// whole path. (Up to 0.8 such a favorite was drawn as a row instead, #174, which looked like the list but wasn't.)
 fn split_tiles(list: Pixels, count: usize) -> TileLayout {
     let min = theme::scaled_px(TILE_NAME_MIN);
     let per_row = match [4, 3]
@@ -618,8 +605,7 @@ fn split_tiles(list: Pixels, count: usize) -> TileLayout {
     TileLayout { per_row }
 }
 
-/// How full the last of the rows `count` tiles take `per_row` a row is, in twelfths (exact for
-/// three and four a row).
+/// How full the last of the rows `count` tiles take `per_row` a row is, in twelfths (exact for three and four a row).
 const fn last_row_fill(count: usize, per_row: usize) -> usize {
     match count % per_row {
         0 => 12,
@@ -650,16 +636,14 @@ mod tests {
 
     #[test]
     fn a_tile_row_cut_by_the_top_edge_is_shown_whole_or_scrolled_past() {
-        // Two rows of 56 px tiles 4 px apart (0 to 116), a view 652 px high that can start at
-        // most at 118.
+        // Two rows of 56 px tiles 4 px apart (0 to 116), a view 652 px high that can start at most at 118.
         let tiles = (0., 116.);
         let snap = |top: f32, rows: usize, here: (f32, f32)| {
             tile_snap(top, tiles, rows, 4., here, 652., 118.)
         };
         // The second row cut 18 px in: back to its start while the current row stays in view.
         assert_eq!(snap(78., 2, (500., 532.)), Some(60.));
-        // The current row would drop out at the bottom (the start in German at S:\Studio): on
-        // past the last row, no half row left at the top.
+        // The current row would drop out at the bottom (the start in German at S:\Studio): on past the last row, no half row left at the top.
         assert_eq!(snap(78., 2, (698., 730.)), Some(116.));
         // Three rows (0 to 176), the first cut: on to the second.
         let three = tile_snap(30., (0., 176.), 3, 4., (658., 690.), 652., 200.);
@@ -673,8 +657,7 @@ mod tests {
     }
 
     /// The sidebar's width caps how many tiles a row (#371): four where each still has room for a
-    /// readable name, else three, else two. Where four fit, three when that fills the last row
-    /// more.
+    /// readable name, else three, else two. Where four fit, three when that fills the last row more.
     #[test]
     fn the_width_decides_how_many_tiles_a_row() {
         let per_row = |list: f32, count: usize| split_tiles(px(list), count).per_row();

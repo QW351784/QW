@@ -4,8 +4,7 @@
 //! (`SHParseDisplayName`), and flush it so all formats were rendered at once. With thousands of
 //! files that takes seconds. Now `CF_HDROP` and `Preferred DropEffect` are put on the clipboard
 //! at once (cheap: one buffer of paths), and `Shell IDList Array` is promised and rendered only
-//! when a program asks for it (`WM_RENDERFORMAT`), so a paste into Explorer, Arke or an editor,
-//! which read `CF_HDROP`, never pays for it.
+//! when a program asks for it (`WM_RENDERFORMAT`), so a paste into Explorer, Arke or an editor, which read `CF_HDROP`, never pays for it.
 //!
 //! The clipboard owner is a hidden window on a thread of its own that keeps pumping messages for
 //! the life of the process, because Windows sends the render requests to it. Before Arke exits,
@@ -53,12 +52,10 @@ pub(super) enum Format {
     FileNameW,
 }
 
-/// The formats only promised when files are put on the clipboard: asked for later through
-/// `WM_RENDERFORMAT`.
+/// The formats only promised when files are put on the clipboard: asked for later through `WM_RENDERFORMAT`.
 const LAZY_FORMATS: [Format; 1] = [Format::IdList];
 
-/// Builds the bytes of a Shell IDList Array for these paths, asking before each one whether to go
-/// on; `None` if it was told to stop or a path can't be parsed.
+/// Builds the bytes of a Shell IDList Array for these paths, asking before each one whether to go on; `None` if it was told to stop or a path can't be parsed.
 type IdListBuilder = Rc<dyn Fn(&[PathBuf], &dyn Fn() -> bool) -> Option<Vec<u8>>>;
 
 /// What goes on the clipboard for one copy or cut, and when each part is made.
@@ -123,8 +120,7 @@ impl Payload {
         self.ids_given |= format == Format::IdList;
     }
 
-    /// What makes the ID list ahead of time: the builder and the paths; `None` when it isn't to be,
-    /// or was made.
+    /// What makes the ID list ahead of time: the builder and the paths; `None` when it isn't to be, or was made.
     fn ids_to_make(&self) -> Option<(IdListBuilder, Vec<PathBuf>)> {
         (self.ids_ahead && matches!(self.ids, Ids::NotMade))
             .then(|| (Rc::clone(&self.build_ids), self.paths.clone()))
@@ -200,8 +196,7 @@ fn format_id(format: Format) -> u32 {
 
 /// Shell IDs for the paths as a CIDA, the way Explorer's folder hands out its items: the folder
 /// plus one-level child IDs when all items share a folder, else the desktop plus full IDs. The
-/// same shape as [`super::drag::drag_data_object`] gives a drag. `None` as soon as `go_on` says no,
-/// or if a path can't be parsed.
+/// same shape as [`super::drag::drag_data_object`] gives a drag. `None` as soon as `go_on` says no, or if a path can't be parsed.
 fn ids_for_paths(paths: &[PathBuf], go_on: &dyn Fn() -> bool) -> Option<Vec<u8>> {
     if let Some(folder) = super::drag::common_parent(paths) {
         match ids_in_folder(folder, paths, go_on) {
@@ -233,8 +228,7 @@ fn ids_in_folder(
     struct Id(*mut ITEMIDLIST);
     impl Drop for Id {
         fn drop(&mut self) {
-            // SAFETY: allocated with CoTaskMemAlloc by the shell (SHParseDisplayName,
-            // ParseDisplayName); freed once.
+            // SAFETY: allocated with CoTaskMemAlloc by the shell (SHParseDisplayName, ParseDisplayName); freed once.
             unsafe { CoTaskMemFree(Some(self.0.cast_const().cast())) };
         }
     }
@@ -298,8 +292,7 @@ fn ids_by_whole_paths(paths: &[PathBuf], go_on: &dyn Fn() -> bool) -> Option<Vec
     impl Drop for Pidls {
         fn drop(&mut self) {
             for pidl in &self.0 {
-                // SAFETY: allocated with CoTaskMemAlloc (SHParseDisplayName, GetCurFolder);
-                // freed once each.
+                // SAFETY: allocated with CoTaskMemAlloc (SHParseDisplayName, GetCurFolder); freed once each.
                 unsafe { CoTaskMemFree(Some(pidl.cast_const().cast())) };
             }
         }
@@ -307,8 +300,7 @@ fn ids_by_whole_paths(paths: &[PathBuf], go_on: &dyn Fn() -> bool) -> Option<Vec
     let bytes_of = |pidl: *const ITEMIDLIST| {
         // SAFETY: pidl is a valid, zero-terminated list that stays alive (Pidls).
         let size = unsafe { ILGetSize(Some(pidl)) } as usize;
-        // SAFETY: ILGetSize gave the list's length with the terminator, and the list stays
-        // alive while the bytes are copied.
+        // SAFETY: ILGetSize gave the list's length with the terminator, and the list stays alive while the bytes are copied.
         unsafe { std::slice::from_raw_parts(pidl.cast::<u8>(), size) }.to_vec()
     };
     if paths.is_empty() {
@@ -329,8 +321,7 @@ fn ids_by_whole_paths(paths: &[PathBuf], go_on: &dyn Fn() -> bool) -> Option<Vec
         // SAFETY: the first item's PIDL is valid (Pidls owns it).
         let parent = unsafe { SHBindToParent::<IPersistFolder2>(pidls.0[0].cast_const(), None) };
         let pidl = parent
-            // SAFETY: plain call on a valid folder; the folder's copy of its own ID is
-            // CoTaskMemAlloc'ed and freed with the others (Pidls).
+            // SAFETY: plain call on a valid folder; the folder's copy of its own ID is CoTaskMemAlloc'ed and freed with the others (Pidls).
             .and_then(|folder| unsafe { folder.GetCurFolder() })
             .ok()?;
         pidls.0.push(pidl);
@@ -454,11 +445,9 @@ fn owner_main(ready: &flume::Sender<Option<Owner>>) {
     }));
     let mut msg = MSG::default();
     // SAFETY: the standard message loop of the thread that owns the window; msg is a valid out
-    // pointer. GetMessageW is positive until WM_QUIT (never posted) and -1 on error, which also
-    // ends it.
+    // pointer. GetMessageW is positive until WM_QUIT (never posted) and -1 on error, which also ends it.
     while unsafe { GetMessageW(&raw mut msg, None, 0, 0) }.0 > 0 {
-        // The result only says whether a character message was posted; nothing to do either way.
-        // SAFETY: msg came from GetMessageW.
+        // The result only says whether a character message was posted; nothing to do either way. SAFETY: msg came from GetMessageW.
         let _ = unsafe { TranslateMessage(&raw const msg) };
         // SAFETY: msg came from GetMessageW.
         unsafe { DispatchMessageW(&raw const msg) };
@@ -475,11 +464,9 @@ fn create_window() -> Option<HWND> {
         ..Default::default()
     };
     // 0 if it exists already, which is fine: the window is created either way.
-    // SAFETY: registers a window class with a window procedure of this module; the class name is
-    // a static string.
+    // SAFETY: registers a window class with a window procedure of this module; the class name is a static string.
     unsafe { RegisterClassW(&raw const class) };
-    // SAFETY: creates a message-only window of the class registered above on this thread; the
-    // strings are static.
+    // SAFETY: creates a message-only window of the class registered above on this thread; the strings are static.
     unsafe {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
@@ -528,8 +515,7 @@ fn drain(hwnd: HWND) {
         return;
     };
     // Parsing paths can dispatch messages, this one too. A request that comes in meanwhile waits for
-    // its turn in the loop below: were it done here, the copy before it would go on the clipboard
-    // after it.
+    // its turn in the loop below: were it done here, the copy before it would go on the clipboard after it.
     if DRAINING.replace(true) {
         return;
     }
@@ -550,8 +536,7 @@ fn drain(hwnd: HWND) {
     DRAINING.set(false);
 }
 
-/// Makes the ID list of the files on the clipboard if it is to be made ahead of time, while `go_on`
-/// says so. `false` when there was nothing to make.
+/// Makes the ID list of the files on the clipboard if it is to be made ahead of time, while `go_on` says so. `false` when there was nothing to make.
 fn make_ids_ahead(go_on: &dyn Fn() -> bool) -> bool {
     let Some(payload) = current() else {
         return false;
@@ -567,8 +552,7 @@ fn make_ids_ahead(go_on: &dyn Fn() -> bool) -> bool {
     true
 }
 
-/// Whether a `SetClipboardData` promise (a null handle) worked: it returns NULL by design, so
-/// only a NULL together with a nonzero last error is a failure.
+/// Whether a `SetClipboardData` promise (a null handle) worked: it returns NULL by design, so only a NULL together with a nonzero last error is a failure.
 const fn promise_failed(returned_null: bool, last_error: u32) -> Option<u32> {
     if returned_null && last_error != 0 {
         Some(last_error)
@@ -586,8 +570,7 @@ unsafe extern "system" {
 /// Promises `format` (delayed rendering): the data is asked for with `WM_RENDERFORMAT`.
 fn promise(format: u32) -> Result<(), PlatformError> {
     use windows::Win32::Foundation::{GetLastError, SetLastError, WIN32_ERROR};
-    // SAFETY: plain call; the last error is cleared first so a NULL return can be told from a
-    // failure.
+    // SAFETY: plain call; the last error is cleared first so a NULL return can be told from a failure.
     unsafe { SetLastError(WIN32_ERROR(0)) };
     // SAFETY: the clipboard is open for this window; a null handle is the promise.
     let returned = unsafe { set_clipboard_data_raw(format, std::ptr::null_mut()) };
@@ -605,8 +588,7 @@ fn promise(format: u32) -> Result<(), PlatformError> {
 /// Hands `bytes` to the clipboard (open, or inside `WM_RENDERFORMAT`) as `format`.
 fn put(format: Format, bytes: &[u8]) -> Result<(), PlatformError> {
     let mut mem = Global::new(bytes)?;
-    // SAFETY: the clipboard is open (or being rendered into); after SetClipboardData succeeds
-    // the system owns the memory, hence release.
+    // SAFETY: the clipboard is open (or being rendered into); after SetClipboardData succeeds the system owns the memory, hence release.
     unsafe { SetClipboardData(format_id(format), mem.handle()) }?;
     mem.release();
     Ok(())
@@ -628,8 +610,7 @@ fn set_on_owner(hwnd: HWND, paths: Vec<PathBuf>, cut: bool) -> Result<u32, Platf
     let shared = Rc::new(RefCell::new(payload));
     let result = (|| -> Result<(), PlatformError> {
         let _clipboard = OpenedClipboard::open(Some(hwnd))?;
-        // SAFETY: the clipboard is open for this window. Emptying it tells the previous
-        // owner (maybe this window: WM_DESTROYCLIPBOARD), so the state is set after it.
+        // SAFETY: the clipboard is open for this window. Emptying it tells the previous owner (maybe this window: WM_DESTROYCLIPBOARD), so the state is set after it.
         unsafe { EmptyClipboard() }?;
         STATE.with(|s| *s.borrow_mut() = Some(Rc::clone(&shared)));
         for (format, bytes) in &immediate {
@@ -664,8 +645,7 @@ fn on_render_format(cf: u32) {
         {
             match put(format, &bytes) {
                 Ok(()) => payload.given(format),
-                // The program that asked gets nothing; there is no one to report to inside its
-                // paste.
+                // The program that asked gets nothing; there is no one to report to inside its paste.
                 Err(err) => {
                     log::warn!("clipboard: rendering {format:?} on request failed: {err}");
                 }
@@ -674,8 +654,7 @@ fn on_render_format(cf: u32) {
     }
 }
 
-/// Renders the promised formats nobody asked for, while this window still owns the clipboard
-/// (`WM_RENDERALLFORMATS`, or before exit).
+/// Renders the promised formats nobody asked for, while this window still owns the clipboard (`WM_RENDERALLFORMATS`, or before exit).
 fn render_pending(hwnd: HWND) {
     let Some(payload) = current() else {
         return;
@@ -696,8 +675,7 @@ fn render_pending(hwnd: HWND) {
     }
     for format in pending {
         if let Some(bytes) = payload.render(format) {
-            // Rendering before the owner goes away has no caller to report to; the format is
-            // just missing from the clipboard afterwards.
+            // Rendering before the owner goes away has no caller to report to; the format is just missing from the clipboard afterwards.
             match put(format, &bytes) {
                 Ok(()) => payload.given(format),
                 Err(err) => {
@@ -708,8 +686,7 @@ fn render_pending(hwnd: HWND) {
     }
 }
 
-/// Puts the files on the clipboard: paths and drop effect now, shell IDs when asked for.
-/// Background thread.
+/// Puts the files on the clipboard: paths and drop effect now, shell IDs when asked for. Background thread.
 pub(super) fn set(files: &ClipboardFiles) -> Result<u32, PlatformError> {
     let owner = owner().ok_or(PlatformError::ClipboardBusy)?;
     let (reply, answer) = flume::bounded(1);
@@ -725,8 +702,7 @@ pub(super) fn set(files: &ClipboardFiles) -> Result<u32, PlatformError> {
 }
 
 /// Runs `job` on the owner thread, which pumps messages for the life of the process, and waits
-/// for its answer, `wait` at most. `start`: start the thread if it isn't running yet (else this
-/// fails). Background thread.
+/// for its answer, `wait` at most. `start`: start the thread if it isn't running yet (else this fails). Background thread.
 pub fn on_owner<T: Send + 'static>(
     start: bool,
     wait: Duration,
@@ -782,8 +758,7 @@ mod tests {
         (Payload::new(paths(), false, ahead, build), calls)
     }
 
-    /// A server's files too: parsing those takes longest, and a paste meanwhile would get what was
-    /// on the clipboard before.
+    /// A server's files too: parsing those takes longest, and a paste meanwhile would get what was on the clipboard before.
     #[test]
     fn paths_and_effect_go_on_at_once_and_ids_are_promised() {
         for ahead in [false, true] {
@@ -842,8 +817,7 @@ mod tests {
         assert!(!DRAINING.get(), "the next message is worked on again");
     }
 
-    /// A server's files get their IDs made ahead of time once they are on the clipboard; another
-    /// request stops that, and it is done again after it.
+    /// A server's files get their IDs made ahead of time once they are on the clipboard; another request stops that, and it is done again after it.
     #[test]
     fn ids_ahead_of_time_give_way_to_a_request() {
         let own = |payload: Payload| {
@@ -968,8 +942,7 @@ mod tests {
         let id = |ix: usize| cida[word(4 + 4 * ix)..].as_ptr().cast::<ITEMIDLIST>();
         (1..=word(0))
             .map(|ix| {
-                // SAFETY: both are whole, zero-terminated lists inside `cida`; the result is a new
-                // list, freed below.
+                // SAFETY: both are whole, zero-terminated lists inside `cida`; the result is a new list, freed below.
                 let full = unsafe { ILCombine(Some(id(0)), Some(id(ix))) };
                 let mut buf = vec![0u16; 32_768];
                 // SAFETY: full is a valid absolute list; buf is writable for its whole length.
@@ -984,8 +957,7 @@ mod tests {
     }
 
     /// Items of one folder get their IDs by name in it: the folder and the items they stand for
-    /// are those of each whole path parsed (the bytes may differ: the shell may reach the folder
-    /// another way, through the user's folder say).
+    /// are those of each whole path parsed (the bytes may differ: the shell may reach the folder another way, through the user's folder say).
     #[test]
     fn ids_by_name_in_the_folder_are_those_of_the_whole_paths() {
         let tmp = crate::windows::long_tempdir("arke-lazy-ids-");
@@ -1010,8 +982,7 @@ mod tests {
 
     /// Arke's own paste reads the files it put on the clipboard without opening it: a program
     /// asking for the promised ID list holds the clipboard open until it is rendered, and with
-    /// 20,000 files a paste meanwhile failed as busy (12-18). Once something else is put there,
-    /// the clipboard is read again.
+    /// 20,000 files a paste meanwhile failed as busy (12-18). Once something else is put there, the clipboard is read again.
     #[test]
     #[ignore = "uses the system clipboard: run by hand"]
     fn own_files_are_read_while_another_program_holds_the_clipboard() {

@@ -7,12 +7,10 @@
 //! noise layer; the frame does the same here. It is drawn from a tile of the frame's color where
 //! a quarter of the pixels are a little lighter and a quarter a little darker, by about one
 //! level once on screen, so the steps dissolve into a grain too fine to see. The average color
-//! is the frame's, and its opacity is the frame's own, so the material shows through as much as
-//! before.
+//! is the frame's, and its opacity is the frame's own, so the material shows through as much as before.
 //!
 //! The tile is made once per frame color (a theme, tint or material change) and drawn at one
-//! texel per device pixel, a few sprites for the whole window. An opaque frame (Solid) shows
-//! nothing behind it and keeps its plain fill.
+//! texel per device pixel, a few sprites for the whole window. An opaque frame (Solid) shows nothing behind it and keeps its plain fill.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -24,8 +22,7 @@ use gpui::{
 
 use crate::theme;
 
-/// Side of the tile in device pixels. Large enough that a 4K window takes only a few dozen
-/// sprites, small enough to sit in one atlas texture (1 MB).
+/// Side of the tile in device pixels. Large enough that a 4K window takes only a few dozen sprites, small enough to sit in one atlas texture (1 MB).
 const TILE: u32 = 512;
 
 thread_local! {
@@ -53,8 +50,7 @@ pub(super) fn frame_layer() -> Option<AnyElement> {
     )
 }
 
-/// Covers `bounds` with the tile, from its top left corner; the plain color if the tile can't be
-/// drawn.
+/// Covers `bounds` with the tile, from its top left corner; the plain color if the tile can't be drawn.
 fn paint(bounds: Bounds<Pixels>, color: Rgba, window: &mut Window, cx: &mut App) {
     let Some(tile) = tile_for(color, cx) else {
         window.paint_quad(gpui::fill(bounds, color));
@@ -80,8 +76,7 @@ fn paint(bounds: Bounds<Pixels>, color: Rgba, window: &mut Window, cx: &mut App)
     }
 }
 
-/// The tile for `color`, made now if the last one was for another color (whose texture every
-/// window lets go once this frame is drawn).
+/// The tile for `color`, made now if the last one was for another color (whose texture every window lets go once this frame is drawn).
 fn tile_for(color: Rgba, cx: &mut App) -> Option<Arc<RenderImage>> {
     let key = pack(color);
     TILE_CACHE.with_borrow_mut(|cache| {
@@ -141,8 +136,7 @@ fn grain_step(opacity: f32) -> i16 {
     (1. / opacity.max(0.2)).round().clamp(1., 3.) as i16
 }
 
-/// A hash of the pixel's place (lowbias32): white noise without a pattern the eye could find, the
-/// same every time the tile is made.
+/// A hash of the pixel's place (lowbias32): white noise without a pattern the eye could find, the same every time the tile is made.
 const fn noise(x: u32, y: u32) -> u32 {
     let mut h = x.wrapping_mul(0x9e37_79b9) ^ y.wrapping_mul(0x85eb_ca6b);
     h ^= h >> 16;
@@ -157,8 +151,7 @@ const fn noise(x: u32, y: u32) -> u32 {
 mod tests {
     use super::*;
 
-    /// The grain keeps the frame's color on average and its opacity everywhere, and moves a
-    /// quarter of the pixels each way.
+    /// The grain keeps the frame's color on average and its opacity everywhere, and moves a quarter of the pixels each way.
     #[test]
     fn the_grain_averages_to_the_frame() {
         let color = Rgba {
@@ -190,8 +183,7 @@ mod tests {
         }
     }
 
-    /// One level on the screen: a step of two at the dark frame's 60%, three at the light one's
-    /// 35%, one for a nearly opaque layer.
+    /// One level on the screen: a step of two at the dark frame's 60%, three at the light one's 35%, one for a nearly opaque layer.
     #[test]
     fn the_step_is_about_one_level_on_screen() {
         assert_eq!(grain_step(0.6), 2);

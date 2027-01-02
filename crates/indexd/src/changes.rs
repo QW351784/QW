@@ -1,8 +1,6 @@
-//! Journal records to paths. A record only carries the parent folder's FRN and a name, so the
-//! parent's current path has to be looked up.
+//! Journal records to paths. A record only carries the parent folder's FRN and a name, so the parent's current path has to be looked up.
 //!
-//! Also filters out other people's data: changes inside other users' profiles
-//! (`C:\Users\<other>`) are not sent.
+//! Also filters out other people's data: changes inside other users' profiles (`C:\Users\<other>`) are not sent.
 
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
@@ -19,8 +17,7 @@ pub(crate) trait Resolve {
     /// Folder `frn` was deleted. NTFS only deletes empty folders, so nothing looked up below it
     /// is affected, and its FRN won't come back (FRNs carry a sequence number).
     fn forget_deleted(&mut self, frn: u128);
-    /// Folder `frn` was renamed or moved away from `old`, so lookups at or below `old` may be
-    /// stale. `None` when its old path isn't known: any lookup may be.
+    /// Folder `frn` was renamed or moved away from `old`, so lookups at or below `old` may be stale. `None` when its old path isn't known: any lookup may be.
     fn forget_moved(&mut self, frn: u128, old: Option<&Path>);
 }
 
@@ -66,8 +63,7 @@ impl<F: FnMut(u128) -> Option<PathBuf>> Resolve for Cached<F> {
             return;
         };
         self.cache.remove(&frn);
-        // Failed lookups go too, as the full clear did: they are rare, and keeping one that a
-        // rename made wrong would drop that folder's changes.
+        // Failed lookups go too, as the full clear did: they are rare, and keeping one that a rename made wrong would drop that folder's changes.
         self.cache
             .retain(|_, path| path.as_ref().is_some_and(|p| !p.starts_with(old)));
     }
@@ -166,8 +162,7 @@ pub(crate) fn to_changes(
 }
 
 /// Whether `path` is inside a folder the listing doesn't go into
-/// ([`arke_core::index::is_skipped_dir`]: the recycle bin, restore data and such); such a folder
-/// itself is listed, so a change to it is sent.
+/// ([`arke_core::index::is_skipped_dir`]: the recycle bin, restore data and such); such a folder itself is listed, so a change to it is sent.
 fn inside_skipped(path: &Path) -> bool {
     let mut parts = path.components();
     parts.next_back();
@@ -311,8 +306,7 @@ mod tests {
         resolve.forget_moved(3, None);
         resolve.dir_path(3);
         drop(resolve);
-        // 3 (C:\ab) only shares a string prefix with C:\a and stays cached; 9 failed and is
-        // tried again after a rename; an unknown old path forgets everything.
+        // 3 (C:\ab) only shares a string prefix with C:\a and stays cached; 9 failed and is tried again after a rename; an unknown old path forgets everything.
         assert_eq!(lookups, [1, 2, 3, 4, 9, 1, 2, 4, 9, 3]);
     }
 
@@ -346,8 +340,7 @@ mod tests {
         );
     }
 
-    /// Not knowing where profiles live, only the user's own one is told about; not knowing the
-    /// user either, nothing.
+    /// Not knowing where profiles live, only the user's own one is told about; not knowing the user either, nothing.
     #[test]
     fn without_the_profiles_folder_only_ones_own_profile_is_shown() {
         let mine_only = Privacy {
@@ -367,8 +360,7 @@ mod tests {
         assert!(!nobody.allows(Path::new(r"C:\Windows\notepad.exe")));
     }
 
-    /// Nothing inside the folders the listing skips is sent, whoever's it is; the folders
-    /// themselves are.
+    /// Nothing inside the folders the listing skips is sent, whoever's it is; the folders themselves are.
     #[test]
     fn changes_inside_skipped_folders_are_not_sent() {
         let dirs: HashMap<u128, PathBuf> = [
@@ -394,8 +386,7 @@ mod tests {
         );
     }
 
-    /// Another spelling of a profile (letter case, `/`, `\\?\`) is still that profile, and a
-    /// folder that only shares the start of its name is not.
+    /// Another spelling of a profile (letter case, `/`, `\\?\`) is still that profile, and a folder that only shares the start of its name is not.
     #[cfg(windows)]
     #[test]
     fn hides_other_profiles_however_they_are_spelled() {

@@ -24,8 +24,7 @@ fn builds_from_a_listing_with_the_same_rules_and_walks_the_rest() {
             ..listed(3, "link", DIR | 0x400, 0) // 6
         },
         listed(3, "OneDrive-placeholder", DIR | 0x0040_0000, 0), // 7: cloud, entered (#827)
-        // proj's children span several batches (3 per batch): recognizing target as a build
-        // folder needs Cargo.toml.
+        // proj's children span several batches (3 per batch): recognizing target as a build folder needs Cargo.toml.
         listed(5, "src", DIR, 0),              // 8
         listed(5, "target", DIR, 0),           // 9
         listed(5, "README.md", 0x20, 10),      // 10
@@ -86,8 +85,7 @@ fn builds_from_a_listing_with_the_same_rules_and_walks_the_rest() {
     // System+hidden files are still marked hidden.
     assert!(find(&index, "pagefile", 1, false).is_empty());
 
-    // Failure midway: partial additions removed and the root is walked instead (nothing to
-    // walk for C:\ here, so only the root remains).
+    // Failure midway: partial additions removed and the root is walked instead (nothing to walk for C:\ here, so only the root remains).
     let j = journal;
     let index = build(&move |root, sink| {
         let mut n = 0;
@@ -211,8 +209,7 @@ fn dir_at(name: &str, secs: u64) -> Entry {
 }
 
 /// The share used by the refresh tests. `later`: a file added to `changed` and to
-/// `parent\deep` (their times move; `parent`'s own time doesn't), and a file in `same` grown
-/// in place, which no folder time shows.
+/// `parent\deep` (their times move; `parent`'s own time doesn't), and a file in `same` grown in place, which no folder time shows.
 fn refresh_share(later: bool) -> Arc<FakeFs> {
     let share = REFRESH_SHARE;
     let fs = FakeFs::new();
@@ -251,8 +248,7 @@ fn refresh_share(later: bool) -> Arc<FakeFs> {
 
 const REFRESH_SHARE: &str = r"\\nas\s";
 
-/// Builds (or with `old`, refreshes) through `fs`: the index, the folders listed (sorted)
-/// and the progress.
+/// Builds (or with `old`, refreshes) through `fs`: the index, the folders listed (sorted) and the progress.
 fn walk_recorded(
     fs: &Listings,
     old: Option<(&Index, &[PathBuf])>,
@@ -284,8 +280,7 @@ fn at(rel: &str) -> String {
 }
 
 /// A rewalk lists again only what may have changed: every folder with subfolders, folders
-/// whose time changed, and empty ones (a folder that couldn't be listed looks empty). A
-/// bottom-level folder with the same time keeps what the last walk found.
+/// whose time changed, and empty ones (a folder that couldn't be listed looks empty). A bottom-level folder with the same time keeps what the last walk found.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn refresh_lists_only_folders_that_may_have_changed() {
@@ -314,8 +309,7 @@ fn refresh_lists_only_folders_that_may_have_changed() {
 
 /// A folder whose listing broke off partway isn't trusted to be skipped next time; neither
 /// are folders changes were seen in, folders that are reparse points (DFS links, which may
-/// never change their time) or folders changed close to the last walk (the server's clock
-/// may be off).
+/// never change their time) or folders changed close to the last walk (the server's clock may be off).
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn refresh_lists_again_what_it_cannot_trust() {
@@ -366,8 +360,7 @@ fn refresh_lists_again_what_it_cannot_trust() {
 }
 
 /// A folder that can't be listed during a refresh keeps what the last walk found below it;
-/// a root that can't be listed (the share is offline) is reported, so the caller keeps the
-/// index it has.
+/// a root that can't be listed (the share is offline) is reported, so the caller keeps the index it has.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn refresh_keeps_what_it_cannot_list() {
@@ -384,8 +377,7 @@ fn refresh_keeps_what_it_cannot_list() {
     assert!(Index::roots_failed(&progress));
 }
 
-/// While a first build runs, a copy of it is published only once it has grown by a quarter,
-/// so copies don't pile up.
+/// While a first build runs, a copy of it is published only once it has grown by a quarter, so copies don't pile up.
 #[test]
 fn partial_copies_wait_for_the_walk_to_grow() {
     let progress = BuildProgress::default();
@@ -414,8 +406,7 @@ fn partial_copies_wait_for_the_walk_to_grow() {
 
 /// A cloud placeholder file is marked in the index (the pruned bit, which otherwise only
 /// folders carry) and stays marked through a save and load, a refresh (a folder taken over and
-/// one listed again) and a merge of changes; a change seen since says what it is now, also
-/// through a saved overlay.
+/// one listed again) and a merge of changes; a change seen since says what it is now, also through a saved overlay.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn cloud_placeholders_survive_save_refresh_and_merge() {
@@ -513,8 +504,7 @@ fn cloud_placeholders_survive_save_refresh_and_merge() {
 /// OneDrive and Dropbox folders are cloud placeholders. Built from the MFT listing, which
 /// fetches nothing from the cloud, the index goes into them and finds what is in them by name,
 /// online-only files included; a walk still doesn't go into them. One the listing has nothing in
-/// (an older service, or a folder the cloud hasn't filled in yet) stays a folder the index has
-/// no contents for, so what needs them walks it as before (#827).
+/// (an older service, or a folder the cloud hasn't filled in yet) stays a folder the index has no contents for, so what needs them walks it as before (#827).
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn listing_goes_into_cloud_placeholder_folders() {
@@ -613,8 +603,7 @@ fn listing_goes_into_cloud_placeholder_folders() {
 
 /// A single snapshot can show up outside the snapshot folder (a link on the server, which a
 /// share shows as a plain folder, or Windows previous versions), and ZFS and snapper keep
-/// theirs in folders of their own: none of them are entered. Folders that only look a bit like
-/// one still are.
+/// theirs in folders of their own: none of them are entered. Folders that only look a bit like one still are.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn snapshots_are_skipped_wherever_they_appear() {
@@ -686,8 +675,7 @@ fn previous_versions_are_told_by_their_gmt_folder() {
     }
 }
 
-/// With a limit, the walk stops entering folders once the index is that big, so a huge share
-/// can't keep growing the index for hours.
+/// With a limit, the walk stops entering folders once the index is that big, so a huge share can't keep growing the index for hours.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn stops_walking_at_the_item_limit() {
@@ -918,8 +906,7 @@ fn hard_disks_get_one_lane_and_one_thread_each() {
     assert_eq!(lane_threads(2, 1), 1);
 }
 
-/// Records the folders listed under the roots on one disk, in order, and the most of them listed
-/// at once.
+/// Records the folders listed under the roots on one disk, in order, and the most of them listed at once.
 struct OneDisk {
     fs: Arc<FakeFs>,
     /// The roots on the disk.

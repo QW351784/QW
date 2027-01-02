@@ -4,8 +4,7 @@
 //!
 //! Ported from RustyFiles `rf-app/src/recycle_text.rs` (MIT). QW keeps the wording in [`Words`]
 //! with English and Chinese tables instead of the app's translation catalog; dialogs, status
-//! cards and Win32 calls stay in the app. [`EmptyReport`] is the pure result of emptying the
-//! bin that the status line describes.
+//! cards and Win32 calls stay in the app. [`EmptyReport`] is the pure result of emptying the bin that the status line describes.
 
 #![forbid(unsafe_code)]
 
@@ -189,8 +188,7 @@ pub fn delete_message(facts: DeleteFacts, name: Option<&str>, w: Words) -> Strin
     s
 }
 
-/// What the bin view's status line says after a deletion, and whether it is a problem (shown as
-/// one).
+/// What the bin view's status line says after a deletion, and whether it is a problem (shown as one).
 #[must_use]
 pub fn delete_status(r: &DeleteReport, w: Words) -> (String, bool) {
     if r.requested == 0 && r.error.is_none() {
@@ -220,8 +218,7 @@ pub fn delete_status(r: &DeleteReport, w: Words) -> (String, bool) {
     (s, !r.all_done())
 }
 
-/// What the bin view's status line says after emptying the Recycle Bin (`None` when emptied
-/// cleanly).
+/// What the bin view's status line says after emptying the Recycle Bin (`None` when emptied cleanly).
 #[must_use]
 pub fn empty_status(r: &EmptyReport, w: Words) -> Option<(String, bool)> {
     if r.all_done() {

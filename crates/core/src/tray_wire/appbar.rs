@@ -188,8 +188,7 @@ pub struct AppBarRequest {
 }
 
 impl AppBarRequest {
-    /// Parses a `dwData = 0` block. Needs at least [`VISTA_MIN_LEN`] bytes; a block of [`V3_LEN`] or more is read as V3, a shorter one
-    /// as Vista.
+    /// Parses a `dwData = 0` block. Needs at least [`VISTA_MIN_LEN`] bytes; a block of [`V3_LEN`] or more is read as V3, a shorter one as Vista.
     pub fn parse(b: &[u8]) -> Result<Self, WireError> {
         if b.len() < VISTA_MIN_LEN {
             return Err(WireError::Truncated {

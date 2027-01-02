@@ -1,7 +1,6 @@
 //! What the app keeps in step from its start: settings that reach outside Arke's windows
 //! (startup and Start menu shortcuts, taskbar pins, the jump list, File Explorer's takeover,
-//! Win+E, the update route, the language), drives coming and going, folders renamed outside
-//! Arke, and file type names.
+//! Win+E, the update route, the language), drives coming and going, folders renamed outside Arke, and file type names.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -18,8 +17,7 @@ use crate::{
 
 /// Drives removed, locked or dismounted from outside Arke: watchers on them were already closed
 /// on the notification thread (`platform/src/windows/devnotify.rs`); here every window moves its tabs off the drive.
-/// A drive plugged in or pulled out also has every sidebar read its drives again. One that comes or
-/// goes without a notice is found by `drive_check.rs`.
+/// A drive plugged in or pulled out also has every sidebar read its drives again. One that comes or goes without a notice is found by `drive_check.rs`.
 pub(crate) fn follow_drive_removals(cx: &mut App, services: &Services) {
     let remotes = Arc::clone(&services.remotes);
     let shell = Arc::clone(&services.shell);
@@ -54,8 +52,7 @@ pub(crate) fn follow_drive_removals(cx: &mut App, services: &Services) {
 
 /// A drive came or went: what lists drives, or keeps something for each, reads them again.
 pub(crate) fn drives_changed(cx: &mut App) {
-    // Unix: thumbnails go by mount point, read again. Windows: by drive letter, each asked again
-    // (#1380).
+    // Unix: thumbnails go by mount point, read again. Windows: by drive letter, each asked again (#1380).
     #[cfg(not(windows))]
     media::MediaStore::mounts_changed(cx);
     #[cfg(windows)]
@@ -67,8 +64,7 @@ pub(crate) fn drives_changed(cx: &mut App) {
 }
 
 /// "Start at Windows sign-in": when on, put a shortcut in the Startup folder pointing at the
-/// current exe (rewritten every launch so it follows a moved exe); when off, delete it. Runs in the
-/// background, no registry.
+/// current exe (rewritten every launch so it follows a moved exe); when off, delete it. Runs in the background, no registry.
 pub(crate) fn follow_autostart_setting(
     store: &gpui::Entity<settings::SettingsStore>,
     services: &Services,
@@ -108,8 +104,7 @@ pub(crate) fn follow_autostart_setting(
 }
 
 /// "Add to the Start menu": when on, write the Start menu shortcut at every start (so it follows a
-/// moved exe) and whenever it is turned on; when turned off, delete it. Background thread, no
-/// registry.
+/// moved exe) and whenever it is turned on; when turned off, delete it. Background thread, no registry.
 pub(crate) fn follow_start_menu_setting(
     store: &gpui::Entity<settings::SettingsStore>,
     services: &Services,
@@ -206,8 +201,7 @@ pub(crate) fn follow_pin_identity(
 }
 
 /// "Open folders in Arke": while the setting is on (and Arke stays in the background), watch for new
-/// File Explorer windows and show their folders here instead (`platform/src/windows/takeover.rs`). Turning the
-/// setting off stops the watcher at once.
+/// File Explorer windows and show their folders here instead (`platform/src/windows/takeover.rs`). Turning the setting off stops the watcher at once.
 pub(crate) fn follow_takeover_setting(
     store: &gpui::Entity<settings::SettingsStore>,
     services: &Services,
@@ -269,11 +263,9 @@ pub(crate) fn follow_win_e_hook(
     let services = services.clone();
     cx.spawn(async move |cx| {
         while rx.recv_async().await.is_ok() {
-            // Logged here rather than in the hook, which must answer Windows at once. Only this
-            // key is ever logged.
+            // Logged here rather than in the hook, which must answer Windows at once. Only this key is ever logged.
             note_open_by("Win+E hook", "took Win+E");
-            // Like starting Arke: where Settings › "New windows open to" says, last tabs
-            // included (#73); in single window mode, a tab there.
+            // Like starting Arke: where Settings › "New windows open to" says, last tabs included (#73); in single window mode, a tab there.
             cx.update(|cx| open_fresh(cx, &services, Instant::now()));
         }
     })
@@ -291,8 +283,7 @@ pub(crate) fn follow_win_e_hook(
             }
             let s = &store.settings;
             let on = s.open_folders_in_arke && s.win_e_opens_arke && s.keep_running;
-            // The platform logs a File Explorer at Home or This PC with no hook running only
-            // while Win+E is to open Arke.
+            // The platform logs a File Explorer at Home or This PC with no hook running only while Win+E is to open Arke.
             platform::takeover::set_key_wanted(on);
             let wanted = on && direct_launch.get() == Some(true);
             let mut hook = hook.borrow_mut();
@@ -404,8 +395,7 @@ pub(crate) fn follow_menu_learning(store: &gpui::Entity<settings::SettingsStore>
         .detach();
 }
 
-/// "Language" setting: switch when loaded or changed and redraw all windows (input placeholders
-/// update in new tabs only).
+/// "Language" setting: switch when loaded or changed and redraw all windows (input placeholders update in new tabs only).
 /// Updates go through the download route in Settings (`update_route.rs`).
 pub(crate) fn follow_update_route(store: &gpui::Entity<settings::SettingsStore>, cx: &mut App) {
     let apply = |store: &settings::SettingsStore| {
@@ -433,8 +423,7 @@ pub(crate) fn follow_language_setting(store: &gpui::Entity<settings::SettingsSto
     apply_language(&store.read(cx).settings.language.locale(), cx);
 }
 
-/// Starts looking up Windows' names for file types (all of them, when Arke speaks Windows' language); windows
-/// repaint (and re-sort by type) when names arrive.
+/// Starts looking up Windows' names for file types (all of them, when Arke speaks Windows' language); windows repaint (and re-sort by type) when names arrive.
 pub(crate) fn start_type_names(cx: &mut App) {
     let (tx, rx) = flume::bounded::<()>(1);
     let notify = tx.clone();
@@ -460,8 +449,7 @@ pub(crate) fn start_type_names(cx: &mut App) {
 /// Switches strings and the text locale to `locale`, repainting if either changed.
 fn apply_language(locale: &str, cx: &mut App) {
     // Text is laid out in the UI language's locale, so DirectWrite falls back to fonts of that
-    // language: Simplified text gets Simplified glyphs on a Traditional system and vice versa
-    // (see `platform::sys::text_locale`).
+    // language: Simplified text gets Simplified glyphs on a Traditional system and vice versa (see `platform::sys::text_locale`).
     let text_locale = platform::sys::text_locale(locale, &platform::sys::user_locale_name());
     let mut changed = cx.text_system().set_locale(text_locale);
     if changed {

@@ -1,5 +1,4 @@
-//! The window's look: light or dark, accent, tint, material and the other appearance settings,
-//! applied from settings and the system.
+//! The window's look: light or dark, accent, tint, material and the other appearance settings, applied from settings and the system.
 
 use gpui::{App, Context, Window, WindowAppearance};
 

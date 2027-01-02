@@ -1,5 +1,4 @@
-//! A check box with its label, as in the network dialog ("Remember") and the report and uninstall
-//! pages.
+//! A check box with its label, as in the network dialog ("Remember") and the report and uninstall pages.
 
 use gpui::{
     AnyElement, App, Div, ElementId, Role, SharedString, Stateful, StyleRefinement, Toggled,
@@ -39,8 +38,7 @@ impl From<bool> for CheckState {
 /// (a wash, or the accent's hover and pressed fills), and one that can't be used turns gray.
 ///
 /// Screen readers read it as a check box named `label`, with its state. Children given with
-/// `.child(...)` are drawn after the box in place of the label's text (a folder's icon, name and
-/// path); `label` is still its name.
+/// `.child(...)` are drawn after the box in place of the label's text (a folder's icon, name and path); `label` is still its name.
 #[derive(IntoElement)]
 #[must_use]
 pub struct Checkbox {
@@ -55,8 +53,7 @@ pub struct Checkbox {
 }
 
 impl Checkbox {
-    /// A check box named `label`, `state` now (a `bool` or a [`CheckState`]). `id` is also the
-    /// debug selector tests find it by.
+    /// A check box named `label`, `state` now (a `bool` or a [`CheckState`]). `id` is also the debug selector tests find it by.
     pub fn new(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
@@ -74,18 +71,6 @@ impl Checkbox {
         }
     }
 
-    /// Grey and inert: no click, not a Tab stop, and read as unavailable.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// A stop of the page's Tab order ([`crate::keynav`]): Space and Enter toggle it.
-    pub fn key_stop(mut self) -> Self {
-        self.key_stop = true;
-        self
-    }
-
     /// What a click (or Space and Enter on a [`Self::key_stop`]) runs, with the state asked for:
     /// checked unless it is checked now (a mixed box asks to be checked).
     pub fn on_toggle(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
@@ -95,8 +80,7 @@ impl Checkbox {
 }
 
 /// The box itself, following the pointer on the check box (its `group`) while it can be used.
-/// One that can't is gray rather than faded: under Mica a faded accent lets the desktop show
-/// through.
+/// One that can't is gray rather than faded: under Mica a faded accent lets the desktop show through.
 fn check_box(state: CheckState, group: Option<SharedString>) -> Stateful<Div> {
     let enabled = group.is_some();
     let filled = state != CheckState::Unchecked;
@@ -160,11 +144,7 @@ fn check_box(state: CheckState, group: Option<SharedString>) -> Stateful<Div> {
         })
 }
 
-impl Styled for Checkbox {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Checkbox);
 
 impl ParentElement for Checkbox {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
@@ -283,3 +263,6 @@ mod tests {
         assert!(aria.contains("\"toggled\": \"Mixed\""), "{aria}");
     }
 }
+
+disabled_method!(Checkbox);
+key_stop_method!(Checkbox);

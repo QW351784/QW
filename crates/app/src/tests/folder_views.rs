@@ -47,8 +47,7 @@ fn two_folders() -> Arc<FakeFs> {
     fs
 }
 
-/// Change the view in A, go to B (defaults), come back to A (remembered), forward to B again
-/// (still defaults: leaving A recorded nothing for B).
+/// Change the view in A, go to B (defaults), come back to A (remembered), forward to B again (still defaults: leaving A recorded nothing for B).
 #[gpui::test]
 fn view_and_sort_are_remembered_per_folder(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx, two_folders(), Arc::default(), r"C:\a");
@@ -155,8 +154,7 @@ fn setting_off_keeps_views_per_tab(cx: &mut TestAppContext) {
     assert_eq!(remembered(cx, r"C:\b"), None, "nothing recorded");
     assert_eq!(remembered_count(cx), 1);
 
-    // Defaults: a tab changed by hand keeps its sort; the view it never changed from the
-    // default (Details) follows.
+    // Defaults: a tab changed by hand keeps its sort; the view it never changed from the default (Details) follows.
     change_settings(cx, |s| {
         s.default_view = ViewMode::Columns;
         s.sort_by = crate::settings::SortBy::Modified;
@@ -201,8 +199,7 @@ fn defaults_reach_folders_without_a_remembered_view(cx: &mut TestAppContext) {
 }
 
 /// #477: the default view can be icons at one of the four named sizes. The size reaches folders
-/// without a remembered view (open now or opened later); a size picked by hand is remembered and
-/// later defaults leave it.
+/// without a remembered view (open now or opened later); a size picked by hand is remembered and later defaults leave it.
 #[gpui::test]
 fn the_default_icon_size_reaches_folders_without_a_remembered_view(cx: &mut TestAppContext) {
     use crate::explorer::IconSize;
@@ -241,8 +238,7 @@ fn the_default_icon_size_reaches_folders_without_a_remembered_view(cx: &mut Test
 }
 
 /// #1287, #1737: a new default size reaches a folder shown in icons for its pictures (#916),
-/// which has no size of its own; with the memory off, pictures sized by hand on the photo wall keep
-/// their size, as icons sized by hand do.
+/// which has no size of its own; with the memory off, pictures sized by hand on the photo wall keep their size, as icons sized by hand do.
 #[gpui::test]
 fn the_default_size_reaches_picture_folders_and_leaves_sizes_picked(cx: &mut TestAppContext) {
     use crate::explorer::IconSize;
@@ -332,8 +328,7 @@ fn a_folder_remembered_without_a_size_shows_pictures_at_the_default_size(cx: &mu
     );
 }
 
-/// "Reset folder views": everything is forgotten and a tab showing a remembered view goes back to
-/// the defaults right away.
+/// "Reset folder views": everything is forgotten and a tab showing a remembered view goes back to the defaults right away.
 #[gpui::test]
 fn reset_forgets_every_folder(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx, two_folders(), Arc::default(), r"C:\a");
@@ -459,8 +454,7 @@ fn search_results_record_nothing(cx: &mut TestAppContext) {
     assert_eq!(remembered_count(cx), 0);
 }
 
-/// A view picked while the folder is still opening belongs to that folder; a folder that fails to
-/// open leaves the tab showing the previous folder its own way.
+/// A view picked while the folder is still opening belongs to that folder; a folder that fails to open leaves the tab showing the previous folder its own way.
 #[gpui::test]
 fn picks_while_opening_and_failed_opens(cx: &mut TestAppContext) {
     let fs = two_folders();
@@ -505,8 +499,7 @@ fn picks_while_opening_and_failed_opens(cx: &mut TestAppContext) {
 /// Saved to `folder_views.json` in the background and read back at the next start.
 #[gpui::test]
 fn remembered_views_survive_a_restart(cx: &mut TestAppContext) {
-    // The "restart" below puts a new list in the same window: the old one, with the keyboard,
-    // is simply gone, which a real restart never shows.
+    // The "restart" below puts a new list in the same window: the old one, with the keyboard, is simply gone, which a real restart never shows.
     crate::workspace::allow_focus_loss();
     let tmp_dir = tempfile::tempdir().unwrap();
     let file = tmp_dir.path().join("folder_views.json");
@@ -681,8 +674,7 @@ fn folders_inside_take_the_view_of_the_folder_above(cx: &mut TestAppContext) {
 }
 
 /// #916: a folder that is mostly pictures and videos opens in Icons when nothing of its own is
-/// remembered there, decided from its listing and recorded nowhere. A view picked there wins, and
-/// other folders keep the defaults.
+/// remembered there, decided from its listing and recorded nowhere. A view picked there wins, and other folders keep the defaults.
 #[gpui::test]
 fn picture_folders_open_in_icons(cx: &mut TestAppContext) {
     let pictures: Vec<Entry> = (0..6)

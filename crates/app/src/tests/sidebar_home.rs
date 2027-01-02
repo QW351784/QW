@@ -55,8 +55,7 @@ fn pin_folders_favorites_and_expand_the_tree(cx: &mut TestAppContext) {
     );
 
     // Tree: expanding b lists subfolders (no files) in the background, in case-insensitive natural
-    // order. Folders without subfolders are detected up front (no expand chevron).
-    // Pinned to the list, b's row has a chevron to click.
+    // order. Folders without subfolders are detected up front (no expand chevron). Pinned to the list, b's row has a chevron to click.
     let pin = b.clone();
     cx.update(|_, cx| {
         crate::settings::SettingsStore::global(cx)
@@ -142,8 +141,7 @@ fn home_lists_the_ten_most_recent_files(cx: &mut TestAppContext) {
     assert_eq!(listed[9], "file9.txt");
 }
 
-/// Home's recent files are named as the list names them: without their extension while extensions
-/// are hidden, and a shortcut without its own always.
+/// Home's recent files are named as the list names them: without their extension while extensions are hidden, and a shortcut without its own always.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn home_names_recent_files_as_the_list_does(cx: &mut TestAppContext) {
@@ -209,8 +207,7 @@ fn a_drive_plugged_in_shows_in_the_sidebar(cx: &mut TestAppContext) {
 }
 
 /// #1713: Home's drives list the phones too, after the drives as This PC does, and a phone
-/// plugged in or pulled out while Home is open comes and goes with the same reload the sidebar
-/// takes (no polling).
+/// plugged in or pulled out while Home is open comes and goes with the same reload the sidebar takes (no polling).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn home_lists_phones_with_the_drives_and_follows_them(cx: &mut TestAppContext) {
@@ -396,8 +393,7 @@ fn a_pinned_folder_without_subfolders_has_no_arrow_from_the_start(cx: &mut TestA
 }
 
 /// Discussion #1506: a folder opened from Home has nothing selected. The folder the pane had
-/// under Home (the user's, in a new window) is not one the new folder was entered from, so it
-/// isn't selected the way going up selects the folder left.
+/// under Home (the user's, in a new window) is not one the new folder was entered from, so it isn't selected the way going up selects the folder left.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_opened_from_home_selects_nothing(cx: &mut TestAppContext) {
@@ -419,8 +415,7 @@ fn a_folder_opened_from_home_selects_nothing(cx: &mut TestAppContext) {
 }
 
 /// A folder opened from Home that can't be listed (a phone that doesn't answer, a server that is
-/// away) leaves Home where it was, with the reason on it: the folder under Home was never gone
-/// to, and the history has no step for it.
+/// away) leaves Home where it was, with the reason on it: the folder under Home was never gone to, and the history has no step for it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_that_fails_to_open_from_home_leaves_home(cx: &mut TestAppContext) {

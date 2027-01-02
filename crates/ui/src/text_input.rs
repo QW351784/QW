@@ -4,12 +4,10 @@
 //! Adapted from GPUI's `examples/input.rs` (gpui-pre 0.3.11 / zed@f816e1f). Original license:
 //! Apache License 2.0, Copyright Zed Industries, Inc. Full text in `THIRD_PARTY_LICENSES.md`
 //! (under gpui-pre); `THIRD_PARTY_NOTICES.md` describes the adaptation.
-//! Changes: theme colors, Windows shortcuts, Confirm/Cancel events, APIs such as `set_text` /
-//! `select_all`.
+//! Changes: theme colors, Windows shortcuts, Confirm/Cancel events, APIs such as `set_text` / `select_all`.
 //!
 //! The key to IME is `EntityInputHandler::bounds_for_range`: it returns the on-screen position of
-//! the composition range, which the platform layer (IMM32 / TSF on Windows) uses to place the
-//! candidate window.
+//! the composition range, which the platform layer (IMM32 / TSF on Windows) uses to place the candidate window.
 
 use std::ops::Range;
 use std::sync::OnceLock;
@@ -169,16 +167,13 @@ pub struct TextInput {
     wrap_lines: Option<usize>,
     /// A wrapping box's rows as drawn last.
     last_wrap: Option<Wrapped>,
-    /// How far a wrapping box's rows are scrolled up, so the caret's row stays in view once the
-    /// text takes more rows than the box shows.
+    /// How far a wrapping box's rows are scrolled up, so the caret's row stays in view once the text takes more rows than the box shows.
     scroll_y: Pixels,
     /// The row a click (or Up and Down) put the caret on, with the caret's offset: where one row
-    /// ends the next starts, and the caret stays at the end of the row it was put on rather than
-    /// going to the start of the next.
+    /// ends the next starts, and the caret stays at the end of the row it was put on rather than going to the start of the next.
     caret_row: Option<(usize, usize)>,
     /// The offset a click put the caret at against the character after it, where right-to-left
-    /// text puts the two sides of a caret apart ([`CaretSide`]). Anything else that moves the
-    /// caret clears it, back to the side of the character before.
+    /// text puts the two sides of a caret apart ([`CaretSide`]). Anything else that moves the caret clears it, back to the side of the character before.
     caret_before_next: Option<usize>,
     is_selecting: bool,
     /// Password field: drawn as dots, copy and cut disabled
@@ -187,8 +182,7 @@ pub struct TextInput {
     key_stop: bool,
     /// Earlier states (content and selection), newest last, for Undo.
     undo: Vec<(SharedString, Range<usize>)>,
-    /// What the newest Undo step is made of and where the caret sits after it, so the next
-    /// character typed (or erased) there joins the same step.
+    /// What the newest Undo step is made of and where the caret sits after it, so the next character typed (or erased) there joins the same step.
     step: Option<(Step, usize)>,
     /// The edit under way is Backspace or Delete at the caret (set just before it).
     erasing: Option<Step>,
@@ -196,8 +190,7 @@ pub struct TextInput {
     menu: Option<EditMenu>,
     /// Closes the edit menu when the window goes to the background.
     activation: Option<gpui::Subscription>,
-    /// The most UTF-16 units the text may hold ([`Self::set_max_len`]); typing or pasting past it
-    /// keeps what fits, as a Windows edit box does.
+    /// The most UTF-16 units the text may hold ([`Self::set_max_len`]); typing or pasting past it keeps what fits, as a Windows edit box does.
     max_len: Option<usize>,
 }
 
@@ -254,8 +247,7 @@ pub enum EditCommand {
 /// ([`set_edit_labels`]) so both menus read the same; until it does, they are in English.
 static EDIT_LABELS: OnceLock<fn(EditCommand) -> SharedString> = OnceLock::new();
 
-/// Sets the text of the edit menu's rows. The first call wins: it is made once, at startup (and
-/// with the same function by each test).
+/// Sets the text of the edit menu's rows. The first call wins: it is made once, at startup (and with the same function by each test).
 pub fn set_edit_labels(label: fn(EditCommand) -> SharedString) {
     // Already set means set to the same words; nothing to do.
     let _ = EDIT_LABELS.set(label);
@@ -282,8 +274,7 @@ const MASK: &str = "•";
 impl EventEmitter<InputEvent> for TextInput {}
 
 impl TextInput {
-    /// A field Tab stops at, on a page that moves through its controls with Tab (Settings, #322;
-    /// see `keynav.rs`).
+    /// A field Tab stops at, on a page that moves through its controls with Tab (Settings, #322; see `keynav.rs`).
     #[must_use]
     pub fn key_stop(mut self) -> Self {
         // A tracked handle is a tab stop by its own setting, not the element's.
@@ -321,14 +312,12 @@ impl TextInput {
         }
     }
 
-    /// Caps what typing and pasting can make the text: at most `units` UTF-16 units. Text set
-    /// from outside ([`Self::set_text`]) isn't cut.
+    /// Caps what typing and pasting can make the text: at most `units` UTF-16 units. Text set from outside ([`Self::set_text`]) isn't cut.
     pub fn set_max_len(&mut self, units: usize) {
         self.max_len = Some(units);
     }
 
-    /// Make this a password field: content drawn as dots, copy and cut do nothing (passwords stay
-    /// off the clipboard).
+    /// Make this a password field: content drawn as dots, copy and cut do nothing (passwords stay off the clipboard).
     pub fn set_masked(&mut self, masked: bool, cx: &mut Context<Self>) {
         self.masked = masked;
         cx.notify();
@@ -337,8 +326,7 @@ impl TextInput {
     /// Wraps the text onto as many rows as it takes, each centered, the box growing down to at
     /// most `max_lines` rows and scrolling inside past that, as File Explorer's rename box under
     /// an icon (#982). `None`: one line, scrolled sideways (the default). Up and Down move between
-    /// the rows, and Home and End go to the row's start and end (with Shift they select). Not for
-    /// a password field.
+    /// the rows, and Home and End go to the row's start and end (with Shift they select). Not for a password field.
     pub fn set_wrap(&mut self, max_lines: Option<usize>, cx: &mut Context<Self>) {
         let max_lines = max_lines.map(|lines| lines.max(1));
         if self.wrap_lines == max_lines {
@@ -361,8 +349,7 @@ impl TextInput {
             .map(|(_, row)| row)
     }
 
-    /// Content byte offset -> offset in the drawn line (password dots differ in length from the
-    /// characters).
+    /// Content byte offset -> offset in the drawn line (password dots differ in length from the characters).
     fn display_offset(&self, offset: usize) -> usize {
         if !self.masked {
             return offset;
@@ -412,8 +399,7 @@ impl TextInput {
         self.menu.is_some()
     }
 
-    /// Text without the uncommitted IME composition. Live filtering uses this so phonetic symbols
-    /// aren't matched.
+    /// Text without the uncommitted IME composition. Live filtering uses this so phonetic symbols aren't matched.
     pub fn committed_text(&self) -> String {
         match &self.marked_range {
             Some(r) => format!("{}{}", &self.content[..r.start], &self.content[r.end..]),
@@ -435,8 +421,7 @@ impl TextInput {
     }
 
     /// Replaces the whole text on the user's behalf (Tab completing a typed path, a search filter
-    /// written into the box): one Undo step takes it back to what was there. Like `set_text`, it
-    /// fires no `Changed` and puts the caret at the end.
+    /// written into the box): one Undo step takes it back to what was there. Like `set_text`, it fires no `Changed` and puts the caret at the end.
     pub fn replace_text(&mut self, text: impl Into<SharedString>, cx: &mut Context<Self>) {
         let text = text.into();
         if text == self.content && self.marked_range.is_none() {
@@ -455,8 +440,7 @@ impl TextInput {
         cx.notify();
     }
 
-    /// Tests: where the text was last drawn, to click in it. Kept: a screen reader isn't given
-    /// where things are, and every field draws the same element id.
+    /// Tests: where the text was last drawn, to click in it. Kept: a screen reader isn't given where things are, and every field draws the same element id.
     #[cfg(any(test, feature = "test-support"))]
     pub const fn bounds_for_test(&self) -> Option<Bounds<Pixels>> {
         self.last_bounds
@@ -549,8 +533,7 @@ impl TextInput {
     }
 
     /// Home or End (`end`), moving the caret or with Shift (`select`) the selection: to the start
-    /// or the end of the text, in a box that wraps of the row the caret is on, as in an edit box of
-    /// several lines.
+    /// or the end of the text, in a box that wraps of the row the caret is on, as in an edit box of several lines.
     fn go_to_edge(&mut self, end: bool, select: bool, window: &Window, cx: &mut Context<Self>) {
         let row_edge = self.last_wrap.as_ref().map(|wrapped| {
             let cursor = self.display_offset(self.cursor_offset());
@@ -717,8 +700,7 @@ impl TextInput {
 
     /// Shift+Up or Shift+Down: in a box of one line the selection to the start or the end of the
     /// text, as in a Windows edit box; in a box that wraps the selection to the row above or
-    /// below, and past the first or last row to the start or the end. The open edit menu takes the
-    /// keys as Up and Down.
+    /// below, and past the first or last row to the start or the end. The open edit menu takes the keys as Up and Down.
     fn select_to_end(&mut self, end: bool, window: &Window, cx: &mut Context<Self>) {
         if self.menu.is_some() {
             self.move_in_menu(end, cx);
@@ -735,8 +717,7 @@ impl TextInput {
     /// Up or Down in a box that wraps: the caret to the row above or below, under where it is,
     /// as in a Windows edit box of several lines; with `extend` (Shift) the selection reaches
     /// there instead, and past the first or last row the start or the end of the text. False where
-    /// there is no such row (or the box doesn't wrap), so the key goes on to what is around the
-    /// box, as in a one-line box.
+    /// there is no such row (or the box doesn't wrap), so the key goes on to what is around the box, as in a one-line box.
     fn move_by_row(
         &mut self,
         down: bool,
@@ -813,8 +794,7 @@ impl TextInput {
     }
 
     /// Records the current state before an edit, unless the edit continues the last step (typing
-    /// at the caret, Backspace or Delete again at the caret, an IME composition in progress).
-    /// `erasing` is the edit when it is Backspace or Delete at the caret.
+    /// at the caret, Backspace or Delete again at the caret, an IME composition in progress). `erasing` is the edit when it is Backspace or Delete at the caret.
     fn remember(&mut self, range: &Range<usize>, new_text: &str, erasing: Option<Step>) {
         let continues = self.marked_range.is_some()
             || match (erasing, self.step) {
@@ -838,8 +818,7 @@ impl TextInput {
             .push((self.content.clone(), self.selected_range.clone()));
     }
 
-    /// An edit left the text as the newest Undo step has it (an IME composition given up, a paste
-    /// of the same text): that step would undo nothing, so it goes.
+    /// An edit left the text as the newest Undo step has it (an IME composition given up, a paste of the same text): that step would undo nothing, so it goes.
     fn drop_empty_step(&mut self) {
         if self.marked_range.is_none()
             && self
@@ -852,8 +831,7 @@ impl TextInput {
     }
 
     fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
-        // Mid-composition the IME owns the text being composed; undoing under it would leave the
-        // composition pointing at text that is gone.
+        // Mid-composition the IME owns the text being composed; undoing under it would leave the composition pointing at text that is gone.
         if self.marked_range.is_some() {
             return;
         }
@@ -873,8 +851,7 @@ impl TextInput {
     }
 
     /// Right-click: keeps the selection wherever in the box it lands, so Cut and Copy act on it,
-    /// as in Notepad and File Explorer's address bar and rename box (#693). Without a selection
-    /// it puts the caret there. Then it opens the edit menu.
+    /// as in Notepad and File Explorer's address bar and rename box (#693). Without a selection it puts the caret there. Then it opens the edit menu.
     fn on_right_mouse_down(
         &mut self,
         event: &MouseDownEvent,
@@ -895,8 +872,7 @@ impl TextInput {
     }
 
     /// Opens the edit menu at `position` (window coordinates), focusing the box. For a box drawn
-    /// as plain text until it is used (the search box holding a query), which places the caret
-    /// itself first.
+    /// as plain text until it is used (the search box holding a query), which places the caret itself first.
     pub fn open_menu_at(
         &mut self,
         position: Point<Pixels>,
@@ -1014,8 +990,7 @@ impl TextInput {
 
     fn paste(&mut self, _: &Paste, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
-            // A paste is a step of its own: it doesn't join the word typed before it, and what is
-            // typed after it doesn't join the paste.
+            // A paste is a step of its own: it doesn't join the word typed before it, and what is typed after it doesn't join the paste.
             self.step = None;
             self.replace_text_in_range(None, &text.replace(['\r', '\n'], " "), window, cx);
             self.step = None;
@@ -1064,8 +1039,7 @@ impl TextInput {
         if self.content.is_empty() {
             return start;
         }
-        // A box that wraps: the row under the pointer (the top or bottom one above or below the
-        // box), then the place in it.
+        // A box that wraps: the row under the pointer (the top or bottom one above or below the box), then the place in it.
         if let (Some(bounds), Some(wrapped)) = (self.last_bounds.as_ref(), self.last_wrap.as_ref())
         {
             let (offset, side, _) = wrapped.hit(position - bounds.origin);
@@ -1180,8 +1154,7 @@ impl TextInput {
     }
 
     /// Start of the word before `offset`, skipping spaces and separators first (`\`, `.`, `-` and
-    /// the like end a word, so in a path it stops at each folder name). A password field has no
-    /// words: its start.
+    /// the like end a word, so in a path it stops at each folder name). A password field has no words: its start.
     fn previous_word(&self, offset: usize) -> usize {
         if self.masked {
             return 0;
@@ -1299,8 +1272,7 @@ impl EntityInputHandler for TextInput {
                 .into();
         self.selected_range = range.start + new_text.len()..range.start + new_text.len();
         self.selection_reversed = false;
-        // Typing over a selection starts a step too, and what follows at the caret joins it; so
-        // does a run of Backspace or Delete.
+        // Typing over a selection starts a step too, and what follows at the caret joins it; so does a run of Backspace or Delete.
         self.step = if new_text.is_empty() {
             erasing.map(|kind| (kind, range.start))
         } else {
@@ -1365,8 +1337,7 @@ impl EntityInputHandler for TextInput {
         _cx: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
         if let Some(wrapped) = self.last_wrap.as_ref() {
-            // A box that wraps: on the row the range starts on, across it as far as it goes
-            // there. Empty, the caret is where the first row starts, as it is drawn.
+            // A box that wraps: on the row the range starts on, across it as far as it goes there. Empty, the caret is where the first row starts, as it is drawn.
             if !self.content.is_empty() && wrapped.text != self.content {
                 return None;
             }
@@ -1390,8 +1361,7 @@ impl EntityInputHandler for TextInput {
         }
         // An empty box shows its placeholder, so the laid out text isn't the content: the caret
         // is at the start. An input method asks before the first character (composition starts),
-        // and without an answer Windows puts its candidate window in a corner of the screen
-        // (#876: the search box, the new tab box).
+        // and without an answer Windows puts its candidate window in a corner of the screen (#876: the search box, the new tab box).
         if self.content.is_empty() {
             let left = bounds.left() - self.scroll_x;
             return Some(Bounds::from_corners(
@@ -1456,8 +1426,7 @@ fn caret_width() -> gpui::Pixels {
     crate::theme::scaled_px(1.5)
 }
 
-/// Scroll offset after a change: unchanged while the caret is visible, otherwise just enough to
-/// bring it back in, and never past the end of the text.
+/// Scroll offset after a change: unchanged while the caret is visible, otherwise just enough to bring it back in, and never past the end of the text.
 fn follow_caret(scroll: Pixels, caret: Pixels, text_width: Pixels, field_width: Pixels) -> Pixels {
     let view = (field_width - caret_width()).max(Pixels::ZERO);
     let mut scroll = scroll;
@@ -1471,8 +1440,7 @@ fn follow_caret(scroll: Pixels, caret: Pixels, text_width: Pixels, field_width: 
 }
 
 /// [`follow_caret`] up and down, in a box that wraps: the scroll after a change keeps the caret's
-/// row, `top` from the first row's top, in the box `view` high, and never goes past the last row
-/// of the `height` the rows take.
+/// row, `top` from the first row's top, in the box `view` high, and never goes past the last row of the `height` the rows take.
 fn follow_caret_y(
     scroll: Pixels,
     top: Pixels,
@@ -1492,8 +1460,7 @@ fn follow_caret_y(
 
 /// Where the rows of `text` start (byte offsets, the first at 0) when it is wrapped `width` wide
 /// in `font` at `font_size`: at a space or other break where the word fits, otherwise wherever
-/// the row is full, as GPUI wraps a label, so the rename box breaks the name where the tile's
-/// label did.
+/// the row is full, as GPUI wraps a label, so the rename box breaks the name where the tile's label did.
 fn wrap_starts(text: &str, font: Font, font_size: Pixels, width: Pixels, cx: &App) -> Vec<usize> {
     let mut wrapper = cx.text_system().line_wrapper(font, font_size);
     let fragments = [LineFragment::text(text)];
@@ -1582,8 +1549,7 @@ impl Wrapped {
     }
 
     /// Where a click at `at` (from the box's top left) puts the caret, the side it is drawn on,
-    /// and the row clicked: the row under it (the first or last one above or below them all),
-    /// then the place in that row.
+    /// and the row clicked: the row under it (the first or last one above or below them all), then the place in that row.
     fn hit(&self, at: Point<Pixels>) -> (usize, CaretSide, usize) {
         let y = at.y + self.scroll_y;
         let last = self.rows.len().saturating_sub(1);
@@ -1630,13 +1596,11 @@ impl Wrapped {
 }
 
 /// Where the selected text is drawn on a line: the horizontal spans of the glyphs whose text
-/// offsets are in `range`, left to right, as `(first, rest)` so a selection drawn as one span
-/// (all left-to-right text, the usual case) allocates nothing.
+/// offsets are in `range`, left to right, as `(first, rest)` so a selection drawn as one span (all left-to-right text, the usual case) allocates nothing.
 ///
 /// `glyphs` gives each glyph's left edge and the text offset it draws. A glyph reaches to the
 /// next glyph on its right, the last one to `width`. Right-to-left text puts glyphs out of
-/// text order, so a selection can be several spans, and shaping can report runs out of visual
-/// order (#692); then the glyphs are sorted by position first.
+/// text order, so a selection can be several spans, and shaping can report runs out of visual order (#692); then the glyphs are sorted by position first.
 fn selection_spans<I>(
     glyphs: I,
     width: Pixels,
@@ -1664,8 +1628,7 @@ where
     (first, rest)
 }
 
-/// [`selection_spans`] for glyphs already left to right: each stretch of selected glyphs side by
-/// side is one span.
+/// [`selection_spans`] for glyphs already left to right: each stretch of selected glyphs side by side is one span.
 fn spans_of_sorted(
     glyphs: impl Iterator<Item = (Pixels, usize)>,
     width: Pixels,
@@ -1713,8 +1676,7 @@ pub enum CaretSide {
 /// GPUI's `x_for_index` takes the first glyph from the left whose offset is not less than
 /// `offset`, which only holds for text drawn in text order: in right-to-left text that is the
 /// leftmost glyph for every offset, so the caret was drawn at the left end whatever its offset
-/// (#868). A line drawn in text order (any left-to-right text) still uses it, so there the caret
-/// is where it always was.
+/// (#868). A line drawn in text order (any left-to-right text) still uses it, so there the caret is where it always was.
 pub fn caret_x(line: &ShapedLine, offset: usize, side: CaretSide) -> Pixels {
     if in_text_order(glyph_edges(line)) {
         return line.x_for_index(offset);
@@ -1731,8 +1693,7 @@ pub fn caret_x(line: &ShapedLine, offset: usize, side: CaretSide) -> Pixels {
 /// that draws it there with [`caret_x`]: where a click at `x` puts the caret.
 ///
 /// GPUI's `closest_index_for_x` walks glyphs from the left expecting their offsets to grow, which
-/// right-to-left text reverses, so a click inside it put the caret elsewhere (#868). A line drawn
-/// in text order still uses it.
+/// right-to-left text reverses, so a click inside it put the caret elsewhere (#868). A line drawn in text order still uses it.
 pub fn offset_for_x(line: &ShapedLine, x: Pixels) -> (usize, CaretSide) {
     if in_text_order(glyph_edges(line)) {
         return (line.closest_index_for_x(x), CaretSide::default());
@@ -1741,8 +1702,7 @@ pub fn offset_for_x(line: &ShapedLine, x: Pixels) -> (usize, CaretSide) {
 }
 
 /// [`offset_for_x`] for a line laid out by a text element rather than shaped here (a preview's
-/// text): the offset in `text`, which `line` draws, closest to `x` from the line's left edge.
-/// Right-to-left text is placed by its clusters as in a text box.
+/// text): the offset in `text`, which `line` draws, closest to `x` from the line's left edge. Right-to-left text is placed by its clusters as in a text box.
 pub fn offset_in_layout(line: &LineLayout, text: &str, x: Pixels) -> usize {
     let edges = || {
         line.runs
@@ -1757,8 +1717,7 @@ pub fn offset_in_layout(line: &LineLayout, text: &str, x: Pixels) -> usize {
 }
 
 /// Whether glyphs given as (left edge, text offset) are drawn in text order: left to right, each
-/// at an offset no smaller than the one on its left. Then GPUI's own mapping between offsets and
-/// positions is right.
+/// at an offset no smaller than the one on its left. Then GPUI's own mapping between offsets and positions is right.
 fn in_text_order(glyphs: impl Iterator<Item = (Pixels, usize)>) -> bool {
     glyphs.is_sorted_by(|a, b| a.0 <= b.0 && a.1 <= b.1)
 }
@@ -1779,8 +1738,7 @@ struct Cluster {
 ///
 /// Glyphs carry no direction, so it comes from the neighbours: a cluster with the text after it
 /// on its right (or the text before it on its left) is left to right, the other way round right
-/// to left. One with nothing to tell (a single letter among others) takes the direction of its
-/// letter, left to right for a space, digit or symbol.
+/// to left. One with nothing to tell (a single letter among others) takes the direction of its letter, left to right for a space, digit or symbol.
 fn clusters(
     glyphs: impl Iterator<Item = (Pixels, usize)>,
     width: Pixels,
@@ -1891,8 +1849,7 @@ fn caret_x_in(clusters: &[Cluster], offset: usize, side: CaretSide, text: &str) 
 }
 
 /// [`offset_for_x`] on the clusters of a line: the edge of the cluster under `x` nearer to it.
-/// The edge where its text starts is the caret before it, the other the caret after it. Left or
-/// right of all the text, the cluster at that end.
+/// The edge where its text starts is the caret before it, the other the caret after it. Left or right of all the text, the cluster at that end.
 fn offset_at_x(clusters: &[Cluster], x: Pixels) -> (usize, CaretSide) {
     let Some(last) = clusters.last() else {
         return (0, CaretSide::default());
@@ -2013,8 +1970,7 @@ impl Element for TextElement {
         cx: &mut App,
     ) -> Self::PrepaintState {
         let input = self.input.read(cx);
-        // Password fields draw dots: map cursor, selection and composition to offsets in the drawn
-        // line.
+        // Password fields draw dots: map cursor, selection and composition to offsets in the drawn line.
         let selected_range = input.display_offset(input.selected_range.start)
             ..input.display_offset(input.selected_range.end);
         let cursor = input.display_offset(input.cursor_offset());
@@ -2049,8 +2005,7 @@ impl Element for TextElement {
             .text_system()
             .shape_line(display_text, font_size, &runs, None);
 
-        // The caret where a click at it would put it, in right-to-left text too (#868); the
-        // scroll below and `index_for_mouse_position` share `scroll_x`.
+        // The caret where a click at it would put it, in right-to-left text too (#868); the scroll below and `index_for_mouse_position` share `scroll_x`.
         let cursor_pos = caret_x(&line, cursor, input.caret_side());
         let scroll_x = if input.content.is_empty() {
             Pixels::ZERO
@@ -2251,8 +2206,7 @@ fn prepaint_wrapped(
 
 impl TextElement {
     /// [`Element::paint`] in a box that wraps: the selection, the rows that show and the caret,
-    /// clipped to the box (the caret may sit on either edge), then the rows kept for clicks and
-    /// the input method.
+    /// clipped to the box (the caret may sit on either edge), then the rows kept for clicks and the input method.
     fn paint_wrapped(
         &self,
         wrapped: Wrapped,
@@ -2325,8 +2279,7 @@ impl TextInput {
         let reversed = self.selection_reversed;
         let placeholder = self.placeholder.clone();
         move |builder| {
-            // A field under a form label (see `a11y::label_scope`) is named by it, others by
-            // their placeholder.
+            // A field under a form label (see `a11y::label_scope`) is named by it, others by their placeholder.
             let label = crate::a11y::scope_label().unwrap_or(placeholder);
             builder.parent_node().set_label(label.to_string());
             let mut run = gpui::accesskit::Node::new(gpui::Role::TextRun);
@@ -2401,16 +2354,14 @@ impl TextInput {
 }
 
 /// Draw order of the edit menu's scrim (the menu is one above): over every other floating panel
-/// (a search box's own panel, a dialog the box sits in, context menus and their submenus), which
-/// would otherwise cover it where they overlap.
+/// (a search box's own panel, a dialog the box sits in, context menus and their submenus), which would otherwise cover it where they overlap.
 const MENU_PRIORITY: usize = 10;
 
 impl TextInput {
     /// The edit menu over the page: Windows order (undo, cut, copy, paste, delete, select all),
     /// rows that don't apply greyed out. It never takes focus, so the box (and a rename or address
     /// edit that ends when focus leaves) stays as it is; the row chosen with the keyboard is
-    /// reported to screen readers as focused instead. The menu is drawn in a window of its own
-    /// (`popup.rs`); what stays here is the scrim that closes it.
+    /// reported to screen readers as focused instead. The menu is drawn in a window of its own (`popup.rs`); what stays here is the scrim that closes it.
     fn render_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let menu = self.menu.as_mut()?;
         let at = crate::popup::to_screen(window, menu.position);
@@ -2594,8 +2545,7 @@ impl Render for TextInput {
         if self.menu.is_some() && !self.focus_handle.is_focused(window) {
             self.menu = None;
         }
-        // So does going to another window (Alt+Tab, a click on another app): Windows' own menus
-        // close then too.
+        // So does going to another window (Alt+Tab, a click on another app): Windows' own menus close then too.
         if self.activation.is_none() {
             self.activation = Some(cx.observe_window_activation(window, |this, window, cx| {
                 if !window.is_window_active() {
@@ -2696,8 +2646,7 @@ mod mask_tests {
 mod max_len_tests {
     use super::*;
 
-    /// Typing or pasting past the cap keeps what fits, as a Windows edit box does, and never cuts
-    /// a character outside the Basic Multilingual Plane in half (#645).
+    /// Typing or pasting past the cap keeps what fits, as a Windows edit box does, and never cuts a character outside the Basic Multilingual Plane in half (#645).
     #[gpui::test]
     fn text_past_the_cap_keeps_what_fits(cx: &mut gpui::TestAppContext) {
         let (input, cx) = cx.add_window_view(|_, cx| {
@@ -2771,8 +2720,7 @@ mod scroll_tests {
 mod selection_span_tests {
     use super::*;
 
-    /// The selection's spans for glyphs given as (left edge, text offset), in the order shaping
-    /// reports them, each 10 px wide.
+    /// The selection's spans for glyphs given as (left edge, text offset), in the order shaping reports them, each 10 px wide.
     fn spans(glyphs: &[(f32, usize)], range: Range<usize>) -> Vec<Range<Pixels>> {
         let width = px(glyphs.iter().map(|&(x, _)| x).fold(0., f32::max) + 10.);
         let glyphs = glyphs.iter().map(|&(x, index)| (px(x), index));
@@ -2827,8 +2775,7 @@ mod selection_span_tests {
         assert!(spans(&glyphs, 12..12).is_empty());
     }
 
-    /// Shaping reported two right-to-left words in text order, the word drawn on the right first
-    /// (#692): Select All used to cover only that word.
+    /// Shaping reported two right-to-left words in text order, the word drawn on the right first (#692): Select All used to cover only that word.
     #[test]
     fn runs_out_of_visual_order_are_sorted() {
         // "\u{5d0}\u{5d1} \u{5d2}\u{5d3}", drawn as "\u{5d3}\u{5d2} \u{5d1}\u{5d0}".
@@ -2860,8 +2807,7 @@ mod rtl_caret_tests {
     const WORD: &str = "گزارش";
     const WORD_VISUAL: [usize; 5] = [4, 3, 2, 1, 0];
 
-    /// `text` drawn with one 10 px glyph for each character listed in `visual` (by its number in
-    /// the text), left to right.
+    /// `text` drawn with one 10 px glyph for each character listed in `visual` (by its number in the text), left to right.
     fn line(text: &str, visual: &[usize]) -> ShapedLine {
         let glyphs = visual
             .iter()
@@ -2984,8 +2930,7 @@ mod rtl_caret_tests {
         let fifth = byte(PERSIAN, 4);
         assert_eq!(caret_x(&persian, fifth, after), px(80.));
         assert_eq!(caret_x(&persian, fifth, CaretSide::BeforeNext), px(80.));
-        // Between the name and ".txt": after the name's last letter (where typing leaves it), or
-        // before the dot (a click on the dot's left half).
+        // Between the name and ".txt": after the name's last letter (where typing leaves it), or before the dot (a click on the dot's left half).
         let dot = byte(PERSIAN, 12);
         assert_eq!(caret_x(&persian, dot, after), px(0.));
         assert_eq!(caret_x(&persian, dot, CaretSide::BeforeNext), px(120.));
@@ -3162,8 +3107,7 @@ mod stale_layout_tests {
             });
         }
     }
-    /// Dragging a selection out of the field keeps extending it to the nearest end; a move
-    /// without a press does nothing (#410).
+    /// Dragging a selection out of the field keeps extending it to the nearest end; a move without a press does nothing (#410).
     #[gpui::test]
     fn drag_selection_follows_the_pointer_outside_the_field(cx: &mut gpui::TestAppContext) {
         let (input, cx) = cx.add_window_view(|_, cx| {
@@ -3217,8 +3161,7 @@ fn fit_utf16(text: &str, units: usize) -> &str {
 }
 
 /// Whether a character (the first of a grapheme) belongs to a word: letters, digits and `_`.
-/// Everything else (spaces, `\`, `/`, `.`, `-`, ...) separates words, so in a path or a file
-/// name each part is a word of its own.
+/// Everything else (spaces, `\`, `/`, `.`, `-`, ...) separates words, so in a path or a file name each part is a word of its own.
 fn is_word(grapheme: &str) -> bool {
     grapheme
         .chars()
@@ -3226,8 +3169,7 @@ fn is_word(grapheme: &str) -> bool {
         .is_some_and(|c| c.is_alphanumeric() || c == '_')
 }
 
-/// The word at `offset` in `text` (the one ending there at its end), or the run of separators
-/// there, for a double-click.
+/// The word at `offset` in `text` (the one ending there at its end), or the run of separators there, for a double-click.
 pub fn word_at(text: &str, offset: usize) -> Range<usize> {
     let graphemes: Vec<(usize, &str)> = text.grapheme_indices(true).collect();
     let Some(ix) = graphemes
@@ -3277,8 +3219,7 @@ pub fn previous_word(text: &str, offset: usize) -> usize {
     if seen_word { at } else { 0 }
 }
 
-/// Start of the word after `offset` in `text` (the end when there is none), as Ctrl+Right in a
-/// Windows edit box.
+/// Start of the word after `offset` in `text` (the end when there is none), as Ctrl+Right in a Windows edit box.
 pub fn next_word(text: &str, offset: usize) -> usize {
     let mut passed_separator = false;
     for (start, g) in text.grapheme_indices(true) {
@@ -3299,8 +3240,7 @@ mod ime_tests {
     use super::*;
 
     /// An empty box shows its placeholder; an input method asking where the caret is before the
-    /// first character still gets the start of the box, or Windows puts the candidate window in a
-    /// corner of the screen (#876).
+    /// first character still gets the start of the box, or Windows puts the candidate window in a corner of the screen (#876).
     #[gpui::test]
     fn an_empty_box_tells_an_input_method_where_the_caret_is(cx: &mut gpui::TestAppContext) {
         let (input, cx) = cx.add_window_view(|_, cx| TextInput::new("Search this PC", cx));
@@ -3377,8 +3317,7 @@ mod wrap_tests {
         })
     }
 
-    /// The text breaks onto rows as wide as the box, and the box grows a row at a time up to its
-    /// cap; past it the rows go on and the box keeps its height.
+    /// The text breaks onto rows as wide as the box, and the box grows a row at a time up to its cap; past it the rows go on and the box keeps its height.
     #[gpui::test]
     fn long_text_wraps_and_the_box_grows_to_its_cap(cx: &mut gpui::TestAppContext) {
         let (input, cx) = narrow(cx, 4);
@@ -3407,8 +3346,7 @@ mod wrap_tests {
         assert_eq!(drawn(&input, cx), (1, one));
     }
 
-    /// Up and Down move the caret between the rows, under where it was; a click on a row puts it
-    /// there, and the input method is told the row the caret is on.
+    /// Up and Down move the caret between the rows, under where it was; a click on a row puts it there, and the input method is told the row the caret is on.
     #[gpui::test]
     fn up_down_and_clicks_find_the_rows(cx: &mut gpui::TestAppContext) {
         let (input, cx) = narrow(cx, 6);
@@ -3464,8 +3402,7 @@ mod wrap_tests {
         });
     }
 
-    /// Shift+Up and Shift+Down select by row, and past the first or last row to the start or the
-    /// end of the text (#1593).
+    /// Shift+Up and Shift+Down select by row, and past the first or last row to the start or the end of the text (#1593).
     #[gpui::test]
     fn shift_up_and_down_select_by_row(cx: &mut gpui::TestAppContext) {
         let (input, cx) = narrow(cx, 6);
@@ -3476,8 +3413,7 @@ mod wrap_tests {
         cx.run_until_parked();
         cx.update(|window, cx| {
             input.update(cx, |input, cx| {
-                // Rows of 12, 12 and 6 letters: the same letter of the next row, then of the last
-                // (3 letters in from its left edge), then the end.
+                // Rows of 12, 12 and 6 letters: the same letter of the next row, then of the last (3 letters in from its left edge), then the end.
                 assert!(input.move_by_row(true, true, window, cx));
                 assert_eq!(input.selection(), 5..17);
                 assert!(input.move_by_row(true, true, window, cx));
@@ -3494,8 +3430,7 @@ mod wrap_tests {
         });
     }
 
-    /// Home and End go to the start and the end of the row the caret is on, and stay on it where
-    /// the row ends at the start of the next.
+    /// Home and End go to the start and the end of the row the caret is on, and stay on it where the row ends at the start of the next.
     #[gpui::test]
     fn home_and_end_go_to_the_row(cx: &mut gpui::TestAppContext) {
         let (input, cx) = narrow(cx, 6);

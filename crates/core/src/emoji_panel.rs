@@ -1,5 +1,4 @@
-//! Pure parts of the emoji picker panel: font-coverage filtering, recent/tone preferences and the
-//! multi-language search ranking.
+//! Pure parts of the emoji picker panel: font-coverage filtering, recent/tone preferences and the multi-language search ranking.
 //!
 //! Ported from RustyFiles `rf-app/src/emoji_panel/{mod,coverage,history,search}.rs` (MIT). The
 //! packed emoji data files, GPUI view, clipboard paste and Windows font probing stay in the app;
@@ -11,8 +10,7 @@ pub mod coverage;
 pub mod history;
 pub mod search;
 
-/// One emoji row: the exact sequence to draw/paste, its grouping and the version info needed by
-/// font coverage.
+/// One emoji row: the exact sequence to draw/paste, its grouping and the version info needed by font coverage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmojiEntry {
     /// Exact emoji sequence (including joiners and variation selectors).

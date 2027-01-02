@@ -1,5 +1,4 @@
-//! Permanent delete (Shift+Delete, and deleting from the Recycle Bin; already confirmed by
-//! Arke), done with a custom walk instead of the Windows copy engine.
+//! Permanent delete (Shift+Delete, and deleting from the Recycle Bin; already confirmed by Arke), done with a custom walk instead of the Windows copy engine.
 //!
 //! `IFileOperation` fails on trees full of links, such as pnpm's `node_modules` junctions:
 //! it shows "Could not find this item" for dangling links, and after Skip the parent folder
@@ -31,13 +30,11 @@ use crate::types::{ItemFailure, OpOutcome, OpProgress};
 
 use crate::error::PlatformError;
 
-// Also "Get access permanently"'s test of whether a folder's permissions refuse listing it
-// (`folder_access.rs`).
+// Also "Get access permanently"'s test of whether a folder's permissions refuse listing it (`folder_access.rs`).
 pub(crate) mod access;
 mod walk;
 
-/// Failures of emptying a bin that get a line of their own in the log; the rest are counted in
-/// the operation's summary.
+/// Failures of emptying a bin that get a line of their own in the log; the rest are counted in the operation's summary.
 const LOGGED_FAILURES: usize = 5;
 
 const FILE_ATTRIBUTE_READONLY: u32 = 0x1;
@@ -97,8 +94,7 @@ impl Patience {
         self.spent_ms.fetch_add(ms, Ordering::Relaxed) < self.budget_ms
     }
 
-    /// Runs `op`, again after a pause while it fails with a transient error, up to `retries`
-    /// times and while the budget lasts. The last result is returned.
+    /// Runs `op`, again after a pause while it fails with a transient error, up to `retries` times and while the budget lasts. The last result is returned.
     fn run(&self, op: impl FnMut() -> io::Result<()>) -> io::Result<()> {
         self.run_with(std::thread::sleep, op)
     }
@@ -128,8 +124,7 @@ fn millis(d: std::time::Duration) -> u64 {
 
 /// Deletes the trees at `paths`. Failures are reported as an error listing the items and why
 /// (with the programs holding in-use files); everything else is still deleted. Explorer windows
-/// and the desktop are told which of `paths` are gone, also after a cancel
-/// ([`shell_notify`](crate::windows::shell_notify)).
+/// and the desktop are told which of `paths` are gone, also after a cancel ([`shell_notify`](crate::windows::shell_notify)).
 pub(crate) fn purge(paths: &[PathBuf], progress: &OpProgress) -> Result<OpOutcome, PlatformError> {
     use crate::windows::shell_notify::{Change, Pending};
     progress.log.ran("purge");
@@ -184,11 +179,9 @@ pub(crate) struct BinItem {
 /// continues. When the drive holding the bin is gone (a USB drive pulled out), its items are
 /// reported as such instead of counting as already deleted. Cancel stops before the next file;
 /// failures so far and an item left half deleted are still reported ([`PlatformError::Stopped`]).
-/// `work_done` counts finished items out of `work_total`; `done` counts files and folders
-/// removed.
+/// `work_done` counts finished items out of `work_total`; `done` counts files and folders removed.
 ///
-/// Every item must be a `$R...` entry of a `$Recycle.Bin\<SID>` folder (or of `$Recycle.Bin`
-/// itself on exFAT and FAT drives), or nothing is deleted.
+/// Every item must be a `$R...` entry of a `$Recycle.Bin\<SID>` folder (or of `$Recycle.Bin` itself on exFAT and FAT drives), or nothing is deleted.
 pub(crate) fn purge_bin(
     items: &[BinItem],
     progress: &OpProgress,
@@ -247,12 +240,10 @@ pub(crate) fn purge_bin(
     let (owners, mut failed): (Vec<usize>, Vec<ItemFailure>) = failed.into_iter().unzip();
     crate::windows::fileops::explain(&mut failed);
     for (n, (failure, ix)) in failed.iter_mut().zip(owners).enumerate() {
-        // Denied where the user has no permission to delete (#1218): it stays "access denied",
-        // which an administrator can do something about.
+        // Denied where the user has no permission to delete (#1218): it stays "access denied", which an administrator can do something about.
         let refused = failure.reason == arke_core::failure::FailReason::AccessDenied
             && access::lacks_permission(&arke_core::path::verbatim(&failure.path));
-        // The first few only: a bin full of locked items would fill the log, and the
-        // operation's summary line counts them all.
+        // The first few only: a bin full of locked items would fill the log, and the operation's summary line counts them all.
         if n < LOGGED_FAILURES {
             log::info!(
                 "purge: {} failed: {:?}{}",
@@ -300,8 +291,7 @@ fn bin_entry(data: &Path) -> bool {
                 && is_bin(parent.and_then(Path::parent))))
 }
 
-/// The folder holding the item's `$Recycle.Bin` (the drive's root) is gone: the drive was
-/// removed, so missing files mean nothing was deleted.
+/// The folder holding the item's `$Recycle.Bin` (the drive's root) is gone: the drive was removed, so missing files mean nothing was deleted.
 fn volume_gone(data: &Path) -> bool {
     data.ancestors()
         .find(|a| is_bin(Some(a)))
@@ -366,13 +356,11 @@ struct Child {
 }
 
 /// Lists `dir` with the attributes the directory listing already carries (large fetches, one
-/// find record per item), so no item needs a stat of its own. Items that can't be read are left
-/// out (the folder then can't be removed, which is reported).
+/// find record per item), so no item needs a stat of its own. Items that can't be read are left out (the folder then can't be removed, which is reported).
 fn list_dir(dir: &Path) -> io::Result<Vec<Child>> {
     let mut children = Vec::new();
     for entry in RealFs.read_dir(dir)?.flatten() {
-        // The listing's names are lossy text; a name with unpaired surrogates would point at
-        // another path, so such a folder is listed by std instead (exact names).
+        // The listing's names are lossy text; a name with unpaired surrogates would point at another path, so such a folder is listed by std instead (exact names).
         if entry.name.contains('\u{FFFD}') {
             return list_dir_std(dir);
         }
@@ -416,8 +404,7 @@ fn list_dir_std(dir: &Path) -> io::Result<Vec<Child>> {
     Ok(children)
 }
 
-/// Fewer items than this are deleted on the calling thread: starting threads costs more than it
-/// saves.
+/// Fewer items than this are deleted on the calling thread: starting threads costs more than it saves.
 const PARALLEL_MIN: usize = 64;
 
 /// How many threads may empty a folder: the machine's, within 4 to 8. Deleting is
@@ -428,8 +415,7 @@ fn workers() -> usize {
     *WORKERS.get_or_init(|| std::thread::available_parallelism().map_or(4, |n| n.get().clamp(4, 8)))
 }
 
-/// Counts a finished removal. `Ok` is one more item done; an item that is already gone counts as
-/// deleted; anything else is handed back to be reported.
+/// Counts a finished removal. `Ok` is one more item done; an item that is already gone counts as deleted; anything else is handed back to be reported.
 fn account(result: io::Result<()>, progress: &OpProgress) -> Option<io::Error> {
     match result {
         Ok(()) => {
@@ -493,8 +479,7 @@ fn remove_tree(
     };
     let readonly = meta.file_attributes() & FILE_ATTRIBUTE_READONLY != 0;
     if meta.file_type().is_symlink() {
-        // Symlink, junction or mount point: remove the link only, never what it points to
-        // (directory links need remove_dir).
+        // Symlink, junction or mount point: remove the link only, never what it points to (directory links need remove_dir).
         let to_folder = meta.file_attributes() & FILE_ATTRIBUTE_DIRECTORY != 0;
         let result = patience.run(|| {
             if to_folder {
@@ -574,8 +559,7 @@ mod tests {
         }
     }
 
-    /// Timing for #9, not a check. Run with
-    /// `cargo test -p arke-app --bin arke purge_timing -- --ignored --nocapture`.
+    /// Timing for #9, not a check. Run with `cargo test -p arke-app --bin arke purge_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "benchmark: writes 20,000 files to %TEMP%"]
     #[expect(
@@ -664,8 +648,7 @@ mod tests {
         assert!(ok, "failed to create junction");
     }
 
-    /// A pnpm-like node_modules with a junction pointing outside, a dangling junction and a
-    /// read-only file. Everything is deleted and link targets stay untouched.
+    /// A pnpm-like node_modules with a junction pointing outside, a dangling junction and a read-only file. Everything is deleted and link targets stay untouched.
     #[test]
     fn purge_removes_links_without_following_them() {
         let sb = Sandbox::new("links");
@@ -712,8 +695,7 @@ mod tests {
         junction(&junction_path, &target);
         let mut links = vec![junction_path];
         let symlink = sb.0.join("symlink");
-        // Folder symlinks need Developer Mode or admin rights; without them only the junction
-        // is checked.
+        // Folder symlinks need Developer Mode or admin rights; without them only the junction is checked.
         if std::os::windows::fs::symlink_dir(&target, &symlink).is_ok() {
             links.push(symlink);
         }
@@ -840,8 +822,7 @@ mod tests {
         assert_eq!((calls, waits.len()), (1, 0));
     }
 
-    /// Many locked items can't add up to a long wait: after the budget (1 s over the whole
-    /// operation) the rest fail at once.
+    /// Many locked items can't add up to a long wait: after the budget (1 s over the whole operation) the rest fail at once.
     #[test]
     fn the_waiting_of_a_whole_bin_is_bounded() {
         let patience = Patience::bin();
@@ -904,8 +885,7 @@ mod tests {
     /// A test callback given the operation's progress.
     type Hook = std::sync::Arc<dyn Fn(&OpProgress) + Send + Sync>;
 
-    /// Hooks by the address of the `OpProgress` they watch, so tests running side by side don't
-    /// see each other's removals and worker threads reach the hook too.
+    /// Hooks by the address of the `OpProgress` they watch, so tests running side by side don't see each other's removals and worker threads reach the hook too.
     static HOOKS: parking_lot::Mutex<Vec<(usize, Hook)>> = parking_lot::Mutex::new(Vec::new());
 
     pub(super) fn after_removal(progress: &OpProgress) {
@@ -943,14 +923,12 @@ mod tests {
     #[test]
     fn purge_bin_empties_a_very_deep_folder_on_a_small_stack() {
         // Still several times what a recursive walk fits in the small stack below (a frame of the
-        // walk is hundreds of bytes, the stack 128 KiB). Each level costs more the deeper it is,
-        // so 1,000 took 4 to 10 s alone and timed out under a loaded full run.
+        // walk is hundreds of bytes, the stack 128 KiB). Each level costs more the deeper it is, so 1,000 took 4 to 10 s alone and timed out under a loaded full run.
         const LEVELS: usize = 400;
         let sb = Sandbox::new("bin-deep");
         let bin = fake_bin(&sb);
         let item = record(&bin, "AAAAA1", "deep");
-        // Built bottom up with short paths, each new level taking the chain so far as its "a",
-        // so it is quick; only deleting it walks the long paths.
+        // Built bottom up with short paths, each new level taking the chain so far as its "a", so it is quick; only deleting it walks the long paths.
         let chain = sb.0.join("chain");
         let next = sb.0.join("next");
         fs::create_dir(&chain).unwrap();
@@ -999,8 +977,7 @@ mod tests {
     }
 
     /// Links are removed as links, wherever they are: a `$R` that is itself a junction or folder
-    /// symlink, and a junction, folder symlink and file symlink inside a `$R` folder, all pointing
-    /// outside the bin. What they point to keeps every file.
+    /// symlink, and a junction, folder symlink and file symlink inside a `$R` folder, all pointing outside the bin. What they point to keeps every file.
     #[test]
     fn purge_bin_removes_links_and_keeps_their_targets() {
         let sb = Sandbox::new("bin-links");
@@ -1065,8 +1042,7 @@ mod tests {
     }
 
     /// Cancelled halfway through a folder, after another item failed: both are reported, not a
-    /// plain "cancelled". The half-deleted item keeps its `$I` (it stays in the bin with what is
-    /// left) and the item after it isn't touched.
+    /// plain "cancelled". The half-deleted item keeps its `$I` (it stays in the bin with what is left) and the item after it isn't touched.
     #[test]
     fn purge_bin_cancelled_mid_folder_reports_what_happened() {
         let sb = Sandbox::new("bin-stop");
@@ -1149,8 +1125,7 @@ mod tests {
         assert_eq!(failed.len(), 4);
     }
 
-    /// The drive holding the bin is gone (a USB drive pulled out): its items are reported, not
-    /// counted as deleted because nothing was found.
+    /// The drive holding the bin is gone (a USB drive pulled out): its items are reported, not counted as deleted because nothing was found.
     #[test]
     fn purge_bin_reports_items_of_a_drive_that_is_gone() {
         let sb = Sandbox::new("bin-unplugged");
@@ -1168,8 +1143,7 @@ mod tests {
         assert_eq!(failed[0].reason, arke_core::failure::FailReason::DriveGone);
     }
 
-    /// Anything that isn't a `$R` entry of a `$Recycle.Bin\<SID>` folder rejects the whole batch
-    /// before anything is deleted.
+    /// Anything that isn't a `$R` entry of a `$Recycle.Bin\<SID>` folder rejects the whole batch before anything is deleted.
     #[test]
     fn purge_bin_refuses_paths_outside_a_bin() {
         let sb = Sandbox::new("bin-stray");
@@ -1194,8 +1168,7 @@ mod tests {
         }
     }
 
-    /// Writes `$I<id>` and returns the matching item to purge, `$R<id>`, named `name` from
-    /// `C:\orig`.
+    /// Writes `$I<id>` and returns the matching item to purge, `$R<id>`, named `name` from `C:\orig`.
     fn record(bin: &Path, id: &str, name: &str) -> BinItem {
         fs::write(
             arke_core::path::verbatim(&bin.join(format!("$I{id}"))),
@@ -1280,8 +1253,7 @@ mod tests {
     }
 
     /// A file in use is reported by its original name (inside the folder it was deleted with, or
-    /// the item itself), never as `$R...`. That item keeps its `$I`, so it stays in the bin with
-    /// what is left; the other items are still deleted.
+    /// the item itself), never as `$R...`. That item keeps its `$I`, so it stays in the bin with what is left; the other items are still deleted.
     #[test]
     fn purge_bin_names_what_failed_and_keeps_going() {
         let sb = Sandbox::new("bin-locked");
@@ -1401,8 +1373,7 @@ mod tests {
     }
 
     /// A folder with many files (the parallel path), nested folders, read-only files and a
-    /// junction to a folder outside: all gone, the junction's target untouched, and every item
-    /// counted once.
+    /// junction to a folder outside: all gone, the junction's target untouched, and every item counted once.
     #[test]
     fn purge_deletes_a_big_tree_in_parallel_and_keeps_link_targets() {
         let sb = Sandbox::new("parallel");
@@ -1467,8 +1438,7 @@ mod tests {
         assert_eq!(left, locked.len());
     }
 
-    /// Cancelled while a big folder is being emptied: it stops within a few items (one per
-    /// thread may still be in flight), reports cancelled, and leaves the rest.
+    /// Cancelled while a big folder is being emptied: it stops within a few items (one per thread may still be in flight), reports cancelled, and leaves the rest.
     #[test]
     fn purge_stops_promptly_when_cancelled_mid_folder() {
         const FILES: usize = 600;

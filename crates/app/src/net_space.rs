@@ -1,11 +1,9 @@
-//! Network drives' free space, for their usage bar in the sidebar and on Home like a local
-//! drive's (#939, #863).
+//! Network drives' free space, for their usage bar in the sidebar and on Home like a local drive's (#939, #863).
 //!
 //! A server that doesn't answer can keep a free-space query waiting for as long as Windows gives
 //! it (half a minute or more), so the drive list never asks a network drive itself. Each drive is
 //! asked here on a thread of its own, after the list is in: one that takes longer than [`WAIT`] is
-//! left without a bar this time, its read finishes by itself, and the drive isn't asked again until
-//! it has.
+//! left without a bar this time, its read finishes by itself, and the drive isn't asked again until it has.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -42,8 +40,7 @@ pub(crate) fn read_all(
         crate::explorer::spawn_thread("net-space", move || {
             let space = read(&root);
             {
-                // Under the lock that marks it slow, so a read ending just as the wait runs out
-                // doesn't stay marked.
+                // Under the lock that marks it slow, so a read ending just as the wait runs out doesn't stay marked.
                 let mut slow = SLOW.lock();
                 done.store(true, Ordering::Relaxed);
                 slow.retain(|r| *r != root);

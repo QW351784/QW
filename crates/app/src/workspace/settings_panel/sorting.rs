@@ -72,8 +72,7 @@ pub(super) fn default_view_options() -> [(DefaultView, Cow<'static, str>); 5] {
     ]
 }
 
-/// The default size in words: the icons' (their name, or pixels between the named sizes), or
-/// the photo wall's pictures', as the view options say them.
+/// The default size in words: the icons' (their name, or pixels between the named sizes), or the photo wall's pictures', as the view options say them.
 pub(in crate::workspace) fn default_size_label(s: &Settings) -> Cow<'static, str> {
     if s.default_view == ViewMode::Photos {
         s.default_icon_size.photo_label()
@@ -128,8 +127,7 @@ fn default_size(p: &Page<'_>) -> AnyElement {
     )
     .w(default_size_w())
     .max_w_full();
-    // A tab stop of its own: Left and Right step through the sizes Ctrl+wheel stops at, Home and
-    // End to either end, as the view options' slider.
+    // A tab stop of its own: Left and Right step through the sizes Ctrl+wheel stops at, Home and End to either end, as the view options' slider.
     let slider = div()
         .id("default-icon-size")
         .debug_selector(|| "default-icon-size".to_owned())
@@ -433,8 +431,7 @@ pub(super) fn details_tree(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
     )
 }
 
-/// Visible columns: independently toggled chips (accent colored when on). The header's right-click
-/// menu flips the same settings.
+/// Visible columns: independently toggled chips (accent colored when on). The header's right-click menu flips the same settings.
 fn column_toggles(s: &Settings) -> AnyElement {
     use crate::prefs::Col;
     let chip = |col: Col| {
@@ -564,8 +561,7 @@ mod default_view_tests {
         assert_eq!(default_size_label(&s), IconSize::SMALL.photo_label());
     }
 
-    /// Icons at a size of their own (#1287), and pictures at one (#1737): the dropdown still shows
-    /// the view, and picking it again keeps the size.
+    /// Icons at a size of their own (#1287), and pictures at one (#1737): the dropdown still shows the view, and picking it again keeps the size.
     #[test]
     fn a_default_size_of_its_own_still_shows_its_view() {
         let options = default_view_options();
@@ -588,8 +584,7 @@ mod default_view_tests {
         }
     }
 
-    /// A settings file from before the sizes were offered holds the view only: icons open at the
-    /// size they always had.
+    /// A settings file from before the sizes were offered holds the view only: icons open at the size they always had.
     #[test]
     fn a_file_without_a_size_keeps_large_icons() {
         let old = serde_json::json!({
@@ -609,8 +604,7 @@ mod group_tests {
     use arke_core::SortColumn;
 
     /// #1748, #1749: the default grouping offers what the toolbar's "Group by" does: the same
-    /// list, with every column a folder can be sorted by, and folders as a group of their own
-    /// last.
+    /// list, with every column a folder can be sorted by, and folders as a group of their own last.
     #[test]
     fn the_default_grouping_offers_the_toolbars_choices() {
         let options = group_options();
@@ -707,8 +701,7 @@ mod group_tests {
         assert!(!folders_own_counts(&s));
     }
 
-    /// The row is marked as changed by any of its three settings, not by the column left behind
-    /// while not grouped, and "Reset to default" puts all three back.
+    /// The row is marked as changed by any of its three settings, not by the column left behind while not grouped, and "Reset to default" puts all three back.
     #[test]
     fn the_row_is_marked_changed_and_resets() {
         let row = registry::find("group-rows").expect("the row");

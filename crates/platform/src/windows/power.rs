@@ -1,11 +1,8 @@
-//! Whether Windows asks programs to save energy (battery saver, or Energy Saver on Windows 11
-//! 24H2 and later, which also turns on while plugged in).
+//! Whether Windows asks programs to save energy (battery saver, or Energy Saver on Windows 11 24H2 and later, which also turns on while plugged in).
 //!
-//! Windows 10 1809 and later report an effective power mode
-//! (`PowerRegisterForEffectivePowerModeNotifications`). Arke registers once and Windows calls back
+//! Windows 10 1809 and later report an effective power mode (`PowerRegisterForEffectivePowerModeNotifications`). Arke registers once and Windows calls back
 //! on every change, so a check is one atomic load and always current. Older Windows, without that
-//! export in powrprof.dll, fall back to the battery saver flag of `GetSystemPowerStatus`, read on
-//! each check.
+//! export in powrprof.dll, fall back to the battery saver flag of `GetSystemPowerStatus`, read on each check.
 
 use std::ffi::c_void;
 use std::sync::OnceLock;
@@ -32,8 +29,7 @@ fn reported() -> Option<i32> {
     (mode != UNKNOWN).then_some(mode)
 }
 
-/// The effective mode once Windows has reported one; until then (or on Windows without it) the
-/// battery saver flag.
+/// The effective mode once Windows has reported one; until then (or on Windows without it) the battery saver flag.
 fn decide(mode: Option<i32>, legacy: impl FnOnce() -> bool) -> bool {
     mode.map_or_else(legacy, |mode| mode == BATTERY_SAVER)
 }
@@ -59,8 +55,7 @@ fn register() -> bool {
     type Callback = unsafe extern "system" fn(i32, *const c_void);
     type Register =
         unsafe extern "system" fn(u32, Callback, *const c_void, *mut *mut c_void) -> HRESULT;
-    // SAFETY: a DLL load restricted to System32; the module is never freed, since the
-    // registration (and so the callback) lives for the rest of the process.
+    // SAFETY: a DLL load restricted to System32; the module is never freed, since the registration (and so the callback) lives for the rest of the process.
     let Ok(module) =
         (unsafe { LoadLibraryExW(w!("powrprof.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32) })
     else {
@@ -81,8 +76,7 @@ fn register() -> bool {
         unsafe { std::mem::transmute::<unsafe extern "system" fn() -> isize, Register>(proc) };
     for version in VERSIONS {
         let mut handle = std::ptr::null_mut();
-        // SAFETY: `on_mode` matches EFFECTIVE_POWER_MODE_CALLBACK and lives forever; the handle is
-        // kept registered (never unregistered) for the life of the process.
+        // SAFETY: `on_mode` matches EFFECTIVE_POWER_MODE_CALLBACK and lives forever; the handle is kept registered (never unregistered) for the life of the process.
         if unsafe { register(version, on_mode, std::ptr::null(), &raw mut handle) }.is_ok() {
             return true;
         }

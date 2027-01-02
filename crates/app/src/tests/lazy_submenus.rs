@@ -13,8 +13,7 @@ fn level(view: &Entity<Explorer>, cx: &mut VisualTestContext, at: usize) -> (usi
     })
 }
 
-/// Opens the empty-space menu and goes into "Show more options" with the keyboard, once the
-/// Windows menu is in. Returns its session.
+/// Opens the empty-space menu and goes into "Show more options" with the keyboard, once the Windows menu is in. Returns its session.
 fn into_more_options(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> u64 {
     right_click(view, cx, None);
     wait_until(cx, view, "more options loaded", |v| {
@@ -45,8 +44,7 @@ fn wait_level(view: &Entity<Explorer>, cx: &mut VisualTestContext, at: usize, wa
 }
 
 /// A Windows submenu that is empty until it is opened ("Give access to") is kept, shows
-/// "Loading…" until the menu host fills it, then lists its items, which run in the same Windows
-/// menu. The rows around it stay put.
+/// "Loading…" until the menu host fills it, then lists its items, which run in the same Windows menu. The rows around it stay put.
 #[gpui::test]
 fn a_submenu_filled_when_opened_lists_and_runs_its_items(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -200,8 +198,7 @@ fn wait_pinned(view: &Entity<Explorer>, cx: &mut VisualTestContext, label: &str)
     }
 }
 
-/// A submenu filled on opening that holds another one: both fill as they open, one inside the
-/// other, and the inner one's command runs in the Windows menu.
+/// A submenu filled on opening that holds another one: both fill as they open, one inside the other, and the inner one's command runs in the Windows menu.
 #[gpui::test]
 fn a_submenu_filled_on_opening_inside_another_fills_too(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -223,8 +220,7 @@ fn a_submenu_filled_on_opening_inside_another_fills_too(cx: &mut TestAppContext)
     assert_eq!(*shell.shell_invoked.lock(), [(session, 41)]);
 }
 
-/// The pointer passing over submenu rows fills none of them; the one it rests on fills as it
-/// opens (after the hover delay).
+/// The pointer passing over submenu rows fills none of them; the one it rests on fills as it opens (after the hover delay).
 #[gpui::test]
 fn hovering_fills_only_the_submenu_that_opens(cx: &mut TestAppContext) {
     use gpui::Modifiers;
@@ -253,8 +249,7 @@ fn hovering_fills_only_the_submenu_that_opens(cx: &mut TestAppContext) {
         .center()
     };
     let (over_give, over_nothing) = (row(&view, cx, give), row(&view, cx, nothing));
-    // Across "Give access to" on the way to "Nothing inside", without resting on it (in the
-    // window "Show more options" is drawn in).
+    // Across "Give access to" on the way to "Nothing inside", without resting on it (in the window "Show more options" is drawn in).
     let (more, _) = view
         .update(cx, |v, _| {
             v.context_menu.open.as_ref().unwrap().popup_for_test(1)
@@ -279,8 +274,7 @@ fn hovering_fills_only_the_submenu_that_opens(cx: &mut TestAppContext) {
 
 /// A command pinned from inside a submenu filled on opening still shows up top the next time
 /// the menu opens: that submenu is filled as soon as the menu is read, without being opened. It
-/// works the same on an item's menu, whose submenus used to be waited for while it was read,
-/// and through a submenu filled inside another one.
+/// works the same on an item's menu, whose submenus used to be waited for while it was read, and through a submenu filled inside another one.
 #[gpui::test]
 fn commands_pinned_inside_submenus_filled_on_opening_show_up_top(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -329,8 +323,7 @@ fn commands_pinned_inside_submenus_filled_on_opening_show_up_top(cx: &mut TestAp
     let _ = session;
 }
 
-/// A command picked while a submenu is still being filled runs at once, without waiting for
-/// the fill.
+/// A command picked while a submenu is still being filled runs at once, without waiting for the fill.
 #[gpui::test]
 fn a_command_runs_while_a_submenu_is_still_filling(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

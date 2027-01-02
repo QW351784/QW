@@ -1,5 +1,4 @@
-//! Arke's side on Linux: connects to the service's socket and implements
-//! [`arke_core::journal::Journal`].
+//! Arke's side on Linux: connects to the service's socket and implements [`arke_core::journal::Journal`].
 //!
 //! - Not installed, or not running: no position, so Arke watches folders itself.
 //! - Checks that root is at the other end: only root can make the socket where it is, but a
@@ -18,8 +17,7 @@ use arke_core::journal::{Cursor, Journal, JournalCallback, JournalEvent};
 use super::privacy;
 use crate::proto::{self, Reply, Request, SOCKET_PATH, VERSION};
 
-/// The longest wait for the service to take a request or answer one, a disk's position included
-/// (following a disk the first time mounts and marks it).
+/// The longest wait for the service to take a request or answer one, a disk's position included (following a disk the first time mounts and marks it).
 const TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Whether the service is installed (its systemd unit is there).
@@ -33,8 +31,7 @@ pub fn from_config() -> bool {
     super::install::nixos()
 }
 
-/// The running service's version, which it writes down as it starts: Arke compares it with its
-/// own. `None` when it never ran.
+/// The running service's version, which it writes down as it starts: Arke compares it with its own. `None` when it never ran.
 pub fn installed_version() -> Option<String> {
     let text = std::fs::read_to_string(Path::new(super::STATE_DIR).join("version")).ok()?;
     let version = text.trim();
@@ -146,8 +143,7 @@ impl Journal for ServiceJournal {
                 from,
             },
         )?;
-        // The service pings every 30 seconds while nothing changes: waiting twice as long
-        // without a word means it's stuck.
+        // The service pings every 30 seconds while nothing changes: waiting twice as long without a word means it's stuck.
         stream.set_read_timeout(Some(Duration::from_secs(90)))?;
         let stopped = Arc::new(AtomicBool::new(false));
         let guard = FollowGuard {
@@ -173,8 +169,7 @@ impl Journal for ServiceJournal {
                             on_event(JournalEvent::Lost);
                             return;
                         }
-                        // The service stopped or restarted; its journal is saved on a clean stop,
-                        // so following again from the last position may miss nothing.
+                        // The service stopped or restarted; its journal is saved on a clean stop, so following again from the last position may miss nothing.
                         Err(_) => {
                             on_event(JournalEvent::Disconnected);
                             return;

@@ -395,8 +395,7 @@ impl World {
         }
     }
 
-    /// What the app has: the disk, servers and archives behind one file system, and the shell
-    /// behind what keeps it from seeing the last two.
+    /// What the app has: the disk, servers and archives behind one file system, and the shell behind what keeps it from seeing the last two.
     fn services(&self) -> Services {
         let remotes = crate::remote_shell::test_remotes();
         let disk: Arc<FakeFs> = Arc::clone(&self.disk);
@@ -473,8 +472,7 @@ impl World {
         .collect()
     }
 
-    /// Nothing the pane did so far reached the system. Work it started in the background has a
-    /// moment to.
+    /// Nothing the pane did so far reached the system. Work it started in the background has a moment to.
     fn assert_kept_in(&self, cx: &mut VisualTestContext) {
         for _ in 0..10 {
             cx.run_until_parked();
@@ -537,8 +535,7 @@ fn wait_tab(ws: &Entity<Workspace>, cx: &mut VisualTestContext, what: &str, plac
     }
 }
 
-/// Enter, Open and a path typed go into an archive the system shows as a folder itself, and hand
-/// it to its program when there is one.
+/// Enter, Open and a path typed go into an archive the system shows as a folder itself, and hand it to its program when there is one.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_archive_opens_as_its_type_does(cx: &mut TestAppContext) {
@@ -649,8 +646,7 @@ fn open_as_a_folder_goes_in_either_way(cx: &mut TestAppContext) {
     world.assert_kept_in(cx);
 }
 
-/// Typing a path through an archive suggests its folders, and the archive is in the › menu of the
-/// folder it is in.
+/// Typing a path through an archive suggests its folders, and the archive is in the › menu of the folder it is in.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_path_bar_looks_into_archives(cx: &mut TestAppContext) {
@@ -1021,8 +1017,7 @@ fn what_is_dragged_in_and_out(cx: &mut TestAppContext) {
             assert_eq!(takes, should, "{root}: {name}");
         }
 
-        // Out of it, where nothing takes items out (no service here): told in the pane, with
-        // nothing done.
+        // Out of it, where nothing takes items out (no service here): told in the pane, with nothing done.
         go(&view, cx, root);
         view.update(cx, |v, cx| {
             v.error = None;
@@ -1084,8 +1079,7 @@ fn favorites_the_shelf_and_home(cx: &mut TestAppContext) {
     world.assert_kept_in(cx);
 }
 
-/// An archive opened as a folder shows the icon its file has in the list, in its tab, among the
-/// favorites, on Home and in the path bar.
+/// An archive opened as a folder shows the icon its file has in the list, in its tab, among the favorites, on Home and in the path bar.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_archive_has_the_same_icon_as_a_folder_and_as_a_file() {
@@ -1128,8 +1122,7 @@ fn previews_come_out_of_the_archive(cx: &mut TestAppContext) {
                     && matches!(preview.body, PreviewBody::Text { .. })
             })
         });
-        // A picture and a folder: neither is asked of the system, and the photo view has no
-        // blank tile waiting for a thumbnail.
+        // A picture and a folder: neither is asked of the system, and the photo view has no blank tile waiting for a thumbnail.
         for row in [2, 0] {
             view.update(cx, |v, cx| v.select_index(row, cx));
             world.assert_kept_in(cx);
@@ -1138,8 +1131,7 @@ fn previews_come_out_of_the_archive(cx: &mut TestAppContext) {
     }
 }
 
-/// What the archive says of `root`'s items: `photos` (300 bytes in two files), `a.txt`, which
-/// needs the password, and `b.jpg`.
+/// What the archive says of `root`'s items: `photos` (300 bytes in two files), `a.txt`, which needs the password, and `b.jpg`.
 fn facts_of(root: &str) -> FolderFacts {
     let item = |size, packed, files, encrypted| ItemFacts {
         size,
@@ -1177,8 +1169,7 @@ fn row_text(cx: &mut VisualTestContext, name: &str) -> String {
         .unwrap_or_default()
 }
 
-/// A zip has File Explorer's two columns more, every archive a lock on what needs the password,
-/// and folders the size the archive says.
+/// A zip has File Explorer's two columns more, every archive a lock on what needs the password, and folders the size the archive says.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_archive_tells_more_of_its_items(cx: &mut TestAppContext) {
@@ -1289,8 +1280,7 @@ fn an_archive_with_nothing_to_list_says_why(cx: &mut TestAppContext) {
     wait_until(cx, &view, "the pane stays", loaded(links));
 }
 
-/// Properties reads the archive's index alone, of an item and of the archive, and has nothing to
-/// change.
+/// Properties reads the archive's index alone, of an item and of the archive, and has nothing to change.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn properties_show_what_the_archive_says(cx: &mut TestAppContext) {
@@ -1462,8 +1452,7 @@ fn the_last_session_brings_it_back(cx: &mut TestAppContext) {
     world.assert_kept_in(cx);
 }
 
-/// A launcher or a script is told the archive file and the place in it, not a folder: it would
-/// take that for one it can open.
+/// A launcher or a script is told the archive file and the place in it, not a folder: it would take that for one it can open.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_tool_is_told_the_archive(cx: &mut TestAppContext) {
@@ -1487,8 +1476,7 @@ fn a_tool_is_told_the_archive(cx: &mut TestAppContext) {
     }
 }
 
-/// Whatever asks, [`RemoteShell`] is where a place in an archive stops: here each call is made
-/// with one, as code that forgot to ask would.
+/// Whatever asks, [`RemoteShell`] is where a place in an archive stops: here each call is made with one, as code that forgot to ask would.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_system_is_never_told_a_place_in_an_archive() {
@@ -1542,8 +1530,7 @@ fn the_system_is_never_told_a_place_in_an_archive() {
     assert_eq!(world.told(), Vec::<String>::new());
 }
 
-/// An operation with one place in an archive among its items does none of it: not the half the
-/// system could.
+/// An operation with one place in an archive among its items does none of it: not the half the system could.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn operations_on_archives_are_refused_whole() {

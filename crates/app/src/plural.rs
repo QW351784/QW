@@ -4,8 +4,7 @@
 //! Chinese has no plural forms, so both keys carry the same text there. Use [`tn!`] instead of
 //! `t!` for these keys so the form always follows the number shown.
 
-/// Locale key for `count`: `<key>_one` for exactly one, `<key>_other` otherwise (including zero,
-/// as in "0 items").
+/// Locale key for `count`: `<key>_one` for exactly one, `<key>_other` otherwise (including zero, as in "0 items").
 pub(crate) fn plural_key(key: &str, count: usize) -> String {
     let form = if count == 1 { "one" } else { "other" };
     format!("{key}_{form}")

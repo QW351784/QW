@@ -4,8 +4,7 @@
 //! laid out, and the editor draws its outlines and handles over them on the next frame. Nothing
 //! is drawn twice: the editor only reads where the window's own controls are.
 //!
-//! While the editor is closed [`mark`] adds nothing to the element; the one check it makes is a
-//! look at a thread-local `Option`.
+//! While the editor is closed [`mark`] adds nothing to the element; the one check it makes is a look at a thread-local `Option`.
 
 use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
@@ -19,13 +18,11 @@ use super::Item;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Mark {
     /// An arrangeable item where the window draws it: a pane bar button (with its wrapper), Back,
-    /// Forward, Refresh and the pen, a sidebar section's heading (Home's and the Shelf's rows,
-    /// the tabs' heading).
+    /// Forward, Refresh and the pen, a sidebar section's heading (Home's and the Shelf's rows, the tabs' heading).
     Item(Item),
     /// The sidebar's top row: a place of the navigation group.
     SidebarTop,
-    /// The sidebar's places, under the headings too: the sidebar region reaches past its last
-    /// heading to the rows under it.
+    /// The sidebar's places, under the headings too: the sidebar region reaches past its last heading to the rows under it.
     SidebarPlaces,
     /// The active pane's bar: a place of the navigation group.
     PaneBar,
@@ -49,8 +46,7 @@ pub(crate) struct Marks {
 }
 
 impl Marks {
-    /// A frame starts: what the last one noted is what the editor draws from now ([`Self::seen`]),
-    /// and the frame being drawn notes its own.
+    /// A frame starts: what the last one noted is what the editor draws from now ([`Self::seen`]), and the frame being drawn notes its own.
     pub(crate) fn begin(&self) {
         let last = std::mem::take(&mut *self.drawn.borrow_mut());
         *self.seen.borrow_mut() = last;
@@ -62,8 +58,7 @@ impl Marks {
         self.seen.borrow().clone()
     }
 
-    /// `mark` is drawn at `bounds`: when the editor drew from somewhere else, the window draws
-    /// again once this frame is done.
+    /// `mark` is drawn at `bounds`: when the editor drew from somewhere else, the window draws again once this frame is done.
     fn note(&self, mark: Mark, bounds: Bounds<Pixels>, window: &Window, cx: &mut App) {
         if window.window_handle() != self.window {
             return;
@@ -84,8 +79,7 @@ thread_local! {
 }
 
 /// How tall the layout editor's own pane bar was drawn last: in a narrow pane its buttons take
-/// two rows, and the pane's bar under it makes that room, so it covers none of the list. Zero
-/// while no editor is open.
+/// two rows, and the pane's bar under it makes that room, so it covers none of the list. Zero while no editor is open.
 pub(crate) fn bar_room() -> Pixels {
     if on() { BAR_ROOM.get() } else { Pixels::ZERO }
 }
@@ -109,8 +103,7 @@ pub(crate) fn start(window: AnyWindowHandle) -> Rc<Marks> {
     marks
 }
 
-/// The layout editor that noted into `marks` closed: nothing notes its place any more (unless
-/// another window's editor opened since).
+/// The layout editor that noted into `marks` closed: nothing notes its place any more (unless another window's editor opened since).
 pub(crate) fn stop(marks: &Rc<Marks>) {
     MARKS.with_borrow_mut(|m| {
         if m.as_ref().is_some_and(|open| Rc::ptr_eq(open, marks)) {
@@ -125,8 +118,7 @@ pub(crate) fn on() -> bool {
     MARKS.with_borrow(Option::is_some)
 }
 
-/// `el`, which notes where it is drawn as `mark` while a layout editor is open; as it is
-/// otherwise.
+/// `el`, which notes where it is drawn as `mark` while a layout editor is open; as it is otherwise.
 pub(crate) fn mark<E: ParentElement + Styled>(el: E, mark: Mark) -> E {
     let Some(marks) = MARKS.with_borrow(Clone::clone) else {
         return el;
@@ -136,8 +128,7 @@ pub(crate) fn mark<E: ParentElement + Styled>(el: E, mark: Mark) -> E {
             move |bounds, window, cx| marks.note(mark, bounds, window, cx),
             |_, (), _, _| {},
         )
-        // From the element's corner, not its content's: a padded element (the dock) notes
-        // its whole box.
+        // From the element's corner, not its content's: a padded element (the dock) notes its whole box.
         .absolute()
         .top_0()
         .left_0()

@@ -58,8 +58,7 @@ enum OwnAppIcon {
 #[derive(Default)]
 struct Index {
     shortcuts: Vec<StartMenuShortcut>,
-    /// The shortcuts whose AppUserModelID is a plain UUID (a site of a Firefox-based browser), each with that id in lower case and
-    /// its own path.
+    /// The shortcuts whose AppUserModelID is a plain UUID (a site of a Firefox-based browser), each with that id in lower case and its own path.
     by_id: Vec<(String, PathBuf, StartMenuShortcut)>,
     /// The ids looked for and not found: each was worth one rebuild.
     missed: Vec<String>,
@@ -225,8 +224,7 @@ fn program_stem(program: &Path) -> String {
 ///
 /// A shortcut's picture is the shortcut's, not every program's it starts: a site's shortcut opens the browser on a page, and the
 /// browser keeps its own picture (issue 2184: a D2L web app's icon was drawn on Firefox). So only a shortcut that starts the
-/// program itself (no arguments) can stand for it, and when several do, only the one named after the program (Firefox.lnk for
-/// firefox.exe) decides. Pure.
+/// program itself (no arguments) can stand for it, and when several do, only the one named after the program (Firefox.lnk for firefox.exe) decides. Pure.
 pub fn own_icon(shortcuts: &[StartMenuShortcut], program: &Path) -> Option<LinkIcon> {
     let key = program_key(program);
     let mut own: Vec<&StartMenuShortcut> = shortcuts

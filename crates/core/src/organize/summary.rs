@@ -1,7 +1,6 @@
 //! A rule said in words: "uzantısı jpg, png olan dosyalar → Pictures\{year}".
 //!
-//! The texts are Turkish literals; the caller gives the translating function (the app's own
-//! `t`), so this stays pure and testable with the identity.
+//! The texts are Turkish literals; the caller gives the translating function (the app's own `t`), so this stays pure and testable with the identity.
 //! Ported from RustyFiles `rf-core/organize/summary.rs` (MIT).
 
 use std::path::Path;

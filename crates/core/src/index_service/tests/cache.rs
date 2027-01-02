@@ -4,8 +4,7 @@ use super::*;
 use crate::index::Seen;
 use crate::index_service::cache::{alt_path, save, usable_caches};
 
-/// Passive mode (network location not opened yet): loads the saved results but never walks or
-/// watches.
+/// Passive mode (network location not opened yet): loads the saved results but never walks or watches.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn passive_mode_only_reads_the_cache() {
@@ -51,8 +50,7 @@ fn a_fresh_cache_is_used_without_rescanning() {
         let svc = IndexService::start(fs, opts(Some(cache.clone())), || {});
         wait("first build", || ready(&svc));
     }
-    // Saved index still fresh: no rewalk (stale contents until a watch event or periodic
-    // rebuild).
+    // Saved index still fresh: no rewalk (stale contents until a watch event or periodic rebuild).
     let fs = FakeFs::new();
     fs.insert_dir(
         r"C:\new",
@@ -64,8 +62,7 @@ fn a_fresh_cache_is_used_without_rescanning() {
     wait("cache loaded", || ready(&svc));
     assert_eq!(found(&svc, "report"), [r"C:\old\old-report.txt"]);
     assert_eq!(fs.read_dir_calls(), 0, "no walk");
-    // Manual rebuild: the mapped file can't be overwritten, so write the alternate, switch,
-    // delete the old.
+    // Manual rebuild: the mapped file can't be overwritten, so write the alternate, switch, delete the old.
     svc.rebuild();
     wait("rebuild done", || {
         found(&svc, "report") == [r"C:\new\new-report.txt"]
@@ -123,8 +120,7 @@ fn start_fresh(cache: &Path) -> IndexService {
     IndexService::start(FakeFs::new(), options, || {})
 }
 
-/// Black-tech #6: which saved file to load is decided from the headers alone, newest first
-/// whatever its name; only that one is opened.
+/// Black-tech #6: which saved file to load is decided from the headers alone, newest first whatever its name; only that one is opened.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn loads_the_newer_saved_file_by_its_header() {

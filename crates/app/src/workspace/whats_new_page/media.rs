@@ -1,6 +1,5 @@
 //! A highlight's picture on What's new: one for the light theme and one for the dark, the card's
-//! background. Nothing is decoded before the card is on screen, and the pictures leave memory and
-//! the GPU when the page closes.
+//! background. Nothing is decoded before the card is on screen, and the pictures leave memory and the GPU when the page closes.
 
 use std::sync::Arc;
 

@@ -1,7 +1,6 @@
 //! Comparing two folder trees: "Compare panes" with the subfolders. Each pair of folders that
 //! both sides have is compared the way [`crate::panecompare`] compares the two panes (by name,
-//! time and size, and by contents when asked), and a folder is known to differ inside when
-//! anything under it does.
+//! time and size, and by contents when asked), and a folder is known to differ inside when anything under it does.
 //!
 //! The walk reads nothing itself: the caller hands it the listings through a [`TreeSource`], so
 //! the tests walk trees held in memory and the app reads the disk on a background thread. What it
@@ -24,8 +23,7 @@
 //! Memory: the walk is depth first and keeps, for each folder on the way down, only the names of
 //! its subfolders still to be walked; the two listings of a folder are dropped as soon as they
 //! are compared. So it holds at most (depth × subfolders of one folder) names, however many files
-//! the trees hold, and [`Outcome::peak_pending`] says how many it held. The caller decides what it
-//! keeps of what is found.
+//! the trees hold, and [`Outcome::peak_pending`] says how many it held. The caller decides what it keeps of what is found.
 //!
 //! Ported from RustyFiles `rf-core/treecompare.rs` (MIT).
 
@@ -57,17 +55,14 @@ pub struct TreeItem {
     pub link: bool,
 }
 
-/// Where the walk gets its listings and, when asked to, the answer to whether two files have the
-/// same contents.
+/// Where the walk gets its listings and, when asked to, the answer to whether two files have the same contents.
 pub trait TreeSource {
-    /// The items of the folder at `rel` on `side`: `rel` is the path under that side's root, that
-    /// side's own names joined by `\` ("" for the root itself).
+    /// The items of the folder at `rel` on `side`: `rel` is the path under that side's root, that side's own names joined by `\` ("" for the root itself).
     fn list(&mut self, side: Side, rel: &str) -> std::io::Result<Vec<TreeItem>>;
 
     /// Whether the file at `left` (under the left root) and the one at `right` have the same
     /// bytes; `None` when the reading was cancelled. Asked only with [`Options::contents`], for
-    /// files of the same name, size and time; `pair` holds those facts (a source may answer from
-    /// a check made earlier on the same facts instead of reading).
+    /// files of the same name, size and time; `pair` holds those facts (a source may answer from a check made earlier on the same facts instead of reading).
     fn same_content(
         &mut self,
         _left: &str,
@@ -78,8 +73,7 @@ pub trait TreeSource {
     }
 }
 
-/// How deep the walk goes by default: far deeper than real trees (Windows' own tools give up long
-/// before), not so deep that a made-up tree costs much.
+/// How deep the walk goes by default: far deeper than real trees (Windows' own tools give up long before), not so deep that a made-up tree costs much.
 pub const MAX_DEPTH: usize = 256;
 
 /// The unreadable places kept with their error; the others are only counted.
@@ -103,18 +97,14 @@ impl Default for Options {
     }
 }
 
-/// An item that differs: its marks as [`crate::panecompare`] gives them, on the side or sides
-/// that have it.
+/// An item that differs: its marks as [`crate::panecompare`] gives them, on the side or sides that have it.
 #[derive(Clone, Copy, Debug)]
 pub struct Found<'a> {
-    /// The path under the roots made of the names' [`name_key`]s joined by `\`: the same on both
-    /// sides.
+    /// The path under the roots made of the names' [`name_key`]s joined by `\`: the same on both sides.
     pub key: &'a str,
-    /// The path under the left root, in the left side's own names; `None` when the left side has
-    /// no such item.
+    /// The path under the left root, in the left side's own names; `None` when the left side has no such item.
     pub left: Option<&'a str>,
-    /// The path under the right root, in the right side's own names; `None` when the right side
-    /// has no such item.
+    /// The path under the right root, in the right side's own names; `None` when the right side has no such item.
     pub right: Option<&'a str>,
     /// The left side's mark, when it has one.
     pub left_mark: Option<Mark>,
@@ -122,8 +112,7 @@ pub struct Found<'a> {
     pub right_mark: Option<Mark>,
 }
 
-/// A folder that could not be listed, or a pair of files that could not be read for a contents
-/// check (`side` is then `None` and `path` the left file's).
+/// A folder that could not be listed, or a pair of files that could not be read for a contents check (`side` is then `None` and `path` the left file's).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unreadable {
     /// The side whose folder could not be listed; `None` for a contents check.
@@ -160,8 +149,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    /// Everything was walked and read: no cancel, no unreadable place, no folder left out for its
-    /// depth.
+    /// Everything was walked and read: no cancel, no unreadable place, no folder left out for its depth.
     pub fn complete(&self) -> bool {
         !self.cancelled && self.unreadable_count == 0 && self.too_deep == 0
     }
@@ -207,8 +195,7 @@ pub fn child_key(parent: &str, name: &str) -> String {
     join(parent, &name_key(name))
 }
 
-/// The key of the folder `dir` under `root` ("" for the root itself), or `None` when `dir` is not
-/// under `root`.
+/// The key of the folder `dir` under `root` ("" for the root itself), or `None` when `dir` is not under `root`.
 pub fn key_under(root: &std::path::Path, dir: &std::path::Path) -> Option<String> {
     let rest = dir.strip_prefix(root).ok()?;
     let mut key = String::new();
@@ -250,8 +237,7 @@ pub fn walk(
     loop {
         let depth = stack.len();
         let Some(top) = stack.last_mut() else { break };
-        // (after a cancel the folders on the way down are still closed below: what they were
-        // found to hold is still true)
+        // (after a cancel the folders on the way down are still closed below: what they were found to hold is still true)
         let next = if out.cancelled {
             None
         } else {
@@ -327,8 +313,7 @@ fn list_side(
 }
 
 /// Compares one pair of folders: what differs in them goes to `found`, and the subfolders both
-/// have (links left out) are what the returned frame has still to walk. `None` when the walk was
-/// cancelled or a side could not be listed.
+/// have (links left out) are what the returned frame has still to walk. `None` when the walk was cancelled or a side could not be listed.
 fn level(
     source: &mut dyn TreeSource,
     opts: &Options,
@@ -678,8 +663,7 @@ mod tests {
             src.listed.contains(&(Side::Left, "Photos".into()))
                 && src.listed.contains(&(Side::Right, "photos".into()))
         );
-        // the dotless ı stays another letter at depth too, as in one folder
-        // (`panecompare::name_key`)
+        // the dotless ı stays another letter at depth too, as in one folder (`panecompare::name_key`)
         let mut src = Mem::new(&[("d\\kır.txt", 1, T)], &[("d\\kir.txt", 1, T)]);
         let (rows, _) = run(&mut src, &Options::default(), NEVER);
         assert_eq!(marks(&rows, "d\\kır.txt"), (Some(Mark::Unique), None));
@@ -689,8 +673,7 @@ mod tests {
     #[test]
     fn links_and_junctions_are_never_entered() {
         // "loop" stands for a junction back to the root on both sides, "out" for a link to another
-        // drive against a real folder: walking either would compare what is not in the trees, or
-        // never end
+        // drive against a real folder: walking either would compare what is not in the trees, or never end
         let left = [("loop\\", LINK, T), ("out\\", LINK, T), ("a.txt", 1, T)];
         let right = [
             ("loop\\", LINK, T),
@@ -718,8 +701,7 @@ mod tests {
         assert_eq!(out.unreadable[0].side, Some(Side::Right));
         assert_eq!(out.unreadable[0].path, "locked");
         assert!(!out.complete());
-        // what could not be read is not said to differ (nor to be the same: the outcome says it
-        // was not read)
+        // what could not be read is not said to differ (nor to be the same: the outcome says it was not read)
         assert!(find(&rows, "locked").is_none());
         assert_eq!(
             marks(&rows, "open"),
@@ -838,8 +820,7 @@ mod tests {
         assert_eq!(child_key("", "A.JPG"), "a.jpg");
     }
 
-    /// 100 folders of 10 folders of 100 files on each side, made up as they are listed (nothing
-    /// is held), with one file of another size deep down on the right.
+    /// 100 folders of 10 folders of 100 files on each side, made up as they are listed (nothing is held), with one file of another size deep down on the right.
     struct Big {
         listed: HashMap<(Side, String), usize>,
     }
@@ -897,14 +878,12 @@ mod tests {
             (Some(Mark::DiffersInside), Some(Mark::DiffersInside))
         );
         assert_eq!(rows.len(), 3);
-        // the work: each of the 1,101 folders of each side listed exactly once, each of the
-        // 101,100 items seen once
+        // the work: each of the 1,101 folders of each side listed exactly once, each of the 101,100 items seen once
         assert_eq!(out.folders_listed, 2 * (1 + 100 + 1_000));
         assert!(src.listed.values().all(|&n| n == 1));
         assert_eq!(src.listed.len(), 2 * 1_101);
         assert_eq!(out.items_seen, 2 * (100 + 1_000 + 100_000));
-        // the memory: never more names waiting than one folder's subfolders on each level of the
-        // way down
+        // the memory: never more names waiting than one folder's subfolders on each level of the way down
         assert!(out.peak_pending <= 100 + 10, "{}", out.peak_pending);
         assert!(out.complete());
     }

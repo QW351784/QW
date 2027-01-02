@@ -35,16 +35,14 @@ use crate::shell::{FileOp, ItemFailure, OpOutcome, OpProgress, SettledOp, ShellE
 /// (`/usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy`), in every language Arke has.
 pub(super) const POLICY_ARG: &str = "--polkit-policy";
 
-/// Where `pkexec` is: the system's own, never one found on the `PATH`. NixOS keeps its setuid
-/// copy in `/run/wrappers`.
+/// Where `pkexec` is: the system's own, never one found on the `PATH`. NixOS keeps its setuid copy in `/run/wrappers`.
 const PKEXEC: [&str; 3] = ["/usr/bin/pkexec", "/bin/pkexec", "/run/wrappers/bin/pkexec"];
 /// How often the wait for the helper looks at a cancel.
 const POLL: Duration = Duration::from_millis(100);
 /// The most of `pkexec`'s and the helper's error output kept, for telling why it ended.
 const ERRORS_KEPT: usize = 16 * 1024;
 /// How long a cancelled helper has to stop before Arke stops waiting for it. It stops before
-/// its next item, but an item can hang (a share mounted inside a folder that stopped answering)
-/// and the user can't stop a process of root's.
+/// its next item, but an item can hang (a share mounted inside a folder that stopped answering) and the user can't stop a process of root's.
 const ABANDON_AFTER: Duration = Duration::from_secs(30);
 
 fn pkexec() -> Option<&'static Path> {
@@ -88,14 +86,12 @@ pub(super) fn print_policy() -> ExitCode {
 }
 
 /// What Arke's program does first: with [`admin::HELPER_ARG`], it is the helper (which refuses
-/// to run unless `pkexec` started it as root); started by `pkexec` for anything else, it runs
-/// nothing as root. `None`: neither, Arke starts as usual.
+/// to run unless `pkexec` started it as root); started by `pkexec` for anything else, it runs nothing as root. `None`: neither, Arke starts as usual.
 pub(super) fn helper(args: &[String]) -> Option<ExitCode> {
     if args.get(1).map(String::as_str) == Some(admin::HELPER_ARG) {
         return Some(admin::run_helper());
     }
-    // The search service's setup ([`run_program`]): `--indexd install` checks that the user it
-    // adds is the one `pkexec` asked for.
+    // The search service's setup ([`run_program`]): `--indexd install` checks that the user it adds is the one `pkexec` asked for.
     if let [_, indexd, command, ..] = args
         && indexd == crate::INDEXD_ARG
         && (command == "install" || command == "uninstall")
@@ -112,8 +108,7 @@ pub(super) fn helper(args: &[String]) -> Option<ExitCode> {
 
 /// Runs Arke's program `exe` with `args` as root (the search service's setup, `--indexd
 /// install`): `pkexec` asks for permission, with its own words, and this waits for it to end.
-/// Its exit code; a "no" or a closed prompt is `PermissionDenied`, no `pkexec` or a program
-/// others could change `Unsupported`.
+/// Its exit code; a "no" or a closed prompt is `PermissionDenied`, no `pkexec` or a program others could change `Unsupported`.
 pub(super) fn run_program(exe: &Path, args: &str) -> io::Result<u32> {
     let (Some(pkexec), Some(program)) = (pkexec(), program()) else {
         return Err(io::ErrorKind::Unsupported.into());
@@ -153,8 +148,7 @@ pub(super) fn can_elevate(paths: &[PathBuf]) -> bool {
             .all(|path| path.is_absolute() && !arke_core::site::off_disk(path))
 }
 
-/// The paths of `op` as the explorer offers it for elevation, for the checks [`can_elevate`]
-/// leaves to [`run`].
+/// The paths of `op` as the explorer offers it for elevation, for the checks [`can_elevate`] leaves to [`run`].
 fn op_paths(op: &FileOp) -> Vec<&Path> {
     match op {
         FileOp::Copy { sources, dest } | FileOp::Move { sources, dest } => sources
@@ -187,8 +181,7 @@ fn out_of_reach(op: &FileOp, all: &[mounts::Mount]) -> Vec<ItemFailure> {
         .collect()
 }
 
-/// Whether `path`, and everything mounted inside it, is on this machine's own disks: no share
-/// and no FUSE mount, among `all`.
+/// Whether `path`, and everything mounted inside it, is on this machine's own disks: no share and no FUSE mount, among `all`.
 fn on_local_disks(path: &Path, all: &[mounts::Mount]) -> bool {
     let remote = |m: &mounts::Mount| m.is_network() || m.fs_type.starts_with("fuse.");
     mounts::mount_of(all, path).is_none_or(|m| !remote(m))
@@ -276,8 +269,7 @@ fn run_with(
     let (errors, error_reader) = read_errors(stderr)?;
     let reports = read_reports(stdout)?;
 
-    // The prompt is up until the helper says it runs: a cancel ends the prompt (`pkexec` runs
-    // as the user until then, so it can be stopped).
+    // The prompt is up until the helper says it runs: a cancel ends the prompt (`pkexec` runs as the user until then, so it can be stopped).
     let mut killed = false;
     let ready = loop {
         match reports.recv_timeout(POLL) {
@@ -293,8 +285,7 @@ fn run_with(
     };
     if !ready {
         let status = child.wait()?;
-        // What `pkexec` said, all of it, to tell why it ended (not when stopped here: nothing
-        // to tell, and nothing to wait for).
+        // What `pkexec` said, all of it, to tell why it ended (not when stopped here: nothing to tell, and nothing to wait for).
         if !killed {
             let _ = error_reader.join();
         }
@@ -352,8 +343,7 @@ fn abandon(mut child: std::process::Child, stdin: std::process::ChildStdin) -> S
     io::Error::other(t!("elevate.abandoned").into_owned()).into()
 }
 
-/// Sends `message` to the helper; one that doesn't get there is logged, the helper's end (or
-/// its silence) telling the rest.
+/// Sends `message` to the helper; one that doesn't get there is logged, the helper's end (or its silence) telling the rest.
 fn send(stdin: &mut impl Write, message: &ToHelper) {
     let sent = admin::encode(message)
         .and_then(|line| writeln!(stdin, "{line}"))
@@ -420,8 +410,7 @@ fn drain_errors(input: impl io::Read, kept: &Mutex<String>) {
     }
 }
 
-/// Reads the helper's reports, one per line, until its stdout ends (the channel then
-/// disconnects). Lines too long or not reports are left out.
+/// Reads the helper's reports, one per line, until its stdout ends (the channel then disconnects). Lines too long or not reports are left out.
 fn read_reports(stdout: std::process::ChildStdout) -> io::Result<flume::Receiver<FromHelper>> {
     let (tx, reports) = flume::unbounded();
     std::thread::Builder::new()
@@ -450,8 +439,7 @@ fn read_reports(stdout: std::process::ChildStdout) -> io::Result<flume::Receiver
 }
 
 /// How the run ended when the helper never said it runs: the user said no or closed the prompt
-/// (`pkexec` 126, or 127 "Not authorized"), which changes nothing and is asked again; no agent to
-/// ask with, a failure; or Arke stopped the prompt (`killed`).
+/// (`pkexec` 126, or 127 "Not authorized"), which changes nothing and is asked again; no agent to ask with, a failure; or Arke stopped the prompt (`killed`).
 fn ended_before_ready(
     status: ExitStatus,
     errors: &str,
@@ -639,8 +627,7 @@ mod tests {
     }
 
     /// A "no" at the prompt, or the prompt closed, changes nothing and reads as a refusal, as a
-    /// "no" to UAC on Windows: the card asks again. No agent to ask with is a failure instead,
-    /// and so is `pkexec` missing; none of them waits.
+    /// "no" to UAC on Windows: the card asks again. No agent to ask with is a failure instead, and so is `pkexec` missing; none of them waits.
     #[test]
     fn a_declined_prompt_is_a_refusal() {
         let request = || {
@@ -704,8 +691,7 @@ mod tests {
         assert!(!progress.refused.load(Ordering::Relaxed));
     }
 
-    /// Cancelled while the prompt is up: the prompt is stopped, nothing ran, and it isn't a
-    /// refusal.
+    /// Cancelled while the prompt is up: the prompt is stopped, nothing ran, and it isn't a refusal.
     #[test]
     fn a_cancel_while_asking_stops_the_prompt() {
         let progress = Arc::new(OpProgress::default());
@@ -727,8 +713,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(10));
     }
 
-    /// A helper that doesn't stop when cancelled (stuck on an item) is waited for a while,
-    /// then no longer: the job ends, saying the operation may still finish.
+    /// A helper that doesn't stop when cancelled (stuck on an item) is waited for a while, then no longer: the job ends, saying the operation may still finish.
     #[test]
     fn a_helper_that_ignores_the_cancel_is_abandoned() {
         let progress = Arc::new(OpProgress::default());
@@ -792,8 +777,7 @@ mod tests {
         );
     }
 
-    /// A delete to the trash never asks: there is no trash for root, so its items come back as
-    /// having none, for Arke to ask about deleting them for good.
+    /// A delete to the trash never asks: there is no trash for root, so its items come back as having none, for Arke to ask about deleting them for good.
     #[test]
     fn a_delete_to_the_trash_asks_about_deleting_for_good() {
         let op = SettledOp::plain(FileOp::Delete {
@@ -860,8 +844,7 @@ mod tests {
         assert_eq!(failed[0].detail, t!("elevate.not_here"));
     }
 
-    /// `can_elevate` is asked on the UI thread, so it reads nothing (`Shell::can_elevate`):
-    /// whatever needs the disk is left to `run`, on the job's thread.
+    /// `can_elevate` is asked on the UI thread, so it reads nothing (`Shell::can_elevate`): whatever needs the disk is left to `run`, on the job's thread.
     #[test]
     fn can_elevate_reads_nothing() {
         let source = include_str!("admin.rs");

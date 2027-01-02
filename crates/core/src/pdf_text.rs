@@ -14,8 +14,7 @@
 //!   thread and catch panics (see [`crate::content`]).
 //!
 //! Text lines follow the text's vertical position. Words set apart only by positioning (no space
-//! character, no large gap in a `TJ` array) run together, so a single word is always found but a
-//! phrase may not be.
+//! character, no large gap in a `TJ` array) run together, so a single word is always found but a phrase may not be.
 
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -41,8 +40,7 @@ const TJ_SPACE: f32 = 200.0;
 const SAME_LINE: f32 = 0.5;
 
 /// Searches a PDF's text: `found` gets each line until it returns `Some`; `stop` is polled
-/// between pages and while reading a page and ends the search with `None`. Unreadable,
-/// password-protected or oversized files are no match.
+/// between pages and while reading a page and ends the search with `None`. Unreadable, password-protected or oversized files are no match.
 pub fn search_text<T>(
     reader: impl Read,
     stop: &mut dyn FnMut() -> bool,
@@ -371,14 +369,12 @@ pub mod fixtures {
     use std::io::Write as _;
 
     /// A PDF with one page per entry, each with these lines of text. ASCII is set in Helvetica;
-    /// other characters in a Type0 font (Identity-H) whose `/ToUnicode` CMap maps them back,
-    /// as CJK PDFs do. With `compress`, content streams are FlateDecode.
+    /// other characters in a Type0 font (Identity-H) whose `/ToUnicode` CMap maps them back, as CJK PDFs do. With `compress`, content streams are FlateDecode.
     pub fn pdf(pages: &[&[&str]], compress: bool) -> Vec<u8> {
         build(pages, compress, false)
     }
 
-    /// Like [`pdf`], with an `/Encrypt` entry whose password checks fail for the empty
-    /// password (the text itself stays plain).
+    /// Like [`pdf`], with an `/Encrypt` entry whose password checks fail for the empty password (the text itself stays plain).
     pub fn protected_pdf(pages: &[&[&str]]) -> Vec<u8> {
         build(pages, false, true)
     }

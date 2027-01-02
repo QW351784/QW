@@ -40,8 +40,7 @@ pub enum RootKind {
     Fixed,
     /// A removable drive.
     Removable,
-    /// A fixed disk on an outside bus (an external hard disk): ejected like a removable one.
-    /// A fixed disk on an outside bus.
+    /// A fixed disk on an outside bus (an external hard disk): ejected like a removable one. A fixed disk on an outside bus.
     External,
     /// A network share.
     Network,
@@ -221,13 +220,11 @@ pub struct NodeInfo<'a> {
     pub label: &'a str,
     /// Whether the branch is open.
     pub expanded: bool,
-    /// Shows a chevron: the folder may have folders (not listed yet) or has some.
-    /// Whether the chevron is shown.
+    /// Shows a chevron: the folder may have folders (not listed yet) or has some. Whether the chevron is shown.
     pub can_expand: bool,
     /// A first listing is in flight.
     pub loading: bool,
-    /// Loading for longer than [`SLOW_LOAD_MS`].
-    /// Loading for longer than `SLOW_LOAD_MS`.
+    /// Loading for longer than [`SLOW_LOAD_MS`]. Loading for longer than `SLOW_LOAD_MS`.
     pub slow: bool,
     /// This row is selected.
     pub selected: bool,
@@ -239,8 +236,7 @@ pub struct NodeInfo<'a> {
     pub hidden: bool,
     /// The folder may have an icon of its own ([`DirItem::own_icon`]).
     pub own_icon: bool,
-    /// The failure text of an Error row (`None` for a node that did not fail).
-    /// Failure text for an Error row.
+    /// The failure text of an Error row (`None` for a node that did not fail). Failure text for an Error row.
     pub error: Option<&'a str>,
     /// Whether the folder was not found.
     pub not_found: bool,
@@ -285,8 +281,7 @@ pub struct KeyResult {
     pub loads: Vec<LoadRequest>,
     /// Navigate to this node/path.
     pub navigate: Option<(NodeId, PathBuf)>,
-    /// The cursor moved to this row: scroll it into view.
-    /// Row the cursor moved to, to scroll into view.
+    /// The cursor moved to this row: scroll it into view. Row the cursor moved to, to scroll into view.
     pub cursor_row: Option<usize>,
     /// Whether anything changed.
     pub changed: bool,
@@ -320,8 +315,7 @@ pub struct NavTree {
     open_all_left: usize,
 }
 
-/// The key a path is compared by: lower case, backslashes, no verbatim prefix, no trailing
-/// separator (a drive root keeps one: `c:\`).
+/// The key a path is compared by: lower case, backslashes, no verbatim prefix, no trailing separator (a drive root keeps one: `c:\`).
 pub fn norm(p: &Path) -> String {
     let s = p.to_string_lossy();
     let s = s
@@ -373,8 +367,7 @@ pub fn visible_range(
 }
 
 /// The scroll position (pixels from the top of the content) that shows a row whose top is `row_top`, given the current position
-/// `cur`. `centre`: the row goes to the upper third unless it is comfortably in view already. Otherwise: the least movement that
-/// shows it.
+/// `cur`. `centre`: the row goes to the upper third unless it is comfortably in view already. Otherwise: the least movement that shows it.
 pub fn scroll_goal(cur: f32, view_h: f32, row_top: f32, row_h: f32, centre: bool) -> f32 {
     if centre {
         if row_top >= cur + row_h && row_top + 2. * row_h <= cur + view_h {
@@ -511,8 +504,7 @@ impl NavTree {
         self.nodes[id as usize].children = kids;
     }
 
-    /// Replaces the roots (the profile folder first, then the drives). A root that stays keeps
-    /// whatever was open below it.
+    /// Replaces the roots (the profile folder first, then the drives). A root that stays keeps whatever was open below it.
     pub fn set_roots(&mut self, specs: Vec<RootSpec>, now_ms: u64) -> Vec<LoadRequest> {
         let mut next: Vec<NodeId> = Vec::new();
         let mut seen = HashSet::default();
@@ -1209,8 +1201,7 @@ impl NavTree {
     // ---- the follow rule -------------------------------------------------------------------
 
     /// The open folder changed. Marks it selected and opens the branch down to it, one listing at a
-    /// time (the returned requests; each answer continues the walk). `None`: the open place is not a
-    /// folder (Home, Settings, a tag…): nothing is selected.
+    /// time (the returned requests; each answer continues the walk). `None`: the open place is not a folder (Home, Settings, a tag…): nothing is selected.
     ///
     /// The rule: only closed nodes ON THE WAY to the open folder are opened, and nothing is ever
     /// closed. A node the user closed by hand less than [`COLLAPSE_GRACE_MS`] ago is left closed and the walk stops there (the
@@ -1308,8 +1299,7 @@ impl NavTree {
                 structural = true;
             }
             if !matches!(state, Load::Loaded) {
-                // Unloaded: the request is out now; Loading: it is on its way. Either way the answer continues the walk
-                // (unless the walk may not list anything).
+                // Unloaded: the request is out now; Loading: it is on its way. Either way the answer continues the walk (unless the walk may not list anything).
                 if !self.reveal_opens {
                     self.reveal = None;
                 }

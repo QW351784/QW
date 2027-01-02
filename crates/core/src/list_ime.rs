@@ -1,5 +1,4 @@
-//! Input method text in the file list: typing Chinese, Japanese or Korean characters jumps to the
-//! matching file, as in File Explorer.
+//! Input method text in the file list: typing Chinese, Japanese or Korean characters jumps to the matching file, as in File Explorer.
 //!
 //! Ported from RustyFiles `rf-app/src/folder_view/list_ime.rs` (MIT). The GPUI input-handler
 //! layer, candidate box and keyboard-layout lookup stay in the app; this module owns the pure
@@ -13,8 +12,7 @@
 pub struct Composition {
     /// Letters being composed, shown in the small box over the list.
     pub text: String,
-    /// It began while a name was being typed: the chosen text goes on with that search however
-    /// long the choosing took.
+    /// It began while a name was being typed: the chosen text goes on with that search however long the choosing took.
     pub goes_on: bool,
 }
 
@@ -24,8 +22,7 @@ impl Composition {
         !self.text.is_empty()
     }
 
-    /// Starts or updates a composition with the `text` being composed. `goes_on` is used only
-    /// when a new composition starts; an update keeps the earlier decision.
+    /// Starts or updates a composition with the `text` being composed. `goes_on` is used only when a new composition starts; an update keeps the earlier decision.
     pub fn mark(&mut self, text: &str, goes_on: bool) {
         if !self.is_open() {
             self.goes_on = goes_on;
@@ -44,8 +41,7 @@ impl Composition {
 }
 
 /// Whether the keyboard layout is one of a language written with an input method: Chinese,
-/// Japanese or Korean. `id`: the layout's name as Windows gives it, eight hexadecimal digits
-/// that end in the language ("00000804").
+/// Japanese or Korean. `id`: the layout's name as Windows gives it, eight hexadecimal digits that end in the language ("00000804").
 pub fn writes_with_input_method(id: &str) -> bool {
     let language = id
         .get(id.len().saturating_sub(4)..)

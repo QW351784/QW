@@ -39,8 +39,7 @@ impl Terms {
     }
 }
 
-/// Sort key of a search hit: lower is better. Fields mirror the source's `(tier, !phrase,
-/// local_worse)` tuple.
+/// Sort key of a search hit: lower is better. Fields mirror the source's `(tier, !phrase, local_worse)` tuple.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct MatchRank {
     /// 0 exact name, 1..=3 progressively weaker tier, 4 no match.
@@ -80,8 +79,7 @@ pub fn rank(terms: &[Terms; 2], query: &str, words: &[&str]) -> Option<MatchRank
 }
 
 /// Finds supported rows matching `input`. `terms` is aligned with `entries`, each `[local,
-/// english]`. A literal emoji sequence wins as the only hit. Results are ordered by
-/// [`MatchRank`], then family and row id, one best row per family.
+/// english]`. A literal emoji sequence wins as the only hit. Results are ordered by [`MatchRank`], then family and row id, one best row per family.
 pub fn find(entries: &[EmojiEntry], terms: &[[Terms; 2]], input: &str) -> Vec<usize> {
     let literal = input.trim().replace('\u{fe0f}', "");
     if let Some(id) = entries.iter().position(|e| {
@@ -110,8 +108,7 @@ pub fn find(entries: &[EmojiEntry], terms: &[[Terms; 2]], input: &str) -> Vec<us
             continue;
         };
         let family = entry.family;
-        // A short prefix such as "a" would otherwise turn hundreds of people into their light
-        // variant. The list always puts the base first.
+        // A short prefix such as "a" would otherwise turn hundreds of people into their light variant. The list always puts the base first.
         if id != family && !row_terms.iter().any(|t| t.name == query) {
             let base_strong = terms
                 .get(family)

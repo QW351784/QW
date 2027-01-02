@@ -2,8 +2,7 @@
 //! as `x.z01`, `x.z02`... with `x.zip` as the last disk (central directory with disk numbers).
 //!
 //! The split zips are written by hand here: no Rust writer makes them, and the point is how the
-//! entries sit across the disks (one entry's data running over a disk boundary, offsets with and
-//! without the spanning marker).
+//! entries sit across the disks (one entry's data running over a disk boundary, offsets with and without the spanning marker).
 
 use super::*;
 
@@ -20,8 +19,7 @@ fn noise(len: usize, seed: u32) -> Vec<u8> {
         .collect()
 }
 
-/// Cuts `src` into `chunk` byte volumes `src.001`, `src.002`..., removes `src` and returns the
-/// volumes with what each holds.
+/// Cuts `src` into `chunk` byte volumes `src.001`, `src.002`..., removes `src` and returns the volumes with what each holds.
 fn split_volumes(src: &Path, chunk: usize) -> Vec<(PathBuf, Vec<u8>)> {
     let bytes = fs::read(src).unwrap();
     fs::remove_file(src).unwrap();
@@ -65,8 +63,7 @@ fn a_set_is_opened_from_its_first_volume() {
     assert_eq!(archive_kind("x.7z.001"), Some(ArchiveKind::SevenZip));
     assert_eq!(archive_kind("X.ZIP.001"), Some(ArchiveKind::Zip));
     assert_eq!(archive_kind("x.zip"), Some(ArchiveKind::Zip));
-    // The others are parts of it, not archives to open; and pieces that don't say what they
-    // make aren't one.
+    // The others are parts of it, not archives to open; and pieces that don't say what they make aren't one.
     for name in [
         "x.7z.002",
         "x.zip.010",
@@ -184,8 +181,7 @@ fn a_split_zip_extracts_on_one_thread_and_on_several() {
 
 /// Writes a zip of stored `entries` as `dir/stem.z01`, `.z02`... and `dir/stem.zip`, each disk
 /// `disk_size` bytes but the last, which also holds the central directory. Entry data runs over
-/// the disk boundaries. `marker_counted`: the offsets on disk 0 include the 4 byte spanning
-/// marker (as WinZip writes them) or not.
+/// the disk boundaries. `marker_counted`: the offsets on disk 0 include the 4 byte spanning marker (as WinZip writes them) or not.
 fn write_spanned(
     dir: &Path,
     stem: &str,

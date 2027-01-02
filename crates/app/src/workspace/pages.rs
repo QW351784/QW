@@ -18,8 +18,7 @@ pub(super) struct Owner {
     path: Option<PathBuf>,
     /// The tab was opened just for this page, so closing the page closes the tab too.
     own_tab: bool,
-    /// For an own tab: the tab it was opened from, shown again when the page closes (like a
-    /// browser), instead of whichever tab happens to be next to it.
+    /// For an own tab: the tab it was opened from, shown again when the page closes (like a browser), instead of whichever tab happens to be next to it.
     opener: Option<EntityId>,
 }
 
@@ -31,10 +30,8 @@ impl Owner {
 }
 
 /// The pages open in the window's tabs, each with the tab that owns it: every tab may have its
-/// own Home, and Settings, the Recycle Bin, What's new and the welcome page are open in one tab
-/// at most. Each page's
-/// module opens, draws and closes its own page; which page a tab shows, and the tab a page tab
-/// was opened from, are this module's.
+/// own Home, and Settings, the Recycle Bin, What's new and the welcome page are open in one tab at most. Each page's
+/// module opens, draws and closes its own page; which page a tab shows, and the tab a page tab was opened from, are this module's.
 #[derive(Default)]
 pub(super) struct Pages {
     /// Open Settings page (holds focus).
@@ -143,8 +140,7 @@ impl Pages {
         }
     }
 
-    /// The pages `view` owns stay open over `path`, the folder it was moved to. Returns whether
-    /// it owns one.
+    /// The pages `view` owns stay open over `path`, the folder it was moved to. Returns whether it owns one.
     fn keep_over(&mut self, view: EntityId, path: &std::path::Path) -> bool {
         let homes = self.homes.iter_mut().map(|p| &mut p.owner);
         let owners = [
@@ -178,8 +174,7 @@ impl Workspace {
     }
 
     /// A folder key pressed on a page that covers the active tab (Ctrl+K, Ctrl+F, Ctrl+L,
-    /// Alt+Up...): the page steps aside, the tab stays, and the key acts on the folder under it
-    /// (#77).
+    /// Alt+Up...): the page steps aside, the tab stays, and the key acts on the folder under it (#77).
     pub(super) fn page_key(
         &mut self,
         window: &mut Window,
@@ -206,8 +201,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The page the active tab shows, as its search box sees it (`None`: a folder shows, or a
-    /// page without a box: Settings has its own search, What's new none).
+    /// The page the active tab shows, as its search box sees it (`None`: a folder shows, or a page without a box: Settings has its own search, What's new none).
     pub(super) fn shown_filter_page<'a>(
         &'a self,
         cx: &'a App,
@@ -269,8 +263,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// History stepped from a page to the folder under it in `view`: the page closes, the tab
-    /// stays.
+    /// History stepped from a page to the folder under it in `view`: the page closes, the tab stays.
     pub(super) fn hide_pages_of(
         &mut self,
         view: &gpui::Entity<crate::explorer::Explorer>,
@@ -365,8 +358,7 @@ impl Workspace {
     }
 
     /// The tab `view` was moved to `path` without the user going anywhere (its drive was removed):
-    /// the pages it shows stay open over the new folder instead of closing as on a navigation.
-    /// Returns whether a page covers the tab.
+    /// the pages it shows stay open over the new folder instead of closing as on a navigation. Returns whether a page covers the tab.
     pub(super) fn keep_pages_over(&mut self, view: EntityId, path: &std::path::Path) -> bool {
         self.pages.keep_over(view, path)
     }
@@ -401,8 +393,7 @@ impl Workspace {
     }
 
     /// The questions of the pane the page shown covers (whether to delete a folder of the tree),
-    /// over the page. Once one is answered the keyboard goes to the page, not to the list, which
-    /// isn't drawn.
+    /// over the page. Once one is answered the keyboard goes to the page, not to the list, which isn't drawn.
     pub(super) fn render_covered_questions(
         &self,
         window: &mut Window,
@@ -487,8 +478,7 @@ impl Workspace {
     /// A middle click on a page's entry (Home, Settings, the Recycle Bin): the page opens in a
     /// new tab behind the active one, which stays shown. A page that exists once and is open
     /// already isn't opened again: its tab flashes instead, as a folder's does (#599). With
-    /// `activate` (Ctrl+middle click, as for a folder, #591) the new tab, or the one already
-    /// showing the page, comes to the front instead.
+    /// `activate` (Ctrl+middle click, as for a folder, #591) the new tab, or the one already showing the page, comes to the front instead.
     pub(super) fn open_page_in_background(
         &mut self,
         kind: PageKind,
@@ -581,8 +571,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The window's title: the active tab's folder or page, as the taskbar and tools that read
-    /// window titles (Listary, AutoHotkey) see it.
+    /// The window's title: the active tab's folder or page, as the taskbar and tools that read window titles (Listary, AutoHotkey) see it.
     pub(crate) fn window_title(&self, cx: &App) -> String {
         let view = self.active_view();
         let page = self

@@ -32,8 +32,7 @@
 //! tab still shows the folder (with the window's selection), instead of a second one. Never touched:
 //! the shell itself, `explorer.exe` without arguments, File Explorer processes that were running
 //! before the hook or were left alone once (they may show windows themselves), launchers Arke
-//! started or gave a folder back to, launchers above Arke's integrity level, and everything the
-//! watcher leaves alone. `ARKE_EARLY_TAKEOVER=0` turns it off.
+//! started or gave a folder back to, launchers above Arke's integrity level, and everything the watcher leaves alone. `ARKE_EARLY_TAKEOVER=0` turns it off.
 //!
 //! Only local drives are looked at on the takeover thread. A network folder (`\\server\share`,
 //! `\\wsl$`, a mapped drive) could keep it waiting on the server for longer than the launcher takes
@@ -119,8 +118,7 @@ const FAST_TICK_MS: u32 = 10;
 /// Safety net in case an event is missed or the shell's window list went away.
 const SLOW_TICK_MS: u32 = 2000;
 /// After `WindowRegistered`, how long to keep looking on the fast timer: the event comes before
-/// the new window is in the shell's list, and waiting for the slow scan left it on screen for up
-/// to two seconds (#285).
+/// the new window is in the shell's list, and waiting for the slow scan left it on screen for up to two seconds (#285).
 const REGISTERED_LOOK: Duration = Duration::from_secs(2);
 
 /// Folders Arke itself handed to Explorer.
@@ -136,25 +134,21 @@ pub fn hand_drive_to_explorer(root: &Path) {
     HANDOFF.lock().add(root, Instant::now());
 }
 
-/// Whether `path` is on a drive handed to File Explorer ([`hand_drive_to_explorer`]); asking
-/// keeps it handed over a while longer.
+/// Whether `path` is on a drive handed to File Explorer ([`hand_drive_to_explorer`]); asking keeps it handed over a while longer.
 pub fn handed_to_explorer(path: &Path) -> bool {
     HANDOFF.lock().covers(path, Instant::now())
 }
 
-/// Arke is about to open `path` in Explorer ("Show in File Explorer"); that window is not taken
-/// over.
+/// Arke is about to open `path` in Explorer ("Show in File Explorer"); that window is not taken over.
 pub(crate) fn note_reveal(path: &Path, select: bool) {
-    // Servers and archives never reach Explorer (the remote shell refuses them first); keep them
-    // out anyway.
+    // Servers and archives never reach Explorer (the remote shell refuses them first); keep them out anyway.
     if arke_core::site::off_disk(path) {
         return;
     }
     BYPASS.lock().add(path, select, Instant::now());
 }
 
-/// The user opens the archive `path` with a program picked in Arke, which may be File Explorer:
-/// its window on the archive isn't taken back.
+/// The user opens the archive `path` with a program picked in Arke, which may be File Explorer: its window on the archive isn't taken back.
 pub fn note_archive_opened(path: &Path) {
     if let Some(place) = arke_core::archive_path::ArchivePath::new(path, "") {
         BYPASS.lock().add(&place.to_path(), false, Instant::now());
@@ -195,8 +189,7 @@ impl Drop for Watcher {
 
 /// Receives `WindowRegistered` and only notes it; the message loop does the work. COM calls it
 /// from inside `GetMessageW`, which then keeps waiting, so it also posts a message to wake the
-/// loop: otherwise the note was only seen at the next slow tick, up to two seconds later, with
-/// the Explorer window on screen all that time (#285).
+/// loop: otherwise the note was only seen at the next slow tick, up to two seconds later, with the Explorer window on screen all that time (#285).
 #[expect(
     clippy::ref_as_ptr,
     clippy::inline_always,
@@ -255,8 +248,7 @@ mod sink {
         ) -> windows::core::Result<()> {
             if dispid == WINDOW_REGISTERED {
                 self.registered.store(true, Ordering::SeqCst);
-                // Ignored: only a wake-up; the slow timer sees the note if it is lost.
-                // SAFETY: posts an empty message to the watching thread's queue.
+                // Ignored: only a wake-up; the slow timer sees the note if it is lost. SAFETY: posts an empty message to the watching thread's queue.
                 let _ = unsafe {
                     windows::Win32::UI::WindowsAndMessaging::PostThreadMessageW(
                         self.thread,
@@ -287,8 +279,7 @@ enum Stage {
     /// Taken-over folder known; Explorer's window hidden; waiting for a selection.
     Selecting {
         target: Target,
-        /// When the window's real folder showed up (the selection wait starts then); `None` while
-        /// the decision rests on the navigation URL alone.
+        /// When the window's real folder showed up (the selection wait starts then); `None` while the decision rests on the navigation URL alone.
         view_ready: Option<Instant>,
         hidden_after: Duration,
     },
@@ -393,8 +384,7 @@ fn run(tx: &flume::Sender<OpenRequest>, thread_id: &AtomicU32, stopped: &AtomicB
         } else if msg.message == WM_PROCESS_EXITED && msg.hwnd.0.is_null() {
             forget_exited(msg.wParam.0 as u32);
         } else {
-            // Ignored: the answer says whether a character message was made, not an error.
-            // SAFETY: msg came from GetMessageW.
+            // Ignored: the answer says whether a character message was made, not an error. SAFETY: msg came from GetMessageW.
             let _ = unsafe { TranslateMessage(&raw const msg) };
             // SAFETY: as above.
             unsafe { DispatchMessageW(&raw const msg) };
@@ -408,14 +398,12 @@ fn run(tx: &flume::Sender<OpenRequest>, thread_id: &AtomicU32, stopped: &AtomicB
     // Anything still hidden goes back to the user.
     for c in watch.candidates.drain(..) {
         if !matches!(c.stage, Stage::Looking) {
-            // Ignored: a window that is gone has nothing to show, and there is nothing else to
-            // try for one that is still there.
+            // Ignored: a window that is gone has nothing to show, and there is nothing else to try for one that is still there.
             // SAFETY: asynchronous post to a window handle; harmless if it is gone.
             let _ = unsafe { ShowWindowAsync(HWND(c.hwnd as *mut _), SW_SHOWNA) };
         }
     }
-    // Ignored, both: this thread is ending, and a timer that is already gone needs no killing.
-    // Unadvising happens as `connection` drops.
+    // Ignored, both: this thread is ending, and a timer that is already gone needs no killing. Unadvising happens as `connection` drops.
     // SAFETY: kills a timer created above.
     let _ = unsafe { KillTimer(None, slow_timer) };
     if watch.fast_timer != 0 {
@@ -439,8 +427,7 @@ struct Subscription {
 
 impl Drop for Subscription {
     fn drop(&mut self) {
-        // Ignored: it fails when the shell's window list is gone (Explorer restarted), which ends
-        // the subscription anyway.
+        // Ignored: it fails when the shell's window list is gone (Explorer restarted), which ends the subscription anyway.
         // SAFETY: cookie came from Advise on this connection point.
         let _ = unsafe { self.point.Unadvise(self.cookie) };
     }
@@ -527,8 +514,7 @@ fn describe_used_before(opened: HWND) -> String {
     used_before_text(Some((theirs, ours)), exe.as_deref())
 }
 
-/// The words of [`describe_used_before`]: `found` are the program's and Arke's integrity levels
-/// (`None` when no program was found), `exe` its file name.
+/// The words of [`describe_used_before`]: `found` are the program's and Arke's integrity levels (`None` when no program was found), `exe` its file name.
 fn used_before_text(found: Option<(Option<u32>, Option<u32>)>, exe: Option<&str>) -> String {
     let named = exe.map_or_else(String::new, |exe| format!(" ({exe})"));
     match found {
@@ -543,8 +529,7 @@ fn used_before_text(found: Option<(Option<u32>, Option<u32>)>, exe: Option<&str>
     }
 }
 
-/// The window in use before `opened` came up: the foreground window while `opened` isn't it yet,
-/// otherwise the next one the user can see below it.
+/// The window in use before `opened` came up: the foreground window while `opened` isn't it yet, otherwise the next one the user can see below it.
 fn used_before(opened: HWND) -> Option<HWND> {
     // SAFETY: plain Win32 call without pointers.
     let front = unsafe { GetForegroundWindow() };
@@ -564,8 +549,7 @@ fn used_before(opened: HWND) -> Option<HWND> {
     None
 }
 
-/// Whether Windows keeps the window off the screen though it counts as visible (a suspended Store
-/// app, another virtual desktop).
+/// Whether Windows keeps the window off the screen though it counts as visible (a suspended Store app, another virtual desktop).
 fn cloaked(hwnd: HWND) -> bool {
     let mut value = 0u32;
     // SAFETY: value is a valid u32 out buffer of the size passed.
@@ -596,8 +580,7 @@ fn integrity_level(process: windows::Win32::Foundation::HANDLE) -> Option<u32> {
     let mut token = windows::Win32::Foundation::HANDLE::default();
     // SAFETY: process is a valid handle; token is a valid out pointer.
     unsafe { OpenProcessToken(process, TOKEN_QUERY, &raw mut token) }.ok()?;
-    // SAFETY: OpenProcessToken just opened this token for us; Owned closes it once, on every
-    // path out of here.
+    // SAFETY: OpenProcessToken just opened this token for us; Owned closes it once, on every path out of here.
     let token = unsafe { Owned::new(token) };
     // TOKEN_MANDATORY_LABEL followed by its SID; 64 bytes is plenty, u64 keeps it aligned.
     let mut buf = [0u64; 8];
@@ -613,8 +596,7 @@ fn integrity_level(process: windows::Win32::Foundation::HANDLE) -> Option<u32> {
         )
     };
     ok.ok()?;
-    // SAFETY: the call filled buf with a TOKEN_MANDATORY_LABEL, which starts it (u64s keep it
-    // aligned).
+    // SAFETY: the call filled buf with a TOKEN_MANDATORY_LABEL, which starts it (u64s keep it aligned).
     let label = unsafe { &*buf.as_ptr().cast::<TOKEN_MANDATORY_LABEL>() };
     let sid = label.Label.Sid;
     // SAFETY: the label's SID lies within buf and is valid.
@@ -667,8 +649,7 @@ fn read_location(browser: &IWebBrowser2) -> Option<(String, ShellAttrs, IFolderV
     Some((parsing?, attrs, folder_view))
 }
 
-/// The folder a window is navigating to, from its URL (known before the view exists). Only
-/// `file:` URLs count.
+/// The folder a window is navigating to, from its URL (known before the view exists). Only `file:` URLs count.
 fn navigation_path(browser: &IWebBrowser2) -> Option<String> {
     // SAFETY: a valid interface pointer; the URL is an owned BSTR.
     let url = unsafe { browser.LocationURL() }.ok()?;
@@ -676,8 +657,7 @@ fn navigation_path(browser: &IWebBrowser2) -> Option<String> {
         return None;
     }
     let mut out = windows::core::PWSTR::null();
-    // SAFETY: url is NUL-terminated and outlives the call; out is a valid out pointer, and the
-    // string it gets is freed below.
+    // SAFETY: url is NUL-terminated and outlives the call; out is a valid out pointer, and the string it gets is freed below.
     unsafe { PathCreateFromUrlAlloc(PCWSTR(url.as_ptr()), &raw mut out, 0) }.ok()?;
     // SAFETY: out is the NUL-terminated string just returned, not freed yet.
     let path = unsafe { out.to_string() }.ok();
@@ -763,14 +743,12 @@ impl Watch {
         }
     }
 
-    /// Picks up windows with a handle not seen before; true when there was one. Errors mean the
-    /// shell's list is gone.
+    /// Picks up windows with a handle not seen before; true when there was one. Errors mean the shell's list is gone.
     fn scan(&mut self) -> windows::core::Result<bool> {
         let shift = shift_down();
         // SAFETY: valid interface pointer.
         unsafe { self.windows.Count() }?;
-        // Forget closed windows so a reused handle counts as new again.
-        // SAFETY: IsWindow only inspects the handle.
+        // Forget closed windows so a reused handle counts as new again. SAFETY: IsWindow only inspects the handle.
         self.seen
             .retain(|&h| unsafe { IsWindow(Some(HWND(h as *mut _))) }.as_bool());
         let now = Instant::now();
@@ -825,13 +803,11 @@ impl Watch {
         let now = Instant::now();
         match &c.stage {
             Stage::Looking => {
-                // The window's view comes up late; the navigation URL is known earlier, which
-                // lets the window disappear sooner. The real folder is checked afterwards.
+                // The window's view comes up late; the navigation URL is known earlier, which lets the window disappear sooner. The real folder is checked afterwards.
                 let located = read_location(&c.browser)
                     .map(|(parsing, attrs, _)| (parsing, attrs, Some(now)))
                     .or_else(|| {
-                        // Through an archive the URL can't tell a folder from a file: that waits
-                        // for the view.
+                        // Through an archive the URL can't tell a folder from a file: that waits for the view.
                         let path = navigation_path(&c.browser)
                             .filter(|path| !takeover::may_be_in_archive(path))?;
                         let attrs = ShellAttrs {
@@ -850,8 +826,7 @@ impl Watch {
                 let Some(target) = self.decide(c, hwnd, &parsing, attrs) else {
                     return true;
                 };
-                // Hide right away so the window doesn't linger while Arke opens. Ignored: a
-                // window that doesn't hide only stays on screen until it is closed.
+                // Hide right away so the window doesn't linger while Arke opens. Ignored: a window that doesn't hide only stays on screen until it is closed.
                 // SAFETY: asynchronous post to a window handle.
                 let _ = unsafe { ShowWindowAsync(hwnd, SW_HIDE) };
                 c.stage = Stage::Selecting {
@@ -883,8 +858,7 @@ impl Watch {
                         None if now.duration_since(c.first_seen) <= VIEW_TIMEOUT => return false,
                         None => {}
                     }
-                    // Ignored, as for every show below: there is nothing else to try.
-                    // SAFETY: asynchronous post to a window handle.
+                    // Ignored, as for every show below: there is nothing else to try. SAFETY: asynchronous post to a window handle.
                     let _ = unsafe { ShowWindowAsync(hwnd, SW_SHOWNA) };
                     return true;
                 };
@@ -916,8 +890,7 @@ impl Watch {
                     explorer_kept: Arc::clone(&kept),
                 };
                 if self.tx.send(request).is_err() {
-                    // Arke is shutting down.
-                    // SAFETY: asynchronous post to a window handle.
+                    // Arke is shutting down. SAFETY: asynchronous post to a window handle.
                     let _ = unsafe { ShowWindowAsync(hwnd, SW_SHOWNA) };
                     return true;
                 }
@@ -961,8 +934,7 @@ impl Watch {
                 }
                 Err(flume::TryRecvError::Empty) => {
                     if now.duration_since(*since) > OPEN_TIMEOUT {
-                        // Before the window shows: Arke, answering late, then leaves the folder to
-                        // it instead of showing it as well (#1336).
+                        // Before the window shows: Arke, answering late, then leaves the folder to it instead of showing it as well (#1336).
                         kept.store(true, Ordering::SeqCst);
                         log::warn!(
                             "takeover: no answer from Arke within {} ms, showing Explorer's \
@@ -1034,8 +1006,7 @@ impl Watch {
             // SAFETY: a thread timer; WM_TIMER arrives in this thread's queue.
             self.fast_timer = unsafe { SetTimer(None, 0, FAST_TICK_MS, None) };
         } else if !busy && self.fast_timer != 0 {
-            // Ignored: a timer that is already gone needs no killing; it is forgotten either way.
-            // SAFETY: kills the timer created above.
+            // Ignored: a timer that is already gone needs no killing; it is forgotten either way. SAFETY: kills the timer created above.
             let _ = unsafe { KillTimer(None, self.fast_timer) };
             self.fast_timer = 0;
         }
@@ -1071,11 +1042,9 @@ struct Early {
     windows_dir: Vec<u16>,
     /// Arke's integrity level.
     ours: Option<u32>,
-    /// When the hook was set (FILETIME ticks): File Explorer processes started before are never
-    /// ended.
+    /// When the hook was set (FILETIME ticks): File Explorer processes started before are never ended.
     hooked: u64,
-    /// Every running process judged so far, each with its handle and a wait that removes it when
-    /// it ends ([`forget_exited`]).
+    /// Every running process judged so far, each with its handle and a wait that removes it when it ends ([`forget_exited`]).
     judged: takeover::Judged<Kept>,
     /// The takeover thread, where the exit waits post to.
     thread: u32,
@@ -1093,21 +1062,17 @@ struct Pending {
     select: Vec<String>,
     reply: flume::Receiver<bool>,
     since: Instant,
-    /// A network folder nobody looked at ([`OpenRequest::unchecked`]): no answer in time gives it
-    /// back to File Explorer instead of leaving it to Arke.
+    /// A network folder nobody looked at ([`OpenRequest::unchecked`]): no answer in time gives it back to File Explorer instead of leaving it to Arke.
     unchecked: bool,
 }
 
 /// Unhooks and drops the state when the takeover thread ends: every exit wait is unregistered
-/// (waiting for a running callback) before its handle closes. Reports still in the queue then find
-/// nothing.
+/// (waiting for a running callback) before its handle closes. Reports still in the queue then find nothing.
 struct EarlyHook(HWINEVENTHOOK);
 
 impl Drop for EarlyHook {
     fn drop(&mut self) {
-        // Ignored: nothing else can be done here, and the hook goes with Arke's process at the
-        // latest.
-        // SAFETY: the hook was set on this thread by `start_early`.
+        // Ignored: nothing else can be done here, and the hook goes with Arke's process at the latest. SAFETY: the hook was set on this thread by `start_early`.
         let _ = unsafe { UnhookWinEvent(self.0) };
         EARLY.with(|early| early.borrow_mut().take());
     }
@@ -1116,13 +1081,11 @@ impl Drop for EarlyHook {
 /// A process handle, closed on drop.
 struct Process(Owned<HANDLE>);
 
-/// What is kept for a judged process. Fields drop in order: the wait is unregistered before the
-/// handle it waits on closes.
+/// What is kept for a judged process. Fields drop in order: the wait is unregistered before the handle it waits on closes.
 struct Kept {
     /// Reported by `wait` when the process ends.
     serial: u32,
-    /// `None` when it couldn't be registered (no `SYNCHRONIZE` access): the entry then goes when
-    /// [`takeover::Judged`] reaches its bound.
+    /// `None` when it couldn't be registered (no `SYNCHRONIZE` access): the entry then goes when [`takeover::Judged`] reaches its bound.
     _wait: Option<ExitWait>,
     /// Keeps the id from going to another process while noted. `None`: it couldn't be opened, so
     /// it can't be ended either; dropped when the list reaches its bound.
@@ -1134,8 +1097,7 @@ struct ExitWait(HANDLE);
 
 impl Drop for ExitWait {
     fn drop(&mut self) {
-        // Ignored: a failure leaves nothing to clean up here, and a late callback only posts a
-        // report that finds no entry.
+        // Ignored: a failure leaves nothing to clean up here, and a late callback only posts a report that finds no entry.
         // SAFETY: the wait came from RegisterWaitForSingleObject and is unregistered once.
         // INVALID_HANDLE_VALUE waits for a callback that is running to return (it only posts a
         // message), so the handle can be closed after this. Never called from that callback.
@@ -1143,8 +1105,7 @@ impl Drop for ExitWait {
     }
 }
 
-/// Opens a process to keep while it is noted: with `SYNCHRONIZE` so its end can be waited for,
-/// else query-only.
+/// Opens a process to keep while it is noted: with `SYNCHRONIZE` so its end can be waited for, else query-only.
 fn open_kept(pid: u32) -> Option<Process> {
     // SAFETY: OpenProcess only returns a handle, closed when its `Process` drops.
     unsafe {
@@ -1167,8 +1128,7 @@ fn watch_exit(handle: &Process, thread: u32, serial: u32) -> Option<ExitWait> {
     // The thread and the serial travel as the context value; nothing is allocated or shared.
     let context = usize::try_from((u64::from(thread) << 32) | u64::from(serial)).ok()?;
     // Tried first: the thread pool doesn't refuse a handle that can't be waited for, it raises
-    // 0xC000070A, which ended Arke (#1410). Asking for `SYNCHRONIZE` doesn't settle it either:
-    // security software may take it out of a handle that opened fine.
+    // 0xC000070A, which ended Arke (#1410). Asking for `SYNCHRONIZE` doesn't settle it either: security software may take it out of a handle that opened fine.
     // SAFETY: an open handle and no waiting; a process that can't be waited for gives WAIT_FAILED.
     if unsafe { WaitForSingleObject(*handle.0, 0) } == WAIT_FAILED {
         return None;
@@ -1190,8 +1150,7 @@ fn watch_exit(handle: &Process, thread: u32, serial: u32) -> Option<ExitWait> {
     Some(ExitWait(wait))
 }
 
-/// Runs on a thread pool thread when a judged process ends: only tells the takeover thread, which
-/// owns the list ([`forget_exited`]).
+/// Runs on a thread pool thread when a judged process ends: only tells the takeover thread, which owns the list ([`forget_exited`]).
 ///
 /// # Safety
 ///
@@ -1199,8 +1158,7 @@ fn watch_exit(handle: &Process, thread: u32, serial: u32) -> Option<ExitWait> {
 unsafe extern "system" fn on_process_exited(context: *mut std::ffi::c_void, _: bool) {
     let value = context.addr() as u64;
     let (thread, serial) = ((value >> 32) as u32, value as u32);
-    // Ignored: it fails only once the takeover thread is gone, and with it the list the report
-    // was for.
+    // Ignored: it fails only once the takeover thread is gone, and with it the list the report was for.
     // SAFETY: posts a message to the takeover thread's queue; fails harmlessly once it is gone.
     let _ = unsafe {
         PostThreadMessageW(
@@ -1213,8 +1171,7 @@ unsafe extern "system" fn on_process_exited(context: *mut std::ffi::c_void, _: b
 }
 
 /// [`WM_PROCESS_EXITED`] on the takeover thread: the process with that serial ended, so its entry
-/// goes now (the wait is unregistered and the handle closed, releasing its id) rather than when
-/// the list fills.
+/// goes now (the wait is unregistered and the handle closed, releasing its id) rather than when the list fills.
 fn forget_exited(serial: u32) {
     let gone = EARLY.with(|early| {
         let mut early = early.try_borrow_mut().ok()?;
@@ -1227,8 +1184,7 @@ fn forget_exited(serial: u32) {
     drop(gone);
 }
 
-/// Starts the early path on the takeover thread, unless `ARKE_EARLY_TAKEOVER=0` (for comparing
-/// with the watcher alone).
+/// Starts the early path on the takeover thread, unless `ARKE_EARLY_TAKEOVER=0` (for comparing with the watcher alone).
 fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> Option<EarlyHook> {
     if std::env::var_os("ARKE_EARLY_TAKEOVER").is_some_and(|v| v.to_str() == Some("0")) {
         log::info!("takeover: early path off (ARKE_EARLY_TAKEOVER=0)");
@@ -1243,8 +1199,7 @@ fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> O
     // SAFETY: the pseudo handle of this process needs no closing.
     let ours = integrity_level(unsafe { GetCurrentProcess() });
     // Read before the hook is set: a process started before this is older than the hook. The
-    // precise clock, so one started in the same scheduler tick doesn't count as newer.
-    // SAFETY: plain Win32 call.
+    // precise clock, so one started in the same scheduler tick doesn't count as newer. SAFETY: plain Win32 call.
     let hooked = ticks(unsafe { GetSystemTimePreciseAsFileTime() });
     EARLY.with(|early| {
         *early.borrow_mut() = Some(Early {
@@ -1262,8 +1217,7 @@ fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> O
         });
     });
     // SAFETY: an out-of-context hook: Windows posts the events to this thread, which has a message
-    // loop, and calls `on_window_created` from it; nothing is loaded into other processes. Arke's
-    // own windows are skipped.
+    // loop, and calls `on_window_created` from it; nothing is loaded into other processes. Arke's own windows are skipped.
     let hook = unsafe {
         SetWinEventHook(
             EVENT_OBJECT_CREATE,
@@ -1284,8 +1238,7 @@ fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> O
     Some(EarlyHook(hook))
 }
 
-/// Every window created on the desktop. Cheap for processes already looked at: one id lookup, no
-/// allocation or I/O.
+/// Every window created on the desktop. Cheap for processes already looked at: one id lookup, no allocation or I/O.
 ///
 /// # Safety
 ///
@@ -1312,8 +1265,7 @@ unsafe extern "system" fn on_window_created(
     let opened = EARLY.with(|early| {
         let Ok(mut early) = early.try_borrow_mut() else {
             // Busy: called again while the state is in use. Nothing that holds it pumps messages,
-            // so this shouldn't happen; if it does, the process is left alone (the watcher still
-            // sees its window) rather than judged at a later window.
+            // so this shouldn't happen; if it does, the process is left alone (the watcher still sees its window) rather than judged at a later window.
             MISSED.with(|missed| {
                 if let Ok(mut missed) = missed.try_borrow_mut() {
                     missed.push(pid);
@@ -1326,8 +1278,7 @@ unsafe extern "system" fn on_window_created(
             .is_some_and(|early| !early.judged.contains(pid) && early.examine(hwnd, pid))
     });
     if opened {
-        // Wake the message loop so the fast timer waits for Arke's answer (see `sink`). Ignored:
-        // only a wake-up; the slow timer gets there too if it is lost.
+        // Wake the message loop so the fast timer waits for Arke's answer (see `sink`). Ignored: only a wake-up; the slow timer gets there too if it is lost.
         // SAFETY: plain Win32 call.
         let thread = unsafe { GetCurrentThreadId() };
         // SAFETY: posts an empty message to this thread's queue.
@@ -1336,15 +1287,13 @@ unsafe extern "system" fn on_window_created(
 }
 
 impl Early {
-    /// The first window of a process not judged yet: judges it, once, and notes it with its handle
-    /// whatever the answer. True when its folder went to Arke.
+    /// The first window of a process not judged yet: judges it, once, and notes it with its handle whatever the answer. True when its folder went to Arke.
     fn examine(&mut self, hwnd: HWND, pid: u32) -> bool {
         self.note_missed();
         if self.judged.contains(pid) {
             return false;
         }
-        // Kept while the process is noted: that keeps its id from going to another process, so
-        // the id alone finds it later.
+        // Kept while the process is noted: that keeps its id from going to another process, so the id alone finds it later.
         let Some(process) = open_kept(pid) else {
             // Can't be looked at, so can't be ended either.
             self.note(pid, None, None);
@@ -1355,8 +1304,7 @@ impl Early {
         taken
     }
 
-    /// Notes a judged process, with a wait that removes it the moment it ends. When the list is
-    /// full (ends nobody heard of), those that ended are dropped first.
+    /// Notes a judged process, with a wait that removes it the moment it ends. When the list is full (ends nobody heard of), those that ended are dropped first.
     fn note(&mut self, pid: u32, created: Option<u64>, process: Option<Process>) {
         let serial = self.next_serial;
         self.next_serial = self.next_serial.wrapping_add(1);
@@ -1389,12 +1337,10 @@ impl Early {
         }
     }
 
-    /// Whether to end the process that made window `hwnd`, and does so. Also gives when a File
-    /// Explorer process started (read for those only).
+    /// Whether to end the process that made window `hwnd`, and does so. Also gives when a File Explorer process started (read for those only).
     fn judge(&mut self, hwnd: HWND, pid: u32, process: &Process) -> (bool, Option<u64>) {
         // The process may have ended between the event and `OpenProcess`, and its id gone to a new
-        // one. A window ends with its process, so if the window still names `pid`, the handle is
-        // its process; otherwise it is left alone.
+        // one. A window ends with its process, so if the window still names `pid`, the handle is its process; otherwise it is left alone.
         let mut owner = 0u32;
         // SAFETY: valid out pointer; a window already gone gives 0.
         unsafe { GetWindowThreadProcessId(hwnd, Some(&raw mut owner)) };
@@ -1507,8 +1453,7 @@ impl Early {
             log::debug!("takeover: early: launcher gone ({err}), leaving it to the watcher");
             return false;
         }
-        // Only for the log (measuring how much room is left): nothing depends on it.
-        // SAFETY: plain Win32 call.
+        // Only for the log (measuring how much room is left): nothing depends on it. SAFETY: plain Win32 call.
         let now_ticks = ticks(unsafe { GetSystemTimePreciseAsFileTime() });
         log::info!(
             "takeover: early: ended File Explorer's launcher {} ms after it started, opening \
@@ -1533,8 +1478,7 @@ impl Early {
             // Never set: no window of File Explorer's waits for the answer.
             explorer_kept: Arc::default(),
         };
-        // Arke shutting down drops the request; `poll` then sees no answer and gives the folder
-        // back to File Explorer.
+        // Arke shutting down drops the request; `poll` then sees no answer and gives the folder back to File Explorer.
         let _ = self.tx.send(request);
         self.pending.push(Pending {
             target,
@@ -1548,8 +1492,7 @@ impl Early {
 
     /// Takes Arke's answers; returns what Arke could not open. A request with no answer in time is
     /// dropped (Arke is only slow to open a local folder), unless it is an unchecked network
-    /// folder: that goes back to File Explorer, and dropping its receiver tells Arke not to open
-    /// it any more.
+    /// folder: that goes back to File Explorer, and dropping its receiver tells Arke not to open it any more.
     fn poll(&mut self, now: Instant) -> Vec<(Target, Vec<String>)> {
         let mut failed = Vec::new();
         self.pending.retain(|p| match p.reply.try_recv() {
@@ -1581,8 +1524,7 @@ impl Early {
     }
 }
 
-/// Runs on the fast timer: a folder Arke could not open goes back to File Explorer, since its
-/// launcher was ended.
+/// Runs on the fast timer: a folder Arke could not open goes back to File Explorer, since its launcher was ended.
 fn poll_early() {
     let failed = EARLY.with(|early| {
         let Ok(mut early) = early.try_borrow_mut() else {
@@ -1624,8 +1566,7 @@ fn reopen_in_explorer(target: &Target, select: &[String]) {
     }
 }
 
-/// Shows `path` in a File Explorer window (`select`: its folder, with it selected), which "Open
-/// folders in Arke" leaves alone. Background thread.
+/// Shows `path` in a File Explorer window (`select`: its folder, with it selected), which "Open folders in Arke" leaves alone. Background thread.
 pub fn reveal_in_explorer(path: &Path, select: bool) -> Result<(), PlatformError> {
     use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -1660,8 +1601,7 @@ enum Place {
     Shell(String, ItemId),
     /// A file-system folder or file.
     FileSystem,
-    /// Its first names are a place of the shell's, a later one is nowhere in it (a page Windows
-    /// lists nowhere, a typo): a place was meant, and isn't there.
+    /// Its first names are a place of the shell's, a later one is nowhere in it (a page Windows lists nowhere, a typo): a place was meant, and isn't there.
     Missing,
     /// Not a place the shell knows.
     Unknown,
@@ -1678,8 +1618,7 @@ const PLACE_DEPTH: usize = 16;
 /// itself. A place typed as File Explorer's address bar shows it (`Control Panel\Hardware and
 /// Sound`, in the language Windows shows) it doesn't, so that is walked a name at a time, as the
 /// address bar does: each name among the items of the place before it, by their display names,
-/// else as that place parses it. Reads the namespace only; nothing is opened or changed.
-/// Background thread.
+/// else as that place parses it. Reads the namespace only; nothing is opened or changed. Background thread.
 fn shell_place(text: &str) -> Place {
     debug_assert!(!arke_core::fs::is_ui_thread());
     if let Some((typed, place)) = LAST_PLACE.lock().as_ref()
@@ -1687,8 +1626,7 @@ fn shell_place(text: &str) -> Place {
     {
         return place.clone();
     }
-    // SAFETY: initializes COM on this thread; undone below when it succeeded (it fails when the
-    // thread is set up another way already, which is as good).
+    // SAFETY: initializes COM on this thread; undone below when it succeeded (it fails when the thread is set up another way already, which is as good).
     let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
     let place = parsed_place(text).unwrap_or_else(|| walked_place(text));
     if com.is_ok() {
@@ -1744,8 +1682,7 @@ fn parsed_place(text: &str) -> Option<Place> {
     place_of(&list)
 }
 
-/// `text` walked a name at a time from the desktop, by display names ([`shell_place`]). COM must
-/// be initialized.
+/// `text` walked a name at a time from the desktop, by display names ([`shell_place`]). COM must be initialized.
 fn walked_place(text: &str) -> Place {
     use windows::Win32::UI::Shell::{ILCombine, IShellFolder, SHGetDesktopFolder};
     let names: Vec<&str> = text
@@ -1770,8 +1707,7 @@ fn walked_place(text: &str) -> Place {
             };
         };
         let first = (!item.0.is_null()).then_some(item.0.cast_const());
-        // SAFETY: both lists are valid (no first one is the desktop itself); the result is a new
-        // allocation, owned by the new item.
+        // SAFETY: both lists are valid (no first one is the desktop itself); the result is a new allocation, owned by the new item.
         let combined = unsafe { ILCombine(first, Some(child.0.cast_const())) };
         if combined.is_null() {
             return Place::Unknown;
@@ -1788,8 +1724,7 @@ fn walked_place(text: &str) -> Place {
     place_of(&item).unwrap_or(Place::Unknown)
 }
 
-/// The item of `folder` named `name` (any case): one it lists under that display name, else one
-/// it parses by that name. `None` when it has none.
+/// The item of `folder` named `name` (any case): one it lists under that display name, else one it parses by that name. `None` when it has none.
 fn child_named(folder: &windows::Win32::UI::Shell::IShellFolder, name: &str) -> Option<IdList> {
     use windows::Win32::UI::Shell::Common::{ITEMIDLIST, STRRET};
     use windows::Win32::UI::Shell::{
@@ -1857,8 +1792,7 @@ pub fn is_shell_namespace_path(text: &str) -> bool {
 /// Opens `target` (a Control Panel path as File Explorer shows it, `shell:...`, `::{CLSID}`) in
 /// File Explorer, past the folder verb ([`super::to_explorer`]); if that can't be, by starting
 /// `explorer.exe` with the shell's own parsing name, which is all it understands. A path whose
-/// last names are nowhere fails with "not found". What is opened is not a file-system folder, so
-/// "Open folders in Arke" leaves it alone. Background thread.
+/// last names are nowhere fails with "not found". What is opened is not a file-system folder, so "Open folders in Arke" leaves it alone. Background thread.
 pub fn open_namespace_in_explorer(target: &str) -> Result<(), PlatformError> {
     use windows::Win32::Foundation::ERROR_FILE_NOT_FOUND;
     use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
@@ -1944,8 +1878,7 @@ fn command_line(process: &Process) -> Option<String> {
             )
         };
         if status.0 >= 0 {
-            // SAFETY: on success `buf` starts with a UNICODE_STRING (it is large and aligned
-            // enough).
+            // SAFETY: on success `buf` starts with a UNICODE_STRING (it is large and aligned enough).
             let string = unsafe { &*buf.as_ptr().cast::<UNICODE_STRING>() };
             let start = buf.as_ptr().addr() + size_of::<UNICODE_STRING>();
             let end = buf.as_ptr().addr() + buf.len() * 8;
@@ -1958,8 +1891,7 @@ fn command_line(process: &Process) -> Option<String> {
             {
                 return None;
             }
-            // SAFETY: the text was just checked to lie within `buf`, aligned, and `buf` outlives
-            // the copy below.
+            // SAFETY: the text was just checked to lie within `buf`, aligned, and `buf` outlives the copy below.
             let text = unsafe { std::slice::from_raw_parts(string.Buffer.0, len / 2) };
             return Some(String::from_utf16_lossy(text));
         }
@@ -2009,8 +1941,7 @@ fn exited(process: &Process) -> bool {
 
 /// What `path` is, looked at only on local drives. A network path is not touched at all
 /// ([`OnDisk::Network`]): its server could keep the takeover thread (and the launcher) waiting, so
-/// Arke checks it after the launcher is ended. Other drives (CD drives, unassigned letters) are
-/// [`OnDisk::Unknown`] and left to the watcher.
+/// Arke checks it after the launcher is ended. Other drives (CD drives, unassigned letters) are [`OnDisk::Unknown`] and left to the watcher.
 fn on_disk(path: &Path) -> OnDisk {
     match how_to_look(path, drive_type) {
         Look::Disk => match std::fs::metadata(path) {
@@ -2034,8 +1965,7 @@ enum Look {
     Skip,
 }
 
-/// [`Look`] for `path`; `drive_type` gives `GetDriveTypeW`'s answer for a drive letter (asked only
-/// for `X:\...` paths).
+/// [`Look`] for `path`; `drive_type` gives `GetDriveTypeW`'s answer for a drive letter (asked only for `X:\...` paths).
 fn how_to_look(path: &Path, drive_type: impl FnOnce(u8) -> u32) -> Look {
     let bytes = path.as_os_str().as_encoded_bytes();
     if let Some(rest) = bytes.strip_prefix(br"\\") {
@@ -2063,8 +1993,7 @@ fn drive_type(letter: u8) -> u32 {
     unsafe { GetDriveTypeW(PCWSTR(root.as_ptr())) }
 }
 
-/// `<windows_dir>explorer.exe` or `<windows_dir>SysWOW64\explorer.exe`, ignoring case;
-/// `windows_dir` is lowercase and ends in `\`.
+/// `<windows_dir>explorer.exe` or `<windows_dir>SysWOW64\explorer.exe`, ignoring case; `windows_dir` is lowercase and ends in `\`.
 fn is_explorer_image(image: &[u16], windows_dir: &[u16]) -> bool {
     let (Some(dir), Some(rest)) = (
         image.get(..windows_dir.len()),
@@ -2100,16 +2029,14 @@ mod tests {
 
     /// #504: Control Panel typed by the name Windows shows for it (in whatever language this
     /// Windows shows) is found by walking the desktop's items, as File Explorer's address bar does,
-    /// and comes out as the shell's own parsing name; a page under it that isn't there is
-    /// "missing", and a name that is nowhere is unknown (a command).
+    /// and comes out as the shell's own parsing name; a page under it that isn't there is "missing", and a name that is nowhere is unknown (a command).
     #[test]
     fn places_are_found_by_the_names_windows_shows() {
         use windows::Win32::UI::Shell::SIGDN_NORMALDISPLAY;
         // SAFETY: initializes COM on this test thread; undone at the end when it succeeded.
         let com =
             unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
-        // Control Panel as the desktop holds it (its category view; `shell:ControlPanelFolder` is
-        // "All Control Panel Items" under it).
+        // Control Panel as the desktop holds it (its category view; `shell:ControlPanelFolder` is "All Control Panel Items" under it).
         let panel = "::{26EE0668-A00A-44D7-9371-BEB064C98683}";
         let parsed = parsed_place(panel);
         let Some(Place::Shell(parsing, _)) = parsed else {
@@ -2320,8 +2247,7 @@ mod tests {
         assert_eq!(no_drive("dir"), Look::Skip);
     }
 
-    /// A process whose first window came while the state was in use is noted as left alone, and
-    /// a running process stays noted however many others come and go.
+    /// A process whose first window came while the state was in use is noted as left alone, and a running process stays noted however many others come and go.
     #[test]
     fn a_missed_process_is_left_alone_for_good() {
         let (mut early, _rx) = early();
@@ -2331,8 +2257,7 @@ mod tests {
         assert!(early.judged.contains(me));
         early.note_missed();
         assert_eq!(early.judged.len(), 1, "noted once");
-        // Processes that couldn't be opened (no handle) are dropped when the list is pruned; this
-        // one runs, and its handle is open, so it stays.
+        // Processes that couldn't be opened (no handle) are dropped when the list is pruned; this one runs, and its handle is open, so it stays.
         let bound = u32::try_from(takeover::JUDGED_BOUND).unwrap_or(64);
         for pid in 0..3 * bound {
             early.note(0x7FFF_0001 + 2 * pid, None, None);
@@ -2357,8 +2282,7 @@ mod tests {
         assert!(!exited(&process), "it runs");
     }
 
-    /// A process is removed when its end is reported, by its own entry's serial: a report for an
-    /// entry that is gone already removes nothing.
+    /// A process is removed when its end is reported, by its own entry's serial: a report for an entry that is gone already removes nothing.
     #[test]
     fn an_ended_process_goes_when_its_report_comes() {
         let (mut early, _rx) = early();
@@ -2384,15 +2308,13 @@ mod tests {
         EARLY.with(|state| state.borrow_mut().take());
     }
 
-    /// The exit wait posts its serial to the thread that registered it, once the handle is
-    /// signaled. An event stands in for a process: both are waitable handles.
+    /// The exit wait posts its serial to the thread that registered it, once the handle is signaled. An event stands in for a process: both are waitable handles.
     #[test]
     fn the_exit_wait_posts_its_serial() {
         use windows::Win32::System::Threading::{CreateEventW, SetEvent};
         use windows::Win32::UI::WindowsAndMessaging::{PM_NOREMOVE, PM_REMOVE, PeekMessageW};
         let mut msg = MSG::default();
-        // Ignored: called only to create the queue; whether a message was waiting doesn't matter.
-        // SAFETY: valid out pointer; creates this thread's message queue.
+        // Ignored: called only to create the queue; whether a message was waiting doesn't matter. SAFETY: valid out pointer; creates this thread's message queue.
         let _ = unsafe { PeekMessageW(&raw mut msg, None, 0, 0, PM_NOREMOVE) };
         // SAFETY: an unnamed manual-reset event, closed when `event` drops.
         let event = unsafe { CreateEventW(None, true, false, PCWSTR::null()) };
@@ -2429,8 +2351,7 @@ mod tests {
     }
 
     /// #1410: a program that lets Arke look but not wait is noted without a wait. Asking the thread
-    /// pool to wait on such a handle ended Arke (`0xC000070A`), and with it "open folders in Arke"
-    /// and Win+E.
+    /// pool to wait on such a handle ended Arke (`0xC000070A`), and with it "open folders in Arke" and Win+E.
     #[test]
     fn a_process_that_cannot_be_waited_for_is_noted_without_a_wait() {
         assert!(watch_exit(&own_process(), 0, 7).is_none());

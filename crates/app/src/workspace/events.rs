@@ -1,5 +1,4 @@
-//! What a pane asks of its window: its events, signing in to network and remote folders, and a
-//! path bar folder's menu.
+//! What a pane asks of its window: its events, signing in to network and remote folders, and a path bar folder's menu.
 
 use std::path::{Path, PathBuf};
 
@@ -66,8 +65,7 @@ impl Workspace {
         );
     }
 
-    /// Right-click on a folder of a path bar: the sidebar's menu for it (#257). A drive or share
-    /// root is the place itself, with its own rows.
+    /// Right-click on a folder of a path bar: the sidebar's menu for it (#257). A drive or share root is the place itself, with its own rows.
     fn show_folder_menu(
         &mut self,
         path: &Path,
@@ -232,8 +230,7 @@ impl Workspace {
             ExplorerEvent::NetLogin(path) => {
                 // The pane that asked (`locate` found it at tab_ix, pane_ix) reopens the path.
                 let view = Some(source.clone());
-                // Log in to the share root (\\server\share), not a folder below it; for an
-                // archive, to the share its file is on.
+                // Log in to the share root (\\server\share), not a folder below it; for an archive, to the share its file is on.
                 let file = arke_core::archive_path::holding_file(path);
                 let share = arke_core::net::share_root(&file).unwrap_or(file);
                 self.open_net_dialog(

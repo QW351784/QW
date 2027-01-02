@@ -86,8 +86,7 @@ pub(crate) fn resolve_wide(host: &str) -> std::io::Result<Vec<std::net::IpAddr>>
     }
     let mut ips = Vec::new();
     let mut at = found;
-    // SAFETY: `at` is null or a node of the list GetAddrInfoW returned, allocated until it is
-    // freed below.
+    // SAFETY: `at` is null or a node of the list GetAddrInfoW returned, allocated until it is freed below.
     while let Some(info) = unsafe { at.as_ref() } {
         if info.ai_family == i32::from(AF_INET.0) && !info.ai_addr.is_null() {
             // SAFETY: the ai_addr of an AF_INET entry points at a SOCKADDR_IN.
@@ -109,8 +108,7 @@ pub(crate) fn resolve_wide(host: &str) -> std::io::Result<Vec<std::net::IpAddr>>
     Ok(ips)
 }
 
-/// Windows' answers about network paths for arke-core's [`NetProbe`]: where a mapped drive
-/// points, and whether a server answers.
+/// Windows' answers about network paths for arke-core's [`NetProbe`]: where a mapped drive points, and whether a server answers.
 pub struct WinNetProbe;
 
 impl NetProbe for WinNetProbe {
@@ -145,8 +143,7 @@ impl NetProbe for WinNetProbe {
 
 /// Whether [`server_shares`] failed because no Windows server is behind the name to ask for its
 /// shares. `\\tsclient`, the drives redirected over Remote Desktop, is a network provider of its
-/// own: there is nothing to connect the question to, and it fails as an invalid network address
-/// (#1804).
+/// own: there is nothing to connect the question to, and it fails as an invalid network address (#1804).
 fn has_no_share_list(err: &std::io::Error) -> bool {
     const ERROR_NOT_SUPPORTED: i32 = 50;
     const RPC_S_INVALID_NET_ADDR: i32 = 1707;
@@ -157,8 +154,7 @@ fn has_no_share_list(err: &std::io::Error) -> bool {
 }
 
 /// The shared folders of `server` as File Explorer lists them, which asks the network provider
-/// the name belongs to. `None` when the shell can't list it. Touches the network; call from a
-/// background thread.
+/// the name belongs to. `None` when the shell can't list it. Touches the network; call from a background thread.
 fn shares_from_shell(server: &str) -> Option<Vec<Share>> {
     use windows::Win32::System::Com::CoTaskMemFree;
     use windows::Win32::System::SystemServices::SFGAO_FOLDER;
@@ -170,8 +166,7 @@ fn shares_from_shell(server: &str) -> Option<Vec<Share>> {
 
     let _com = super::fileops::Com::init().ok()?;
     let name = HSTRING::from(format!(r"\\{server}"));
-    // Every call below runs on this thread, where COM is initialized, on interfaces freshly
-    // obtained here.
+    // Every call below runs on this thread, where COM is initialized, on interfaces freshly obtained here.
     // SAFETY: as above; the name is NUL-terminated and outlives the call.
     let place: IShellItem = unsafe { SHCreateItemFromParsingName(&name, None) }.ok()?;
     // SAFETY: as above.
@@ -179,14 +174,12 @@ fn shares_from_shell(server: &str) -> Option<Vec<Share>> {
     let mut shares = Vec::new();
     loop {
         let mut slot = [None];
-        // Ignored: at the end nothing is returned, whatever the answer.
-        // SAFETY: as above; slot has room for the one item asked for.
+        // Ignored: at the end nothing is returned, whatever the answer. SAFETY: as above; slot has room for the one item asked for.
         let _ = unsafe { items.Next(&mut slot, None) };
         let [Some(item)] = slot else {
             return Some(shares);
         };
-        // Printers are listed among the shares too.
-        // SAFETY: as above.
+        // Printers are listed among the shares too. SAFETY: as above.
         let folder = unsafe { item.GetAttributes(SFGAO_FOLDER) }
             .is_ok_and(|attributes| attributes.0 & SFGAO_FOLDER.0 != 0);
         if !folder {
@@ -198,8 +191,7 @@ fn shares_from_shell(server: &str) -> Option<Vec<Share>> {
         };
         // SAFETY: a NUL-terminated string the call allocated.
         let path = unsafe { text.to_string() }.unwrap_or_default();
-        // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and not used after
-        // this.
+        // SAFETY: allocated with CoTaskMemAlloc for this caller; copied above and not used after this.
         unsafe { CoTaskMemFree(Some(text.0.cast_const().cast())) };
         if let Some(name) = share_name(&path) {
             shares.push(Share {
@@ -218,8 +210,7 @@ fn share_name(path: &str) -> Option<&str> {
 }
 
 /// The shares `server` offers (`NetShareEnum`, level 1: name and type). Runs as the current user,
-/// so it fails with access denied until signed in to a server that wants credentials.
-/// Touches the network; call from a background thread.
+/// so it fails with access denied until signed in to a server that wants credentials. Touches the network; call from a background thread.
 fn server_shares(server: &str) -> std::io::Result<Vec<Share>> {
     use windows::Win32::NetworkManagement::NetManagement::NetApiBufferFree;
     use windows::Win32::Storage::FileSystem::{NetShareEnum, SHARE_INFO_1};
@@ -312,8 +303,7 @@ fn drive_letter(path: &Path) -> Option<(char, &str)> {
 }
 
 /// Where mapped drive `letter` points, and whether Windows has it connected. A remembered drive
-/// that isn't connected (no drive yet, `ERROR_CONNECTION_UNAVAIL`) counts; local drives don't.
-/// No network access.
+/// that isn't connected (no drive yet, `ERROR_CONNECTION_UNAVAIL`) counts; local drives don't. No network access.
 fn drive_target(letter: char) -> Option<(PathBuf, bool)> {
     /// No such drive: an unconnected remembered drive has no root yet.
     const DRIVE_NO_ROOT_DIR: u32 = 1;
@@ -352,8 +342,7 @@ fn drive_target(letter: char) -> Option<(PathBuf, bool)> {
 }
 
 /// The drive letter of `path` if it's on a mapped drive Windows remembers but hasn't connected:
-/// after a restart, a mapped drive stays "unavailable" until something reconnects it (File
-/// Explorer does when it's opened). No network access.
+/// after a restart, a mapped drive stays "unavailable" until something reconnects it (File Explorer does when it's opened). No network access.
 fn unavailable_drive(path: &Path) -> Option<char> {
     let (letter, _) = drive_letter(path)?;
     let (_, connected) = drive_target(letter)?;
@@ -361,8 +350,7 @@ fn unavailable_drive(path: &Path) -> Option<char> {
 }
 
 /// Reconnects a remembered mapped drive the way File Explorer does, with the credentials Windows
-/// has for it. No prompt: a sign-in failure comes back as an error, and Arke's own sign-in
-/// applies. Touches the network; call from a background thread.
+/// has for it. No prompt: a sign-in failure comes back as an error, and Arke's own sign-in applies. Touches the network; call from a background thread.
 fn reconnect_drive(letter: char) -> std::io::Result<()> {
     // winnetwk.h; not in the windows crate.
     windows_core::link!("mpr.dll" "system" fn WNetRestoreSingleConnectionW(
@@ -389,8 +377,7 @@ fn reconnect_drive(letter: char) -> std::io::Result<()> {
     }
 }
 
-/// Name of a mapped network drive as File Explorer shows it (without the trailing `(X:)`):
-/// the label the user set in Explorer, or `share (\\server)`.
+/// Name of a mapped network drive as File Explorer shows it (without the trailing `(X:)`): the label the user set in Explorer, or `share (\\server)`.
 ///
 /// Reads only Windows' stored mapping and the registry, never the network; a disconnected
 /// drive (`ERROR_CONNECTION_UNAVAIL`) still gets its name. Call from a background thread.
@@ -403,8 +390,7 @@ pub fn mapped_drive_label(letter: char) -> Option<String> {
 }
 
 /// The drive letters connected to the network now, with the network provider each was connected
-/// through ("Microsoft Windows Network"), from the list of connections Windows keeps: no server
-/// is asked. For a problem report (`windows::diagnostics`).
+/// through ("Microsoft Windows Network"), from the list of connections Windows keeps: no server is asked. For a problem report (`windows::diagnostics`).
 pub fn drive_providers() -> Vec<(char, String)> {
     use windows::Win32::Foundation::{HANDLE, NO_ERROR};
     use windows::Win32::NetworkManagement::WNet::{
@@ -434,8 +420,7 @@ pub fn drive_providers() -> Vec<(char, String)> {
         // As many entries as fit.
         let mut count = u32::MAX;
         let mut size = u32::try_from(buf.len() * size_of::<u64>()).unwrap_or(u32::MAX);
-        // SAFETY: handle is the enumeration opened above; buf is writable for `size` bytes and
-        // aligned for NETRESOURCEW; both counters are valid pointers.
+        // SAFETY: handle is the enumeration opened above; buf is writable for `size` bytes and aligned for NETRESOURCEW; both counters are valid pointers.
         let result = unsafe {
             WNetEnumResourceW(
                 handle,
@@ -471,14 +456,12 @@ pub fn drive_providers() -> Vec<(char, String)> {
             }
         }
     }
-    // Ignored: nothing to do if closing the list fails.
-    // SAFETY: closes the enumeration opened above, once.
+    // Ignored: nothing to do if closing the list fails. SAFETY: closes the enumeration opened above, once.
     let _ = unsafe { WNetCloseEnum(handle) };
     out
 }
 
-/// Drive name the user set in File Explorer
-/// (`HKCU\...\Explorer\MountPoints2\##server#share\_LabelFromReg`). Read-only; `None` if unset.
+/// Drive name the user set in File Explorer (`HKCU\...\Explorer\MountPoints2\##server#share\_LabelFromReg`). Read-only; `None` if unset.
 fn explorer_custom_label(unc: &str) -> Option<String> {
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
     let key = format!(
@@ -511,8 +494,7 @@ fn explorer_custom_label(unc: &str) -> Option<String> {
 }
 
 /// Builds the File Explorer drive name from `\\server\share[\sub]` and the user's custom label.
-/// The custom label wins; otherwise `last-component (\\parent)`, so a share root gives
-/// `share (\\server)`. `None` if `unc` is not a UNC path.
+/// The custom label wins; otherwise `last-component (\\parent)`, so a share root gives `share (\\server)`. `None` if `unc` is not a UNC path.
 fn format_mapped_label(unc: &str, custom: Option<&str>) -> Option<String> {
     if let Some(custom) = custom.map(str::trim).filter(|c| !c.is_empty()) {
         return Some(custom.to_owned());
@@ -534,8 +516,7 @@ pub fn connect(request: &crate::types::NetConnect) -> Result<Option<u32>, NetErr
     if !mpr() {
         return Err(no_mpr());
     }
-    // Signing in to a server itself (to list its shares) goes through its IPC$ share, like
-    // Explorer does.
+    // Signing in to a server itself (to list its shares) goes through its IPC$ share, like Explorer does.
     let server = arke_core::net::bare_server(&request.share);
     let target = server.map_or_else(
         || request.share.clone(),
@@ -561,8 +542,7 @@ pub fn connect(request: &crate::types::NetConnect) -> Result<Option<u32>, NetErr
         .credentials
         .as_ref()
         .map(|(_, password)| wide(password));
-    // SAFETY: resource and all strings are valid for the call; null user/password means the
-    // current identity.
+    // SAFETY: resource and all strings are valid for the call; null user/password means the current identity.
     let result = unsafe {
         WNetAddConnection2W(
             &raw const resource,
@@ -597,8 +577,7 @@ pub fn connect(request: &crate::types::NetConnect) -> Result<Option<u32>, NetErr
 /// user the person typed: the bare server (with a backslash `CredWriteW` fails with 87), and the
 /// user as typed. `.\user` signs in but isn't taken there (error 2202), so it goes as the bare
 /// name, which the server looks up among its own accounts as well. A bare name stays bare: with
-/// the server as its domain, an account of the domain the server is in wouldn't be found. `None`
-/// where there is no server or no user.
+/// the server as its domain, an account of the domain the server is in wouldn't be found. `None` where there is no server or no user.
 fn credential_names(share: &str, user: &str) -> Option<(String, String)> {
     let share = share.strip_prefix(r"\\?\UNC\").unwrap_or(share);
     let server = share
@@ -644,8 +623,7 @@ fn remember(share: &Path, user: &str, password: &str) -> Option<u32> {
     Some(u32::try_from(err.code().0 & 0xFFFF).unwrap_or(0))
 }
 
-/// Disconnects a mapped drive (`Z:\`). Windows refuses while files are open; not forced.
-/// Call from a background thread.
+/// Disconnects a mapped drive (`Z:\`). Windows refuses while files are open; not forced. Call from a background thread.
 pub fn disconnect(drive: &Path) -> Result<(), NetError> {
     use windows::Win32::NetworkManagement::WNet::{NET_CONNECT_FLAGS, WNetCancelConnection2W};
     if !mpr() {
@@ -653,8 +631,7 @@ pub fn disconnect(drive: &Path) -> Result<(), NetError> {
     }
     let text = drive.to_string_lossy();
     let name = wide(text.trim_end_matches('\\'));
-    // SAFETY: name is a NUL-terminated wide string. Flags 0 leave the reconnect-at-logon
-    // setting alone; force is false.
+    // SAFETY: name is a NUL-terminated wide string. Flags 0 leave the reconnect-at-logon setting alone; force is false.
     let result =
         unsafe { WNetCancelConnection2W(PCWSTR(name.as_ptr()), NET_CONNECT_FLAGS(0), false) };
     if result == WIN32_ERROR(0) {
@@ -667,8 +644,7 @@ pub fn disconnect(drive: &Path) -> Result<(), NetError> {
 }
 
 /// Shows Windows' "Map network drive" (`map`) or "Disconnect network drive" dialog; options
-/// like reconnect at logon are chosen there. Returns `true` if a drive was mapped or
-/// disconnected, `false` on cancel. Call from a background thread.
+/// like reconnect at logon are chosen there. Returns `true` if a drive was mapped or disconnected, `false` on cancel. Call from a background thread.
 pub fn drive_dialog(owner: Option<WindowRef>, map: bool) -> Result<bool, NetError> {
     debug_assert!(!arke_core::fs::is_ui_thread());
     if !mpr() {
@@ -733,8 +709,7 @@ mod tests {
         assert_eq!(names(r"\\", "user"), None, "no server");
     }
 
-    /// The wide-character resolver finds this computer by name, including one that isn't
-    /// ASCII the way the probe would see it (#262).
+    /// The wide-character resolver finds this computer by name, including one that isn't ASCII the way the probe would see it (#262).
     #[test]
     fn resolves_names_with_the_wide_api() {
         let local = super::resolve_wide("localhost").expect("localhost resolves");
@@ -808,8 +783,7 @@ mod tests {
         assert_eq!(format_mapped_label(r"C:\x", None), None);
     }
 
-    /// Without `mpr.dll` and `netapi32.dll` the network actions fail with an error and the
-    /// lookups find nothing, and no `WNet*` or `Net*` function is called.
+    /// Without `mpr.dll` and `netapi32.dll` the network actions fail with an error and the lookups find nothing, and no `WNet*` or `Net*` function is called.
     #[test]
     fn missing_network_dlls_are_errors_not_crashes() {
         crate::windows::dll::assert_not_loaded(&["mpr.dll", "netapi32.dll"], "before the test");

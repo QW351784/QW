@@ -57,8 +57,7 @@ fn click_header(
     cx.run_until_parked();
 }
 
-/// Where `col` is among the sort keys (0 is the primary) and its direction, as its header shows
-/// them with its arrow and number.
+/// Where `col` is among the sort keys (0 is the primary) and its direction, as its header shows them with its arrow and number.
 fn key(view: &Entity<Explorer>, cx: &mut VisualTestContext, col: Col) -> Option<(usize, bool)> {
     let column = col.sort_column()?;
     view.update(cx, |v, _| v.sort.key_of(column))
@@ -181,8 +180,7 @@ fn dragging_a_header_reorders_columns(cx: &mut TestAppContext) {
     );
 }
 
-/// The header's right-click menu lists every optional column, checked when shown, and switches
-/// the same settings as the Settings page.
+/// The header's right-click menu lists every optional column, checked when shown, and switches the same settings as the Settings page.
 #[gpui::test]
 fn header_menu_toggles_columns(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -266,8 +264,7 @@ fn saved_width(cx: &mut VisualTestContext, col: Col) -> Option<u16> {
 }
 
 /// Each column's divider is on its right edge, like Explorer's: dragging Size's makes Size wider
-/// and leaves the columns before it alone; dragging Name's sizes Name and moves every other
-/// column along. Both are saved, Name's too.
+/// and leaves the columns before it alone; dragging Name's sizes Name and moves every other column along. Both are saved, Name's too.
 #[gpui::test]
 fn a_right_edge_divider_sizes_its_own_column(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -346,8 +343,7 @@ fn double_clicking_a_divider_fits_the_column(cx: &mut TestAppContext) {
         cx.run_until_parked();
     };
     double_click(&view, cx, Col::Name);
-    // The test text system draws every character 0.6 em wide: the icon and its gap, the long
-    // name at 14 px and a little air.
+    // The test text system draws every character 0.6 em wide: the icon and its gap, the long name at 14 px and a little air.
     let chars = f32::from(u16::try_from(long.len()).unwrap());
     let want =
         (crate::theme::icon() + crate::theme::s_12() + px(chars * 14. * 0.6) + px(4.)).ceil();
@@ -366,8 +362,7 @@ fn double_clicking_a_divider_fits_the_column(cx: &mut TestAppContext) {
 }
 
 /// Ctrl+numpad plus (the `FitColumns` action, also the header menu's "Size all columns to fit")
-/// fits every shown column at once, like a double-click on each divider, and saves the widths; in
-/// the grid view it does nothing.
+/// fits every shown column at once, like a double-click on each divider, and saves the widths; in the grid view it does nothing.
 #[gpui::test]
 fn fitting_all_columns_at_once(cx: &mut TestAppContext) {
     let long = "a-rather-long-file-name-to-fit-the-column-to.txt";
@@ -424,8 +419,7 @@ fn fitting_all_columns_at_once(cx: &mut TestAppContext) {
 }
 
 /// #1398: the header's menu starts, as File Explorer's, with "Size column to fit" for the column
-/// right-clicked and "Size all columns to fit", then a separator. The first sizes only that
-/// column; past the last column there is none, and it is greyed.
+/// right-clicked and "Size all columns to fit", then a separator. The first sizes only that column; past the last column there is none, and it is greyed.
 #[gpui::test]
 fn the_header_menu_sizes_the_column_clicked(cx: &mut TestAppContext) {
     use crate::explorer::MenuEntryForTest as MenuEntry;
@@ -524,8 +518,7 @@ fn drag_preview_edge(cx: &mut VisualTestContext, dx: Pixels) {
 /// A reported layout: a 1600 px window with the sidebar, the preview pane dragged to 336 px,
 /// Date created on and some columns sized by hand. The columns fit beside the preview pane
 /// (Name gives way, the hand-sized columns keep their widths), also after widening the pane or a
-/// column by dragging; once Name is at its minimum the list scrolls, and its end clears the
-/// preview pane.
+/// column by dragging; once Name is at its minimum the list scrolls, and its end clears the preview pane.
 #[gpui::test]
 fn columns_fit_beside_the_preview_pane(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -577,16 +570,14 @@ fn columns_fit_beside_the_preview_pane(cx: &mut TestAppContext) {
     assert!(scroll_max(cx) < px(0.5), "still fits without scrolling");
     assert_eq!(hand_sized(cx), widths);
 
-    // Sizing Size by hand: its divider follows the cursor (Name holds still during the drag),
-    // and Name gives up the room on release, down to its minimum.
+    // Sizing Size by hand: its divider follows the cursor (Name holds still during the drag), and Name gives up the room on release, down to its minimum.
     drag_divider(&view, cx, Col::Size, px(40.));
     let widths = [140., 149., 149., 115.].map(|w| Some(px(w)));
     assert_eq!(hand_sized(cx), widths);
     assert_eq!(saved_width(cx, Col::Size), Some(115));
     assert_eq!(columns(&view, cx)[0].2, crate::theme::col_name());
 
-    // Wider still: the preview pane stops where the columns would no longer fit (#1006), so
-    // Name stays at its minimum and the list doesn't scroll.
+    // Wider still: the preview pane stops where the columns would no longer fit (#1006), so Name stays at its minimum and the list doesn't scroll.
     drag_preview_edge(cx, px(-150.));
     assert_eq!(columns(&view, cx)[0].2, crate::theme::col_name());
     assert_eq!(hand_sized(cx), widths);
@@ -674,8 +665,7 @@ fn link_target_column_and_go_to_target(cx: &mut TestAppContext) {
 }
 
 /// #1687: a screen reader reads of an item what its view shows: the name alone in the views
-/// without columns, the name and the columns shown, in their order, in Details, and a search
-/// result's own columns in the results.
+/// without columns, the name and the columns shown, in their order, in Details, and a search result's own columns in the results.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn an_item_is_read_as_its_view_shows_it(cx: &mut TestAppContext) {
@@ -774,8 +764,7 @@ fn dimensions_fs(dir: &str, shapes: &[(u32, u32)]) -> Arc<FakeFs> {
 
 /// #151: the Dimensions column is off by default, and a folder shown without it reads no picture
 /// header. Turned on, a picture's row shows its width and height once its header is read in the
-/// background (the screen reader reads them with the row), and a text file shows nothing. Turned
-/// off again, the column goes.
+/// background (the screen reader reads them with the row), and a text file shows nothing. Turned off again, the column goes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn dimensions_column_shows_picture_sizes_once_read(cx: &mut TestAppContext) {
@@ -826,8 +815,7 @@ fn dimensions_column_shows_picture_sizes_once_read(cx: &mut TestAppContext) {
     assert!(columns.iter().all(|(c, ..)| *c != Col::Dimensions));
 }
 
-/// A JPEG XL file's size is read from its header like a PNG's, though Arke can't decode it
-/// (#1661).
+/// A JPEG XL file's size is read from its header like a PNG's, though Arke can't decode it (#1661).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn dimensions_column_shows_a_jpeg_xl_size(cx: &mut TestAppContext) {
@@ -874,8 +862,7 @@ fn dimensions_column_sorts_by_pixel_count(cx: &mut TestAppContext) {
 }
 
 /// A folder at `dir` with a video of each kind the column reads (mp4, mkv), two songs (mp3, flac),
-/// a video the system can't read (`silent*` has no details) and a text file. The shell tells each
-/// one's length by name; a.mp4 has the fake's default 3:07.
+/// a video the system can't read (`silent*` has no details) and a text file. The shell tells each one's length by name; a.mp4 has the fake's default 3:07.
 fn lengths_fs(dir: &str) -> (Arc<FakeFs>, Arc<FakeShell>) {
     let fs = FakeFs::new();
     fs.insert_dir(
@@ -901,8 +888,7 @@ fn lengths_fs(dir: &str) -> (Arc<FakeFs>, Arc<FakeShell>) {
 
 /// #1497: the Length column is off by default, and a folder shown without it asks for no length.
 /// Turned on, a video's or song's row shows its length once read in the background ("3:07",
-/// "1:02:45"; the screen reader reads it with the row), and a text file or a file the system can't
-/// read shows nothing. Turned off again, the column goes.
+/// "1:02:45"; the screen reader reads it with the row), and a text file or a file the system can't read shows nothing. Turned off again, the column goes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn length_column_shows_lengths_once_read(cx: &mut TestAppContext) {
@@ -1032,8 +1018,7 @@ fn length_column_reads_only_what_is_on_screen_and_never_a_cloud_file(cx: &mut Te
     );
 }
 
-/// A folder at `dir` with a video, a song, a picture of 400 × 300 and a text file; the video is
-/// 1920 × 1080 unless the shell says otherwise.
+/// A folder at `dir` with a video, a song, a picture of 400 × 300 and a text file; the video is 1920 × 1080 unless the shell says otherwise.
 fn media_mix_fs(dir: &str, videos: &[&str]) -> (Arc<FakeFs>, Arc<FakeShell>) {
     let fs = FakeFs::new();
     let picture = png_bytes(400, 300);
@@ -1147,8 +1132,7 @@ fn widening_a_column_past_the_pane_scrolls_the_columns(cx: &mut TestAppContext) 
     let list = view.update(cx, |v, _| v.list_bounds_for_test());
     assert!(size_right(cx) <= list.right());
 
-    // Name made much wider than the pane: the last column is pushed past the pane's edge, but the
-    // list can scroll to it.
+    // Name made much wider than the pane: the last column is pushed past the pane's edge, but the list can scroll to it.
     drag_divider(&view, cx, Col::Name, px(700.));
     let list = view.update(cx, |v, _| v.list_bounds_for_test());
     let row = view.update(cx, |v, _| v.row_width_for_test());
@@ -1178,8 +1162,7 @@ fn widening_a_column_past_the_pane_scrolls_the_columns(cx: &mut TestAppContext) 
         size_right(cx),
         list.right()
     );
-    // Header and rows clip at the same left edge (the list's, where the inset is), and a column's
-    // header sits right over its cells, scrolled or not.
+    // Header and rows clip at the same left edge (the list's, where the inset is), and a column's header sits right over its cells, scrolled or not.
     assert_eq!(
         drawn(cx, "details-header-box").left(),
         list.left(),

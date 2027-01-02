@@ -1,8 +1,7 @@
 //! Everything in an archive as a tree, so that it can be looked through like a folder (#515).
 //!
 //! The archive is read once: a zip or 7z from its directory, the others entry by entry, which for
-//! a compressed tar means decoding all of it (the tree so far is handed out meanwhile). After that
-//! a folder's items are looked up, not searched for.
+//! a compressed tar means decoding all of it (the tree so far is handed out meanwhile). After that a folder's items are looked up, not searched for.
 //!
 //! - Names are the ones extracting gives ([`safe_relative_path`]). What has no safe name isn't
 //!   listed, and neither are links, which are never taken out; both are counted ([`LeftOut`]).
@@ -49,8 +48,7 @@ pub struct ArchiveNode<'a> {
     pub is_dir: bool,
     /// Uncompressed size in bytes (0 for folders; see [`ArchiveTree::totals`]).
     pub size: u64,
-    /// Its size in the archive, where that is known: in a zip always, in a 7z for a file that isn't
-    /// compressed together with others.
+    /// Its size in the archive, where that is known: in a zip always, in a 7z for a file that isn't compressed together with others.
     pub packed: Option<u64>,
     /// When it was modified; `None` for folders that only appear in paths.
     pub modified: Option<SystemTime>,
@@ -84,13 +82,11 @@ pub struct LeftOut {
     pub unsafe_names: u64,
     /// Earlier entries of a zip that a later one of the very same name replaces.
     pub replaced: u64,
-    /// Items that are listed, but with a number after their name, because another item of their
-    /// folder has the same one.
+    /// Items that are listed, but with a number after their name, because another item of their folder has the same one.
     pub renamed: u64,
 }
 
-/// Which state of a file an archive's tree was read from: its size and time of change. Of a split
-/// set, only the first file counts.
+/// Which state of a file an archive's tree was read from: its size and time of change. Of a split set, only the first file counts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ArchiveStamp {
     len: u64,
@@ -119,8 +115,7 @@ pub struct TreeOptions<'a> {
     pub progress: &'a dyn Fn(ExtractProgress),
     /// Given what was read so far now and then, for the kinds that are read through.
     pub partial: &'a dyn Fn(ArchiveTree),
-    /// The least time between two of them. It grows with the archive, so that making them takes at
-    /// most a tenth of the time.
+    /// The least time between two of them. It grows with the archive, so that making them takes at most a tenth of the time.
     pub partial_every: Duration,
     /// Decoder for non-UTF-8 names.
     pub decode_legacy: &'a dyn Fn(&[u8]) -> String,
@@ -167,8 +162,7 @@ const ROOT: u32 = 0;
 const NO_ENTRY: u32 = u32::MAX;
 const UNKNOWN_SIZE: u64 = u64::MAX;
 const NO_METHOD: u16 = u16::MAX;
-/// Folders inside folders at most. Extracting anything near that fails anyway, and a small archive
-/// could otherwise ask for folders without end.
+/// Folders inside folders at most. Extracting anything near that fails anyway, and a small archive could otherwise ask for folders without end.
 const MAX_DEPTH: usize = 512;
 
 /// Flags of a [`Node`].
@@ -237,14 +231,12 @@ impl ArchiveTree {
         self.kind
     }
 
-    /// The state of the file this was read from. When [`ArchiveStamp::of`] says something else
-    /// now, the archive was changed and has to be read again.
+    /// The state of the file this was read from. When [`ArchiveStamp::of`] says something else now, the archive was changed and has to be read again.
     pub const fn stamp(&self) -> ArchiveStamp {
         self.stamp
     }
 
-    /// Whether the archive was read to its end: not for a tree handed out on the way, nor for a
-    /// cancelled one.
+    /// Whether the archive was read to its end: not for a tree handed out on the way, nor for a cancelled one.
     pub const fn is_complete(&self) -> bool {
         self.complete
     }
@@ -254,8 +246,7 @@ impl ArchiveTree {
         self.left_out
     }
 
-    /// Whether [`super::change_zip`] can change the archive, or why not: for leaving out what can't
-    /// be done, or saying why.
+    /// Whether [`super::change_zip`] can change the archive, or why not: for leaving out what can't be done, or saying why.
     pub fn changeable(&self) -> Result<(), Unchangeable> {
         self.barred.map_or(Ok(()), Err)
     }
@@ -270,8 +261,7 @@ impl ArchiveTree {
         self.len() == 0
     }
 
-    /// What is known of `id`. An id of another tree may come out as any item here, or as an empty
-    /// folder.
+    /// What is known of `id`. An id of another tree may come out as any item here, or as an empty folder.
     pub fn node(&self, id: NodeId) -> ArchiveNode<'_> {
         let node = self.raw(id);
         ArchiveNode {
@@ -286,8 +276,7 @@ impl ArchiveTree {
         }
     }
 
-    /// The items of the folder `id`, sorted by name (byte order). Looked up, whatever the size of
-    /// the archive.
+    /// The items of the folder `id`, sorted by name (byte order). Looked up, whatever the size of the archive.
     pub fn children(&self, id: NodeId) -> impl ExactSizeIterator<Item = NodeId> + '_ {
         self.items_of(self.raw(id)).iter().map(|id| NodeId(*id))
     }
@@ -369,8 +358,7 @@ impl ArchiveTree {
         })
     }
 
-    /// The number in the archive of the entry behind `id`, which it is taken out by; `None` for a
-    /// folder that only appears in paths.
+    /// The number in the archive of the entry behind `id`, which it is taken out by; `None` for a folder that only appears in paths.
     pub fn entry(&self, id: NodeId) -> Option<usize> {
         let entry = self.raw(id).entry;
         (entry != NO_ENTRY).then_some(entry as usize)
@@ -471,8 +459,7 @@ impl Builder {
 
     /// Whether a path of `len` bytes still fits: places in the tree are 32-bit numbers.
     fn has_room(&self, len: usize) -> bool {
-        // As many items as the path has bytes, and half the range left for the numbers that tell
-        // equal names apart.
+        // As many items as the path has bytes, and half the range left for the numbers that tell equal names apart.
         let most = (u32::MAX / 2) as usize;
         self.names.len() + len < most && self.nodes.len() + len < most
     }
@@ -650,8 +637,7 @@ impl Growing<'_> {
 /// from front to back for this, and a RAR's headers are all over the file.
 ///
 /// Cancelled, it returns what was read until then ([`ArchiveTree::is_complete`] is `false`). A 7z
-/// with encrypted names needs [`TreeOptions::password`] ([`ArchiveError::Encrypted`]); everything
-/// else lists without one.
+/// with encrypted names needs [`TreeOptions::password`] ([`ArchiveError::Encrypted`]); everything else lists without one.
 pub fn read_tree(
     archive: &Path,
     kind: ArchiveKind,

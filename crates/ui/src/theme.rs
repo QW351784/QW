@@ -25,8 +25,7 @@ use crate::assets::Icon;
 const WINDOWS_UI_FONT: &str = "Segoe UI Variable Text";
 
 /// Monospace text in the interface: a host key's fingerprint, a text file's preview, the log in
-/// a report. Windows Terminal and Visual Studio install it; DirectWrite falls back to another
-/// monospace font where it is missing.
+/// a report. Windows Terminal and Visual Studio install it; DirectWrite falls back to another monospace font where it is missing.
 const WINDOWS_MONO_FONT: &str = "Cascadia Mono";
 
 /// The system's UI and monospace fonts, where they aren't Windows' (`None`: Windows' own).
@@ -91,8 +90,7 @@ pub fn set_font(name: &str) -> bool {
 /// OpenType features of the UI font: tabular figures (`tnum`), so every digit is one width and
 /// names like "202611" and "202622" end at the same place, as in File Explorer. Segoe UI
 /// Variable's default figures are proportional (its "1" is narrower than its "2"); Segoe UI's
-/// and Microsoft YaHei UI's are tabular already, and a font without `tnum` ignores it. Built
-/// once: text styles clone the shared list.
+/// and Microsoft YaHei UI's are tabular already, and a font without `tnum` ignores it. Built once: text styles clone the shared list.
 pub(crate) fn ui_font_features() -> gpui::FontFeatures {
     static FEATURES: OnceLock<gpui::FontFeatures> = OnceLock::new();
     FEATURES
@@ -100,8 +98,7 @@ pub(crate) fn ui_font_features() -> gpui::FontFeatures {
         .clone()
 }
 
-/// Sets the UI font on an element; children inherit it. Characters it lacks fall back to
-/// DirectWrite's choice for the UI language (see `win::text_locale`).
+/// Sets the UI font on an element; children inherit it. Characters it lacks fall back to DirectWrite's choice for the UI language (see `win::text_locale`).
 pub trait UiFont: gpui::Styled + Sized {
     /// The UI font for this element and its children.
     #[must_use]
@@ -115,8 +112,7 @@ pub trait UiFont: gpui::Styled + Sized {
 
 impl<T: gpui::Styled> UiFont for T {}
 
-/// The UI font at `weight`, for measuring text before layout (the breadcrumbs decide what to
-/// collapse from it).
+/// The UI font at `weight`, for measuring text before layout (the breadcrumbs decide what to collapse from it).
 pub fn ui_font_at(weight: FontWeight) -> gpui::Font {
     gpui::Font {
         family: ui_font(),
@@ -195,8 +191,7 @@ scaled!(fs_11, 11.);
 scaled!(fs_12, 12.);
 // Dense body: card headings, Properties' labels, the corner cards' text.
 scaled!(fs_13, 13.);
-// Body: list names, menu items, sidebar items, a nav group's heading, settings rows, dialog text
-// (WinUI's body size).
+// Body: list names, menu items, sidebar items, a nav group's heading, settings rows, dialog text (WinUI's body size).
 scaled!(fs_14, 14.);
 // A dialog's title and a page's section headings, semibold.
 scaled!(fs_15, 15.);
@@ -224,8 +219,7 @@ scaled!(h_row, 32.);
 // List row height in compact density: File Explorer's compact view (21 px at 100%, #438). The
 // row is the pointer target, as in Explorer; the rename box shrinks to fit it (`LH_TIGHT`).
 scaled!(h_row_compact, 21.);
-// Rows a little tighter than standard: split panes (half width), pinned tabs and the column
-// view's parent column, outside compact density.
+// Rows a little tighter than standard: split panes (half width), pinned tabs and the column view's parent column, outside compact density.
 scaled!(h_row_tight, 28.);
 // List row height (comfortable).
 scaled!(h_row_comfortable, 40.);
@@ -236,8 +230,7 @@ pub fn h_row_side() -> Pixels {
     by_room(24., 32., 32.)
 }
 
-/// The strip between two sidebar sections, a hairline across its middle: a little more room
-/// between the groups as the density opens up.
+/// The strip between two sidebar sections, a hairline across its middle: a little more room between the groups as the density opens up.
 pub fn side_rule_h() -> Pixels {
     by_room(5., 9., 13.)
 }
@@ -296,14 +289,12 @@ scaled!(rail_w, 52.);
 
 /// Where (at 100%) a drag of the sidebar's edge collapses it to its column of icons, and a drag
 /// of the column's edge expands it again (#772): halfway between the column ([`rail_w`], 52) and
-/// the narrowest sidebar, so neither is reached by a small slip, as Files' sidebar snaps to its
-/// compact pane.
+/// the narrowest sidebar, so neither is reached by a small slip, as Files' sidebar snaps to its compact pane.
 pub const SIDEBAR_COLLAPSE_BELOW: f32 = f32::midpoint(52., SIDEBAR_MIN);
 
 // --- Gaps around the paper (#429) ---
 
-/// How much room the frame leaves around the paper: 0 compact, 1 standard, 2 comfortable. Follows
-/// the density setting.
+/// How much room the frame leaves around the paper: 0 compact, 1 standard, 2 comfortable. Follows the density setting.
 static ROOM: AtomicU32 = AtomicU32::new(1);
 
 /// How tightly rows and the frame are packed (Settings › Appearance › Density).
@@ -319,8 +310,7 @@ pub enum Density {
     Comfortable,
 }
 
-/// Sets the room around the paper from the density setting. Returns whether it changed; windows
-/// must repaint if so.
+/// Sets the room around the paper from the density setting. Returns whether it changed; windows must repaint if so.
 pub fn set_density(density: Density) -> bool {
     let room = match density {
         Density::Compact => 0,
@@ -344,8 +334,7 @@ fn by_room(compact: f32, standard: f32, comfortable: f32) -> Pixels {
 }
 
 /// Space between the paper and the window's right and bottom edges, between the two papers of a
-/// split tab and before its shared preview. About what Edge leaves around its page; the same
-/// when maximized or snapped, as in Edge.
+/// split tab and before its shared preview. About what Edge leaves around its page; the same when maximized or snapped, as in Edge.
 pub fn paper_gap() -> Pixels {
     by_room(2., 4., 8.)
 }
@@ -387,8 +376,7 @@ pub fn photo_gap() -> Pixels {
     by_room(2., 4., 6.)
 }
 
-/// Corner radius of a picture on the photo wall: small enough that a narrow gap still reads as a
-/// seam, not as rounded cards.
+/// Corner radius of a picture on the photo wall: small enough that a narrow gap still reads as a seam, not as rounded cards.
 pub fn r_photo() -> Pixels {
     by_room(3., 4., 6.)
 }
@@ -416,8 +404,7 @@ pub fn sidebar_collapsed() -> bool {
 
 static SIDEBAR_GONE: AtomicBool = AtomicBool::new(false);
 
-/// The sidebar has nothing to show (the tabs on top and every section hidden): its column isn't
-/// drawn. Returns whether it changed; windows must repaint if so.
+/// The sidebar has nothing to show (the tabs on top and every section hidden): its column isn't drawn. Returns whether it changed; windows must repaint if so.
 pub fn set_sidebar_gone(gone: bool) -> bool {
     let changed = SIDEBAR_GONE.swap(gone, Ordering::Relaxed) != gone;
     if changed {
@@ -442,8 +429,7 @@ pub fn sidebar_width() -> Pixels {
         sidebar_full_width()
     }
 }
-// Search options panel below the filter box (scope, filters, contents): wide enough for every
-// control on one line in each language.
+// Search options panel below the filter box (scope, filters, contents): wide enough for every control on one line in each language.
 scaled!(search_panel_w, 456.);
 // Widest value shown on a filter button (a long hand-typed term is cut off).
 scaled!(filter_value_max_w, 180.);
@@ -465,8 +451,7 @@ scaled!(col_length, 84.);
 scaled!(col_packed, 112.);
 scaled!(col_ratio, 64.);
 scaled!(col_location, 260.);
-/// One icon size of the grid: cell size, the area a thumbnail fills, and the kind icon drawn when
-/// there is no thumbnail.
+/// One icon size of the grid: cell size, the area a thumbnail fills, and the kind icon drawn when there is no thumbnail.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tile {
     /// Cell width.
@@ -556,8 +541,7 @@ scaled!(dialog_w, 420.);
 // A dialog with a form or a list (signing in to a server, the workspaces, removing Arke).
 scaled!(dialog_w_wide, 520.);
 
-/// The room around a dialog's content; its button bar's space above ([`s_8`]) and the dialog's
-/// gap add up to it.
+/// The room around a dialog's content; its button bar's space above ([`s_8`]) and the dialog's gap add up to it.
 pub fn dialog_pad() -> Pixels {
     s_20()
 }
@@ -581,8 +565,7 @@ pub fn tooltip_gap() -> Pixels {
     s_8()
 }
 
-/// How far below the pointer a tooltip at the pointer starts: the height of the standard arrow
-/// pointer, which Arke's interface scale doesn't change.
+/// How far below the pointer a tooltip at the pointer starts: the height of the standard arrow pointer, which Arke's interface scale doesn't change.
 pub const POINTER_CLEARANCE: Pixels = px(20.);
 
 // An empty list's or panel's icon (an empty folder, nothing found), drawn in `text_subtle`.
@@ -591,8 +574,7 @@ scaled!(icon_empty, 32.);
 // --- Type roles ---
 //
 // What a text is, rather than its size: a heading or a caption takes its role, so the same role
-// reads the same on every page. Each sets the size, the weight and the color on the caller's
-// element.
+// reads the same on every page. Each sets the size, the weight and the color on the caller's element.
 
 /// A page's title (Home, Settings, What's new): 24 px semibold.
 pub fn type_page_title<E: gpui::Styled>(el: E) -> E {
@@ -622,8 +604,7 @@ pub fn type_page_section<E: gpui::Styled>(el: E) -> E {
         .text_color(text())
 }
 
-/// A group's heading in navigation (the sidebar's sections, the list's group headers): 14 px
-/// semibold, the text color.
+/// A group's heading in navigation (the sidebar's sections, the list's group headers): 14 px semibold, the text color.
 pub fn type_nav_group<E: gpui::Styled>(el: E) -> E {
     el.text_size(fs_14())
         .font_weight(FW_STRONG)
@@ -637,8 +618,7 @@ pub fn type_card_heading<E: gpui::Styled>(el: E) -> E {
         .text_color(text_muted())
 }
 
-/// A label over a part of a panel or a dialog (the search panel's sections, the onboarding's
-/// steps, the saved workspaces): 12 px semibold, muted.
+/// A label over a part of a panel or a dialog (the search panel's sections, the onboarding's steps, the saved workspaces): 12 px semibold, muted.
 pub fn type_panel_label<E: gpui::Styled>(el: E) -> E {
     el.text_size(fs_12())
         .font_weight(FW_STRONG)
@@ -674,8 +654,7 @@ pub(crate) struct Palette {
     ink: Rgba,
     signal: Rgba,
     danger: Rgba,
-    /// Error InfoBar background (WinUI's critical severity fill): soft, so text stays in `ink`
-    /// and only the icon carries the danger color.
+    /// Error InfoBar background (WinUI's critical severity fill): soft, so text stays in `ink` and only the icon carries the danger color.
     danger_surface: Rgba,
     /// Green check for cloud files available on this device (green, as in Windows Explorer).
     synced: Rgba,
@@ -719,8 +698,7 @@ pub(crate) const LIGHT: Palette = Palette {
     surface: hex(0xfbfbfb),
     overlay: hex(0xffffff),
     ink: hex(0x1b1b1b),
-    // A clean orange (Tailwind orange-700) rather than the old brick #b9491f, which read brown
-    // next to the gray frame.
+    // A clean orange (Tailwind orange-700) rather than the old brick #b9491f, which read brown next to the gray frame.
     signal: hex(0xc2410c),
     danger: hex(0xc4314b),
     danger_surface: hex(0xfde7e9),
@@ -746,8 +724,7 @@ pub(crate) const LIGHT: Palette = Palette {
 
 /// Dark: a near-black ground with small steps up for paper and floating layers, and text well
 /// below white (like Linear), so the window stays calm and only what matters is bright. The text
-/// roles still meet their targets. Contrast on surface/ground: muted 7.2/7.6, subtle 4.6/4.8,
-/// signal 7.8/8.4.
+/// roles still meet their targets. Contrast on surface/ground: muted 7.2/7.6, subtle 4.6/4.8, signal 7.8/8.4.
 pub(crate) const DARK: Palette = Palette {
     ground: hex(0x101012),
     surface: hex(0x18191b),
@@ -859,8 +836,7 @@ static ACCENT: [AtomicU32; 4] = [
     AtomicU32::new(NO_ACCENT),
 ];
 
-/// Wash strength of the custom accent (light, dark theme) as `f32` bits; `NO_ACCENT` means the
-/// palette's own.
+/// Wash strength of the custom accent (light, dark theme) as `f32` bits; `NO_ACCENT` means the palette's own.
 static ACCENT_WASH: [AtomicU32; 2] = [AtomicU32::new(NO_ACCENT), AtomicU32::new(NO_ACCENT)];
 
 /// [`ACCENT_WASH`] for the selected rows of a list ([`Palette::a_selected`]).
@@ -983,8 +959,7 @@ fn pack(c: Rgba) -> u32 {
 
 /// How strongly `signal` washes selected rows so they stand out from the paper as much as with Arke
 /// orange: a fixed alpha leaves dark accents (blue, red) fainter than light ones (orange, amber).
-/// Same contrast against the paper also means text on the wash reads the same. `arke` is the
-/// strength Arke orange has there.
+/// Same contrast against the paper also means text on the wash reads the same. `arke` is the strength Arke orange has there.
 fn wash_strength(signal: Rgba, palette: &Palette, arke: f32) -> f32 {
     let target = contrast(mix(palette.surface, palette.signal, arke), palette.surface);
     let (mut low, mut high) = (arke * 0.5, arke * 2.);
@@ -1039,8 +1014,7 @@ pub fn mica_available() -> bool {
 }
 
 /// Mica window background (Windows 11): the frame becomes translucent and shows the material.
-/// Off when the user picks Solid; cannot turn on where unavailable. Mica Alt and Acrylic count as
-/// Mica here: the same surfaces show them.
+/// Off when the user picks Solid; cannot turn on where unavailable. Mica Alt and Acrylic count as Mica here: the same surfaces show them.
 pub fn set_mica(on: bool) {
     let on = on && mica_available();
     if MICA.swap(on, Ordering::Relaxed) != on {
@@ -1074,8 +1048,7 @@ pub fn acrylic() -> bool {
 const ACRYLIC_FRAME_COVER: f32 = 0.2;
 const ACRYLIC_PAPER_COVER: f32 = 0.42;
 
-/// The opacity of a layer over Acrylic, for one whose opacity over Mica is `mica`, covering
-/// `cover` of what Mica's layer leaves showing.
+/// The opacity of a layer over Acrylic, for one whose opacity over Mica is `mica`, covering `cover` of what Mica's layer leaves showing.
 const fn acrylic_alpha(mica: f32, cover: f32) -> f32 {
     mica + (1. - mica) * cover
 }
@@ -1101,8 +1074,7 @@ static PAPER_TINT: [AtomicU32; 4] = [
     AtomicU32::new(NO_ACCENT),
 ];
 /// Floating layers (menus, dropdowns, tooltips, dialogs) in the dark theme get the frame's tint
-/// at their own lightness, so they belong to the window they float over (#798). The light
-/// theme's white overlays stay white.
+/// at their own lightness, so they belong to the window they float over (#798). The light theme's white overlays stay white.
 static OVERLAY_TINT: AtomicU32 = AtomicU32::new(NO_ACCENT);
 
 /// Max tint chroma (OKLCH): visible without competing with content.
@@ -1117,8 +1089,7 @@ const WHITE: u32 = 0x00ff_ffff;
 const PAPER_OVER_MICA: [f32; 2] = [0.7, 0.45];
 /// Opacity of the frame over Mica in the light theme (dark: [`DarkShade`]).
 const FRAME_OVER_MICA_LIGHT: f32 = 0.35;
-/// Opacity of a tinted frame over Mica, in either theme: lighter, the material washes out the
-/// color.
+/// Opacity of a tinted frame over Mica, in either theme: lighter, the material washes out the color.
 const TINTED_FRAME_OVER_MICA: f32 = 0.78;
 
 /// Tints the frame with the hue of `color` (`None` is neutral gray). Returns whether it changed.
@@ -1194,8 +1165,7 @@ pub struct ModePreview {
 }
 
 /// Colors for a theme tile: light, or dark in the near-black or `gray` shade. The stored tint and
-/// accent are worked out for the shade in use, so the other dark tile shows its plain palette
-/// with the accent.
+/// accent are worked out for the shade in use, so the other dark tile shows its plain palette with the accent.
 pub fn mode_preview(dark: bool, gray: bool) -> ModePreview {
     let palette = match (dark, gray) {
         (false, _) => &LIGHT,
@@ -1249,8 +1219,7 @@ fn paper_tint(which: usize) -> Option<Rgba> {
 
 /// Draws the frame (sidebar, top bar) in the paper's color, like the file list: its white in
 /// the light theme, its dark in the dark one, instead of a frame of its own (#576). Under a
-/// translucent material it is the paper's layer, so the material shows through as much as it
-/// does under the list. Returns whether it changed.
+/// translucent material it is the paper's layer, so the material shows through as much as it does under the list. Returns whether it changed.
 pub fn set_frame_paper(on: bool) -> bool {
     let changed = FRAME_PAPER.swap(on, Ordering::Relaxed) != on;
     if changed {
@@ -1264,8 +1233,7 @@ pub fn frame_is_paper() -> bool {
     FRAME_PAPER.load(Ordering::Relaxed)
 }
 
-/// Draws the light theme's paper in opaque white instead of its near-white over the material;
-/// the dark theme is unchanged. Returns whether it changed.
+/// Draws the light theme's paper in opaque white instead of its near-white over the material; the dark theme is unchanged. Returns whether it changed.
 pub fn set_white_paper(on: bool) -> bool {
     let changed = WHITE_PAPER.swap(on, Ordering::Relaxed) != on;
     if changed {
@@ -1361,8 +1329,7 @@ fn mix(base: Rgba, other: Rgba, t: f32) -> Rgba {
 
 // --- Semantic: surfaces ---
 
-/// Frame the sidebar and top bar are drawn on. Nearly transparent under Mica, with a slight scrim
-/// so text stays readable on bright wallpapers.
+/// Frame the sidebar and top bar are drawn on. Nearly transparent under Mica, with a slight scrim so text stays readable on bright wallpapers.
 pub fn frame() -> Rgba {
     if frame_is_paper() {
         return paper();
@@ -1450,8 +1417,7 @@ pub fn paper() -> Rgba {
     )
 }
 
-/// Selected items in navigation-style lists (sidebar, recycle bin rows, settings pages): a
-/// neutral wash strong enough to read at a glance on its own.
+/// Selected items in navigation-style lists (sidebar, recycle bin rows, settings pages): a neutral wash strong enough to read at a glance on its own.
 pub fn selection() -> Rgba {
     alpha(
         p().ink,
@@ -1465,8 +1431,7 @@ pub fn selection() -> Rgba {
 
 /// Selected rows in the file list and keyboard-driven pickers: the accent wash while the list
 /// has keyboard focus (like Files and File Explorer), a neutral one once focus moves elsewhere,
-/// so the active pane stands out in split view. Stronger than [`signal_wash`] in the dark theme
-/// (#1308).
+/// so the active pane stands out in split view. Stronger than [`signal_wash`] in the dark theme (#1308).
 pub fn list_selection(focused: bool) -> Rgba {
     if focused {
         accent_over(&ACCENT_SELECTED, p().a_selected)
@@ -1510,8 +1475,7 @@ pub fn overlay() -> Rgba {
     p().overlay
 }
 /// Content set aside while something else is edited over it (the layout editor's file list):
-/// faded toward the paper, so it recedes the same in both themes (a dark veil barely shows
-/// on dark paper, and greys light paper as if disabled).
+/// faded toward the paper, so it recedes the same in both themes (a dark veil barely shows on dark paper, and greys light paper as if disabled).
 pub fn fade() -> Rgba {
     alpha(surface(), 0.62)
 }
@@ -1519,23 +1483,19 @@ pub fn fade() -> Rgba {
 pub fn veil() -> Rgba {
     alpha(p().veil, 0.32)
 }
-/// Lighter backdrop for transient overlays (Ctrl+T): dims the window enough to focus the panel
-/// without hiding where you are.
+/// Lighter backdrop for transient overlays (Ctrl+T): dims the window enough to focus the panel without hiding where you are.
 pub fn scrim() -> Rgba {
     alpha(p().veil, 0.20)
 }
-/// Quick Look backdrop: darker than the dialog veil, so the window recedes and the media in front
-/// reads like a photo viewer.
+/// Quick Look backdrop: darker than the dialog veil, so the window recedes and the media in front reads like a photo viewer.
 pub fn scrim_strong() -> Rgba {
     alpha(p().veil, if is_dark() { 0.55 } else { 0.40 })
 }
-/// Quick Look's stage behind images and PDF pages: the frame color, a step below the card, so
-/// media edges stay visible without a border.
+/// Quick Look's stage behind images and PDF pages: the frame color, a step below the card, so media edges stay visible without a border.
 pub fn stage() -> Rgba {
     p().ground
 }
-/// Quick Look's video player (#37) sits on the picture in either theme, like a native player:
-/// black around the picture, and light controls over a dark scrim.
+/// Quick Look's video player (#37) sits on the picture in either theme, like a native player: black around the picture, and light controls over a dark scrim.
 const VIDEO_BLACK: Rgba = Rgba {
     r: 0.,
     g: 0.,
@@ -1615,8 +1575,7 @@ const fn subtle_raised(p: &Palette) -> f32 {
 /// Extra ink for subtle text on overlays.
 const RAISED_LIFT: f32 = 0.05;
 /// Text and icons of a control that can't be used now and has no fill of its own (outlined,
-/// subtle and quiet buttons, icon buttons, menu rows). On a filled control it is
-/// [`text_on_disabled`].
+/// subtle and quiet buttons, icon buttons, menu rows). On a filled control it is [`text_on_disabled`].
 pub fn text_disabled() -> Rgba {
     alpha(p().ink, p().a_disabled)
 }
@@ -1635,8 +1594,7 @@ pub fn line() -> Rgba {
 pub fn line_strong() -> Rgba {
     alpha(p().ink, p().a_line_strong)
 }
-/// Under the pointer: outlined and quiet buttons, quiet icon buttons, menu and list rows, a toggle
-/// that is off. Also a text box's fill at rest.
+/// Under the pointer: outlined and quiet buttons, quiet icon buttons, menu and list rows, a toggle that is off. Also a text box's fill at rest.
 pub fn wash() -> Rgba {
     alpha(p().ink, p().a_wash)
 }
@@ -1653,8 +1611,7 @@ pub fn wash_strong() -> Rgba {
 pub fn signal() -> Rgba {
     accent(0).unwrap_or_else(|| p().signal)
 }
-/// What is chosen or marked outside lists: a place a drag is over, a filter that is set, the
-/// active pane's tab.
+/// What is chosen or marked outside lists: a place a drag is over, a filter that is set, the active pane's tab.
 pub fn signal_wash() -> Rgba {
     accent_over(&ACCENT_WASH, p().a_signal_wash)
 }
@@ -1669,24 +1626,20 @@ fn accent_over(slots: &[AtomicU32; 2], arke: f32) -> Rgba {
     };
     alpha(signal(), strength)
 }
-/// The keyboard cursor of the list and the tree, and a focused text box's edge. A control with
-/// the keyboard focus shows [`focus_ring`] instead.
+/// The keyboard cursor of the list and the tree, and a focused text box's edge. A control with the keyboard focus shows [`focus_ring`] instead.
 pub fn signal_line() -> Rgba {
     alpha(signal(), 0.55)
 }
-/// A faint wash of the accent over controls that stay readable through it (the layout
-/// editor's regions): fainter than a selection, so it doesn't read as one.
+/// A faint wash of the accent over controls that stay readable through it (the layout editor's regions): fainter than a selection, so it doesn't read as one.
 pub fn signal_tint() -> Rgba {
     alpha(signal(), if is_dark() { 0.10 } else { 0.07 })
 }
 /// The paper of a split tab's active pane, under its accent edge: the faintest wash of the
-/// accent, behind the rows, so which side the keys go to shows at a glance without reading as a
-/// selection (half of [`signal_tint`]).
+/// accent, behind the rows, so which side the keys go to shows at a glance without reading as a selection (half of [`signal_tint`]).
 pub fn active_paper_tint() -> Rgba {
     alpha(signal(), if is_dark() { 0.05 } else { 0.035 })
 }
-/// A wash of the danger color for a place that takes things away (the layout editor's bin);
-/// `strong` while something it takes is over it.
+/// A wash of the danger color for a place that takes things away (the layout editor's bin); `strong` while something it takes is over it.
 pub fn danger_wash(strong: bool) -> Rgba {
     let a = match (strong, is_dark()) {
         (false, true) => 0.12,
@@ -1721,8 +1674,7 @@ pub fn danger() -> Rgba {
 /// Above this fraction used, a drive's usage bar turns to the danger color.
 pub const USAGE_DANGER: f32 = 0.9;
 /// The fill of a drive's usage bar (the sidebar's and Home's): the accent, like other progress,
-/// red when nearly full. A gray bar left the accent nowhere on Home, so a new accent looked like it
-/// did nothing (#716).
+/// red when nearly full. A gray bar left the accent nowhere on Home, so a new accent looked like it did nothing (#716).
 pub fn usage_fill(used: f32) -> Rgba {
     if used > USAGE_DANGER {
         danger()
@@ -1735,8 +1687,7 @@ pub fn danger_surface() -> Rgba {
     p().danger_surface
 }
 /// The UAC shield's colors (`components::uac_shield`): Windows' own, the same in every theme
-/// and accent, so the shield reads as the system's mark. Its light edge keeps it apart from an
-/// accent fill.
+/// and accent, so the shield reads as the system's mark. Its light edge keeps it apart from an accent fill.
 pub fn uac_edge() -> Rgba {
     hex(0xffffff)
 }
@@ -1787,31 +1738,26 @@ pub fn syncing() -> Rgba {
 // A filled control (an accent or danger button, a switch or check box that is on) never changes
 // its opacity to show a state: under Mica and Acrylic the paper is translucent, and a faded fill
 // lets the desktop show through the control. Its states are colors of their own, derived from the
-// fill as the accent is from the user's color ([`accent_for`]): same hue and chroma, another
-// lightness. Text on them stays [`on_signal`].
+// fill as the accent is from the user's color ([`accent_for`]): same hue and chroma, another lightness. Text on them stays [`on_signal`].
 //
 // Controls without a fill (outlined, subtle and quiet buttons, icon buttons, menu rows) lay
-// [`wash`] under the pointer and [`wash_strong`] while pressed, and draw their text and icons in
-// [`text_disabled`] when they can't be used.
+// [`wash`] under the pointer and [`wash_strong`] while pressed, and draw their text and icons in [`text_disabled`] when they can't be used.
 
 /// How far a filled control's fill moves in OKLCH lightness under the pointer, toward the paper:
-/// about as far as Fluent's secondary accent fill (the accent at 90% over the paper) looks, but
-/// opaque.
+/// about as far as Fluent's secondary accent fill (the accent at 90% over the paper) looks, but opaque.
 const HOVER_SHIFT: f32 = 0.04;
 /// How far it moves while pressed: about Fluent's tertiary accent fill (80%).
 const PRESSED_SHIFT: f32 = 0.08;
 
 /// `fill` moved `shift` in OKLCH lightness toward the paper of the light or `dark` theme (lighter
-/// in the light theme, darker in the dark one), keeping its hue; its chroma is lowered only where
-/// the new lightness can't show it.
+/// in the light theme, darker in the dark one), keeping its hue; its chroma is lowered only where the new lightness can't show it.
 fn toward_paper(fill: Rgba, dark: bool, shift: f32) -> Rgba {
     let (l, c, h) = to_oklch(fill);
     let l = if dark { l - shift } else { l + shift };
     in_gamut(l.clamp(0., 1.), c, h)
 }
 
-/// The fill of an accent-filled control under the pointer: a primary button, a switch or check
-/// box that is on.
+/// The fill of an accent-filled control under the pointer: a primary button, a switch or check box that is on.
 pub fn accent_hover() -> Rgba {
     toward_paper(signal(), is_dark(), HOVER_SHIFT)
 }
@@ -1828,8 +1774,7 @@ pub fn danger_pressed() -> Rgba {
     toward_paper(danger(), is_dark(), PRESSED_SHIFT)
 }
 /// The fill of a filled control that can't be used now (a primary or danger button, a switch or
-/// check box that is on): a neutral gray, not a faded accent, as Fluent draws a disabled accent
-/// button. A faded accent would still read as the one to press.
+/// check box that is on): a neutral gray, not a faded accent, as Fluent draws a disabled accent button. A faded accent would still read as the one to press.
 pub fn fill_disabled() -> Rgba {
     alpha(p().ink, p().a_fill_disabled)
 }
@@ -1877,8 +1822,7 @@ fn inner_hairline(color: Rgba) -> BoxShadow {
 }
 
 /// Dark theme: the 1 px near-black outline around raised surfaces. Gray-on-gray layers need a
-/// crisp dark edge to separate (WinUI does the same); the light theme doesn't. 45%, not 60%: the
-/// darker line read as a pen stroke along the sidebar (#1147).
+/// crisp dark edge to separate (WinUI does the same); the light theme doesn't. 45%, not 60%: the darker line read as a pen stroke along the sidebar (#1147).
 fn dark_outline() -> BoxShadow {
     hairline(alpha(hex(0x000000), 0.45))
 }
@@ -1913,16 +1857,13 @@ pub fn elev_1() -> Vec<BoxShadow> {
 }
 /// Raised paper (the list sheet, Home, Settings).
 ///
-/// The first shadow is always the outer edge. In the
-/// dark theme the paper gets a near-black outline plus a faint inner line, except under Mica:
-/// drop shadows are painted as full rectangles under the element, and Mica paper is
-/// translucent, so a dark outline there would darken the whole sheet.
+/// The first shadow is always the outer edge. In the dark theme the paper gets a near-black outline plus a faint inner line, except under Mica:
+/// drop shadows are painted as full rectangles under the element, and Mica paper is translucent, so a dark outline there would darken the whole sheet.
 ///
 /// The drop is faint and wide (dark 18%, light 6%, 4 px down, sigma 32): the sheet lies on the
 /// frame rather than floating over it, as File Explorer's navigation pane meets its content.
 /// The old one (35% and 10%, 8 px down, sigma 24) laid a dark strip along the sidebar's side
-/// of the sheet (#1147): under the translucent paper only part of the shadow shows, so it
-/// was darker just outside the sheet's edge than under it.
+/// of the sheet (#1147): under the translucent paper only part of the shadow shows, so it was darker just outside the sheet's edge than under it.
 pub fn elev_2() -> Vec<BoxShadow> {
     let drop = drop_shadow(
         alpha(p().veil, if is_dark() { 0.18 } else { 0.06 }),
@@ -1972,8 +1913,7 @@ pub fn elev_float() -> Vec<BoxShadow> {
         ]
     }
 }
-/// Dark theme: the light inner edge of menus, softer than other floating surfaces' (a menu is
-/// full of rows, and a brighter edge read as a frame around them).
+/// Dark theme: the light inner edge of menus, softer than other floating surfaces' (a menu is full of rows, and a brighter edge read as a frame around them).
 const MENU_EDGE: f32 = 0.10;
 
 /// Menus (context menus, path bar menus, dropdowns): close to the system's own menus (#275).
@@ -1983,8 +1923,7 @@ const MENU_EDGE: f32 = 0.10;
 /// old 60% black ring under a 35% drop read as a black edge with a hard shadow, as on dialogs
 /// before #403. The lit inner edge ([`MENU_EDGE`]) is the 1 px translucent edge that separates
 /// gray from gray. The popup window leaves room for all of it (`popup::SHADOW_*`). The light
-/// theme's edge is a [`light_edge`] (16%, sigma 1.5), between a tooltip's and a dialog's, under one
-/// drop (12%, 3 px down, sigma 10).
+/// theme's edge is a [`light_edge`] (16%, sigma 1.5), between a tooltip's and a dialog's, under one drop (12%, 3 px down, sigma 10).
 pub fn elev_menu() -> Vec<BoxShadow> {
     if is_dark() {
         vec![
@@ -1999,8 +1938,7 @@ pub fn elev_menu() -> Vec<BoxShadow> {
         ]
     }
 }
-/// Dialogs, Ctrl+T, Quick Look and the flyouts (view, sort and search options, the operation
-/// center).
+/// Dialogs, Ctrl+T, Quick Look and the flyouts (view, sort and search options, the operation center).
 ///
 /// Shaped like a real shadow: darkest right at the edge, fading out smoothly all round and only a
 /// little heavier below (#403). GPUI's `blur_radius` is the Gaussian's sigma (a CSS blur of
@@ -2010,8 +1948,7 @@ pub fn elev_menu() -> Vec<BoxShadow> {
 /// surface. The lit inner edge still separates gray from gray. The light theme has no hairline
 /// either: a [`light_edge`] (16%, sigma 2, the widest of the floating ones) under one close drop
 /// (16%, 3 px down, sigma 8), so it stays at two layers. Its edge pixel is now about 13% darker
-/// than the paper at the sides and 11% at the top, fading by 3 to 4% a pixel, where the hairline
-/// was 17% next to a 7% shadow.
+/// than the paper at the sides and 11% at the top, fading by 3 to 4% a pixel, where the hairline was 17% next to a 7% shadow.
 pub fn elev_3() -> Vec<BoxShadow> {
     if is_dark() {
         vec![
@@ -2030,8 +1967,7 @@ pub fn elev_3() -> Vec<BoxShadow> {
 // --- Segmented controls (view switcher, search scope) ---
 
 /// The groove the segments sit in. It is recessed (darker than its background) so the selected
-/// segment reads as a raised pill; the dark theme darkens instead of lightening, because the
-/// thumb there is the overlay gray.
+/// segment reads as a raised pill; the dark theme darkens instead of lightening, because the thumb there is the overlay gray.
 pub fn segment_track() -> Rgba {
     if is_dark() {
         alpha(hex(0x000000), 0.22)
@@ -2060,8 +1996,7 @@ pub fn folder_colors() -> (Rgba, Rgba) {
 }
 
 /// Large folder art (grid, preview), same in both themes: the back panel a little deeper than the
-/// small icon's so the front flap stands off it, the paper peeking out between them, and the lit
-/// top edge of the front flap.
+/// small icon's so the front flap stands off it, the paper peeking out between them, and the lit top edge of the front flap.
 pub fn folder_depth_colors() -> (Rgba, Rgba, Rgba) {
     static C: OnceLock<(Rgba, Rgba, Rgba)> = OnceLock::new();
     *C.get_or_init(|| {
@@ -2124,8 +2059,7 @@ pub const fn page_colors() -> (Rgba, Rgba) {
 }
 
 /// The color of a file kind where it is told by color alone (the space bar in Properties). Evenly
-/// spaced hues of this theme's lightness and chroma; kinds without one are neutral. The icons
-/// have colors of their own ([`crate::file_art`]).
+/// spaced hues of this theme's lightness and chroma; kinds without one are neutral. The icons have colors of their own ([`crate::file_art`]).
 pub fn kind_color(kind: FileKind) -> Rgba {
     let hue = |h: f32| oklch(LIGHT.kind_l, LIGHT.kind_c, h);
     match kind {
@@ -2239,8 +2173,7 @@ mod tests {
         assert!(dialog_w() < dialog_w_wide());
     }
 
-    /// Colored place icons read as graphics (3:1) on the sidebar and the paper in both themes,
-    /// and no two places share a color.
+    /// Colored place icons read as graphics (3:1) on the sidebar and the paper in both themes, and no two places share a color.
     #[test]
     fn place_tints_read_in_both_themes() {
         let places = [
@@ -2276,8 +2209,7 @@ mod tests {
     }
 
     /// The known folders' glyphs on the folder in the file list (#915) read as graphics (3:1)
-    /// on the folder's front, small and large, which is the same in both themes; no two share a
-    /// color; and only those six places have one.
+    /// on the folder's front, small and large, which is the same in both themes; no two share a color; and only those six places have one.
     #[test]
     fn folder_glyphs_read_on_the_folder() {
         let known = [
@@ -2338,15 +2270,13 @@ mod tests {
                 assert!(contrast(p.signal, bg) >= 4.5, "signal dark={dark}");
             }
             assert!(contrast(p.ink, mix(p.surface, p.signal, p.a_signal_wash)) >= 9.5);
-            // Selected rows: above AAA (7:1) with the dark theme's softer text too, and in the dark
-            // theme plain to see on the paper (#1308).
+            // Selected rows: above AAA (7:1) with the dark theme's softer text too, and in the dark theme plain to see on the paper (#1308).
             let selected = mix(p.surface, p.signal, p.a_selected);
             assert!(contrast(p.ink, selected) >= 7.5);
             assert!(!dark || contrast(selected, p.surface) >= 1.4);
             // A word found by a search, on a selected row.
             assert!(contrast(p.ink, mix(selected, p.signal, FOUND_WASH)) >= 4.5);
-            // The neutral selection is deliberately strong (it has to show on gray paper), which
-            // costs a little contrast in the dark theme: still far above AAA's 7:1.
+            // The neutral selection is deliberately strong (it has to show on gray paper), which costs a little contrast in the dark theme: still far above AAA's 7:1.
             assert!(
                 contrast(p.ink, mix(p.surface, p.ink, selection)) >= 8.5,
                 "selection dark={dark}: {:.2}",
@@ -2371,8 +2301,7 @@ mod tests {
                 contrast(p.danger, p.danger_surface) >= 3.0,
                 "infobar icon dark={dark}"
             );
-            // Quick Look's stage (the frame color) is darker than the card around it, and the
-            // hints and counters drawn on the card read.
+            // Quick Look's stage (the frame color) is darker than the card around it, and the hints and counters drawn on the card read.
             assert!(
                 luminance(p.ground) < luminance(p.overlay),
                 "stage dark={dark}"
@@ -2494,8 +2423,7 @@ mod tests {
     }
 
     /// Acrylic's frame and paper are heavier than Mica's, and muted text on them keeps 4.5:1
-    /// over a busy backdrop: mid gray, what light and dark windows behind average to once
-    /// blurred, before the system's own tint (which only helps).
+    /// over a busy backdrop: mid gray, what light and dark windows behind average to once blurred, before the system's own tint (which only helps).
     #[test]
     fn acrylic_layers_keep_text_legible() {
         let backdrop = hex(0x0080_8080);
@@ -2546,8 +2474,7 @@ mod tests {
     }
 
     /// The UI font sets the family and tabular figures, so digits line up in a column (linux.do
-    /// report: "202611" ended short of "202622"); fallbacks are left to DirectWrite, which picks
-    /// the CJK font by the text locale.
+    /// report: "202611" ended short of "202622"); fallbacks are left to DirectWrite, which picks the CJK font by the text locale.
     #[test]
     fn ui_font_sets_the_family_and_tabular_figures() {
         use gpui::Styled as _;
@@ -2612,8 +2539,7 @@ mod tests {
 
     /// Light floating surfaces have no drawn line at the edge (#403): at most two layers, all of
     /// them blurred, so the edge pixel is less than twice as dark as the one beside it (the old
-    /// hairline was more than twice). The edge still darkens the paper enough on every side to
-    /// set white apart from white, and more for higher surfaces.
+    /// hairline was more than twice). The edge still darkens the paper enough on every side to set white apart from white, and more for higher surfaces.
     #[test]
     fn light_floating_edges_are_shadows_not_lines() {
         set_dark(false);
@@ -2652,8 +2578,7 @@ mod tests {
     }
 
     /// Dark menus have no black outline (#798): a contact shadow under a wider ambient one, the
-    /// shape dialogs got in #403, and a faint lit inner edge. The popup window's room for the
-    /// shadow holds it: what its edge cuts off darkens by well under 1%.
+    /// shape dialogs got in #403, and a faint lit inner edge. The popup window's room for the shadow holds it: what its edge cuts off darkens by well under 1%.
     #[test]
     fn dark_menus_have_soft_shadows_and_no_outline() {
         set_dark(true);
@@ -2686,8 +2611,7 @@ mod tests {
     }
 
     /// Floating layers take the background tint in the dark theme, like the sidebar (#798): the
-    /// tint's hue at the overlay's own lightness, so text on menus reads as before. Without a
-    /// tint, and in the light theme, the overlay is unchanged.
+    /// tint's hue at the overlay's own lightness, so text on menus reads as before. Without a tint, and in the light theme, the overlay is unchanged.
     #[test]
     fn dark_overlays_follow_the_background_tint() {
         set_dark(true);
@@ -2815,8 +2739,7 @@ mod tests {
         }
     }
 
-    /// A drive's usage bar wears the accent, and turns red only above 90% (the sidebar and Home
-    /// share it).
+    /// A drive's usage bar wears the accent, and turns red only above 90% (the sidebar and Home share it).
     #[test]
     fn usage_bar_is_the_accent_until_nearly_full() {
         assert_eq!(pack(usage_fill(0.)), pack(signal()));

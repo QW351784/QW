@@ -3,8 +3,7 @@
 //! a header of a few bits, which holds the size and the orientation the picture is shown at.
 //!
 //! Only a few dozen bytes are read, so a broken file can't make this read or allocate much: the
-//! container's boxes are walked up to a fixed number, and every length is checked against the
-//! file's before it is followed.
+//! container's boxes are walked up to a fixed number, and every length is checked against the file's before it is followed.
 
 use std::io::{Read, Seek};
 
@@ -40,8 +39,7 @@ pub(crate) fn size<R: Read + Seek + ?Sized>(
     None
 }
 
-/// The size from the codestream in the container's boxes: the one `jxlc` box, or the first
-/// bytes of the `jxlp` boxes that hold it in parts.
+/// The size from the codestream in the container's boxes: the one `jxlc` box, or the first bytes of the `jxlp` boxes that hold it in parts.
 fn container_size<R: Read + Seek + ?Sized>(r: &mut R, len: u64) -> Option<(u32, u32)> {
     let mut at = CONTAINER_SIGNATURE.len() as u64;
     let mut code: Vec<u8> = Vec::with_capacity(HEAD);
@@ -123,8 +121,7 @@ fn codestream_size(code: &[u8]) -> Option<(u32, u32)> {
         bytes: code.strip_prefix(&CODESTREAM_SIGNATURE)?,
         at: 0,
     };
-    // The size header: sizes in eights when it is small, else in full; a code for the usual
-    // ratios gives the width from the height.
+    // The size header: sizes in eights when it is small, else in full; a code for the usual ratios gives the width from the height.
     let small = bits.flag()?;
     let height = if small {
         (u64::from(bits.take(5)?) + 1) * 8
@@ -246,16 +243,14 @@ mod tests {
         size(&mut Cursor::new(bytes), first, bytes.len() as u64)
     }
 
-    /// Sizes that fit each of the four selectors, a small header counted in eights, and the
-    /// ratios that give the width from the height.
+    /// Sizes that fit each of the four selectors, a small header counted in eights, and the ratios that give the width from the height.
     #[test]
     fn a_bare_codestream_gives_its_size() {
         assert_eq!(of(&codestream(300, 200, 1)), Some((300, 200)));
         assert_eq!(of(&codestream(4000, 3000, 1)), Some((4000, 3000)));
         assert_eq!(of(&codestream(100_000, 70_000, 1)), Some((100_000, 70_000)));
         assert_eq!(of(&codestream(1, 1, 1)), Some((1, 1)));
-        // Bytes worked out by hand, not by the fixtures: a height of 30 eights (240), the ratio
-        // 4:3 (320 wide), then the metadata with its usual values.
+        // Bytes worked out by hand, not by the fixtures: a height of 30 eights (240), the ratio 4:3 (320 wide), then the metadata with its usual values.
         assert_eq!(of(&[0xFF, 0x0A, 0xFB, 0x02]), Some((320, 240)));
 
         // 480 spelled out (eights only go up to 256), with the ratio 4:3 giving the width.
@@ -332,8 +327,7 @@ mod tests {
         assert_eq!(of(&extended), Some((1200, 800)));
     }
 
-    /// Damaged and cut files give nothing, and a box that claims more than the file holds, or
-    /// runs in a circle, doesn't send the reader anywhere.
+    /// Damaged and cut files give nothing, and a box that claims more than the file holds, or runs in a circle, doesn't send the reader anywhere.
     #[test]
     fn damaged_files_give_nothing() {
         assert_eq!(of(b""), None);

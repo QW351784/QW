@@ -63,8 +63,7 @@ pub(super) fn skip_build(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEle
     )
 }
 
-/// How often the index status is read again while its page is open. Reading it takes two small
-/// locks and no disk access.
+/// How often the index status is read again while its page is open. Reading it takes two small locks and no disk access.
 pub(super) const INDEX_STATUS_REFRESH: Duration = Duration::from_secs(2);
 
 /// What the index is doing and how big it is (#884), read-only: whether it is built, the items
@@ -188,8 +187,7 @@ fn changed_text(at: SystemTime, now: SystemTime) -> Option<String> {
 struct HotEntry {
     folder: PathBuf,
     changes: u32,
-    /// Already on the exclusion list: shown as such, with a way back, so the button under the
-    /// pointer (or the keyboard) stays put when it is pressed.
+    /// Already on the exclusion list: shown as such, with a way back, so the button under the pointer (or the keyboard) stays put when it is pressed.
     excluded: bool,
 }
 
@@ -233,8 +231,7 @@ fn hot_heading() -> AnyElement {
         .into_any_element()
 }
 
-/// A busy folder with its changes and the button that leaves it out of the search (or puts it
-/// back).
+/// A busy folder with its changes and the button that leaves it out of the search (or puts it back).
 fn hot_row(ix: usize, entry: HotEntry) -> AnyElement {
     let HotEntry {
         folder,
@@ -285,8 +282,7 @@ pub(super) fn service(_: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyEleme
     )
 }
 
-/// A switch per local disk, the box that finds a folder to leave out (`exclude_box.rs`) with what
-/// it found, and the folders left out, which can be put back.
+/// A switch per local disk, the box that finds a folder to leave out (`exclude_box.rs`) with what it found, and the folders left out, which can be put back.
 pub(super) fn drives(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let mut rows = drive_rows(p.s, crate::platform::sys::fixed_drive_roots());
     let finder = &p.panel.exclude_box;
@@ -321,8 +317,7 @@ pub(super) fn network_auto(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
     )
 }
 
-/// Each network location searched or taken out, with its state. Locations are added from the
-/// sidebar's network menu.
+/// Each network location searched or taken out, with its state. Locations are added from the sidebar's network menu.
 pub(super) fn network_places(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     lines(network_search_rows(p.s, cx))
 }
@@ -367,8 +362,7 @@ fn lines(rows: Vec<AnyElement>) -> AnyElement {
         .into_any_element()
 }
 
-/// "Rank by what you open": the switch, and a way to forget the history (only while there is
-/// one, so pressing it visibly does something).
+/// "Rank by what you open": the switch, and a way to forget the history (only while there is one, so pressing it visibly does something).
 fn search_history_card(s: &Settings, cx: &mut App) -> AnyElement {
     let remembered = crate::search_history::SearchHistory::global(cx)
         .read(cx)
@@ -483,8 +477,7 @@ fn service_desc(cx: &App) -> Cow<'static, str> {
 /// Above this many indexed items, suggest adding only frequently used subfolders.
 const LARGE_NETWORK_INDEX: usize = 1_000_000;
 
-/// Each searched or excluded network location with its status, or a line saying there are none.
-/// Locations are added from the sidebar network context menu.
+/// Each searched or excluded network location with its status, or a line saying there are none. Locations are added from the sidebar network context menu.
 fn network_search_rows(s: &crate::settings::Settings, cx: &App) -> Vec<AnyElement> {
     let global = crate::global_search::GlobalSearch::global(cx);
     let drives = crate::platform::sys::network_drive_roots();
@@ -664,8 +657,7 @@ fn excluded_rows(s: &Settings) -> impl Iterator<Item = AnyElement> {
     })
 }
 
-/// Location row in the settings row format: icon, path and status, and an action button (stop
-/// searching / restore).
+/// Location row in the settings row format: icon, path and status, and an action button (stop searching / restore).
 fn network_row(
     id: (&'static str, usize),
     icon: Icon,
@@ -725,8 +717,7 @@ mod tests {
         PathBuf::from(s)
     }
 
-    /// A folder inside an excluded one is left out, an excluded one stays with its way back, and
-    /// the order (busiest first) is kept.
+    /// A folder inside an excluded one is left out, an excluded one stays with its way back, and the order (busiest first) is kept.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn hot_entries_follow_the_exclusions() {

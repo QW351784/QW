@@ -54,8 +54,7 @@ pub fn find(groups: &[SidebarGroup], name: &str) -> Option<usize> {
     groups.iter().position(|g| g.name == name)
 }
 
-/// Adds `folders` at the end of group `name`, skipping those it already holds. Returns whether
-/// anything was added.
+/// Adds `folders` at the end of group `name`, skipping those it already holds. Returns whether anything was added.
 pub fn add_folders(groups: &mut [SidebarGroup], name: &str, folders: &[PathBuf]) -> bool {
     let Some(g) = find(groups, name).map(|i| &mut groups[i]) else {
         return false;
@@ -81,8 +80,7 @@ pub fn remove_folder(groups: &mut [SidebarGroup], name: &str, folder: &Path) -> 
 
 /// Moves `folder` from group `from` into group `to`: before `target` when `target` is one of
 /// `to`'s folders (after it when dragging down within the same group), otherwise at the end.
-/// When `to` already holds the folder (a copy dragged from another group), that copy stays and
-/// the dragged one is removed. Returns whether anything changed.
+/// When `to` already holds the folder (a copy dragged from another group), that copy stays and the dragged one is removed. Returns whether anything changed.
 pub fn move_folder(
     groups: &mut [SidebarGroup],
     from: &str,

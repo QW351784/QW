@@ -1,6 +1,5 @@
 //! The tab, sidebar, Home and history menus as the user meets them: opened with a right click on
-//! what they belong to, then read and chosen from in the window they open in (`popup.rs`), as a
-//! screen reader does.
+//! what they belong to, then read and chosen from in the window they open in (`popup.rs`), as a screen reader does.
 
 use gpui::{AccessibleAction, AnyWindowHandle, Modifiers, MouseButton, VisualTestContext};
 
@@ -27,8 +26,7 @@ pub(super) fn open_tab_menu(cx: &mut VisualTestContext, ix: usize) {
     right_click(cx, &format!("tab-{ix}"));
 }
 
-/// The window of the open menu, or of the submenu open beside it, with a screen reader connected
-/// to it; `None` when no menu is open.
+/// The window of the open menu, or of the submenu open beside it, with a screen reader connected to it; `None` when no menu is open.
 fn menu_window(cx: &mut VisualTestContext) -> Option<VisualTestContext> {
     let (mut submenus, mut menus): (Vec<_>, Vec<_>) = menu_windows(cx)
         .into_iter()
@@ -37,8 +35,7 @@ fn menu_window(cx: &mut VisualTestContext) -> Option<VisualTestContext> {
     submenus.pop().or_else(|| menus.pop()).map(|(_, menu)| menu)
 }
 
-/// Whether `menu` is the window of a menu's first level: the window's small menus', or the menu of
-/// a place, which the file list's menu draws.
+/// Whether `menu` is the window of a menu's first level: the window's small menus', or the menu of a place, which the file list's menu draws.
 fn is_first_level(menu: &mut VisualTestContext) -> bool {
     menu.debug_bounds("sidebar-menu-item-0").is_some()
         || menu.debug_bounds("context-menu-0").is_some()
@@ -159,8 +156,7 @@ pub(super) fn pick_row(cx: &mut VisualTestContext, ix: usize) {
     cx.run_until_parked();
 }
 
-/// Moves the pointer over row `ix` of the open menu, not of its submenu (lines not counted), then
-/// lets `wait` pass.
+/// Moves the pointer over row `ix` of the open menu, not of its submenu (lines not counted), then lets `wait` pass.
 pub(super) fn hover_row(cx: &mut VisualTestContext, ix: usize, wait: std::time::Duration) {
     let mut menu = first_level(cx).unwrap_or_else(|| panic!("no menu open to hover row {ix}"));
     let id: &'static str = format!("sidebar-menu-item-{ix}").leak();

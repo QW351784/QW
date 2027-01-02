@@ -1,7 +1,6 @@
 //! Marks the service process as background work.
 //!
-//! The service spends nearly all its life waiting on change journals, and its MFT reads are
-//! one-off bulk work nobody watches. So, process-wide:
+//! The service spends nearly all its life waiting on change journals, and its MFT reads are one-off bulk work nobody watches. So, process-wide:
 //! - EcoQoS: the scheduler prefers efficiency cores and lower clocks.
 //! - Timer resolution requests are ignored (a library asking for 1 ms ticks can't keep the CPU
 //!   out of deep idle).
@@ -29,8 +28,7 @@ pub(crate) fn run_as_background() {
     };
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
-    // SAFETY: `process` is this process's pseudo handle; the struct is valid and its exact size is
-    // passed.
+    // SAFETY: `process` is this process's pseudo handle; the struct is valid and its exact size is passed.
     let set = unsafe {
         SetProcessInformation(
             process,

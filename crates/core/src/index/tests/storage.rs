@@ -60,8 +60,7 @@ fn nodes_pack_the_parent_and_flags_into_eight_bytes() {
     );
 }
 
-/// Names go into the pool with their char mask and length (one byte up to 126 bytes, three
-/// above), each entry starting on a multiple of 4.
+/// Names go into the pool with their char mask and length (one byte up to 126 bytes, three above), each entry starting on a multiple of 4.
 #[test]
 fn names_round_trip_through_the_pool() {
     let one_byte = "a".repeat(126);

@@ -111,8 +111,7 @@ pub(crate) fn short_month(month: u8) -> String {
     month_name(month, "photos.months_short")
 }
 
-/// `text` with its first letter capitalized: month names are lowercase in some languages
-/// ("diciembre de 2026"), and a heading starts with a capital.
+/// `text` with its first letter capitalized: month names are lowercase in some languages ("diciembre de 2026"), and a heading starts with a capital.
 fn capitalized(text: &str) -> String {
     let mut chars = text.chars();
     chars.next().map_or_else(String::new, |first| {
@@ -179,8 +178,7 @@ impl Timeline {
             Period::Undated => (1, 0, 0, 0),
         });
         distinct.dedup();
-        // A few periods may come back (a photo edited later sorts by its new date but keeps the
-        // day it was taken); more than that, and the list isn't in time order.
+        // A few periods may come back (a photo edited later sorts by its new date but keeps the day it was taken); more than that, and the list isn't in time order.
         let slack = (distinct.len() / 8).max(2);
         (runs.len() <= distinct.len() + slack).then_some(Self { runs })
     }
@@ -205,8 +203,7 @@ impl Timeline {
         out
     }
 
-    /// Each year with where each of its months first comes up (`None`: no picture that month), in
-    /// the list's order: the jump list's rows.
+    /// Each year with where each of its months first comes up (`None`: no picture that month), in the list's order: the jump list's rows.
     pub(crate) fn months(&self) -> Vec<(u16, [Option<usize>; 12])> {
         let mut out: Vec<(u16, [Option<usize>; 12])> = Vec::new();
         for run in &self.runs {

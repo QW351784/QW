@@ -1,6 +1,5 @@
 //! One opening of the switcher as a plain value: the windows shown, which card is selected, and
-//! what each effect of the chord does to them. Pure: the app's view holds one while the switcher
-//! is open and draws it; the tests drive it with effects.
+//! what each effect of the chord does to them. Pure: the app's view holds one while the switcher is open and draws it; the tests drive it with effects.
 //! Ported from RustyFiles `rf-win/src/switcher/session.rs` (MIT).
 
 #![forbid(unsafe_code)]
@@ -22,8 +21,7 @@ pub enum Step {
     /// Close, and leave things as they were.
     Cancel,
     /// This window (its handle and its process) is to be asked to close; its card is out of the
-    /// session already and the switcher stays open. The host lays the remaining cards out anew
-    /// ([`Session::fit`]), or cancels when none is left.
+    /// session already and the switcher stays open. The host lays the remaining cards out anew ([`Session::fit`]), or cancels when none is left.
     Close(isize, u32),
 }
 
@@ -44,8 +42,7 @@ impl Session {
     }
 
     /// Like [`Session::open`]; `first_is_current` says whether the first window is the one in
-    /// front. When the foreground is not a listed window (the desktop, our dock) it is not, and
-    /// a first Tab selects the first window instead of skipping it.
+    /// front. When the foreground is not a listed window (the desktop, our dock) it is not, and a first Tab selects the first window instead of skipping it.
     #[must_use]
     pub fn open_from(
         all: Vec<SwitchItem>,
@@ -64,8 +61,7 @@ impl Session {
     }
 
     /// The layout was worked out for these items: the columns for the arrow keys, and the cards
-    /// that did not fit are dropped (the oldest windows go; the selection stays inside what is
-    /// shown).
+    /// that did not fit are dropped (the oldest windows go; the selection stays inside what is shown).
     pub fn fit(&mut self, layout: &Layout) {
         let selected = self.selection.index();
         self.items.truncate(layout.visible.max(1));
@@ -106,8 +102,7 @@ impl Session {
         match effect {
             // The opening is part of making the session (`open` has already selected the window
             // a first Tab selects), so an Open that reaches an open session, from a host that
-            // feeds the effect it opened on, must not step a second time. (The chord itself
-            // emits Open only when it is closed.)
+            // feeds the effect it opened on, must not step a second time. (The chord itself emits Open only when it is closed.)
             Effect::Open { .. } => return Step::Nothing,
             Effect::Step { backwards } => self.selection.step(backwards),
             Effect::Move(dir) => self.selection.move_dir(dir),

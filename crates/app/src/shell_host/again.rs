@@ -74,8 +74,7 @@ pub(super) fn take(session: u64) -> Option<Read> {
 }
 
 impl Read {
-    /// Reads the menu again and finds `item` in it: the new menu's session and the item's id
-    /// there. `None` when the menu can't be read or no longer has the item.
+    /// Reads the menu again and finds `item` in it: the new menu's session and the item's id there. `None` when the menu can't be read or no longer has the item.
     pub(super) fn again(&self, item: u32) -> Option<(u64, u32)> {
         let menu = match self.read() {
             Ok(menu) => menu,
@@ -114,8 +113,7 @@ impl Read {
     }
 }
 
-/// The items of a menu that can be run, its submenus' too: each one's id, and a hash of what it
-/// says (its label, its verb and the submenus it is in).
+/// The items of a menu that can be run, its submenus' too: each one's id, and a hash of what it says (its label, its verb and the submenus it is in).
 fn runnable(entries: &[ShellMenuEntry]) -> Vec<(u32, u64)> {
     fn walk(entries: &[ShellMenuEntry], within: u64, items: &mut Vec<(u32, u64)>) {
         for entry in entries {
@@ -175,8 +173,7 @@ mod tests {
     const RAN: &str = "ran.txt";
 
     /// Stands for the host process in tests: the test binary started by `spawn_host` runs only
-    /// this. Its menus have "Commit" and "Delete", after an item of the extension that crashes
-    /// while it is about to.
+    /// this. Its menus have "Commit" and "Delete", after an item of the extension that crashes while it is about to.
     #[test]
     #[ignore = "started by the menu host tests as their host process"]
     #[expect(
@@ -269,8 +266,7 @@ mod tests {
     }
 
     /// #949: an extension crashes the host while the menu is open, or as the command is asked
-    /// for. The command still runs, once, though its id has moved. One that had begun isn't run
-    /// again.
+    /// for. The command still runs, once, though its id has moved. One that had begun isn't run again.
     #[test]
     fn a_command_runs_though_its_host_is_gone() {
         let dir = tempfile::tempdir().unwrap();
@@ -281,8 +277,7 @@ mod tests {
                 _ => None,
             })
         };
-        // Reads a menu in a host that crashes `when`, picks "Commit" in it, and says whether that
-        // worked and what ran.
+        // Reads a menu in a host that crashes `when`, picks "Commit" in it, and says whether that worked and what ran.
         let pick = |when: &str, whole: bool| {
             std::fs::write(dir.path().join(CRASH), when).unwrap();
             let menu = if whole {

@@ -5,12 +5,10 @@
 //! client) is connected: the adapter turns on at the first `WM_GETOBJECT` and GPUI redraws then.
 //! Setting a role is a plain field store, so roles are always set; names that need formatting
 //! (a file row's "name, type, size, date") are only computed while [`active`], which [`sync`]
-//! records at the start of each window's render. With no client attached this module costs a few
-//! field stores per element and nothing else.
+//! records at the start of each window's render. With no client attached this module costs a few field stores per element and nothing else.
 //!
 //! The helpers are on [`A11yExt`] so call sites stay one line. Only one of the helpers that edit
-//! the node directly ([`A11yExt::a11y_node`] and the ones built on it) may be used per element:
-//! GPUI keeps a single callback for them.
+//! the node directly ([`A11yExt::a11y_node`] and the ones built on it) may be used per element: GPUI keeps a single callback for them.
 //!
 //! Settings rows name their control through a label scope: [`label_scope`] marks the row's title
 //! for the controls drawn after it (a switch, a dropdown), so those don't need the title passed in.
@@ -47,8 +45,7 @@ pub fn active() -> bool {
     ACTIVE.get()
 }
 
-/// Accessible name of a list row: the name, then each detail that isn't empty, the way Explorer
-/// reads its Details view.
+/// Accessible name of a list row: the name, then each detail that isn't empty, the way Explorer reads its Details view.
 pub fn item_label<S: AsRef<str>>(name: &str, details: &[S]) -> String {
     let mut label = name.to_owned();
     for part in details
@@ -68,8 +65,7 @@ pub fn label_scope(label: SharedString) -> impl IntoElement {
     described_scope(label, None)
 }
 
-/// [`label_scope`] with the row's second line, which screen readers read as the control's
-/// description after its name and state (#322).
+/// [`label_scope`] with the row's second line, which screen readers read as the control's description after its name and state (#322).
 pub fn described_scope(label: SharedString, desc: Option<SharedString>) -> impl IntoElement {
     canvas(
         move |_, _, _| {
@@ -111,8 +107,7 @@ pub(crate) fn name_from_scope(node: &mut Node) {
     }
 }
 
-/// Names a button in a settings row "row title, button text", with the row's description (see
-/// [`A11yExt::a11y_row_button`]).
+/// Names a button in a settings row "row title, button text", with the row's description (see [`A11yExt::a11y_row_button`]).
 pub(crate) fn name_row_button(node: &mut Node, text: &str) {
     if let Some(label) = scope_label() {
         node.set_label(format!("{label}, {text}"));
@@ -152,8 +147,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
         self.a11y(Role::Button, label)
     }
 
-    /// A button in a settings row, read as "row title, button text" ("What's new, View"): the
-    /// text alone ("View", "Install") doesn't say what it acts on (#322).
+    /// A button in a settings row, read as "row title, button text" ("What's new, View"): the text alone ("View", "Install") doesn't say what it acts on (#322).
     #[must_use]
     fn a11y_row_button(self, text: SharedString) -> Self {
         self.a11y_button(text.clone())
@@ -174,8 +168,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
         })
     }
 
-    /// A line of text a screen reader can read (What's new's notes). Only while a client is
-    /// attached.
+    /// A line of text a screen reader can read (What's new's notes). Only while a client is attached.
     #[must_use]
     fn a11y_text(self, text: impl FnOnce() -> String) -> Self {
         if !active() {
@@ -193,8 +186,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
         self.a11y(Role::Button, label).aria_toggled(toggled(on))
     }
 
-    /// Edits the node directly, for properties the element API doesn't cover. Runs only while a
-    /// client is attached; one per element (see the module docs).
+    /// Edits the node directly, for properties the element API doesn't cover. Runs only while a client is attached; one per element (see the module docs).
     #[must_use]
     fn a11y_node(self, edit: impl FnOnce(&mut Node) + 'static) -> Self {
         if active() {
@@ -214,8 +206,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
         }
     }
 
-    /// A menu command, greyed out unless `enabled`; `checked` adds the check state and
-    /// `highlighted` reports it as focused while its menu has keyboard focus.
+    /// A menu command, greyed out unless `enabled`; `checked` adds the check state and `highlighted` reports it as focused while its menu has keyboard focus.
     #[must_use]
     fn a11y_menu_item(
         self,
@@ -282,8 +273,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
     }
 
     /// Reads `text` out whenever it changes, through an invisible status line inside this element.
-    /// For lists driven from a text field (Ctrl+T): focus stays in the field, so moving the
-    /// highlight wouldn't be heard otherwise.
+    /// For lists driven from a text field (Ctrl+T): focus stays in the field, so moving the highlight wouldn't be heard otherwise.
     #[must_use]
     fn a11y_announce(self, text: impl FnOnce() -> Option<String>) -> Self {
         self.a11y_announce_each(0, text)
@@ -321,8 +311,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
         }
     }
 
-    /// A list with several selectable items: `count` items in all (rows outside the view are not
-    /// drawn, so the count is given rather than counted).
+    /// A list with several selectable items: `count` items in all (rows outside the view are not drawn, so the count is given rather than counted).
     #[must_use]
     fn a11y_list(self, label: impl FnOnce() -> String, count: usize) -> Self {
         self.a11y_lazy(Role::ListBox, label)
@@ -353,8 +342,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
 
     /// A row of a tree drawn as a flat list of rows: names its node `key` (for the rows under it,
     /// when it has some) and puts it under the row named `parent`. NVDA counts a tree item's level
-    /// from the tree items it sits under, not from `aria_level`, so flat rows were all "level 1"
-    /// (#322). Only while a client is attached.
+    /// from the tree items it sits under, not from `aria_level`, so flat rows were all "level 1" (#322). Only while a client is attached.
     #[must_use]
     fn a11y_tree_row(self, key: Option<&SharedString>, parent: Option<&SharedString>) -> Self {
         if !active() {
@@ -378,8 +366,7 @@ pub trait A11yExt: StatefulInteractiveElement + Sized {
         self.on_a11y_action(Action::Click, move |_, window, cx| act(window, cx))
     }
 
-    /// Runs `set` with the state asked for when a screen reader expands or collapses this
-    /// element (the element reports the state with `aria_expanded`).
+    /// Runs `set` with the state asked for when a screen reader expands or collapses this element (the element reports the state with `aria_expanded`).
     #[must_use]
     fn a11y_on_expand(self, set: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
         let set = Rc::new(set);

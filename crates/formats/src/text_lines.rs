@@ -1,11 +1,9 @@
-//! Where each line of a large text file starts, so a preview can read and decode only the lines
-//! on screen ([`read_lines`]), however long the file is.
+//! Where each line of a large text file starts, so a preview can read and decode only the lines on screen ([`read_lines`]), however long the file is.
 //!
 //! [`LineIndex::build`] scans the bytes once, without decoding them. Lines end at the hard breaks
 //! the preview splits decoded text at: LF, CR, CRLF, VT and FF, plus NEL, LINE SEPARATOR and
 //! PARAGRAPH SEPARATOR in UTF-8 and UTF-16. The legacy code pages Arke decodes (Big5, GBK,
-//! Shift-JIS, the Korean and the single-byte ones) never use the bytes 0x0A-0x0D inside a
-//! character, so a byte scan finds their breaks too.
+//! Shift-JIS, the Korean and the single-byte ones) never use the bytes 0x0A-0x0D inside a character, so a byte scan finds their breaks too.
 //!
 //! Offsets are `u32`, 4 bytes a line: the index stops at 4 GB or at [`MAX_LINES`] lines.
 
@@ -19,8 +17,7 @@ use crate::text::{TextEncoding, utf8_prefix, utf16};
 pub const MAX_LINES: usize = 4_000_000;
 /// Read size while scanning.
 const CHUNK: usize = 1 << 20;
-/// Lines spanning at most this many bytes are read in one go; a longer span line by line, each
-/// read only up to its cut.
+/// Lines spanning at most this many bytes are read in one go; a longer span line by line, each read only up to its cut.
 const SPAN_READ_MAX: u64 = 1 << 20;
 
 /// Byte offsets of the lines of a text file.
@@ -101,8 +98,7 @@ impl LineIndex {
     }
 }
 
-/// The byte scan behind [`LineIndex::build`], fed chunk by chunk: a break may straddle two
-/// chunks (CR LF, a UTF-8 sequence, a UTF-16 unit).
+/// The byte scan behind [`LineIndex::build`], fed chunk by chunk: a break may straddle two chunks (CR LF, a UTF-8 sequence, a UTF-16 unit).
 struct Scanner {
     encoding: TextEncoding,
     starts: Vec<u32>,
@@ -110,8 +106,7 @@ struct Scanner {
     pos: u32,
     /// The last byte (or unit) was a CR: a LF right after it belongs to the same break.
     cr: bool,
-    /// UTF-8: how far into NEL (C2 85) or LS/PS (E2 80 A8/A9) the last bytes were: 0 not, 1 after
-    /// C2, 2 after E2, 3 after E2 80.
+    /// UTF-8: how far into NEL (C2 85) or LS/PS (E2 80 A8/A9) the last bytes were: 0 not, 1 after C2, 2 after E2, 3 after E2 80.
     seq: u8,
     /// UTF-16: the first byte of a unit the chunk ended in.
     half: Option<u8>,
@@ -340,8 +335,7 @@ fn decode_line(
     let mut keep = content.len().min(max_bytes);
     if matches!(encoding, TextEncoding::Utf16Le | TextEncoding::Utf16Be) {
         keep &= !1;
-        // Not between the two halves of a character (#1573). A lone high surrogate is the file's
-        // own damage and stays a replacement character.
+        // Not between the two halves of a character (#1573). A lone high surrogate is the file's own damage and stays a replacement character.
         let unit = |at: usize| {
             let pair = [content[at], content[at + 1]];
             if encoding == TextEncoding::Utf16Le {

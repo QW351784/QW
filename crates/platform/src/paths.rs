@@ -1,5 +1,4 @@
-//! Where Arke keeps its files: the one place that reads the variables naming the user's folders
-//! for programs, and adds Arke's own folder to them.
+//! Where Arke keeps its files: the one place that reads the variables naming the user's folders for programs, and adds Arke's own folder to them.
 //!
 //! - **Roaming**: what the user would want on another PC: settings, saved workspaces, the shelf,
 //!   folder views, search history, trusted host keys. `%APPDATA%\Arke` on Windows,
@@ -21,8 +20,7 @@
 //! Arke's executable, every file above (the roaming, local and cache ones) goes in that `data`
 //! folder instead, side by side, and the variables are not looked at. That is found once per
 //! process (a look at two names in the executable's folder, on the first call), since it doesn't
-//! move while it runs. [`portable_dir`] says whether it is on; what else portable mode turns off
-//! is the app's to decide.
+//! move while it runs. [`portable_dir`] says whether it is on; what else portable mode turns off is the app's to decide.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -34,8 +32,7 @@ pub const APP_DIR: &str = "Arke";
 #[cfg(not(windows))]
 pub const APP_DIR: &str = "arke";
 
-/// The roaming root itself (`%APPDATA%`, `$XDG_CONFIG_HOME`), for what lives outside Arke's
-/// folder, like the Start menu shortcuts.
+/// The roaming root itself (`%APPDATA%`, `$XDG_CONFIG_HOME`), for what lives outside Arke's folder, like the Start menu shortcuts.
 pub fn roaming_root() -> Option<PathBuf> {
     #[cfg(windows)]
     {
@@ -47,8 +44,7 @@ pub fn roaming_root() -> Option<PathBuf> {
     }
 }
 
-/// The local root itself (`%LOCALAPPDATA%`, `$XDG_STATE_HOME`), for what lives outside Arke's
-/// folder, like other programs' install folders.
+/// The local root itself (`%LOCALAPPDATA%`, `$XDG_STATE_HOME`), for what lives outside Arke's folder, like other programs' install folders.
 pub(crate) fn local_root() -> Option<PathBuf> {
     #[cfg(windows)]
     {
@@ -94,8 +90,7 @@ fn xdg_root_of(
         })
 }
 
-/// The user's home folder: `%USERPROFILE%` on Windows, `$HOME` elsewhere. The root of the system
-/// drive (or of the file system) when the variable isn't set.
+/// The user's home folder: `%USERPROFILE%` on Windows, `$HOME` elsewhere. The root of the system drive (or of the file system) when the variable isn't set.
 pub fn home() -> PathBuf {
     #[cfg(windows)]
     let (var, root) = ("USERPROFILE", "C:\\");
@@ -107,12 +102,10 @@ pub fn home() -> PathBuf {
 /// The folder next to `arke.exe` that holds everything in portable mode.
 pub const PORTABLE_DATA_DIR: &str = "data";
 
-/// Names of the marker file that turns portable mode on without a `data` folder (the second for
-/// a file Explorer shows without its extension).
+/// Names of the marker file that turns portable mode on without a `data` folder (the second for a file Explorer shows without its extension).
 const PORTABLE_MARKERS: [&str; 2] = ["portable", "portable.txt"];
 
-/// The `data` folder next to `arke.exe` when this copy is portable, `None` otherwise. Found on
-/// the first call.
+/// The `data` folder next to `arke.exe` when this copy is portable, `None` otherwise. Found on the first call.
 pub fn portable_dir() -> Option<&'static Path> {
     static PORTABLE: OnceLock<Option<PathBuf>> = OnceLock::new();
     PORTABLE
@@ -217,8 +210,7 @@ pub fn menu_rows_file() -> Option<PathBuf> {
     cache_file("menu-rows.json")
 }
 
-/// `menu-warm` in the cache folder: the empty files a menu host warms up with, there only while it
-/// does.
+/// `menu-warm` in the cache folder: the empty files a menu host warms up with, there only while it does.
 pub fn menu_warm_dir() -> Option<PathBuf> {
     cache_file("menu-warm")
 }
@@ -242,8 +234,7 @@ pub(crate) fn bin_usage_dir() -> Option<PathBuf> {
     local_file("bin-usage")
 }
 
-/// `remote` in Arke's temp folder: where remote files are downloaded to. Always has a value (the
-/// temp folder falls back to the Windows folder, or to `/tmp`).
+/// `remote` in Arke's temp folder: where remote files are downloaded to. Always has a value (the temp folder falls back to the Windows folder, or to `/tmp`).
 pub fn remote_cache_dir() -> PathBuf {
     std::env::temp_dir().join(APP_DIR).join("remote")
 }
@@ -253,8 +244,7 @@ mod tests {
     use super::*;
 
     /// The files sit under the right root, with the names other code and the uninstaller know.
-    /// Nothing is written, and the assertions hold for any value of the variables, so no test
-    /// changes the process's environment.
+    /// Nothing is written, and the assertions hold for any value of the variables, so no test changes the process's environment.
     #[test]
     fn files_sit_under_their_roots() {
         if let Some(dir) = roaming_dir() {
@@ -330,8 +320,7 @@ mod tests {
         assert!(remote_cache_dir().ends_with(Path::new(APP_DIR).join("remote")));
     }
 
-    /// An XDG variable wins when it is an absolute path; otherwise the folder is in the home
-    /// folder, and without one there is none.
+    /// An XDG variable wins when it is an absolute path; otherwise the folder is in the home folder, and without one there is none.
     #[cfg(not(windows))]
     #[test]
     fn xdg_roots_fall_back_to_the_home_folder() {

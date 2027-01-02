@@ -4,8 +4,7 @@
 //! it draws its own pane bar with every button; Done keeps what changed and Esc puts it all
 //! back; a drag moves a button live, the others making room and a line marking where it lands;
 //! the tab strip's place is chosen in the dock; the bin hides and refuses; everything works from
-//! the keyboard, and screen readers hear what moved; a split tab shows both panes, the other
-//! faded; and the tip shows the first time only.
+//! the keyboard, and screen readers hear what moved; a split tab shows both panes, the other faded; and the tip shows the first time only.
 
 use std::borrow::Cow;
 use std::sync::Arc;
@@ -49,8 +48,7 @@ fn tab_to(cx: &mut VisualTestContext, label: &str) {
     panic!("Tab never reached {label}: on {:?}", focused(cx));
 }
 
-/// Takes what is drawn at `from` and holds it over the middle of `to`, as the mouse does;
-/// returns where it is held.
+/// Takes what is drawn at `from` and holds it over the middle of `to`, as the mouse does; returns where it is held.
 fn hold(cx: &mut VisualTestContext, from: &str, to: &str) -> gpui::Point<Pixels> {
     let (from, to) = (bounds(cx, from), bounds(cx, to));
     cx.simulate_mouse_down(from.center(), MouseButton::Left, Modifiers::none());
@@ -108,8 +106,7 @@ fn actions(cx: &mut VisualTestContext) -> Vec<String> {
     current(cx).pane_bar_order.into_iter().take(8).collect()
 }
 
-/// What screen readers call a pane bar button on the editor's bar: with the state it shows in,
-/// for one the bar draws only in some state.
+/// What screen readers call a pane bar button on the editor's bar: with the state it shows in, for one the bar draws only in some state.
 fn read_as(key: &str, state: &str) -> String {
     t!("layout.moved", name = t!(key), position = t!(state)).into_owned()
 }
@@ -117,8 +114,7 @@ fn read_as(key: &str, state: &str) -> String {
 /// Opened from a button's "Edit layout…", the editor lies over the window as it is: the panes,
 /// the list and the bar stay drawn, its handles over the window's headings, its own bar over
 /// the pane's. Shift+Alt moves a button there as outside it, the real bar drawing it in its new
-/// place too, and Esc puts the arrangement back as it found it. Opened again from the pen, Done
-/// keeps the move.
+/// place too, and Esc puts the arrangement back as it found it. Opened again from the pen, Done keeps the move.
 #[gpui::test]
 fn done_keeps_the_changes_and_esc_puts_them_back(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx);
@@ -201,8 +197,7 @@ fn the_shelf_goes_where_it_is_let_go(cx: &mut TestAppContext) {
     );
 }
 
-/// While the editor is open the window under it shows but doesn't act: a click on a file
-/// doesn't select it, and the list's keys don't move in it.
+/// While the editor is open the window under it shows but doesn't act: a click on a file doesn't select it, and the list's keys don't move in it.
 #[gpui::test]
 fn the_window_under_the_editor_takes_no_clicks_or_keys(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx);
@@ -215,8 +210,7 @@ fn the_window_under_the_editor_takes_no_clicks_or_keys(cx: &mut TestAppContext) 
 }
 
 /// Held over another button, a dragged one takes its place in the real bar at once (the others
-/// make room) and a line marks where it lands; let go, it stays there and screen readers hear
-/// where.
+/// make room) and a line marks where it lands; let go, it stays there and screen readers hear where.
 #[gpui::test]
 fn a_drag_moves_a_real_button_live_with_an_insertion_line(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx);
@@ -315,8 +309,7 @@ fn the_tab_strip_goes_to_the_title_bar_and_back(cx: &mut TestAppContext) {
     assert_eq!(current(cx).tab_strip_place, TabStripPlace::OwnRow);
     assert!(told(cx, &said("layout.place_own_row")));
     click(cx, "layout-done");
-    // The panes' title row is "title-row" too; only the window's own (tabs in the title bar)
-    // has the drag area.
+    // The panes' title row is "title-row" too; only the window's own (tabs in the title bar) has the drag area.
     assert!(!drawn(cx, "title-drag"), "the tabs stay in their own row");
     assert!(drawn(cx, "tab-strip"));
 
@@ -331,8 +324,7 @@ fn the_tab_strip_goes_to_the_title_bar_and_back(cx: &mut TestAppContext) {
 
 /// Dragged to the bin, a button or a section is hidden: the window stops drawing it, but in
 /// the editor it keeps its place, faded; a click there shows it again. The tabs can't be hidden:
-/// let go on the bin, they stay and it says why. Back can (#948). Done keeps what is still
-/// hidden, and once closed the faded places are gone.
+/// let go on the bin, they stay and it says why. Back can (#948). Done keeps what is still hidden, and once closed the faded places are gone.
 #[gpui::test]
 fn the_bin_hides_and_a_click_shows(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx);
@@ -438,12 +430,10 @@ fn the_editor_works_from_the_keyboard(cx: &mut TestAppContext) {
 
 /// #1690: wherever the editor opens, the keyboard is on something it shows, at once and all the way
 /// round: over Home, which has no pane bar to arrange and closes by the sidebar's Back, and with
-/// the sidebar collapsed, which has neither Back nor headings. It used to start on Back, drawn or
-/// not, and then nothing was read and no ring showed.
+/// the sidebar collapsed, which has neither Back nor headings. It used to start on Back, drawn or not, and then nothing was read and no ring showed.
 #[gpui::test]
 fn the_keyboard_is_always_on_something_the_editor_shows(cx: &mut TestAppContext) {
-    /// What is read as focused, which is an item or a button of the editor: the editor itself, a
-    /// group, says nothing of where the keyboard is.
+    /// What is read as focused, which is an item or a button of the editor: the editor itself, a group, says nothing of where the keyboard is.
     fn on(cx: &mut VisualTestContext, when: &str) -> String {
         screen::connect(cx);
         let screen = screen::Screen::read(cx);
@@ -517,8 +507,7 @@ fn the_arrows_walk_the_editor_too(cx: &mut TestAppContext) {
     );
 }
 
-/// Closed, the editor gives the keyboard back to where it was: the sidebar, or the pane row's
-/// button, not always the list (#1690).
+/// Closed, the editor gives the keyboard back to where it was: the sidebar, or the pane row's button, not always the list (#1690).
 #[gpui::test]
 fn the_keyboard_goes_back_where_it_was(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx);
@@ -596,8 +585,7 @@ fn an_empty_sidebar_goes_and_comes_back_to_edit(cx: &mut TestAppContext) {
     assert!(!drawn(cx, "window-lead"));
 }
 
-/// A split tab shows both panes while the editor is open: it arranges the active one's bar,
-/// and draws the same bar over the other's, following.
+/// A split tab shows both panes while the editor is open: it arranges the active one's bar, and draws the same bar over the other's, following.
 #[gpui::test]
 fn a_split_tab_shows_both_panes_while_editing(cx: &mut TestAppContext) {
     let (ws, view, cx) = open(cx);
@@ -645,8 +633,7 @@ fn the_tip_shows_the_first_time_only(cx: &mut TestAppContext) {
 /// The dock lies under the window's content, which it pushes up: it covers neither the file
 /// list nor its status row, and it holds what the bar doesn't draw now and the tray. The
 /// content the editor doesn't arrange is dimmed down to the dock, the regions carry their
-/// names, and the pen's tooltip doesn't stay up through the mode. In a narrow, short window the
-/// dock stays inside the window.
+/// names, and the pen's tooltip doesn't stay up through the mode. In a narrow, short window the dock stays inside the window.
 #[gpui::test]
 fn the_dock_pushes_the_content_up_and_the_rest_is_dimmed(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx);
@@ -694,8 +681,7 @@ fn the_dock_pushes_the_content_up_and_the_rest_is_dimmed(cx: &mut TestAppContext
 }
 
 /// The regions' and places' names never overlap one another and stay in the window, with the
-/// tabs at the side or on top and in a short window; the sidebar's outline reaches its rows
-/// under the last heading and stays in the window.
+/// tabs at the side or on top and in a short window; the sidebar's outline reaches its rows under the last heading and stays in the window.
 #[gpui::test]
 fn the_region_names_stay_apart_and_in_the_window(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx);

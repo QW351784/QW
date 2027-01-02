@@ -1,5 +1,4 @@
-//! Items of a delete that don't fit the Recycle Bin (#1132): the user is asked about them before
-//! anything of the delete moves, so a no leaves all of it.
+//! Items of a delete that don't fit the Recycle Bin (#1132): the user is asked about them before anything of the delete moves, so a no leaves all of it.
 //!
 //! The platform layer weighs the items and asks through the job's progress
 //! ([`OpProgress::ask_bin`]), on the job's own thread. [`listen`] answers it: the question goes to
@@ -51,8 +50,7 @@ pub(super) struct Listening {
 }
 
 /// Has the job of `op` with `progress` ask the user, through `asks`, about items that don't fit the
-/// Recycle Bin, the first few by name (looked up with `fs`). Only a delete that goes there asks.
-/// Background thread.
+/// Recycle Bin, the first few by name (looked up with `fs`). Only a delete that goes there asks. Background thread.
 pub(super) fn listen(
     op: &FileOp,
     progress: &Arc<OpProgress>,

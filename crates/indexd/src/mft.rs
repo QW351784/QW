@@ -1,18 +1,15 @@
-//! Reads the NTFS master file table ($MFT) directly to list a whole volume in seconds, so the
-//! first index build doesn't have to walk every folder.
+//! Reads the NTFS master file table ($MFT) directly to list a whole volume in seconds, so the first index build doesn't have to walk every folder.
 //!
 //! Same approach as Everything: open the volume (admin, hence done in the service), locate $MFT
 //! via `FSCTL_GET_NTFS_VOLUME_DATA`, and read it sequentially in large chunks following its $DATA
 //! runs. Each record gets its update sequence (fixup) applied, then we take
 //! `$STANDARD_INFORMATION` (mtime, attributes), `$FILE_NAME` (parent and name; one per hard link),
-//! the unnamed `$DATA` (size) and `$REPARSE_POINT` (link type). Extension records are merged into
-//! their base record.
+//! the unnamed `$DATA` (size) and `$REPARSE_POINT` (link type). Extension records are merged into their base record.
 //!
 //! The volume is opened without the system cache (reads are sector aligned, see [`align_range`]),
 //! in 4 MB requests (1 MB on a drive with a seek penalty, so a foreground read waits less), and
 //! one chunk is read while the previous one is parsed. Extents are read in disk order within a
-//! small window (see [`read_order`]) but always parsed in file order, so the result is the same as
-//! a plain front-to-back read.
+//! small window (see [`read_order`]) but always parsed in file order, so the result is the same as a plain front-to-back read.
 //!
 //! Read-only. Parsing ([`Table::add`], [`decode_runs`], [`read_mft`], [`listing`]) never touches
 //! a real disk and is tested with fake data; only [`read_volume`] opens the volume. ReFS has no
@@ -48,8 +45,7 @@ const NAMESPACE_DOS: u8 = 2;
 
 const FILE_ATTRIBUTE_DIRECTORY: u32 = 0x10;
 const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-/// Name surrogate bit of a reparse tag: symlinks, junctions, mount points (same rule as std's
-/// `is_symlink`).
+/// Name surrogate bit of a reparse tag: symlinks, junctions, mount points (same rule as std's `is_symlink`).
 const REPARSE_TAG_NAME_SURROGATE: u32 = 0x2000_0000;
 
 /// Read size per request on a drive without a seek penalty (rounded down to whole records).
@@ -62,8 +58,7 @@ const BUFFER_BUDGET: usize = 12 * 1024 * 1024;
 /// Most chunks in flight, however small they are.
 const MAX_WINDOW: usize = 16;
 
-/// Request size for a drive: small on one that reports a seek penalty (hard disk), the default
-/// when it doesn't or the answer is unknown.
+/// Request size for a drive: small on one that reports a seek penalty (hard disk), the default when it doesn't or the answer is unknown.
 pub(crate) const fn chunk_bytes(seek_penalty: Option<bool>) -> usize {
     match seek_penalty {
         Some(true) => CHUNK_SEEK,
@@ -71,8 +66,7 @@ pub(crate) const fn chunk_bytes(seek_penalty: Option<bool>) -> usize {
     }
 }
 
-/// How many chunks of `chunk` bytes may be read ahead of the parser (at least 2 so reading and
-/// parsing overlap).
+/// How many chunks of `chunk` bytes may be read ahead of the parser (at least 2 so reading and parsing overlap).
 pub(crate) const fn window_chunks(chunk: usize) -> usize {
     let n = BUFFER_BUDGET / if chunk == 0 { 1 } else { chunk };
     if n < 2 {
@@ -121,8 +115,7 @@ pub(crate) const fn is_aligned(offset: u64, addr: usize, len: usize, sector: usi
 /// Order to read chunks in. `keys[i]` is where chunk `i` lies on disk. The parser needs chunk 0,
 /// 1, 2... in that order, so the reader may only run `window` chunks ahead of the first one not
 /// yet read; within that window it sweeps upward by disk position (elevator) instead of jumping
-/// back and forth when the MFT's extents lie out of order. Extents that are already in order give
-/// plain `0, 1, 2...`.
+/// back and forth when the MFT's extents lie out of order. Extents that are already in order give plain `0, 1, 2...`.
 pub(crate) fn read_order(keys: &[u64], window: usize) -> Vec<usize> {
     let n = keys.len();
     let window = window.max(1);
@@ -309,8 +302,7 @@ impl<'a> Attr<'a> {
     }
 }
 
-/// Iterates a record's attributes, stopping at any implausible length (on-disk lengths are not
-/// trusted).
+/// Iterates a record's attributes, stopping at any implausible length (on-disk lengths are not trusted).
 fn attributes(rec: &[u8]) -> impl Iterator<Item = Attr<'_>> {
     let used = le32(rec, 0x18).map_or(0, |u| (u as usize).min(rec.len()));
     let mut at = le16(rec, 0x14).map_or(usize::MAX, usize::from);
@@ -334,8 +326,7 @@ fn attributes(rec: &[u8]) -> impl Iterator<Item = Attr<'_>> {
     })
 }
 
-/// One data run: `len` clusters starting at virtual cluster `vcn`, stored at disk cluster `lcn`
-/// (`None` is sparse, all zeros).
+/// One data run: `len` clusters starting at virtual cluster `vcn`, stored at disk cluster `lcn` (`None` is sparse, all zeros).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Run {
     pub(crate) vcn: u64,
@@ -344,8 +335,7 @@ pub(crate) struct Run {
 }
 
 /// Decodes a run list. Each run starts with a header byte: low nibble is the size of the length
-/// field, high nibble the size of the offset field. Offsets are signed and relative to the
-/// previous run; no offset means a sparse run. A 0 byte ends the list.
+/// field, high nibble the size of the offset field. Offsets are signed and relative to the previous run; no offset means a sparse run. A 0 byte ends the list.
 pub(crate) fn decode_runs(data: &[u8], start_vcn: u64) -> Option<Vec<Run>> {
     let mut out = Vec::new();
     let (mut i, mut lcn, mut vcn) = (0usize, 0i64, start_vcn);
@@ -400,8 +390,7 @@ impl Table {
         &self.pool[start..start + usize::from(n.len)]
     }
 
-    /// Whether record `dir` has items of its own. Only once `names` is sorted by parent, as
-    /// [`listing`] sorts it.
+    /// Whether record `dir` has items of its own. Only once `names` is sorted by parent, as [`listing`] sorts it.
     fn has_children(&self, dir: u32) -> bool {
         let first = self.names.partition_point(|n| n.parent < dir);
         self.names[first..]
@@ -588,8 +577,7 @@ fn read_stream(
 }
 
 /// Location of the MFT itself: the $DATA runs and real size of record 0 ($MFT). A very fragmented
-/// run list may not fit in one record and spills into extension records (record 0 then has an
-/// $ATTRIBUTE_LIST); those are read too.
+/// run list may not fit in one record and spills into extension records (record 0 then has an $ATTRIBUTE_LIST); those are read too.
 fn mft_runs(disk: &mut impl Disk, geo: &Geometry) -> Option<(Vec<Run>, u64)> {
     let mut rec0 = vec![0u8; geo.record];
     if !disk.read(geo.mft_start_lcn * geo.cluster, &mut rec0)
@@ -719,8 +707,7 @@ fn fill_table(
                 }
             }
         });
-        // Leaving early drops both channels, which ends the reader (blocked on a buffer, or
-        // failing to hand one over).
+        // Leaving early drops both channels, which ends the reader (blocked on a buffer, or failing to hand one over).
         let mut waiting: HashMap<usize, AlignedBuf> = HashMap::default();
         for i in 0..records.div_ceil(per_chunk) {
             if cancel() {
@@ -748,8 +735,7 @@ fn fill_table(
     })
 }
 
-/// Reads the whole MFT in requests of about `chunk` bytes. Stops with `None` once `cancel()`
-/// returns true.
+/// Reads the whole MFT in requests of about `chunk` bytes. Stops with `None` once `cancel()` returns true.
 pub(crate) fn read_mft(
     disk: &mut (impl Disk + Send),
     geo: &Geometry,
@@ -997,8 +983,7 @@ impl VolumeDisk<'_> {
             ..OVERLAPPED::default()
         };
         let mut read = 0u32;
-        // SAFETY: sync handle; buf, read and overlapped are valid for the call (OVERLAPPED only
-        // sets the offset).
+        // SAFETY: sync handle; buf, read and overlapped are valid for the call (OVERLAPPED only sets the offset).
         let ok = unsafe {
             ReadFile(
                 self.volume.handle(),
@@ -1015,8 +1000,7 @@ impl VolumeDisk<'_> {
 impl Disk for VolumeDisk<'_> {
     fn read(&mut self, offset: u64, buf: &mut [u8]) -> bool {
         // The chunk reader hands over aligned memory and sector-multiple ranges, so this goes
-        // straight into the caller's buffer. Anything else (the first record, an attribute list)
-        // is read widened into a bounce buffer.
+        // straight into the caller's buffer. Anything else (the first record, an attribute list) is read widened into a bounce buffer.
         if is_aligned(offset, buf.as_ptr().addr(), buf.len(), self.sector) {
             return self.read_aligned(offset, buf);
         }
@@ -1597,8 +1581,7 @@ pub(crate) mod tests {
     }
 
     /// Replays a read order the way the reader and parser interact: a chunk may only be read while
-    /// it lies within `window` of the first unparsed chunk, and the parser takes chunks in file
-    /// order as soon as they are there.
+    /// it lies within `window` of the first unparsed chunk, and the parser takes chunks in file order as soon as they are there.
     fn check_order(keys: &[u64], window: usize) -> Vec<usize> {
         let order = read_order(keys, window);
         let mut sorted = order.clone();

@@ -1,5 +1,4 @@
-//! Where a window opens and how big: the default and remembered sizes, and a saved window's
-//! place on the screens there are now.
+//! Where a window opens and how big: the default and remembered sizes, and a saved window's place on the screens there are now.
 
 use gpui::{App, Bounds, WindowBounds, px, size};
 
@@ -27,8 +26,7 @@ pub(crate) fn main_display(cx: &App) -> Option<std::rc::Rc<dyn gpui::PlatformDis
     })
 }
 
-/// New window size: 75% of the usable screen (so large screens don't get a tiny window), clamped to
-/// 1180×760 .. 2200×1400.
+/// New window size: 75% of the usable screen (so large screens don't get a tiny window), clamped to 1180×760 .. 2200×1400.
 pub(crate) fn default_window_size(cx: &App) -> gpui::Size<gpui::Pixels> {
     let screen = main_display(cx).map(|d| d.visible_bounds().size);
     screen.map_or(MIN_DEFAULT_SIZE, default_size_on)
@@ -68,12 +66,10 @@ fn remembered_size(
 /// the window used last, maximized if that one is (#1652), else a step down and right of it
 /// (#1185), past any open window already there ([`cascade`]), so it never opens exactly on top of
 /// one. Its size is the remembered one ([`remembered_size`]), or the default
-/// ([`default_window_size`]) while nothing is saved yet, as on a first run. `None` for the first
-/// window.
+/// ([`default_window_size`]) while nothing is saved yet, as on a first run. `None` for the first window.
 ///
 /// With no Arke window to go by (only a Properties window is open, say) it is centered on the main
-/// screen; on Windows without a remembered size `None`, the default size where the system places
-/// it.
+/// screen; on Windows without a remembered size `None`, the default size where the system places it.
 pub(crate) fn later_window_bounds(
     first_window: bool,
     remembered: Option<settings::WindowPlace>,
@@ -130,8 +126,7 @@ impl Screen {
 }
 
 /// [`later_window_bounds`] on the screens there are: `current` is the window used last and the
-/// screen it is on, `open` every open window's screen and top-left corner, `size_on` the size a
-/// window gets on a screen of that usable size.
+/// screen it is on, `open` every open window's screen and top-left corner, `size_on` the size a window gets on a screen of that usable size.
 fn place_later(
     current: Option<(WindowBounds, Screen)>,
     main: Screen,
@@ -185,12 +180,10 @@ pub(crate) fn clear_of_open_windows(bounds: WindowBounds, cx: &mut App) -> Windo
     WindowBounds::Windowed(cascade(wanted, &taken, area))
 }
 
-/// How far each window of a cascade is from the one before it, across and down: about a title
-/// bar, as File Explorer steps its windows.
+/// How far each window of a cascade is from the one before it, across and down: about a title bar, as File Explorer steps its windows.
 const CASCADE_STEP: f32 = 32.;
 
-/// `bounds`, moved down and right by [`CASCADE_STEP`], or to the top-left of `area` (the usable
-/// screen) when that would leave it.
+/// `bounds`, moved down and right by [`CASCADE_STEP`], or to the top-left of `area` (the usable screen) when that would leave it.
 fn stepped(bounds: Bounds<gpui::Pixels>, area: Bounds<gpui::Pixels>) -> Bounds<gpui::Pixels> {
     let mut moved = bounds;
     moved.origin += gpui::point(px(CASCADE_STEP), px(CASCADE_STEP));
@@ -242,8 +235,7 @@ pub(crate) fn restored_bounds(place: settings::WindowPlace, cx: &App) -> Option<
 
 /// [`restored_bounds`]: the screen showing most of the window, if at least a 240×120 patch of it
 /// is still on one (so it never opens off-screen after unplugging a monitor). A maximized window
-/// whose screen is gone is maximized on the main screen (`main`) instead; a window that wasn't
-/// gets the default spot (`None`).
+/// whose screen is gone is maximized on the main screen (`main`) instead; a window that wasn't gets the default spot (`None`).
 fn place_on_screens(
     place: settings::WindowPlace,
     screens: &[(gpui::DisplayId, Bounds<gpui::Pixels>)],
@@ -297,8 +289,7 @@ pub(crate) fn monitor_scale(device_width: i32, logical_width: f32) -> Option<f32
 /// The window rectangle (left, top, width, height in device pixels) that puts a window's content
 /// at `bounds`, logical pixels of a monitor with `scale`. `frame` is what the frame (the invisible
 /// resize borders) adds to the content's width and height at the DPI the window has when it is
-/// placed; it is split in half on each side, as gpui does when it places a window and reads its
-/// position back.
+/// placed; it is split in half on each side, as gpui does when it places a window and reads its position back.
 pub(crate) fn device_rect(bounds: Bounds<gpui::Pixels>, scale: f32, frame: (i32, i32)) -> [i32; 4] {
     let device = |v: gpui::Pixels| (f32::from(v) * scale).round() as i32;
     let (extra_width, extra_height) = frame;
@@ -310,8 +301,7 @@ pub(crate) fn device_rect(bounds: Bounds<gpui::Pixels>, scale: f32, frame: (i32,
     ]
 }
 
-/// Settings read only after the first window opened (a slow disk): it moves to where the window
-/// it takes the tabs of was.
+/// Settings read only after the first window opened (a slow disk): it moves to where the window it takes the tabs of was.
 pub(crate) fn move_to_place(window: &mut gpui::Window, place: settings::WindowPlace, cx: &App) {
     let Some(restored) = restored_bounds(place, cx) else {
         return;
@@ -351,8 +341,7 @@ mod tests {
         }
     }
 
-    /// A window saved on the second screen opens there: gpui is told which screen, or Windows
-    /// puts it at the main screen's default spot.
+    /// A window saved on the second screen opens there: gpui is told which screen, or Windows puts it at the main screen's default spot.
     #[test]
     fn a_window_comes_back_on_the_screen_it_was_on() {
         let main = screen(0., 0., 2560., 1440.);
@@ -375,8 +364,7 @@ mod tests {
         assert_eq!(across.display, Some(one));
     }
 
-    /// The screen a window was on is gone: a window gets the default spot, a maximized one is
-    /// maximized on the main screen.
+    /// The screen a window was on is gone: a window gets the default spot, a maximized one is maximized on the main screen.
     #[test]
     fn a_window_whose_screen_is_gone_falls_back_to_the_main_one() {
         let main = screen(0., 0., 2560., 1440.);
@@ -417,15 +405,13 @@ mod tests {
         assert_eq!(monitor_scale(0, 2048.), None);
     }
 
-    /// The saved 1000×700 at (−1600, 480) on a 125% monitor is 1250×875 device pixels at
-    /// (−2000, 600), with the frame added around it, half on each side (#466).
+    /// The saved 1000×700 at (−1600, 480) on a 125% monitor is 1250×875 device pixels at (−2000, 600), with the frame added around it, half on each side (#466).
     #[test]
     fn the_rect_is_converted_once_at_the_target_monitors_scale() {
         let saved = screen(-1600., 480., 1000., 700.);
         assert_eq!(device_rect(saved, 1.25, (0, 0)), [-2000, 600, 1250, 875]);
         assert_eq!(device_rect(saved, 1.25, (20, 10)), [-2010, 595, 1270, 885]);
-        // Read back the way gpui does (content in device pixels over the scale), the size is the
-        // saved one: nothing shrinks from one start to the next.
+        // Read back the way gpui does (content in device pixels over the scale), the size is the saved one: nothing shrinks from one start to the next.
         let [x, y, width, height] = device_rect(saved, 1.25, (20, 10));
         let back = screen(
             (x + 10) as f32 / 1.25,
@@ -528,8 +514,7 @@ mod tests {
             later(Some((current, second)), &[(second, 1800., 100.)]),
             (beside(1832., 132.), Some(second.id))
         );
-        // A window at that spot already: one step further. One on the other screen, where the
-        // same numbers mean another place, isn't in the way.
+        // A window at that spot already: one step further. One on the other screen, where the same numbers mean another place, isn't in the way.
         let open = [(second, 1800., 100.), (second, 1832., 132.)];
         assert_eq!(
             later(Some((current, second)), &open),
@@ -542,8 +527,7 @@ mod tests {
         );
     }
 
-    /// A step that would leave the screen, at the bottom or at the side, starts over at the
-    /// top-left of what windows can use of it, not of the main screen.
+    /// A step that would leave the screen, at the bottom or at the side, starts over at the top-left of what windows can use of it, not of the main screen.
     #[test]
     fn a_later_window_that_would_leave_the_screen_starts_over_at_its_top_left() {
         let (_, second) = two_screens();
@@ -572,8 +556,7 @@ mod tests {
         );
     }
 
-    /// Later windows open at the remembered size, never larger than the usable screen and never
-    /// below the window minimum.
+    /// Later windows open at the remembered size, never larger than the usable screen and never below the window minimum.
     #[test]
     fn a_later_window_uses_the_remembered_size() {
         let usable = size(px(1920.), px(1040.));

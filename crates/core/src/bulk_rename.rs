@@ -1,5 +1,4 @@
-//! Bulk rename: pure name computation and validation (no filesystem I/O), ported from
-//! RustyFiles `rf-core/rename.rs` (MIT).
+//! Bulk rename: pure name computation and validation (no filesystem I/O), ported from RustyFiles `rf-core/rename.rs` (MIT).
 //!
 //! [`compute`] maps every input name to its new name (or a [`RenameError`]): duplicates between
 //! the new names, collisions with sibling files that are not part of the batch, Windows-invalid
@@ -69,8 +68,7 @@ pub enum Mode {
         /// Treat `find` as a regular expression (`$1` in `replace` refers to groups).
         regex: bool,
     },
-    /// `{n}` / `{n:03}` counter, `{name}` stem, `{ext}` (no dot), `{date}` modified,
-    /// `{created}` created, `{today}` (YYYY-MM-DD).
+    /// `{n}` / `{n:03}` counter, `{name}` stem, `{ext}` (no dot), `{date}` modified, `{created}` created, `{today}` (YYYY-MM-DD).
     Pattern {
         /// Template with `{...}` placeholders.
         pattern: String,
@@ -223,8 +221,7 @@ fn today() -> String {
 
 /// Expands `{token}` placeholders in `pattern`: `lookup` gives the text for a token, or `None`
 /// to keep `{token}` as it is (a typo then shows in the result instead of vanishing). A brace
-/// that is never closed is kept too. The bulk rename and the folder organizer both expand
-/// their templates with this, each with its own set of tokens.
+/// that is never closed is kept too. The bulk rename and the folder organizer both expand their templates with this, each with its own set of tokens.
 pub fn expand_template(pattern: &str, mut lookup: impl FnMut(&str) -> Option<String>) -> String {
     let mut out = String::new();
     let mut rest = pattern;
@@ -256,8 +253,7 @@ struct Dates {
     today: String,
 }
 
-/// Expands `{n}`, `{n:03}`, `{name}`, `{ext}`, `{date}`, `{created}`, `{today}`; unknown braces
-/// are kept literally.
+/// Expands `{n}`, `{n:03}`, `{name}`, `{ext}`, `{date}`, `{created}`, `{today}`; unknown braces are kept literally.
 fn expand_pattern(pattern: &str, n: i64, stem: &str, ext: &str, dates: &Dates) -> String {
     expand_template(pattern, |tok| match tok {
         "name" => Some(stem.to_string()),
@@ -342,8 +338,7 @@ pub fn number_same_names(names: &[String], taken: impl Fn(&str) -> bool) -> Opti
     Some(out)
 }
 
-/// The Find/Replace pattern, built once for all the items (not per item: with thousands of
-/// files selected that was a regex build per file per keystroke).
+/// The Find/Replace pattern, built once for all the items (not per item: with thousands of files selected that was a regex build per file per keystroke).
 fn find_regex(spec: &RenameSpec) -> Option<Result<regex::Regex, RenameError>> {
     let Mode::FindReplace {
         find,
@@ -437,8 +432,7 @@ fn transform(
             expand_pattern(pattern, n, name_tok, ext, &dates)
         }
         Mode::Case(k) => {
-            // The extension (when included) is never cased with locale rules: ".AVI" must
-            // become ".avi", not ".avı".
+            // The extension (when included) is never cased with locale rules: ".AVI" must become ".avi", not ".avı".
             let (words, ext_part) = if spec.include_ext {
                 split_ext(target, item.is_dir)
             } else {
@@ -460,8 +454,7 @@ fn transform(
     Ok(format!("{body}{tail}"))
 }
 
-/// Computes new names. The result has the same length/order as `items`; an unchanged name is
-/// `Ok(old)`.
+/// Computes new names. The result has the same length/order as `items`; an unchanged name is `Ok(old)`.
 pub fn compute(items: &[RenameItem], spec: &RenameSpec) -> Vec<Result<String, RenameError>> {
     let re = find_regex(spec);
     let mut out: Vec<Result<String, RenameError>> = items
@@ -507,8 +500,7 @@ pub struct Step {
 
 /// Turns `(old, new)` pairs into an ordered, swap-safe list of renames. Every pair whose target
 /// equals another batch member's current name goes through a temporary name (`tmp(i)`, which
-/// must not exist in the folder): first all moves-out, then the plain moves, then all moves-in.
-/// Unchanged pairs are skipped; case-only renames go direct.
+/// must not exist in the folder): first all moves-out, then the plain moves, then all moves-in. Unchanged pairs are skipped; case-only renames go direct.
 pub fn plan(pairs: &[(String, String)], tmp: impl Fn(usize) -> String) -> Vec<Step> {
     let changed: Vec<(usize, &(String, String))> = pairs
         .iter()
@@ -546,8 +538,7 @@ pub fn plan(pairs: &[(String, String)], tmp: impl Fn(usize) -> String) -> Vec<St
 /// A name typed or pasted with characters Windows does not allow, made into one it does, the
 /// way a person would have written it: a colon becomes " - ", a slash, backslash and bar become
 /// "-", a double quote becomes a single one, and `* ? < >` and control characters go. Runs of
-/// spaces are made one, and trailing spaces and dots are removed. A name that is fine is given
-/// back as it is.
+/// spaces are made one, and trailing spaces and dots are removed. A name that is fine is given back as it is.
 pub fn tidy_name(name: &str) -> String {
     let mut out = String::with_capacity(name.len() + 8);
     for c in name.chars() {
@@ -590,8 +581,7 @@ pub struct Edit {
     pub tail: String,
 }
 
-/// The edit that turns `before` into `after` (each keystroke is one: a typed or deleted
-/// character, a paste, a selection replaced).
+/// The edit that turns `before` into `after` (each keystroke is one: a typed or deleted character, a paste, a selection replaced).
 pub fn edit_between(before: &str, after: &str) -> Edit {
     let a: Vec<char> = before.chars().collect();
     let b: Vec<char> = after.chars().collect();
@@ -617,8 +607,7 @@ pub fn edit_between(before: &str, after: &str) -> Edit {
 /// leading name's ".txt" but starts otherwise is edited from the end), and where both or
 /// neither match, from the side the edit was nearer to in the leading name. So names of
 /// different lengths change alike: "File1", "File22" with Home, Delete give "ile1", "ile22".
-/// When the whole leading name was replaced (`front` and `back` both 0) every name becomes the
-/// new text.
+/// When the whole leading name was replaced (`front` and `back` both 0) every name becomes the new text.
 pub fn apply_edit(name: &str, edit: &Edit) -> String {
     let c: Vec<char> = name.chars().collect();
     if edit.front == 0 && edit.back == 0 {
@@ -645,8 +634,7 @@ pub fn apply_edit(name: &str, edit: &Edit) -> String {
 }
 
 /// The tokens the in-place rename can insert (`{n:02}`, `{today}`, `{created}`, `{date}`),
-/// filled in for one item: `n` is its place in the view (from 1), the dates are the item's
-/// own. Other braces stay as they are.
+/// filled in for one item: `n` is its place in the view (from 1), the dates are the item's own. Other braces stay as they are.
 pub fn fill_tokens(text: &str, n: i64, modified_ms: i64, created_ms: i64) -> String {
     let dates = Dates {
         modified: local_date(modified_ms),

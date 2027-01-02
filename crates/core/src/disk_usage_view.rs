@@ -5,8 +5,7 @@
 use crate::disk_usage::{DiskTree, Metric};
 use crate::treemap::{Rect, squarify};
 
-/// One treemap tile: a direct child of the shown node and the rectangle it takes inside the
-/// bounds the layout was asked for.
+/// One treemap tile: a direct child of the shown node and the rectangle it takes inside the bounds the layout was asked for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tile {
     /// The node the tile stands for (a direct child of the shown node).
@@ -26,8 +25,7 @@ pub struct Row {
     pub depth: u16,
 }
 
-/// Tiles for the direct children of `node`, largest first, tiling `bounds` without overlap.
-/// Zero-sized children get no tile (an empty folder takes no room).
+/// Tiles for the direct children of `node`, largest first, tiling `bounds` without overlap. Zero-sized children get no tile (an empty folder takes no room).
 pub fn treemap(tree: &DiskTree, node: usize, metric: Metric, bounds: Rect) -> Vec<Tile> {
     if bounds.w <= 0.0 || bounds.h <= 0.0 {
         return Vec::new();
@@ -81,8 +79,7 @@ pub fn rows(tree: &DiskTree, node: usize, metric: Metric) -> Vec<Row> {
     out
 }
 
-/// The way from the scanned root down to `node`, both included; empty when `node` isn't in the
-/// tree.
+/// The way from the scanned root down to `node`, both included; empty when `node` isn't in the tree.
 pub fn breadcrumb(tree: &DiskTree, node: usize) -> Vec<usize> {
     if node >= tree.len() {
         return Vec::new();
@@ -107,8 +104,7 @@ pub fn share_text(share: f32) -> String {
     format!("{:.1}%", share * 100.0)
 }
 
-/// The tile under the point (`x`, `y`) in the bounds the tiles were laid out in, if any. Used for
-/// clicks, hover and tooltips.
+/// The tile under the point (`x`, `y`) in the bounds the tiles were laid out in, if any. Used for clicks, hover and tooltips.
 pub fn tile_at(tiles: &[Tile], x: f32, y: f32) -> Option<usize> {
     tiles
         .iter()

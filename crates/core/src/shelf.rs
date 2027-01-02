@@ -1,6 +1,5 @@
 //! The shelf: a staging list of items collected from different folders, to copy/move/delete
-//! them together later (Files' "Shelf pane"). Ordered, unique (case-insensitive on Windows).
-//! Ported from RustyFiles `rf-core/shelf.rs` (MIT).
+//! them together later (Files' "Shelf pane"). Ordered, unique (case-insensitive on Windows). Ported from RustyFiles `rf-core/shelf.rs` (MIT).
 
 use std::path::{Path, PathBuf};
 

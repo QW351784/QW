@@ -93,8 +93,7 @@ pub fn sort_apps(apps: &mut [App], turkish: bool) {
     apps.sort_by_cached_key(|a| (key(&a.name, turkish), a.name.to_lowercase(), a.name.clone()));
 }
 
-/// The header a name sits under: its first letter in capitals (`İ` and `I` are two headers in Turkish), `#` for digits, `&` for
-/// everything else.
+/// The header a name sits under: its first letter in capitals (`İ` and `I` are two headers in Turkish), `#` for digits, `&` for everything else.
 pub fn header_of(name: &str, turkish: bool) -> String {
     let Some(c) = name.trim().chars().next() else {
         return "&".into();
@@ -235,8 +234,7 @@ pub enum Move {
 pub const PAGE: usize = 8;
 
 /// The cursor after an arrow or page key. `None` in, a down or right arrow lands on the first thing there is; an arrow that has
-/// nowhere to go leaves the cursor where it is. Left and right only move inside the grid (in the list the keys belong to the text
-/// field).
+/// nowhere to go leaves the cursor where it is. Left and right only move inside the grid (in the list the keys belong to the text field).
 pub fn step(cur: Option<Cursor>, mv: Move, pins: usize, apps: usize) -> Option<Cursor> {
     let first = || {
         if pins > 0 {

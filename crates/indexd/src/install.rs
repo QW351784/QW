@@ -251,8 +251,7 @@ fn service_process(service: &Handle) -> Option<Process> {
 }
 
 /// Stops the service and waits until its process has exited. The service reports stopped before
-/// that, while its process still has the program file open, so replacing the file right after
-/// fails (in use).
+/// that, while its process still has the program file open, so replacing the file right after fails (in use).
 fn stop(service: &Handle) -> Result<(), InstallError> {
     let process = service_process(service);
     let mut status = SERVICE_STATUS::default();
@@ -271,8 +270,7 @@ fn stop(service: &Handle) -> Result<(), InstallError> {
             if let Some(process) = process {
                 let left = STOP_TIMEOUT.saturating_sub(started.elapsed());
                 let ms = u32::try_from(left.as_millis()).unwrap_or(u32::MAX);
-                // Ignored: when the wait fails or times out, replacing the file is retried while
-                // it is in use (`retry_in_use`).
+                // Ignored: when the wait fails or times out, replacing the file is retried while it is in use (`retry_in_use`).
                 // SAFETY: the handle has synchronize access and is open.
                 let _ = unsafe { WaitForSingleObject(*process.0, ms) };
             }
@@ -303,8 +301,7 @@ fn retry_in_use(mut op: impl FnMut() -> std::io::Result<()>) -> std::io::Result<
 /// Users already allowed, read from the registered command line.
 fn allowed_users(service: &Handle) -> Vec<String> {
     let mut needed = 0u32;
-    // Ignored: without a buffer this call fails by design; it only reports the size needed, and
-    // `needed` is checked below.
+    // Ignored: without a buffer this call fails by design; it only reports the size needed, and `needed` is checked below.
     // SAFETY: the first call only asks for the required size.
     let _ = unsafe { QueryServiceConfigW(*service.0, None, 0, &raw mut needed) };
     if needed == 0 || needed > 64 * 1024 {
@@ -318,8 +315,7 @@ fn allowed_users(service: &Handle) -> Vec<String> {
     }
     // SAFETY: the call succeeded, so config points to a QUERY_SERVICE_CONFIGW in buf.
     let binary_path = unsafe { (*config).lpBinaryPathName };
-    // SAFETY: the config's string pointers point into buf, which is still alive, and the
-    // strings are NUL-terminated.
+    // SAFETY: the config's string pointers point into buf, which is still alive, and the strings are NUL-terminated.
     let command = unsafe { binary_path.to_string() }.unwrap_or_default();
     parse_allowed(&command)
 }
@@ -353,8 +349,7 @@ pub(crate) fn command_line(exe: &Path, allowed: &[String]) -> String {
     cmd
 }
 
-/// Service ACL: full control for SYSTEM and admins, query only for interactive users, and
-/// allowed users can also start it.
+/// Service ACL: full control for SYSTEM and admins, query only for interactive users, and allowed users can also start it.
 pub(crate) fn service_sddl(allowed: &[String]) -> String {
     let mut sddl = String::from(
         "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWLOCRRC;;;IU)",
@@ -536,8 +531,7 @@ pub(crate) fn uninstall() -> Result<(), InstallError> {
 mod tests {
     use super::*;
 
-    /// The update copies over the service's program right after it stops; the file may stay in
-    /// use for a moment.
+    /// The update copies over the service's program right after it stops; the file may stay in use for a moment.
     #[test]
     fn a_file_in_use_for_a_moment_is_still_replaced() {
         use std::os::windows::fs::OpenOptionsExt;

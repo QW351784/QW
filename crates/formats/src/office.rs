@@ -62,8 +62,7 @@ pub enum OfficeKind {
     Presentation,
 }
 
-/// The Office Open XML kind of a file name. The old binary formats (`.doc`, `.xls`, `.ppt`)
-/// aren't included.
+/// The Office Open XML kind of a file name. The old binary formats (`.doc`, `.xls`, `.ppt`) aren't included.
 pub fn office_kind(name: &str) -> Option<OfficeKind> {
     let (_, ext) = name.rsplit_once('.')?;
     match ext.to_ascii_lowercase().as_str() {
@@ -242,8 +241,7 @@ pub(crate) fn resolve(dir: &str, target: &str) -> String {
 }
 
 /// Streaming XML events from a part. A syntax or UTF-8 error in a part the cap cut short is just
-/// the cut (which may split a character), so it ends the part; in a complete part it's
-/// [`OfficeError::Malformed`].
+/// the cut (which may split a character), so it ends the part; in a complete part it's [`OfficeError::Malformed`].
 struct Xml<'a> {
     reader: Reader<&'a [u8]>,
     truncated: bool,
@@ -871,8 +869,7 @@ pub struct Line {
 }
 
 impl Line {
-    /// The heavier of a border two cells set for the edge they share (Excel usually stores it
-    /// on both).
+    /// The heavier of a border two cells set for the edge they share (Excel usually stores it on both).
     pub fn heavier(a: Option<Self>, b: Option<Self>) -> Option<Self> {
         match (a, b) {
             (Some(a), Some(b)) => Some(if b.width > a.width { b } else { a }),
@@ -990,8 +987,7 @@ impl CellLook {
 const DEFAULT_COL_WIDTH: u32 = 914;
 /// Excel's default row height in hundredths of a point (15 pt, the 20 px row).
 const DEFAULT_ROW_HEIGHT: u32 = 1500;
-/// Widest column or tallest row read, so a corrupt value can't push everything off the screen
-/// (255 characters and 409 points are Excel's own limits).
+/// Widest column or tallest row read, so a corrupt value can't push everything off the screen (255 characters and 409 points are Excel's own limits).
 const MAX_COL_WIDTH: u32 = 25_500;
 const MAX_ROW_HEIGHT: u32 = 40_900;
 
@@ -1018,8 +1014,7 @@ const MAX_MERGES: usize = 4_000;
     reason = "What the sheet has past the part read, and how it is drawn: unrelated yes/no facts"
 )]
 pub struct Sheet {
-    /// Rows from row 1, each with cells from column A, up to the last used row and column
-    /// (at most [`SHEET_ROWS`] × [`SHEET_COLS`])
+    /// Rows from row 1, each with cells from column A, up to the last used row and column (at most [`SHEET_ROWS`] × [`SHEET_COLS`])
     pub rows: Vec<Vec<Cell>>,
     /// The sheet has rows past [`SHEET_ROWS`]
     pub more_rows: bool,
@@ -1029,20 +1024,17 @@ pub struct Sheet {
     pub total_rows: Option<u32>,
     /// A part was larger than the preview reads (cells may be missing)
     pub truncated: bool,
-    /// Widths the sheet sets for its columns from A, in hundredths of a character (0: not set;
-    /// at most [`SHEET_COLS`] entries)
+    /// Widths the sheet sets for its columns from A, in hundredths of a character (0: not set; at most [`SHEET_COLS`] entries)
     pub col_widths: Vec<u32>,
     /// The width of the columns it sets none for, in hundredths of a character (0: not set)
     pub default_col_width: u32,
-    /// Heights the sheet sets for its rows from 1, in hundredths of a point (0: not set; at most
-    /// one per row shown)
+    /// Heights the sheet sets for its rows from 1, in hundredths of a point (0: not set; at most one per row shown)
     pub row_heights: Vec<u32>,
     /// The height of the rows it sets none for, in hundredths of a point (0: not set)
     pub default_row_height: u32,
     /// Merged ranges, cut to the cells shown; the text is the top-left cell's
     pub merges: Vec<Merge>,
-    /// The looks [`Cell::look`] points to; the first is the plain look (empty when no cell has a
-    /// style)
+    /// The looks [`Cell::look`] points to; the first is the plain look (empty when no cell has a style)
     pub looks: Vec<CellLook>,
     /// The sheet hides Excel's gridlines (`showGridLines="0"`): only its own borders are drawn
     pub no_gridlines: bool,
@@ -1109,8 +1101,7 @@ impl Sheet {
     }
 
     /// Width of 0-based column `col` in hundredths of a character, as the sheet sets it. `None`
-    /// when the sheet says nothing about widths at all (made by a tool that leaves them to the
-    /// reader), so the caller can size columns by their text.
+    /// when the sheet says nothing about widths at all (made by a tool that leaves them to the reader), so the caller can size columns by their text.
     pub fn col_width(&self, col: usize) -> Option<u32> {
         let set = self.col_widths.get(col).copied().filter(|&w| w > 0);
         set.or_else(|| (self.default_col_width > 0).then_some(self.default_col_width))
@@ -1122,8 +1113,7 @@ impl Sheet {
             })
     }
 
-    /// Height of 0-based row `row` in hundredths of a point, as the sheet sets it. `None` when
-    /// the sheet sets no heights at all.
+    /// Height of 0-based row `row` in hundredths of a point, as the sheet sets it. `None` when the sheet sets no heights at all.
     pub fn row_height(&self, row: usize) -> Option<u32> {
         let set = self.row_heights.get(row).copied().filter(|&h| h > 0);
         set.or_else(|| (self.default_row_height > 0).then_some(self.default_row_height))
@@ -1149,8 +1139,7 @@ impl Sheet {
     }
 }
 
-/// An Excel size attribute ("12.75") in hundredths, capped at `max`. `None` for what isn't a
-/// positive number.
+/// An Excel size attribute ("12.75") in hundredths, capped at `max`. `None` for what isn't a positive number.
 fn hundredths(value: &str, max: u32) -> Option<u32> {
     let v: f64 = value.trim().parse().ok()?;
     (v.is_finite() && v > 0.).then(|| ((v * 100.).round() as u32).min(max))
@@ -1342,8 +1331,7 @@ fn classify_format(code: &str) -> Format {
     Format::General
 }
 
-/// A format code's sections (positive; negative; zero; text), split at the semicolons that
-/// aren't quoted, escaped or in brackets.
+/// A format code's sections (positive; negative; zero; text), split at the semicolons that aren't quoted, escaped or in brackets.
 fn split_sections(code: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let (mut start, mut quoted, mut bracket, mut escaped) = (0, false, false, false);
@@ -1369,8 +1357,7 @@ fn split_sections(code: &str) -> Vec<&str> {
 }
 
 /// One section of a number format: its digits and the text around them (quoted, escaped, a
-/// `[$¥-804]` currency or a plain symbol). `None` for what it can't show: text between digits
-/// ("000-0000"), a text section, or no digits at all.
+/// `[$¥-804]` currency or a plain symbol). `None` for what it can't show: text between digits ("000-0000"), a text section, or no digits at all.
 fn number_section(section: &str) -> Option<NumberFormat> {
     let mut out = NumberFormat::default();
     let mut text = String::new();
@@ -1458,8 +1445,7 @@ fn show_number(value: f64, format: &NumberFormat, signed: bool) -> String {
     out
 }
 
-/// Most fonts, fills, borders and cell styles read from `styles.xml` (Excel's own limit is
-/// 64,000 cell styles), so a corrupt list can't grow without bound.
+/// Most fonts, fills, borders and cell styles read from `styles.xml` (Excel's own limit is 64,000 cell styles), so a corrupt list can't grow without bound.
 const MAX_STYLE_ITEMS: usize = 65_536;
 
 /// A color as a style part gives it, before the theme is known.
@@ -1467,8 +1453,7 @@ const MAX_STYLE_ITEMS: usize = 65_536;
 enum RawColor {
     /// 0xRRGGBB
     Rgb(u32),
-    /// A theme color (by Excel's index, see [`OFFICE_THEME`]) lightened or darkened by a tint
-    /// (-1 to 1)
+    /// A theme color (by Excel's index, see [`OFFICE_THEME`]) lightened or darkened by a tint (-1 to 1)
     Theme(usize, f64),
     /// The legacy palette (64 and 65 are the system's text and window colors: automatic)
     Indexed(usize),
@@ -1479,15 +1464,13 @@ enum RawColor {
 /// Excel's theme colors in the order its `theme` attributes count them: lt1, dk1, lt2, dk2,
 /// accent1 to accent6, hlink, folHlink. Light and dark are swapped against the order the theme
 /// part lists them in (dk1, lt1, dk2, lt2): `theme="1"`, the default font's color, is dk1, the
-/// text color, and `theme="0"` the white background. These are the Office theme's, used for a
-/// workbook without a theme part.
+/// text color, and `theme="0"` the white background. These are the Office theme's, used for a workbook without a theme part.
 const OFFICE_THEME: [u32; 12] = [
     0xFFFFFF, 0x000000, 0xE7E6E6, 0x44546A, 0x4472C4, 0xED7D31, 0xA5A5A5, 0xFFC000, 0x5B9BD5,
     0x70AD47, 0x0563C1, 0x954F72,
 ];
 
-/// The legacy indexed palette (ECMA-376 §18.8.27), for `indexed` colors a workbook doesn't
-/// redefine.
+/// The legacy indexed palette (ECMA-376 §18.8.27), for `indexed` colors a workbook doesn't redefine.
 const INDEXED: [u32; 64] = [
     0x000000, 0xFFFFFF, 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0xFF00FF, 0x00FFFF, 0x000000,
     0xFFFFFF, 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0xFF00FF, 0x00FFFF, 0x800000, 0x008000,
@@ -1571,8 +1554,7 @@ fn from_hls(h: f64, l: f64, s: f64) -> (f64, f64, f64) {
     (channel(h + 1. / 3.), channel(h), channel(h - 1. / 3.))
 }
 
-/// A color lightened (tint above 0) or darkened (below) the way Excel does: in lightness, toward
-/// white or black.
+/// A color lightened (tint above 0) or darkened (below) the way Excel does: in lightness, toward white or black.
 fn tinted(rgb: u32, tint: f64) -> u32 {
     if tint.abs() < 1e-6 {
         return rgb;
@@ -1600,8 +1582,7 @@ fn resolve_color(color: RawColor, theme: &[u32; 12], palette: &[u32]) -> Option<
     }
 }
 
-/// How much of a pattern fill is its foreground color (0: no fill). Patterns other than the
-/// solid and gray ones (stripes, hatches) are drawn as an even mix.
+/// How much of a pattern fill is its foreground color (0: no fill). Patterns other than the solid and gray ones (stripes, hatches) are drawn as an even mix.
 fn pattern_share(pattern: &str) -> f64 {
     match pattern {
         "none" | "" => 0.,
@@ -1666,8 +1647,7 @@ struct XfRaw {
     wrap: bool,
 }
 
-/// What `styles.xml` says about each cell style, read once. A style's colors and format are
-/// worked out only when a cell uses it ([`Styles::style`]).
+/// What `styles.xml` says about each cell style, read once. A style's colors and format are worked out only when a cell uses it ([`Styles::style`]).
 #[derive(Default)]
 struct Styles {
     /// Custom number format codes by id
@@ -1949,8 +1929,7 @@ fn alignment(xf: &mut XfRaw, e: &BytesStart) {
         || matches!(vertical.as_str(), "justify" | "distributed");
 }
 
-/// The color a theme slot of a theme part's `<clrScheme>` is, by Excel's index (see
-/// [`OFFICE_THEME`]).
+/// The color a theme slot of a theme part's `<clrScheme>` is, by Excel's index (see [`OFFICE_THEME`]).
 fn theme_slot(name: &str) -> Option<usize> {
     Some(match name {
         "lt1" => 0,
@@ -1969,8 +1948,7 @@ fn theme_slot(name: &str) -> Option<usize> {
     })
 }
 
-/// A theme part's colors (`<a:clrScheme>`) in Excel's index order; the Office theme's for those
-/// it doesn't set.
+/// A theme part's colors (`<a:clrScheme>`) in Excel's index order; the Office theme's for those it doesn't set.
 fn parse_theme(part: &Part) -> [u32; 12] {
     let mut colors = OFFICE_THEME;
     let mut slot: Option<usize> = None;
@@ -2113,8 +2091,7 @@ fn parse_sheet(part: &Part, sheet: &mut Sheet) -> Result<Vec<RawCell>, OfficeErr
     let (mut in_v, mut in_is, mut in_t) = (false, false, false);
     let mut skip = 0_usize;
     let mut xml = Xml::new(part);
-    // A cell without a value is kept only when it has a style: its border or fill may show
-    // (which `read_workbook` finds out, once it has read the styles).
+    // A cell without a value is kept only when it has a style: its border or fill may show (which `read_workbook` finds out, once it has read the styles).
     let finish = |cell: Pending, cells: &mut Vec<RawCell>| {
         let value = match cell.kind.as_deref() {
             Some("s") => match cell.value.trim().parse() {
@@ -2341,8 +2318,7 @@ struct SheetRef {
     hidden: bool,
 }
 
-/// Reads a workbook's sheet names and the cells of visible sheet `index` (the first if out of
-/// range).
+/// Reads a workbook's sheet names and the cells of visible sheet `index` (the first if out of range).
 #[expect(
     clippy::too_many_lines,
     reason = "One pass: sheet list, the sheet's cells, then only the styles and shared strings it uses"
@@ -2404,8 +2380,7 @@ pub fn read_workbook(reader: impl Read + Seek, index: usize) -> Result<Workbook,
             .unwrap_or_default(),
         None => Styles::default(),
     };
-    // The theme part only matters to the cells' theme colors; one that can't be read leaves
-    // Office's.
+    // The theme part only matters to the cells' theme colors; one that can't be read leaves Office's.
     let used: BTreeSet<usize> = cells.iter().map(|c| c.style).collect();
     let theme = if styles.needs_theme(&used)
         && let Some(target) = rel_of(&rels, "/theme")
@@ -2767,8 +2742,7 @@ const CELL_TEXT: TextSpec = TextSpec {
 
 /// Searches the text of an Office Open XML file: a document's paragraphs and table cells (and
 /// its headers, footers and notes), a workbook's shared strings and the values of every sheet,
-/// a presentation's slides in show order. `found` gets each line until it returns `Some`;
-/// `stop` is polled while reading and ends the search with `None`.
+/// a presentation's slides in show order. `found` gets each line until it returns `Some`; `stop` is polled while reading and ends the search with `None`.
 ///
 /// Parts are streamed, never held whole, and each part and all of them together are
 /// decompressed only up to a cap, so a zip bomb costs a bounded amount of time and memory.
@@ -2847,8 +2821,7 @@ pub fn search_text<T>(
     Ok(None)
 }
 
-/// Streams one part's lines of text to `found`. A syntax error (or the budget cutting the part
-/// short) ends the part.
+/// Streams one part's lines of text to `found`. A syntax error (or the budget cutting the part short) ends the part.
 fn scan_text<T>(
     src: impl io::BufRead,
     spec: &TextSpec,
@@ -2991,8 +2964,7 @@ pub mod fixtures {
         out
     }
 
-    /// A `.docx` whose `<w:body>` holds `body`, with Heading1–3 styles (style ids "h1"–"h3", as
-    /// localized Word names them by number) and a "ListBullet" style.
+    /// A `.docx` whose `<w:body>` holds `body`, with Heading1–3 styles (style ids "h1"–"h3", as localized Word names them by number) and a "ListBullet" style.
     pub fn docx(body: &str) -> Vec<u8> {
         let doc = format!(
             r#"<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="{W}" xmlns:r="{REL}"><w:body>{body}<w:sectPr><w:pgSz w:w="12240"/></w:sectPr></w:body></w:document>"#
@@ -3022,8 +2994,7 @@ pub mod fixtures {
         ])
     }
 
-    /// An `.xlsx` with these sheets (name, `<sheetData>` contents), shared strings and extra
-    /// `styles.xml` content (`<numFmts>` and `<cellXfs>`).
+    /// An `.xlsx` with these sheets (name, `<sheetData>` contents), shared strings and extra `styles.xml` content (`<numFmts>` and `<cellXfs>`).
     pub fn xlsx(sheets: &[(&str, &str)], shared: &[&str], styles: &str) -> Vec<u8> {
         xlsx_with(sheets, shared, styles, "")
     }
@@ -3103,8 +3074,7 @@ pub mod fixtures {
     }
 
     /// A `.pptx` whose slides each have a title and these bullet lines, listed in
-    /// `presentation.xml` in reverse part order (so show order differs from file names), with
-    /// an optional thumbnail.
+    /// `presentation.xml` in reverse part order (so show order differs from file names), with an optional thumbnail.
     pub fn pptx(slides: &[(&str, &[&str])], thumbnail: Option<&[u8]>) -> Vec<u8> {
         const P: &str = "http://schemas.openxmlformats.org/presentationml/2006/main";
         const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -3382,8 +3352,7 @@ mod tests {
 
     #[test]
     fn zip_bombs_stop_at_the_cap() {
-        // 16 MB of text inside a few dozen KB: reading stops at the cap and the preview says
-        // it's truncated.
+        // 16 MB of text inside a few dozen KB: reading stops at the cap and the preview says it's truncated.
         let mut huge = br#"<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>start</w:t></w:r></w:p><w:p><w:r><w:t>"#.to_vec();
         huge.resize(16 * 1024 * 1024, b'a');
         let bomb = fixtures::package(&[("word/document.xml", &huge)]);
@@ -3548,8 +3517,7 @@ mod tests {
         assert_eq!(bold, [false, true, false, false]);
     }
 
-    /// The `styles.xml` of the look tests: fonts, fills, borders and the cell styles combining
-    /// them (index: what it shows).
+    /// The `styles.xml` of the look tests: fonts, fills, borders and the cell styles combining them (index: what it shows).
     const LOOK_STYLES: &str = concat!(
         r#"<numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;¥&quot;#,##0.00"/><numFmt numFmtId="165" formatCode="[$€-2] #,##0.0;(#,##0.0)"/><numFmt numFmtId="166" formatCode="0.000"/></numFmts>"#,
         r#"<fonts count="5"><font><sz val="11"/><color theme="1"/><name val="Calibri"/></font>"#,
@@ -3622,8 +3590,7 @@ mod tests {
     }
 
     /// #1402: solid fills by rgb and by theme color and tint; the gray125 pattern every
-    /// workbook lists second names no color, so it draws nothing. Font colors by rgb, theme and
-    /// tint, and the indexed palette.
+    /// workbook lists second names no color, so it draws nothing. Font colors by rgb, theme and tint, and the indexed palette.
     #[test]
     fn fills_and_font_colors() {
         let sheet = look_sheet(

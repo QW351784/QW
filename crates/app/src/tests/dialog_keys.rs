@@ -1,6 +1,5 @@
 //! GPUI tests for the keys of the permanent-delete dialog (`explorer/confirm.rs`): Space presses
-//! its button on the release, like a button in Windows, and the dialog owns the keyboard while it
-//! is open, even over a rename in progress.
+//! its button on the release, like a button in Windows, and the dialog owns the keyboard while it is open, even over a rename in progress.
 
 use super::*;
 
@@ -129,8 +128,7 @@ fn the_dialog_over_a_rename_owns_enter_and_escape(cx: &mut TestAppContext) {
     assert!(!quick_look_open(&view, cx));
 }
 
-/// Y confirms the permanent delete and N cancels it, like the access keys of Explorer's dialog
-/// (#603).
+/// Y confirms the permanent delete and N cancels it, like the access keys of Explorer's dialog (#603).
 #[gpui::test]
 fn y_confirms_and_n_cancels_the_permanent_delete(cx: &mut TestAppContext) {
     let (view, shell, cx) = folder(cx);

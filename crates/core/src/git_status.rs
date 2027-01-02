@@ -1,12 +1,10 @@
 //! Read-only Git status for the details side panel, written in plain Rust with no Git library:
 //! finds the repository around a folder, reads the checked-out branch (or detached commit) from
 //! `HEAD` (loose refs and `packed-refs`), parses `.git/index` (versions 2 and 3) and compares
-//! each tracked file's recorded size and modification time with the file on disk. Files in the
-//! work tree that aren't in the index are reported as untracked.
+//! each tracked file's recorded size and modification time with the file on disk. Files in the work tree that aren't in the index are reported as untracked.
 //!
 //! It does not compare the index with `HEAD` (staged changes would need reading Git objects) and
-//! does not read merge/rebase state; index version 4 (path compression) is not parsed and leaves
-//! the tracked list empty.
+//! does not read merge/rebase state; index version 4 (path compression) is not parsed and leaves the tracked list empty.
 
 use std::collections::BTreeSet;
 use std::fs;

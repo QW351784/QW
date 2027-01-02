@@ -3,8 +3,7 @@
 //! An archive manager (7-Zip, NanaZip and others built on 7-Zip; WinRAR) can't know where a drop
 //! lands, so it extracts what was dragged to a temp folder and lists those files. 7-Zip deletes
 //! that folder as soon as the drop returns; it doesn't support a drop finishing later
-//! (`IDataObjectAsyncCapability`). Arke's transfers run in the background after the drop, so
-//! they found the files gone.
+//! (`IDataObjectAsyncCapability`). Arke's transfers run in the background after the drop, so they found the files gone.
 //!
 //! So dropped files under the temp folder are hard-linked into a folder of Arke's own,
 //! `%TEMP%\Arke drops\<n>`, before the drop returns: the same drive, so nothing is copied and
@@ -44,8 +43,7 @@ static DROPPED: Mutex<Vec<Dropped>> = Mutex::new(Vec::new());
 
 /// An item a program put in the temp folder and let be dropped.
 struct Dropped {
-    /// Where the transfer reads it: its held link, or where the program put it when it couldn't
-    /// be held (it isn't there yet, say).
+    /// Where the transfer reads it: its held link, or where the program put it when it couldn't be held (it isn't there yet, say).
     at: PathBuf,
     /// Where the program put it.
     from: PathBuf,
@@ -58,8 +56,7 @@ impl Dropped {
 }
 
 /// Takes dropped files that are in the temp folder (see the module docs). Returns the paths to
-/// use instead, and whether any were taken (they then should be moved, not copied, from where
-/// they are now).
+/// use instead, and whether any were taken (they then should be moved, not copied, from where they are now).
 pub(crate) fn hold_temp_drop(paths: Vec<PathBuf>) -> (Vec<PathBuf>, bool) {
     let temp = std::env::temp_dir();
     hold_in(paths, &temp, &drops_root(&temp))
@@ -77,14 +74,12 @@ fn drops_root(temp: &Path) -> PathBuf {
     temp.join("Arke drops")
 }
 
-/// Whether `path` is in a folder of [`new_drop_folder`]'s: what Arke wrote there itself, or holds
-/// for a program that has its own.
+/// Whether `path` is in a folder of [`new_drop_folder`]'s: what Arke wrote there itself, or holds for a program that has its own.
 pub(crate) fn in_drop_folder(path: &Path) -> bool {
     is_within(path, &drops_root(&std::env::temp_dir()))
 }
 
-/// A new, empty folder of Arke's own in the temp folder to hold a drop in. Clears the ones
-/// finished transfers emptied.
+/// A new, empty folder of Arke's own in the temp folder to hold a drop in. Clears the ones finished transfers emptied.
 pub(crate) fn new_drop_folder() -> std::io::Result<PathBuf> {
     let root = drops_root(&std::env::temp_dir());
     prune(&root);
@@ -122,8 +117,7 @@ fn hold_in(paths: Vec<PathBuf>, temp: &Path, root: &Path) -> (Vec<PathBuf>, bool
             let held = dir.join(name);
             let taken = link_tree(&path, &held).or_else(|e| {
                 let _ = remove_tree(&held);
-                // A copy of a file still being written would end short: it is waited for where
-                // it is instead.
+                // A copy of a file still being written would end short: it is waited for where it is instead.
                 if find_written(std::slice::from_ref(&path)).is_some() {
                     return Err(e);
                 }
@@ -148,8 +142,7 @@ fn hold_in(paths: Vec<PathBuf>, temp: &Path, root: &Path) -> (Vec<PathBuf>, bool
     (paths, held_any)
 }
 
-/// What [`settle`] leaves for the look at the copies once the transfer is done
-/// ([`Settled::checked`]).
+/// What [`settle`] leaves for the look at the copies once the transfer is done ([`Settled::checked`]).
 #[derive(Default)]
 pub(crate) struct Settled {
     /// The size of each dropped item as its program left it, by where the transfer reads it.
@@ -175,8 +168,7 @@ impl Drop for Spare {
 const CHECKED: usize = 64;
 
 /// Waits until the programs the dropped items among `sources` came from are done writing them (see
-/// the module docs), showing in `progress` how much has come. Returns at once for anything else.
-/// `None` when cancelled meanwhile. Background thread.
+/// the module docs), showing in `progress` how much has come. Returns at once for anything else. `None` when cancelled meanwhile. Background thread.
 pub(crate) fn settle(sources: &[PathBuf], progress: &OpProgress) -> Option<Settled> {
     let items = take_dropped(sources);
     if items.is_empty() {
@@ -197,8 +189,7 @@ pub(crate) fn settle(sources: &[PathBuf], progress: &OpProgress) -> Option<Settl
         return Some(Settled { sizes, spare: None });
     }
     let came = wait(&items, &origins, written, progress);
-    // What came was shown as it came; the transfer counts its own, and its speed and time left
-    // are its own too.
+    // What came was shown as it came; the transfer counts its own, and its speed and time left are its own too.
     progress.bytes.store(0, Ordering::Relaxed);
     progress.restart.store(true, Ordering::Relaxed);
     came.then(|| Settled {
@@ -248,8 +239,7 @@ fn wait(
         std::thread::sleep(pause);
         progress.wait_if_paused();
         let looked = Instant::now();
-        // The file found last is the likeliest one to still be written: the others are looked at
-        // only once it is done.
+        // The file found last is the likeliest one to still be written: the others are looked at only once it is done.
         let still = written.as_deref().is_some_and(late_files::is_written);
         if !still {
             written = find_written(origins);
@@ -322,8 +312,7 @@ fn keep_spare(items: &[Dropped]) -> Option<Spare> {
 
 impl Settled {
     /// `result` of the transfer of `sources` into `dest`, where they are called `landed`: items
-    /// that hold less there than their programs left are no success, and the spare link to them
-    /// stays. Background thread.
+    /// that hold less there than their programs left are no success, and the spare link to them stays. Background thread.
     pub(crate) fn checked(
         mut self,
         result: Result<OpOutcome, ShellError>,
@@ -341,8 +330,7 @@ impl Settled {
                 continue;
             };
             let target = dest.join(&**name);
-            // Not there for this process to see (a server's folder): nothing can be told. A
-            // folder that merged into another holds more.
+            // Not there for this process to see (a server's folder): nothing can be told. A folder that merged into another holds more.
             let (items, bytes) = measure(std::slice::from_ref(&target));
             if items > 0 && bytes < *size {
                 log::warn!("{} has {bytes} of {size} bytes", target.display());
@@ -395,8 +383,7 @@ fn remove_tree(path: &Path) -> std::io::Result<()> {
     }
 }
 
-/// How long another process's empty held-drop folder is left alone: it may be about to be
-/// filled (a drop in another Arke, or a test run beside this one).
+/// How long another process's empty held-drop folder is left alone: it may be about to be filled (a drop in another Arke, or a test run beside this one).
 const OTHERS_GRACE: std::time::Duration = std::time::Duration::from_secs(600);
 
 /// Removes held-drop folders that finished transfers left empty (with empty folders inside).
@@ -450,8 +437,7 @@ mod tests {
         (guard.path().to_path_buf(), guard)
     }
 
-    /// Files and folders in the temp folder survive the source deleting them; files elsewhere
-    /// are left alone.
+    /// Files and folders in the temp folder survive the source deleting them; files elsewhere are left alone.
     #[test]
     fn temp_files_are_held_and_others_left() {
         let (base, _guard) = scratch("held");

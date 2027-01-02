@@ -2,8 +2,7 @@
 //!
 //! A copy is put on the clipboard off the UI thread, and that can take a while (another program
 //! holds the clipboard, a server's items). Until it is there the clipboard still has what was
-//! copied before it, so a paste in Arke meanwhile waits for the copy instead of taking that. Of
-//! two copies the later one always ends up on the clipboard.
+//! copied before it, so a paste in Arke meanwhile waits for the copy instead of taking that. Of two copies the later one always ends up on the clipboard.
 
 use crate::fast::Set as HashSet;
 use std::path::PathBuf;
@@ -83,8 +82,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Leaves a paste into `dest` for when the copies under way are on the clipboard. `false`
-    /// when there are none: paste now.
+    /// Leaves a paste into `dest` for when the copies under way are on the clipboard. `false` when there are none: paste now.
     pub(super) fn paste_after_copying(dest: &std::path::Path, cx: &mut Context<Self>) -> bool {
         if cx.try_global::<Copying>().is_none_or(|c| c.running == 0) {
             return false;

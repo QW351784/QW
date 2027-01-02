@@ -1,5 +1,4 @@
-//! GPUI tests for pinned Windows commands that don't wait for the whole Windows menu
-//! (`explorer/menu/parts.rs`, #129, #278).
+//! GPUI tests for pinned Windows commands that don't wait for the whole Windows menu (`explorer/menu/parts.rs`, #129, #278).
 
 use super::*;
 use crate::shell::ShellMenuEntry;
@@ -65,8 +64,7 @@ fn owners(cx: &mut VisualTestContext) -> std::collections::BTreeMap<String, Stri
 }
 
 /// Opens "Show more options" with the keys, as a keyboard user does, and reads its rows as a
-/// screen reader is told them (from the main window, which keeps the menu's keys); then closes it
-/// again with Left, back on its row in the menu.
+/// screen reader is told them (from the main window, which keeps the menu's keys); then closes it again with Left, back on its row in the menu.
 fn more_options_rows(cx: &mut VisualTestContext) -> Vec<String> {
     super::popup_menus::highlight_row(cx, &t!("menu.more_options"));
     cx.simulate_keystrokes("right");
@@ -93,8 +91,7 @@ fn rows_above_more_options(view: &Entity<Explorer>, cx: &mut VisualTestContext) 
 
 /// The first menu with a pinned command learns, in the background, which extension it comes
 /// from (and that a command Windows registers itself comes from none). From then on the pinned
-/// command shows while the whole Windows menu is still being read, and runs in its extension's
-/// own menu.
+/// command shows while the whole Windows menu is still being read, and runs in its extension's own menu.
 #[gpui::test]
 fn a_pinned_command_shows_before_the_whole_windows_menu(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -208,8 +205,7 @@ fn unpinning_forgets_the_extension(cx: &mut TestAppContext) {
     assert!(owners(cx).is_empty());
 }
 
-/// Shift held at the right click: the Windows menu is read with the commands registered to show
-/// only then (#272), as in File Explorer; without Shift, not.
+/// Shift held at the right click: the Windows menu is read with the commands registered to show only then (#272), as in File Explorer; without Shift, not.
 #[gpui::test]
 fn shift_right_click_reads_the_extended_windows_menu(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -227,8 +223,7 @@ fn shift_right_click_reads_the_extended_windows_menu(cx: &mut TestAppContext) {
     assert_eq!(*shell.menu_extended.lock(), [false, true]);
 }
 
-/// From the keyboard the same: the menu key alone reads the plain menu, and with Shift held the
-/// extended one, as Shift+F10 does (#795).
+/// From the keyboard the same: the menu key alone reads the plain menu, and with Shift held the extended one, as Shift+F10 does (#795).
 #[gpui::test]
 fn shift_and_the_menu_key_read_the_extended_windows_menu(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -387,8 +382,7 @@ fn registry_and_packaged_commands_show_and_run_on_their_own(cx: &mut TestAppCont
 
 /// #283: a command in a packaged app's own submenu (NanaZip's "Extract here") has no verb in the
 /// Windows menu. The first menu finds which packaged command holds it by reading those for this
-/// kind of item; from then on the pinned row shows from that command alone, before the whole
-/// Windows menu, and runs there.
+/// kind of item; from then on the pinned row shows from that command alone, before the whole Windows menu, and runs there.
 #[gpui::test]
 fn a_command_in_a_packaged_submenu_shows_on_its_own(cx: &mut TestAppContext) {
     const NANA: &str = "{CAE3F1D4-7765-4D98-A060-52CD14D56EAB}";
@@ -459,8 +453,7 @@ fn a_command_in_a_packaged_submenu_shows_on_its_own(cx: &mut TestAppContext) {
 }
 
 /// A pinned app command whose app was uninstalled (its class no longer reads): the row drawn
-/// ahead is greyed when its source fails, not once the whole Windows menu is in, and the next menu
-/// doesn't have it.
+/// ahead is greyed when its source fails, not once the whole Windows menu is in, and the next menu doesn't have it.
 #[gpui::test]
 fn a_pinned_command_of_an_uninstalled_app_is_greyed(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -516,8 +509,7 @@ fn pickable(view: &Entity<Explorer>, cx: &mut VisualTestContext, label: &str) ->
     rows.iter().find(|(l, _)| l == label).map(|(_, can)| *can)
 }
 
-/// Pins commands (pin key, owner) that showed for a text file before, each from a source that is
-/// known.
+/// Pins commands (pin key, owner) that showed for a text file before, each from a source that is known.
 pub(super) fn pin_known(cx: &mut VisualTestContext, pins: &[(&str, &str)]) {
     let pins: Vec<(String, String)> = pins
         .iter()
@@ -550,8 +542,7 @@ const OTHER: &str = "Something else";
 const OTHER_OWNER: &str = "{00000000-0000-0000-0000-000000000001}";
 const IN_TERMINAL: &str = "Open in Terminal";
 
-/// [`shell_with_commands`] with none of the pinned commands offered any more: their sources are
-/// there and add nothing.
+/// [`shell_with_commands`] with none of the pinned commands offered any more: their sources are there and add nothing.
 fn shell_offering_none() -> Arc<FakeShell> {
     let shell = shell_with_commands();
     shell.extra_menu.lock().clear();
@@ -670,8 +661,7 @@ fn pinned_rows_that_are_gone_keep_their_places(cx: &mut TestAppContext) {
 }
 
 /// The whole Windows menu in without a pinned command greys its row in its place, also before the
-/// command's own source answers. A packaged app's, which that menu may leave out, waits for its
-/// own source.
+/// command's own source answers. A packaged app's, which that menu may leave out, waits for its own source.
 #[gpui::test]
 fn the_whole_menu_without_a_pinned_command_greys_it(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -699,8 +689,7 @@ fn the_whole_menu_without_a_pinned_command_greys_it(cx: &mut TestAppContext) {
 }
 
 /// A pinned command that isn't offered can't be run: not by a pick made before that was known, not
-/// with Enter on it, and not with the mouse. The arrow keys pass over it, and a screen reader is
-/// told it is unavailable.
+/// with Enter on it, and not with the mouse. The arrow keys pass over it, and a screen reader is told it is unavailable.
 #[gpui::test]
 fn a_pinned_row_that_is_gone_cannot_be_picked(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -736,8 +725,7 @@ fn a_pinned_row_that_is_gone_cannot_be_picked(cx: &mut TestAppContext) {
 }
 
 /// What wasn't offered this time isn't expected the next: the menu after doesn't draw it, a
-/// packaged app's command and one whose source is gone altogether alike. Offered again, it is
-/// back, and drawn with the menu from then on.
+/// packaged app's command and one whose source is gone altogether alike. Offered again, it is back, and drawn with the menu from then on.
 #[gpui::test]
 fn a_pinned_row_that_was_gone_is_not_in_the_next_menu(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -820,8 +808,7 @@ fn wait_for(
 
 /// #278: an extension's pinned command shows as soon as the menu opens where the extension
 /// showed it for this kind of item before, without waiting for the extension (a third-party
-/// DLL loaded and asked, up to a second on a slow PC). When it doesn't add it this time, the row
-/// is greyed once it answers, and isn't drawn ahead again.
+/// DLL loaded and asked, up to a second on a slow PC). When it doesn't add it this time, the row is greyed once it answers, and isn't drawn ahead again.
 #[gpui::test]
 fn an_extension_row_shows_ahead_where_it_showed_before(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -882,8 +869,7 @@ fn an_extension_row_shows_ahead_where_it_showed_before(cx: &mut TestAppContext) 
 
 /// #278: a registry command in a cascading menu (`ExtendedSubCommandsKey`, as context menu
 /// managers make them) is learned by its verb like a top-level one, and from then on its row is
-/// drawn before any source answers and runs in its own one-command menu, which shows it under
-/// the cascade's label so its pinned key matches.
+/// drawn before any source answers and runs in its own one-command menu, which shows it under the cascade's label so its pinned key matches.
 #[gpui::test]
 fn a_command_in_a_cascading_menu_shows_on_its_own(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1033,8 +1019,7 @@ fn a_source_read_short_keeps_its_row(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
 
-    // Read in full and still without it: now it is greyed, and forgotten (the whole menu, which
-    // this shell gives with the command, held back).
+    // Read in full and still without it: now it is greyed, and forgotten (the whole menu, which this shell gives with the command, held back).
     shell.partial_extensions.lock().clear();
     shell
         .partial_menu
@@ -1052,8 +1037,7 @@ fn a_source_read_short_keeps_its_row(cx: &mut TestAppContext) {
 }
 
 /// #278: "Send to" under "Show more options" is the menu host's own list, read on its own,
-/// in place of Windows' one, which fills slowly and was often cut short. Its rows run in that
-/// list's own menu.
+/// in place of Windows' one, which fills slowly and was often cut short. Its rows run in that list's own menu.
 #[gpui::test]
 fn send_to_comes_from_the_hosts_own_list(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1317,8 +1301,7 @@ fn a_submenu_left_filling_with_nothing_goes(cx: &mut TestAppContext) {
 }
 
 /// #941: a submenu left filling that comes back with only the rows beside it (Bandizip's, still
-/// filling in the first menu after Arke starts) goes, as it does when the whole menu brings it
-/// filled. The rows stay.
+/// filling in the first menu after Arke starts) goes, as it does when the whole menu brings it filled. The rows stay.
 #[gpui::test]
 fn a_submenu_left_filling_that_repeats_rows_goes(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1426,8 +1409,7 @@ fn a_command_windows_names_keeps_its_row(cx: &mut TestAppContext) {
 }
 
 /// #325: the registry lists "Run as administrator" for an item Windows doesn't show it for (a zip
-/// here). Its row isn't drawn ahead of its source, to vanish when that answers: rows are drawn
-/// ahead only where they showed before.
+/// here). Its row isn't drawn ahead of its source, to vanish when that answers: rows are drawn ahead only where they showed before.
 #[gpui::test]
 fn a_command_left_out_here_is_not_drawn_ahead(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1547,8 +1529,7 @@ fn share_opens_the_panel_here(cx: &mut TestAppContext) {
     assert!(!shell.shell_released.lock().is_empty());
 }
 
-/// "More options" says once what its pins do: the line is there until the submenu has been open,
-/// then it doesn't come back.
+/// "More options" says once what its pins do: the line is there until the submenu has been open, then it doesn't come back.
 #[gpui::test]
 fn more_options_explains_its_pins_once(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

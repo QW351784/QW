@@ -66,8 +66,7 @@ fn settle(
 }
 
 /// `C:\work` in the list (`docs` and `a.txt`), the drive open in the tree (`other`, `work` and
-/// `papers`, which is the user's Documents), `C:\work` a favorite, the share `\\nas\docs` in the
-/// sidebar and `a.txt` a recent file.
+/// `papers`, which is the user's Documents), `C:\work` a favorite, the share `\\nas\docs` in the sidebar and `a.txt` a recent file.
 fn window(
     cx: &mut TestAppContext,
     shell: Arc<FakeShell>,
@@ -218,8 +217,7 @@ fn turned_off() -> [String; 8] {
     .map(|key| t!(key).into_owned())
 }
 
-/// A row turned off in Settings › Context menu is off in every menu that has it, not only in the
-/// file list's.
+/// A row turned off in Settings › Context menu is off in every menu that has it, not only in the file list's.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn rows_turned_off_stay_off_everywhere(cx: &mut TestAppContext) {
@@ -250,8 +248,7 @@ fn drawn_with(
 }
 
 /// The layout a first change to a kind of menu starts from draws the menus of that kind just as
-/// they are built, whichever of its rows they have: no line more and none less (#1431). A recent
-/// file's menu is of no kind Settings shows.
+/// they are built, whichever of its rows they have: no line more and none less (#1431). A recent file's menu is of no kind Settings shows.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_layout_of_a_menu_as_built_changes_nothing(cx: &mut TestAppContext) {
@@ -314,8 +311,7 @@ fn a_row_looks_the_same_everywhere(cx: &mut TestAppContext) {
     });
 }
 
-/// Shift+right click shows the whole menu everywhere: the rows turned off, and Windows' items,
-/// asked for with their Shift-only commands.
+/// Shift+right click shows the whole menu everywhere: the rows turned off, and Windows' items, asked for with their Shift-only commands.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn shift_shows_the_whole_menu_everywhere(cx: &mut TestAppContext) {
@@ -493,8 +489,7 @@ fn paste_is_offered_wherever_files_can_go(cx: &mut TestAppContext) {
     }
 }
 
-/// Paste in a favorite's menu copies into the folder the favorite points at, by the list's own
-/// paste, and the favorites stay as they are.
+/// Paste in a favorite's menu copies into the folder the favorite points at, by the list's own paste, and the favorites stay as they are.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_paste_on_a_favorite_goes_into_its_folder(cx: &mut TestAppContext) {
@@ -521,8 +516,7 @@ fn a_paste_on_a_favorite_goes_into_its_folder(cx: &mut TestAppContext) {
 
 /// Cut, Rename and Delete are in the menu of a folder of the tree, and of nothing else outside
 /// the file list: not of a drive, a share, one of the user's own folders (Documents), a favorite,
-/// which is only a link to its folder, or a folder of the path bar. Windows' own rows for them
-/// aren't there either, nor its Paste, with the whole menu shown.
+/// which is only a link to its folder, or a folder of the path bar. Windows' own rows for them aren't there either, nor its Paste, with the whole menu shown.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn only_a_folder_of_the_tree_is_cut_renamed_and_deleted(cx: &mut TestAppContext) {
@@ -702,8 +696,7 @@ fn a_folder_of_the_tree_is_deleted_as_in_the_list(cx: &mut TestAppContext) {
     });
 }
 
-/// On Home the question about a delete shows too, over the page, which has the keyboard again once
-/// it is answered.
+/// On Home the question about a delete shows too, over the page, which has the keyboard again once it is answered.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_delete_asked_about_on_home_is_asked_there(cx: &mut TestAppContext) {
@@ -726,8 +719,7 @@ fn a_delete_asked_about_on_home_is_asked_there(cx: &mut TestAppContext) {
 }
 
 /// A recent file's menu on Home has Copy and "Add to favorites", as the same file's in the list:
-/// the file itself goes on the clipboard, and into the favorites as a file. Once it is there, the
-/// row takes it out again.
+/// the file itself goes on the clipboard, and into the favorites as a file. Once it is there, the row takes it out again.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_recent_file_is_copied_and_made_a_favorite_from_its_menu(cx: &mut TestAppContext) {

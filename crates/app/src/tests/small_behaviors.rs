@@ -20,8 +20,7 @@ fn single_click_without_pointing(cx: &TestAppContext) {
     });
 }
 
-/// Closing the only tab keeps the window and shows Home when the setting says so; the default
-/// still closes the window.
+/// Closing the only tab keeps the window and shows Home when the setting says so; the default still closes the window.
 #[gpui::test]
 fn closing_the_last_tab_can_open_home(cx: &mut TestAppContext) {
     assert_eq!(Settings::default().last_tab, LastTabAction::CloseWindow);
@@ -159,8 +158,7 @@ fn an_open_menu_keeps_the_selection_it_was_opened_on(cx: &mut TestAppContext) {
     single_click(false, cx);
 }
 
-/// Home hides the recent files when Windows' "Show recently used files" is off, and doesn't read
-/// the list at all.
+/// Home hides the recent files when Windows' "Show recently used files" is off, and doesn't read the list at all.
 #[gpui::test]
 fn home_hides_recent_files_when_windows_does(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -200,8 +198,7 @@ fn home_hides_recent_files_when_windows_does(cx: &mut TestAppContext) {
     assert_eq!(*shell.recent_limit.lock(), None, "the list wasn't read");
 }
 
-/// Ctrl+F opens the search box where the setting says (#513); the default is this folder, and
-/// Ctrl+F in the box goes back to this folder.
+/// Ctrl+F opens the search box where the setting says (#513); the default is this folder, and Ctrl+F in the box goes back to this folder.
 #[gpui::test]
 fn ctrl_f_opens_the_search_box_in_the_default_scope(cx: &mut TestAppContext) {
     use crate::explorer::scope::Scope;
@@ -245,8 +242,7 @@ fn set_search_default(wanted: crate::explorer::scope::Scope, cx: &mut VisualTest
     });
 }
 
-/// A click into the empty search box starts on the default scope, as Ctrl+F does (#896, #833);
-/// a box that already holds a query keeps its scope.
+/// A click into the empty search box starts on the default scope, as Ctrl+F does (#896, #833); a box that already holds a query keeps its scope.
 #[gpui::test]
 fn clicking_the_search_box_starts_on_the_default_scope(cx: &mut TestAppContext) {
     use crate::explorer::scope::Scope;

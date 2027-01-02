@@ -254,8 +254,7 @@ pub enum AppsWhere {
     /// Every dock shows the pins and every running app.
     #[default]
     Everywhere,
-    /// The pins are on every dock; a running app that is not pinned only on the dock of the monitor its window is on, and a pinned
-    /// app's running mark only there.
+    /// The pins are on every dock; a running app that is not pinned only on the dock of the monitor its window is on, and a pinned app's running mark only there.
     WindowMonitor,
 }
 
@@ -312,8 +311,7 @@ pub fn filter_groups<T>(
 // ---------------------------------------------------------------- which monitor a panel opens on
 
 /// The monitor a panel opens on: the one whose island was pressed (`pressed`); without one (the Windows key) the monitor that has the
-/// pointer; when the pointer is on none of them (it is between two, or unreadable) the home monitor. `rects` are the docks' monitors'
-/// whole rectangles.
+/// pointer; when the pointer is on none of them (it is between two, or unreadable) the home monitor. `rects` are the docks' monitors' whole rectangles.
 pub fn panel_target<K: Clone + PartialEq>(
     pressed: Option<&K>,
     pointer: Option<(i32, i32)>,

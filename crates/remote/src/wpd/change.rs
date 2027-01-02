@@ -74,8 +74,7 @@ pub(super) fn fill(reader: &mut dyn Read, buf: &mut [u8]) -> std::io::Result<usi
 fn take_text(raw: PWSTR) -> RemoteResult<String> {
     // SAFETY: a NUL-terminated string the call allocated.
     let text = unsafe { raw.to_string() };
-    // SAFETY: the string was allocated with CoTaskMemAlloc for this caller and is not used after
-    // this.
+    // SAFETY: the string was allocated with CoTaskMemAlloc for this caller and is not used after this.
     unsafe { CoTaskMemFree(Some(raw.0.cast_const().cast())) };
     text.map_err(|e| RemoteError::Server(e.to_string()))
 }
@@ -111,8 +110,7 @@ fn one_id(id: &str) -> RemoteResult<IPortableDevicePropVariantCollection> {
     let tagged = unsafe { &mut value.Anonymous.Anonymous };
     tagged.vt = VT_LPWSTR;
     tagged.Anonymous.pwszVal = PWSTR(text.as_mut_ptr());
-    // SAFETY: a COM call on the WPD thread. The collection copies the value with its string, so
-    // the string stays ours.
+    // SAFETY: a COM call on the WPD thread. The collection copies the value with its string, so the string stays ours.
     unsafe { ids.Add(&raw const *value) }.map_err(wpd_error)?;
     Ok(ids)
 }
@@ -174,8 +172,7 @@ fn new_object(
     // SAFETY: as above.
     unsafe { values.SetGuidValue(&WPD_OBJECT_FORMAT, format) }.map_err(wpd_error)?;
     // Dated as File Explorer dates what it makes. Without dates, Windows' MTP driver can't tell
-    // the object apart once it is deleted and reads every object on the phone again, for minutes,
-    // before it answers anything else.
+    // the object apart once it is deleted and reads every object on the phone again, for minutes, before it answers anything else.
     if let Some(now) = super::to_ole_date(std::time::SystemTime::now()) {
         let mut date = PROPVARIANT::default();
         // SAFETY: the tagged part of a zeroed PROPVARIANT; a date holds no pointer.
@@ -195,8 +192,7 @@ fn write_all(stream: &IStream, mut bytes: &[u8]) -> RemoteResult<()> {
     while !bytes.is_empty() {
         let len = u32::try_from(bytes.len()).unwrap_or(u32::MAX);
         let mut done = 0u32;
-        // SAFETY: a COM call on the WPD thread from a buffer of at least `len` bytes; the out
-        // pointer is valid.
+        // SAFETY: a COM call on the WPD thread from a buffer of at least `len` bytes; the out pointer is valid.
         unsafe { stream.Write(bytes.as_ptr().cast(), len, Some(&raw mut done)) }
             .ok()
             .map_err(wpd_error)?;
@@ -246,8 +242,7 @@ impl Open {
         let mut commands = Commands::default();
         for at in 0..count {
             let mut key = PROPERTYKEY::default();
-            // SAFETY: a COM call on the WPD thread; `at` is below the count and the out pointer
-            // is valid.
+            // SAFETY: a COM call on the WPD thread; `at` is below the count and the out pointer is valid.
             unsafe { supported.GetAt(at, &raw mut key) }.map_err(wpd_error)?;
             if key == WPD_COMMAND_OBJECT_MANAGEMENT_CREATE_OBJECT_WITH_PROPERTIES_AND_DATA {
                 commands.create_files = true;
@@ -290,8 +285,7 @@ impl Open {
         Ok(access)
     }
 
-    /// Whether something is at `path`: known, or not among a folder's items that are all known,
-    /// or else listed.
+    /// Whether something is at `path`: known, or not among a folder's items that are all known, or else listed.
     fn exists(&mut self, path: &str) -> RemoteResult<bool> {
         if self.ids.contains_key(path) {
             return Ok(true);
@@ -318,8 +312,7 @@ impl Open {
             .retain(|known| known != path && !known.starts_with(&below));
     }
 
-    /// Forgets what was in `folder` and isn't among the items just listed (`seen`), with what was
-    /// in those.
+    /// Forgets what was in `folder` and isn't among the items just listed (`seen`), with what was in those.
     pub(super) fn forget_gone(&mut self, folder: &str, seen: &HashSet<String>) {
         let inside = child_path(folder, "");
         let gone: Vec<String> = self
@@ -368,8 +361,7 @@ impl Open {
         Ok(())
     }
 
-    /// Writes the new file `path` of `len` bytes from `pieces`, saying on `said` when it is
-    /// begun; the size the device has for it then.
+    /// Writes the new file `path` of `len` bytes from `pieces`, saying on `said` when it is begun; the size the device has for it then.
     pub(super) fn write(
         &mut self,
         path: &str,
@@ -400,8 +392,7 @@ impl Open {
             .map_err(|e| before(wpd_error(e)))?;
         let mut stream: Option<IStream> = None;
         let mut optimal = 0u32;
-        // SAFETY: a COM call on the WPD thread; the out pointers are valid, and no cookie is
-        // asked for.
+        // SAFETY: a COM call on the WPD thread; the out pointers are valid, and no cookie is asked for.
         unsafe {
             self.content.CreateObjectWithPropertiesAndData(
                 &values,
@@ -434,12 +425,10 @@ impl Open {
             }
             Err(err) => {
                 if let Ok(data) = stream.cast::<IPortableDeviceDataStream>() {
-                    // Ignored: the file is given up either way.
-                    // SAFETY: a COM call on the WPD thread.
+                    // Ignored: the file is given up either way. SAFETY: a COM call on the WPD thread.
                     let _ = unsafe { data.Cancel() };
                 }
-                // Part of it may be there, under an id not known: the folder is listed again
-                // to find it.
+                // Part of it may be there, under an id not known: the folder is listed again to find it.
                 self.listed.remove(&folder);
                 Err(WriteFailure::after(err))
             }
@@ -491,8 +480,7 @@ impl Open {
         // SAFETY: a COM call on the WPD thread; id_w is NUL-terminated and outlives it.
         let results = unsafe { self.properties.SetValues(PCWSTR(id_w.as_ptr()), &values) }
             .map_err(wpd_error)?;
-        // The call can succeed with a property refused: each one has its own answer.
-        // SAFETY: a COM call on the thread that got the results.
+        // The call can succeed with a property refused: each one has its own answer. SAFETY: a COM call on the thread that got the results.
         let answer = unsafe { results.GetErrorValue(&WPD_OBJECT_ORIGINAL_FILE_NAME) };
         if let Ok(code) = answer
             && code.is_err()
@@ -519,8 +507,7 @@ impl Open {
         let dest = wide(&self.resolve(folder)?);
         let ids = one_id(&id)?;
         let mut results = None;
-        // SAFETY: a COM call on the WPD thread; dest is NUL-terminated and outlives it, and the out
-        // pointer is valid.
+        // SAFETY: a COM call on the WPD thread; dest is NUL-terminated and outlives it, and the out pointer is valid.
         let called = unsafe {
             self.content
                 .Move(&ids, PCWSTR(dest.as_ptr()), &raw mut results)
@@ -561,8 +548,7 @@ mod tests {
     use super::*;
 
     /// The list of one object that delete and move hand to the device frees nothing it
-    /// doesn't own: it once freed its string twice, and Arke closed on the first delete. No
-    /// phone is needed. (A freed string ends the test's process.)
+    /// doesn't own: it once freed its string twice, and Arke closed on the first delete. No phone is needed. (A freed string ends the test's process.)
     #[test]
     fn an_object_list_keeps_its_id() {
         // SAFETY: joins this test's own thread to the MTA; left when the thread ends.

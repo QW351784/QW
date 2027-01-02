@@ -23,8 +23,7 @@
 //! A fresh install has no file, and every icon starts in the panel.
 //!
 //! The file is written only when the user changes something (never for reading), whole to a temporary file and then renamed over the
-//! old one. A file that exists and cannot be read is moved aside, never written over (it may be the user's list, half written or from
-//! a newer version).
+//! old one. A file that exists and cannot be read is moved aside, never written over (it may be the user's list, half written or from a newer version).
 
 #![forbid(unsafe_code)]
 
@@ -71,8 +70,7 @@ impl StableId {
         Some(Self(format!("guid:{{{}}}", body.to_lowercase())))
     }
 
-    /// From the program's path and the icon's id: the path in lower case with backslashes (Windows paths are case blind), the id as the
-    /// program gave it.
+    /// From the program's path and the icon's id: the path in lower case with backslashes (Windows paths are case blind), the id as the program gave it.
     pub fn from_program(exe: &str, id: u32) -> Self {
         Self(format!(
             "exe:{}|{id}",
@@ -257,8 +255,7 @@ impl TrayOrder {
             Dest::Strip => self.shown.push(id.clone()),
         }
         self.trim(&present_set);
-        // what counts as a change is what the user sees: the first move of a fresh list that puts everything where it was is none (and
-        // writes no file)
+        // what counts as a change is what the user sees: the first move of a fresh list that puts everything where it was is none (and writes no file)
         self.arrange(present) != before
     }
 
@@ -587,8 +584,7 @@ mod tests {
         let text = order.to_json();
         let reread = TrayOrder::parse(&text).unwrap();
         assert_eq!(reread, order);
-        // the programs started again: another order of arrival, one new icon among them. The identity is the same (path and id, GUID), so
-        // the placement is
+        // the programs started again: another order of arrival, one new icon among them. The identity is the same (path and id, GUID), so the placement is
         let later = vec![g(2), p("New", 9), p("Mail", 1), p("Cloud", 3)];
         let a = reread.arrange(&later);
         assert_eq!(

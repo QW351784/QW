@@ -1,5 +1,4 @@
-//! Adding a folder or file to the favorites and taking it off them, wherever in the window that is
-//! asked: what it says, and Undo, are on the pane's notice.
+//! Adding a folder or file to the favorites and taking it off them, wherever in the window that is asked: what it says, and Undo, are on the pane's notice.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -50,8 +49,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Takes `path` off the favorites (tiles or list) and offers Undo on a toast for a while: from
-    /// a menu, or dragged off the sidebar. `false` when it isn't one.
+    /// Takes `path` off the favorites (tiles or list) and offers Undo on a toast for a while: from a menu, or dragged off the sidebar. `false` when it isn't one.
     pub(crate) fn remove_favorite(&mut self, path: &Path, cx: &mut Context<Self>) -> bool {
         let places = Arc::clone(&self.places);
         let mut removed = None;

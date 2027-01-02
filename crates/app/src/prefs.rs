@@ -1,12 +1,10 @@
 //! List display preferences (Sort and view settings): short or full dates, visible columns, their
-//! widths and their order, the width the preview pane was dragged to, and the column view's
-//! column widths.
+//! widths and their order, the width the preview pane was dragged to, and the column view's column widths.
 //!
 //! App-wide like theme and accent: the values are stored here, and rows read them while drawing
 //! (without `cx`), so tabs don't each keep a copy. Every change goes through a setter that takes
 //! `cx` and bumps [`Revision`], which the views drawing columns or the preview follow
-//! (`redraw::Stores::PREFS`): they redraw in every window, also while a column is dragged in
-//! another.
+//! (`redraw::Stores::PREFS`): they redraw in every window, also while a column is dragged in another.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
@@ -47,8 +45,7 @@ static VIEW_COLUMN_W: [AtomicU32; 2] = [const { AtomicU32::new(0) }; 2];
 /// The columns after Name, left to right.
 static ORDER: RwLock<[Col; Col::MOVABLE.len()]> = RwLock::new(Col::MOVABLE);
 
-/// Changes whenever a preference here does. The views that draw from these follow it
-/// (`redraw::Stores::PREFS`); the values stay in the statics above.
+/// Changes whenever a preference here does. The views that draw from these follow it (`redraw::Stores::PREFS`); the values stay in the statics above.
 #[derive(Default)]
 pub(crate) struct Revision(u64);
 
@@ -82,12 +79,10 @@ pub(crate) enum Col {
     Dimensions,
     /// A video's or audio file's length ("3:07"), read from the file in the background.
     Length,
-    /// The folder a search hit is in. Only search results have it: it isn't toggled or moved,
-    /// but it is sized like the others.
+    /// The folder a search hit is in. Only search results have it: it isn't toggled or moved, but it is sized like the others.
     Location,
     /// The size a file has inside the zip shown, and what compressing it saves. Only zips have
-    /// them, as in File Explorer: after the others, and like Location sized but neither toggled
-    /// nor moved.
+    /// them, as in File Explorer: after the others, and like Location sized but neither toggled nor moved.
     Packed,
     Ratio,
 }
@@ -112,8 +107,7 @@ impl Col {
         Self::Ratio,
     ];
 
-    /// The columns after Name in their default order. Size comes last, where it has always been;
-    /// the newer ones sit between Type and Size.
+    /// The columns after Name in their default order. Size comes last, where it has always been; the newer ones sit between Type and Size.
     pub(crate) const MOVABLE: [Self; 9] = [
         Self::Modified,
         Self::Created,
@@ -246,8 +240,7 @@ impl Col {
     fn default_width(self) -> Pixels {
         match self {
             Self::Name => theme::col_name_max(),
-            // Full date-times are longer.
-            // Scaled like every other column: at 150 % a fixed width was too narrow (#1304).
+            // Full date-times are longer. Scaled like every other column: at 150 % a fixed width was too narrow (#1304).
             Self::Modified | Self::Created if full_dates() => theme::scaled_px(180.),
             Self::Modified | Self::Created => theme::col_modified(),
             Self::Type => theme::col_type(),
@@ -278,8 +271,7 @@ impl Col {
 
 /// The Details columns one folder has of its own (#732, #1020): which are shown, in what order
 /// and how wide. With "Remember view for each folder" on, changing the columns in a folder gives
-/// it these, started from the app-wide ones; a folder without them shows the app-wide ones, which
-/// stay the defaults Settings changes.
+/// it these, started from the app-wide ones; a folder without them shows the app-wide ones, which stay the defaults Settings changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct FolderColumns {
     /// Switched on, by `Col as usize` (Name always is).
@@ -300,8 +292,7 @@ impl FolderColumns {
         }
     }
 
-    /// Whether `col` is switched on. Name always is; Location only exists in search results, and
-    /// a zip's columns only in one.
+    /// Whether `col` is switched on. Name always is; Location only exists in search results, and a zip's columns only in one.
     pub(crate) const fn shown(&self, col: Col) -> bool {
         match col {
             Col::Name => true,
@@ -348,8 +339,7 @@ impl FolderColumns {
         });
     }
 
-    /// For the folder views file: the keys of the columns shown, the order's keys, and the
-    /// widths given by key.
+    /// For the folder views file: the keys of the columns shown, the order's keys, and the widths given by key.
     pub(crate) fn to_keys(self) -> (Vec<String>, Vec<String>, Vec<(String, u16)>) {
         let shown = Col::MOVABLE
             .into_iter()
@@ -384,8 +374,7 @@ impl FolderColumns {
     }
 }
 
-/// The Attributes column's name: on Unix it shows the permissions
-/// ([`arke_core::Entry::attributes_shown`]).
+/// The Attributes column's name: on Unix it shows the permissions ([`arke_core::Entry::attributes_shown`]).
 pub(crate) fn attributes_title() -> std::borrow::Cow<'static, str> {
     if cfg!(unix) {
         rust_i18n::t!("col.permissions")
@@ -394,14 +383,12 @@ pub(crate) fn attributes_title() -> std::borrow::Cow<'static, str> {
     }
 }
 
-/// Column width (dragged value or default; Name's real default depends on the pane, see
-/// [`user_width`]).
+/// Column width (dragged value or default; Name's real default depends on the pane, see [`user_width`]).
 pub(crate) fn width(col: Col) -> Pixels {
     user_width(col).unwrap_or_else(|| col.default_width())
 }
 
-/// The width the user gave `col` (`None`: its default). Name has no fixed default, so layout
-/// reads it from here.
+/// The width the user gave `col` (`None`: its default). Name has no fixed default, so layout reads it from here.
 pub(crate) fn user_width(col: Col) -> Option<Pixels> {
     match col.slot().load(Ordering::Relaxed) {
         0 => None,
@@ -409,8 +396,7 @@ pub(crate) fn user_width(col: Col) -> Option<Pixels> {
     }
 }
 
-/// Set a width while dragging (`None` resets); the lists in every window redraw on change. Saving
-/// is up to the caller (on release).
+/// Set a width while dragging (`None` resets); the lists in every window redraw on change. Saving is up to the caller (on release).
 pub(crate) fn set_width(col: Col, width: Option<Pixels>, cx: &mut App) {
     let value = width.map_or(0, |w| f32::from(col.clamp(w)).round() as u32);
     if col.slot().swap(value, Ordering::Relaxed) != value {
@@ -425,8 +411,7 @@ pub(crate) fn stored_width(col: Col) -> Option<u16> {
         .filter(|&w| w != 0)
 }
 
-/// Saves every column's width to settings, which all windows share (after one was dragged, in the
-/// Details view, the search results or the Recycle Bin).
+/// Saves every column's width to settings, which all windows share (after one was dragged, in the Details view, the search results or the Recycle Bin).
 pub(crate) fn save_widths(cx: &mut App) {
     crate::settings::SettingsStore::global(cx).update(cx, |store, cx| {
         store.update(
@@ -448,8 +433,7 @@ pub(crate) fn preview_width() -> Option<Pixels> {
     }
 }
 
-/// Set the preview pane width while dragging (`None` goes back to automatic); every window redraws
-/// it on change. The caller clamps it and saves it on release.
+/// Set the preview pane width while dragging (`None` goes back to automatic); every window redraws it on change. The caller clamps it and saves it on release.
 pub(crate) fn set_preview_width(width: Option<Pixels>, cx: &mut App) {
     let value = width.map_or(0, |w| f32::from(w).round().max(1.) as u32);
     if PREVIEW_W.swap(value, Ordering::Relaxed) != value {
@@ -507,8 +491,7 @@ pub(crate) fn stored_preview_bottom_height() -> Option<u16> {
 }
 
 /// Smallest and largest share (thousandths) of the preview pane's height the content may take
-/// when dragged: the name and details below keep room, and the content stays big enough to drag
-/// back.
+/// when dragged: the name and details below keep room, and the content stays big enough to drag back.
 pub(crate) const PREVIEW_SPLIT_RANGE: (u32, u32) = (150, 800);
 
 /// Share of the preview pane's height the preview content takes (`None`: automatic).
@@ -535,8 +518,7 @@ pub(crate) fn preview_info_hidden() -> bool {
     PREVIEW_INFO_HIDDEN.load(Ordering::Relaxed)
 }
 
-/// Folds the preview pane's details away or brings them back; every window redraws it. Saved by
-/// the caller.
+/// Folds the preview pane's details away or brings them back; every window redraws it. Saved by the caller.
 pub(crate) fn set_preview_info_hidden(hidden: bool, cx: &mut App) {
     if PREVIEW_INFO_HIDDEN.swap(hidden, Ordering::Relaxed) != hidden {
         note_change(cx);
@@ -557,8 +539,7 @@ pub(crate) fn stored_preview_width() -> Option<u16> {
         .filter(|&w| w != 0)
 }
 
-/// The size the user dragged Quick Look's card to: width and height, each `None` while automatic
-/// (it follows the window).
+/// The size the user dragged Quick Look's card to: width and height, each `None` while automatic (it follows the window).
 pub(crate) fn look_size() -> (Option<Pixels>, Option<Pixels>) {
     let read = |slot: &AtomicU32| match slot.load(Ordering::Relaxed) {
         0 => None,
@@ -567,8 +548,7 @@ pub(crate) fn look_size() -> (Option<Pixels>, Option<Pixels>) {
     (read(&LOOK_W), read(&LOOK_H))
 }
 
-/// Sets the card's size while dragging (`None`: automatic again); every window redraws it on
-/// change. The caller clamps it and saves it on release.
+/// Sets the card's size while dragging (`None`: automatic again); every window redraws it on change. The caller clamps it and saves it on release.
 pub(crate) fn set_look_size(size: (Option<Pixels>, Option<Pixels>), cx: &mut App) {
     let value = |v: Option<Pixels>| v.map_or(0, |v| f32::from(v).round().max(1.) as u32);
     let (w, h) = (value(size.0), value(size.1));
@@ -604,8 +584,7 @@ pub(crate) fn view_column_width(col: ViewColumn) -> Option<Pixels> {
     }
 }
 
-/// Set a column view width while dragging or fitting (the caller clamps it); every window redraws
-/// it on change. Saving is up to the caller.
+/// Set a column view width while dragging or fitting (the caller clamps it); every window redraws it on change. Saving is up to the caller.
 pub(crate) fn set_view_column_width(col: ViewColumn, width: Option<Pixels>, cx: &mut App) {
     let value = width.map_or(0, |w| f32::from(w).round().max(1.) as u32);
     if VIEW_COLUMN_W[col as usize].swap(value, Ordering::Relaxed) != value {
@@ -748,8 +727,7 @@ pub(crate) fn apply(settings: &Settings, cx: &mut App) {
     changed |= arke_core::format::set_kb_column(settings.kb_sizes);
     if changed {
         // Dates and size units show in more views than the ones following these preferences
-        // (Home's drives, Properties): every window repaints in full, as for a new theme
-        // (`Workspace::sync_look`).
+        // (Home's drives, Properties): every window repaints in full, as for a new theme (`Workspace::sync_look`).
         theme::touch();
         note_change(cx);
     }
@@ -757,8 +735,7 @@ pub(crate) fn apply(settings: &Settings, cx: &mut App) {
 
 /// Show full date-times for Modified (instead of short forms like "Today 07:49").
 /// The name of the short (`full` false) or full date format, with the time now written that way
-/// as the file list writes it on this PC (D#620: a fixed example didn't match the regional
-/// format).
+/// as the file list writes it on this PC (D#620: a fixed example didn't match the regional format).
 pub(crate) fn dates_label(full: bool) -> std::borrow::Cow<'static, str> {
     use crate::shell::Shell as _;
     let (shell, now) = (crate::platform::SystemShell, std::time::SystemTime::now());
@@ -819,8 +796,7 @@ mod tests {
         cols.iter().map(|&k| k.to_owned()).collect()
     }
 
-    /// Saved orders load as saved; unknown keys, Name and repeats are dropped, and columns the file
-    /// doesn't know yet appear at their default place.
+    /// Saved orders load as saved; unknown keys, Name and repeats are dropped, and columns the file doesn't know yet appear at their default place.
     #[test]
     fn column_order_loads_leniently() {
         assert_eq!(parse_order(&[]), Col::MOVABLE);

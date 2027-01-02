@@ -832,8 +832,7 @@ impl Store {
 
     /// The one-time import of Explorer's positions (already converted to cells by `import::convert`): written into the exact layouts.
     /// It is ONE time: once `imported_from_explorer` is set, a second call changes nothing and returns `false`, so that a repeated
-    /// click (or a replayed first-run path) cannot overwrite what the user has arranged since. `force` is for an explicit "import
-    /// again" the user asked for.
+    /// click (or a replayed first-run path) cannot overwrite what the user has arranged since. `force` is for an explicit "import again" the user asked for.
     pub fn import_positions(
         &mut self,
         monitors: &[MonitorSpec],

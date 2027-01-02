@@ -92,8 +92,7 @@ impl Place {
         }
     }
 
-    /// The argument rustyfiles opens the place with (the same strings its command line takes): the Recycle Bin's shell name, the
-    /// Downloads folder's path.
+    /// The argument rustyfiles opens the place with (the same strings its command line takes): the Recycle Bin's shell name, the Downloads folder's path.
     pub fn open_argument(self) -> String {
         match self {
             Self::RecycleBin => "shell:RecycleBinFolder".into(),
@@ -253,8 +252,7 @@ pub fn icon_middle_click(running: bool, close: bool) -> IconMiddleClick {
 /// Whether a pinned app is the same app as a running group. `group` is [`Task::group`] (lower case AppUserModelID, else the
 /// program path; the windows of a packaged app are given their process's package id first, see [`super::identity`]), `tasks` the
 /// group's windows. They match when the identities agree, or - a pin with no AppUserModelID of its own, or
-/// a window that sets another one than its shortcut carries (a program that names itself at run time) - when the program is the
-/// same.
+/// a window that sets another one than its shortcut carries (a program that names itself at run time) - when the program is the same.
 /// The publisher id of Microsoft's own Store packages (`Microsoft.WindowsNotepad_8wekyb3d8bbwe`).
 const MICROSOFT_PUBLISHER: &str = "8wekyb3d8bbwe";
 
@@ -340,8 +338,7 @@ fn pin_matches_with(
         if exe == group {
             return true;
         }
-        // (the program of the window, or the one the window names to be started again: Steam's window is its helper's, the pin is
-        // steam.exe)
+        // (the program of the window, or the one the window names to be started again: Steam's window is its helper's, the pin is steam.exe)
         let same = |p: &std::path::Path| p.to_string_lossy().to_lowercase() == *exe;
         return tasks.iter().any(|t| {
             t.exe.as_deref().is_some_and(same)
@@ -464,8 +461,7 @@ fn relaunch_icon(
     IconSource::File(path.clone())
 }
 
-// LibreOffice reuses the Start Center HWND. Make the module's own resource
-// the first icon source so the Dock cache notices even a title-only change.
+// LibreOffice reuses the Start Center HWND. Make the module's own resource the first icon source so the Dock cache notices even a title-only change.
 fn office_module(tasks: &[Task], foreground: isize) -> Option<IconSource> {
     let task = tasks
         .iter()
@@ -620,8 +616,7 @@ fn apply_own_app_icon(items: &mut [DockItem], own: Option<Option<IconSource>>) {
 /// A running window whose id is a plain UUID is a site of Firefox or of a browser built on it: the window says neither a name nor
 /// what starts it, so by its program it was the browser, and a pin made from it a second pin of the browser. Its Start menu
 /// shortcut carries the same id and has both, and the site's picture: the app is that shortcut. (Not asked of the shell's apps
-/// folder, as a Chromium site is: that does not know a site made a moment ago, and can neither name nor start it.) A pin keeps
-/// what it was given.
+/// folder, as a Chromium site is: that does not know a site made a moment ago, and can neither name nor start it.) A pin keeps what it was given.
 fn use_site_shortcuts(
     items: &mut [DockItem],
     shortcut: impl Fn(&str) -> Option<(PathBuf, crate::dock_linkicon::StartMenuShortcut)>,

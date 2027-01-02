@@ -1,5 +1,4 @@
-//! What the list shows and in which order: sorting (inline, or in the background for large
-//! folders) and the filter box and search on top of it.
+//! What the list shows and in which order: sorting (inline, or in the background for large folders) and the filter box and search on top of it.
 
 use rust_i18n::t;
 use std::path::Path;
@@ -20,8 +19,7 @@ use crate::settings::SettingsStore;
 use crate::shell::Shell;
 use crate::text_input::{InputEvent, TextInput};
 
-/// When only folder sizes changed and the list is this small, resort inline (about 10k comparisons,
-/// well under 1 ms).
+/// When only folder sizes changed and the list is this small, resort inline (about 10k comparisons, well under 1 ms).
 const INLINE_SORT_MAX: usize = 1_000;
 
 /// What a sort needs besides the entries: folder sizes (by name) for a size sort, pictures' pixel
@@ -33,12 +31,10 @@ struct SortExtras {
     lengths: Option<crate::fast::Map<Arc<str>, u64>>,
 }
 
-/// The versions of what a sort used: folder sizes, system type names, picture sizes, lengths
-/// (`None` where unused).
+/// The versions of what a sort used: folder sizes, system type names, picture sizes, lengths (`None` where unused).
 type SortRevs = (Option<u64>, Option<u32>, Option<u64>, Option<u64>);
 
-/// Returns a sorted copy. When sorting by size, `extras` supplies folder sizes; by Dimensions,
-/// pixel counts; by Length, lengths.
+/// Returns a sorted copy. When sorting by size, `extras` supplies folder sizes; by Dimensions, pixel counts; by Length, lengths.
 fn sort_entries(entries: &[Entry], spec: SortSpec, extras: &SortExtras) -> Vec<Entry> {
     if extras.dir_sizes.is_none() && extras.pixels.is_none() && extras.lengths.is_none() {
         return resort(entries, spec);
@@ -58,8 +54,7 @@ pub(super) fn grouped_sort(
     grouping: groups::Grouping,
     shell: &dyn Shell,
 ) -> SortSpec {
-    // The photo wall has no sections: its timeline runs over the list instead (#289). Nor
-    // does the List view, whose columns run through the list's order (#364).
+    // The photo wall has no sections: its timeline runs over the list instead (#289). Nor does the List view, whose columns run through the list's order (#364).
     if !grouping.on
         || matches!(
             view_mode,
@@ -91,8 +86,7 @@ pub(super) fn sectioned_sort(
         return spec;
     }
     // By name, the sort's own column: the letter groups still lead, then the names within
-    // each. A Chinese name files under its pinyin initial (#1403), which the name order
-    // (Windows' sort keys) doesn't put beside the Latin names of that letter.
+    // each. A Chinese name files under its pinyin initial (#1403), which the name order (Windows' sort keys) doesn't put beside the Latin names of that letter.
     if sort.column == SortColumn::Name {
         spec.group = Some(GroupKey {
             column: SortColumn::Name,
@@ -121,8 +115,7 @@ impl Explorer {
     /// The order the list is kept in: the chosen sort, plus what grouping needs of it. Grouped by
     /// the sort's own date column with folders kept apart, the date sections, so folders go into
     /// their date's section (#286); grouped by name or another column, the groups (#402), by name
-    /// with the folders in those of their letters (#1814). Folders as a
-    /// group of their own keep them apart from files (#995). Not grouped, the sort as it is.
+    /// with the folders in those of their letters (#1814). Folders as a group of their own keep them apart from files (#995). Not grouped, the sort as it is.
     pub(crate) fn list_sort(&self) -> SortSpec {
         grouped_sort(
             self.sort,
@@ -141,12 +134,10 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Resorts on the background executor if the list order doesn't match the chosen sort
-    /// (100k items take tens of ms, too slow for the UI thread).
+    /// Resorts on the background executor if the list order doesn't match the chosen sort (100k items take tens of ms, too slow for the UI thread).
     ///
     /// Sorting by size uses the background-computed folder sizes (`explorer/sizes.rs`). Resort when
-    /// sizes change or when the list changes, since listings from the service carry no folder
-    /// sizes.
+    /// sizes change or when the list changes, since listings from the service carry no folder sizes.
     pub(super) fn ensure_sorted(&mut self, cx: &mut Context<Self>) {
         let Some(model) = &self.model else { return };
         let want = self
@@ -164,8 +155,7 @@ impl Explorer {
             .sort
             .uses(SortColumn::Type)
             .then(arke_core::format::type_names_version);
-        // Picture sizes: only once every header is read, so the rows reorder once and don't jump
-        // as the sizes come in (`explorer/dimensions.rs`).
+        // Picture sizes: only once every header is read, so the rows reorder once and don't jump as the sizes come in (`explorer/dimensions.rs`).
         let want_pixels = self
             .sort
             .uses(SortColumn::Dimensions)
@@ -189,8 +179,7 @@ impl Explorer {
             want_pixels,
             want_lengths,
         );
-        // Column and direction already match; only folder sizes (or type names, or picture sizes,
-        // or lengths) are out of date.
+        // Column and direction already match; only folder sizes (or type names, or picture sizes, or lengths) are out of date.
         let only_sizes = model.sorted_by == list_sort;
         if (only_sizes
             && have == want
@@ -214,8 +203,7 @@ impl Explorer {
             // Folder sizes are still coming in: the rows keep their places (sizes fill in where
             // they are) and the list reorders once, when the last one is known. Reordering as
             // each arrived made the rows jump around under the pointer. Not when the listing
-            // changed meanwhile (a fresh listing knows no folder sizes, so its folders come in
-            // name order): that sorts once now with the sizes known so far.
+            // changed meanwhile (a fresh listing knows no folder sizes, so its folders come in name order): that sorts once now with the sizes known so far.
             return;
         }
         let spec = list_sort;
@@ -247,8 +235,7 @@ impl Explorer {
                     && this.list_sort() == spec
                 {
                     this.apply_sorted(sorted, spec, revs, cx);
-                    // The user changed the sort: keep the selected item on screen. Don't scroll
-                    // when only folder sizes arrived.
+                    // The user changed the sort: keep the selected item on screen. Don't scroll when only folder sizes arrived.
                     if !only_sizes && let Some(ix) = this.cursor {
                         this.scroll_to_index(ix, ScrollStrategy::Nearest);
                     }
@@ -259,8 +246,7 @@ impl Explorer {
         }));
     }
 
-    /// Swaps in the sorted list. `revs` are the versions of what the sort used: folder sizes, system
-    /// type names, picture sizes and lengths (`None` if unused).
+    /// Swaps in the sorted list. `revs` are the versions of what the sort used: folder sizes, system type names, picture sizes and lengths (`None` if unused).
     fn apply_sorted(
         &mut self,
         sorted: Vec<Entry>,
@@ -291,8 +277,7 @@ impl Explorer {
 
     /// The folder we came from was scrolled to when the list was first shown, in name order.
     /// Folder sizes then move it, so while they are still coming in each re-sort brings it back
-    /// to the middle (#161). Stops once the sizes are all in, the sort no longer uses them, or
-    /// the cursor moved elsewhere.
+    /// to the middle (#161). Stops once the sizes are all in, the sort no longer uses them, or the cursor moved elsewhere.
     fn keep_arrival_in_view(&mut self) {
         let Some(name) = self.arrival_focus.clone() else {
             return;
@@ -322,8 +307,7 @@ impl Explorer {
     pub(crate) fn view(&self) -> Option<Arc<Vec<Entry>>> {
         let model = self.model.as_ref()?;
         if let Some(f) = self.shown_filter() {
-            // Keep the previous result while the filter recomputes so the full list doesn't flash
-            // back.
+            // Keep the previous result while the filter recomputes so the full list doesn't flash back.
             return Some(Arc::clone(&f.entries));
         }
         if let Some(tree) = self.tree_view() {
@@ -395,8 +379,7 @@ impl Explorer {
     }
 
     /// A new filter result is on screen: items it hides leave the selection (and the cursor), so
-    /// the selection bar, the preview and every action (delete, cut, drag, ...) only ever see
-    /// visible items. They don't come back when the filter is cleared.
+    /// the selection bar, the preview and every action (delete, cut, drag, ...) only ever see visible items. They don't come back when the filter is cleared.
     pub(super) fn drop_filtered_out(&mut self) {
         if !self.is_filtering() {
             return;
@@ -426,8 +409,7 @@ impl Explorer {
                 }
             }
             InputEvent::Confirm => {
-                // In the empty box: into the search panel, so the scope and filters are reached
-                // without Tab stopping there (#795).
+                // In the empty box: into the search panel, so the scope and filters are reached without Tab stopping there (#795).
                 if self.query.is_empty() && self.filter_input.read(cx).text().is_empty() {
                     self.enter_panel(window, cx);
                     return;
@@ -445,8 +427,7 @@ impl Explorer {
                 }
                 .unwrap_or(0);
                 if ix < self.list_len() {
-                    // A folder opens in the list: the cursor goes there, as with a click, so the
-                    // search box doesn't stay focused and pop its options open (#76). So may a
+                    // A folder opens in the list: the cursor goes there, as with a click, so the search box doesn't stay focused and pop its options open (#76). So may a
                     // shortcut, which opens its folder here too.
                     let shortcut =
                         |p: &Path| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
@@ -503,8 +484,7 @@ impl Explorer {
         }
         self.query.clear();
         self.filter_terms.clear();
-        // A scope still waiting for the first character goes too, with its "Search in this
-        // folder" root.
+        // A scope still waiting for the first character goes too, with its "Search in this folder" root.
         if self.search.waiting.take().is_some() {
             self.search.within = None;
             self.refresh_placeholders(&rust_i18n::locale(), cx);
@@ -513,8 +493,7 @@ impl Explorer {
         self.ensure_filtered(cx);
     }
 
-    /// Input placeholders. They're set at creation, so reset them when the language or search mode
-    /// changes.
+    /// Input placeholders. They're set at creation, so reset them when the language or search mode changes.
     pub(super) fn refresh_placeholders(&mut self, locale: &str, cx: &mut Context<Self>) {
         let filter = self.filter_placeholder(locale, false, cx);
         // The next frame fits it to the box's width again.
@@ -533,8 +512,7 @@ impl Explorer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // Already in the box while searching subfolders or this PC (Ctrl+K, Ctrl+Shift+F): Ctrl+F
-        // goes back to this folder, the typed text kept (#388).
+        // Already in the box while searching subfolders or this PC (Ctrl+K, Ctrl+Shift+F): Ctrl+F goes back to this folder, the typed text kept (#388).
         let in_box = self
             .filter_input
             .read(cx)
@@ -564,8 +542,7 @@ impl Explorer {
         (wanted != scope::Scope::Here).then_some(wanted)
     }
 
-    /// Puts the keyboard in the search box, on the scope [`Self::scope_on_entering`] picks.
-    /// `in_box`: the box was being typed in before this.
+    /// Puts the keyboard in the search box, on the scope [`Self::scope_on_entering`] picks. `in_box`: the box was being typed in before this.
     pub(crate) fn enter_search_box(
         &mut self,
         in_box: bool,

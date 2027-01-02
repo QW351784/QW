@@ -1,5 +1,4 @@
-//! Simple arithmetic typed into the quick search: `+ - * /`, parentheses, decimals with a dot or a comma. Pure: nothing leaves the
-//! machine.
+//! Simple arithmetic typed into the quick search: `+ - * /`, parentheses, decimals with a dot or a comma. Pure: nothing leaves the machine.
 
 //! Ported from RustyFiles `rf-app/src/calc.rs` (MIT).
 

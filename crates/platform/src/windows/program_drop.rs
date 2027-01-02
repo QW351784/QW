@@ -15,8 +15,7 @@ use crate::error::PlatformError;
 use arke_core::wide;
 
 /// Starts `program` (a program, a batch script, or a shortcut, which Windows follows) with
-/// `files` as its arguments, in the program's folder, as File Explorer does for files dropped on
-/// it. Returns once it has started. Background thread.
+/// `files` as its arguments, in the program's folder, as File Explorer does for files dropped on it. Returns once it has started. Background thread.
 pub fn run_with_files(program: &Path, files: &[PathBuf]) -> Result<(), PlatformError> {
     debug_assert!(!arke_core::fs::is_ui_thread());
     let file = wide(program.as_os_str());

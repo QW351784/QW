@@ -1,6 +1,5 @@
 //! "Get access permanently" for a folder the user has no permission to open (#1069, #1085), as
-//! File Explorer's Continue does; what it grants, and which folders it leaves alone, is in
-//! `arke_platform::windows::folder_access`.
+//! File Explorer's Continue does; what it grants, and which folders it leaves alone, is in `arke_platform::windows::folder_access`.
 //!
 //! - Arke itself never runs as administrator (`docs/what-arke-wont-do.md`). A separate, short run
 //!   of the same exe does the change after the system's permission prompt ([`run_cli`]):
@@ -54,8 +53,7 @@ pub(crate) fn command_line(sid: &str, folder: &Path) -> String {
 }
 
 /// Whether `sid` (string form) is a person's account: a local or domain account (`S-1-5-21-…`)
-/// or a Microsoft Entra one (`S-1-12-1-…`), never a well-known group such as Everyone
-/// (`S-1-1-0`) or Users (`S-1-5-32-545`).
+/// or a Microsoft Entra one (`S-1-12-1-…`), never a well-known group such as Everyone (`S-1-1-0`) or Users (`S-1-5-32-545`).
 fn is_account(sid: &str) -> bool {
     let Some(rest) = sid
         .strip_prefix("S-1-5-21-")
@@ -69,8 +67,7 @@ fn is_account(sid: &str) -> bool {
 }
 
 /// Checks the elevated run's command line (`args` with the program first): the flag, an account's
-/// SID, and an absolute folder on a drive of this computer (`C:\…`), not a drive's root, without a
-/// quote. Anything else is refused (`None`).
+/// SID, and an absolute folder on a drive of this computer (`C:\…`), not a drive's root, without a quote. Anything else is refused (`None`).
 pub(crate) fn parse(args: &[String]) -> Option<Job> {
     let [_, flag, sid, folder] = args else {
         return None;
@@ -103,8 +100,7 @@ fn perform(job: &Job) -> u8 {
     }
 }
 
-/// `arke.exe --grant-folder-access <SID> "<folder>"`, started elevated by [`grant`]; `None` for
-/// any other command line.
+/// `arke.exe --grant-folder-access <SID> "<folder>"`, started elevated by [`grant`]; `None` for any other command line.
 pub(crate) fn run_cli(args: &[String]) -> Option<ExitCode> {
     if args.get(1).map(String::as_str) != Some(ARG) {
         return None;
@@ -149,8 +145,7 @@ pub(crate) fn grant(folder: &Path) -> Result<AccessGrant, ShellError> {
             log::info!("permanent access to {}: not approved", folder.display());
             Ok(AccessGrant::Declined)
         }
-        // Still passing the change on to a large tree; the folder itself comes first, so it
-        // opens.
+        // Still passing the change on to a large tree; the folder itself comes first, so it opens.
         Err(ElevateError::TimedOut) => {
             log::warn!(
                 "permanent access to {}: still changing what is inside after two minutes",
@@ -208,8 +203,7 @@ mod tests {
         }
     }
 
-    /// The command line reads back as the same two arguments, a folder ending in a backslash
-    /// included.
+    /// The command line reads back as the same two arguments, a folder ending in a backslash included.
     #[test]
     fn the_command_line_keeps_the_folder_one_argument() {
         assert_eq!(

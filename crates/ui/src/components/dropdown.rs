@@ -1,9 +1,8 @@
-//! A dropdown (a select): its button, and the list it opens, with the chosen option checked in the
-//! accent and the row the arrow keys are on.
+//! A dropdown (a select): its button, and the list it opens, with the chosen option checked in the accent and the row the arrow keys are on.
 
 use gpui::{
-    AnimationExt as _, AnyElement, App, ClickEvent, Div, ElementId, Keystroke, Pixels, Role,
-    SharedString, Stateful, StyleRefinement, Window, div, prelude::*, svg,
+    AnimationExt as _, AnyElement, App, Div, ElementId, Keystroke, Pixels, Role, SharedString,
+    Stateful, StyleRefinement, Window, div, prelude::*, svg,
 };
 
 use super::ClickHandler;
@@ -15,12 +14,10 @@ use crate::theme::{self, UiFont as _};
 
 /// A dropdown's open list: a floating panel drawn as a menu ([`theme::r_12`], [`theme::elev_menu`],
 /// no border, [`theme::menu_inset`] above and below), fading in where it is over
-/// [`motion::MENU`]. Its options are [`DropdownOption`]s, given with `.child(...)`, or a caller's
-/// own list of them (a `uniform_list` for a long one).
+/// [`motion::MENU`]. Its options are [`DropdownOption`]s, given with `.child(...)`, or a caller's own list of them (a `uniform_list` for a long one).
 ///
 /// Screen readers read it as a list box named by its dropdown, with its number of options. Where
-/// it is placed, what closes it and its keys are the caller's: [`step`] moves the cursor the way
-/// every dropdown does.
+/// it is placed, what closes it and its keys are the caller's: [`step`] moves the cursor the way every dropdown does.
 #[derive(IntoElement)]
 #[must_use]
 pub struct Dropdown {
@@ -59,15 +56,13 @@ impl Dropdown {
         self
     }
 
-    /// The list was dismissed and is fading out over [`motion::EXIT`] (a
-    /// [`motion::Leaving`] ghost, `id` its animation id): drawn inert, without its entrance.
+    /// The list was dismissed and is fading out over [`motion::EXIT`] (a [`motion::Leaving`] ghost, `id` its animation id): drawn inert, without its entrance.
     pub fn leaving(mut self, id: Option<ElementId>) -> Self {
         self.leaving = id;
         self
     }
 
-    /// The panel as the `div` it draws, without its motion, for what the app adds itself (a press
-    /// outside that closes it).
+    /// The panel as the `div` it draws, without its motion, for what the app adds itself (a press outside that closes it).
     pub fn into_div(self) -> Stateful<Div> {
         let Self {
             id,
@@ -104,11 +99,7 @@ impl Dropdown {
     }
 }
 
-impl Styled for Dropdown {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Dropdown);
 
 impl ParentElement for Dropdown {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
@@ -205,8 +196,7 @@ pub fn opens(stroke: &Keystroke) -> bool {
 }
 
 /// Where the cursor of a list of `count` options goes from `at` on `key` ("up", "down", "home",
-/// "end"), staying on the list; `None` for any other key. A closed dropdown's button moves its
-/// choice the same way.
+/// "end"), staying on the list; `None` for any other key. A closed dropdown's button moves its choice the same way.
 pub fn step(at: usize, count: usize, key: &str) -> Option<usize> {
     let last = count.saturating_sub(1);
     match key {
@@ -222,8 +212,7 @@ pub fn step(at: usize, count: usize, key: &str) -> Option<usize> {
 /// under the pointer, the strong one on the row the arrow keys are on and while pressed. Rows are
 /// a menu's height ([`theme::h_ctl_md`]), inset from the list's sides with a menu row's corners.
 ///
-/// Screen readers read it as an option named `label`, selected when chosen, with its place in the
-/// list.
+/// Screen readers read it as an option named `label`, selected when chosen, with its place in the list.
 #[derive(IntoElement)]
 #[must_use]
 #[expect(
@@ -245,8 +234,7 @@ pub struct DropdownOption {
 }
 
 impl DropdownOption {
-    /// An option reading `label`. `id` is also its debug selector unless [`Self::selector`] says
-    /// otherwise.
+    /// An option reading `label`. `id` is also its debug selector unless [`Self::selector`] says otherwise.
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -281,12 +269,6 @@ impl DropdownOption {
         self
     }
 
-    /// It can't be chosen now: grey, its check too, and a click does nothing.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
     /// Its place in the list: `ix` of `count`.
     pub fn position(mut self, ix: usize, count: usize) -> Self {
         self.position = Some((ix, count));
@@ -299,28 +281,9 @@ impl DropdownOption {
         self.content = Some(content.into_any_element());
         self
     }
-
-    /// The debug selector tests find it by, when it isn't the id.
-    pub fn selector(mut self, selector: impl Into<String>) -> Self {
-        self.selector = Some(selector.into());
-        self
-    }
-
-    /// What a click runs (choosing the option; the caller closes the list).
-    pub fn on_click(
-        mut self,
-        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.on_click = Some(Box::new(handler));
-        self
-    }
 }
 
-impl Styled for DropdownOption {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(DropdownOption);
 
 impl RenderOnce for DropdownOption {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
@@ -495,3 +458,7 @@ mod tests {
         assert_eq!(step(1, 3, "a"), None);
     }
 }
+
+disabled_method!(DropdownOption);
+selector_method!(DropdownOption);
+click_handler_method!(DropdownOption);

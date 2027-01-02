@@ -1,6 +1,5 @@
 //! GPUI tests for windows and sessions: single window mode routing what other programs and a
-//! second `arke.exe` ask for (`open_request.rs`), and the last session saving and restoring
-//! every window (`session.rs`).
+//! second `arke.exe` ask for (`open_request.rs`), and the last session saving and restoring every window (`session.rs`).
 
 use super::*;
 use crate::instance::OpenRequest;
@@ -146,8 +145,7 @@ fn last_active(cx: &mut TestAppContext) -> Option<gpui::AnyWindowHandle> {
     })
 }
 
-/// "Last tabs" and a last session of two windows: one on `C:\a` and `C:\b` (used last), one on
-/// `C:\c`.
+/// "Last tabs" and a last session of two windows: one on `C:\a` and `C:\b` (used last), one on `C:\c`.
 fn two_saved_windows(cx: &mut TestAppContext, single_window: bool) {
     settings(cx, |s| {
         s.start_location = StartLocation::LastSession;
@@ -182,8 +180,7 @@ fn saved_window(paths: &[&str], place: Option<WindowPlace>) -> SessionWindow {
     }
 }
 
-/// A folder from another program, a second `arke.exe <folder>` or Win+E while a window is open:
-/// a tab in that window, no second window.
+/// A folder from another program, a second `arke.exe <folder>` or Win+E while a window is open: a tab in that window, no second window.
 #[gpui::test]
 fn single_window_mode_opens_what_comes_from_outside_as_tabs(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -265,8 +262,7 @@ fn with_single_window_off_each_folder_gets_a_window(cx: &mut TestAppContext) {
     assert_eq!(tabs_of(windows[1], cx), [Some(p(r"C:\b"))]);
 }
 
-/// What "Open folders in Arke" asks for: from the early path (File Explorer's launcher ended) or
-/// from the watcher (a File Explorer window).
+/// What "Open folders in Arke" asks for: from the early path (File Explorer's launcher ended) or from the watcher (a File Explorer window).
 fn taken_over(path: &str, select: &[&str], early: bool) -> crate::platform::takeover::OpenRequest {
     let (reply, _) = flume::bounded(1);
     crate::platform::takeover::OpenRequest {
@@ -328,8 +324,7 @@ fn selection(cx: &mut TestAppContext, view: &Entity<Explorer>) -> Vec<String> {
 
 /// #285, single window mode off: the folder the early path opened gets a window. A File Explorer
 /// window on it that comes anyway (its launcher had handed it over already) shows in that tab with
-/// its selection instead of in a window of its own, once: the next one opens as any other. A tab
-/// that went elsewhere keeps no mark, even once it is back.
+/// its selection instead of in a window of its own, once: the next one opens as any other. A tab that went elsewhere keeps no mark, even once it is back.
 #[gpui::test]
 fn a_late_explorer_window_uses_the_early_tab_once(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -561,8 +556,7 @@ fn every_open_window_is_saved_and_closing_one_drops_only_it(cx: &mut TestAppCont
     assert_eq!(session.tabs.len(), 2, "what older versions read too");
 }
 
-/// "New windows open to: Last tabs" brings back every window of the last session, each with its
-/// tabs, the one used last in front.
+/// "New windows open to: Last tabs" brings back every window of the last session, each with its tabs, the one used last in front.
 #[gpui::test]
 fn last_tabs_restores_every_window(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -616,8 +610,7 @@ fn last_tabs_restores_every_window(cx: &mut TestAppContext) {
     );
 }
 
-/// Settings read only after the first window opened (a slow disk): that window takes the window
-/// used last and the others open beside it then.
+/// Settings read only after the first window opened (a slow disk): that window takes the window used last and the others open beside it then.
 #[gpui::test]
 fn last_tabs_restores_every_window_when_settings_arrive_late(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -836,8 +829,7 @@ fn with_single_window_off_the_folder_opens_in_front_of_the_last_session(cx: &mut
     assert_eq!(saved_firsts(cx), [p(r"C:\d"), p(r"C:\a"), p(r"C:\c")]);
 }
 
-/// Win+E (File Explorer's Home) with no window open is Arke starting: the last session, without
-/// a Home tab beside it.
+/// Win+E (File Explorer's Home) with no window open is Arke starting: the last session, without a Home tab beside it.
 #[gpui::test]
 fn win_e_with_no_window_open_brings_back_the_last_session(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -860,8 +852,7 @@ fn win_e_with_no_window_open_brings_back_the_last_session(cx: &mut TestAppContex
 }
 
 /// The "Search this PC" key with no window open, new windows opening to Home: the window opens on
-/// the search with the cursor in its box, and Home doesn't open over it once the window is up
-/// (#708).
+/// the search with the cursor in its box, and Home doesn't open over it once the window is up (#708).
 #[gpui::test]
 fn the_search_key_with_no_window_open_types_into_the_search(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -978,8 +969,7 @@ fn restored_windows_keep_their_order_in_the_taskbar(cx: &mut TestAppContext) {
 }
 
 /// A second `arke.exe` waits for its answer for 2 s, then opens a window of its own: the request
-/// that restores the session is answered once the front window is up, the others open after, and
-/// at most 20 come back.
+/// that restores the session is answered once the front window is up, the others open after, and at most 20 come back.
 #[gpui::test]
 fn restoring_answers_after_the_front_window_and_opens_at_most_twenty(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -1251,8 +1241,7 @@ fn no_pinned_tabs_leaves_the_start_alone(cx: &mut TestAppContext) {
     assert_eq!(tabs_of(windows[0], cx).len(), 1);
 }
 
-/// A pinned tab is saved in the session whatever the start location is, so the next start can
-/// bring it back.
+/// A pinned tab is saved in the session whatever the start location is, so the next start can bring it back.
 #[gpui::test]
 fn a_pinned_tab_is_saved_when_last_tabs_is_off(cx: &mut TestAppContext) {
     let fs = fake_fs();
@@ -1340,8 +1329,7 @@ fn a_file_that_opens_with_arke_is_shown_not_handed_back(cx: &mut TestAppContext)
 
 /// #913's hard stop: the same folder asked for again and again within a few seconds (Arke and the
 /// shell handing it to each other) opens a window the first few times, then nothing more. Each
-/// request is still answered as handled, or the `arke.exe` that sent it would open a window
-/// itself. Another folder opens as usual.
+/// request is still answered as handled, or the `arke.exe` that sent it would open a window itself. Another folder opens as usual.
 #[gpui::test]
 fn a_request_that_keeps_coming_back_stops_opening_windows(cx: &mut TestAppContext) {
     use arke_core::takeover::REPEAT_LIMIT;
@@ -1392,8 +1380,7 @@ fn a_taken_over_folder_asked_for_again_and_again_always_opens(cx: &mut TestAppCo
     settings(cx, |s| s.single_window = false);
     let services = services(&fs);
 
-    // One after another as the takeover sends them, well within #913's few seconds: twice its
-    // limit, early and late in turn.
+    // One after another as the takeover sends them, well within #913's few seconds: twice its limit, early and late in turn.
     let asked = 2 * (REPEAT_LIMIT + 1);
     let replies: Vec<flume::Receiver<bool>> = (0..asked)
         .map(|ix| {

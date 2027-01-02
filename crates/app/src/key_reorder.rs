@@ -1,8 +1,7 @@
 //! Moving an item of a list that is reordered by dragging with the keyboard instead (#836), as
 //! Windows 11's Quick Settings and Start pins do: Shift+Alt with an arrow moves it where the arrow
 //! alone would take the keyboard (one place, or a row up or down in a grid), with Home or End to
-//! the first or the last place. The keyboard stays on the item, and screen readers are told its
-//! new place ("2 of 6").
+//! the first or the last place. The keyboard stays on the item, and screen readers are told its new place ("2 of 6").
 //!
 //! The lists bind these keys in their own key context ([`bind_keys`]) and move the item with the
 //! code their drag saves the order with: Home's favorite cards and the sidebar's favorites
@@ -35,8 +34,7 @@ actions!(
 pub(crate) enum Layout {
     /// One column: Up and Down.
     Column,
-    /// Side by side, walked one at a time by Up and Down too (the sidebar's tiles): all four
-    /// arrows move one place.
+    /// Side by side, walked one at a time by Up and Down too (the sidebar's tiles): all four arrows move one place.
     Tiles,
     /// Rows the arrows move between (Home's cards): Left and Right one place, Up and Down a row.
     Grid,
@@ -117,8 +115,7 @@ impl From<&MoveLast> for KeyMove {
     }
 }
 
-/// The place the item at `at` of `count` goes to; `None` when it stays where it is (already
-/// first or last).
+/// The place the item at `at` of `count` goes to; `None` when it stays where it is (already first or last).
 pub(crate) fn target(at: usize, count: usize, to: KeyMove) -> Option<usize> {
     let place = match to {
         KeyMove::Earlier | KeyMove::Above => at.checked_sub(1)?,

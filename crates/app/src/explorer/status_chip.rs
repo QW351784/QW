@@ -30,8 +30,7 @@ use crate::theme;
 
 impl Explorer {
     /// What the row says: the folder's or the search's info ("6 items"), and with a selection
-    /// "1 selected · 12 B". `None` where no list is shown for it to count (a folder that failed to
-    /// open, an empty disc).
+    /// "1 selected · 12 B". `None` where no list is shown for it to count (a folder that failed to open, an empty disc).
     fn status_texts(&self, cx: &App) -> Option<(String, Option<String>)> {
         let blank_disc =
             self.blank_disc.is_some() && self.view().is_none_or(|entries| entries.is_empty());
@@ -47,8 +46,7 @@ impl Explorer {
     }
 
     /// The combined play length of selected local audio/video files whose length is already known,
-    /// as `HH:MM:SS`; with a partial result, `(counted/total)` follows. `None` when no selected
-    /// media file has a length yet.
+    /// as `HH:MM:SS`; with a partial result, `(counted/total)` follows. `None` when no selected media file has a length yet.
     fn selection_media_duration(&self) -> Option<String> {
         let entries = self.view()?;
         let mut total_ticks = 0u64;
@@ -115,8 +113,7 @@ impl Explorer {
         if let Some(size) = self.selected_size().filter(|_| !self.search.mode) {
             text.push_str(" · ");
             text.push_str(&format_size(size));
-            // Folders whose size the list doesn't work out here: how many the total leaves out
-            // ("Calculate size" follows, `asked_sizes.rs`).
+            // Folders whose size the list doesn't work out here: how many the total leaves out ("Calculate size" follows, `asked_sizes.rs`).
             if let Some(totals) = self.selection_totals()
                 && totals.unsized_dirs > 0
             {
@@ -169,8 +166,7 @@ impl Explorer {
 
     /// The status row along the bottom of the paper, under the list. Always drawn while the
     /// setting is on and a list is shown, also while it has nothing to say yet, so the list
-    /// doesn't change height as a folder loads. With the setting off, only a status line for
-    /// screen readers.
+    /// doesn't change height as a folder loads. With the setting off, only a status line for screen readers.
     pub(super) fn render_status_row(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let texts = self.status_texts(cx);
         let spoken = crate::a11y::active()

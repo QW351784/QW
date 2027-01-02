@@ -97,8 +97,7 @@ pub struct Spec {
 /// With `always` on ("Always one bar", issue 984), `maximized` is ignored so the bar stays merged even without a maximised window
 /// while still hiding in full screen and while tucked.
 /// With `hide_maximized` on the taskbar behaviour of TranslucentTB's dynamic modes is kept on the dock's band: the islands alone are
-/// the translucent look over the desktop, and the full-width bar is there (opaque, the islands too) while a window is maximised,
-/// whatever `always` says.
+/// the translucent look over the desktop, and the full-width bar is there (opaque, the islands too) while a window is maximised, whatever `always` says.
 pub fn wanted(
     reserve: bool,
     fullscreen: bool,
@@ -745,8 +744,7 @@ mod tests {
         assert!(!wanted(false, false, false, false, true, false));
         assert!(!wanted(true, true, false, false, true, false));
         assert!(!wanted(true, false, true, false, true, false));
-        // The islands alone without a maximised window while that switch is on. The bar with one. Still gone in full screen and
-        // while tucked.
+        // The islands alone without a maximised window while that switch is on. The bar with one. Still gone in full screen and while tucked.
         assert!(!wanted(true, false, false, false, false, true));
         assert!(!wanted(true, false, false, false, true, true));
         assert!(wanted(true, false, false, true, false, true));

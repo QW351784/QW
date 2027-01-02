@@ -1,5 +1,4 @@
-//! Camera raw files' own previews (#333): the JPEG a camera keeps inside its raw file, found from
-//! the file's structure alone, without a raw decoder.
+//! Camera raw files' own previews (#333): the JPEG a camera keeps inside its raw file, found from the file's structure alone, without a raw decoder.
 //!
 //! - TIFF-structured files (Canon CR2, Nikon NEF, Sony ARW, Adobe DNG, Olympus ORF, Panasonic
 //!   RW2, Pentax PEF and the others below): the JPEGs the directories point to
@@ -10,8 +9,7 @@
 //! - Canon CR3: the JPEG in its `PRVW` box; orientation and EXIF from its `CMT1`/`CMT2` boxes.
 //!
 //! Every read is bounded: the file's first [`HEAD`] bytes for its structure, the start of each
-//! candidate for its frame header, and the chosen JPEG itself only if it is at most
-//! [`MAX_PREVIEW`]. Damaged files give `None`, never a panic.
+//! candidate for its frame header, and the chosen JPEG itself only if it is at most [`MAX_PREVIEW`]. Damaged files give `None`, never a panic.
 
 use std::io::{Read, Seek, SeekFrom};
 
@@ -150,8 +148,7 @@ fn cr3<R: Read + Seek + ?Sized>(r: &mut R, head: &[u8], len: u64) -> Option<RawP
 pub mod fixtures {
     /// A little-endian TIFF-structured raw file: IFD0 with an orientation and a small preview
     /// (`thumb`) through its JPEG fields, and a SubIFD with the bigger one (`preview`) as a
-    /// single JPEG strip; the raw data's lossless JPEG (`sensor`) in a third directory chained
-    /// after IFD0.
+    /// single JPEG strip; the raw data's lossless JPEG (`sensor`) in a third directory chained after IFD0.
     pub fn tiff_raw(orientation: u16, thumb: &[u8], preview: &[u8], sensor: &[u8]) -> Vec<u8> {
         fn entry(out: &mut Vec<u8>, tag: u16, kind: u16, count: u32, value: u32) {
             out.extend_from_slice(&tag.to_le_bytes());
@@ -202,8 +199,7 @@ pub mod fixtures {
         out
     }
 
-    /// A Canon CR3's start: `ftyp`, a `CMT1` box with `cmt1` (a TIFF block), then the `PRVW` box
-    /// with `jpeg`.
+    /// A Canon CR3's start: `ftyp`, a `CMT1` box with `cmt1` (a TIFF block), then the `PRVW` box with `jpeg`.
     pub fn cr3(cmt1: &[u8], jpeg: &[u8]) -> Vec<u8> {
         let size = |n: usize| u32::try_from(n).unwrap_or(0).to_be_bytes();
         let mut out = Vec::new();

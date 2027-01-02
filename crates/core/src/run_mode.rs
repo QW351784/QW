@@ -25,8 +25,7 @@ pub struct Facts {
     pub start_with_windows: bool,
     /// The Dock is enabled.
     pub dock: bool,
-    /// The Windows shell switch (Winlogon value naming the guard); `None` where there is no
-    /// guard (portable/Store copy).
+    /// The Windows shell switch (Winlogon value naming the guard); `None` where there is no guard (portable/Store copy).
     pub shell: Option<bool>,
 }
 
@@ -35,8 +34,7 @@ pub struct Facts {
 pub enum Mode {
     /// Beside Explorer: an ordinary app, nothing of Windows is changed.
     Beside,
-    /// Instead of Explorer's folder windows: default file manager, Explorer folders caught,
-    /// starts with Windows and waits in the background.
+    /// Instead of Explorer's folder windows: default file manager, Explorer folders caught, starts with Windows and waits in the background.
     Instead,
     /// Instead of Explorer's folder windows plus Dock/Start/desktop, Explorer still underneath.
     WithDock,
@@ -78,8 +76,7 @@ pub struct Plan {
     pub dock: Option<bool>,
     /// New shell-switch state (only when a guard exists).
     pub shell: Option<bool>,
-    /// The Dock was to go off but stays on for this sign-in: QW is the running shell and without
-    /// the Dock there would be no taskbar until the next sign-in.
+    /// The Dock was to go off but stays on for this sign-in: QW is the running shell and without the Dock there would be no taskbar until the next sign-in.
     pub dock_kept_for_now: bool,
 }
 

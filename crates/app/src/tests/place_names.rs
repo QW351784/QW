@@ -1,6 +1,5 @@
 //! GPUI tests for renaming mapped network drives and network places (`place_names.rs`,
-//! `workspace/place_rename.rs`): the menu entry, the box in the sidebar and on Home, F2, and the
-//! name showing wherever the drive's name does.
+//! `workspace/place_rename.rs`): the menu entry, the box in the sidebar and on Home, F2, and the name showing wherever the drive's name does.
 
 use std::sync::Arc;
 
@@ -26,8 +25,7 @@ fn names(cx: &mut VisualTestContext) -> Vec<(String, String)> {
     })
 }
 
-/// A window on `C:\a`, with a mapped drive `Z:` (default name `docs (\\nas)`), a local drive and
-/// the share `\\nas\docs` among the recent network places.
+/// A window on `C:\a`, with a mapped drive `Z:` (default name `docs (\\nas)`), a local drive and the share `\\nas\docs` among the recent network places.
 fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext) {
     window_with(cx, Vec::new())
 }
@@ -124,8 +122,7 @@ fn open_drive_c(cx: &mut VisualTestContext) {
     }
 }
 
-/// Starts renaming the place at `path` from the menu of its sidebar row (named `row`), types
-/// `name` and presses Enter.
+/// Starts renaming the place at `path` from the menu of its sidebar row (named `row`), types `name` and presses Enter.
 fn rename(ws: &Entity<Workspace>, cx: &mut VisualTestContext, path: &str, row: &str, name: &str) {
     rename_from_menu(cx, row);
     let input = ws
@@ -138,8 +135,7 @@ fn rename(ws: &Entity<Workspace>, cx: &mut VisualTestContext, path: &str, row: &
     cx.run_until_parked();
 }
 
-/// The rows of a tree folder's menu without its row of buttons, which is first or last with the
-/// way the menu opens.
+/// The rows of a tree folder's menu without its row of buttons, which is first or last with the way the menu opens.
 fn without_buttons(rows: &[String]) -> Vec<String> {
     let buttons = ["menu.cut", "menu.copy", "menu.rename", "menu.delete"].map(|key| t!(key));
     rows.iter()
@@ -148,8 +144,7 @@ fn without_buttons(rows: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Mapped drives and network places have "Rename" in their menu, for the name Arke shows, and a
-/// folder of the tree for its own; a local drive doesn't.
+/// Mapped drives and network places have "Rename" in their menu, for the name Arke shows, and a folder of the tree for its own; a local drive doesn't.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_local_drive_cannot_be_renamed(cx: &mut TestAppContext) {
@@ -270,8 +265,7 @@ fn a_network_place_is_renamed_and_forgotten_with_its_name(cx: &mut TestAppContex
     assert!(names(cx).is_empty());
 }
 
-/// A Windows network location shortcut and a remembered visit to the same share are one place in
-/// the Network list, not two.
+/// A Windows network location shortcut and a remembered visit to the same share are one place in the Network list, not two.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "UNC paths")]
 fn a_share_with_a_network_shortcut_is_listed_once(cx: &mut TestAppContext) {
@@ -318,8 +312,7 @@ fn a_removed_share_comes_back_when_typed(cx: &mut TestAppContext) {
     assert!(sidebar_shows(cx, SHARE_ROW));
 }
 
-/// The name is the drive's name everywhere: tab title, window title, breadcrumb root, and the
-/// search scope chip.
+/// The name is the drive's name everywhere: tab title, window title, breadcrumb root, and the search scope chip.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn the_name_shows_wherever_the_drive_does(cx: &mut TestAppContext) {
@@ -381,8 +374,7 @@ fn the_name_shows_wherever_the_drive_does(cx: &mut TestAppContext) {
     assert_eq!(crumbs, ["nas", "Team files"]);
 }
 
-/// F2 with nothing to rename in the list renames the mapped drive that is open; in an ordinary
-/// folder it does nothing.
+/// F2 with nothing to rename in the list renames the mapped drive that is open; in an ordinary folder it does nothing.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn f2_renames_the_open_mapped_drive(cx: &mut TestAppContext) {
@@ -473,8 +465,7 @@ fn windows_rows(cx: &mut VisualTestContext) -> Vec<String> {
 
 /// A drive's menu ends with "More options", a submenu with Windows' items for the drive (#1056),
 /// which the keys walk: Right opens it on its first row, Left goes back. It has none of the rows
-/// the menu has, nor the ones that would act on the files picked in the list (Delete took those,
-/// not the drive).
+/// the menu has, nor the ones that would act on the files picked in the list (Delete took those, not the drive).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_drives_more_options_opens_the_windows_menu(cx: &mut TestAppContext) {
@@ -513,8 +504,7 @@ fn a_drives_more_options_opens_the_windows_menu(cx: &mut TestAppContext) {
     assert_eq!(side_menus::labels(cx), None, "both closed");
 }
 
-/// The submenu works over a page too, which covers the file list (Settings): its windows are the
-/// window's.
+/// The submenu works over a page too, which covers the file list (Settings): its windows are the window's.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn more_options_opens_over_the_settings_page(cx: &mut TestAppContext) {
@@ -529,8 +519,7 @@ fn more_options_opens_over_the_settings_page(cx: &mut TestAppContext) {
     assert!(!windows_rows(cx).contains(&more));
 }
 
-/// "Copy path" in the sidebar writes the path in the style set in Settings › Context menu, as the
-/// file list's does: in quotes unless changed.
+/// "Copy path" in the sidebar writes the path in the style set in Settings › Context menu, as the file list's does: in quotes unless changed.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn copy_path_in_the_sidebar_follows_the_setting(cx: &mut TestAppContext) {
@@ -553,8 +542,7 @@ fn copy_path_in_the_sidebar_follows_the_setting(cx: &mut TestAppContext) {
 }
 
 /// A local drive's menu has the drive things (copy path, Terminal, File Explorer, Format, Disk
-/// Cleanup, Properties); the drive Windows runs from can't be formatted; a folder has the folder
-/// things too, but none of a drive's own.
+/// Cleanup, Properties); the drive Windows runs from can't be formatted; a folder has the folder things too, but none of a drive's own.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn a_drive_menu_has_drive_things(cx: &mut TestAppContext) {
@@ -591,8 +579,7 @@ fn a_drive_menu_has_drive_things(cx: &mut TestAppContext) {
 }
 
 /// What can't be opened or started from a place's menu says so on the error toast, as from the
-/// file list's, instead of nothing happening. A file whose type opens with Arke isn't handed to
-/// the system, which would only start Arke with it again (#913).
+/// file list's, instead of nothing happening. A file whose type opens with Arke isn't handed to the system, which would only start Arke with it again (#913).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_place_says_what_could_not_be_opened(cx: &mut TestAppContext) {
@@ -638,8 +625,7 @@ fn a_place_says_what_could_not_be_opened(cx: &mut TestAppContext) {
 }
 
 /// A folder of the tree ends with "More options" too, as a drive does, with Windows' items for that
-/// folder, with no need to open its parent first; a row picked there runs for it, and both menus
-/// close.
+/// folder, with no need to open its parent first; a row picked there runs for it, and both menus close.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_tree_folders_more_options_opens_the_windows_menu(cx: &mut TestAppContext) {
@@ -681,14 +667,12 @@ fn whole_rows(cx: &mut VisualTestContext) -> Vec<String> {
 
 /// With Settings › Context menu set to show the items of "More options" in the menu itself, a
 /// folder's menu in the sidebar has them too (#885, #1538): after its own rows, with none that
-/// repeat them, and no "More options". Its own rows still run, and so do Windows' items, for that
-/// folder.
+/// repeat them, and no "More options". Its own rows still run, and so do Windows' items, for that folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folders_menu_has_the_windows_items_in_it(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
-    // Windows Terminal's own "Open in Terminal", read on its own as a packaged command: the menu
-    // has Arke's.
+    // Windows Terminal's own "Open in Terminal", read on its own as a packaged command: the menu has Arke's.
     let terminal = "{9F156763-7844-4DC4-B2B1-901F640F5155}";
     // (The fake shell says every item's kind is `.txt`.)
     *shell.packaged_types.lock() = vec![(terminal.into(), vec![".txt".into()])];
@@ -757,8 +741,7 @@ fn a_folders_menu_has_the_windows_items_in_it(cx: &mut TestAppContext) {
     refresh(cx);
     assert_eq!(side_menus::labels(cx), None, "closed");
 
-    // And a Windows item runs for the folder: it is there from the last time, and runs once it is
-    // read.
+    // And a Windows item runs for the folder: it is there from the last time, and runs once it is read.
     open_menu(cx, "sidebar a");
     whole_rows(cx);
     side_menus::pick(cx, "Compress with 7-Zip");
@@ -771,8 +754,7 @@ fn a_folders_menu_has_the_windows_items_in_it(cx: &mut TestAppContext) {
     }
 }
 
-/// Shift held asks for the items in the menu itself, with the setting off, as in the file list
-/// (#885).
+/// Shift held asks for the items in the menu itself, with the setting off, as in the file list (#885).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn shift_shows_a_folders_windows_items_in_its_menu(cx: &mut TestAppContext) {
@@ -799,8 +781,7 @@ fn shift_shows_a_folders_windows_items_in_its_menu(cx: &mut TestAppContext) {
     );
 }
 
-/// The user's folder under This PC has the Windows menu too, as drives and the folders in the
-/// tree do: it is a folder of this PC, not a share.
+/// The user's folder under This PC has the Windows menu too, as drives and the folders in the tree do: it is a folder of this PC, not a share.
 #[gpui::test]
 fn the_users_folder_has_more_options(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -827,8 +808,7 @@ fn the_users_folder_has_more_options(cx: &mut TestAppContext) {
     );
 }
 
-/// An optical drive (a disc or a mounted image) has no Format or Disk Cleanup, as in File
-/// Explorer.
+/// An optical drive (a disc or a mounted image) has no Format or Disk Cleanup, as in File Explorer.
 #[gpui::test]
 fn a_disc_menu_has_no_format_or_disk_cleanup(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -872,8 +852,7 @@ fn a_disc_menu_has_no_format_or_disk_cleanup(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn network_menus_keep_the_folder_order(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);
-    // Not added to PC search by themselves: whether a mapped drive is would depend on the
-    // drives this PC has mapped (`platform::sys::network_drive_roots`).
+    // Not added to PC search by themselves: whether a mapped drive is would depend on the drives this PC has mapped (`platform::sys::network_drive_roots`).
     change(cx, |st| st.search_network_auto = false);
     let drawn = row_menu_drawn;
     let rows = |keys: &[&str]| -> Vec<String> {
@@ -930,8 +909,7 @@ fn network_menus_keep_the_folder_order(cx: &mut TestAppContext) {
         ])
     );
 
-    // Added by themselves (the default): the recent network place is searched already, so its
-    // row takes it out instead.
+    // Added by themselves (the default): the recent network place is searched already, so its row takes it out instead.
     change(cx, |st| st.search_network_auto = true);
     let share = drawn(cx, SHARE_ROW);
     assert!(

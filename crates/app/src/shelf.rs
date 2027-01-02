@@ -65,8 +65,7 @@ impl Shelf {
         self.position(path).is_some()
     }
 
-    /// Adds items in order, skipping ones already there (same path in any case or spelling).
-    /// Returns how many were new. Past [`MAX_ITEMS`] the oldest go.
+    /// Adds items in order, skipping ones already there (same path in any case or spelling). Returns how many were new. Past [`MAX_ITEMS`] the oldest go.
     pub(crate) fn add(&mut self, paths: impl IntoIterator<Item = (PathBuf, bool)>) -> usize {
         let mut seen: HashSet<String> = self.items.iter().map(|i| folder_key(&i.path)).collect();
         let mut added = 0;
@@ -98,8 +97,7 @@ impl Shelf {
         self.items.clear();
     }
 
-    /// Replaces a renamed item's path, as `arke_core::shelf::Shelf::relocate` does. Returns
-    /// whether a shelf item was updated.
+    /// Replaces a renamed item's path, as `arke_core::shelf::Shelf::relocate` does. Returns whether a shelf item was updated.
     pub(crate) fn relocate(&mut self, from: &Path, to: &Path) -> bool {
         let Some(ix) = self.position(from) else {
             return false;
@@ -124,8 +122,7 @@ impl Shelf {
 
     /// Applies an existence check: `found` holds each checked item's key ([`folder_key`], made by
     /// the checking thread) and `Some(is_dir)` for items that exist. Items in `moved` (moved out
-    /// of the shelf) that are gone now leave it. Returns whether anything changed that is stored
-    /// in the file.
+    /// of the shelf) that are gone now leave it. Returns whether anything changed that is stored in the file.
     ///
     /// Runs on the UI thread, so each item's key is made once: looking items up one by one made
     /// every other item's key again, which took half a second with a full shelf (#1648).
@@ -279,8 +276,7 @@ struct GlobalShelf(Entity<ShelfStore>);
 impl Global for GlobalShelf {}
 
 impl ShelfStore {
-    /// Creates the shelf and reads the file in the background. `None` keeps it in memory only
-    /// (tests, benchmarks).
+    /// Creates the shelf and reads the file in the background. `None` keeps it in memory only (tests, benchmarks).
     pub(crate) fn init(path: Option<PathBuf>, cx: &mut App) -> Entity<Self> {
         let store = cx.new(|_| Self {
             shelf: Shelf::default(),
@@ -326,8 +322,7 @@ impl ShelfStore {
         cx.try_global::<GlobalShelf>().map(|g| g.0.read(cx))
     }
 
-    /// Items added before the file arrived go after the loaded ones; a clear or removal in the
-    /// meantime drops the file's items.
+    /// Items added before the file arrived go after the loaded ones; a clear or removal in the meantime drops the file's items.
     fn finish_loading(&mut self, mut loaded: Shelf, cx: &mut Context<Self>) {
         if !self.edited {
             loaded.add(self.shelf.items.drain(..).map(|i| (i.path, i.is_dir)));
@@ -381,8 +376,7 @@ impl ShelfStore {
         }
     }
 
-    /// These items are being moved somewhere; once the move is done (and they're gone from the
-    /// old place) they leave the shelf.
+    /// These items are being moved somewhere; once the move is done (and they're gone from the old place) they leave the shelf.
     pub(crate) fn note_moving(&mut self, paths: &[PathBuf]) {
         self.moving.extend(
             paths
@@ -401,8 +395,7 @@ impl ShelfStore {
         let paths: Vec<PathBuf> = self.shelf.items.iter().map(|i| i.path.clone()).collect();
         let (tx, rx) = flume::bounded(1);
         crate::explorer::spawn_thread("shelf-check", move || {
-            // The keys are made here too: they are string work, which the UI thread has no need
-            // to do for every item (#1648).
+            // The keys are made here too: they are string work, which the UI thread has no need to do for every item (#1648).
             let found: Vec<(String, Option<bool>)> = paths
                 .into_iter()
                 .map(|p| {
@@ -418,8 +411,7 @@ impl ShelfStore {
             };
             let _ = this.update(cx, |store, cx| {
                 let moving = store.moving.clone();
-                // A check can land while a move is still running: only moves whose items are gone
-                // are done; the rest stay pending for a later check.
+                // A check can land while a move is still running: only moves whose items are gone are done; the rest stay pending for a later check.
                 let present: HashSet<&str> = found
                     .iter()
                     .filter(|(_, state)| state.is_some())
@@ -557,8 +549,7 @@ mod tests {
     }
 
     /// #1648: a check of a full shelf took half a second on the UI thread, since every item
-    /// looked its place up by making the keys of the others again. The work has to grow with the
-    /// items, not with their square.
+    /// looked its place up by making the keys of the others again. The work has to grow with the items, not with their square.
     #[test]
     fn applying_a_check_makes_each_key_a_few_times_only() {
         const COUNT: usize = 300;

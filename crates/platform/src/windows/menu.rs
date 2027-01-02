@@ -1,27 +1,21 @@
-//! "More options": reads the Windows context menu, including third-party shell extensions,
-//! so Arke can draw it itself.
+//! "More options": reads the Windows context menu, including third-party shell extensions, so Arke can draw it itself.
 //!
 //! Runs only inside the menu host (`arke.exe --shell-host`, see `shell_host.rs`), because
 //! reading the menu loads extensions that must stay out of Arke's process. The menu is built
 //! with `IContextMenu::QueryContextMenu` but never shown; each item's text, icon, submenu and
-//! state is read and sent back. A chosen item is run with `InvokeCommand` on the same
-//! `IContextMenu`.
+//! state is read and sent back. A chosen item is run with `InvokeCommand` on the same `IContextMenu`.
 //!
 //! Everything runs on one long-lived STA thread that keeps pumping messages: some extensions
-//! continue via messages after `InvokeCommand` returns (e.g. Send to > Compressed folder) and
-//! break if the thread exits.
+//! continue via messages after `InvokeCommand` returns (e.g. Send to > Compressed folder) and break if the thread exits.
 //!
 //! A submenu still empty once asked to fill itself is sent empty with a number ([`Lazy`]) and
-//! filled when the user opens it ([`fill_submenu`]), the way File Explorer's menu asks for it on
-//! opening; the read doesn't wait for it.
+//! filled when the user opens it ([`fill_submenu`]), the way File Explorer's menu asks for it on opening; the read doesn't wait for it.
 //!
-//! Only one menu (`Session`) is kept at a time; it is released on the next query, after
-//! invoking, or when the menu closes without a choice.
+//! Only one menu (`Session`) is kept at a time; it is released on the next query, after invoking, or when the menu closes without a choice.
 //!
 //! A single extension's menu ([`query_handler`], see `windows/menu_parts.rs`) gets a thread of its
 //! own, with the same loop, so several load at once. It keeps that thread until it is released
-//! (the thread then ends) or invoked (the thread stays, for extensions that go on through
-//! messages, until the process exits).
+//! (the thread then ends) or invoked (the thread stays, for extensions that go on through messages, until the process exits).
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -102,8 +96,7 @@ enum Request {
         paths: Vec<PathBuf>,
         background: bool,
         extended: bool,
-        /// Labels of submenus left to fill right after the menu is in, not asked to fill now
-        /// ([`Reader::defer`]).
+        /// Labels of submenus left to fill right after the menu is in, not asked to fill now ([`Reader::defer`]).
         defer: Vec<String>,
         done: flume::Sender<Result<(ShellMenu, ReadTiming), PlatformError>>,
     },
@@ -142,8 +135,7 @@ enum Request {
 }
 
 /// A submenu still empty when the menu was read. An extension may fill its submenu only when it
-/// is really opened, so it is kept and asked again when the user opens it in Arke
-/// ([`fill_submenu`]), the way File Explorer's menu asks for it on opening.
+/// is really opened, so it is kept and asked again when the user opens it in Arke ([`fill_submenu`]), the way File Explorer's menu asks for it on opening.
 #[derive(Clone, Copy)]
 struct Lazy {
     hmenu: HMENU,
@@ -170,15 +162,12 @@ struct Session {
 
 impl Drop for Session {
     fn drop(&mut self) {
-        // The stand-in view given to an empty-space menu (`set_background_site`) goes first, as
-        // File Explorer takes its site back before letting go of a menu.
+        // The stand-in view given to an empty-space menu (`set_background_site`) goes first, as File Explorer takes its site back before letting go of a menu.
         if let Ok(with_site) = self.menu.cast::<IObjectWithSite>() {
-            // Ignored: the menu is let go of either way.
-            // SAFETY: plain COM call on the thread that made the menu.
+            // Ignored: the menu is let go of either way. SAFETY: plain COM call on the thread that made the menu.
             let _ = unsafe { with_site.SetSite(None) };
         }
-        // Ignored: it fails only for a menu that is already gone; there is nothing else to free.
-        // SAFETY: hmenu was created by CreatePopupMenu and not yet destroyed.
+        // Ignored: it fails only for a menu that is already gone; there is nothing else to free. SAFETY: hmenu was created by CreatePopupMenu and not yet destroyed.
         let _ = unsafe { DestroyMenu(self.hmenu) };
     }
 }
@@ -191,8 +180,7 @@ thread_local! {
 }
 
 /// Requests waiting on a menu thread. Fills of submenus (`FillSubmenu`) go last: the pointer may
-/// open several in a row, each taking a while, and the command the user then picks (or closing
-/// the menu) shouldn't wait behind them.
+/// open several in a row, each taking a while, and the command the user then picks (or closing the menu) shouldn't wait behind them.
 #[derive(Default)]
 struct Inbox {
     rx: Option<flume::Receiver<Request>>,
@@ -232,8 +220,7 @@ impl Inbox {
         }
     }
 
-    /// Whether a request other than a fill is waiting (a fill under way then stops waiting for
-    /// its extension).
+    /// Whether a request other than a fill is waiting (a fill under way then stops waiting for its extension).
     fn urgent(&mut self) -> bool {
         self.collect();
         self.waiting.iter().any(|r| !r.is_fill())
@@ -262,8 +249,7 @@ struct MenuThread {
     tx: flume::Sender<Request>,
     /// Auto-reset event, set after every request. The thread sleeps on it and on its message
     /// queue together, so it wakes only when there is something to do. Shared with the thread:
-    /// a part thread may handle its release and end before the `SetEvent` that follows the
-    /// request, so the event is closed only once both sides are done with it.
+    /// a part thread may handle its release and end before the `SetEvent` that follows the request, so the event is closed only once both sides are done with it.
     wake: Arc<WakeEvent>,
 }
 
@@ -296,8 +282,7 @@ impl MenuThread {
     fn spawn(name: &str, part: bool) -> Option<Self> {
         // SAFETY: an unnamed auto-reset event.
         let wake = unsafe { CreateEventW(None, false, false, PCWSTR::null()) }.ok()?;
-        // SAFETY: CreateEventW returned a new handle that only this holds; closed when the
-        // thread and the sender side have both let go of it.
+        // SAFETY: CreateEventW returned a new handle that only this holds; closed when the thread and the sender side have both let go of it.
         let wake = Arc::new(WakeEvent(unsafe { Owned::new(wake) }));
         let (tx, rx) = flume::unbounded::<Request>();
         let thread_wake = Arc::clone(&wake);
@@ -329,8 +314,7 @@ static PARTS: parking_lot::Mutex<Vec<Part>> = parking_lot::Mutex::new(Vec::new()
 static LATEST_GROUP: AtomicU64 = AtomicU64::new(0);
 
 /// Reads one extension's menu for `paths` on a thread of its own, so several load at once.
-/// `group` is Arke's menu asking; the parts of older menus are released. Blocks, so call from a
-/// background thread.
+/// `group` is Arke's menu asking; the parts of older menus are released. Blocks, so call from a background thread.
 pub fn query_handler(
     paths: &[PathBuf],
     background: bool,
@@ -354,8 +338,7 @@ pub fn query_handler(
 /// Reads the menu drag-and-drop handler `handler` (`menu_parts::drop_handlers`) adds for `paths`
 /// let go on `folder`, on a thread of its own, as File Explorer reads it for a drop there with the
 /// right button: an archiver's "Extract here", a link tool's "Drop as hardlink". Its items run in
-/// the folder like any other menu's ([`invoke`]). `group` is Arke's menu asking, as for
-/// [`query_handler`]. Blocks, so call from a background thread.
+/// the folder like any other menu's ([`invoke`]). `group` is Arke's menu asking, as for [`query_handler`]. Blocks, so call from a background thread.
 pub fn query_drop_handler(
     paths: &[PathBuf],
     folder: &Path,
@@ -499,8 +482,7 @@ pub fn invoke(
 }
 
 /// Fills and reads submenu `index` of menu `session`, one that was empty when the menu was read
-/// (`ShellMenuEntry::Submenu::lazy`). Its items run like the rest of the menu's. Blocks on the
-/// thread holding the menu, so call from a background thread.
+/// (`ShellMenuEntry::Submenu::lazy`). Its items run like the rest of the menu's. Blocks on the thread holding the menu, so call from a background thread.
 pub fn fill_submenu(session: u64, index: u32) -> Result<Vec<ShellMenuEntry>, PlatformError> {
     let (done, result) = flume::bounded(1);
     let request = Request::FillSubmenu {
@@ -510,8 +492,7 @@ pub fn fill_submenu(session: u64, index: u32) -> Result<Vec<ShellMenuEntry>, Pla
     };
     let unsent = {
         let parts = PARTS.lock();
-        // Sent while the list is locked: a part's thread ends once released, which takes it out
-        // of the list first.
+        // Sent while the list is locked: a part's thread ends once released, which takes it out of the list first.
         if let Some(part) = parts.iter().find(|p| p.session == session) {
             part.thread.send(request)?;
             None
@@ -539,8 +520,7 @@ pub fn release(session: u64) {
 }
 
 fn run(rx: &flume::Receiver<Request>, wake: &WakeEvent, part: bool) {
-    // OleInitialize rather than CoInitialize: Copy/Cut commands use the OLE clipboard.
-    // SAFETY: per-thread init, paired with OleUninitialize via OleGuard.
+    // OleInitialize rather than CoInitialize: Copy/Cut commands use the OLE clipboard. SAFETY: per-thread init, paired with OleUninitialize via OleGuard.
     if unsafe { OleInitialize(None) }.is_err() {
         return;
     }
@@ -575,16 +555,14 @@ fn run(rx: &flume::Receiver<Request>, wake: &WakeEvent, part: bool) {
         }
         // Sleep until a request is sent or a message arrives (extensions may go on through
         // messages after a command), with no timeout. A request sent after the queue was found
-        // empty has already set the event, so the wait returns at once. Whatever ended the wait,
-        // the loop looks at the requests and the messages again.
+        // empty has already set the event, so the wait returns at once. Whatever ended the wait, the loop looks at the requests and the messages again.
         // SAFETY: `wake` is a valid event handle while this thread runs (it holds a share).
         let waited = unsafe {
             MsgWaitForMultipleObjectsEx(Some(&[wake]), INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE)
         };
         if waited == WAIT_FAILED {
             // A wait that fails returns at once, so going straight back to it would spin. The
-            // thread looks every 30 ms instead, which keeps requests answered and messages
-            // pumped.
+            // thread looks every 30 ms instead, which keeps requests answered and messages pumped.
             if !wait_failed {
                 wait_failed = true;
                 log::warn!(
@@ -647,8 +625,7 @@ fn handle(request: Request, window: HWND) {
                 _ => Err(PlatformError::MenuExpired),
             };
             let _ = done.send(result);
-            // Let go of after the answer: an extension that crashes as it is released doesn't
-            // make a command that ran look failed (#949).
+            // Let go of after the answer: an extension that crashes as it is released doesn't make a command that ran look failed (#949).
             drop(current);
         }
         Request::FillSubmenu {
@@ -659,8 +636,7 @@ fn handle(request: Request, window: HWND) {
             let _ = done.send(fill_lazy(session, index));
         }
         Request::FlushClipboard(done) => {
-            // Ignored: it fails when this thread set no clipboard data, which leaves nothing to
-            // hand over.
+            // Ignored: it fails when this thread set no clipboard data, which leaves nothing to hand over.
             // SAFETY: plain OLE call; it errors harmlessly if this thread set no clipboard data.
             let _ = unsafe { OleFlushClipboard() };
             let _ = done.send(());
@@ -701,16 +677,14 @@ fn pump_messages() {
     let mut msg = MSG::default();
     // SAFETY: standard message loop; msg is a valid output buffer.
     while unsafe { PeekMessageW(&raw mut msg, None, 0, 0, PM_REMOVE) }.as_bool() {
-        // Ignored: the answer says whether a character message was made, not an error.
-        // SAFETY: msg came from PeekMessageW.
+        // Ignored: the answer says whether a character message was made, not an error. SAFETY: msg came from PeekMessageW.
         let _ = unsafe { TranslateMessage(&raw const msg) };
         // SAFETY: as above.
         unsafe { DispatchMessageW(&raw const msg) };
     }
 }
 
-/// Forwards menu messages to `IContextMenu3`/`IContextMenu2`; some extensions fill
-/// submenus this way.
+/// Forwards menu messages to `IContextMenu3`/`IContextMenu2`; some extensions fill submenus this way.
 fn forward_menu_msg(
     menu: &IContextMenu,
     msg: u32,
@@ -756,8 +730,7 @@ fn create_owner_window() -> Option<HWND> {
         lpszClassName: class,
         ..Default::default()
     };
-    // Ignored: the next menu thread finds the class registered already, and CreateWindowExW
-    // below fails for any real problem.
+    // Ignored: the next menu thread finds the class registered already, and CreateWindowExW below fails for any real problem.
     // SAFETY: wc outlives the call; the class name is static.
     unsafe { RegisterClassW(&raw const wc) };
     // SAFETY: the class is registered; the window belongs to this thread.
@@ -825,13 +798,10 @@ fn build(
     let started = Instant::now();
     let pidls = parse_pidls(paths)?;
     // Owner is this thread's hidden window, so messages extensions send while building the
-    // menu (e.g. "Send to" finishing its list) are handled here. Arke's window becomes the
-    // owner only when invoking, as the dialog parent.
+    // menu (e.g. "Send to" finishing its list) are handled here. Arke's window becomes the owner only when invoking, as the dialog parent.
     let owner = window;
     let menu: IContextMenu = if background {
-        // Folder background: the folder's own view object menu (New, Open in Terminal,
-        // third-party background items).
-        // SAFETY: plain COM call on this STA thread.
+        // Folder background: the folder's own view object menu (New, Open in Terminal, third-party background items). SAFETY: plain COM call on this STA thread.
         let desktop: IShellFolder = unsafe { SHGetDesktopFolder() }?;
         // SAFETY: binds from the desktop down to the folder; pidls.0[0] is a valid absolute PIDL.
         let folder: IShellFolder = unsafe { desktop.BindToObject(pidls.0[0], None) }?;
@@ -859,8 +829,7 @@ fn build(
 /// (search results, #413) have no one folder to ask: they are asked of the desktop by their full
 /// IDs, where each absolute ID is an item of its own. That is the shape Arke's drags give such
 /// items too (`fileops::drag_data_object`). The one menu then has the commands for all of
-/// them, third-party ones included, as File Explorer's search results do. `pidls` are the
-/// absolute IDs of `paths`.
+/// them, third-party ones included, as File Explorer's search results do. `pidls` are the absolute IDs of `paths`.
 fn items_object<T: Interface>(
     paths: &[PathBuf],
     pidls: &[*mut ITEMIDLIST],
@@ -887,8 +856,7 @@ fn items_object<T: Interface>(
     unsafe { desktop.GetUIObjectOf(owner, &full, None) }
 }
 
-/// The folder a menu for `paths` is for: the folder itself for its background, else the items'
-/// folder. NUL-terminated, for [`Session::directory`].
+/// The folder a menu for `paths` is for: the folder itself for its background, else the items' folder. NUL-terminated, for [`Session::directory`].
 fn menu_directory(paths: &[PathBuf], background: bool) -> Vec<u16> {
     let first = paths
         .first()
@@ -943,8 +911,7 @@ const fn query_flags(extended: bool) -> u32 {
     }
 }
 
-/// Reads `menu` into a [`Session`] that becomes this thread's current menu, asked for with
-/// `flags` ([`query_flags`] for a context menu).
+/// Reads `menu` into a [`Session`] that becomes this thread's current menu, asked for with `flags` ([`query_flags`] for a context menu).
 fn fill(
     menu: IContextMenu,
     owner: HWND,
@@ -956,8 +923,7 @@ fn fill(
 }
 
 /// [`fill`], leaving the submenus labelled as in `defer` to fill right after
-/// ([`Reader::defer`]), and how long it took (all but [`ReadTiming::read_ms`], which the caller
-/// knows).
+/// ([`Reader::defer`]), and how long it took (all but [`ReadTiming::read_ms`], which the caller knows).
 fn fill_timed(
     menu: IContextMenu,
     owner: HWND,
@@ -1005,8 +971,7 @@ fn fill_timed(
 }
 
 /// One extension's menu: created and initialized the way File Explorer does it for its own
-/// menu (the selected items as a data object, or the folder for its empty space, and the key it is
-/// registered under), then read like a whole menu.
+/// menu (the selected items as a data object, or the folder for its empty space, and the key it is registered under), then read like a whole menu.
 fn build_handler(
     paths: &[PathBuf],
     background: bool,
@@ -1080,8 +1045,7 @@ fn build_drop_handler(
 }
 
 /// Creates extension `handler` and initializes it as File Explorer does: with `data` (the selected
-/// items), `folder` for its empty space, or both for a drop on it, and the key it is registered
-/// under.
+/// items), `folder` for its empty space, or both for a drop on it, and the key it is registered under.
 fn init_extension(
     handler: &MenuHandler,
     folder: Option<*const ITEMIDLIST>,
@@ -1108,8 +1072,7 @@ fn init_extension(
     .is_ok();
     // SAFETY: RegOpenKeyExW just opened this key for us; Owned closes it once.
     let key = opened.then(|| unsafe { Owned::new(key) });
-    // SAFETY: folder and data are valid for the call (the caller holds them); the key only
-    // while it is open.
+    // SAFETY: folder and data are valid for the call (the caller holds them); the key only while it is open.
     let initialized = unsafe { init.Initialize(folder, data, key.as_deref().copied()) };
     // Closed right away; extensions that keep the key duplicate it.
     drop(key);
@@ -1138,8 +1101,7 @@ fn set_background_site(menu: &IContextMenu, folder: &Path) {
 }
 
 /// Submenu `index` of the current menu `session`, filled now: the extension gets
-/// `WM_INITMENUPOPUP` as when File Explorer opens it, then it is read like the rest of the menu.
-/// Submenus inside it that are still empty become lazy in turn.
+/// `WM_INITMENUPOPUP` as when File Explorer opens it, then it is read like the rest of the menu. Submenus inside it that are still empty become lazy in turn.
 fn fill_lazy(session: u64, index: u32) -> Result<Vec<ShellMenuEntry>, PlatformError> {
     let found = CURRENT.with(|c| {
         let c = c.borrow();
@@ -1152,8 +1114,7 @@ fn fill_lazy(session: u64, index: u32) -> Result<Vec<ShellMenuEntry>, PlatformEr
     if !unsafe { IsMenu(lazy.hmenu) }.as_bool() {
         return Err(PlatformError::MenuExpired);
     }
-    // The current menu is not borrowed meanwhile: messages the extension sends while filling
-    // reach it through the window procedure.
+    // The current menu is not borrowed meanwhile: messages the extension sends while filling reach it through the window procedure.
     init_submenu(&menu, lazy.hmenu, lazy.pos, true);
     let mut reader = Reader::new(&menu, known);
     let entries = reader.read_menu(lazy.hmenu, lazy.depth);
@@ -1177,8 +1138,7 @@ struct Reader<'a> {
     /// Submenus left still filling ([`ShellMenu::filling`]).
     filling: Vec<(u32, String)>,
     /// Labels of submenus not asked to fill now: they took a while before, so they are left
-    /// to fill right after the menu is in, like one still filling, and the menu doesn't wait on
-    /// them (#726). File Explorer fills a submenu only when it opens.
+    /// to fill right after the menu is in, like one still filling, and the menu doesn't wait on them (#726). File Explorer fills a submenu only when it opens.
     defer: &'a [String],
     /// Submenus that took [`SLOW_SUBMENU`] or more to fill when asked ([`ReadTiming::submenus`]).
     slow: Vec<(String, u64)>,
@@ -1198,8 +1158,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// Reads one menu level. Submenus get `WM_INITMENUPOPUP` first, since "Send to",
-    /// "Open with" and others fill their content only then.
+    /// Reads one menu level. Submenus get `WM_INITMENUPOPUP` first, since "Send to", "Open with" and others fill their content only then.
     fn read_menu(&mut self, hmenu: HMENU, depth: usize) -> Vec<ShellMenuEntry> {
         // SAFETY: hmenu is a valid menu.
         let count = unsafe { GetMenuItemCount(Some(hmenu)) };
@@ -1238,8 +1197,7 @@ impl<'a> Reader<'a> {
                 | MIIM_CHECKMARKS,
             ..Default::default()
         };
-        // First call only asks for the string length.
-        // SAFETY: info.cbSize is set; with a null dwTypeData only cch is returned.
+        // First call only asks for the string length. SAFETY: info.cbSize is set; with a null dwTypeData only cch is returned.
         unsafe { GetMenuItemInfoW(hmenu, pos, true, &raw mut info) }.ok()?;
         if info.fType.0 & MFT_SEPARATOR.0 != 0 {
             return Some(ShellMenuEntry::Separator);
@@ -1265,13 +1223,11 @@ impl<'a> Reader<'a> {
                 return None;
             }
             // "Send to" is listed by Arke itself, beside this menu (`one.rs`): not waited for
-            // here, where it took 0.7 to 1.6 s to fill and was often cut short. Kept to fill
-            // when it opens, should that list not be there (#278).
+            // here, where it took 0.7 to 1.6 s to fill and was often cut short. Kept to fill when it opens, should that list not be there (#278).
             let send_to = one::cached_send_to_label().is_some_and(|l| l == label);
             // Nor is any other submenu still filling: the menu comes now, and it is filled
             // right after (`filling`), so no extension holds the whole menu up (#278). One that
-            // took a while to fill before isn't even asked now: it is filled right after too
-            // (#726).
+            // took a while to fill before isn't even asked now: it is filled right after too (#726).
             let deferred = !send_to && self.defer.contains(&label);
             let asked = Instant::now();
             let settled = send_to
@@ -1292,8 +1248,7 @@ impl<'a> Reader<'a> {
                 self.read_menu(info.hSubMenu, depth + 1)
             };
             // Items there that can't be read (owner-drawn, bitmaps, submenus past the depth
-            // limit) leave nothing to show, now or later: dropped. Only a submenu with no items
-            // at all is one its extension fills on opening.
+            // limit) leave nothing to show, now or later: dropped. Only a submenu with no items at all is one its extension fills on opening.
             if children.is_empty()
                 && settled
                 && !send_to
@@ -1336,13 +1291,11 @@ impl<'a> Reader<'a> {
     }
 }
 
-/// Canonical verb ("open", "copy", "delete", ...) used to spot items that duplicate Arke's
-/// own menu. Many extension items have none.
+/// Canonical verb ("open", "copy", "delete", ...) used to spot items that duplicate Arke's own menu. Many extension items have none.
 fn item_verb(menu: &IContextMenu, id: u32) -> Option<String> {
     let offset = (id as usize).checked_sub(1)?;
     let mut buf = [0u16; 64];
-    // SAFETY: with GCS_VERBW pszname is a buffer of cchmax u16s; offset is the command ID
-    // minus the idCmdFirst passed to QueryContextMenu.
+    // SAFETY: with GCS_VERBW pszname is a buffer of cchmax u16s; offset is the command ID minus the idCmdFirst passed to QueryContextMenu.
     unsafe {
         menu.GetCommandString(
             offset,
@@ -1367,11 +1320,9 @@ fn item_verb(menu: &IContextMenu, id: u32) -> Option<String> {
 /// left with no items at all (not even a placeholder) is kept and asked again when the user opens
 /// it ([`fill_lazy`], `opening` true); Windows' Sharing did that to "Give access to" on a
 /// folder's empty space, which held that menu up for the whole 1.5 s. One still filling (a
-/// placeholder, no text yet) is left too, and filled right after the menu is in (#278): any
-/// extension doing that held the whole menu up the same way.
+/// placeholder, no text yet) is left too, and filled right after the menu is in (#278): any extension doing that held the whole menu up the same way.
 ///
-/// Returns whether the submenu settled: false when it is still filling (not waited for, the
-/// wait ran out, or it gave way to a command).
+/// Returns whether the submenu settled: false when it is still filling (not waited for, the wait ran out, or it gave way to a command).
 fn init_submenu(menu: &IContextMenu, submenu: HMENU, pos: u32, opening: bool) -> bool {
     let lparam = LPARAM(isize::try_from(pos).unwrap_or_default());
     let init = || {
@@ -1389,8 +1340,7 @@ fn init_submenu(menu: &IContextMenu, submenu: HMENU, pos: u32, opening: bool) ->
     let mut last = -1;
     let mut stable = 0;
     for round in 0..INIT_TRIES {
-        // A command picked (or the menu closed) meanwhile goes first; this fill ends with what
-        // is there.
+        // A command picked (or the menu closed) meanwhile goes first; this fill ends with what is there.
         if opening && urgent_waiting() {
             return false;
         }
@@ -1561,8 +1511,7 @@ fn invoke_in(
         x: client_point.0,
         y: client_point.1,
     };
-    // Ignored: the point only says where a command may put its window, and it fails only for a
-    // window that is gone.
+    // Ignored: the point only says where a command may put its window, and it fails only for a window that is gone.
     // SAFETY: owner is the Arke window or this thread's hidden window; pt is a valid in/out pointer.
     let _ = unsafe { ClientToScreen(owner, &raw mut pt) };
     let Some(verb) = (id as usize).checked_sub(1) else {
@@ -1580,8 +1529,7 @@ fn invoke_in(
         ptInvoke: pt,
         ..Default::default()
     };
-    // SAFETY: info is a fully initialized CMINVOKECOMMANDINFOEX with correct cbSize, which may
-    // be passed as CMINVOKECOMMANDINFO.
+    // SAFETY: info is a fully initialized CMINVOKECOMMANDINFOEX with correct cbSize, which may be passed as CMINVOKECOMMANDINFO.
     unsafe {
         session
             .menu
@@ -1594,8 +1542,7 @@ fn invoke_in(
 mod tests {
     use super::*;
 
-    /// Extensions that return on a bare `CMF_NORMAL` (FastCopy's does) must still be asked for
-    /// their items: the flags always carry what File Explorer's do (#439).
+    /// Extensions that return on a bare `CMF_NORMAL` (FastCopy's does) must still be asked for their items: the flags always carry what File Explorer's do (#439).
     #[test]
     fn query_flags_are_never_bare_normal() {
         assert_ne!(query_flags(false), CMF_NORMAL);
@@ -1606,8 +1553,7 @@ mod tests {
     }
 
     /// #278: once the menu host knows "Send to" (it lists it itself), reading the whole Windows
-    /// menu doesn't wait for Windows' own to fill: it is left to fill when opened. Prints how
-    /// long the whole menu took both ways.
+    /// menu doesn't wait for Windows' own to fill: it is left to fill when opened. Prints how long the whole menu took both ways.
     #[test]
     #[ignore = "reads this machine's Windows menu; run by hand"]
     #[expect(
@@ -1671,8 +1617,7 @@ mod tests {
         assert_eq!(send_to(&after), Some((0, true)));
     }
 
-    /// Prints this machine's Windows menu for a folder's empty space, a folder and a file, with
-    /// each row's verb, a submenu's own included. Runs nothing. By hand:
+    /// Prints this machine's Windows menu for a folder's empty space, a folder and a file, with each row's verb, a submenu's own included. Runs nothing. By hand:
     /// `cargo nextest run --workspace --run-ignored only --no-capture prints_the_menu_with_verbs`.
     #[test]
     #[ignore = "loads this machine's shell extensions; run by hand"]
@@ -1738,8 +1683,7 @@ mod tests {
 
     /// On this machine: Windows' Sharing submenu ("Give access to") lists its items on a folder
     /// and on the folder's empty space, as in File Explorer (on empty space it used to be dropped,
-    /// after holding the menu up for 1.5 s). Submenus still empty when read are filled as if
-    /// opened. Prints both menus; runs nothing. By hand:
+    /// after holding the menu up for 1.5 s). Submenus still empty when read are filled as if opened. Prints both menus; runs nothing. By hand:
     /// `cargo nextest run -p arke-app --run-ignored only --no-capture give_access_to_lists_its_items`.
     #[test]
     #[ignore = "loads this machine's shell extensions; run by hand"]
@@ -2010,8 +1954,7 @@ mod tests {
             }
         }
 
-        /// A context menu whose submenus take a while to fill when asked, as "Open with" can
-        /// (#726).
+        /// A context menu whose submenus take a while to fill when asked, as "Open with" can (#726).
         #[windows::core::implement(IContextMenu2)]
         pub(super) struct SlowToFill;
 
@@ -2194,8 +2137,7 @@ mod tests {
     const SLOW_TO_FILL: Duration = Duration::from_millis(150);
 
     /// A submenu that takes a while to fill when asked is named in the timing; once it is known
-    /// (`defer`), the whole menu no longer asks it: it comes empty, to fill right after the menu
-    /// is in, and the read doesn't wait on it (#726).
+    /// (`defer`), the whole menu no longer asks it: it comes empty, to fill right after the menu is in, and the read doesn't wait on it (#726).
     #[test]
     fn a_submenu_slow_to_fill_is_named_then_left_for_after_the_menu() {
         use windows::Win32::UI::WindowsAndMessaging::{AppendMenuW, MF_STRING};
@@ -2263,8 +2205,7 @@ mod tests {
 
     /// A submenu with no items at all is kept to fill on opening; one with items but none readable
     /// yet (a placeholder, or owner-drawn) isn't waited for, and is filled right after the menu is
-    /// in (#278: it held the whole menu up 1.5 s). One whose items can never be read (submenus
-    /// past the depth limit) is dropped.
+    /// in (#278: it held the whole menu up 1.5 s). One whose items can never be read (submenus past the depth limit) is dropped.
     #[test]
     fn only_submenus_with_no_items_wait_for_opening() {
         let menu: IContextMenu = Stub.into();
@@ -2312,8 +2253,7 @@ mod tests {
     }
 
     /// A command picked (or the menu closed) while a submenu is being filled goes first: the
-    /// fill stops waiting for its extension, and the next request taken is the command, ahead of
-    /// fills asked before it.
+    /// fill stops waiting for its extension, and the next request taken is the command, ahead of fills asked before it.
     #[test]
     fn commands_go_ahead_of_submenu_fills() {
         let (tx, rx) = flume::unbounded();
@@ -2358,8 +2298,7 @@ mod tests {
         assert!(matches!(INBOX.with(|i| i.borrow_mut().next()), Next::Gone));
     }
 
-    /// With nothing asked, the menu thread waits without waking (it used to poll every 30 ms),
-    /// and a request still gets an answer right away.
+    /// With nothing asked, the menu thread waits without waking (it used to poll every 30 ms), and a request still gets an answer right away.
     #[test]
     fn the_menu_thread_sleeps_until_asked() {
         flush_clipboard();

@@ -1,13 +1,11 @@
-//! Tells the shell which cloud folder an Arke window shows, the way File Explorer announces every
-//! folder it opens (#319).
+//! Tells the shell which cloud folder an Arke window shows, the way File Explorer announces every folder it opens (#319).
 //!
 //! Sync clients built on the Cloud Files API fill a folder with its online-only items in one of two
 //! ways. With the `CF_POPULATION_POLICY_FULL` policy the cloud filter asks the client when any
 //! program lists the folder, Arke included. With `CF_POPULATION_POLICY_ALWAYS_FULL` the filter
 //! never asks, and some clients only fill a folder once a shell window shows it: they follow the
 //! shell's window list (`IShellWindows`) and each window's navigation events. Arke
-//! isn't in that list, so such a folder stayed empty in Arke until it had been opened in File
-//! Explorer once.
+//! isn't in that list, so such a folder stayed empty in Arke until it had been opened in File Explorer once.
 //!
 //! So while a pane shows a folder inside a sync root (any provider; the explorer already knows
 //! from its cloud scan, so nothing is read for other folders), this module registers the pane's
@@ -34,8 +32,7 @@
 //! listener is told of the navigation again, as a window navigating to the folder would tell it.
 //!
 //! Nothing here waits on a clock. Each registration lives on its own thread with its own message
-//! loop (the objects aren't agile, so every COM call arrives there as a message), which sleeps
-//! until a message comes:
+//! loop (the objects aren't agile, so every COM call arrives there as a message), which sleeps until a message comes:
 //! - a listener subscribed: tell it (once the folder is published);
 //! - the pane showed the folder again (F5): publish it again and tell every listener;
 //! - something hints the folder's items changed ([`Trigger`], [`RELIST_ON`]): the explorer lists
@@ -55,11 +52,9 @@
 //!
 //! When a visit ends, one log line sums up what it saw ([`Journal`]): the shell notifications by
 //! kind, the listeners' calls by method (every method of every object handed out), the events
-//! fired at them, the hints and how many relists they made, and when the visit registered and
-//! first heard from a listener.
+//! fired at them, the hints and how many relists they made, and when the visit registered and first heard from a listener.
 //!
-//! Nothing is downloaded: the folder is only named, never opened or read. Its parent is opened
-//! only to be watched (like any folder Arke shows), never listed.
+//! Nothing is downloaded: the folder is only named, never opened or read. Its parent is opened only to be watched (like any folder Arke shows), never listed.
 
 use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
@@ -150,15 +145,12 @@ const WM_RENAVIGATE: u32 = WM_APP + 5;
 enum Trigger {
     /// `SHChangeNotify` for the folder or an item in it (items created, deleted, renamed, the
     /// whole folder updated, or `SHCNE_UPDATEITEM` for the folder itself), as a sync client that
-    /// added placeholders may send so File Explorer's view refreshes. Shell-level only: plain file
-    /// system changes are the watcher's.
+    /// added placeholders may send so File Explorer's view refreshes. Shell-level only: plain file system changes are the watcher's.
     ShellNotify,
-    /// A listener asked the window to refresh (`IWebBrowser2::Refresh`, `Refresh2`,
-    /// `IShellView::Refresh`).
+    /// A listener asked the window to refresh (`IWebBrowser2::Refresh`, `Refresh2`, `IShellView::Refresh`).
     ListenerRefresh,
     /// The navigation was announced (`OnNavigate` returned; the relist runs once the listeners
-    /// already subscribed were told): a client may have filled the folder inside the navigation
-    /// events, after Arke listed it. Once per visit.
+    /// already subscribed were told): a client may have filled the folder inside the navigation events, after Arke listed it. Once per visit.
     Navigated,
     /// Listeners were told of the navigation and their calls returned: they may have filled the
     /// folder inside them (a client may subscribe only once it hears the window was registered).
@@ -167,8 +159,7 @@ enum Trigger {
     /// The folder's own entry in its parent changed (its last write time or attributes), or an
     /// item was created or renamed under its name, or the parent's watcher lost changes
     /// ([`ParentWatch`]). A client that fills the folder later than the navigation (seconds later,
-    /// while its sync process restarts, say) may say nothing else: placeholders raise no watcher
-    /// event inside the folder.
+    /// while its sync process restarts, say) may say nothing else: placeholders raise no watcher event inside the folder.
     ParentEntryChanged,
 }
 
@@ -182,8 +173,7 @@ const RELIST_ON: [Trigger; 5] = [
 ];
 
 /// Shell notifications that mean items came, went or were renamed. `SHCNE_UPDATEITEM` (an
-/// item's state changed: sync clients send it all the time) isn't one of them; only the one for
-/// the folder itself counts ([`relists_on_notification`]).
+/// item's state changed: sync clients send it all the time) isn't one of them; only the one for the folder itself counts ([`relists_on_notification`]).
 const NOTIFY_EVENTS: u32 = SHCNE_CREATE.0
     | SHCNE_MKDIR.0
     | SHCNE_DELETE.0
@@ -208,8 +198,7 @@ const fn notifies_items(event: u32) -> bool {
 /// What an `SHCNE_UPDATEITEM` names, seen from the visited folder.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Target {
-    /// The folder itself: a sync client that filled it may say so this way, and File Explorer
-    /// relists on it.
+    /// The folder itself: a sync client that filled it may say so this way, and File Explorer relists on it.
     Folder,
     /// An item in it: sync progress, sent all the time.
     Inside,
@@ -217,15 +206,13 @@ enum Target {
     Elsewhere,
 }
 
-/// Whether the shell notification `event`, about `target` when it is an `SHCNE_UPDATEITEM`,
-/// makes the folder be listed again.
+/// Whether the shell notification `event`, about `target` when it is an `SHCNE_UPDATEITEM`, makes the folder be listed again.
 fn relists_on_notification(event: u32, target: Option<Target>) -> bool {
     notifies_items(event) || (event & SHCNE_UPDATEITEM.0 != 0 && target == Some(Target::Folder))
 }
 
 /// Whether `item` (from a shell notification) is the visited `folder` itself, in it, or
-/// elsewhere. Compares paths ([`arke_core::path::key`]): the shell's item id lists for one folder
-/// may differ (see `openinfolder::folder_locations`).
+/// elsewhere. Compares paths ([`arke_core::path::key`]): the shell's item id lists for one folder may differ (see `openinfolder::folder_locations`).
 fn target_of(item: &Path, folder: &Path) -> Target {
     use arke_core::path::key;
     let folder = key(folder);
@@ -262,8 +249,7 @@ fn event_name(event: u32, target: Option<Target>) -> &'static str {
         .map_or("other", |&(_, name)| name)
 }
 
-/// The folder's name the way the parent's watcher records are compared with it ([`names_folder`]):
-/// lowercase, like [`arke_core::path::key`].
+/// The folder's name the way the parent's watcher records are compared with it ([`names_folder`]): lowercase, like [`arke_core::path::key`].
 fn name_key(name: &std::ffi::OsStr) -> String {
     name.to_string_lossy().to_lowercase()
 }
@@ -283,8 +269,7 @@ fn names_folder(change: &Change, folder: &str) -> bool {
 }
 
 /// Whether what one read of the parent's watcher brought hints the folder was filled: a change
-/// of its entry ([`names_folder`]), or lost changes (the buffer overflowed, the drive's watchers
-/// were reopened), which may have had one.
+/// of its entry ([`names_folder`]), or lost changes (the buffer overflowed, the drive's watchers were reopened), which may have had one.
 fn about_folder(event: &ChangeEvent, folder: &str) -> bool {
     match event {
         ChangeEvent::Rescan => true,
@@ -345,8 +330,7 @@ impl ParentWatch {
 fn post_to(window: &Mutex<Option<isize>>, msg: u32) {
     let window = window.lock();
     if let Some(hwnd) = *window {
-        // Posting fails only when the window is gone or its queue is full; either way the visit
-        // has more pressing things than this message, so nothing to do.
+        // Posting fails only when the window is gone or its queue is full; either way the visit has more pressing things than this message, so nothing to do.
         // SAFETY: posts to the visit's own message window, which exists while the value is set.
         let _ = unsafe { PostMessageW(Some(HWND(hwnd as *mut c_void)), msg, WPARAM(0), LPARAM(0)) };
     }
@@ -355,8 +339,7 @@ fn post_to(window: &Mutex<Option<isize>>, msg: u32) {
 
 impl Drop for ParentWatch {
     fn drop(&mut self) {
-        // Before the watcher stops (the fields drop after this): a read it is handling now posts
-        // nothing more.
+        // Before the watcher stops (the fields drop after this): a read it is handling now posts nothing more.
         *self.window.lock() = None;
     }
 }
@@ -395,8 +378,7 @@ impl Relist {
 }
 
 /// What a visit saw, for one compact log block when it ends: shell notifications by kind (count
-/// and the first one's paths), listener calls by method, the interfaces and services asked of
-/// the window's objects (answered or refused), hints and relists.
+/// and the first one's paths), listener calls by method, the interfaces and services asked of the window's objects (answered or refused), hints and relists.
 #[derive(Debug, Default)]
 struct Journal {
     notifications: Vec<(&'static str, u32, String)>,
@@ -531,8 +513,7 @@ struct Running {
     window: Mutex<Option<isize>>,
     /// Asked to end (possibly before the thread got going).
     quit: AtomicBool,
-    /// Inside a call to a listener (another process, which may hang): [`end_all`] doesn't wait
-    /// for it.
+    /// Inside a call to a listener (another process, which may hang): [`end_all`] doesn't wait for it.
     calling: AtomicBool,
     /// The registration was revoked and the thread is done.
     ended: Mutex<bool>,
@@ -587,8 +568,7 @@ pub fn visit(slot: u64, visit: Option<FolderVisit>) {
 }
 
 /// See the app's `Shell::folder_revisit`: the pane `slot` shows its folder again (F5). Its visit,
-/// if one is running, publishes the folder again on the same registration and tells every
-/// listener of the navigation again. Returns at once.
+/// if one is running, publishes the folder again on the same registration and tells every listener of the navigation again. Returns at once.
 pub fn revisit(slot: u64) {
     let running = VISITS.lock().get(&slot).cloned();
     if let Some(running) = running {
@@ -672,8 +652,7 @@ struct Registration {
     cookie: i32,
 }
 
-/// What the browser, its view and its connection points share. Only ever used on the visit's
-/// thread (the objects aren't agile).
+/// What the browser, its view and its connection points share. Only ever used on the visit's thread (the objects aren't agile).
 struct State {
     /// The pane's window, as registered
     hwnd: HWND,
@@ -689,8 +668,7 @@ struct State {
     type_info: Option<ITypeInfo>,
     sinks: RefCell<Vec<Sink>>,
     next_cookie: Cell<u32>,
-    /// `OnNavigate` published the folder (and isn't running again for F5): listeners are told of
-    /// the navigation only while it is set ([`tell_listeners`]).
+    /// `OnNavigate` published the folder (and isn't running again for F5): listeners are told of the navigation only while it is set ([`tell_listeners`]).
     published: Cell<bool>,
     /// Set once the folder is published, taken when the registration is revoked.
     registration: RefCell<Option<Registration>>,
@@ -704,8 +682,7 @@ struct State {
 }
 
 impl State {
-    /// Something hints the folder's items changed: one wake-up lists it again for all the hints
-    /// that come before it.
+    /// Something hints the folder's items changed: one wake-up lists it again for all the hints that come before it.
     fn hint(&self, trigger: Trigger) {
         if !relists(trigger) {
             return;
@@ -715,8 +692,7 @@ impl State {
         let wake = relist.hint();
         self.relist.set(relist);
         if wake && !self.messages.0.is_null() {
-            // Fails only when the window is gone (the visit is ending) or its queue is full (the
-            // loop is behind and relists when it catches up): nothing to do.
+            // Fails only when the window is gone (the visit is ending) or its queue is full (the loop is behind and relists when it catches up): nothing to do.
             // SAFETY: posts to this visit's own window.
             let _ = unsafe { PostMessageW(Some(self.messages), WM_RELIST, WPARAM(0), LPARAM(0)) };
         }
@@ -799,12 +775,9 @@ impl State {
     }
 
     /// Wakes the loop to tell a new listener (not from inside its `Advise` call, which is waiting).
-    /// Before the folder is published the wake-up tells nobody: the listener is told right after
-    /// `OnNavigate` returned, with the others waiting ([`publish`]).
+    /// Before the folder is published the wake-up tells nobody: the listener is told right after `OnNavigate` returned, with the others waiting ([`publish`]).
     fn listener_added(&self) {
-        // Fails only when the window is gone (the visit is ending) or its queue is full: nothing
-        // to do.
-        // SAFETY: posts to this visit's own window.
+        // Fails only when the window is gone (the visit is ending) or its queue is full: nothing to do. SAFETY: posts to this visit's own window.
         let _ = unsafe { PostMessageW(Some(self.messages), WM_TELL, WPARAM(0), LPARAM(0)) };
     }
 
@@ -838,8 +811,7 @@ fn child_name(folder: *const ITEMIDLIST, item: *const ITEMIDLIST) -> Option<Arc<
         .map(|n| Arc::from(n.to_string_lossy().as_ref()))
 }
 
-/// The file system path of the absolute item id list `pidl`; `None` for null or an item that
-/// isn't in the file system.
+/// The file system path of the absolute item id list `pidl`; `None` for null or an item that isn't in the file system.
 fn pidl_path(pidl: *const ITEMIDLIST) -> Option<PathBuf> {
     if pidl.is_null() {
         return None;
@@ -950,8 +922,7 @@ mod com {
                 return Err(DISP_E_MEMBERNOTFOUND.into());
             };
             let this: IWebBrowser2 = self.to_interface();
-            // SAFETY: `this` is this object's IWebBrowser2, the dual interface `info` describes;
-            // the other pointers come from the caller as they are.
+            // SAFETY: `this` is this object's IWebBrowser2, the dual interface `info` describes; the other pointers come from the caller as they are.
             unsafe {
                 DispInvoke(
                     this.as_raw(),
@@ -1769,8 +1740,7 @@ fn tell_listeners(state: &State, browser: &IDispatch) {
     if !state.published.get() {
         return;
     }
-    // Marked first and called outside the borrow: a listener may subscribe or leave from inside
-    // the call (COM dispatches incoming calls while waiting).
+    // Marked first and called outside the borrow: a listener may subscribe or leave from inside the call (COM dispatches incoming calls while waiting).
     let due: Vec<(Events, IDispatch)> = state
         .sinks
         .borrow_mut()
@@ -1896,8 +1866,7 @@ fn i4_variant(value: i32) -> VARIANT {
 
 fn clear(variants: &mut [VARIANT]) {
     for v in variants {
-        // Clearing only frees what the VARIANT owns; a failure leaks at most a string or a
-        // reference, with nothing to do about it here.
+        // Clearing only frees what the VARIANT owns; a failure leaks at most a string or a reference, with nothing to do about it here.
         // SAFETY: each VARIANT was built above; by-reference ones own nothing.
         let _ = unsafe { VariantClear(v) };
     }
@@ -1937,8 +1906,7 @@ thread_local! {
 
 /// The visit's message-only window: listeners to tell, shell change notifications, hints, F5.
 unsafe extern "system" fn visit_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
-    // Cloned out, so a nested message (COM dispatches while a listener's call waits) can borrow
-    // it again.
+    // Cloned out, so a nested message (COM dispatches while a listener's call waits) can borrow it again.
     let current = CURRENT.with(|c| c.borrow().clone());
     match (msg, current) {
         (WM_TELL, Some(current)) => {
@@ -1949,8 +1917,7 @@ unsafe extern "system" fn visit_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
             let mut event = 0_i32;
             let mut items: *mut *mut ITEMIDLIST = std::ptr::null_mut();
             // SAFETY: `w` and `l` are the notification's lock handle and process id, as
-            // SHCNRF_NewDelivery hands them. The two item id lists it locks are only read until
-            // the lock is released, right after.
+            // SHCNRF_NewDelivery hands them. The two item id lists it locks are only read until the lock is released, right after.
             let lock = unsafe {
                 SHChangeNotification_Lock(
                     HANDLE(w.0 as *mut c_void),
@@ -1976,9 +1943,7 @@ unsafe extern "system" fn visit_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM)
                 let hints = current
                     .state
                     .notification(event.cast_unsigned(), first, second);
-                // Unlocking only fails for a handle that isn't a lock, and the lists aren't used
-                // after this: nothing to do.
-                // SAFETY: releases the lock taken above, once.
+                // Unlocking only fails for a handle that isn't a lock, and the lists aren't used after this: nothing to do. SAFETY: releases the lock taken above, once.
                 let _ = unsafe { SHChangeNotification_Unlock(lock) };
                 hints
             };
@@ -2046,8 +2011,7 @@ fn message_window() -> windows::core::Result<HWND> {
         lpszClassName: class,
         ..Default::default()
     };
-    // SAFETY: registers a window class of this module (twice fails harmlessly); the window
-    // procedure is defined above and the class name is a static string.
+    // SAFETY: registers a window class of this module (twice fails harmlessly); the window procedure is defined above and the class name is a static string.
     unsafe { RegisterClassW(&raw const wc) };
     // SAFETY: creates a message-only window of the class registered above on this thread.
     unsafe {
@@ -2083,8 +2047,7 @@ fn announce(hwnd: HWND, visit: FolderVisit, running: &Arc<Running>) -> windows::
     }
     let name: Vec<u16> = arke_core::wide(&dir);
     let mut raw = std::ptr::null_mut();
-    // SAFETY: name is NUL-terminated; raw receives an allocated item id list. Parsing names the
-    // folder only.
+    // SAFETY: name is NUL-terminated; raw receives an allocated item id list. Parsing names the folder only.
     unsafe { SHParseDisplayName(PCWSTR(name.as_ptr()), None, &raw mut raw, 0, None) }?;
     let folder = Pidl(raw);
     // SAFETY: reads the registered type library; nothing is written.
@@ -2134,8 +2097,7 @@ fn announce(hwnd: HWND, visit: FolderVisit, running: &Arc<Running>) -> windows::
     }
     CURRENT.with(|c| *c.borrow_mut() = None);
     state.sinks.borrow_mut().clear();
-    // A message-only window with no state; if it can't be destroyed it goes with the thread.
-    // SAFETY: our own window, on this thread.
+    // A message-only window with no state; if it can't be destroyed it goes with the thread. SAFETY: our own window, on this thread.
     let _ = unsafe { DestroyWindow(messages) };
     result
 }
@@ -2182,8 +2144,7 @@ fn register_and_wait(
     if notify == 0 {
         log::debug!("folder visit: no shell notifications for {}", dir.display());
     }
-    // The folder's entry in its parent, also before the window is in the list. Stopped once the
-    // loop ended, while the message window it posts to still exists.
+    // The folder's entry in its parent, also before the window is in the list. Stopped once the loop ended, while the message window it posts to still exists.
     let parent = ParentWatch::start(state.messages, dir);
     let result = navigate_and_wait(state, pidl, &dispatch);
     drop(parent);
@@ -2198,8 +2159,7 @@ fn register_and_wait(
     result
 }
 
-/// Puts the window in the shell's window list for the folder, runs the loop until WM_QUIT and
-/// takes it out again.
+/// Puts the window in the shell's window list for the folder, runs the loop until WM_QUIT and takes it out again.
 fn navigate_and_wait(
     state: &State,
     pidl: *const ITEMIDLIST,
@@ -2211,11 +2171,9 @@ fn navigate_and_wait(
     let cookie = publish(state, &windows, pidl, dispatch)?;
     log::debug!("folder visit registered for {}", state.dir.display());
     let mut msg = MSG::default();
-    // SAFETY: msg is a valid out pointer; blocks until a message arrives. 0 is WM_QUIT: the pane
-    // left the folder, closed, or Arke is quitting.
+    // SAFETY: msg is a valid out pointer; blocks until a message arrives. 0 is WM_QUIT: the pane left the folder, closed, or Arke is quitting.
     while unsafe { GetMessageW(&raw mut msg, None, 0, 0) }.0 > 0 {
-        // The result only says whether a character message was posted; nothing to do either way.
-        // SAFETY: msg came from GetMessageW.
+        // The result only says whether a character message was posted; nothing to do either way. SAFETY: msg came from GetMessageW.
         let _ = unsafe { TranslateMessage(&raw const msg) };
         // SAFETY: msg came from GetMessageW.
         unsafe { DispatchMessageW(&raw const msg) };
@@ -2234,8 +2192,7 @@ fn navigate_and_wait(
 
 /// Registers the window in the shell's window list `windows` and publishes the folder with
 /// `OnNavigate`; then tells the listeners that subscribed meanwhile (COM dispatches their calls
-/// while `Register` and `OnNavigate` wait, and they waited for this), and queues the relist after
-/// the navigation. Returns the registration's cookie.
+/// while `Register` and `OnNavigate` wait, and they waited for this), and queues the relist after the navigation. Returns the registration's cookie.
 fn publish(
     state: &State,
     windows: &IShellWindows,
@@ -2245,9 +2202,7 @@ fn publish(
     // SAFETY: valid interface; the list keeps its own reference to the dispatch object.
     let cookie = unsafe { windows.Register(dispatch, state.hwnd.0 as i32, SWC_BROWSER) }?;
     if let Err(err) = on_navigate(windows, cookie, pidl) {
-        // The navigation's error is returned; one left behind by a failed revoke is only worth a
-        // note.
-        // SAFETY: the cookie came from Register above.
+        // The navigation's error is returned; one left behind by a failed revoke is only worth a note. SAFETY: the cookie came from Register above.
         if let Err(revoke) = unsafe { windows.Revoke(cookie) } {
             log::debug!("folder visit: revoking a failed registration failed: {revoke}");
         }
@@ -2279,8 +2234,7 @@ fn on_navigate(
     let mut location = unsafe { InitVariantFromBuffer(pidl.cast(), size) }?;
     // SAFETY: valid interface and variant for the call.
     let navigated = unsafe { windows.OnNavigate(cookie, &raw const location) };
-    // Clearing frees the variant's copy of the list; a failure leaks it, nothing more.
-    // SAFETY: the variant was made by InitVariantFromBuffer above.
+    // Clearing frees the variant's copy of the list; a failure leaks it, nothing more. SAFETY: the variant was made by InitVariantFromBuffer above.
     let _ = unsafe { VariantClear(&raw mut location) };
     navigated
 }
@@ -2306,8 +2260,7 @@ fn renavigate(state: &State, browser: &IDispatch) {
             .borrow_mut()
             .iter_mut()
             .for_each(|sink| sink.told = false),
-        // The registration still has the folder from before: only listeners that subscribed
-        // meanwhile are told.
+        // The registration still has the folder from before: only listeners that subscribed meanwhile are told.
         Err(err) => log::debug!("folder visit: publishing the folder again failed: {err}"),
     }
     state.published.set(true);
@@ -2357,8 +2310,7 @@ mod tests {
         assert!(relists(Trigger::ListenerRefresh));
     }
 
-    /// What a "Show in folder" caller selects adds up; `SVSI_DESELECTOTHERS` starts over; flags
-    /// that don't select change nothing.
+    /// What a "Show in folder" caller selects adds up; `SVSI_DESELECTOTHERS` starts over; flags that don't select change nothing.
     #[test]
     fn selections_from_the_shell_add_up() {
         let select = SVSI_SELECT.0 as u32;
@@ -2390,14 +2342,12 @@ mod tests {
         assert!(!VISITS.lock().contains_key(&(u64::MAX - 1)));
     }
 
-    /// A "Show in folder" caller that found the window goes through its document: the view for
-    /// `SID_SFolderView`, whose `SelectItem` selects in the pane.
+    /// A "Show in folder" caller that found the window goes through its document: the view for `SID_SFolderView`, whose `SelectItem` selects in the pane.
     #[test]
     fn show_in_folder_reaches_the_view_through_the_document() {
         use windows::Win32::UI::Shell::ILFindLastID;
         const SID_SFOLDERVIEW: GUID = GUID::from_u128(0xcde7_25b0_ccc9_4519_917e_325d_72fa_b4ce);
-        // S_FALSE if the thread has COM already; without it the test fails on its own.
-        // SAFETY: this test thread's apartment.
+        // S_FALSE if the thread has COM already; without it the test fails on its own. SAFETY: this test thread's apartment.
         let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
@@ -2437,8 +2387,7 @@ mod tests {
         .into();
         let browser: IWebBrowser2 = com::Browser { state, view }.into();
         let file = parse(&dir.join("a.txt"));
-        // The calls a "Show in folder" caller makes; `file` outlives them.
-        // SAFETY: plain call on a valid interface.
+        // The calls a "Show in folder" caller makes; `file` outlives them. SAFETY: plain call on a valid interface.
         let document = unsafe { browser.Document() }.unwrap();
         let provider: IServiceProvider = document.cast().unwrap();
         // SAFETY: plain call on a valid interface.
@@ -2491,8 +2440,7 @@ mod tests {
         assert_eq!(WATCHED_EVENTS & update, update, "registered for");
     }
 
-    /// The navigation makes exactly one relist per visit, and hints that come together (a burst
-    /// of notifications, the navigation) make one.
+    /// The navigation makes exactly one relist per visit, and hints that come together (a burst of notifications, the navigation) make one.
     #[test]
     fn one_relist_after_the_navigation_and_one_per_burst() {
         let mut relist = Relist::default();
@@ -2510,8 +2458,7 @@ mod tests {
         assert!(relists(Trigger::Navigated));
     }
 
-    /// The visit's state relists once after the navigation, however often it is told, and once
-    /// for hints that come before the wake-up; the log counts them.
+    /// The visit's state relists once after the navigation, however often it is told, and once for hints that come before the wake-up; the log counts them.
     #[test]
     fn the_visit_relists_once_after_the_navigation() {
         let count = Rc::new(Cell::new(0));
@@ -2588,8 +2535,7 @@ mod tests {
         state.flush_relist();
         assert_eq!(count.get(), 3, "Told and ShellNotify together: one relist");
 
-        // S_FALSE if the thread has COM already; without it the test fails on its own.
-        // SAFETY: this test thread's apartment, for the browser object below.
+        // S_FALSE if the thread has COM already; without it the test fails on its own. SAFETY: this test thread's apartment, for the browser object below.
         let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         let state = Rc::new(state);
         let view: IShellView = com::View {
@@ -2767,8 +2713,7 @@ mod tests {
 
         /// The shell's window list. A listener subscribes to the window from inside `Register`,
         /// as one that follows the list may when it hears of the window, and both `Register` and
-        /// `OnNavigate` dispatch this thread's messages while they run, as COM's modal loop may
-        /// while an outgoing call waits.
+        /// `OnNavigate` dispatch this thread's messages while they run, as COM's modal loop may while an outgoing call waits.
         #[implement(IShellWindows)]
         pub(super) struct FakeWindows {
             pub(super) list: Rc<WindowList>,
@@ -2887,8 +2832,7 @@ mod tests {
     /// The cookie [`FakeWindows`] registers windows under.
     const COOKIE: i32 = 42;
 
-    /// What [`FakeWindows`] was asked: registrations, each `OnNavigate` (its cookie, and how many
-    /// events the listener had got when it returned) and each revoke.
+    /// What [`FakeWindows`] was asked: registrations, each `OnNavigate` (its cookie, and how many events the listener had got when it returned) and each revoke.
     #[derive(Default)]
     struct WindowList {
         registered: Cell<u32>,
@@ -2909,8 +2853,7 @@ mod tests {
 
     /// The text of a `VT_BSTR` argument, or of a by-reference VARIANT holding one.
     fn text_of(arg: &VARIANT) -> Option<String> {
-        // The VARIANT is read by its type tag.
-        // SAFETY: every VARIANT has its type tag in this arm of the union.
+        // The VARIANT is read by its type tag. SAFETY: every VARIANT has its type tag in this arm of the union.
         let inner = unsafe { &*arg.Anonymous.Anonymous };
         if inner.vt == VT_BSTR {
             // SAFETY: a VT_BSTR VARIANT holds a BSTR.
@@ -2928,8 +2871,7 @@ mod tests {
         None
     }
 
-    /// The log says when the visit registered and first heard from a listener or the shell, the
-    /// first time each, after the visit started.
+    /// The log says when the visit registered and first heard from a listener or the shell, the first time each, after the visit started.
     #[test]
     fn the_visit_log_has_its_timing() {
         let mut journal = Journal::default();
@@ -2988,8 +2930,7 @@ mod tests {
             SHCNF_FLAGS, SHCNF_FLUSHNOWAIT, SHCNF_PATHW, SHChangeNotify,
         };
         use windows::Win32::UI::WindowsAndMessaging::PM_REMOVE;
-        // S_FALSE if the thread has COM already; without it the test fails on its own.
-        // SAFETY: this test thread's apartment.
+        // S_FALSE if the thread has COM already; without it the test fails on its own. SAFETY: this test thread's apartment.
         let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
@@ -3075,8 +3016,7 @@ mod tests {
         send(&dir);
         pump_until("UPDATEITEM(folder)");
         assert_eq!(count.get(), 1, "the folder's own update relists once");
-        // Cleanup at the end of the test: a failure here doesn't change what it showed.
-        // SAFETY: undoes the registration made above.
+        // Cleanup at the end of the test: a failure here doesn't change what it showed. SAFETY: undoes the registration made above.
         let _ = unsafe { SHChangeNotifyDeregister(notify) };
         // SAFETY: the window made above, on this thread.
         let _ = unsafe { DestroyWindow(state.messages) };
@@ -3084,8 +3024,7 @@ mod tests {
     }
 
     /// The parent's watcher hints for the folder's own entry in any case, and for an item renamed
-    /// or created under its name; not for a sibling, nor for the folder going away. A drive root
-    /// has no parent to watch.
+    /// or created under its name; not for a sibling, nor for the folder going away. A drive root has no parent to watch.
     #[test]
     fn only_the_folders_own_entry_in_its_parent_hints() {
         use arke_core::{Entry, EntryKind};
@@ -3124,8 +3063,7 @@ mod tests {
 
     /// Live: a change of the folder's own entry in its parent (its attributes, as a sync client
     /// filling it changes it) hints, however the folder's path is spelled; a sibling's change
-    /// doesn't; the parent can still be renamed meanwhile; once the watch stopped, nothing more
-    /// comes.
+    /// doesn't; the parent can still be renamed meanwhile; once the watch stopped, nothing more comes.
     #[test]
     fn a_change_of_the_folders_entry_in_its_parent_hints() {
         use std::time::{Duration, Instant};
@@ -3134,8 +3072,7 @@ mod tests {
             SetFileAttributesW,
         };
         use windows::Win32::UI::WindowsAndMessaging::PM_REMOVE;
-        // S_FALSE if the thread has COM already; without it the test fails on its own.
-        // SAFETY: this test thread's apartment.
+        // S_FALSE if the thread has COM already; without it the test fails on its own. SAFETY: this test thread's apartment.
         let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         let tmp_dir = tempfile::tempdir().unwrap();
         let parent = tmp_dir.path().join("parent");
@@ -3229,15 +3166,13 @@ mod tests {
             !pump(&|| count.get() > before, Duration::from_millis(500)),
             "nothing comes once the watch stopped"
         );
-        // Cleanup at the end of the test: a failure here doesn't change what it showed.
-        // SAFETY: the window made above, on this thread.
+        // Cleanup at the end of the test: a failure here doesn't change what it showed. SAFETY: the window made above, on this thread.
         let _ = unsafe { DestroyWindow(state.messages) };
         CURRENT.with(|c| *c.borrow_mut() = None);
     }
 
     /// A visit of `dir` as its thread sets it up: its state (relists counted in `relists`), its
-    /// message window, and the browser the window procedure tells listeners with ([`CURRENT`]).
-    /// Returns the state and the browser.
+    /// message window, and the browser the window procedure tells listeners with ([`CURRENT`]). Returns the state and the browser.
     fn running_visit(
         dir: &Path,
         relists: &Rc<Cell<u32>>,
@@ -3290,13 +3225,11 @@ mod tests {
     /// A listener that subscribes while the window is being registered, before `OnNavigate`, gets
     /// the navigation events only once `OnNavigate` returned, exactly once, though its wake-up is
     /// dispatched meanwhile. F5 publishes the folder again on the same cookie, registering nothing
-    /// new, and tells it once more. F5 before the folder is published, or once the visit ended,
-    /// does nothing.
+    /// new, and tells it once more. F5 before the folder is published, or once the visit ended, does nothing.
     #[test]
     fn an_early_listener_is_told_after_the_navigation_and_again_on_f5() {
         const SLOT: u64 = u64::MAX - 2;
-        // S_FALSE if the thread has COM already; without it the test fails on its own.
-        // SAFETY: this test thread's apartment.
+        // S_FALSE if the thread has COM already; without it the test fails on its own. SAFETY: this test thread's apartment.
         let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();

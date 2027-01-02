@@ -1,5 +1,4 @@
-//! GPUI test: an item opened right after renaming it, before the rename is done, opens under
-//! its new name rather than the old one about to be gone.
+//! GPUI test: an item opened right after renaming it, before the rename is done, opens under its new name rather than the old one about to be gone.
 
 use super::*;
 

@@ -119,8 +119,7 @@ pub fn height_from_drag(area_bottom: f32, pointer_y: f32, area_h: f32, stacked: 
 
 /// The picture at the right of the list: its height, dragged from the line under it (issue 1133). A picture, video or type icon starts
 /// at `PICTURE_DEFAULT_H`; a Windows preview handler (a document page) starts taller, at `PICTURE_HANDLER_DEFAULT_H`. The stored value
-/// is `None` until the line has been moved, so a default settings file gains no key.
-/// Default picture height for a picture, video or type icon.
+/// is `None` until the line has been moved, so a default settings file gains no key. Default picture height for a picture, video or type icon.
 pub const PICTURE_DEFAULT_H: f32 = 232.;
 /// Default picture height for a Windows preview handler (a document page).
 pub const PICTURE_HANDLER_DEFAULT_H: f32 = 420.;
@@ -258,8 +257,7 @@ pub fn inner(w: f32, h: f32, kind: VisualKind) -> Inner {
 }
 
 /// The share of the room the box at the left keeps when the user drags the line between it and the details (issue 784: the
-/// splitters inside the wide pane), and the least and the most it may be.
-/// The least share of the room the box at the left keeps.
+/// splitters inside the wide pane), and the least and the most it may be. The least share of the room the box at the left keeps.
 pub const SPLIT_MIN: f32 = 0.15;
 /// The largest share of the room the box at the left keeps.
 pub const SPLIT_MAX: f32 = 0.70;
@@ -355,8 +353,7 @@ pub fn info_width(props_w: f32, has_block: bool) -> f32 {
         .max(0.)
 }
 
-/// The name line above the properties, and the gap the stack puts between its parts.
-/// Height of the name line above the properties.
+/// The name line above the properties, and the gap the stack puts between its parts. Height of the name line above the properties.
 pub const TITLE_H: f32 = 24.;
 /// Gap the stack puts between its parts.
 pub const STACK_GAP: f32 = 6.;
@@ -379,8 +376,7 @@ pub fn name_may_be_cut(chars: usize, width: f32) -> bool {
     chars as f32 * 8. > width
 }
 
-/// One line of a property (text_xs, as in the pane at the right) and the gap between lines.
-/// Height of one property row.
+/// One line of a property (text_xs, as in the pane at the right) and the gap between lines. Height of one property row.
 pub const PROP_ROW_H: f32 = 16.;
 /// Gap between property rows.
 pub const PROP_GAP: f32 = 6.;
@@ -759,8 +755,7 @@ mod tests {
         assert_eq!(property_plan(600., 5., 3).columns.len(), 2);
     }
 
-    /// Windowless probe: the shares for common window sizes (run with --nocapture to read the table), and the invariants that must
-    /// hold for every size.
+    /// Windowless probe: the shares for common window sizes (run with --nocapture to read the table), and the invariants that must hold for every size.
     #[test]
     fn layouts_for_common_window_sizes() {
         for &(aw, ah) in &[

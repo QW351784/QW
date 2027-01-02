@@ -8,8 +8,7 @@ use crate::archive_path::{ArchivePath, in_archive};
 use crate::site::{Site, off_disk, site_of};
 
 /// Turns path bar input into an absolute path. String handling only; never touches the
-/// file system (network paths could block). Environment variables are expanded in the app
-/// layer since that needs the Windows API.
+/// file system (network paths could block). Environment variables are expanded in the app layer since that needs the Windows API.
 pub fn resolve_input(current: &Path, input: &str) -> Option<PathBuf> {
     let trimmed = input.trim().trim_matches('"').trim();
     if trimmed.is_empty() {
@@ -55,8 +54,7 @@ pub fn resolve_input(current: &Path, input: &str) -> Option<PathBuf> {
 
 /// Whether typed text names a local absolute location whatever folder is open: a drive path or
 /// drive root (`C:\Windows`, `D:\`, `D:`, `C:/x`), a UNC path (`\\server\share`, `//server`) or a
-/// verbatim path (`\\?\C:\x`). String handling only. A remote URL is not one (its scheme has more
-/// than one letter), and neither is drive-relative `C:name`.
+/// verbatim path (`\\?\C:\x`). String handling only. A remote URL is not one (its scheme has more than one letter), and neither is drive-relative `C:name`.
 fn is_local_absolute(text: &str) -> bool {
     let bytes = text.as_bytes();
     let is_sep = |b: u8| b == b'\\' || b == b'/';
@@ -74,8 +72,7 @@ pub fn normalize(path: &Path) -> PathBuf {
         Site::Archive(place) => return place.to_path(),
         Site::Disk | Site::Unknown => {}
     }
-    // `\\server` has no prefix in `std::path`, so rebuilding it from components would drop a
-    // backslash.
+    // `\\server` has no prefix in `std::path`, so rebuilding it from components would drop a backslash.
     if let Some(server) = crate::net::bare_server(path) {
         return PathBuf::from(format!(r"\\{server}"));
     }
@@ -124,8 +121,7 @@ pub fn parent(path: &Path) -> Option<PathBuf> {
 }
 
 /// Name of the item in its parent folder: the last component, or the share name of a UNC share
-/// root (`\\server\docs` -> `docs`, which is what its server lists). `None` for drive roots. The
-/// archive file's name for an archive shown as a folder.
+/// root (`\\server\docs` -> `docs`, which is what its server lists). `None` for drive roots. The archive file's name for an archive shown as a folder.
 pub fn leaf_name(path: &Path) -> Option<String> {
     if let Some(place) = ArchivePath::from_path(path) {
         return Some(place.name());
@@ -151,8 +147,7 @@ pub fn ends_with_separator(path: &Path) -> bool {
 }
 
 /// `path` the way people read and type it: a place in an archive as a path through the archive file
-/// (`C:\docs\pack.zip\photos`), any other as it is. For showing and copying only: given back to
-/// the system, the first kind names nothing.
+/// (`C:\docs\pack.zip\photos`), any other as it is. For showing and copying only: given back to the system, the first kind names nothing.
 pub fn shown(path: &Path) -> Cow<'_, Path> {
     ArchivePath::from_path(path).map_or(Cow::Borrowed(path), |place| Cow::Owned(place.shown()))
 }
@@ -162,8 +157,7 @@ pub fn shown_text(path: &Path) -> String {
     shown(path).display().to_string()
 }
 
-/// What a folder or file is called where it is named without its path: the last name in it, or all
-/// of it when it has none (`C:\`, a share's root).
+/// What a folder or file is called where it is named without its path: the last name in it, or all of it when it has none (`C:\`, a share's root).
 pub fn shown_name(path: &Path) -> String {
     if let Some(place) = ArchivePath::from_path(path) {
         return place.name();
@@ -174,8 +168,7 @@ pub fn shown_name(path: &Path) -> String {
     )
 }
 
-/// The folder an item is in and its name there, for showing it selected in that folder. `None` for
-/// one that isn't in a folder: a drive's or a share's root.
+/// The folder an item is in and its name there, for showing it selected in that folder. `None` for one that isn't in a folder: a drive's or a share's root.
 pub fn folder_and_name(path: &Path) -> Option<(PathBuf, String)> {
     let name = if in_archive(path) {
         leaf_name(path)?
@@ -186,8 +179,7 @@ pub fn folder_and_name(path: &Path) -> Option<(PathBuf, String)> {
 }
 
 /// The folder `path` is listed in: [`Path::parent`], but for an archive the folder its file is in,
-/// which is nothing `Path::parent` can say of it. Unlike [`parent`] it doesn't go from a share to
-/// its server.
+/// which is nothing `Path::parent` can say of it. Unlike [`parent`] it doesn't go from a share to its server.
 pub fn folder_of(path: &Path) -> Option<PathBuf> {
     if in_archive(path) {
         parent(path)
@@ -197,8 +189,7 @@ pub fn folder_of(path: &Path) -> Option<PathBuf> {
 }
 
 /// Path bar text with the quotes "Copy as path" adds removed: `"C:\a b\c.txt"` -> `C:\a b\c.txt`.
-/// Only a single quoted string counts; `"C:\Program Files\app.exe" --flag` is left alone (a
-/// command with arguments).
+/// Only a single quoted string counts; `"C:\Program Files\app.exe" --flag` is left alone (a command with arguments).
 pub fn unquote(input: &str) -> &str {
     let trimmed = input.trim();
     trimmed
@@ -225,8 +216,7 @@ pub fn breadcrumbs(path: &Path) -> Vec<(String, PathBuf)> {
             Component::Prefix(prefix) => {
                 acc.push(comp.as_os_str());
                 let label = match prefix.kind() {
-                    // The server and the share are separate segments, like Explorer: the server
-                    // lists its shares.
+                    // The server and the share are separate segments, like Explorer: the server lists its shares.
                     Prefix::UNC(server, share) => {
                         let mut root = std::ffi::OsString::from(r"\\");
                         root.push(server);
@@ -295,8 +285,7 @@ pub fn is_unc(path: &Path) -> bool {
 pub enum NetworkHint {
     /// A UNC path: `\\server\share`, `//server/share` or `\\?\UNC\server\share`.
     Network,
-    /// Not on a share whatever the drives are: relative, in the device namespace (`\\.\`) or on a
-    /// volume named by its GUID.
+    /// Not on a share whatever the drives are: relative, in the device namespace (`\\.\`) or on a volume named by its GUID.
     Not,
     /// On this drive letter (uppercase), a mapped network drive when its type says so.
     Drive(char),
@@ -334,8 +323,7 @@ pub fn network_hint(path: &Path) -> NetworkHint {
     drive(&text).map_or(NetworkHint::Not, NetworkHint::Drive)
 }
 
-/// Whether `path` is on the network: a share, or a drive letter that `remote_drive` (told the
-/// uppercase letter) says is a network drive.
+/// Whether `path` is on the network: a share, or a drive letter that `remote_drive` (told the uppercase letter) says is a network drive.
 pub fn is_network_with(path: &Path, remote_drive: impl FnOnce(char) -> bool) -> bool {
     match network_hint(path) {
         NetworkHint::Network => true,
@@ -347,8 +335,7 @@ pub fn is_network_with(path: &Path, remote_drive: impl FnOnce(char) -> bool) -> 
 /// The `\\?\` form of an absolute path, which Windows' file functions take literally: no
 /// 260-character limit, and a trailing period or space, or a device name like `con`, stays part of
 /// the name instead of being stripped or turned into a device. `.` and `..` are resolved first,
-/// since they would be taken literally too. Relative and already-verbatim paths come back as they
-/// are.
+/// since they would be taken literally too. Relative and already-verbatim paths come back as they are.
 pub fn verbatim(path: &Path) -> PathBuf {
     use std::ffi::{OsStr, OsString};
     let mut parts = path.components();
@@ -418,8 +405,7 @@ const SEP: char = '\\';
 const SEP: char = '/';
 
 /// The one rule for "is this the same file or folder": two paths name the same item exactly when
-/// their keys are equal. String work only; never asks the file system (no links, no 8.3 names, no
-/// `.` or `..`).
+/// their keys are equal. String work only; never asks the file system (no links, no 8.3 names, no `.` or `..`).
 ///
 /// - A remote URL ([`crate::remote::is_remote`]) is its canonical form, letter case kept: a server
 ///   may tell `Docs` from `docs`.
@@ -434,8 +420,7 @@ const SEP: char = '/';
 /// written `c:` as older versions read it; `place_names::key` in the app): a change to its output
 /// needs a settings migration that re-keys them (`Settings::migrate_to_2` in the app).
 /// Frecency and folder views save paths, not keys, and key them again on load; the saved index
-/// holds a hash of the excluded folders' keys, so a change there rebuilds it once
-/// (`BuildRules::fingerprint`).
+/// holds a hash of the excluded folders' keys, so a change there rebuilds it once (`BuildRules::fingerprint`).
 #[must_use]
 pub fn key(path: &Path) -> String {
     match site_of(path) {
@@ -476,8 +461,7 @@ fn local_key(text: &str) -> String {
     key
 }
 
-/// A key that is a root and keeps its separator: `\` or a drive root `c:\` on Windows, `/`
-/// elsewhere.
+/// A key that is a root and keeps its separator: `\` or a drive root `c:\` on Windows, `/` elsewhere.
 fn is_root_key(key: &str) -> bool {
     if cfg!(windows) {
         let bytes = key.as_bytes();
@@ -494,15 +478,13 @@ pub fn same(a: &Path, b: &Path) -> bool {
 }
 
 /// Whether `inner` is `outer` or inside it ([`key`]), on whole names only: `c:\ab` is not
-/// within `c:\a`. Nothing is within an empty path. What is in an archive is within the archive
-/// file too, and so within the folders that is in.
+/// within `c:\a`. Nothing is within an empty path. What is in an archive is within the archive file too, and so within the folders that is in.
 #[must_use]
 pub fn is_within(inner: &Path, outer: &Path) -> bool {
     key_within(&key(inner), &key(outer))
 }
 
-/// [`is_within`] for keys made with [`key`], for callers that key each path once and compare it
-/// many times.
+/// [`is_within`] for keys made with [`key`], for callers that key each path once and compare it many times.
 #[must_use]
 pub fn key_within(inner: &str, outer: &str) -> bool {
     if outer.is_empty() {
@@ -530,8 +512,7 @@ pub fn shell_unsafe_name(name: &str) -> bool {
     )
 }
 
-/// A move between related folders, for synchronized browsing in dual pane: the other pane repeats
-/// it from its own folder.
+/// A move between related folders, for synchronized browsing in dual pane: the other pane repeats it from its own folder.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PathMove {
     /// Into these subfolders, outermost first.
@@ -540,8 +521,7 @@ pub enum PathMove {
     Up(usize),
 }
 
-/// The components of `path` after normalizing, as lowercase strings for comparing (Windows
-/// paths are case-insensitive) next to the original components.
+/// The components of `path` after normalizing, as lowercase strings for comparing (Windows paths are case-insensitive) next to the original components.
 fn parts(path: &Path) -> Vec<(String, std::ffi::OsString)> {
     normalize(path)
         .components()
@@ -554,8 +534,7 @@ fn parts(path: &Path) -> Vec<(String, std::ffi::OsString)> {
 }
 
 /// How `to` relates to `from`: inside it (down) or above it (up). `None` when they're the same
-/// folder or unrelated (a sibling, another drive), since there is no move to repeat.
-/// String handling only.
+/// folder or unrelated (a sibling, another drive), since there is no move to repeat. String handling only.
 pub fn path_move(from: &Path, to: &Path) -> Option<PathMove> {
     let (from, to) = (parts(from), parts(to));
     let common = from.iter().zip(&to).take_while(|(a, b)| a.0 == b.0).count();
@@ -574,8 +553,7 @@ pub fn path_move(from: &Path, to: &Path) -> Option<PathMove> {
     None
 }
 
-/// Where `base` ends up after `step`. `None` if going up would pass the drive or share root, or
-/// leave the archive `base` is in.
+/// Where `base` ends up after `step`. `None` if going up would pass the drive or share root, or leave the archive `base` is in.
 pub fn apply_move(base: &Path, step: &PathMove) -> Option<PathBuf> {
     let levels = match step {
         PathMove::Down(names) => {
@@ -645,8 +623,7 @@ pub fn validate_file_name(name: &str) -> Result<(), NameError> {
     if name.ends_with(['.', ' ']) {
         return Err(NameError::Trailing);
     }
-    // Counted as the file system counts: a character outside the Basic Multilingual Plane (most
-    // emoji) takes two units.
+    // Counted as the file system counts: a character outside the Basic Multilingual Plane (most emoji) takes two units.
     if name.encode_utf16().nth(NAME_MAX).is_some() {
         return Err(NameError::TooLong);
     }
@@ -666,8 +643,7 @@ pub fn validate_file_name(name: &str) -> Result<(), NameError> {
     Ok(())
 }
 
-/// Unique name: `New folder`, `New folder (2)`, `New folder (3)`, ...
-/// `exists` receives lowercase names (Windows names are case-insensitive).
+/// Unique name: `New folder`, `New folder (2)`, `New folder (3)`, ... `exists` receives lowercase names (Windows names are case-insensitive).
 pub fn unique_name(base: &str, exists: impl Fn(&str) -> bool) -> String {
     let taken = |candidate: &str| exists(&candidate.to_lowercase());
     if !taken(base) {
@@ -680,8 +656,7 @@ pub fn unique_name(base: &str, exists: impl Fn(&str) -> bool) -> String {
         .unwrap_or_else(|| base.to_owned())
 }
 
-/// Like [`unique_name`] but numbers before the extension ("New Text Document (2).txt"),
-/// as Explorer does.
+/// Like [`unique_name`] but numbers before the extension ("New Text Document (2).txt"), as Explorer does.
 pub fn unique_file_name(stem: &str, ext: &str, exists: impl Fn(&str) -> bool) -> String {
     let taken = |candidate: &str| exists(&candidate.to_lowercase());
     let first = format!("{stem}.{ext}");
@@ -708,8 +683,7 @@ pub fn rename_selection(name: &str, is_dir: bool) -> std::ops::Range<usize> {
 
 /// Splits a file name into what shows with "Show file extensions" off and the extension that
 /// stays hidden (with its dot): only the last extension is hidden, so `archive.tar.gz` is
-/// `("archive.tar", ".gz")`. A name without an extension, or a dot-name like `.gitignore`, has
-/// nothing hidden.
+/// `("archive.tar", ".gz")`. A name without an extension, or a dot-name like `.gitignore`, has nothing hidden.
 pub fn split_hidden_extension(name: &str) -> (&str, &str) {
     match name.rfind('.') {
         Some(dot) if dot > 0 => name.split_at(dot),

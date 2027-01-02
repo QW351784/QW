@@ -1,10 +1,8 @@
-//! The user's language and regional formats, from the POSIX locale variables (`LC_ALL`, `LANG`,
-//! ...), as the C library and gettext read them.
+//! The user's language and regional formats, from the POSIX locale variables (`LC_ALL`, `LANG`, ...), as the C library and gettext read them.
 
 use crate::locale::display_locale_for;
 
-/// UI language: `ARKE_LANG` wins, otherwise the language the desktop is shown in, or English when
-/// Arke has no translation for it.
+/// UI language: `ARKE_LANG` wins, otherwise the language the desktop is shown in, or English when Arke has no translation for it.
 pub fn ui_locale() -> String {
     if let Ok(lang) = std::env::var("ARKE_LANG") {
         return lang;
@@ -12,8 +10,7 @@ pub fn ui_locale() -> String {
     system_display_locale().unwrap_or("en").to_owned()
 }
 
-/// The language the desktop shows its own texts in, as one of Arke's locales; `None` when Arke
-/// has no translation for it, or the locale is plain C.
+/// The language the desktop shows its own texts in, as one of Arke's locales; `None` when Arke has no translation for it, or the locale is plain C.
 pub fn system_display_locale() -> Option<&'static str> {
     display_locale_for(&messages_locale(env)?)
 }
@@ -32,8 +29,7 @@ fn env(var: &str) -> Option<String> {
 }
 
 /// The language messages are shown in, as gettext picks it: the first of `LC_ALL`, `LC_MESSAGES`
-/// and `LANG` that is set, unless `LANGUAGE` lists one first. `LANGUAGE` counts only when that
-/// locale isn't plain C, as in gettext.
+/// and `LANG` that is set, unless `LANGUAGE` lists one first. `LANGUAGE` counts only when that locale isn't plain C, as in gettext.
 fn messages_locale(var: impl Fn(&str) -> Option<String>) -> Option<String> {
     let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
         .into_iter()
@@ -43,8 +39,7 @@ fn messages_locale(var: impl Fn(&str) -> Option<String>) -> Option<String> {
     Some(listed.unwrap_or(name))
 }
 
-/// A POSIX locale (`zh_TW.UTF-8`, `sr_RS@latin`) as a locale name (`zh-TW`, `sr-RS`); `None` for
-/// the C locale, which names no language.
+/// A POSIX locale (`zh_TW.UTF-8`, `sr_RS@latin`) as a locale name (`zh-TW`, `sr-RS`); `None` for the C locale, which names no language.
 fn locale_name(posix: &str) -> Option<String> {
     let base = posix.split(['.', '@']).next().unwrap_or_default();
     (!base.is_empty() && base != "C" && base != "POSIX").then(|| base.replace('_', "-"))

@@ -115,8 +115,7 @@ fn rename_box_edit_menu(cx: &mut TestAppContext) {
     assert!(view.update(cx, |v, _| v.renaming.is_some()));
     assert_eq!(text(&input, cx), "report.docx");
 
-    // Outside the selection: it stays too, as in Notepad and File Explorer's boxes (#693), and
-    // Cut acts on it.
+    // Outside the selection: it stays too, as in Notepad and File Explorer's boxes (#693), and Cut acts on it.
     right_click_at(&input, 9, cx);
     assert_eq!(input.read_with(cx, |i, _| i.selection()), 0..6);
     let open = rows(&input, cx).expect("edit menu open");
@@ -265,8 +264,7 @@ fn address_bar_edit_menu_only_while_editing(cx: &mut TestAppContext) {
     assert!(super::path_bar::editing_path(cx), "still editing");
 }
 
-/// A password box can't be cut or copied, and Ctrl+Z undoes typing one step at a time (a word typed
-/// in a row is one step).
+/// A password box can't be cut or copied, and Ctrl+Z undoes typing one step at a time (a word typed in a row is one step).
 #[gpui::test]
 fn password_and_typing_undo(cx: &mut TestAppContext) {
     use EditCommand as E;
@@ -324,8 +322,7 @@ fn choice(input: &Entity<TextInput>, cx: &mut VisualTestContext) -> Option<EditC
 }
 
 /// Right-click on the empty search box: focusing it would open its scope panel, which used to
-/// be drawn over the edit menu, so the menu's rows couldn't be clicked. The menu is on top and
-/// works.
+/// be drawn over the edit menu, so the menu's rows couldn't be clicked. The menu is on top and works.
 #[gpui::test]
 fn right_click_on_the_empty_search_box_gives_a_working_edit_menu(cx: &mut TestAppContext) {
     use EditCommand as E;
@@ -360,8 +357,7 @@ fn right_click_on_the_empty_search_box_gives_a_working_edit_menu(cx: &mut TestAp
     assert!(rows(&input, cx).is_none());
 }
 
-/// A settings field: the edit menu from the keyboard (Shift+F10), the arrows choose a row
-/// (screen readers hear it as focused) and Enter runs it.
+/// A settings field: the edit menu from the keyboard (Shift+F10), the arrows choose a row (screen readers hear it as focused) and Enter runs it.
 #[gpui::test]
 fn settings_field_edit_menu_from_the_keyboard(cx: &mut TestAppContext) {
     use EditCommand as E;
@@ -398,8 +394,7 @@ fn settings_field_edit_menu_from_the_keyboard(cx: &mut TestAppContext) {
     assert_eq!(input.read_with(cx, |i, _| i.selection()), 0..hex.len());
 }
 
-/// A box in a floating panel, next to another floating panel drawn after it at the same level:
-/// its edit menu is over both.
+/// A box in a floating panel, next to another floating panel drawn after it at the same level: its edit menu is over both.
 #[gpui::test]
 fn the_edit_menu_of_a_box_in_a_floating_panel_is_on_top(cx: &mut TestAppContext) {
     use EditCommand as E;
@@ -497,8 +492,7 @@ fn the_edit_menu_closes_when_the_window_goes_to_the_background(cx: &mut TestAppC
     assert!(rows(&input, cx).is_none());
 }
 
-/// A paste is an Undo step of its own: it doesn't join the word typed before it, and what is
-/// typed after it doesn't join the paste.
+/// A paste is an Undo step of its own: it doesn't join the word typed before it, and what is typed after it doesn't join the paste.
 #[gpui::test]
 fn a_paste_is_its_own_undo_step(cx: &mut TestAppContext) {
     let (input, cx) = lone_input(cx, "");
@@ -532,8 +526,7 @@ fn a_run_of_backspaces_undoes_at_once(cx: &mut TestAppContext) {
     assert_eq!(text(&input, cx), "");
 }
 
-/// Ctrl+Z waits while an IME composition is under way (undoing under it broke the text), and a
-/// composition given up leaves no Undo step that does nothing.
+/// Ctrl+Z waits while an IME composition is under way (undoing under it broke the text), and a composition given up leaves no Undo step that does nothing.
 #[gpui::test]
 fn undo_and_ime_composition(cx: &mut TestAppContext) {
     use gpui::EntityInputHandler as _;
@@ -587,8 +580,7 @@ fn undo_and_ime_composition(cx: &mut TestAppContext) {
     );
 }
 
-/// The search box showing its query while not in use: a click puts the caret where it lands
-/// (not everything selected), and a right-click gives the edit menu.
+/// The search box showing its query while not in use: a click puts the caret where it lands (not everything selected), and a right-click gives the edit menu.
 #[gpui::test]
 fn the_search_box_holding_a_query_takes_clicks_like_a_text_box(cx: &mut TestAppContext) {
     use EditCommand as E;
@@ -690,8 +682,7 @@ fn ctrl_moves_selects_and_erases_by_word(cx: &mut TestAppContext) {
     assert!(super::path_bar::editing_path(cx), "still editing");
 }
 
-/// In a one-line box Shift+Up selects to the start of the text and Shift+Down to its end, as in a
-/// Windows edit box (#1593).
+/// In a one-line box Shift+Up selects to the start of the text and Shift+Down to its end, as in a Windows edit box (#1593).
 #[gpui::test]
 fn shift_up_and_down_select_to_the_ends_of_a_one_line_box(cx: &mut TestAppContext) {
     let (view, cx) = rename_setup(cx);

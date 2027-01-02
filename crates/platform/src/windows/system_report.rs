@@ -112,16 +112,14 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
     found
 }
 
-/// `CompanyName` from a file's version resource, in the first language it declares, else US
-/// English; `None` when it has none.
+/// `CompanyName` from a file's version resource, in the first language it declares, else US English; `None` when it has none.
 fn company_name(path: &Path) -> Option<String> {
     arke_core::version_resource::string(path, "CompanyName")
         .map(|text| text.trim().to_owned())
         .filter(|text| !text.is_empty())
 }
 
-/// The monitors with their resolution and scale, how this process and `window` handle scaling,
-/// and the size of `window`'s drawing area.
+/// The monitors with their resolution and scale, how this process and `window` handle scaling, and the size of `window`'s drawing area.
 pub fn display(window: Option<WindowRef>) -> DisplayReport {
     let hwnd = window.map(|w| HWND(w.raw() as _));
     // SAFETY: plain call; the context is the calling thread's.
@@ -181,18 +179,15 @@ fn monitors() -> Vec<MonitorReport> {
             },
             szDevice: [0; 32],
         };
-        // SAFETY: MONITORINFOEXW starts with the MONITORINFO whose size says it is the longer
-        // one; `monitor` comes from the enumeration.
+        // SAFETY: MONITORINFOEXW starts with the MONITORINFO whose size says it is the longer one; `monitor` comes from the enumeration.
         if !unsafe { GetMonitorInfoW(monitor, (&raw mut info).cast::<MONITORINFO>()) }.as_bool() {
             return BOOL(1);
         }
         let (mut dpi, mut dpi_y) = (96, 96);
-        // Ignored: when the scale can't be read the monitor counts as unscaled (96).
-        // SAFETY: plain out parameters.
+        // Ignored: when the scale can't be read the monitor counts as unscaled (96). SAFETY: plain out parameters.
         let _ =
             unsafe { GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &raw mut dpi, &raw mut dpi_y) };
-        // The resolution the display is set to: the monitor's rectangle is in the units a
-        // program that doesn't know about scaling is given, so it isn't used.
+        // The resolution the display is set to: the monitor's rectangle is in the units a program that doesn't know about scaling is given, so it isn't used.
         let mut mode = DEVMODEW {
             dmSize: u16::try_from(size_of::<DEVMODEW>()).unwrap_or(0),
             ..Default::default()
@@ -234,8 +229,7 @@ fn monitors() -> Vec<MonitorReport> {
 mod tests {
     use super::*;
 
-    /// This PC's version is told in full, and Arke's process has libraries (the test program's own
-    /// is left out); only reads.
+    /// This PC's version is told in full, and Arke's process has libraries (the test program's own is left out); only reads.
     #[test]
     fn the_system_describes_itself() {
         let edition = edition().expect("a Windows version");

@@ -104,8 +104,7 @@ pub(super) fn thumbnails(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyEl
     )
 }
 
-/// "Show thumbnails": the switch, with "Clear cache (size)" beside it while the cache holds
-/// anything (the size is counted at startup, off the UI thread).
+/// "Show thumbnails": the switch, with "Clear cache (size)" beside it while the cache holds anything (the size is counted at startup, off the UI thread).
 fn thumbnail_controls(s: &Settings, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let toggle = switch("show-thumbnails", s.show_thumbnails, |st| {
         st.show_thumbnails = !st.show_thumbnails;
@@ -145,8 +144,7 @@ pub(super) fn point_to_select(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> A
     )
 }
 
-// What the list shows of the selection: the check boxes, and under them the item count with the
-// selection's summary in the status row under the list (#528).
+// What the list shows of the selection: the check boxes, and under them the item count with the selection's summary in the status row under the list (#528).
 on_off_row!(
     selection_boxes,
     Icon::Check,
@@ -387,8 +385,7 @@ pub(super) fn drag_default_options() -> [(DragDefault, Cow<'static, str>); 2] {
     ]
 }
 
-/// The onboarding's Total / Double Commander preset sets this too; here it can be changed back
-/// without redoing the setup.
+/// The onboarding's Total / Double Commander preset sets this too; here it can be changed back without redoing the setup.
 pub(super) fn drag_default(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Copy,
@@ -486,8 +483,7 @@ pub(super) fn external_preview(p: &Page<'_>, cx: &mut Context<SettingsPanel>) ->
 /// What the external preview program's empty message field shows: the pipe's line by example.
 pub(super) const SWITCH_PLACEHOLDER: &str = "Switch|{file}";
 
-/// What the external preview program is sent when the selection moves while its preview is open
-/// (a line for the pipe above; empty: nothing).
+/// What the external preview program is sent when the selection moves while its preview is open (a line for the pipe above; empty: nothing).
 pub(super) fn external_preview_switch(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
     let input = &p.panel.switch_input;
     let focused = input.focus_handle(cx).is_focused(p.window);
@@ -511,8 +507,7 @@ pub(super) fn external_copy(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> An
 }
 
 impl SettingsPanel {
-    /// An external program's command line: saved as typed (it is only read when a copy starts or
-    /// Space is pressed); Enter and Esc return to the page.
+    /// An external program's command line: saved as typed (it is only read when a copy starts or Space is pressed); Enter and Esc return to the page.
     pub(super) fn on_command_input(
         &mut self,
         input: &Entity<TextInput>,
@@ -533,8 +528,7 @@ impl SettingsPanel {
         }
     }
 
-    /// The command lines and the download route follow the settings changed elsewhere (a
-    /// reset, its undo, an import), while they don't have the keyboard.
+    /// The command lines and the download route follow the settings changed elsewhere (a reset, its undo, an import), while they don't have the keyboard.
     pub(super) fn sync_text_boxes(&mut self, window: &Window, cx: &mut Context<Self>) {
         let (copy, preview, switch, route) = {
             let s = &SettingsStore::global(cx).read(cx).settings;

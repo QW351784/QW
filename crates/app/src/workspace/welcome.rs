@@ -1,6 +1,5 @@
 //! The welcome page: on the very first run it is the first tab, with what most people want
-//! already picked and listed as a summary, and one "Get started" that applies it all; the tab
-//! then turns into Home in place.
+//! already picked and listed as a summary, and one "Get started" that applies it all; the tab then turns into Home in place.
 //!
 //! The choices are the ones the setup guide used to ask for in four steps, now four sections
 //! that "Customize" unfolds on the same page (a summary cell unfolds them at its section):
@@ -19,8 +18,7 @@
 //! Every choice is a value Settings has. Only the look applies as it is picked; the preset, the
 //! folder handling and the pins wait for Get started, which writes them in one go through the
 //! same settings as Settings › Integration (the registry, the Start menu and the Startup folder
-//! follow those settings, `follow_settings.rs`). Below the button the page says what Get started
-//! will change.
+//! follow those settings, `follow_settings.rs`). Below the button the page says what Get started will change.
 //!
 //! The page opens by itself only on a first run (no settings file); someone who updates doesn't
 //! get it, What's new mentions it once instead. It opens again in a tab of its own from
@@ -89,8 +87,7 @@ enum Section {
 impl Section {
     const ALL: [Self; 4] = [Self::Source, Self::Look, Self::Connect, Self::Pins];
 
-    /// Its place among the page's blocks (the heading, the summary and the buttons come first),
-    /// for scrolling to it.
+    /// Its place among the page's blocks (the heading, the summary and the buttons come first), for scrolling to it.
     const fn block(self) -> usize {
         match self {
             Self::Source => 3,
@@ -171,8 +168,7 @@ fn mark_done(cx: &mut App) {
 }
 
 impl WelcomePage {
-    /// No preset is picked, on the first run too: Get started keeps Arke's settings as they are,
-    /// and someone used to another program picks it under Customize.
+    /// No preset is picked, on the first run too: Get started keeps Arke's settings as they are, and someone used to another program picks it under Customize.
     fn new(shell: Arc<dyn Shell>, places: Arc<[Place]>, cx: &mut Context<Self>) -> Self {
         Self::read_pins(shell, Arc::clone(&places), cx);
         Self {
@@ -191,8 +187,7 @@ impl WelcomePage {
         }
     }
 
-    /// Reads Quick access in the background, keeping the folders that aren't favorites yet, all
-    /// ticked.
+    /// Reads Quick access in the background, keeping the folders that aren't favorites yet, all ticked.
     fn read_pins(shell: Arc<dyn Shell>, places: Arc<[Place]>, cx: &mut Context<Self>) {
         let (tx, rx) = flume::bounded(1);
         crate::explorer::spawn_thread("welcome-pins", move || {
@@ -221,8 +216,7 @@ impl WelcomePage {
         .detach();
     }
 
-    /// The preset's settings Get started sets: all of them, but the tab position once it was
-    /// picked here.
+    /// The preset's settings Get started sets: all of them, but the tab position once it was picked here.
     fn preset_items(&self) -> Vec<Item> {
         let Some(source) = self.source else {
             return Vec::new();
@@ -282,8 +276,7 @@ impl WelcomePage {
         }
     }
 
-    /// Get started: writes the preset, the folder handling and the pins in one go, as the
-    /// switches in Settings would, and lets the workspace close the page.
+    /// Get started: writes the preset, the folder handling and the pins in one go, as the switches in Settings would, and lets the workspace close the page.
     fn start(&mut self, cx: &mut Context<Self>) {
         let items = self.preset_items();
         let connect = match current(cx) {
@@ -518,8 +511,7 @@ fn heading() -> AnyElement {
         .into_any_element()
 }
 
-/// Get started: a large accent button. `focus`: the page's first control, where the keyboard
-/// starts (the one at the top).
+/// Get started: a large accent button. `focus`: the page's first control, where the keyboard starts (the one at the top).
 fn start_button(
     id: &'static str,
     focus: Option<&FocusHandle>,
@@ -838,8 +830,7 @@ impl WelcomePage {
         ));
         let options = [TabLayout::Vertical, TabLayout::Horizontal];
         let labels = [t!("settings.tabs_side"), t!("settings.tabs_top")];
-        // Picked here, it applies at once like the rest of the look, and the preset's own tab
-        // position (File Explorer's tabs on top) gives way to it.
+        // Picked here, it applies at once like the rest of the look, and the preset's own tab position (File Explorer's tabs on top) gives way to it.
         let page = cx.weak_entity();
         let on_pick: Vec<OnPick> = options
             .iter()
@@ -1057,8 +1048,7 @@ fn summary_cell(
                 .text_size(theme::fs_12())
                 .text_color(theme::text_muted())
                 .line_clamp(2)
-                // Room for both lines: the text changes once Quick access is read, and the
-                // buttons under the cells would move just as they are clicked.
+                // Room for both lines: the text changes once Quick access is read, and the buttons under the cells would move just as they are clicked.
                 .when(section == Section::Pins, |d| {
                     d.min_h(theme::fs_12() * (2. * std::f32::consts::GOLDEN_RATIO))
                 })
@@ -1222,8 +1212,7 @@ fn connect_checks(connect: Connect, page: &WeakEntity<WelcomePage>) -> AnyElemen
     .into_any_element()
 }
 
-/// A folder handling choice: a small picture, its name and what it does, the whole row picked
-/// like a tile (accent border).
+/// A folder handling choice: a small picture, its name and what it does, the whole row picked like a tile (accent border).
 fn option_row(
     ix: usize,
     takeover: Takeover,
@@ -1405,8 +1394,7 @@ pub(super) struct WelcomeView {
     _events: Subscription,
 }
 
-/// Whether this process already decided about the first run's page (once, in the first window
-/// that has the settings loaded).
+/// Whether this process already decided about the first run's page (once, in the first window that has the settings loaded).
 struct WelcomeDecided;
 
 impl Global for WelcomeDecided {}
@@ -1503,8 +1491,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Esc, or Back in the sidebar: the page the active tab shows goes without changing anything
-    /// (but that it isn't offered again).
+    /// Esc, or Back in the sidebar: the page the active tab shows goes without changing anything (but that it isn't offered again).
     pub(super) fn close_welcome(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.welcome_open() {
             return;
@@ -1517,12 +1504,10 @@ impl Workspace {
     }
 
     /// Closes the page's tab if it was opened for it (the one it was opened from comes back),
-    /// else shows the folder under it; the keyboard goes back where it was if that is still
-    /// drawn (What's new's page), else to what the tab shows.
+    /// else shows the folder under it; the keyboard goes back where it was if that is still drawn (What's new's page), else to what the tab shows.
     fn leave_welcome(&mut self, page: WelcomeView, window: &mut Window, cx: &mut Context<Self>) {
         self.dismiss_page(&page.owner, window, cx);
-        // A control's own focus is gone once its tab was hidden: only a page's focus, which
-        // stays, is worth going back to.
+        // A control's own focus is gone once its tab was hidden: only a page's focus, which stays, is worth going back to.
         if let Some(back) = page.back
             && self.page_focus(cx).as_ref() == Some(&back)
         {
@@ -1530,8 +1515,7 @@ impl Workspace {
         }
     }
 
-    /// Called before paint: the page goes once its tab is gone or has gone to another folder,
-    /// which counts as leaving it.
+    /// Called before paint: the page goes once its tab is gone or has gone to another folder, which counts as leaving it.
     pub(super) fn welcome_follow_navigation(&mut self, cx: &mut Context<Self>) {
         if self
             .pages
@@ -1643,8 +1627,7 @@ impl Workspace {
     }
 
     /// After a first run's Get started: a note in the corner saying where the page is found
-    /// again, until its × is clicked. Read out as it appears; it doesn't take the keyboard. An
-    /// update's notice, which takes the same corner, goes first.
+    /// again, until its × is clicked. Read out as it appears; it doesn't take the keyboard. An update's notice, which takes the same corner, goes first.
     pub(super) fn render_welcome_tip(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         if !self.pages.welcome_tip || crate::update::UpdateState::has_news(cx) {
             return None;
@@ -1694,8 +1677,7 @@ impl Workspace {
     }
 }
 
-/// Whether What's new after an update offers the page: only the first time (it is recorded
-/// here), and not to someone who has been through it.
+/// Whether What's new after an update offers the page: only the first time (it is recorded here), and not to someone who has been through it.
 pub(super) fn offer_once(cx: &mut App) -> bool {
     let offer = current(cx).is_some_and(|s| !s.onboarding_done && !s.onboarding_offered);
     if offer {
@@ -1995,8 +1977,7 @@ fn density_preview(density: Density, (width, height): (f32, f32)) -> gpui::Div {
 
 fn material_preview(material: Material, (width, height): (f32, f32)) -> gpui::Div {
     let c = colors();
-    // The desktop behind the window, which Mica lets through blurred, Mica Alt with more of
-    // the accent, Solid not at all.
+    // The desktop behind the window, which Mica lets through blurred, Mica Alt with more of the accent, Solid not at all.
     let desktop = gpui::linear_gradient(
         135.,
         gpui::linear_color_stop(c.accent, 0.),

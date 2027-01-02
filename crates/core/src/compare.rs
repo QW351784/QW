@@ -1,6 +1,5 @@
 //! Folder comparison for dual pane: which items exist on one side only, and which are on both
-//! sides but differ in size or modified time. Pure: works on the listings the panes already have,
-//! never touches the file system.
+//! sides but differ in size or modified time. Pure: works on the listings the panes already have, never touches the file system.
 //!
 //! Names match case-insensitively, as Windows does. Folders on both sides count as equal (their
 //! contents are not walked); a folder on one side and a file of the same name on the other differ.
@@ -11,8 +10,7 @@ use std::time::{Duration, SystemTime};
 
 use crate::entry::Entry;
 
-/// Modified times closer than this count as the same: FAT and exFAT keep them in 2 second steps,
-/// so a copy on a USB stick would otherwise always look changed.
+/// Modified times closer than this count as the same: FAT and exFAT keep them in 2 second steps, so a copy on a USB stick would otherwise always look changed.
 pub const TIME_TOLERANCE: Duration = Duration::from_secs(2);
 
 /// How an item compares with its namesake in the other pane.
@@ -24,8 +22,7 @@ pub enum Mark {
     Newer,
     /// Both sides have it; this copy was modified earlier.
     Older,
-    /// Both sides have it with the same (or an unknown) time but a different size, or it is a
-    /// folder on one side and a file on the other.
+    /// Both sides have it with the same (or an unknown) time but a different size, or it is a folder on one side and a file on the other.
     Differs,
 }
 

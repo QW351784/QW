@@ -8,11 +8,9 @@
 //! 3. the same whole content, by SHA-256 of the whole file, for starts that were not the end.
 //!
 //! Empty files and files under the minimum size are left out. Anything that isn't a regular file
-//! (a link that replaced it, a folder) and anything that changed since the tree was made is
-//! skipped and counted, never an error for the whole search.
+//! (a link that replaced it, a folder) and anything that changed since the tree was made is skipped and counted, never an error for the whole search.
 //!
-//! Ported from RustyFiles `crates/rf-win/src/duplicates.rs`
-//! (<https://github.com/gelenmedya/rustyfiles>, MIT License, © RustyFiles contributors), rewritten
+//! Ported from RustyFiles `crates/rf-win/src/duplicates.rs` (<https://github.com/gelenmedya/rustyfiles>, MIT License, © RustyFiles contributors), rewritten
 //! on `std` + `sha2` for `arke-core`: no Win32 calls. Hard links are recognised by device/inode
 //! where the platform exposes them (Unix) and every path counts as its own file elsewhere.
 
@@ -89,11 +87,9 @@ impl Progress {
 pub struct Dup {
     /// Where the file is.
     pub path: PathBuf,
-    /// Last write time when it was read, in nanoseconds since the Unix epoch; a file that no
-    /// longer has it has changed since ([`unchanged`]).
+    /// Last write time when it was read, in nanoseconds since the Unix epoch; a file that no longer has it has changed since ([`unchanged`]).
     pub modified: u128,
-    /// Other names (hard links) of this very file found by the search; they are not copies and
-    /// free nothing when one name goes.
+    /// Other names (hard links) of this very file found by the search; they are not copies and free nothing when one name goes.
     pub links: Vec<PathBuf>,
 }
 
@@ -108,8 +104,7 @@ pub struct Group {
 
 impl Group {
     /// What removing all but one copy would free. A copy with other names (hard links) frees
-    /// nothing when one name goes, as the others keep its content: such a copy is the one kept,
-    /// and it is never counted.
+    /// nothing when one name goes, as the others keep its content: such a copy is the one kept, and it is never counted.
     pub fn wasted(&self) -> u64 {
         let plain = self.files.iter().filter(|d| d.links.is_empty()).count() as u64;
         let keep = u64::from(plain as usize == self.files.len());
@@ -153,8 +148,7 @@ pub fn default_ticks(outcome: &Outcome) -> Vec<Vec<bool>> {
 }
 
 /// What removing the ticked files would free: each ticked copy counts once its size, except in
-/// a group where everything is ticked, which leaves one copy (nothing to compare it to). Ticked
-/// hard links free nothing; they are not counted.
+/// a group where everything is ticked, which leaves one copy (nothing to compare it to). Ticked hard links free nothing; they are not counted.
 pub fn ticked_waste(outcome: &Outcome, ticks: &[Vec<bool>]) -> u64 {
     let mut sum = 0u64;
     for (g, t) in outcome.groups.iter().zip(ticks) {
@@ -236,8 +230,7 @@ fn group_sizes(items: impl Iterator<Item = (PathBuf, u64)>) -> Vec<Vec<(PathBuf,
     by.into_values().filter(|g| g.len() > 1).collect()
 }
 
-/// `group` split by `key`; keys that only one item has are dropped. Items keep their order
-/// within a key.
+/// `group` split by `key`; keys that only one item has are dropped. Items keep their order within a key.
 fn split_by<T, K: std::hash::Hash + Eq>(group: Vec<T>, key: impl Fn(&T) -> K) -> Vec<Vec<T>> {
     let mut at: HashMap<K, usize> = HashMap::default();
     let mut out: Vec<Vec<T>> = Vec::new();
@@ -291,8 +284,7 @@ struct Read1 {
     head: [u8; 32],
 }
 
-/// Hard links of one file made one entry: the first name met stays, the others become its
-/// `links`.
+/// Hard links of one file made one entry: the first name met stays, the others become its `links`.
 fn merge_links(group: Vec<Read1>) -> Vec<(Read1, Vec<PathBuf>)> {
     let mut out: Vec<(Read1, Vec<PathBuf>)> = Vec::with_capacity(group.len());
     let mut by_id: HashMap<FileId, usize> =
@@ -312,8 +304,7 @@ fn merge_links(group: Vec<Read1>) -> Vec<(Read1, Vec<PathBuf>)> {
     out
 }
 
-/// Groups by waste, biggest first; then by size and the first path, so that the order is the
-/// same every time.
+/// Groups by waste, biggest first; then by size and the first path, so that the order is the same every time.
 fn order(groups: &mut [Group]) {
     for g in groups.iter_mut() {
         g.files.sort_by(|a, b| a.path.cmp(&b.path));
@@ -333,8 +324,7 @@ pub fn unchanged(path: &Path, size: u64, modified: u128) -> bool {
         .is_ok_and(|m| m.file_type().is_file() && m.len() == size && modified_stamp(&m) == modified)
 }
 
-/// Hashes up to `limit` bytes of `f` from where it stands. `None`: cancelled, a read failed, or
-/// the file ended early (it changed).
+/// Hashes up to `limit` bytes of `f` from where it stands. `None`: cancelled, a read failed, or the file ended early (it changed).
 fn hash(f: &mut File, limit: u64, cancel: &AtomicBool, progress: &Progress) -> Option<[u8; 32]> {
     let mut h = Sha256::new();
     let mut buf = vec![0u8; BUF.min(limit as usize).max(1)];
@@ -355,8 +345,7 @@ fn hash(f: &mut File, limit: u64, cancel: &AtomicBool, progress: &Progress) -> O
     Some(h.finalize().into())
 }
 
-/// The first read of a candidate: rules out what changed or isn't a regular file any more, then
-/// who the file is and the hash of its start.
+/// The first read of a candidate: rules out what changed or isn't a regular file any more, then who the file is and the hash of its start.
 fn read_start(c: &Candidate, cancel: &AtomicBool, progress: &Progress) -> Option<Read1> {
     let meta = std::fs::symlink_metadata(&c.path).ok()?;
     if !meta.file_type().is_file() || meta.len() != c.size {
@@ -375,8 +364,7 @@ fn read_start(c: &Candidate, cancel: &AtomicBool, progress: &Progress) -> Option
     })
 }
 
-/// The whole-content hash of a file whose start was read. The file must still be the one read
-/// then.
+/// The whole-content hash of a file whose start was read. The file must still be the one read then.
 fn read_whole(r: &Read1, cancel: &AtomicBool, progress: &Progress) -> Option<[u8; 32]> {
     let mut f = File::open(&r.path).ok()?;
     if matches!((r.id, file_id(&f)), (Some(before), Some(now)) if before != now) {
@@ -443,8 +431,7 @@ pub fn find(
             ..Outcome::default()
         };
     }
-    // the same size and start, hard links of one file made one (a file whose start differs
-    // from the others' is out)
+    // the same size and start, hard links of one file made one (a file whose start differs from the others' is out)
     let mut pending: Vec<Vec<(Read1, Vec<PathBuf>)>> = Vec::new();
     for g in split_by(read, |r| (r.size, r.head)) {
         let g = merge_links(g);

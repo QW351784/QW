@@ -40,8 +40,7 @@ impl IndexService {
     }
 
     /// Everything below `dir` as [`crate::dirsize::usage`] would walk it (totals, categories,
-    /// space on disk for `cluster`-byte clusters, and the size of each folder directly inside),
-    /// answered from the index in one pass when it covers `dir` live, as
+    /// space on disk for `cluster`-byte clusters, and the size of each folder directly inside), answered from the index in one pass when it covers `dir` live, as
     /// [`Self::child_dir_sizes`] does. The folders it skips (build folders, exclusions) count
     /// with the totals it took from the listing it was built from, so a whole drive needs no
     /// walk of them; those changed since, and the folders the index has no contents for, are
@@ -49,8 +48,7 @@ impl IndexService {
     /// contents). Those walks are one parallel pass ([`crate::dirsize::usage_of_many`]), and
     /// `progress` is called with the running total (the index's part plus what is walked so far)
     /// while that goes on. A walk of a skipped folder that changed is kept for the next count,
-    /// until it changes again. `None`: not covered, inside one of those profiles, or cancelled;
-    /// walk instead. Background threads only.
+    /// until it changes again. `None`: not covered, inside one of those profiles, or cancelled; walk instead. Background threads only.
     pub fn usage_below(
         &self,
         dir: &Path,
@@ -151,8 +149,7 @@ impl IndexService {
     /// index knows of each, with the totals of its skipped folders that still hold, and what to
     /// walk. All of that is walked together in one pass (the walkers stay busy across folders):
     /// the folders the index has no contents for, each in its child's group, then the skipped
-    /// ones that changed since, each in a group of its own (also returned, with its child) so
-    /// its total can be kept.
+    /// ones that changed since, each in a group of its own (also returned, with its child) so its total can be kept.
     fn split_count(&self, children: &[crate::index::IndexedDirSize], cluster: u64) -> Split {
         let mut known: Vec<Usage> = Vec::with_capacity(children.len());
         let mut roots: Vec<(PathBuf, usize)> = Vec::new();
@@ -238,8 +235,7 @@ impl IndexService {
     /// index has no contents for (hidden system folders; build folders and exclusions unless
     /// counted from the listing and unchanged since, see [`Self::usage_below`]) are walked
     /// through `fs` and added, so totals match [`crate::dirsize::dir_size`]. `None`: not covered
-    /// (no journal, not caught up, folder not indexed) or cancelled; walk instead. Background
-    /// threads only.
+    /// (no journal, not caught up, folder not indexed) or cancelled; walk instead. Background threads only.
     pub fn child_dir_sizes(
         &self,
         dir: &Path,

@@ -1,5 +1,4 @@
-//! The user's terminal, and how to start it in a folder or running a program: each terminal
-//! takes these its own way.
+//! The user's terminal, and how to start it in a folder or running a program: each terminal takes these its own way.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -93,8 +92,7 @@ impl Terminal {
     }
 
     /// The command line that opens a terminal in `dir`, running `program` when there is one
-    /// (else the user's shell). Start it in `dir` too: terminals without a folder flag go by
-    /// that.
+    /// (else the user's shell). Start it in `dir` too: terminals without a folder flag go by that.
     pub fn command(&self, dir: &Path, program: &[OsString]) -> Vec<OsString> {
         let mut line = vec![self.program.clone().into_os_string()];
         if let Some(flag) = self.style.dir {

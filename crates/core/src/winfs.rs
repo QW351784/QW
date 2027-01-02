@@ -63,8 +63,7 @@ use crate::entry::{Entry, EntryKind};
 use crate::fs::{Change, ChangeCallback, ChangeEvent, SizeItem, WatchCallback, WatchEvent};
 
 /// Change buffer of one watch. The kernel keeps a buffer of this size for changes made while no
-/// read is pending; 64 KB (about 1,500 changes with short names, about 600 extended records) is
-/// the most a network share accepts.
+/// read is pending; 64 KB (about 1,500 changes with short names, about 600 extended records) is the most a network share accepts.
 const BUF_BYTES: usize = 64 * 1024;
 /// How long [`DirWatcher::close`] waits for the handle to be closed.
 const CLOSE_WAIT: Duration = Duration::from_secs(2);
@@ -110,8 +109,7 @@ pub(crate) fn allocated_size(path: &Path) -> Option<u64> {
     let mut high = 0u32;
     // SAFETY: wide is NUL-terminated; the out pointer is valid for the call.
     let low = unsafe { GetCompressedFileSizeW(PCWSTR(wide.as_ptr()), Some(&raw mut high)) };
-    // `u32::MAX` is also a valid low half; only the last error tells a failure.
-    // SAFETY: reads the calling thread's last error, right after the call above.
+    // `u32::MAX` is also a valid low half; only the last error tells a failure. SAFETY: reads the calling thread's last error, right after the call above.
     if low == u32::MAX && unsafe { GetLastError() } != NO_ERROR {
         return None;
     }
@@ -139,8 +137,7 @@ enum Records {
 }
 
 impl Records {
-    /// What a new watch of `root` asks for first: plain records where extended ones turned out
-    /// unusable on its volume before ([`plain_only`]).
+    /// What a new watch of `root` asks for first: plain records where extended ones turned out unusable on its volume before ([`plain_only`]).
     fn first(sink: &Sink, root: &Path) -> Self {
         if matches!(sink, Sink::Paths(_)) {
             return Self::Plain;
@@ -158,8 +155,7 @@ impl Records {
     /// reads came back: a file server that took them at first and then refuses them (#536) would
     /// otherwise stop the watch. A folder that is really gone fails the plain reads too.
     fn falls_back(self, code: u32) -> bool {
-        /// `ERROR_INVALID_FUNCTION`, `ERROR_NOT_SUPPORTED`, `ERROR_INVALID_PARAMETER`,
-        /// `ERROR_CALL_NOT_IMPLEMENTED`, `ERROR_INVALID_LEVEL`.
+        /// `ERROR_INVALID_FUNCTION`, `ERROR_NOT_SUPPORTED`, `ERROR_INVALID_PARAMETER`, `ERROR_CALL_NOT_IMPLEMENTED`, `ERROR_INVALID_LEVEL`.
         const UNSUPPORTED: [u32; 5] = [1, 50, 87, 120, 124];
         matches!(self, Self::Extended { .. }) && UNSUPPORTED.contains(&code)
     }
@@ -352,8 +348,7 @@ impl Port {
     /// Queues `command` and wakes the port's thread to take it.
     fn send(&self, command: Command) {
         if self.commands.send(command).is_ok() {
-            // Logged only: the command stays queued and is taken at the port's next wake-up.
-            // SAFETY: the port handle is alive while `self` is.
+            // Logged only: the command stays queued and is taken at the port's next wake-up. SAFETY: the port handle is alive while `self` is.
             let posted =
                 unsafe { PostQueuedCompletionStatus(*self.handle.0, 0, COMMAND_KEY, None) };
             if let Err(err) = posted {
@@ -419,8 +414,7 @@ impl Watches {
                     return;
                 };
                 if slot.pending {
-                    // Closed once the cancelled read comes back: until then the kernel may still
-                    // write to its buffer.
+                    // Closed once the cancelled read comes back: until then the kernel may still write to its buffer.
                     slot.cancel();
                 } else if let Some(slot) = self.0.remove(&key) {
                     slot.finish();
@@ -483,8 +477,7 @@ struct Slot {
     done: flume::Sender<()>,
 }
 
-// SAFETY: the OVERLAPPED's handle and pointers are only touched by the port's thread once the
-// slot is handed to it; before that it is just moved there.
+// SAFETY: the OVERLAPPED's handle and pointers are only touched by the port's thread once the slot is handed to it; before that it is just moved there.
 unsafe impl Send for Slot {}
 
 impl Slot {
@@ -524,8 +517,7 @@ impl Slot {
                 )
             },
             Records::Extended { .. } => match read_changes_ex() {
-                // SAFETY: as above; the arguments are those of ReadDirectoryChangesW plus the
-                // information class.
+                // SAFETY: as above; the arguments are those of ReadDirectoryChangesW plus the information class.
                 Some(read) => unsafe {
                     let ok = read(
                         *self.dir.0,
@@ -557,8 +549,7 @@ impl Slot {
     /// Cancels the pending read; the slot closes when it comes back.
     fn cancel(&mut self) {
         self.stopping = true;
-        // Ignored: it fails when the read has already completed, and that completion closes the
-        // slot all the same (`stopping`).
+        // Ignored: it fails when the read has already completed, and that completion closes the slot all the same (`stopping`).
         // SAFETY: `overlapped` is the pending request on `dir`.
         let _ = unsafe { CancelIoEx(*self.dir.0, Some(&raw const *self.overlapped)) };
     }
@@ -571,12 +562,10 @@ impl Slot {
     }
 
     /// The pending read came back: hands on what it brought and issues the next one. Returns
-    /// whether watching goes on (not once the folder is gone, the drive removed, or the read
-    /// cancelled).
+    /// whether watching goes on (not once the folder is gone, the drive removed, or the read cancelled).
     fn completed(&mut self, port: &Handle) -> bool {
         let mut bytes = 0u32;
-        // SAFETY: the read completed (it was dequeued from the port), so this only reads its
-        // status from `overlapped`.
+        // SAFETY: the read completed (it was dequeued from the port), so this only reads its status from `overlapped`.
         let result = unsafe {
             GetOverlappedResult(
                 *self.dir.0,
@@ -649,8 +638,7 @@ impl Slot {
     /// if one came back readable; `refused` the error if the file system refused them now rather
     /// than answering in another layout): plain records from now on, on a new handle (the kernel
     /// may keep queuing the old one's changes in the extended layout, and plain records are read
-    /// without such checks), and for the later watches of this volume. Logged, once per watch,
-    /// so a reporter's log shows it.
+    /// without such checks), and for the later watches of this volume. Logged, once per watch, so a reporter's log shows it.
     fn switch_to_plain(
         &mut self,
         port: &Handle,
@@ -670,8 +658,7 @@ impl Slot {
         let volume = volume_of(&self.root);
         plain_only().lock().insert(volume);
         let dir = open_dir(&self.root)?;
-        // SAFETY: both handles are alive; reads on `dir` complete to the port under this watch's
-        // key, as those on the old handle did.
+        // SAFETY: both handles are alive; reads on `dir` complete to the port under this watch's key, as those on the old handle did.
         unsafe { CreateIoCompletionPort(*dir.0, Some(*port.0), self.key, 0) }?;
         // No read is pending on the old handle (this one just came back): closing it is safe.
         self.dir = dir;
@@ -864,31 +851,26 @@ impl ExtendedRecord {
     }
 }
 
-/// Converts a FILETIME (100 ns intervals since 1601) the way std does, so the result compares
-/// equal to `Metadata::modified()` of the same entry.
+/// Converts a FILETIME (100 ns intervals since 1601) the way std does, so the result compares equal to `Metadata::modified()` of the same entry.
 fn filetime(low: u32, high: u32) -> Option<SystemTime> {
     crate::time::system_time_from_filetime((u64::from(high) << 32) | u64::from(low))
 }
 
-/// Owned `FindFirstFileExW` handle. Not an `Owned<HANDLE>`: that would close it with
-/// `CloseHandle`, and a find handle needs `FindClose`.
+/// Owned `FindFirstFileExW` handle. Not an `Owned<HANDLE>`: that would close it with `CloseHandle`, and a find handle needs `FindClose`.
 struct Find(HANDLE);
 
 impl Drop for Find {
     fn drop(&mut self) {
-        // Ignored: nothing to do if closing fails.
-        // SAFETY: owned find handle, closed once.
+        // Ignored: nothing to do if closing fails. SAFETY: owned find handle, closed once.
         let _ = unsafe { FindClose(self.0) };
     }
 }
 
-/// Longest `dir\*` pattern (in UTF-16 units) passed to `FindFirstFileExW` as is; longer ones
-/// need the `\\?\` form, which std builds (see [`read_dir`]).
+/// Longest `dir\*` pattern (in UTF-16 units) passed to `FindFirstFileExW` as is; longer ones need the `\\?\` form, which std builds (see [`read_dir`]).
 const FIND_PATTERN_MAX: usize = 247;
 
 /// Lists `dir`, the same entries as `std::fs::read_dir`: by its handle where that works
-/// ([`by_handle`]), else with [`find_dir`]. `None` for paths too long for a plain pattern: std
-/// lists those.
+/// ([`by_handle`]), else with [`find_dir`]. `None` for paths too long for a plain pattern: std lists those.
 pub(crate) fn read_dir(dir: &Path) -> Option<io::Result<crate::fs::DirIter>> {
     // std refuses a path with a NUL in it; passed on, Windows would read it only up to the NUL.
     if dir.as_os_str().encode_wide().any(|c| c == 0) {
@@ -915,8 +897,7 @@ pub(crate) fn read_dir(dir: &Path) -> Option<io::Result<crate::fs::DirIter>> {
 
 /// Lists what `pattern` (`dir\*`, NUL-terminated) names with `FindFirstFileExW`, asking for large
 /// fetches (std asks for small ones). On a network share each fetch is a round trip to the
-/// server, so a folder of a few hundred files comes back in one instead of a dozen. `None` where
-/// `volume` doesn't take them: std lists it, from then on.
+/// server, so a folder of a few hundred files comes back in one instead of a dozen. `None` where `volume` doesn't take them: std lists it, from then on.
 fn find_dir(pattern: &[u16], volume: String) -> Option<io::Result<crate::fs::DirIter>> {
     let mut data = WIN32_FIND_DATAW::default();
     // SAFETY: `pattern` is NUL-terminated; `data` is a WIN32_FIND_DATAW as FindExInfoBasic wants.
@@ -938,8 +919,7 @@ fn find_dir(pattern: &[u16], volume: String) -> Option<io::Result<crate::fs::Dir
             text: Vec::new(),
         }))),
         Err(err) => match find_failure(win32_code(&err)) {
-            // Nothing matched, as for the root of an empty drive (which has no `.`): std lists
-            // that as empty too.
+            // Nothing matched, as for the root of an empty drive (which has no `.`): std lists that as empty too.
             FindFailure::Empty => Some(Ok(Box::new(std::iter::empty()))),
             FindFailure::Error => Some(Err(err.into())),
             FindFailure::Unsupported => {
@@ -959,19 +939,16 @@ fn find_dir(pattern: &[u16], volume: String) -> Option<io::Result<crate::fs::Dir
 enum FindFailure {
     /// Nothing matched: an empty listing.
     Empty,
-    /// The folder can't be listed (missing, access denied, the network is down): std would fail
-    /// the same way, and trying again only waits on the network twice.
+    /// The folder can't be listed (missing, access denied, the network is down): std would fail the same way, and trying again only waits on the network twice.
     Error,
-    /// The file system or redirector rejects the large-fetch or basic-info flags: list it (and
-    /// the rest of that volume) the way std does.
+    /// The file system or redirector rejects the large-fetch or basic-info flags: list it (and the rest of that volume) the way std does.
     Unsupported,
     /// Anything else: let std try.
     Other,
 }
 
 fn find_failure(code: u32) -> FindFailure {
-    /// `ERROR_INVALID_FUNCTION`, `ERROR_NOT_SUPPORTED`, `ERROR_INVALID_PARAMETER`,
-    /// `ERROR_INVALID_LEVEL`.
+    /// `ERROR_INVALID_FUNCTION`, `ERROR_NOT_SUPPORTED`, `ERROR_INVALID_PARAMETER`, `ERROR_INVALID_LEVEL`.
     const UNSUPPORTED: [u32; 4] = [1, 50, 87, 124];
     /// Path not found, access denied, a file not a folder, and network failures: bad network
     /// path, unexpected network error, name deleted, bad network name, semaphore timeout,
@@ -995,8 +972,7 @@ const fn win32_code(err: &windows::core::Error) -> u32 {
     }
 }
 
-/// Volumes (`x:` or `\\server\share`, lowercase) whose listings go through std: they rejected
-/// a large fetch.
+/// Volumes (`x:` or `\\server\share`, lowercase) whose listings go through std: they rejected a large fetch.
 fn no_large_fetch() -> &'static parking_lot::Mutex<crate::fast::Set<String>> {
     static VOLUMES: std::sync::OnceLock<parking_lot::Mutex<crate::fast::Set<String>>> =
         std::sync::OnceLock::new();
@@ -1010,8 +986,7 @@ fn volume_of(path: &Path) -> String {
         .map_or_default(|c| c.as_os_str().to_string_lossy().to_lowercase())
 }
 
-/// Whether `path` is on a file server: `\\server\share\…` or a mapped drive. Reads the drive
-/// type Windows records, no network access.
+/// Whether `path` is on a file server: `\\server\share\…` or a mapped drive. Reads the drive type Windows records, no network access.
 pub(crate) fn is_network(path: &Path) -> bool {
     /// `GetDriveTypeW`: a network drive.
     const DRIVE_REMOTE: u32 = 4;
@@ -1088,8 +1063,7 @@ struct Listed<'a> {
 
 impl Listed<'_> {
     /// The entry `std::fs::DirEntry` would give for the item; `None` for `.` and `..`. `text` is
-    /// room to convert the name in, for the caller to keep from item to item: with it an item
-    /// costs no allocation but its own names.
+    /// room to convert the name in, for the caller to keep from item to item: with it an item costs no allocation but its own names.
     fn entry(&self, text: &mut Vec<u8>) -> Option<Entry> {
         /// `.`
         const DOT: u16 = 0x2E;
@@ -1128,8 +1102,7 @@ impl Listed<'_> {
     }
 }
 
-/// `name` as `OsString::from_wide(name).to_string_lossy()` has it (U+FFFD for each unpaired
-/// surrogate), converted in `text`, which is overwritten.
+/// `name` as `OsString::from_wide(name).to_string_lossy()` has it (U+FFFD for each unpaired surrogate), converted in `text`, which is overwritten.
 fn text_of<'a>(name: &[u16], text: &'a mut Vec<u8>) -> &'a str {
     text.clear();
     if name.iter().fold(0u16, |seen, &unit| seen | unit) < 0x80 {
@@ -1144,8 +1117,7 @@ fn text_of<'a>(name: &[u16], text: &'a mut Vec<u8>) -> &'a str {
     std::str::from_utf8(text).unwrap_or_default()
 }
 
-/// The name the item at `path` is listed under in its folder (see
-/// [`crate::fs::Fs::listed_name`]). `None` when it can't be found this way: gone, a drive root,
+/// The name the item at `path` is listed under in its folder (see [`crate::fs::Fs::listed_name`]). `None` when it can't be found this way: gone, a drive root,
 /// a path too long for a plain one, or a name with wildcard characters.
 pub(crate) fn listed_name(path: &Path) -> Option<OsString> {
     let name = path.file_name()?;
@@ -1160,8 +1132,7 @@ pub(crate) fn listed_name(path: &Path) -> Option<OsString> {
         return None;
     }
     let mut data = WIN32_FIND_DATAW::default();
-    // SAFETY: `wide_path` is NUL-terminated; `data` is a WIN32_FIND_DATAW as FindExInfoBasic
-    // wants.
+    // SAFETY: `wide_path` is NUL-terminated; `data` is a WIN32_FIND_DATAW as FindExInfoBasic wants.
     let find = unsafe {
         FindFirstFileExW(
             PCWSTR(wide_path.as_ptr()),
@@ -1266,8 +1237,7 @@ mod tests {
     }
 
     /// The large-fetch listing gives exactly what std's listing does: names, kinds (a junction is
-    /// a link to a folder), sizes, times and attributes; an empty folder is empty and a missing one
-    /// is an error.
+    /// a link to a folder), sizes, times and attributes; an empty folder is empty and a missing one is an error.
     #[test]
     fn listing_matches_std() {
         let tmp_dir = tempfile::tempdir().unwrap();
@@ -1377,8 +1347,7 @@ mod tests {
     }
 
     /// Names that are easy to get wrong come out as std lists them, in the same order: emoji,
-    /// unpaired surrogates (not valid Unicode, valid on NTFS), 255 characters, capitals outside
-    /// ASCII, hidden and system files, a junction and a symlink.
+    /// unpaired surrogates (not valid Unicode, valid on NTFS), 255 characters, capitals outside ASCII, hidden and system files, a junction and a symlink.
     #[test]
     fn awkward_names_are_listed_as_std_lists_them() {
         use windows::Win32::Storage::FileSystem::{
@@ -1466,8 +1435,7 @@ mod tests {
     }
 
     /// A folder that takes many reads is listed whole and in order, and nothing of it stays open:
-    /// neither once the list has ended, nor when it is given up halfway. (An open folder keeps
-    /// Windows from moving the one it is in.)
+    /// neither once the list has ended, nor when it is given up halfway. (An open folder keeps Windows from moving the one it is in.)
     #[test]
     fn a_big_folder_is_listed_whole_and_closed_again() {
         const ITEMS: usize = 1500;
@@ -1517,12 +1485,10 @@ mod tests {
         assert_eq!(seen.len(), count, "no item twice");
     }
 
-    /// What listing a folder costs against std, and that both say the same of it: the folder
-    /// `ARKE_LIST_DIR` names (`cargo nextest run --release --workspace -E
+    /// What listing a folder costs against std, and that both say the same of it: the folder `ARKE_LIST_DIR` names (`cargo nextest run --release --workspace -E
     /// "test(folder_listing_speed)" --run-ignored all --no-capture`). Also worth running on a
     /// OneDrive folder, an exFAT disk and a subst drive. This crate's tests count every
-    /// allocation, which costs the threads that help with a big folder the most: for real numbers
-    /// take `arke --bench list`.
+    /// allocation, which costs the threads that help with a big folder the most: for real numbers take `arke --bench list`.
     #[test]
     #[ignore = "benchmark: lists the folder in ARKE_LIST_DIR"]
     #[expect(
@@ -1571,8 +1537,7 @@ mod tests {
             .unwrap()
     }
 
-    /// A path with a NUL in it is refused, as std refuses it, instead of listing what comes
-    /// before the NUL.
+    /// A path with a NUL in it is refused, as std refuses it, instead of listing what comes before the NUL.
     #[test]
     fn a_path_with_a_nul_is_refused() {
         let dir = std::env::temp_dir();
@@ -1582,8 +1547,7 @@ mod tests {
         assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
     }
 
-    /// Errors that std would hit too are returned; a redirector rejecting the large-fetch flags
-    /// sends that volume's listings through std from then on.
+    /// Errors that std would hit too are returned; a redirector rejecting the large-fetch flags sends that volume's listings through std from then on.
     #[test]
     fn unsupported_large_fetches_fall_back_to_std() {
         assert_eq!(find_failure(2), FindFailure::Empty);
@@ -1638,8 +1602,7 @@ mod tests {
     const CREATED: u64 = 134_088_552_000_000_000;
     const MODIFIED: u64 = CREATED + 36_000_000_000;
 
-    /// One `FILE_NOTIFY_EXTENDED_INFORMATION` record as the kernel lays it out, padded to 8 bytes;
-    /// `last` ends the buffer (NextEntryOffset 0).
+    /// One `FILE_NOTIFY_EXTENDED_INFORMATION` record as the kernel lays it out, padded to 8 bytes; `last` ends the buffer (NextEntryOffset 0).
     fn record(
         action: u32,
         name: &str,
@@ -1689,8 +1652,7 @@ mod tests {
     }
 
     /// Extended records become changes: a new file with its size, times and attributes, a
-    /// deleted file, a renamed one (old name gone, new name there), a junction (a link to a
-    /// folder), and names that still have to be looked up.
+    /// deleted file, a renamed one (old name gone, new name there), a junction (a link to a folder), and names that still have to be looked up.
     #[test]
     fn parses_extended_records() {
         const ARCHIVE: u32 = 0x20;
@@ -1794,8 +1756,7 @@ mod tests {
     }
 
     /// Watches that want described changes ask for extended records first, and read plain ones
-    /// when that fails as unsupported, also after extended reads came back (#536); nothing else
-    /// falls back.
+    /// when that fails as unsupported, also after extended reads came back (#536); nothing else falls back.
     #[test]
     fn extended_records_fall_back_only_when_unsupported() {
         let paths = Sink::Paths(Arc::new(Box::new(|_| {}) as WatchCallback));
@@ -1828,8 +1789,7 @@ mod tests {
 
     /// A file server that takes the request for extended records and answers in another layout
     /// (#536): the watch relists once and reads plain records from then on (not a relist after
-    /// every change), the same when it took readable ones before, and later watches of the
-    /// volume start with plain records.
+    /// every change), the same when it took readable ones before, and later watches of the volume start with plain records.
     #[test]
     fn unreadable_extended_records_switch_the_watch_to_plain_ones() {
         let root = Path::new(r"\\nas-536\share\docs");
@@ -1927,8 +1887,7 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// A folder deeper than 260 characters is watched too, and its changes keep the plain path
-    /// the folder was opened with (#645).
+    /// A folder deeper than 260 characters is watched too, and its changes keep the plain path the folder was opened with (#645).
     #[test]
     fn a_folder_past_260_characters_is_watched() {
         let base = std::env::temp_dir().join(format!("arke-winfs-long-{}", std::process::id()));

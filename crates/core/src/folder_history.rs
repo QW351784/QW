@@ -12,8 +12,7 @@ use std::path::{Path, PathBuf};
 
 /// How many folders are kept (the least recently visited go first).
 pub const KEEP: usize = 500;
-/// A folder left within this time for one inside it was only on the way there: recent lists skip
-/// it.
+/// A folder left within this time for one inside it was only on the way there: recent lists skip it.
 pub const PASSING_MS: i64 = 5000;
 
 /// One remembered folder visit.
@@ -49,8 +48,7 @@ fn key_is_under(k: &str, parent: &str) -> bool {
 }
 
 /// A quick-search score for `text` matching `q`, any case: contiguous matches score higher than
-/// a scattered subsequence, with a small bonus for word starts. `None` when `q` is not a
-/// subsequence of `text` at all.
+/// a scattered subsequence, with a small bonus for word starts. `None` when `q` is not a subsequence of `text` at all.
 fn fuzzy_score(text: &str, q: &str) -> Option<i32> {
     let text_l = text.to_lowercase();
     let q = q.to_lowercase();
@@ -130,8 +128,7 @@ pub fn leave_out(list: &mut Vec<String>, dir: &Path) {
     }
 }
 
-/// Both lists in one: a folder in both keeps its latest visit and its larger count; most recent
-/// first, at most [`KEEP`].
+/// Both lists in one: a folder in both keeps its latest visit and its larger count; most recent first, at most [`KEEP`].
 #[must_use]
 pub fn merge(a: Vec<Visit>, b: Vec<Visit>) -> Vec<Visit> {
     let mut out: Vec<Visit> = Vec::with_capacity(a.len().max(b.len()));
@@ -153,8 +150,7 @@ pub fn merge(a: Vec<Visit>, b: Vec<Visit>) -> Vec<Visit> {
     out
 }
 
-/// The `n` folders visited last: no drive, none of `pins`, and none that was only on the way to
-/// one inside it.
+/// The `n` folders visited last: no drive, none of `pins`, and none that was only on the way to one inside it.
 #[must_use]
 pub fn latest(visits: &[Visit], n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
     let pins: Vec<String> = pins.iter().map(|p| key(p)).collect();
@@ -176,8 +172,7 @@ pub fn latest(visits: &[Visit], n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
 }
 
 /// `latest` as the sidebar shows it: a folder that is listed already keeps its row, so that rows
-/// do not move under the pointer. One visited since goes first; an older one that gets the place
-/// of a removed one goes last.
+/// do not move under the pointer. One visited since goes first; an older one that gets the place of a removed one goes last.
 #[must_use]
 pub fn in_place(shown: &[PathBuf], mut latest: Vec<PathBuf>) -> Vec<PathBuf> {
     let mut rank: crate::fast::Map<&Path, usize> =
@@ -222,8 +217,7 @@ pub fn rank<'a>(visits: &'a [Visit], q: &str) -> Vec<(i32, &'a Visit)> {
     v.into_iter().map(|(m, _, i)| (m, &visits[i])).collect()
 }
 
-/// In-memory folder history with exclusion and forget tracking. The app loads/saves the visit
-/// list around this model.
+/// In-memory folder history with exclusion and forget tracking. The app loads/saves the visit list around this model.
 #[derive(Debug, Default)]
 pub struct FolderHistory {
     /// Most recently visited first.
@@ -297,8 +291,7 @@ impl FolderHistory {
         });
     }
 
-    /// Takes the new list of left-out folders and drops what it covers; true when the list
-    /// changed.
+    /// Takes the new list of left-out folders and drops what it covers; true when the list changed.
     pub fn set_excluded(&mut self, excluded: &[String]) -> bool {
         if self.excluded == excluded {
             return false;
@@ -315,8 +308,7 @@ impl FolderHistory {
         self.forgotten.push((k, now_ms));
     }
 
-    /// The sidebar's recent folders: the `n` visited last that are not in `pins`, keeping rows
-    /// of folders already listed in place.
+    /// The sidebar's recent folders: the `n` visited last that are not in `pins`, keeping rows of folders already listed in place.
     pub fn listed(&mut self, n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
         self.listed = in_place(&self.listed, latest(&self.visits, n, pins));
         self.listed.clone()

@@ -252,8 +252,7 @@ fn recent_commands_come_first_and_a_typed_greater_than_switches(cx: &mut TestApp
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
 
-    // Ctrl+T is the folder box; ">" in it turns it into the command box, and deleting the ">"
-    // turns it back.
+    // Ctrl+T is the folder box; ">" in it turns it into the command box, and deleting the ">" turns it back.
     cx.simulate_keystrokes("ctrl-t");
     cx.run_until_parked();
     assert!(!palette(&ws, cx).update(cx, |p, _| p.is_commands()));
@@ -560,8 +559,7 @@ fn backspace_is_recorded_as_a_key(cx: &mut TestAppContext) {
     });
 }
 
-/// The rows of the shortcuts list as a screen reader meets them: the node and name of each item
-/// of the list, in order; `None` when the page has no such list.
+/// The rows of the shortcuts list as a screen reader meets them: the node and name of each item of the list, in order; `None` when the page has no such list.
 fn shortcut_items(cx: &mut VisualTestContext) -> Option<Vec<(accesskit::NodeId, String)>> {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -650,8 +648,7 @@ fn arrows_move_between_the_rows_and_enter_records(cx: &mut TestAppContext) {
 }
 
 /// #881: the commands are one Tab stop: Tab goes from the search box to one row, then to that
-/// row's own buttons and out of the list, never through the other rows. Home, End, Page Down and
-/// Space work in it, and Delete takes the row's keys away.
+/// row's own buttons and out of the list, never through the other rows. Home, End, Page Down and Space work in it, and Delete takes the row's keys away.
 #[gpui::test]
 fn the_shortcuts_list_is_one_tab_stop_and_has_its_keys(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
@@ -1016,8 +1013,7 @@ fn open_in_terminal_and_duplicate_tab_are_commands_without_a_key(cx: &mut TestAp
 }
 
 /// #880: "Show or hide file name extensions" is a command with no key by default, in the palette
-/// and in Settings > Keyboard shortcuts; running it flips the setting the view options' switch
-/// flips.
+/// and in Settings > Keyboard shortcuts; running it flips the setting the view options' switch flips.
 #[gpui::test]
 fn the_extensions_command_toggles_the_setting_and_is_listed(cx: &mut TestAppContext) {
     let (ws, cx) = start(cx);

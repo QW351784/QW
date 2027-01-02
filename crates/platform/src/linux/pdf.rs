@@ -1,11 +1,9 @@
 //! PDF pages for the preview pane, rendered by poppler's command line tools when they are
 //! installed (`pdfinfo` and `pdftoppm`, in poppler-utils): each in a process of its own, ended
-//! past a time limit, so a damaged file can't stall or crash Arke. Without them there are no pages
-//! and the pane shows what it shows for a PDF it can't read.
+//! past a time limit, so a damaged file can't stall or crash Arke. Without them there are no pages and the pane shows what it shows for a PDF it can't read.
 //!
 //! And PDFs' thumbnails: the desktop's thumbnailer's (`thumbnailer.rs`, shared with the file
-//! manager through the thumbnail cache), else, with none installed for PDFs, the first page
-//! rendered here.
+//! manager through the thumbnail cache), else, with none installed for PDFs, the first page rendered here.
 
 use std::path::Path;
 use std::process::Command;
@@ -19,8 +17,7 @@ use crate::types::PdfRender;
 /// Largest side rendered, whatever the caller asks for, as on Windows.
 const MAX_SIDE: u32 = 4096;
 
-/// Pixel size that fits a `page_w` × `page_h` page (any unit) inside `max`, keeping its aspect
-/// ratio. Never 0, never past [`MAX_SIDE`].
+/// Pixel size that fits a `page_w` × `page_h` page (any unit) inside `max`, keeping its aspect ratio. Never 0, never past [`MAX_SIDE`].
 fn fit_page(page_w: f32, page_h: f32, max: (u32, u32)) -> (u32, u32) {
     let (mw, mh) = (
         max.0.clamp(1, MAX_SIDE) as f32,
@@ -41,8 +38,7 @@ struct Info {
     size: Option<(f32, f32)>,
 }
 
-/// `pdfinfo`'s output read: `Pages:`, then `Page size:` and `Page rot:`, or with a page range
-/// `Page    3 size:` and `Page    3 rot:` (the first page's only).
+/// `pdfinfo`'s output read: `Pages:`, then `Page size:` and `Page rot:`, or with a page range `Page    3 size:` and `Page    3 rot:` (the first page's only).
 fn parse_info(text: &str) -> Info {
     let mut info = Info::default();
     let mut turned = 0_i32;
@@ -76,8 +72,7 @@ fn parse_info(text: &str) -> Info {
 }
 
 /// What `pdfinfo` tells of the document at `path` and of its page `page` (0-based; the first
-/// without one). `None` when it can't read it (damaged, protected by a password, a page past
-/// the end) or isn't installed.
+/// without one). `None` when it can't read it (damaged, protected by a password, a page past the end) or isn't installed.
 fn read_info(path: &Path, page: Option<u32>) -> Option<Info> {
     let mut command = Command::new("pdfinfo");
     if let Some(page) = page {
@@ -112,8 +107,7 @@ pub fn render_page(path: &Path, page: u32, max: (u32, u32)) -> Result<PdfRender,
     if !path.is_absolute() || !can_render() {
         return Err(PlatformError::Unsupported);
     }
-    // A page past the end makes `pdfinfo` fail: then the whole document is read, with the first
-    // page's size.
+    // A page past the end makes `pdfinfo` fail: then the whole document is read, with the first page's size.
     let asked = read_info(path, Some(page));
     let of_page = asked.is_some();
     let mut info = asked
@@ -181,8 +175,7 @@ pub fn render_page(path: &Path, page: u32, max: (u32, u32)) -> Result<PdfRender,
 
 /// The thumbnail of the PDF at `path`, fitted within `max_side`: the desktop's thumbnailer's for
 /// PDFs (Evince's, Papers'...), from the shared cache or made and kept there; with none
-/// installed, its first page rendered by poppler's tools. `None` when neither makes one (an
-/// encrypted or damaged file). Background threads only.
+/// installed, its first page rendered by poppler's tools. `None` when neither makes one (an encrypted or damaged file). Background threads only.
 pub fn thumbnail(path: &Path, max_side: u32) -> Option<Thumbnail> {
     match thumbnailer::thumbnail(path, max_side) {
         Outcome::Picture(picture) => Some(picture),

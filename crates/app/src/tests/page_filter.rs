@@ -1,6 +1,5 @@
 //! GPUI tests: the search box as one interface pages plug into (`page_filter.rs`): the Recycle
-//! Bin's filter and Home's search (#559), a page of the tests' own, and what the tab and the path
-//! bar say while search results show (#562).
+//! Bin's filter and Home's search (#559), a page of the tests' own, and what the tab and the path bar say while search results show (#562).
 
 use super::recycle_bin::{bin_count, bin_focused, bin_rows, bin_selected, bin_status, read_bin};
 use super::screen::Screen;
@@ -19,8 +18,7 @@ fn recycled(name: &str, from: &str, secs: u64) -> crate::shell::RecycledItem {
     }
 }
 
-/// What a screen reader names the field with the keyboard: a search box is named by its
-/// placeholder.
+/// What a screen reader names the field with the keyboard: a search box is named by its placeholder.
 fn focused_box(cx: &mut VisualTestContext) -> String {
     let screen = Screen::read(cx);
     let focused = screen.focused().expect("something has the keyboard");
@@ -38,8 +36,7 @@ fn one_selected() -> String {
     .into_owned()
 }
 
-/// A page's search box, named by its placeholder `name`, has the keyboard: a screen reader reads
-/// it as the focused text box.
+/// A page's search box, named by its placeholder `name`, has the keyboard: a screen reader reads it as the focused text box.
 fn in_page_box(cx: &mut VisualTestContext, name: &str) -> bool {
     screen::connect(cx);
     screen::Screen::read(cx)
@@ -89,8 +86,7 @@ fn ctrl_f_on_the_recycle_bin_filters_it_by_name_and_location(cx: &mut TestAppCon
     // By name, fuzzily as in a folder.
     cx.simulate_input("rpt");
     assert_eq!(shown(cx), ["report.docx"]);
-    // By original location: the words typed, so "res" isn't found in C:\Users\me\Documents
-    // (r…e…s).
+    // By original location: the words typed, so "res" isn't found in C:\Users\me\Documents (r…e…s).
     cx.simulate_keystrokes("ctrl-a");
     cx.simulate_input("res");
     assert_eq!(shown(cx), ["photo.jpg"]);
@@ -98,8 +94,7 @@ fn ctrl_f_on_the_recycle_bin_filters_it_by_name_and_location(cx: &mut TestAppCon
     cx.simulate_input("work");
     assert_eq!(shown(cx), ["notes.txt"]);
 
-    // Down: the list, with the first match picked; Ctrl+A there picks only what shows.
-    // The status counts every item selected, shown or not.
+    // Down: the list, with the first match picked; Ctrl+A there picks only what shows. The status counts every item selected, shown or not.
     cx.simulate_keystrokes("down");
     cx.run_until_parked();
     assert!(bin_focused(cx));
@@ -128,8 +123,7 @@ fn ctrl_f_on_the_recycle_bin_filters_it_by_name_and_location(cx: &mut TestAppCon
     assert_eq!(shown(cx), all);
     assert!(bin_focused(cx));
 
-    // A selection the filter hides is dropped, so Delete can't reach an item that isn't shown:
-    // the status counts only the one shown.
+    // A selection the filter hides is dropped, so Delete can't reach an item that isn't shown: the status counts only the one shown.
     cx.simulate_keystrokes("ctrl-a");
     assert_eq!(bin_selected(cx), all);
     cx.simulate_keystrokes("ctrl-f");
@@ -138,8 +132,7 @@ fn ctrl_f_on_the_recycle_bin_filters_it_by_name_and_location(cx: &mut TestAppCon
     assert_eq!(bin_status(cx), one_selected());
 }
 
-/// A bin longer than a folder filters at once matches in the background, as a folder does, and
-/// gets the same rows.
+/// A bin longer than a folder filters at once matches in the background, as a folder does, and gets the same rows.
 #[gpui::test]
 fn a_long_recycle_bin_filters_in_the_background(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -221,8 +214,7 @@ fn ctrl_f_on_home_searches_this_pc(cx: &mut TestAppContext) {
     }
 }
 
-/// Pages without a box of their own are as before: Settings keeps its own search, and the
-/// folder's box is the folder's.
+/// Pages without a box of their own are as before: Settings keeps its own search, and the folder's box is the folder's.
 #[gpui::test]
 fn ctrl_f_elsewhere_is_unchanged(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -260,8 +252,7 @@ fn ctrl_f_elsewhere_is_unchanged(cx: &mut TestAppContext) {
 }
 
 /// #562: while search results show in a tab, the tab, the window title and the path bar say so
-/// ("Search results in …", as File Explorer does), and the folder's name comes back once the
-/// search ends. A filter of the folder itself is still the folder.
+/// ("Search results in …", as File Explorer does), and the folder's name comes back once the search ends. A filter of the folder itself is still the folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn search_results_name_the_search_in_the_tab_and_path_bar(cx: &mut TestAppContext) {

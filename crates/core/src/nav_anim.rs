@@ -1,7 +1,6 @@
 //! WinUI-style content transition curves and navigation classification for folder views.
 //!
-//! Models Windows 11 WinUI 3 navigation motion (`cubic-bezier(0.1, 0.9, 0.2, 1.0)` fast-out
-//! slow-in decelerate):
+//! Models Windows 11 WinUI 3 navigation motion (`cubic-bezier(0.1, 0.9, 0.2, 1.0)` fast-out slow-in decelerate):
 //! - In `Auto` mode:
 //!   - Entering a subfolder or stepping Forward slides briefly from right to left.
 //!   - Going Back, Up, or clicking a parent breadcrumb slides briefly from left to right.
@@ -11,8 +10,7 @@
 //!
 //! Ported from RustyFiles `rf-app/src/nav_anim.rs` (MIT), adapted to QW's [`crate::history::Location`]
 //! (folder or page) and a local animation preference enum. Pure math and classification only;
-//! rendering applies the returned offset and opacity to the scrollable content region while
-//! keeping column headers and scrollbars fixed in place.
+//! rendering applies the returned offset and opacity to the scrollable content region while keeping column headers and scrollbars fixed in place.
 
 #![forbid(unsafe_code)]
 
@@ -160,8 +158,7 @@ fn is_strict_ancestor(ancestor: &Path, descendant: &Path) -> bool {
     !a.is_empty() && d.len() > a.len() && d[..a.len()] == a[..]
 }
 
-/// Chooses the contextual WinUI transition direction when navigating from `from` to `to`.
-/// Returns `None` when staying at the same location.
+/// Chooses the contextual WinUI transition direction when navigating from `from` to `to`. Returns `None` when staying at the same location.
 #[must_use]
 pub fn classify_navigation(from: &Location, to: &Location) -> Option<NavTransition> {
     if from == to {

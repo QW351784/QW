@@ -1,6 +1,5 @@
 //! Details columns for any Windows property (duration, artist, date taken, dimensions ...): the pure
-//! part. Nothing here touches the disk or Windows; `rf_win::propcols` reads the values and the
-//! folder view shows them.
+//! part. Nothing here touches the disk or Windows; `rf_win::propcols` reads the values and the folder view shows them.
 //!
 //! * [`ChosenColumns`]: the list of chosen properties and its settings form.
 //! * [`PropValue`] / [`PropCell`]: a value typed for ordering, and the text Explorer would show.
@@ -122,8 +121,7 @@ impl ChosenColumns {
         Self { cols }
     }
 
-    /// The settings form (see [`Self::from_setting`]); the default width is written out too, so a later
-    /// change of the default does not move a column the user saw.
+    /// The settings form (see [`Self::from_setting`]); the default width is written out too, so a later change of the default does not move a column the user saw.
     pub fn to_setting(&self) -> Vec<String> {
         self.cols
             .iter()
@@ -294,8 +292,7 @@ impl PropValue {
         }
     }
 
-    /// Order of two values that are both present: numbers as numbers, text with the app's natural order,
-    /// numbers before text when a property mixes the two.
+    /// Order of two values that are both present: numbers as numbers, text with the app's natural order, numbers before text when a property mixes the two.
     pub fn cmp_present(&self, other: &Self) -> Ordering {
         match (self, other) {
             (Self::Int(a), Self::Int(b)) => a.cmp(b),
@@ -515,8 +512,7 @@ struct Record {
     cells: Vec<(Arc<str>, PropCell)>,
 }
 
-/// Values per file and property. An entry is valid while the file's size and modified time are the
-/// ones it was read with; a changed file reads as never read.
+/// Values per file and property. An entry is valid while the file's size and modified time are the ones it was read with; a changed file reads as never read.
 #[derive(Debug)]
 pub struct PropCache {
     files: HashMap<PathBuf, Record>,
@@ -557,8 +553,7 @@ impl PropCache {
         }
     }
 
-    /// Stores values read for a file. Values of the same file and stamp are kept next to the new ones;
-    /// a file that changed starts over.
+    /// Stores values read for a file. Values of the same file and stamp are kept next to the new ones; a file that changed starts over.
     pub fn put(
         &mut self,
         path: PathBuf,
@@ -568,8 +563,7 @@ impl PropCache {
     ) {
         if self.files.len() >= self.cap && !self.files.contains_key(&path) {
             // an eighth goes, not everything: the rows on screen mostly stay, and a reader that is
-            // halfway through a folder loses little. (A sort or grouping job keeps what it read in its
-            // own list, so what is evicted here never changes its result.)
+            // halfway through a folder loses little. (A sort or grouping job keeps what it read in its own list, so what is evicted here never changes its result.)
             let mut drop_n = (self.cap / 8).max(1);
             self.files.retain(|_, _| {
                 if drop_n > 0 {
@@ -619,8 +613,7 @@ impl PropCache {
 // ------------------------------------------------------------------ what to read next
 
 /// Rows to read for a list showing `visible`: the visible ones first, then `margin` rows after them
-/// (the direction of scrolling is down more often than up), then `margin` rows before. At most `limit`
-/// rows, and only those `done` says are still missing.
+/// (the direction of scrolling is down more often than up), then `margin` rows before. At most `limit` rows, and only those `done` says are still missing.
 pub fn plan(
     visible: Range<usize>,
     margin: usize,
@@ -798,8 +791,7 @@ pub enum ChooserRow {
 
 /// The rows of the property chooser. `all` is every property as (canonical name, display name), in the
 /// order they should show under "all". With no query: a heading and the common ones per kind of file,
-/// then a heading and everything else. With a query: only the matches (display name or canonical name
-/// contains it, any case), the common ones first.
+/// then a heading and everything else. With a query: only the matches (display name or canonical name contains it, any case), the common ones first.
 pub fn chooser_rows(all: &[(String, String)], query: &str) -> Vec<ChooserRow> {
     let q = lower(query.trim());
     let find = |name: &str| all.iter().position(|(c, _)| c == name);

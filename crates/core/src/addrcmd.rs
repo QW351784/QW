@@ -4,16 +4,14 @@
 //! exists is it tried as a program (`cmd`, `powershell`, `wt`, `"C:\Tools\a b\x.exe" /s`), started
 //! in the folder that is open. Nothing here touches the disk, the registry or a process: the app
 //! passes in what exists, and the Windows side looks for the program and starts it. That keeps the
-//! decision testable and keeps the text -> place path (`parse_location` and friends) unable to
-//! start anything.
+//! decision testable and keeps the text -> place path (`parse_location` and friends) unable to start anything.
 //!
 //! Ported from RustyFiles `rf-core/addrcmd.rs` (MIT).
 
 use std::path::{Path, PathBuf};
 
 /// The extensions a typed program name is completed with, in the order Windows' `PATHEXT` lists
-/// them by default. Fixed on purpose (not read from the environment): scripts such as `.vbs` or
-/// `.js` are not started from a typo in the address field.
+/// them by default. Fixed on purpose (not read from the environment): scripts such as `.vbs` or `.js` are not started from a typo in the address field.
 pub const EXEC_EXTS: [&str; 4] = ["com", "exe", "bat", "cmd"];
 
 /// A program and the arguments that follow it, both as typed.
@@ -31,8 +29,7 @@ pub enum Intent {
     /// A place that exists: the tab goes there.
     Place(PathBuf),
     /// No place of that name exists and the text reads like a command. Several readings are
-    /// possible when the program is a full path with spaces that was not quoted; the first one
-    /// that names a program wins.
+    /// possible when the program is a full path with spaces that was not quoted; the first one that names a program wins.
     Command(Vec<CommandLine>),
     /// Neither (empty text, a web address): the field does what it always did with the text.
     Neither,
@@ -42,8 +39,7 @@ pub enum Intent {
 ///
 /// `places` are the readings of the whole text as a place (the typed path, the same name inside
 /// the open folder, ...), in the order they are tried; `exists` says whether a path exists (a
-/// folder or a file: a file or folder with the typed name always wins over a program of that
-/// name).
+/// folder or a file: a file or folder with the typed name always wins over a program of that name).
 pub fn decide(text: &str, places: &[PathBuf], exists: &dyn Fn(&Path) -> bool) -> Intent {
     let t = text.trim();
     if t.is_empty() {
@@ -78,15 +74,12 @@ pub fn looks_like_url(t: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
 }
 
-/// How the shell is asked for a target: an address it hands to its protocol handler, or an item
-/// of its namespace.
+/// How the shell is asked for a target: an address it hands to its protocol handler, or an item of its namespace.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Launch<'a> {
-    /// An address (`https://…`, `ms-windows-store://…`): it has no ID list, so the shell is not
-    /// asked for one.
+    /// An address (`https://…`, `ms-windows-store://…`): it has no ID list, so the shell is not asked for one.
     pub address: bool,
-    /// The folder the launch runs in: the target's own, and none for an address (a URL has no
-    /// folder) or for a bare name.
+    /// The folder the launch runs in: the target's own, and none for an address (a URL has no folder) or for a bare name.
     pub dir: Option<&'a Path>,
 }
 
@@ -106,12 +99,10 @@ pub fn launch(target: &Path) -> Launch<'_> {
 /// Text that can only be a place, so the field may go there at once without asking the disk
 /// whether anything is there: a `shell:` place, "home", an `@alias`, a network path, a bare
 /// drive, a single path that ends with a separator (a folder is meant) or a web address.
-/// Everything else (a name, a path, a path with spaces and more words) needs a look at the disk
-/// first.
+/// Everything else (a name, a path, a path with spaces and more words) needs a look at the disk first.
 ///
 /// A trailing separator only counts when the text is one token (no spaces, or all of it inside
-/// one pair of quotes): in `cmd /k cd C:\` or `wt -d C:\` the separator ends an argument, and the
-/// text is a command.
+/// one pair of quotes): in `cmd /k cd C:\` or `wt -d C:\` the separator ends an argument, and the text is a command.
 pub fn is_plain_place(text: &str) -> bool {
     let t = text.trim().trim_matches('"');
     if t.is_empty() {
@@ -142,8 +133,7 @@ fn is_single_token(raw: &str) -> bool {
 
 /// The path with `.` and `..` folded away by reading it, without asking the disk (a `..` after a
 /// folder name removes that name; a `..` with nothing to remove stays when the path is relative
-/// and is dropped at a root). Verbatim (`\\?\`) paths are returned as they are: Windows takes
-/// those literally.
+/// and is dropped at a root). Verbatim (`\\?\`) paths are returned as they are: Windows takes those literally.
 pub fn normalize_lexical(p: &Path) -> PathBuf {
     use std::path::Component;
     if p.components()
@@ -242,8 +232,7 @@ fn is_drive_path(s: &str) -> bool {
     b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'\\' || b[2] == b'/')
 }
 
-/// True when the program names a place on the disk (it has a separator or a drive), so it is not
-/// looked for on the search path.
+/// True when the program names a place on the disk (it has a separator or a drive), so it is not looked for on the search path.
 pub fn has_dir_part(program: &str) -> bool {
     program.contains(['\\', '/', ':'])
 }
@@ -254,8 +243,7 @@ pub fn is_absolute(program: &str) -> bool {
 }
 
 /// The file names tried for a program name: as typed when it already ends in an executable
-/// extension, else with each extension added (`git` -> `git.com`, `git.exe`, ...; `python3.11` ->
-/// `python3.11.exe`, ...).
+/// extension, else with each extension added (`git` -> `git.com`, `git.exe`, ...; `python3.11` -> `python3.11.exe`, ...).
 pub fn candidate_names(program: &str) -> Vec<String> {
     let name = program.rsplit(['\\', '/']).next().unwrap_or(program);
     let ext = name.rfind('.').map(|i| name[i + 1..].to_ascii_lowercase());
@@ -265,8 +253,7 @@ pub fn candidate_names(program: &str) -> Vec<String> {
     EXEC_EXTS.iter().map(|e| format!("{program}.{e}")).collect()
 }
 
-/// The key under `App Paths` for a program name: `wt` -> `wt.exe` (the registry lists programs by
-/// their `.exe` name).
+/// The key under `App Paths` for a program name: `wt` -> `wt.exe` (the registry lists programs by their `.exe` name).
 pub fn app_paths_name(program: &str) -> String {
     let lower = program.to_ascii_lowercase();
     if lower.strip_suffix(".exe").is_some() {
@@ -277,8 +264,7 @@ pub fn app_paths_name(program: &str) -> String {
 }
 
 /// `~`, `~\…` and `~/…` with the `~` replaced by `home` (the user's folder), as shells read
-/// them; `None` for any other text (`~name`, a `~` further on, as in `C:\PROGRA~1`) and when
-/// `home` is empty.
+/// them; `None` for any other text (`~name`, a `~` further on, as in `C:\PROGRA~1`) and when `home` is empty.
 pub fn expand_home(s: &str, home: &str) -> Option<String> {
     let rest = s.strip_prefix('~')?;
     if home.is_empty() || !(rest.is_empty() || rest.starts_with(['\\', '/'])) {
@@ -315,8 +301,7 @@ pub fn expand_vars(s: &str, lookup: &dyn Fn(&str) -> Option<String>) -> String {
 
 /// A rooted path with no drive put on the home drive. Windows defines HOMEPATH without a drive,
 /// so expanding it alone gives a path that names no folder. Explorer puts it on the current
-/// drive. A server path and a path that already has a drive stay as they are. Nothing happens
-/// when no home drive is known.
+/// drive. A server path and a path that already has a drive stay as they are. Nothing happens when no home drive is known.
 pub fn root_on_home_drive(s: &str, home_drive: &str) -> String {
     let rooted = s.starts_with('\\') && !s.starts_with(r"\\");
     let drive = home_drive.as_bytes();
@@ -329,8 +314,7 @@ pub fn root_on_home_drive(s: &str, home_drive: &str) -> String {
 
 /// A typed Windows path the way Explorer writes it: `e:/work//notes` becomes `E:\work\notes`,
 /// `//nas/media` becomes `\\nas\media`. Only a path with a drive letter or a `\\server` start is
-/// touched; anything else (a relative name, `ftp://…`, `shell:…`, an alias) comes back as it was.
-/// Nothing is read from the disk.
+/// touched; anything else (a relative name, `ftp://…`, `shell:…`, an alias) comes back as it was. Nothing is read from the disk.
 pub fn tidy_typed_path(s: &str) -> String {
     let b = s.as_bytes();
     let drive =
@@ -410,8 +394,7 @@ mod tests {
             expand_home(r"~\", r"C:\Users\ada\").as_deref(),
             Some(r"C:\Users\ada\")
         );
-        // not a home folder: another user's, a short name, a name that only starts with the sign,
-        // no home known
+        // not a home folder: another user's, a short name, a name that only starts with the sign, no home known
         for t in ["~ada", r"C:\PROGRA~1", "x~", "~.txt"] {
             assert_eq!(expand_home(t, home), None, "{t}");
         }

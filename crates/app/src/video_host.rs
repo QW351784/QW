@@ -1,6 +1,5 @@
 //! Videos playing in Quick Look (#37) are decoded in a separate process, never in Arke's: the
-//! decoders the system picks may be anyone's, and one that crashes or hangs must cost only its
-//! video.
+//! decoders the system picks may be anyone's, and one that crashes or hangs must cost only its video.
 //!
 //! - Windows: `arke.exe --video-host` runs Media Foundation's media engine (`arke_platform`'s
 //!   `windows/video.rs`), which decodes on the GPU and plays the sound; each new frame is copied
@@ -46,16 +45,14 @@ pub(crate) use arke_video::protocol::{Command, PlayState, Report};
 use arke_video::protocol::{decode, encode};
 use parking_lot::Mutex;
 
-/// Starts arke.exe as the video host only: no window, no tray, no settings (Windows; Linux's host
-/// is a program of its own).
+/// Starts arke.exe as the video host only: no window, no tray, no settings (Windows; Linux's host is a program of its own).
 pub(crate) const HOST_ARG: &str = "--video-host";
 /// The host exits after this long without a video (Linux's host keeps its own).
 #[cfg(all(windows, not(test)))]
 const IDLE: Duration = Duration::from_secs(60);
 #[cfg(test)]
 const IDLE: Duration = Duration::from_secs(5);
-/// Longest an open may take before the host counts as stuck and is ended (the host itself gives
-/// up loading after 10 s).
+/// Longest an open may take before the host counts as stuck and is ended (the host itself gives up loading after 10 s).
 #[cfg(not(test))]
 const OPEN_TIMEOUT: Duration = Duration::from_secs(15);
 #[cfg(test)]
@@ -148,8 +145,7 @@ impl arke_video::host::Player for WindowsPlayer {
 }
 
 /// Entry point of `arke.exe --video-host`: plays what Arke asks until Arke closes its input, or
-/// for [`IDLE`] nothing is open. Test builds play with a fake player; on Linux the host is
-/// `arke-video-host`, and Arke itself plays nothing.
+/// for [`IDLE`] nothing is open. Test builds play with a fake player; on Linux the host is `arke-video-host`, and Arke itself plays nothing.
 pub(crate) fn run() {
     crate::platform::sys::precise_video_timer();
     #[cfg(all(windows, not(test)))]
@@ -177,8 +173,7 @@ pub(crate) struct VideoSession {
 }
 
 impl VideoSession {
-    /// A session whose commands and reports are the given channel ends; `release` closes a
-    /// handle. The real host's is made by [`open`]; tests make their own.
+    /// A session whose commands and reports are the given channel ends; `release` closes a handle. The real host's is made by [`open`]; tests make their own.
     pub(crate) fn new(
         id: u64,
         commands: flume::Sender<Command>,
@@ -200,8 +195,7 @@ impl VideoSession {
         let _ = self.commands.send(command);
     }
 
-    /// Takes handles (of an `opened` or `resized`) into the session's keeping, to be closed with
-    /// it.
+    /// Takes handles (of an `opened` or `resized`) into the session's keeping, to be closed with it.
     pub(crate) fn keep_handles(&self, handles: &[u64]) {
         self.handles.lock().extend_from_slice(handles);
     }
@@ -263,8 +257,7 @@ impl Host {
     }
 
     /// Whether the process ended because the system couldn't start its program: on Linux the
-    /// dynamic loader's 127 when a library it links (GStreamer's) is missing. Waits a little for
-    /// a host whose output just ended to be gone.
+    /// dynamic loader's 127 when a library it links (GStreamer's) is missing. Waits a little for a host whose output just ended to be gone.
     #[cfg(target_os = "linux")]
     fn failed_to_load(&mut self) -> bool {
         use std::os::unix::process::ExitStatusExt as _;
@@ -291,18 +284,15 @@ impl Drop for Host {
     }
 }
 
-/// A host left by a video that closed cleanly, for the next one to start faster. It exits on its
-/// own after [`IDLE`].
+/// A host left by a video that closed cleanly, for the next one to start faster. It exits on its own after [`IDLE`].
 static SPARE: Mutex<Option<Host>> = Mutex::new(None);
 /// Until when not to try starting a host again, after one failed to start.
 static BLOCKED_UNTIL: Mutex<Option<Instant>> = Mutex::new(None);
-/// A host found that videos can't be played on this system (`unavailable`): Quick Look stops
-/// asking.
+/// A host found that videos can't be played on this system (`unavailable`): Quick Look stops asking.
 static UNAVAILABLE: AtomicBool = AtomicBool::new(false);
 
 /// Whether videos can be played here, as far as is known: the host program is installed next to
-/// Arke's, and no host found what it plays with missing (GStreamer). Says so in the log once
-/// when not. Reads no file after the first call.
+/// Arke's, and no host found what it plays with missing (GStreamer). Says so in the log once when not. Reads no file after the first call.
 #[cfg(target_os = "linux")]
 pub(crate) fn available() -> bool {
     static INSTALLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -328,8 +318,7 @@ fn host_program() -> Option<std::path::PathBuf> {
 
 /// Opens `path` in a video host, on a thread of its own: the caller gets the session at once and
 /// hears from it through its reports. `adapter` is the LUID of the adapter Arke renders with (0:
-/// unknown, and the video falls back; always 0 on Linux); `max` the largest frame worth making,
-/// in device pixels.
+/// unknown, and the video falls back; always 0 on Linux); `max` the largest frame worth making, in device pixels.
 pub(crate) fn open(path: &Path, adapter: u64, max: (u32, u32)) -> VideoSession {
     let id = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
     let (commands, from_session) = flume::unbounded();
@@ -467,8 +456,7 @@ fn drive(d: &Drive) {
                     ));
                     return;
                 }
-                // A spare that exited (its idle exit) as it was handed the video: once more in a
-                // new host.
+                // A spare that exited (its idle exit) as it was handed the video: once more in a new host.
                 if !answered && !restarted {
                     restarted = true;
                     match start(&d.open, false) {
@@ -501,8 +489,7 @@ fn drive(d: &Drive) {
 }
 
 /// Logs the host's answer to the open, once per session, so a report says what happened: the
-/// size, the length, whether there's sound and whether the decoder got Arke's adapter, or why it
-/// can't play. Returns whether `report` is that answer.
+/// size, the length, whether there's sound and whether the decoder got Arke's adapter, or why it can't play. Returns whether `report` is that answer.
 fn log_answer(d: &Drive, report: &Report) -> bool {
     match report {
         Report::Opened {
@@ -539,8 +526,7 @@ fn log_answer(d: &Drive, report: &Report) -> bool {
     }
 }
 
-/// A host with the open sent: the spare (if `spare` and there is one) or a new one; a spare that
-/// can't take it is replaced by a new one.
+/// A host with the open sent: the spare (if `spare` and there is one) or a new one; a spare that can't take it is replaced by a new one.
 fn start(open: &Command, spare: bool) -> Result<Host, StartError> {
     if spare {
         let kept = SPARE.lock().take();
@@ -629,8 +615,7 @@ fn close_handles(handles: &[u64]) {
     }
 }
 
-/// The command that starts a host: this exe with [`HOST_ARG`] (Linux: the host program next to
-/// it); in tests the test binary running only `tests::host_child`.
+/// The command that starts a host: this exe with [`HOST_ARG`] (Linux: the host program next to it); in tests the test binary running only `tests::host_child`.
 fn host_command() -> std::io::Result<Process> {
     if cfg!(test) {
         let mut command = Process::new(std::env::current_exe()?);
@@ -668,12 +653,10 @@ fn spawn() -> std::io::Result<Host> {
     command.stdin(Stdio::piped()).stderr(Stdio::null());
     // Linux: the host decodes into memory and shows nothing, so it gets no display. With one,
     // GStreamer's VA-API decoders open it (Wayland's EGL, X11's) instead of the GPU's render node,
-    // and crashed on GNOME's Wayland with an NVIDIA card in the computer; without one they take
-    // the render node directly.
+    // and crashed on GNOME's Wayland with an NVIDIA card in the computer; without one they take the render node directly.
     #[cfg(target_os = "linux")]
     command.env_remove("WAYLAND_DISPLAY").env_remove("DISPLAY");
-    // Linux: when Arke's log takes debug lines, so does the host's (which decoder plays the
-    // video...), read from its error output.
+    // Linux: when Arke's log takes debug lines, so does the host's (which decoder plays the video...), read from its error output.
     #[cfg(target_os = "linux")]
     let log_host = !cfg!(test) && log::log_enabled!(log::Level::Debug);
     #[cfg(target_os = "linux")]
@@ -682,8 +665,7 @@ fn spawn() -> std::io::Result<Host> {
             .env("ARKE_VIDEO_HOST_LOG", "debug")
             .stderr(Stdio::piped());
     }
-    // Linux: the host's output is a socket, so the descriptors of its frames can go with its
-    // reports.
+    // Linux: the host's output is a socket, so the descriptors of its frames can go with its reports.
     #[cfg(target_os = "linux")]
     let ours = {
         let (ours, theirs) = std::os::unix::net::UnixStream::pair()?;
@@ -750,8 +732,7 @@ fn pass_on(tx: &flume::Sender<Report>, report: Report) {
     }
 }
 
-/// Linux: reads the host's reports from its socket, with the descriptors that came with them in
-/// place of the host's numbers for them.
+/// Linux: reads the host's reports from its socket, with the descriptors that came with them in place of the host's numbers for them.
 #[cfg(target_os = "linux")]
 fn read_reports(mut from: arke_video::wire::Receiver, tx: &flume::Sender<Report>) {
     use std::os::fd::IntoRawFd as _;
@@ -791,8 +772,7 @@ pub(crate) mod tests {
 
     use super::*;
 
-    /// The host process in tests: the test binary started by [`host_command`] runs only this,
-    /// with [`FakePlayer`] in place of the system's player.
+    /// The host process in tests: the test binary started by [`host_command`] runs only this, with [`FakePlayer`] in place of the system's player.
     #[test]
     #[ignore = "started by the video host tests as their host process"]
     #[expect(
@@ -967,8 +947,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// Dropping a session closes the video and the handles it kept, once; released handles are
-    /// closed at once and not again.
+    /// Dropping a session closes the video and the handles it kept, once; released handles are closed at once and not again.
     #[test]
     fn dropping_a_session_closes_it() {
         static CLOSED: Mutex<Vec<u64>> = Mutex::new(Vec::new());
@@ -1006,8 +985,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// A host that crashes ends only its own video; one that hangs on the open is given up after
-    /// the timeout. The next video plays.
+    /// A host that crashes ends only its own video; one that hangs on the open is given up after the timeout. The next video plays.
     #[test]
     fn a_failing_host_costs_only_its_video() {
         let _serial = SERIAL.lock();
@@ -1095,8 +1073,7 @@ pub(crate) mod tests {
             }
             seen.len() >= 4
         });
-        // Each frame's own picture: they count up (a slot the host wrote again since its report
-        // shows a later frame, never an earlier one).
+        // Each frame's own picture: they count up (a slot the host wrote again since its report shows a later frame, never an earlier one).
         assert!(seen.windows(2).all(|w| w[0] <= w[1]), "{seen:?}");
         assert!(seen[0] < seen[seen.len() - 1], "{seen:?}");
     }

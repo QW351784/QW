@@ -1,7 +1,6 @@
 //! Tab reordering by drag. Dragging over another tab swaps it immediately and the displaced tabs
 //! slide into place, like browsers and Arc, with the favorites' drag (`arke_ui::reorder`): the
-//! dragged tab's place stays empty while its copy follows the pointer, and let go over the tabs
-//! it glides into its place.
+//! dragged tab's place stays empty while its copy follows the pointer, and let go over the tabs it glides into its place.
 //!
 //! - Each tab reports its bounds during the drag (`on_drag_move`); crossing a tab's midline moves the dragged tab there.
 //! - Swaps use FLIP: the new layout applies at once and tabs animate from their old positions.
@@ -13,8 +12,7 @@
 //!
 //! Favorite tiles reorder the same way on their grid, like app icons on a phone: the dragged tile
 //! is lifted under the pointer and leaves an empty slot; entering another tile moves that slot
-//! there (saved right away), and the others slide over from their old slots. Dropped, the tile
-//! glides from under the pointer into its slot.
+//! there (saved right away), and the others slide over from their old slots. Dropped, the tile glides from under the pointer into its slot.
 
 use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
@@ -57,16 +55,13 @@ pub(super) struct TabDrag {
     pub(super) tabs: std::rc::Rc<Reorder<u64>>,
     /// Already swapped during this mouse move; blocks further swaps until the next frame.
     moved: bool,
-    /// The tabs (id, pinned) as they were when a tab drag started: the drag reorders them live,
-    /// and Esc puts them back. Dropped when the drag ends.
+    /// The tabs (id, pinned) as they were when a tab drag started: the drag reorders them live, and Esc puts them back. Dropped when the drag ends.
     pub(super) tabs_origin: Option<Vec<(u64, bool)>>,
-    /// The tab the last single click on a tab landed on (`Workspace::tab_clicked`): a double
-    /// click closes a tab only when both of its clicks are on it (#471).
+    /// The tab the last single click on a tab landed on (`Workspace::tab_clicked`): a double click closes a tab only when both of its clicks are on it (#471).
     pub(super) clicked: Option<u64>,
 }
 
-/// Drag state of the favorites (the tiles and the list), the sidebar's own
-/// (`Sidebar::favorite_drag`).
+/// Drag state of the favorites (the tiles and the list), the sidebar's own (`Sidebar::favorite_drag`).
 #[derive(Default)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -79,20 +74,16 @@ pub(super) struct FavoriteDrag {
     moved: bool,
     /// Favorite tile being dragged (its slot is left empty).
     pub(super) tile: Option<PathBuf>,
-    /// Favorite being dragged, from the tiles or the list: dropped outside the sidebar, it leaves
-    /// the favorites (`workspace/sidebar.rs`).
+    /// Favorite being dragged, from the tiles or the list: dropped outside the sidebar, it leaves the favorites (`workspace/sidebar.rs`).
     pin: Option<PathBuf>,
     /// That favorite is outside the sidebar now: its copy under the pointer shows it would go.
     pin_out: bool,
     /// Last reported bounds of each cell of the tile grid, in grid order (outer, without the
-    /// sliding offset). Kept per cell, not per tile: a cell stays put whichever tile is in it, so
-    /// a reorder never reads where a tile was before the last one.
+    /// sliding offset). Kept per cell, not per tile: a cell stays put whichever tile is in it, so a reorder never reads where a tile was before the last one.
     tile_cells: HashMap<usize, Bounds<Pixels>>,
-    /// The tiles' drag to reorder: the dragged tile's cell stays empty, the others slide (across
-    /// rows too).
+    /// The tiles' drag to reorder: the dragged tile's cell stays empty, the others slide (across rows too).
     pub(super) tiles: Reorder<PathBuf>,
-    /// Bumped each time the dragged favorite turns from a list entry into a tile or back: its copy
-    /// under the pointer changes shape then.
+    /// Bumped each time the dragged favorite turns from a list entry into a tile or back: its copy under the pointer changes shape then.
     morph: u64,
     /// A tile cell's size, for drawing a list entry that became a tile.
     tile_size: Option<gpui::Size<Pixels>>,
@@ -103,8 +94,7 @@ pub(super) struct FavoriteDrag {
     /// The dragged favorite started on the tiles (`start_tile`).
     from_tile: bool,
     /// The tiles' height when a tile was taken: kept while it is dragged, so a tile gone to the
-    /// list leaves the tiles no shorter (the rows under them don't jump up) and the place it left
-    /// is still there to take it back.
+    /// list leaves the tiles no shorter (the rows under them don't jump up) and the place it left is still there to take it back.
     pub(super) grid_hold: Option<f32>,
     /// The rows of the places list (the favorites' list and everything under it) slide to their
     /// new places as the favorites change under the drag, like the tiles. The dragged entry's row
@@ -114,8 +104,7 @@ pub(super) struct FavoriteDrag {
 
 /// A row of the sidebar's places list, as [`FavoriteDrag::rows`] knows it across a change: a pinned
 /// folder (`n`-th row of it, its folders under it when it is expanded), and the rows after the
-/// favorites (the Recycle Bin and the Shelf as built, sections of their own since 0.13), by their
-/// place.
+/// favorites (the Recycle Bin and the Shelf as built, sections of their own since 0.13), by their place.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(super) enum PlaceRow {
     Pinned(PathBuf, usize),
@@ -138,14 +127,12 @@ impl TabDrag {
 }
 
 impl FavoriteDrag {
-    /// Called on each frame, before the favorites are built, so the next mouse move may move
-    /// one again.
+    /// Called on each frame, before the favorites are built, so the next mouse move may move one again.
     pub(super) const fn frame(&mut self) {
         self.moved = false;
     }
 
-    /// A drag of the favorite at `path` starts, from the tiles (`tile`) or the list, taken hold of
-    /// at `grab`.
+    /// A drag of the favorite at `path` starts, from the tiles (`tile`) or the list, taken hold of at `grab`.
     pub(super) fn start_tile(&mut self, path: PathBuf, tile: bool, grab: Point<Pixels>) {
         self.from_tile = tile;
         self.tile = tile.then(|| path.clone());
@@ -177,8 +164,7 @@ impl FavoriteDrag {
         self.pin.is_some() && self.tile.is_none()
     }
 
-    /// The dragged favorite is a tile now (the tiles leave its cell empty), or a list entry
-    /// (`None`, its row left empty).
+    /// The dragged favorite is a tile now (the tiles leave its cell empty), or a list entry (`None`, its row left empty).
     pub(super) fn set_tile(&mut self, tile: Option<PathBuf>) {
         if self.tile.is_some() != tile.is_some() {
             self.morph += 1;
@@ -192,8 +178,7 @@ impl FavoriteDrag {
         self.tile.is_some()
     }
 
-    /// The dragged favorite was a tile when the drag started (else a list entry). Only the other
-    /// area shows where it can go: the one it left just closes its gap.
+    /// The dragged favorite was a tile when the drag started (else a list entry). Only the other area shows where it can go: the one it left just closes its gap.
     pub(super) const fn started_on_tile(&self) -> bool {
         self.from_tile
     }
@@ -251,8 +236,7 @@ fn crosses(from: usize, over: usize, pos: f32, start: f32, len: f32) -> bool {
 }
 
 impl Workspace {
-    /// A tab reports its bounds during a drag: the dragged tab moves here once its midline is
-    /// crossed.
+    /// A tab reports its bounds during a drag: the dragged tab moves here once its midline is crossed.
     fn on_tab_drag_move(&mut self, id: u64, e: &DragMoveEvent<DraggedTab>, cx: &mut Context<Self>) {
         let Some(from) = self.tab_drag.tab else {
             return;
@@ -295,8 +279,7 @@ impl Workspace {
         self.tab_drag.tabs_origin = Some(self.tabs.iter().map(|t| (t.id, t.pinned)).collect());
     }
 
-    /// Esc during a tab drag: the tabs go back to the order (and pinned group) they had when it
-    /// started, the active tab staying the active one.
+    /// Esc during a tab drag: the tabs go back to the order (and pinned group) they had when it started, the active tab staying the active one.
     pub(super) fn restore_tabs_origin(&mut self, cx: &mut Context<Self>) {
         let Some(order) = self.tab_drag.tabs_origin.take() else {
             return;
@@ -348,16 +331,14 @@ impl Workspace {
         if to == from {
             return;
         }
-        // The tabs that move slide from where they are drawn (a tab still sliding from the last
-        // swap goes on from where it is).
+        // The tabs that move slide from where they are drawn (a tab still sliding from the last swap goes on from where it is).
         self.tab_drag.tabs.moving();
         self.move_tab(from, to, cx);
         self.tab_drag.tab = Some(to);
         self.tab_drag.moved = true;
     }
 
-    /// The folder files dropped on tab `ix` go into: what its active side shows, unless a page
-    /// (Home, Settings, the Recycle Bin) covers it.
+    /// The folder files dropped on tab `ix` go into: what its active side shows, unless a page (Home, Settings, the Recycle Bin) covers it.
     pub(super) fn tab_drop_folder(&self, ix: usize, cx: &App) -> Option<PathBuf> {
         let view = self.tabs.get(ix)?.view();
         if self.page_icon(view.entity_id()).is_some() {
@@ -393,8 +374,7 @@ impl Workspace {
     }
 }
 
-/// The drop zone that pins a dragged tab (`on_drop` pins it), in place of the Tabs heading or
-/// floating under the strip on top.
+/// The drop zone that pins a dragged tab (`on_drop` pins it), in place of the Tabs heading or floating under the strip on top.
 fn pin_zone(
     on_drop: impl Fn(&DraggedTab, &mut Window, &mut App) + 'static,
 ) -> gpui::Stateful<gpui::Div> {
@@ -431,8 +411,7 @@ fn pin_zone(
         .on_drop(on_drop)
 }
 
-/// The tabs in the sidebar: the drag that reorders them and the drops they take. The tabs' order
-/// and drag stay with the window, which the strip on top shares.
+/// The tabs in the sidebar: the drag that reorders them and the drops they take. The tabs' order and drag stay with the window, which the strip on top shares.
 impl Sidebar {
     /// Tab `ix` as a place that takes file drags (from Arke or from Windows): a tab showing a
     /// folder drops into it, as a folder does, and one showing a page takes nothing. Either comes
@@ -452,8 +431,7 @@ impl Sidebar {
         place.key(tab_spring_key(tab.id)).tab_id(tab.id)
     }
 
-    /// While an unpinned tab is being dragged: the drop zone that pins it, in place of the Tabs
-    /// heading.
+    /// While an unpinned tab is being dragged: the drop zone that pins it, in place of the Tabs heading.
     pub(super) fn pin_drop_zone(&self) -> Option<gpui::Stateful<gpui::Div>> {
         let tabs = &self.props.tabs;
         let from = tabs.dragged?;
@@ -478,8 +456,7 @@ impl Sidebar {
         let id = tabs.rows[ix].id;
         let lifted = tabs.reorder.is_lifted(&id);
         // Sliding from its old place: only the drawing moves, so the row is the same element
-        // while it slides and afterwards (a click across the end of the slide still lands), and
-        // the slot around it reports where the tab is laid out.
+        // while it slides and afterwards (a click across the end of the slide still lands), and the slot around it reports where the tab is laid out.
         let inner = tabs.reorder.item(
             id,
             crate::reorder::draggable(row, lifted).into_any_element(),
@@ -494,8 +471,7 @@ impl Sidebar {
                 },
             ))
             // Let go over the tabs: its position was already updated during the drag, so it only
-            // glides into its place. Taken by the slot, which is there for its own tab too (the
-            // dragged tab is hidden, and a hidden tab takes no drop).
+            // glides into its place. Taken by the slot, which is there for its own tab too (the dragged tab is hidden, and a hidden tab takes no drop).
             .on_drop(self.on_window(|this, _: &DraggedTab, window, cx| {
                 if let Some(tab) = this.tab_drag.tab.take().and_then(|ix| this.tabs.get(ix)) {
                     this.tab_drag
@@ -511,8 +487,7 @@ impl Sidebar {
 
 impl Workspace {
     /// The tile in grid cell `cell` reports its bounds during a pin drag. Entering it with another
-    /// tile moves that one here; a favorite dragged up from the list becomes a tile here, its cell
-    /// left empty under the pointer like a dragged tile's.
+    /// tile moves that one here; a favorite dragged up from the list becomes a tile here, its cell left empty under the pointer like a dragged tile's.
     pub(super) fn on_tile_drag_move(
         &mut self,
         cell: usize,
@@ -536,8 +511,7 @@ impl Workspace {
         let Some(to) = old.iter().position(|p| p == path) else {
             return;
         };
-        // The tiles that move slide over from where they are drawn, across rows too; a list
-        // entry leaving the list closes its gap there.
+        // The tiles that move slide over from where they are drawn, across rows too; a list entry leaving the list closes its gap there.
         self.sidebar.read(cx).favorite_drag.tiles.moving();
         self.sidebar.read(cx).favorite_drag.rows.moving();
         self.move_pin(&dragged, crate::settings::PinSlot::Tile(to), cx);
@@ -548,8 +522,7 @@ impl Workspace {
     }
 
     /// A favorite from the list over the tiles' empty space, past the last tile (where one that
-    /// left for the list was): it becomes a tile again, the last one, as over a tile it would
-    /// take that tile's place.
+    /// left for the list was): it becomes a tile again, the last one, as over a tile it would take that tile's place.
     pub(super) fn pin_over_tiles(&mut self, e: &DragMoveEvent<DraggedPin>, cx: &mut Context<Self>) {
         let at = e.event.position;
         if !e.bounds.contains(&at)
@@ -561,8 +534,7 @@ impl Workspace {
         }
         let old_tiles = self.tile_favorites(cx);
         // Over a tile, that tile takes it (`on_tile_drag_move`). Only the cells drawn now count
-        // (the one a tile left for the list keeps its last bounds), and only once all of them
-        // have said where they are: before, any of them may be under the pointer.
+        // (the one a tile left for the list keeps its last bounds), and only once all of them have said where they are: before, any of them may be under the pointer.
         let Some(cells) = self.sidebar.read(cx).tile_slots(old_tiles.len()) else {
             return;
         };

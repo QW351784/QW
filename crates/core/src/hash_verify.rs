@@ -115,8 +115,7 @@ impl Computed {
     }
 
     /// Does `expected` (hex, any case, optional `0x` prefix) equal one of the computed digests?
-    /// When the length names an algorithm, only that digest is looked at, so a SHA-256 value
-    /// never matches by accident against an MD5 one.
+    /// When the length names an algorithm, only that digest is looked at, so a SHA-256 value never matches by accident against an MD5 one.
     pub fn matches(&self, expected: &str) -> bool {
         let cleaned = clean_hex(expected);
         if let Some(alg) = Algorithm::from_hex_len(cleaned.len())
@@ -194,8 +193,7 @@ impl MultiHasher {
     }
 }
 
-/// Hashes everything `reader` yields, calling `progress` with the cumulative byte count after
-/// each block.
+/// Hashes everything `reader` yields, calling `progress` with the cumulative byte count after each block.
 pub fn hash_reader(
     reader: &mut impl Read,
     algorithms: &[Algorithm],
@@ -234,8 +232,7 @@ pub struct ExpectedHash {
 }
 
 /// Parses a checksum text into its lines. Accepts GNU coreutils (`<hex>  <name>`, `<hex> *<name>`),
-/// BSD (`MD5 (<name>) = <hex>`), and bare digest lines. Blank lines and `#` / `;` comments are
-/// skipped, as are lines that hold no recognizable digest.
+/// BSD (`MD5 (<name>) = <hex>`), and bare digest lines. Blank lines and `#` / `;` comments are skipped, as are lines that hold no recognizable digest.
 pub fn parse_checksums(text: &str) -> Vec<ExpectedHash> {
     let mut out = Vec::new();
     for raw in text.lines() {
@@ -516,8 +513,7 @@ pub struct HashJob {
 }
 
 impl HashJob {
-    /// Starts hashing `requests` on a background thread. An empty `algorithms` list picks what
-    /// the expected checksums need, or all four when nothing is expected.
+    /// Starts hashing `requests` on a background thread. An empty `algorithms` list picks what the expected checksums need, or all four when nothing is expected.
     pub fn start(requests: Vec<HashRequest>, algorithms: Vec<Algorithm>) -> Self {
         let job = Self {
             cancel: Arc::default(),

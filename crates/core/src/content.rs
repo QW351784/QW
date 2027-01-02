@@ -63,8 +63,7 @@ fn document_kind(name: &str) -> Option<DocumentKind> {
 }
 
 /// Whether a listed file is worth opening for a content search: a regular local file within the
-/// size cap that is text-like (its extension isn't a known binary format) or a PDF or Office
-/// Open XML document.
+/// size cap that is text-like (its extension isn't a known binary format) or a PDF or Office Open XML document.
 pub fn worth_reading(entry: &Entry) -> bool {
     if entry.kind != EntryKind::File || entry.is_cloud_placeholder() || entry.size == 0 {
         return false;
@@ -101,8 +100,7 @@ enum Encoding {
 }
 
 /// Finds candidate positions in a whole block. It never misses a line that
-/// [`ContentMatcher::match_line`] accepts, but may point into a line that it rejects (a hit
-/// across a line break), so the line check stays the judge.
+/// [`ContentMatcher::match_line`] accepts, but may point into a line that it rejects (a hit across a line break), so the line check stays the judge.
 #[derive(Clone, Debug)]
 enum Prefilter {
     /// Every line is a candidate.
@@ -178,8 +176,7 @@ impl ContentMatcher {
     }
 
     /// Searches one file through `fs`. `None` if it doesn't match, can't be read, looks binary
-    /// or the search was cancelled; otherwise the first matching line (for a document, the
-    /// matching paragraph, cell or line of a slide or page).
+    /// or the search was cancelled; otherwise the first matching line (for a document, the matching paragraph, cell or line of a slide or page).
     pub fn find_in(&self, fs: &dyn Fs, path: &Path, cancel: &AtomicBool) -> Option<String> {
         if let Some(kind) = path
             .file_name()
@@ -456,8 +453,7 @@ impl<'a> Lines<'a> {
     }
 }
 
-/// Checks the complete lines of `text` (those ending in a line break) in order. Returns the
-/// first hit, or `None` and the length of the complete lines.
+/// Checks the complete lines of `text` (those ending in a line break) in order. Returns the first hit, or `None` and the length of the complete lines.
 fn scan_lines(matcher: &ContentMatcher, text: &str) -> (Option<String>, usize) {
     let Some(last_nl) = text.rfind('\n') else {
         return (None, 0);
@@ -634,8 +630,7 @@ mod tests {
         assert!(hit.chars().count() <= SNIPPET_CHARS + 2, "{hit}");
     }
 
-    /// The search as it was before blocks were scanned whole: every line is checked in turn.
-    /// Kept as the reference the block scan must agree with.
+    /// The search as it was before blocks were scanned whole: every line is checked in turn. Kept as the reference the block scan must agree with.
     fn oracle(matcher: &ContentMatcher, bytes: &[u8], block: usize) -> Option<String> {
         let mut reader = bytes;
         let mut buf = vec![0u8; block.max(4)];

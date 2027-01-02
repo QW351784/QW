@@ -1,5 +1,4 @@
-//! Details view columns: the header (sorting, multi-key sorting, resizing, reordering, the
-//! right-click column menu) and the cells of each row.
+//! Details view columns: the header (sorting, multi-key sorting, resizing, reordering, the right-click column menu) and the cells of each row.
 //!
 //! - Click a header to sort by it alone (again to flip). Shift+click adds it as the next sort key
 //!   (up to three); small 1/2/3 marks show the order once there is more than one.
@@ -55,8 +54,7 @@ struct LinkTargets {
 }
 
 /// The Details view's own state: the column divider being dragged, widths not saved yet, and
-/// where the folder's links point. Only this module changes it; the layout asks whether a drag
-/// holds Name's width.
+/// where the folder's links point. Only this module changes it; the layout asks whether a drag holds Name's width.
 pub(super) struct DetailsView {
     /// Column widths were dragged but not saved yet (saved on release).
     resized: bool,
@@ -120,8 +118,7 @@ impl Render for HeaderGhost {
 }
 
 impl Explorer {
-    /// Whether `col` is switched on here: in the folder's own columns (#1020), or app-wide. A zip
-    /// always has its own two.
+    /// Whether `col` is switched on here: in the folder's own columns (#1020), or app-wide. A zip always has its own two.
     pub(super) fn col_shown(&self, col: Col) -> bool {
         if Col::OF_ZIP.contains(&col) {
             return self.zip_columns();
@@ -155,8 +152,7 @@ impl Explorer {
 
     /// The Details columns after Name that are switched on, left to right. A split pane is half
     /// as wide: Type gives way there only when the columns don't leave Name its minimum, so a
-    /// wide screen's panes show it as the setting says and a narrow one's don't (the other
-    /// columns keep to their sizes and scroll).
+    /// wide screen's panes show it as the setting says and a narrow one's don't (the other columns keep to their sizes and scroll).
     pub(super) fn detail_columns(&self) -> impl Iterator<Item = Col> + use<> {
         let order = self.col_order();
         let shown = Col::ALL.map(|col| self.col_shown(col));
@@ -177,8 +173,7 @@ impl Explorer {
             .filter(move |&col| shown[col as usize] && !(drop_type && col == Col::Type))
     }
 
-    /// The columns after Name the list shows, left to right: the folder's in Details, those of
-    /// the search results, none in the views that show names alone.
+    /// The columns after Name the list shows, left to right: the folder's in Details, those of the search results, none in the views that show names alone.
     pub(super) fn shown_columns(&self) -> Vec<Col> {
         if self.search.mode {
             vec![Col::Location, Col::Modified, Col::Size]
@@ -190,8 +185,7 @@ impl Explorer {
     }
 
     /// The fixed-width columns of the Details view or search results in this pane (`None` in the
-    /// grid and the column view, whose rows span the list). `held_name` keeps an automatic Name
-    /// width as it is (see `before_render`).
+    /// grid and the column view, whose rows span the list). `held_name` keeps an automatic Name width as it is (see `before_render`).
     pub(super) fn compute_columns(&self, held_name: Option<Pixels>) -> Option<layout::Columns> {
         let others: Vec<Pixels> = if self.search.mode {
             vec![
@@ -223,8 +217,7 @@ impl Explorer {
 
     /// Whether the list can still scroll sideways toward its start (`toward_start`) or its end:
     /// Details columns wider than the pane scroll that way, the List view's columns and the column
-    /// view's levels. A touchpad's sideways swipe scrolls such a list until its end, then goes
-    /// back or forward.
+    /// view's levels. A touchpad's sideways swipe scrolls such a list until its end, then goes back or forward.
     pub(crate) fn can_scroll_sideways(&self, toward_start: bool) -> bool {
         let handle = if let Some(strip) = self.strip_scroll() {
             strip.clone()
@@ -258,8 +251,7 @@ impl Explorer {
         reason = "one header row: every column's label, sort arrow and resize handle"
     )]
     pub(super) fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        // The columns, laid out like the rows below (same padding and gaps). What's right of them
-        // is blank, like the list.
+        // The columns, laid out like the rows below (same padding and gaps). What's right of them is blank, like the list.
         let row = div()
             .flex()
             .flex_none()
@@ -269,8 +261,7 @@ impl Explorer {
             .pr(layout::row_pad_r())
             .gap(layout::col_gap())
             // Thin line between header and list to give the columns structure. It belongs to the
-            // row, so it scrolls with the columns like the rows' own washes do; the minimum width
-            // keeps it running to the pane's right edge while everything fits.
+            // row, so it scrolls with the columns like the rows' own washes do; the minimum width keeps it running to the pane's right edge while everything fits.
             .border_b_1()
             .border_color(theme::line())
             .min_w(self.measured.pane_width);
@@ -336,8 +327,7 @@ impl Explorer {
             .flex_none()
             .h(theme::h_header())
             // Clipped where the rows are, at the list's left edge and 8 px short of its right one,
-            // so the columns slide into the inset together with the rows; they start at the
-            // inset when not scrolled.
+            // so the columns slide into the inset together with the rows; they start at the inset when not scrolled.
             .pl(theme::list_inset())
             .mr(theme::s_8())
             .overflow_hidden()
@@ -375,8 +365,7 @@ impl Explorer {
         .into_any_element()
     }
 
-    /// The Name column's header: the select-all checkbox, room for the icon (and the tree's
-    /// chevron), then `label`, with the column's divider on its right edge.
+    /// The Name column's header: the select-all checkbox, room for the icon (and the tree's chevron), then `label`, with the column's divider on its right edge.
     fn name_header(&self, label: AnyElement, cx: &mut Context<Self>) -> AnyElement {
         self.resizable(
             div()
@@ -448,8 +437,7 @@ impl Explorer {
         let key = sort_column.and_then(|c| self.sort.key_of(c));
         let primary = key.is_some_and(|(ix, _)| ix == 0);
         let several = self.sort.key_count() > 1;
-        // Sort direction: small arrow from the same icon set (up for ascending), and the key's
-        // place when sorting by more than one column.
+        // Sort direction: small arrow from the same icon set (up for ascending), and the key's place when sorting by more than one column.
         let arrow = key.map(|(_, ascending)| {
             svg()
                 .path(Icon::ChevronRight.path())
@@ -504,8 +492,7 @@ impl Explorer {
                 })
             })
             .drag_over::<DraggedHeader>(move |style, dragged, _, _| {
-                // A line where the column will land: before this one when moving left, after it
-                // when moving right.
+                // A line where the column will land: before this one when moving left, after it when moving right.
                 match drop_side(dragged.0, col, &order) {
                     Some(true) => style.border_r_2().border_color(theme::signal()),
                     Some(false) => style.border_l_2().border_color(theme::signal()),
@@ -528,8 +515,7 @@ impl Explorer {
         self.resizable(cell, col, cx).into_any_element()
     }
 
-    /// A header was dropped on `target`: move `moved` there and save the order, for the folder
-    /// shown while it remembers its view (#1020), otherwise app-wide.
+    /// A header was dropped on `target`: move `moved` there and save the order, for the folder shown while it remembers its view (#1020), otherwise app-wide.
     fn move_column(&mut self, moved: Col, target: Col, cx: &mut Context<Self>) {
         let current = self.col_order();
         let order = crate::prefs::reordered(current, moved, target);
@@ -560,8 +546,7 @@ impl Explorer {
         self.details.resized = true;
     }
 
-    /// After resizing: save the widths, for the folder shown while it remembers its view, or to
-    /// settings (shared by all windows).
+    /// After resizing: save the widths, for the folder shown while it remembers its view, or to settings (shared by all windows).
     pub(crate) fn save_column_widths(&mut self, cx: &mut Context<Self>) {
         if !std::mem::take(&mut self.details.resized) {
             return;
@@ -580,8 +565,7 @@ impl Explorer {
     }
 
     /// Updates the fitted widths of untouched Details columns when "Auto-fit column widths" is
-    /// on (Settings › Files). Measured once per listing and shown-column set, bounded to the rows
-    /// on screen; a column the user dragged keeps its own width.
+    /// on (Settings › Files). Measured once per listing and shown-column set, bounded to the rows on screen; a column the user dragged keeps its own width.
     pub(crate) fn sync_auto_widths(&mut self, window: &Window, cx: &mut Context<Self>) {
         let on = crate::settings::SettingsStore::global(cx)
             .read(cx)
@@ -626,8 +610,7 @@ impl Explorer {
     }
 
     /// A divider was double-clicked, or "Size column to fit" chosen on the header's menu (#1398):
-    /// fit `col` to what the visible rows show in it (and its header), like Explorer; with nothing
-    /// to measure, back to its default width.
+    /// fit `col` to what the visible rows show in it (and its header), like Explorer; with nothing to measure, back to its default width.
     pub(crate) fn autofit_column(&mut self, col: Col, window: &Window, cx: &mut Context<Self>) {
         let width = self.content_width(col, window);
         log::info!("column fit: {col:?} {width:?}");
@@ -635,8 +618,7 @@ impl Explorer {
         self.save_column_widths(cx);
     }
 
-    /// Ctrl+numpad plus: fit every column of the Details view (or of the search results) to its
-    /// content. Elsewhere the key passes on.
+    /// Ctrl+numpad plus: fit every column of the Details view (or of the search results) to its content. Elsewhere the key passes on.
     pub(super) fn fit_columns(
         &mut self,
         _: &super::FitColumns,
@@ -649,8 +631,7 @@ impl Explorer {
     }
 
     /// Fits each shown column as a double-click on its divider does (the same measuring, so
-    /// bounded to the rows on screen), saving the widths once. Returns false where there is no
-    /// header to fit.
+    /// bounded to the rows on screen), saving the widths once. Returns false where there is no header to fit.
     pub(crate) fn fit_all_columns(&mut self, window: &Window, cx: &mut Context<Self>) -> bool {
         if self.failed.is_some() || !(self.search.mode || self.view_mode == ViewMode::Details) {
             return false;
@@ -682,8 +663,7 @@ impl Explorer {
         if widths.is_empty() {
             return None;
         }
-        // The header: its label (semibold, as the primary sort key draws it) with room for the
-        // sort arrow and the key's place.
+        // The header: its label (semibold, as the primary sort key draws it) with room for the sort arrow and the key's place.
         let mut header = measure(&col.label(), theme::fs_12(), theme::FW_STRONG)
             + (theme::s_4() + theme::icon_sm()) * 2.;
         if col == Col::Name {
@@ -694,8 +674,7 @@ impl Explorer {
         Some((widest + theme::s_4()).ceil())
     }
 
-    /// What comes before the name text in the Name column: the checkbox, the tree's indent and
-    /// chevron at `depth`, and the icon, each with its gap.
+    /// What comes before the name text in the Name column: the checkbox, the tree's indent and chevron at `depth`, and the icon, each with its gap.
     pub(super) fn name_lead(&self, depth: Option<u16>) -> Pixels {
         let mut w = theme::icon() + layout::col_gap();
         if self.display.show_checkboxes {
@@ -707,8 +686,7 @@ impl Explorer {
         w
     }
 
-    /// A date as its column shows it (full date-times, or short forms like "Today 07:49"),
-    /// formatted once a minute at most (see [`DateTexts`]).
+    /// A date as its column shows it (full date-times, or short forms like "Today 07:49"), formatted once a minute at most (see [`DateTexts`]).
     pub(super) fn date_text(&self, time: Option<SystemTime>, full: bool) -> SharedString {
         let Some(time) = time else {
             return SharedString::default();
@@ -828,8 +806,7 @@ impl Explorer {
         Some(widths)
     }
 
-    /// Indexes of the list rows (group headers included) that are on screen in the list
-    /// scrolled by `handle`.
+    /// Indexes of the list rows (group headers included) that are on screen in the list scrolled by `handle`.
     pub(super) fn rows_on_screen(
         &self,
         handle: &gpui::UniformListScrollHandle,
@@ -906,8 +883,7 @@ impl Explorer {
 
     // ───────────────────────── Link targets ─────────────────────────
 
-    /// Before each render: with the Link target column on, read the targets of links in a new or
-    /// changed listing on a background thread.
+    /// Before each render: with the Link target column on, read the targets of links in a new or changed listing on a background thread.
     pub(super) fn sync_link_targets(&mut self) {
         if !self.col_shown(Col::LinkTarget)
             || self.view_mode != ViewMode::Details
@@ -976,8 +952,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The Link target column's text for `entry`, which a screen reader reads with its row as it
-    /// reads the other columns: the target once read.
+    /// The Link target column's text for `entry`, which a screen reader reads with its row as it reads the other columns: the target once read.
     pub(super) fn link_target_text(&self, entry: &Entry) -> Option<SharedString> {
         match self.details.link_targets.targets.get(&entry.name) {
             Some(LinkState::Known(target)) if entry.is_link() => Some(target.clone()),
@@ -991,8 +966,7 @@ impl Explorer {
         self.header_cells()
     }
 
-    /// The column of the Details header under window x `x`, the gap after it included; `None`
-    /// past the last one (#1398: what "Size column to fit" sizes).
+    /// The column of the Details header under window x `x`, the gap after it included; `None` past the last one (#1398: what "Size column to fit" sizes).
     pub(crate) fn header_column_at(&self, x: Pixels) -> Option<Col> {
         self.header_cells()
             .into_iter()
@@ -1039,8 +1013,7 @@ fn drop_side(moved: Col, target: Col, order: &[Col]) -> Option<bool> {
 }
 
 /// Date texts as the date columns show them, kept for the minute they were made in. Drawing a
-/// frame used to format every date on screen again: a few Win32 time conversions per cell (one
-/// of them for the current time) and a translation.
+/// frame used to format every date on screen again: a few Win32 time conversions per cell (one of them for the current time) and a translation.
 #[derive(Default)]
 pub(super) struct DateTexts {
     /// The minute (UTC, since 1970) and the language the texts were made in. A short form
@@ -1139,8 +1112,7 @@ pub(super) fn text_width(
         .width
 }
 
-/// The extension as written in the name, with its dot (".JPG"); empty for folders and names
-/// without one.
+/// The extension as written in the name, with its dot (".JPG"); empty for folders and names without one.
 pub(super) fn shown_extension(entry: &Entry) -> SharedString {
     if entry.extension().is_empty() {
         return SharedString::default();
@@ -1152,8 +1124,7 @@ pub(super) fn shown_extension(entry: &Entry) -> SharedString {
 }
 
 impl Explorer {
-    /// `cell` with its column's divider on its right edge: dragging it sizes `col` (the columns
-    /// to its right move along), double-clicking fits it to its content.
+    /// `cell` with its column's divider on its right edge: dragging it sizes `col` (the columns to its right move along), double-clicking fits it to its content.
     fn resizable<E: ParentElement + Styled>(&self, cell: E, col: Col, cx: &mut Context<Self>) -> E {
         cell.relative().child(self.column_resize_handle(col, cx))
     }
@@ -1188,8 +1159,7 @@ impl Explorer {
                 this.activate_on_press(cx);
                 this.autofit_column(col, window, cx);
             }))
-            // The column's left edge stays put; its right edge moves as far as the cursor did since
-            // the press, so it neither jumps to the cursor nor lags behind it.
+            // The column's left edge stays put; its right edge moves as far as the cursor did since the press, so it neither jumps to the cursor nor lags behind it.
             .on_drag(cx.listener(move |this, e: &gpui::MouseMoveEvent, _, cx| {
                 if let Some((c, from, start)) = this.details.drag
                     && c == col
@@ -1210,8 +1180,7 @@ impl Explorer {
 
 /// The shortcut arrow where Arke draws it (symlinks, junctions, and a shortcut that shows its
 /// target's thumbnail), over the icon's bottom-left corner, `icon` being the icon's size. It looks
-/// like the shell's overlay, which the icons of `.lnk` files have in them: the same shape, colors,
-/// corner and size, so the two don't differ side by side.
+/// like the shell's overlay, which the icons of `.lnk` files have in them: the same shape, colors, corner and size, so the two don't differ side by side.
 pub(crate) fn with_link_badge(visual: AnyElement, icon: Pixels) -> AnyElement {
     div()
         .relative()

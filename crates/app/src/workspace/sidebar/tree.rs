@@ -1,6 +1,5 @@
 //! The folder trees under This PC, Network and the favorites list: their rows, the
-//! subfolders listed on a background thread, and the tree following the current folder
-//! (#241).
+//! subfolders listed on a background thread, and the tree following the current folder (#241).
 
 use crate::fast::Set as HashSet;
 use std::borrow::Cow;
@@ -35,14 +34,12 @@ use crate::workspace::{Tooltip, TooltipBelowExt as _, Workspace};
 fn tree_indent() -> gpui::Pixels {
     crate::theme::scaled_px(16.)
 }
-/// Drive usage bar: a hairline under the label, inside the row (a drive's row is a little taller,
-/// so the bar doesn't sit against the next row's label).
+/// Drive usage bar: a hairline under the label, inside the row (a drive's row is a little taller, so the bar doesn't sit against the next row's label).
 fn usage_bar_h() -> gpui::Pixels {
     crate::theme::scaled_px(2.)
 }
 
-/// What a row draws beside its name, apart from its indent: the padding at both ends, the chevron,
-/// the icon and the gaps between them.
+/// What a row draws beside its name, apart from its indent: the padding at both ends, the chevron, the icon and the gaps between them.
 fn row_chrome() -> Pixels {
     theme::s_4() * 4. + theme::s_20() + theme::icon() + theme::s_8()
 }
@@ -58,8 +55,7 @@ pub(super) enum TreeIcon {
     Folder,
     /// A place's glyph (a drive, a known folder, a network place), in the muted text color.
     Place(Icon),
-    /// The folder's own icon from its desktop.ini (#274), in its own colors: a favorite's row
-    /// shows it as its tile does (#1162).
+    /// The folder's own icon from its desktop.ini (#274), in its own colors: a favorite's row shows it as its tile does (#1162).
     Custom(Arc<gpui::RenderImage>),
 }
 
@@ -107,14 +103,12 @@ impl Hiding {
 }
 
 /// The sidebar's folder trees: which folders are open under the favorites list and under This
-/// PC and Network, the subfolders listed so far, and the node just toggled. Only this module
-/// reads or changes it; tests read it through its methods.
+/// PC and Network, the subfolders listed so far, and the node just toggled. Only this module reads or changes it; tests read it through its methods.
 #[derive(Default)]
 pub(crate) struct Tree {
     /// Folders open under This PC and Network.
     open: HashSet<PathBuf>,
-    /// The folders opened under the favorites list (#424): the same folder under This PC opens on
-    /// its own, and following the current folder never touches these.
+    /// The folders opened under the favorites list (#424): the same folder under This PC opens on its own, and following the current folder never touches these.
     fav_open: HashSet<PathBuf>,
     /// The node just expanded or collapsed: its chevron turns and its children fade in.
     cue: (Option<PathBuf>, crate::motion::Cue),
@@ -125,14 +119,12 @@ pub(crate) struct Tree {
     leaf: HashSet<PathBuf>,
     /// The hiding rules the lists above were made under.
     hiding: Hiding,
-    /// The pinned folders last checked for subfolders (#1585), and the rules they were checked
-    /// under.
+    /// The pinned folders last checked for subfolders (#1585), and the rules they were checked under.
     pins_checked: Option<(Vec<PathBuf>, Hiding)>,
 }
 
 impl Tree {
-    /// The folders open in the tree under the favorites list (`favorite`) or under This PC and
-    /// Network (#424).
+    /// The folders open in the tree under the favorites list (`favorite`) or under This PC and Network (#424).
     const fn open_in(&self, favorite: bool) -> &HashSet<PathBuf> {
         if favorite { &self.fav_open } else { &self.open }
     }
@@ -152,15 +144,13 @@ impl Tree {
         self.leaf.contains(path)
     }
 
-    /// The row's cue, if `path` in the tree under the favorites (`favorite`) or This PC was just
-    /// toggled.
+    /// The row's cue, if `path` in the tree under the favorites (`favorite`) or This PC was just toggled.
     fn cue_of(&self, path: &Path, favorite: bool) -> Option<&crate::motion::Cue> {
         (self.cue.0.as_deref() == Some(path) && self.cue_fav == favorite).then_some(&self.cue.1)
     }
 
     /// Opens or closes `path` in the tree under the favorites (`favorite`) or This PC, and cues
-    /// its row. Returns whether it is open now; then it is marked as being listed, keeping what
-    /// was listed before.
+    /// its row. Returns whether it is open now; then it is marked as being listed, keeping what was listed before.
     fn toggle(&mut self, path: &Path, favorite: bool) -> bool {
         self.cue.0 = Some(path.to_path_buf());
         self.cue_fav = favorite;
@@ -174,8 +164,7 @@ impl Tree {
             return false;
         }
         open.insert(path.to_path_buf());
-        // Relisted on every expand since the folder may have changed; the old result shows
-        // meanwhile.
+        // Relisted on every expand since the folder may have changed; the old result shows meanwhile.
         self.children.entry(path.to_path_buf()).or_insert(None);
         true
     }
@@ -190,8 +179,7 @@ impl Tree {
         self.open.remove(dir);
     }
 
-    /// Whether `dir` must be listed to show `next` under it; if so it is marked as being listed.
-    /// Listed before with `next` there, nothing needs reading.
+    /// Whether `dir` must be listed to show `next` under it; if so it is marked as being listed. Listed before with `next` there, nothing needs reading.
     fn wants_listing(&mut self, dir: &Path, next: &Path) -> bool {
         let listed =
             matches!(self.children.get(dir), Some(Some(list)) if list.iter().any(|d| d == next));
@@ -210,8 +198,7 @@ impl Tree {
         self.children.insert(dir, Some(dirs.into()));
     }
 
-    /// The pinned folders `pins` are to be checked for subfolders under `hiding`; false when they
-    /// were checked already.
+    /// The pinned folders `pins` are to be checked for subfolders under `hiding`; false when they were checked already.
     fn wants_pin_check(&mut self, pins: &[PathBuf], hiding: Hiding) -> bool {
         let same = self
             .pins_checked
@@ -351,8 +338,7 @@ impl Sidebar {
 
     /// These folders are gone and these have appeared (`new`, each with its parent's path
     /// listed): the tree drops and adds their nodes without reading anything. A folder that was
-    /// open or under the keyboard cursor is forgotten with what was under it, and the cursor
-    /// moves to its parent's row (#914). Returns whether anything changed.
+    /// open or under the keyboard cursor is forgotten with what was under it, and the cursor moves to its parent's row (#914). Returns whether anything changed.
     pub(crate) fn folders_changed(&mut self, gone: &[PathBuf], new: &[PathBuf]) -> bool {
         let mut changed = false;
         for path in gone {
@@ -370,8 +356,7 @@ impl Sidebar {
         changed
     }
 
-    /// The keyboard cursor was on a tree row of `gone` or under it: it goes to the row of the
-    /// folder's parent, or nowhere for a favorite on the list's top level.
+    /// The keyboard cursor was on a tree row of `gone` or under it: it goes to the row of the folder's parent, or nowhere for a favorite on the list's top level.
     fn cursor_leaves(&self, gone: &Path) {
         let mut cursor = self.keys.cursor.borrow_mut();
         let Some((favorite, depth, at)) = cursor.as_deref().and_then(parse_tree_key) else {
@@ -473,12 +458,10 @@ impl Sidebar {
         }
         // Shared, not borrowed: the rows under it are drawn with the window's context.
         let children = self.tree.children(path).cloned();
-        // No chevron when the node was listed with no children, or a background check found no subfolders,
-        // so users do not expand a folder only to find it empty.
+        // No chevron when the node was listed with no children, or a background check found no subfolders, so users do not expand a folder only to find it empty.
         let leaf =
             matches!(&children, Some(Some(list)) if list.is_empty()) || self.tree.is_leaf(path);
-        // An expanded folder can draw hundreds of rows on every frame: the row's handlers share
-        // one copy of its path, and copy it again only when they fire.
+        // An expanded folder can draw hundreds of rows on every frame: the row's handlers share one copy of its path, and copy it again only when they fire.
         let shared: Rc<Path> = Rc::from(path);
         let open = Rc::clone(&shared);
         let tab_path = Rc::clone(&shared);
@@ -491,8 +474,7 @@ impl Sidebar {
         // A drive: what the number on the right is, as File Explorer's navigation pane tells.
         let space_tip = space.as_ref().map(|s| s.bytes);
         let indent = tree_indent() * depth as f32;
-        // A name the row cuts off shows whole on hover (#1672); a drive's row has its space there,
-        // and a name being typed is covered by the box.
+        // A name the row cuts off shows whole on hover (#1672); a drive's row has its space there, and a name being typed is covered by the box.
         let cut_tip = if space.is_none() && renaming.is_none() {
             self.cut_off_tip(&label, indent, cx)
         } else {
@@ -510,8 +492,7 @@ impl Sidebar {
                 .id(key.clone())
                 .a11y_lazy(gpui::Role::TreeItem, || label.clone())
                 .debug_selector(|| format!("sidebar {label}"))
-                // Nesting level, from 0 as AccessKit counts it (UI Automation gets it plus one);
-                // "selected" only on the current row.
+                // Nesting level, from 0 as AccessKit counts it (UI Automation gets it plus one); "selected" only on the current row.
                 .aria_level(depth)
                 // Rows are drawn one after another; each is read as under its parent's row.
                 .a11y_tree_row(expanded.then_some(&key), parent)
@@ -531,8 +512,7 @@ impl Sidebar {
                 .pr(theme::s_8())
                 .rounded(theme::r_8())
                 .cursor_pointer()
-                // Current location: neutral wash, drawn by the row once its highlight has
-                // travelled here (#605).
+                // Current location: neutral wash, drawn by the row once its highlight has travelled here (#605).
                 .when(here, |d| {
                     let glide = &self.places_glide;
                     d.when(!glide.moving(), |d| d.bg(theme::selection()))
@@ -569,8 +549,7 @@ impl Sidebar {
                     Some(input) => crate::place_names::rename_box(input),
                     None => tree_label(label, space).into_any_element(),
                 })
-                // A favorite's own row takes drops where it is drawn in the list
-                // (`Self::pin_list_row`), which knows its place there.
+                // A favorite's own row takes drops where it is drawn in the list (`Self::pin_list_row`), which knows its place there.
                 .when(!(favorite && depth == 0), |d| {
                     let place = DropPlace::folder(
                         Rc::clone(&shared),
@@ -582,8 +561,7 @@ impl Sidebar {
                     d.with_file_drop(place, cx)
                 })
                 .on_click(cx.listener(move |_, e: &ClickEvent, _, cx| {
-                    // Like File Explorer's navigation pane: the first click opens the folder,
-                    // a double-click also expands or collapses it (#242). The clicks after the
+                    // Like File Explorer's navigation pane: the first click opens the folder, a double-click also expands or collapses it (#242). The clicks after the
                     // first don't open it again (that would reload it).
                     match e.click_count() {
                         0 | 1 => cx.emit(SidebarEvent::Open {
@@ -669,8 +647,7 @@ impl Sidebar {
                             }
                         }
                     })),
-                    // A favorite's row is given its place in the list where the list is drawn
-                    // (`SidebarKeys::set_pin`).
+                    // A favorite's row is given its place in the list where the list is drawn (`SidebarKeys::set_pin`).
                     pin: None,
                     section: None,
                 }
@@ -712,8 +689,7 @@ impl Sidebar {
 
     /// A favorite that is a file (#348), a row of the list: its type's icon and its name, with
     /// the room of a chevron left empty so it lines up with the folders, as nothing is under it.
-    /// A click (or Enter) opens it with its program (`Workspace::open_favorite_file`); its menu
-    /// is a file's.
+    /// A click (or Enter) opens it with its program (`Workspace::open_favorite_file`); its menu is a file's.
     pub(super) fn render_favorite_file(
         &self,
         path: &Path,
@@ -810,8 +786,7 @@ impl Sidebar {
         .into_any_element()
     }
 
-    /// Expand chevron: right when collapsed, down when expanded. `cue`: just toggled, so it turns.
-    /// `path` is the row's own copy, shared with its other handlers.
+    /// Expand chevron: right when collapsed, down when expanded. `cue`: just toggled, so it turns. `path` is the row's own copy, shared with its other handlers.
     fn tree_chevron(
         path: Rc<Path>,
         depth: usize,
@@ -938,13 +913,11 @@ impl Sidebar {
             }
             self.render_device(place, current, out, cx);
         }
-        // Named first, with the names borrowed rather than copied on every frame: drawing the rows
-        // needs `cx` to itself.
+        // Named first, with the names borrowed rather than copied on every frame: drawing the rows needs `cx` to itself.
         let (shares, remotes) = {
             let settings = &SettingsStore::global(cx).read(cx).settings;
             let names = &settings.place_names;
-            // Stored newest first (for eviction) but listed by name, so rows don't jump around as
-            // shares are visited.
+            // Stored newest first (for eviction) but listed by name, so rows don't jump around as shares are visited.
             let mut shares: Vec<PathBuf> = settings
                 .net_places
                 .iter()
@@ -1047,8 +1020,7 @@ impl Sidebar {
     }
 }
 
-/// The key of a tree row for the keyboard (`sidebar_keys`): a folder at `depth`, under a favorite
-/// in the list (`favorite`) or under This PC.
+/// The key of a tree row for the keyboard (`sidebar_keys`): a folder at `depth`, under a favorite in the list (`favorite`) or under This PC.
 pub(super) fn tree_key(favorite: bool, depth: usize, path: &Path) -> SharedString {
     let side = if favorite { "f" } else { "" };
     SharedString::from(format!("{side}tree-{depth}-{}", path.display()))
@@ -1086,8 +1058,7 @@ fn has_subfolder(fs: &dyn arke_core::Fs, dir: &Path, hiding: Hiding) -> bool {
     })
 }
 
-/// What a folder is called under its parent: its name, also a share's under its server
-/// (`\\nas\docs` is a root, so [`display_name`] gives all of it).
+/// What a folder is called under its parent: its name, also a share's under its server (`\\nas\docs` is a root, so [`display_name`] gives all of it).
 fn child_name(path: &Path) -> String {
     let name = display_name(path);
     match name.strip_prefix(r"\\").map(|s| s.trim_end_matches('\\')) {
@@ -1121,8 +1092,7 @@ fn list_subfolders(
         .map(|e| arke_core::site::canonical(dir.join(&*e.name)))
         .take(TREE_MAX_CHILDREN)
         .collect();
-    // Same case-insensitive natural order as the file list; lowercase each name once, not on
-    // every comparison.
+    // Same case-insensitive natural order as the file list; lowercase each name once, not on every comparison.
     let mut keyed: Vec<(String, PathBuf)> = dirs
         .into_iter()
         .map(|path| (display_name(&path).to_lowercase(), path))
@@ -1168,8 +1138,7 @@ fn this_pc_count(places: &[Place], mapped: bool) -> usize {
 }
 
 /// The folders the tree opens to show `here` (#241): from the This PC root that holds it (the
-/// innermost one, so the user folder wins over its drive) down to its parent. Empty when `here`
-/// is a root itself or isn't under This PC.
+/// innermost one, so the user folder wins over its drive) down to its parent. Empty when `here` is a root itself or isn't under This PC.
 fn follow_chain(places: &[Place], here: &Path, mapped: bool) -> Vec<PathBuf> {
     let Some(root) = places
         .iter()
@@ -1273,8 +1242,7 @@ impl Workspace {
             .map(Path::to_path_buf)
     }
 
-    /// A drag rested on the tree row of `path` (`spring.rs`): it expands. Returns whether it was
-    /// closed.
+    /// A drag rested on the tree row of `path` (`spring.rs`): it expands. Returns whether it was closed.
     pub(crate) fn spring_expand(
         &mut self,
         path: &Path,
@@ -1297,8 +1265,7 @@ impl Workspace {
 
     /// Expands or collapses a folder of the tree under the favorites (`favorite`) or under This
     /// PC. Expanding lists subfolders on a background thread. Either way the folder is the user's
-    /// now: following the current folder (#241) no longer closes it. The two trees open and
-    /// close on their own, also for the same folder (#424).
+    /// now: following the current folder (#241) no longer closes it. The two trees open and close on their own, also for the same folder (#424).
     pub(super) fn toggle_expand(&mut self, path: PathBuf, favorite: bool, cx: &mut Context<Self>) {
         if !self
             .sidebar
@@ -1323,8 +1290,7 @@ impl Workspace {
         }
     }
 
-    /// Folders came or went in the folder a pane shows, or an operation took paths away: the
-    /// sidebar's tree follows at once (#914), without listing anything.
+    /// Folders came or went in the folder a pane shows, or an operation took paths away: the sidebar's tree follows at once (#914), without listing anything.
     pub(crate) fn tree_folders_changed(
         &mut self,
         gone: &[PathBuf],
@@ -1336,8 +1302,7 @@ impl Workspace {
         }
     }
 
-    /// The folder `from` is named `to` now: its row in the tree follows at once, if the tree lists
-    /// it (it lists folders only, so a file's rename changes nothing).
+    /// The folder `from` is named `to` now: its row in the tree follows at once, if the tree lists it (it lists folders only, so a file's rename changes nothing).
     pub(crate) fn tree_folder_renamed(&mut self, from: &Path, to: &Path, cx: &mut Context<Self>) {
         let listed = from.parent().is_some_and(|dir| {
             let tree = &self.sidebar.read(cx).tree;
@@ -1351,8 +1316,7 @@ impl Workspace {
 
     /// A pane's watcher reported that the entries `gone` left `dir` and the folders `new` arrived
     /// or changed in it (#914). Only what the tree draws is looked at: nothing happens for a
-    /// folder it doesn't list, and a big batch of removals is matched against the listed
-    /// subfolders, not walked one by one.
+    /// folder it doesn't list, and a big batch of removals is matched against the listed subfolders, not walked one by one.
     pub(crate) fn tree_names_changed(
         &mut self,
         dir: &Path,
@@ -1384,8 +1348,7 @@ impl Workspace {
         self.tree_folders_changed(&gone, &new, cx);
     }
 
-    /// A pane lost changes to `dir` (the watcher overflowed): if the tree lists it, it lists it
-    /// again in the background.
+    /// A pane lost changes to `dir` (the watcher overflowed): if the tree lists it, it lists it again in the background.
     pub(crate) fn tree_folder_rescanned(&mut self, dir: &Path, cx: &mut Context<Self>) {
         // One known to have no subfolders may have its first.
         let known_empty = self.sidebar.update(cx, |s, _| s.tree.leaf.remove(dir));
@@ -1429,8 +1392,7 @@ impl Workspace {
     }
 
     /// A folder's subfolders arrived from the background, listed under the rules `hiding`. Under
-    /// rules that changed meanwhile they are dropped: the list under the new ones is on its way
-    /// (`Self::tree_rehide`).
+    /// rules that changed meanwhile they are dropped: the list under the new ones is on its way (`Self::tree_rehide`).
     fn tree_listed(
         &mut self,
         dir: PathBuf,
@@ -1447,8 +1409,7 @@ impl Workspace {
     }
 
     /// Settings changed: if the rules the file list hides items by did (Show hidden items, dot
-    /// names, protected items), the folders open in the tree are listed again under them, and
-    /// folders that were checked for subfolders are checked again (#1570).
+    /// names, protected items), the folders open in the tree are listed again under them, and folders that were checked for subfolders are checked again (#1570).
     pub(in crate::workspace) fn tree_rehide(&mut self, cx: &mut Context<Self>) {
         let hiding = Hiding::of(&SettingsStore::global(cx).read(cx).settings);
         let Some(open) = self.sidebar.update(cx, |s, _| s.tree.rehide(hiding)) else {
@@ -1462,8 +1423,7 @@ impl Workspace {
 
     /// Opens the tree under This PC down to `here`, the active pane's folder, and marks it there
     /// (#241). Folders opened for an earlier folder close again unless the new one needs them;
-    /// folders the user opened stay. Only the folders on the way are listed, one after another on
-    /// a background thread, and a newer folder stops an older listing.
+    /// folders the user opened stay. Only the folders on the way are listed, one after another on a background thread, and a newer folder stops an older listing.
     fn follow_tree(&mut self, here: Option<PathBuf>, cx: &mut Context<Self>) {
         let Some(here) = here else {
             // A page covers the folder: the tree stays as it is.
@@ -1533,8 +1493,7 @@ impl Workspace {
     }
 
     /// The folders pinned to the list are checked for subfolders in the background, so one with
-    /// none has no expand arrow from the start, not only once it was opened (#1585). Checked again
-    /// when the pinned folders or the hiding rules change.
+    /// none has no expand arrow from the start, not only once it was opened (#1585). Checked again when the pinned folders or the hiding rules change.
     pub(in crate::workspace) fn check_pinned_leaves(&mut self, cx: &mut Context<Self>) {
         let (pins, hiding) = {
             let settings = &SettingsStore::global(cx).read(cx).settings;
@@ -1562,8 +1521,7 @@ impl Workspace {
                 let found = pins
                     .into_iter()
                     .map(|dir| {
-                        // Network folders aren't read ahead: they can be slow, and say so when
-                        // expanded.
+                        // Network folders aren't read ahead: they can be slow, and say so when expanded.
                         let leaf =
                             shell.is_local_disk(&dir) && !has_subfolder(fs.as_ref(), &dir, hiding);
                         (dir, leaf)
@@ -1590,8 +1548,7 @@ impl Workspace {
         }
     }
 
-    /// Turns the tree's following of the current folder on or off (#416). Turned on, the tree
-    /// opens to the folder at once; turned off, it stays as it is.
+    /// Turns the tree's following of the current folder on or off (#416). Turned on, the tree opens to the folder at once; turned off, it stays as it is.
     pub(super) fn set_follow(&mut self, on: bool, cx: &mut Context<Self>) {
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(|st| st.sidebar_follow = on, cx);
@@ -1643,8 +1600,7 @@ impl Sidebar {
 
 /// Tree row label. Drives add their free space on the right and a usage bar under both, which
 /// starts at the label's left edge and fits inside the row (a drive's row is [`drive_row_extra`]
-/// taller than the others, so the bar has room above the next row; the bar of the last drive hung
-/// out of the places and was cut off when it didn't, #673).
+/// taller than the others, so the bar has room above the next row; the bar of the last drive hung out of the places and was cut off when it didn't, #673).
 ///
 /// The name's line stays centered in the row, on the icon and the chevron as a folder's is, and
 /// the bar hangs just under it: with the name and the bar centered together, the name sat above
@@ -1747,8 +1703,7 @@ mod tests {
         )
     }
 
-    /// A server has no folder to list: its shares are what it holds (#938), without the hidden
-    /// and the printer ones.
+    /// A server has no folder to list: its shares are what it holds (#938), without the hidden and the printer ones.
     #[test]
     #[cfg_attr(not(windows), ignore = "UNC paths")]
     fn a_server_opens_to_its_shares() {
@@ -1795,8 +1750,7 @@ mod tests {
         assert_eq!(names, ["docs", "2026", "a"]);
     }
 
-    /// A folder renamed while it is open stays open with what is under it, and one known to have
-    /// no subfolders gets no arrow.
+    /// A folder renamed while it is open stays open with what is under it, and one known to have no subfolders gets no arrow.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_renamed_folder_stays_as_it_was() {

@@ -11,8 +11,7 @@
 //! user cannot see it. A row missing at the top or on a side would show Explorer's wallpaper along a whole edge. (If the taskbar
 //! is on the top or a side, the row shows as a one-pixel line of Explorer's desktop along the bottom of that monitor.)
 //!
-//! The canvas the view draws stays the whole monitor (the layout store's cells are in monitor pixels); the missing row is simply
-//! not on the screen.
+//! The canvas the view draws stays the whole monitor (the layout store's cells are in monitor pixels); the missing row is simply not on the screen.
 
 use crate::desktop::geom::Rect;
 
@@ -52,8 +51,7 @@ pub fn outer_correction(got: Rect, limit: Rect) -> Option<Rect> {
     }
 }
 
-/// `SWP_NOSIZE` and `SWP_NOMOVE` of `SetWindowPos`, as they arrive in `WINDOWPOS::flags`.
-/// `SWP_NOSIZE`: the request keeps the window's size.
+/// `SWP_NOSIZE` and `SWP_NOMOVE` of `SetWindowPos`, as they arrive in `WINDOWPOS::flags`. `SWP_NOSIZE`: the request keeps the window's size.
 pub const SWP_NOSIZE: u32 = 0x0001;
 /// `SWP_NOMOVE`: the request keeps the window's position.
 pub const SWP_NOMOVE: u32 = 0x0002;
@@ -130,8 +128,7 @@ pub fn min_max(want: Rect, monitor: Rect) -> MinMax {
     }
 }
 
-/// Whether a system command (`WM_SYSCOMMAND`, `wParam & 0xFFF0`) changes the size or place of the window or minimizes it: a cover
-/// window does none of that.
+/// Whether a system command (`WM_SYSCOMMAND`, `wParam & 0xFFF0`) changes the size or place of the window or minimizes it: a cover window does none of that.
 pub fn refused_command(cmd: usize) -> bool {
     matches!(cmd & 0xFFF0, SC_SIZE | SC_MOVE | SC_MINIMIZE | SC_MAXIMIZE)
 }

@@ -25,35 +25,30 @@ const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
 /// No console at all for the new process, not even an inherited one.
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 
-/// `command` starts its process without a console window (a debug build of Arke is a console
-/// program).
+/// `command` starts its process without a console window (a debug build of Arke is a console program).
 pub fn without_console(command: &mut Command) -> &mut Command {
     command.creation_flags(CREATE_NO_WINDOW)
 }
 
-/// `command` starts its process with no console at all, not even this one's: a script reading this
-/// process's output isn't held open by it.
+/// `command` starts its process with no console at all, not even this one's: a script reading this process's output isn't held open by it.
 pub fn without_any_console(command: &mut Command) -> &mut Command {
     command.creation_flags(DETACHED_PROCESS)
 }
 
-/// `command` starts a helper that works in the background (the thumbnail host): no console window,
-/// below normal priority.
+/// `command` starts a helper that works in the background (the thumbnail host): no console window, below normal priority.
 pub fn as_background_helper(command: &mut Command) -> &mut Command {
     command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS)
 }
 
 /// Lets the process `pid` bring its windows to the front while Arke owns the foreground.
 pub fn allow_foreground(pid: u32) {
-    // Ignored: only a hint to Windows. When it is refused, the helper's window opens behind Arke's
-    // instead of in front, and there is nothing else to try.
+    // Ignored: only a hint to Windows. When it is refused, the helper's window opens behind Arke's instead of in front, and there is nothing else to try.
     // SAFETY: plain Win32 call taking the process's PID.
     let _ = unsafe { AllowSetForegroundWindow(pid) };
 }
 
 /// Whether the window in front on the desktop is one of this process's, and can be seen. A window
-/// minimized with nothing to take its place stays the thread's active one, and at times the
-/// foreground one.
+/// minimized with nothing to take its place stays the thread's active one, and at times the foreground one.
 pub fn owns_foreground() -> bool {
     // SAFETY: nothing is passed; the result is only compared and asked about.
     let front = unsafe { GetForegroundWindow() };
@@ -65,8 +60,7 @@ pub fn owns_foreground() -> bool {
 }
 
 /// Keeps this process's standard input and output to itself: programs started from here don't
-/// inherit them, so nothing they print lands among a helper's answers to Arke, and they don't hold
-/// its pipes open once it ends.
+/// inherit them, so nothing they print lands among a helper's answers to Arke, and they don't hold its pipes open once it ends.
 pub fn keep_stdio_private() {
     use windows::Win32::Foundation::{HANDLE_FLAG_INHERIT, HANDLE_FLAGS, SetHandleInformation};
     use windows::Win32::System::Console::{GetStdHandle, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE};
@@ -83,8 +77,7 @@ pub fn keep_stdio_private() {
     }
 }
 
-/// Moves this process's pages out of its working set; they stay in memory as standby pages until
-/// Windows needs the memory. False when that failed.
+/// Moves this process's pages out of its working set; they stay in memory as standby pages until Windows needs the memory. False when that failed.
 pub fn trim_working_set() -> bool {
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
@@ -174,8 +167,7 @@ pub fn set_background_priority(background: bool) {
     };
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
-    // SAFETY: `process` is this process's pseudo handle; the structure is the one its information
-    // class takes, passed with its size.
+    // SAFETY: `process` is this process's pseudo handle; the structure is the one its information class takes, passed with its size.
     if let Err(err) = unsafe {
         SetProcessInformation(
             process,
@@ -204,8 +196,7 @@ pub fn set_memory_priority_low(low: bool) {
     };
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
-    // SAFETY: `process` is this process's pseudo handle; the structure is the one its information
-    // class takes, passed with its size.
+    // SAFETY: `process` is this process's pseudo handle; the structure is the one its information class takes, passed with its size.
     if let Err(err) = unsafe {
         SetProcessInformation(
             process,
@@ -218,13 +209,11 @@ pub fn set_memory_priority_low(low: bool) {
     }
 }
 
-/// The job helper processes run in, created once and kept open until Arke exits (as a raw value:
-/// handles aren't Send).
+/// The job helper processes run in, created once and kept open until Arke exits (as a raw value: handles aren't Send).
 static JOB: OnceLock<Option<isize>> = OnceLock::new();
 
 /// Puts a helper process (the thumbnail host) in a job object that ends its processes when Arke's
-/// last handle to it closes, which happens when Arke exits however it exits. Without it a
-/// thumbnail host stuck in a decoder would outlive Arke.
+/// last handle to it closes, which happens when Arke exits however it exits. Without it a thumbnail host stuck in a decoder would outlive Arke.
 pub fn end_with_arke(child: &Child) {
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::JobObjects::{
@@ -235,8 +224,7 @@ pub fn end_with_arke(child: &Child) {
     let job = JOB.get_or_init(|| {
         // SAFETY: plain Win32 call; no pointers.
         let job = unsafe { CreateJobObjectW(None, None) }.ok()?;
-        // SAFETY: the job was just created and only this closure holds it: closed when it cannot
-        // be set up, kept open below once it is.
+        // SAFETY: the job was just created and only this closure holds it: closed when it cannot be set up, kept open below once it is.
         let job = unsafe { Owned::new(job) };
         let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
@@ -251,8 +239,7 @@ pub fn end_with_arke(child: &Child) {
         }
         .ok()?;
         let raw = (*job).0 as isize;
-        // Deliberately kept open for the process's lifetime: closing Arke's last handle to the job
-        // is what ends the helpers.
+        // Deliberately kept open for the process's lifetime: closing Arke's last handle to the job is what ends the helpers.
         std::mem::forget(job);
         Some(raw)
     });
@@ -322,8 +309,7 @@ pub struct Crash<'a> {
     /// The module `address` is in, as its path and the offset in it.
     pub module: String,
     /// For an access violation or a failed page read: whether it was a read, a write or running
-    /// code, and the address it touched. A small address there means a null pointer; a wild one
-    /// means data that was already corrupted.
+    /// code, and the address it touched. A small address there means a null pointer; a wild one means data that was already corrupted.
     pub access: Option<(&'static str, usize)>,
     /// The faulting thread's registers, to walk its stack from.
     context: Option<&'a windows::Win32::System::Diagnostics::Debug::CONTEXT>,
@@ -333,8 +319,7 @@ impl Crash<'_> {
     /// The callers on the faulting thread's stack, innermost first, at most `max`, each as
     /// `module+0xoffset` (the return address: one past the call). Unwound with the modules' own
     /// unwind tables, so neither symbols nor frame pointers are needed; with the build's PDB each
-    /// offset names a function. Reads the stack, which may itself be damaged: ask only once what
-    /// [`Crash::module`] says is written down.
+    /// offset names a function. Reads the stack, which may itself be damaged: ask only once what [`Crash::module`] says is written down.
     pub fn stack(&self, max: usize) -> Vec<String> {
         let Some(context) = self.context else {
             return Vec::new();
@@ -354,8 +339,7 @@ pub fn on_crash(handler: fn(&Crash<'_>)) {
     };
 
     unsafe extern "system" fn filter(info: *const EXCEPTION_POINTERS) -> i32 {
-        // SAFETY: the pointer from Windows is null or valid for the duration of the callback;
-        // read only.
+        // SAFETY: the pointer from Windows is null or valid for the duration of the callback; read only.
         let info = unsafe { info.as_ref() };
         // SAFETY: as above, for the exception record and context it points to.
         let record = info.and_then(|i| unsafe { i.ExceptionRecord.as_ref() });
@@ -419,8 +403,7 @@ struct Aligned(windows::Win32::System::Diagnostics::Debug::CONTEXT);
 
 /// The return addresses up the stack whose registers `context` holds, innermost first, at most
 /// `max`. Each function's unwind table (`RtlLookupFunctionEntry`, `RtlVirtualUnwind`) says how to
-/// step out of it; a function without one is a leaf, which returns to what the stack pointer
-/// (x64) or link register (ARM64) holds.
+/// step out of it; a function without one is a leaf, which returns to what the stack pointer (x64) or link register (ARM64) holds.
 #[cfg(target_arch = "x86_64")]
 fn return_addresses(
     context: &windows::Win32::System::Diagnostics::Debug::CONTEXT,
@@ -442,15 +425,13 @@ fn return_addresses(
                 break;
             }
             // SAFETY: the stack pointer of the faulting thread, 8-aligned: the leaf's return
-            // address is there. A damaged stack may fault here, which ends the process as the
-            // crash would have, after its first line was written.
+            // address is there. A damaged stack may fault here, which ends the process as the crash would have, after its first line was written.
             context.Rip = unsafe { (sp as *const u64).read() };
             context.Rsp = sp + 8;
         } else {
             let mut data = std::ptr::null_mut();
             let mut frame = 0u64;
-            // SAFETY: `entry` is the function entry found for `pc` in the module at `base`;
-            // `context` is a copy it updates to the caller's registers.
+            // SAFETY: `entry` is the function entry found for `pc` in the module at `base`; `context` is a copy it updates to the caller's registers.
             unsafe {
                 RtlVirtualUnwind(
                     UNW_FLAG_NHANDLER,
@@ -530,8 +511,7 @@ fn module_at(address: usize) -> String {
     module_offset(address, true)
 }
 
-/// The module containing `address` (its path, or with `full` false just its file name) and the
-/// offset of `address` in it; `?` outside any module.
+/// The module containing `address` (its path, or with `full` false just its file name) and the offset of `address` in it; `?` outside any module.
 fn module_offset(address: usize, full: bool) -> String {
     use windows::Win32::Foundation::HMODULE;
     use windows::Win32::System::LibraryLoader::{
@@ -539,8 +519,7 @@ fn module_offset(address: usize, full: bool) -> String {
         GetModuleFileNameW, GetModuleHandleExW,
     };
     let mut module = HMODULE::default();
-    // SAFETY: with FROM_ADDRESS the second argument is any address inside the module, not a
-    // string; `module` is the out parameter.
+    // SAFETY: with FROM_ADDRESS the second argument is any address inside the module, not a string; `module` is the out parameter.
     let found = unsafe {
         GetModuleHandleExW(
             GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
@@ -580,8 +559,7 @@ pub fn process_running(pid: u32) -> bool {
     unsafe { WaitForSingleObject(*handle, 0) == WAIT_TIMEOUT }
 }
 
-/// This process's memory in bytes: its peak working set, working set, peak private bytes and
-/// private bytes (committed memory only it uses).
+/// This process's memory in bytes: its peak working set, working set, peak private bytes and private bytes (committed memory only it uses).
 pub fn memory_use() -> Option<(u64, u64, u64, u64)> {
     use windows::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
     let cb = u32::try_from(size_of::<PROCESS_MEMORY_COUNTERS>()).ok()?;
@@ -591,8 +569,7 @@ pub fn memory_use() -> Option<(u64, u64, u64, u64)> {
     };
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
-    // SAFETY: `process` is this process's pseudo handle; counters is a PROCESS_MEMORY_COUNTERS of
-    // size `cb`, valid for the call.
+    // SAFETY: `process` is this process's pseudo handle; counters is a PROCESS_MEMORY_COUNTERS of size `cb`, valid for the call.
     unsafe { GetProcessMemoryInfo(process, &raw mut counters, cb) }.ok()?;
     Some((
         counters.PeakWorkingSetSize as u64,
@@ -603,8 +580,7 @@ pub fn memory_use() -> Option<(u64, u64, u64, u64)> {
 }
 
 /// Makes stdout/stderr reach the terminal that started this process (a GUI program has no console
-/// of its own). Returns whether it attached to the parent's console (false when the handles
-/// already work: debug build, redirected output).
+/// of its own). Returns whether it attached to the parent's console (false when the handles already work: debug build, redirected output).
 pub fn attach_parent_console() -> bool {
     use windows::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
     if has_stdout() {
@@ -640,8 +616,7 @@ fn open_conout() {
     };
     // Kept open for the rest of the process as its stdout and stderr.
     let handle = HANDLE(file.into_raw_handle());
-    // Logged, not returned: without it the output just doesn't reach the terminal.
-    // SAFETY: handle is an open console handle that is never closed.
+    // Logged, not returned: without it the output just doesn't reach the terminal. SAFETY: handle is an open console handle that is never closed.
     if let Err(err) = unsafe { SetStdHandle(STD_OUTPUT_HANDLE, handle) } {
         log::debug!("could not point stdout at the console: {err}");
     }
@@ -651,8 +626,7 @@ fn open_conout() {
     }
 }
 
-/// Waits up to `timeout` for the process `pid` to end; returns at once when there is no such
-/// process.
+/// Waits up to `timeout` for the process `pid` to end; returns at once when there is no such process.
 pub fn wait_for_process(pid: u32, timeout: std::time::Duration) {
     use windows::Win32::System::Threading::{
         OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
@@ -662,9 +636,7 @@ pub fn wait_for_process(pid: u32, timeout: std::time::Duration) {
     if let Ok(handle) = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) } {
         // SAFETY: OpenProcess returned a new handle that only this function holds.
         let handle = unsafe { Owned::new(handle) };
-        // Ignored: the caller goes on the same way whether the process ended or the wait timed
-        // out.
-        // SAFETY: `handle` is open with wait access.
+        // Ignored: the caller goes on the same way whether the process ended or the wait timed out. SAFETY: `handle` is open with wait access.
         let _ = unsafe { WaitForSingleObject(*handle, ms) };
     }
 }
@@ -704,8 +676,7 @@ mod tests {
         std::hint::black_box(middle(std::hint::black_box(max)))
     }
 
-    /// The walk goes up through each caller (no symbols or frame pointers needed), each frame in
-    /// this test's exe, and stops at `max`.
+    /// The walk goes up through each caller (no symbols or frame pointers needed), each frame in this test's exe, and stops at `max`.
     #[test]
     fn a_stack_is_walked_through_each_caller() {
         let deep = outer(256);
@@ -776,8 +747,7 @@ mod tests {
             .join();
     }
 
-    /// A real crash, through the last-chance filter: its code, what it read, the module and
-    /// offset, and the callers up its thread's stack.
+    /// A real crash, through the last-chance filter: its code, what it read, the module and offset, and the callers up its thread's stack.
     #[test]
     fn a_crash_reports_where_it_came_from() {
         let exe = std::env::current_exe().unwrap();

@@ -1,5 +1,4 @@
-//! The sidebar's menus (a folder's, a favorite's, a tab's, the window's, the back and
-//! forward history's): their rows, and the panel they are drawn in.
+//! The sidebar's menus (a folder's, a favorite's, a tab's, the window's, the back and forward history's): their rows, and the panel they are drawn in.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -33,11 +32,9 @@ const MENU_WORKSPACES: usize = 8;
 /// Where a folder's menu was opened, for [`Workspace::folder_menu`].
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(in crate::workspace) enum MenuFor {
-    /// A row of the tree under This PC or Network, or a drive or network card on Home; `depth` 0
-    /// is the place itself.
+    /// A row of the tree under This PC or Network, or a drive or network card on Home; `depth` 0 is the place itself.
     Tree { depth: usize },
-    /// A folder of the path bar, `depth` as in the tree. It has no Cut, Paste, Rename and Delete:
-    /// the list is in it, and it has no row to type a name in.
+    /// A folder of the path bar, `depth` as in the tree. It has no Cut, Paste, Rename and Delete: the list is in it, and it has no row to type a name in.
     PathBar { depth: usize },
     /// A favorite in the sidebar: a tile, a row of a name too long for one, a pinned list row.
     Favorite,
@@ -47,8 +44,7 @@ pub(in crate::workspace) enum MenuFor {
 
 /// The command of the file list's menus that does what a row of the window's does, for a folder,
 /// a drive or a file: the row is that one in the place's menu, with its icon, its switch in
-/// Settings › Context menu, its place in the order there, and Windows' own row for it left out.
-/// `None`: the window's own, which the list's menus don't have.
+/// Settings › Context menu, its place in the order there, and Windows' own row for it left out. `None`: the window's own, which the list's menus don't have.
 pub(super) const fn list_command(action: &SidebarAction) -> Option<MenuCommand> {
     use MenuCommand as C;
     use SidebarAction as A;
@@ -76,8 +72,7 @@ pub(super) const fn list_command(action: &SidebarAction) -> Option<MenuCommand> 
 }
 
 /// The folder, drive or file a menu is of, and whether it is a folder: the one its "Copy path"
-/// copies, which the menu of every place has and no other menu. `None`: one of the window's small
-/// menus.
+/// copies, which the menu of every place has and no other menu. `None`: one of the window's small menus.
 pub(super) fn menu_place(items: &[SidebarRow]) -> Option<(PathBuf, bool)> {
     let path = items.iter().find_map(|(_, action)| match action {
         SidebarAction::CopyPath(path) => Some(path.clone()),
@@ -87,8 +82,7 @@ pub(super) fn menu_place(items: &[SidebarRow]) -> Option<(PathBuf, bool)> {
     Some((path, !items.iter().any(file)))
 }
 
-/// The icon on the left of a menu row, as the file list's menu has one on each of Arke's own
-/// rows. `None`: the row keeps the icon's room empty.
+/// The icon on the left of a menu row, as the file list's menu has one on each of Arke's own rows. `None`: the row keeps the icon's room empty.
 pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
     use SidebarAction as A;
     if let Some(command) = list_command(action) {
@@ -135,8 +129,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::SetSidebarPeek(_) => Icon::Sidebar,
         A::ToggleFollow(true) | A::FavoritesAsList(true) => Icon::Check,
         A::Layout(action) => return action.glyph(),
-        // The file list's commands have theirs above. The saved workspaces under "Save tabs as
-        // workspace…" are a list of names, set in under its icon.
+        // The file list's commands have theirs above. The saved workspaces under "Save tabs as workspace…" are a list of names, set in under its icon.
         A::OpenInNewTab(_)
         | A::OpenInNewWindow(_)
         | A::OpenInSplit(_)
@@ -387,8 +380,7 @@ fn in_recycle_bin(path: &Path) -> bool {
 /// Not a drive, a server or a share of one, a place the sidebar or Windows keeps (the user's own
 /// folders such as Documents, a cloud folder, a saved location), a phone's storage, or a folder
 /// on a phone that said it doesn't let its folders be renamed or deleted (`device`, what it
-/// allows there; #737), an archive or what is in one that can't be changed, nor what is in a
-/// drive's Recycle Bin, which has its page.
+/// allows there; #737), an archive or what is in one that can't be changed, nor what is in a drive's Recycle Bin, which has its page.
 fn is_plain_folder(
     path: &Path,
     places: &[Place],
@@ -422,8 +414,7 @@ fn is_plain_folder(
 
 /// The menu of a file outside the file list: a recent file on Home, or (`favorite`) a favorite
 /// that is a file (#348), each with a row only it has. "Open file location" goes to the file in
-/// Arke, as the same row does for a shortcut in the file list (File Explorer's rows say "Windows
-/// File Explorer").
+/// Arke, as the same row does for a shortcut in the file list (File Explorer's rows say "Windows File Explorer").
 pub(in crate::workspace) fn file_menu(
     path: &Path,
     favorite: bool,
@@ -482,8 +473,7 @@ pub(in crate::workspace) struct SidebarMenu {
     /// Where it was opened.
     pub(super) position: Point<Pixels>,
     pub(super) items: Vec<(SharedString, SidebarAction)>,
-    /// The tabs when it opened: rows name tabs by index, so a tab opened or closed meanwhile
-    /// would make them act on the wrong one; the menu closes instead.
+    /// The tabs when it opened: rows name tabs by index, so a tab opened or closed meanwhile would make them act on the wrong one; the menu closes instead.
     tabs: Vec<u64>,
     /// The window it is drawn in (`popup.rs`).
     pub(super) popup: crate::popup::Single,
@@ -502,14 +492,12 @@ pub(in crate::workspace) struct SidebarMenu {
     /// While the pointer rests on a row: the short wait before a submenu opens or closes.
     pub(super) hover_wait: Option<HoverWait>,
     /// Where the menu opened on the screen (physical pixels), and whether the pointer has left that
-    /// spot: Windows tells a window that opens under a resting pointer that it moved, which must
-    /// not open a submenu by itself (as for the file list's menu, #601).
+    /// spot: Windows tells a window that opens under a resting pointer that it moved, which must not open a submenu by itself (as for the file list's menu, #601).
     at: (i32, i32),
     pointer_moved: bool,
 }
 
-/// How far (physical pixels) the pointer may drift from where a menu opened and still count as
-/// resting there.
+/// How far (physical pixels) the pointer may drift from where a menu opened and still count as resting there.
 const SPAWN_SLACK: i32 = 2;
 
 /// The second, dimmer text of a menu row: the folder a history entry is in.
@@ -534,11 +522,9 @@ impl Workspace {
     }
 
     /// The menu of a folder, wherever it is: the tree, a favorite (tile, list row or card on
-    /// Home), a drive or network card on Home. One builder, so the same folder has the same rows
-    /// in the same order everywhere, and drives only add their own:
+    /// Home), a drive or network card on Home. One builder, so the same folder has the same rows in the same order everywhere, and drives only add their own:
     /// open in a new tab | favorites (add or remove, move, rename) | drive or network place
-    /// (disconnect, eject, format, cleanup, search, forget) | Terminal, File Explorer, copy path,
-    /// properties.
+    /// (disconnect, eject, format, cleanup, search, forget) | Terminal, File Explorer, copy path, properties.
     /// Built when the menu opens, not each time the row is drawn.
     #[expect(clippy::too_many_lines, reason = "the groups of rows, top to bottom")]
     pub(in crate::workspace) fn folder_menu(
@@ -571,8 +557,7 @@ impl Workspace {
             t!("sidebar.open_in_new_tab"),
             SidebarAction::OpenInNewTab(place.clone()),
         )];
-        // Windows and split panes show folders. A SFTP or WebDAV location is one too, as for
-        // "Open in new tab".
+        // Windows and split panes show folders. A SFTP or WebDAV location is one too, as for "Open in new tab".
         items.push(row(
             t!("menu.open_new_window"),
             SidebarAction::OpenInNewWindow(place.clone()),
@@ -603,8 +588,7 @@ impl Workspace {
                 },
                 SidebarAction::MoveToList(place.clone()),
             ));
-        // Not from Home's card of one in the list: the others' cards would go, as the list would
-        // no longer be all there is.
+        // Not from Home's card of one in the list: the others' cards would go, as the list would no longer be all there is.
         } else if in_list
             && top
             && at != MenuFor::HomeFavorite
@@ -627,8 +611,7 @@ impl Workspace {
                 SidebarAction::RenamePlace(place.clone()),
             ));
         }
-        // A drive or a folder of This PC on its own off the sidebar (#670); Home and the path
-        // bar still list it.
+        // A drive or a folder of This PC on its own off the sidebar (#670); Home and the path bar still list it.
         if top && !favorite && places.iter().any(|p| p.path == path) {
             items.push(row(
                 t!("sidebar.hide_place"),
@@ -684,8 +667,7 @@ impl Workspace {
                 ));
             }
             if settings.remote_places.iter().any(|p| p.url == path) {
-                // Only offered once plain http was allowed for it, so the choice stays visible
-                // and can be taken back (#252).
+                // Only offered once plain http was allowed for it, so the choice stays visible and can be taken back (#252).
                 if crate::remote_shell::insecure_http_allowed(&self.services.remotes, path) {
                     items.push(row(
                         t!("sidebar.require_secure"),
@@ -700,8 +682,7 @@ impl Workspace {
         }
 
         // What the file list's menu has for a folder. An SFTP or WebDAV location or one in an
-        // archive is no folder Windows can open; a bare `\\server` only lists its shares (no
-        // Terminal or Properties).
+        // archive is no folder Windows can open; a bare `\\server` only lists its shares (no Terminal or Properties).
         let remote = arke_core::site::off_disk(path);
         let server = arke_core::net::bare_server(path).is_some();
         if !remote && !server {
@@ -716,8 +697,7 @@ impl Workspace {
                 SidebarAction::OpenInExplorer(place.clone()),
             ));
         }
-        // Into the place itself (for a favorite, the folder it points at), while the clipboard has
-        // something to paste (a format check only).
+        // Into the place itself (for a favorite, the folder it points at), while the clipboard has something to paste (a format check only).
         let pastes = !matches!(at, MenuFor::PathBar { .. })
             && view.can_paste_into(path)
             && takes_files(path, places, |root| view.services.shell.is_optical(root));
@@ -781,8 +761,7 @@ impl Workspace {
         items
     }
 
-    /// The menu of a place's row in the tree (`depth` 0) or of a folder in its tree, and of a
-    /// drive or network card on Home.
+    /// The menu of a place's row in the tree (`depth` 0) or of a folder in its tree, and of a drive or network card on Home.
     pub(in crate::workspace) fn tree_menu(
         &self,
         path: &Path,
@@ -842,8 +821,7 @@ impl Workspace {
     }
 
     /// The pointer moved over row `ix` of the open menu: its submenu opens after a short wait
-    /// (`hover_sub_menu`). Only a real move counts, so a menu that opens with the pointer resting
-    /// on that row doesn't open it by itself.
+    /// (`hover_sub_menu`). Only a real move counts, so a menu that opens with the pointer resting on that row doesn't open it by itself.
     pub(in crate::workspace) fn hover_menu_row(
         &mut self,
         ix: usize,
@@ -915,8 +893,7 @@ impl Workspace {
         self.tabs.iter().map(|t| t.id).collect()
     }
 
-    /// Closes the open menu if tabs were opened or closed since it opened (before paint, and
-    /// before running a row).
+    /// Closes the open menu if tabs were opened or closed since it opened (before paint, and before running a row).
     pub(in crate::workspace) fn drop_stale_menu(&mut self) {
         // Once a frame: the tabs are only listed while a menu is open.
         if self.menu.is_some() {
@@ -958,8 +935,7 @@ impl Workspace {
     }
 
     /// What has the keyboard, for the menu of a place or the layout editor to give it back to once
-    /// it closes: what one of the window's small menus would have, while that is still open or
-    /// just closed.
+    /// it closes: what one of the window's small menus would have, while that is still open or just closed.
     pub(in crate::workspace) fn keys_before_menu(
         &mut self,
         window: &Window,
@@ -1112,8 +1088,7 @@ impl Workspace {
     }
 
     /// While the tab, sidebar or history menu is open, what stays in the window: its keys, the
-    /// rows as a screen reader is told them, and closing it on a press anywhere in the window. The
-    /// menu is drawn in a window of its own (`popup.rs`).
+    /// rows as a screen reader is told them, and closing it on a press anywhere in the window. The menu is drawn in a window of its own (`popup.rs`).
     pub(in crate::workspace) fn render_sidebar_menu(
         &mut self,
         window: &mut Window,
@@ -1169,8 +1144,7 @@ impl Workspace {
                 .on_action(cx.listener(|this, _: &MenuEnd, _, cx| {
                     this.sidebar_menu_edge(true, cx);
                 }))
-                // Right opens the row's submenu, which answers Left; otherwise they do nothing (and
-                // don't reach what is behind).
+                // Right opens the row's submenu, which answers Left; otherwise they do nothing (and don't reach what is behind).
                 .on_action(cx.listener(|_, _: &MenuLeft, _, _| {}))
                 .on_action(cx.listener(|this, _: &MenuRight, window, cx| {
                     let row = this.menu.as_ref().and_then(|m| {
@@ -1199,8 +1173,7 @@ impl Workspace {
     }
 
     /// The key or click shown on the right of a menu row, as the file list's menu shows its
-    /// keys: Ctrl+click for "Open in new tab" (nothing else tells it), and the tab and window
-    /// keys as they are set in Settings.
+    /// keys: Ctrl+click for "Open in new tab" (nothing else tells it), and the tab and window keys as they are set in Settings.
     pub(super) fn menu_shortcut(&self, action: &SidebarAction, cx: &App) -> Option<SharedString> {
         use SidebarAction as A;
         let store = SettingsStore::try_global(cx);
@@ -1216,8 +1189,7 @@ impl Workspace {
             A::OpenInNewTab(_) | A::OpenRecycleInNewTab => {
                 Some(t!("menu.ctrl_click").into_owned().into())
             }
-            // The key works on the active tab: the whole tab unless it is split, else its active
-            // side.
+            // The key works on the active tab: the whole tab unless it is split, else its active side.
             A::CloseTab(ix)
                 if *ix == self.active && !self.tabs.get(*ix).is_some_and(Tab::is_split) =>
             {
@@ -1234,8 +1206,7 @@ impl Workspace {
         }
     }
 
-    /// Whether a menu row can run now; one that can't is shown gray (Reopen closed tab with none
-    /// closed).
+    /// Whether a menu row can run now; one that can't is shown gray (Reopen closed tab with none closed).
     fn menu_row_enabled(&self, action: &SidebarAction) -> bool {
         !matches!(action, SidebarAction::ReopenClosedTab) || !self.closed.is_empty()
     }
@@ -1283,11 +1254,9 @@ impl Workspace {
             let detail = menu_detail(&action);
             let shortcut = self.menu_shortcut(&action, cx);
             let enabled = self.menu_row_enabled(&action);
-            // "Expand to open folder" in the menu of the sidebar's empty space has its check, and
-            // "Show all as list" in the Favorites heading's.
+            // "Expand to open folder" in the menu of the sidebar's empty space has its check, and "Show all as list" in the Favorites heading's.
             let checked = menu_checked(&action);
-            // A history folder is drawn as a folder, or as the drive or server it is; the other
-            // rows get their command's icon.
+            // A history folder is drawn as a folder, or as the drive or server it is; the other rows get their command's icon.
             let glyph = if history.is_some() {
                 None
             } else {
@@ -1455,8 +1424,7 @@ impl Workspace {
         self.open_sidebar_menu(position, items, cx);
     }
 
-    /// Right click on the tab strip's own row after its tabs: the window menu, then "Edit
-    /// layout…", which can't be hidden away from here.
+    /// Right click on the tab strip's own row after its tabs: the window menu, then "Edit layout…", which can't be hidden away from here.
     pub(crate) fn open_strip_menu(
         &mut self,
         position: Point<Pixels>,
@@ -1499,8 +1467,7 @@ impl Workspace {
 
     // --- Tabs ---
 
-    /// The Tabs heading's menu in the sidebar: saving the tabs as a workspace and the saved ones
-    /// to open, then where the heading goes and the sidebar's own rows.
+    /// The Tabs heading's menu in the sidebar: saving the tabs as a workspace and the saved ones to open, then where the heading goes and the sidebar's own rows.
     pub(super) fn tabs_heading_menu(cx: &App) -> Vec<SidebarRow> {
         let mut items = Self::workspace_menu_rows(cx);
         items.extend(super::sections::item_menu(crate::layout::Item::Tabs, cx));
@@ -1540,8 +1507,7 @@ impl Workspace {
     pub(super) fn tab_menu(&self, ix: usize, cx: &App) -> Vec<(SharedString, SidebarAction)> {
         let pinned = self.tabs.get(ix).is_some_and(|t| t.pinned);
         let split = self.tabs.get(ix).is_some_and(Tab::is_split);
-        // The tab's folder can go in the sidebar's favorites (the same as a folder's own menu:
-        // the tiles, then the list below once they are full).
+        // The tab's folder can go in the sidebar's favorites (the same as a folder's own menu: the tiles, then the list below once they are full).
         let folder = self
             .tabs
             .get(ix)
@@ -1623,8 +1589,7 @@ impl Workspace {
                 SidebarAction::CloseAllTabs,
             ));
         }
-        // Always there, gray with nothing to reopen, so the command is found before it is needed
-        // (#668).
+        // Always there, gray with nothing to reopen, so the command is found before it is needed (#668).
         items.push((
             t!("sidebar.reopen_closed_tab").to_string().into(),
             SidebarAction::ReopenClosedTab,

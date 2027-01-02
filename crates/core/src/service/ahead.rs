@@ -16,8 +16,7 @@ use crate::net::NetProbe;
 /// It is a whole [`DirService`] at its first request, which the pane takes over
 /// ([`Self::hand_over`]). When the pane then asks for this folder with the same options, it goes
 /// on with this listing and the watch that came with it; when it asks for anything else, that is
-/// listed as usual and this listing ends like any a pane leaves. It also ends when this is dropped
-/// with no pane having taken it.
+/// listed as usual and this listing ends like any a pane leaves. It also ends when this is dropped with no pane having taken it.
 pub struct ListAhead {
     service: DirService,
     first: FirstRequest,
@@ -40,8 +39,7 @@ impl FirstRequest {
 }
 
 impl ListAhead {
-    /// Starts listing `path`. Like [`DirService::navigate`], it returns at once and does no I/O
-    /// itself.
+    /// Starts listing `path`. Like [`DirService::navigate`], it returns at once and does no I/O itself.
     pub fn start(
         fs: Arc<dyn Fs>,
         probe: Option<Arc<dyn NetProbe>>,
@@ -75,8 +73,7 @@ impl ListAhead {
     }
 
     /// The service for the pane, which reads `fs` and reports to `sink` from now on. What this
-    /// listing finds waits until the pane has gone on with it and takes it
-    /// ([`DirService::take_ahead`]).
+    /// listing finds waits until the pane has gone on with it and takes it ([`DirService::take_ahead`]).
     pub fn hand_over(self, fs: Arc<dyn Fs>, sink: Sink) -> DirService {
         let Self { mut service, first } = self;
         service.fs = fs;
@@ -89,8 +86,7 @@ impl ListAhead {
     }
 }
 
-/// A [`DirService`]'s part of it: the listing it came with, until its pane went on with that
-/// ([`Self::claim`]) and took what it found.
+/// A [`DirService`]'s part of it: the listing it came with, until its pane went on with that ([`Self::claim`]) and took what it found.
 #[derive(Default)]
 pub(super) struct Ahead {
     /// Until the pane asks for its first folder.
@@ -100,8 +96,7 @@ pub(super) struct Ahead {
 }
 
 impl Ahead {
-    /// The pane asks for `path` with `opts`: whether the listing the service came with is the
-    /// answer. Any other request does away with it.
+    /// The pane asks for `path` with `opts`: whether the listing the service came with is the answer. Any other request does away with it.
     pub(super) fn claim(&mut self, path: &Path, opts: &ListOptions) -> bool {
         self.claimed = self
             .first
@@ -227,8 +222,7 @@ mod tests {
         })
     }
 
-    /// The pane asks for the folder that was listed meanwhile: it gets that listing, as the
-    /// answer to its own request, and the folder is enumerated once.
+    /// The pane asks for the folder that was listed meanwhile: it gets that listing, as the answer to its own request, and the folder is enumerated once.
     #[test]
     fn the_pane_goes_on_with_the_listing() {
         let fs = folder(3);
@@ -249,8 +243,7 @@ mod tests {
         assert_eq!(fs.listings_of(Path::new(DIR)), 2);
     }
 
-    /// The pane comes while the folder is still being read: the same listing goes on and its
-    /// result goes to the pane's sink.
+    /// The pane comes while the folder is still being read: the same listing goes on and its result goes to the pane's sink.
     #[test]
     fn a_listing_under_way_goes_on() {
         let fs = folder(3);
@@ -298,8 +291,7 @@ mod tests {
         assert_eq!(fs.watcher_count(dir), 1, "one watch all along");
     }
 
-    /// The pane wants another order, or another folder: that is listed, and nothing of the
-    /// listing made ahead shows up or stays behind.
+    /// The pane wants another order, or another folder: that is listed, and nothing of the listing made ahead shows up or stays behind.
     #[test]
     fn anything_else_is_listed_anew() {
         let other = PathBuf::from("/other");

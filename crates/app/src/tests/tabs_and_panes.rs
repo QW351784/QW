@@ -63,8 +63,7 @@ fn tabs_open_switch_and_close(cx: &mut TestAppContext) {
     ws.update(cx, |ws, cx| assert_eq!(tab_paths(ws, cx).len(), 3));
 }
 
-/// Ctrl+Enter on several selected folders opens each in a tab of its own, in the list's order,
-/// with the first in front; the files among them are left alone.
+/// Ctrl+Enter on several selected folders opens each in a tab of its own, in the list's order, with the first in front; the files among them are left alone.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_enter_opens_every_selected_folder(cx: &mut TestAppContext) {
@@ -96,8 +95,7 @@ fn ctrl_enter_opens_every_selected_folder(cx: &mut TestAppContext) {
     });
 }
 
-/// The menu of several selected folders opens them all, each in a tab or a window of its own. With
-/// a file among them, or only files, the menu has neither row.
+/// The menu of several selected folders opens them all, each in a tab or a window of its own. With a file among them, or only files, the menu has neither row.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_menu_of_several_folders_opens_them_all(cx: &mut TestAppContext) {
@@ -218,8 +216,7 @@ fn ctrl_t_opens_typed_paths_recent_folders_and_splits(cx: &mut TestAppContext) {
 }
 
 /// "Open in split pane" (the command, and a folder's menu item): the folder under the cursor opens
-/// in the other side of the tab, which splits first when it isn't; with the tab already split, the
-/// other side goes there and no tab or third pane is made.
+/// in the other side of the tab, which splits first when it isn't; with the tab already split, the other side goes there and no tab or third pane is made.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_opens_in_the_other_pane_from_its_command_and_menu(cx: &mut TestAppContext) {
@@ -319,8 +316,7 @@ fn a_pane_whose_folder_is_deleted_goes_up(cx: &mut TestAppContext) {
     );
 }
 
-/// The folder shown is deleted by another program: its watcher says so, the list is read again,
-/// and the pane goes up to the nearest folder still there.
+/// The folder shown is deleted by another program: its watcher says so, the list is read again, and the pane goes up to the nearest folder still there.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_deleted_by_another_program_is_left(cx: &mut TestAppContext) {
@@ -446,8 +442,7 @@ fn reopen_duplicate_and_close_other_tabs(cx: &mut TestAppContext) {
     assert_eq!(paths(cx).len(), 2);
 }
 
-/// Home and settings are tabs: they survive switching away and back. Settings opens in a new tab
-/// that closes with it.
+/// Home and settings are tabs: they survive switching away and back. Settings opens in a new tab that closes with it.
 #[gpui::test]
 fn home_and_settings_live_in_tabs(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -485,8 +480,7 @@ fn home_and_settings_live_in_tabs(cx: &mut TestAppContext) {
 }
 
 /// Ctrl+double-click on a folder opens it in a new tab in the background (the folder stays
-/// selected); with Shift too, the new tab comes to the front. Ctrl+click alone still selects
-/// (#291).
+/// selected); with Shift too, the new tab comes to the front. Ctrl+click alone still selects (#291).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_double_click_opens_a_folder_in_a_new_tab(cx: &mut TestAppContext) {

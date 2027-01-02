@@ -5,24 +5,21 @@
 //! (`FileGroupDescriptorW`: relative names, folders, sizes, times) and hands over each file's
 //! bytes as a stream (`FileContents`) when a program pastes, read from the server as the program
 //! reads. Nothing is downloaded at copy time and there is no size limit. Pasting inside Arke
-//! doesn't read these: Arke recognizes its own items (`RemoteShell`) and transfers the originals
-//! with progress and Cancel.
+//! doesn't read these: Arke recognizes its own items (`RemoteShell`) and transfers the originals with progress and Cancel.
 //!
 //! Threads: the clipboard's data object lives on the clipboard owner thread (`lazy_clipboard`),
 //! which has OLE and pumps messages; a drag's lives on the UI thread for the drag. Neither waits
 //! on the server for bytes: the streams are made in the multithreaded apartment
 //! ([`stream_host`]), so a program's reads run on COM's threads there, each waiting only for its
 //! own file. Listing the items is the one slow call the clipboard thread makes, when a program
-//! first asks what they are; a drag lists them before it can leave the window, so its object
-//! never waits.
+//! first asks what they are; a drag lists them before it can leave the window, so its object never waits.
 //!
 //! Cut: a program can't move virtual files itself, so when it reports a move (`Paste Succeeded`,
 //! the shell's delete-on-paste, or `Performed DropEffect` / `Logical Performed DropEffect`), the
 //! move is finished here: the originals whose bytes it read in full are deleted, and the rest as
 //! their reads complete. Nothing that wasn't read in full is deleted. Drags offer copy only.
 //!
-//! Debug lines (target `arke::remote_clip`) say what programs ask for and set, and when a file
-//! is read in full.
+//! Debug lines (target `arke::remote_clip`) say what programs ask for and set, and when a file is read in full.
 
 #![expect(
     clippy::ref_as_ptr,
@@ -74,8 +71,7 @@ use crate::shell::{DragImage, ShellError};
 /// The target of this module's debug lines.
 const LOG: &str = "arke::remote_clip";
 
-/// How long a read waits for the next piece of the file; the backends time out on their own
-/// before this (a step on a phone, a chunk on a server).
+/// How long a read waits for the next piece of the file; the backends time out on their own before this (a step on a phone, a chunk on a server).
 const READ_WAIT: Duration = Duration::from_secs(120);
 /// The same for a file in an archive, which may be behind hours of others.
 const UNPACK_WAIT: Duration = Duration::from_hours(24);
@@ -248,8 +244,7 @@ unsafe fn medium_number(medium: &STGMEDIUM) -> Option<u32> {
     }
     // SAFETY: the block is locked and at least 4 bytes long; read unaligned.
     let value = unsafe { ptr.read_unaligned() };
-    // The last unlock reports itself as a failure (zero with NO_ERROR), and the value is read
-    // already: nothing to do either way.
+    // The last unlock reports itself as a failure (zero with NO_ERROR), and the value is read already: nothing to do either way.
     // SAFETY: pairs with the GlobalLock above.
     let _ = unsafe { GlobalUnlock(global) };
     Some(value)
@@ -285,8 +280,7 @@ fn delete_moved(items: &Arc<RemoteItems>, moved: Vec<(Origin, PathBuf)>) {
     log::debug!(target: LOG, "deleting originals moved to another program: {moved:?}");
     let items = Arc::clone(items);
     crate::platform::spawn_thread("remote-moved-out", move || {
-        // The items given are all in one archive, which is written anew once for all of them; the
-        // panes on it hear of that as of any change of the file.
+        // The items given are all in one archive, which is written anew once for all of them; the panes on it hear of that as of any change of the file.
         let packed: Vec<_> = moved
             .iter()
             .filter_map(|(origin, _)| match origin {
@@ -412,8 +406,7 @@ impl Download {
             source.index,
             Arc::clone(&stop),
         );
-        // If the thread can't start, the sender is dropped with the closure and the first read
-        // fails (no end was sent).
+        // If the thread can't start, the sender is dropped with the closure and the first read fails (no end was sent).
         crate::platform::spawn_thread("remote-stream", move || {
             let mut pipe = Pipe(tx.clone());
             let piece = items
@@ -426,8 +419,7 @@ impl Download {
             stop,
             wait: match source.url {
                 Origin::Server(_) => READ_WAIT,
-                // Everything before the file may have to be decoded first. That is at work as long
-                // as the thread is there, and ends by itself when it can't go on.
+                // Everything before the file may have to be decoded first. That is at work as long as the thread is there, and ends by itself when it can't go on.
                 Origin::Archive(_) => UNPACK_WAIT,
             },
             piece: Vec::new(),
@@ -476,8 +468,7 @@ struct Position {
 }
 
 impl Position {
-    /// Fills `out` from the file at `pos` (less only at its end). The first read starts the
-    /// download; a seek back starts it again, a seek ahead skips.
+    /// Fills `out` from the file at `pos` (less only at its end). The first read starts the download; a seek back starts it again, a seek ahead skips.
     fn read(&mut self, source: &Source, out: &mut [u8]) -> Result<usize, HRESULT> {
         if self.download.as_ref().is_some_and(|d| d.offset > self.pos) {
             self.download = None;
@@ -509,8 +500,7 @@ impl Position {
             && download.at == download.piece.len()
             && source.size.is_some_and(|size| self.pos >= size)
         {
-            // All of it, as listed: learn whether the server's file ended there too (a failure
-            // shows on the next read).
+            // All of it, as listed: learn whether the server's file ended there too (a failure shows on the next read).
             let _ = download.fill();
         }
         if download.ended
@@ -528,8 +518,7 @@ impl Position {
 }
 
 /// A remote file's bytes as a stream for another program (`FileContents`). Made in the
-/// multithreaded apartment ([`make_stream`]), so the program's reads, which wait for the
-/// server, run on COM's threads there.
+/// multithreaded apartment ([`make_stream`]), so the program's reads, which wait for the server, run on COM's threads there.
 #[implement(IStream, Agile = false)]
 struct RemoteStream {
     source: Source,
@@ -654,8 +643,7 @@ fn task_string(text: &str) -> PWSTR {
 
 type Job = Box<dyn FnOnce() + Send>;
 
-/// The thread that makes the streams, in the multithreaded apartment for the rest of the process
-/// (which keeps the apartment, and the streams in it, up).
+/// The thread that makes the streams, in the multithreaded apartment for the rest of the process (which keeps the apartment, and the streams in it, up).
 fn stream_host() -> Option<&'static flume::Sender<Job>> {
     static HOST: OnceLock<Option<flume::Sender<Job>>> = OnceLock::new();
     HOST.get_or_init(|| {
@@ -675,8 +663,7 @@ fn stream_host() -> Option<&'static flume::Sender<Job>> {
     .as_ref()
 }
 
-/// A stream of `source`, made in the multithreaded apartment; on this thread, a reference to it
-/// (a proxy, which hands a program a direct line to the stream).
+/// A stream of `source`, made in the multithreaded apartment; on this thread, a reference to it (a proxy, which hands a program a direct line to the stream).
 fn make_stream(source: Source) -> windows::core::Result<IStream> {
     let host = stream_host().ok_or(E_FAIL)?;
     let (reply, answer) = flume::bounded(1);
@@ -708,11 +695,9 @@ struct RemoteData {
     items: Arc<RemoteItems>,
     /// `Preferred DropEffect`: move for a cut, else copy.
     effect: u32,
-    /// What other code sets on it (a drag image, a drop description, how a paste went), kept in
-    /// a shell data object of its own.
+    /// What other code sets on it (a drag image, a drop description, how a paste went), kept in a shell data object of its own.
     store: IDataObject,
-    /// Lists the items when first asked. A drag's are listed before (its object lives on the UI
-    /// thread, which must never wait on the server).
+    /// Lists the items when first asked. A drag's are listed before (its object lives on the UI thread, which must never wait on the server).
     may_list: bool,
     /// Also paths (`CF_HDROP`), for a program that takes nothing else (#1433).
     paths: Option<Paths>,
@@ -941,8 +926,7 @@ impl IDataObject_Impl for RemoteData_Impl {
         if self.zone().is_some() {
             list.push(format_of(formats.zone, TYMED_HGLOBAL));
         }
-        // And what was set on it (a drag image), which drop targets look for.
-        // SAFETY: asks the store for its formats.
+        // And what was set on it (a drag image), which drop targets look for. SAFETY: asks the store for its formats.
         if let Ok(set) = unsafe { self.store.EnumFormatEtc(direction) } {
             let mut one = [FORMATETC::default()];
             let mut got = 0u32;
@@ -983,8 +967,7 @@ impl IDataObject_Impl for RemoteData_Impl {
 
 // ───────────────────────── Clipboard and drags ─────────────────────────
 
-/// The clipboard sequence number, and the window that owned the clipboard, right after Arke put
-/// remote items there.
+/// The clipboard sequence number, and the window that owned the clipboard, right after Arke put remote items there.
 static PLACED: Mutex<Option<(u32, usize)>> = Mutex::new(None);
 
 thread_local! {
@@ -994,15 +977,13 @@ thread_local! {
     static ON_CLIPBOARD: RefCell<Option<IDataObject>> = const { RefCell::new(None) };
 }
 
-/// Puts remote items on the clipboard as virtual files and returns the clipboard sequence
-/// number. Nothing is listed or downloaded here. Background thread.
+/// Puts remote items on the clipboard as virtual files and returns the clipboard sequence number. Nothing is listed or downloaded here. Background thread.
 pub(crate) fn set_clipboard(items: &Arc<RemoteItems>) -> Result<u32, ShellError> {
     let items = Arc::clone(items);
     super::fileops::lazy_clipboard::on_owner(true, Duration::from_secs(30), move || place(items))?
 }
 
-/// On the clipboard owner thread, which keeps pumping messages for the programs that read the
-/// object.
+/// On the clipboard owner thread, which keeps pumping messages for the programs that read the object.
 fn place(items: Arc<RemoteItems>) -> Result<u32, ShellError> {
     if !OLE.get() {
         // SAFETY: OLE for the owner thread for the rest of the process (never undone).
@@ -1044,8 +1025,7 @@ fn place(items: Arc<RemoteItems>) -> Result<u32, ShellError> {
 }
 
 /// Whether the remote items Arke put on the clipboard with sequence number `seq` are still
-/// there. Programs that read a format rendered on request can move the number on, so the
-/// clipboard's owner window decides. Cheap; UI thread safe.
+/// there. Programs that read a format rendered on request can move the number on, so the clipboard's owner window decides. Cheap; UI thread safe.
 pub(crate) fn clipboard_is(seq: u32) -> bool {
     let placed = *PLACED.lock();
     let Some((placed, owner)) = placed else {
@@ -1057,8 +1037,7 @@ pub(crate) fn clipboard_is(seq: u32) -> bool {
 }
 
 /// Before Arke exits: takes its remote items off the clipboard if they are still there. Their
-/// bytes can't be read without Arke, and Windows would try to copy every format out of the
-/// object as the owner goes. Waits a moment at most.
+/// bytes can't be read without Arke, and Windows would try to copy every format out of the object as the owner goes. Waits a moment at most.
 pub(crate) fn clear_on_quit() {
     let cleared = super::fileops::lazy_clipboard::on_owner(false, Duration::from_secs(2), || {
         let Some(_data) = ON_CLIPBOARD.with(|d| d.borrow_mut().take()) else {
@@ -1189,8 +1168,7 @@ mod tests {
         String::from_utf16_lossy(&name[..end])
     }
 
-    /// Each descriptor has the item's relative name, a folder's attribute or a file's size, and
-    /// the time when it is known.
+    /// Each descriptor has the item's relative name, a folder's attribute or a file's size, and the time when it is known.
     #[test]
     fn descriptors_hold_relative_names_folders_sizes_and_times() {
         let time = SystemTime::UNIX_EPOCH + Duration::from_secs(1_767_323_045);
@@ -1249,8 +1227,7 @@ mod tests {
     }
 
     /// What another program does when it pastes: Arke's own reader of virtual files (the one
-    /// that takes Outlook's and Remote Desktop's) takes the data object, reads the descriptor and
-    /// each file's stream, and writes the folder tree out.
+    /// that takes Outlook's and Remote Desktop's) takes the data object, reads the descriptor and each file's stream, and writes the folder tree out.
     #[test]
     fn another_program_pastes_the_tree_streamed_from_the_phone() {
         let (remotes, _cache) = phone();
@@ -1278,8 +1255,7 @@ mod tests {
         );
     }
 
-    /// A file's stream says its size, reads in order, goes back to the start when asked, and
-    /// ends with nothing more; reading all of it is noted (for a cut).
+    /// A file's stream says its size, reads in order, goes back to the start when asked, and ends with nothing more; reading all of it is noted (for a cut).
     #[test]
     fn a_stream_states_its_size_reads_and_seeks() {
         let (remotes, _cache) = phone();
@@ -1296,8 +1272,7 @@ mod tests {
                 .unwrap();
             let mut ask = format_of(Formats::get().contents, TYMED_ISTREAM);
             ask.lindex = i32::try_from(photo).unwrap();
-            // SAFETY: a valid request; the medium is released below, after the stream is
-            // taken from it.
+            // SAFETY: a valid request; the medium is released below, after the stream is taken from it.
             let mut medium = unsafe { data.GetData(&raw const ask) }.unwrap();
             // SAFETY: a contents request is answered with a stream, as asked.
             let stream = unsafe { medium.u.pstm.as_ref() }.cloned().unwrap();
@@ -1334,8 +1309,7 @@ mod tests {
     }
 
     /// A program that reports a move of a cut (here with `Performed DropEffect`; `Paste
-    /// Succeeded` works the same) has the move finished here, as files are read in full; a
-    /// copy is never moved.
+    /// Succeeded` works the same) has the move finished here, as files are read in full; a copy is never moved.
     #[test]
     fn a_reported_move_of_a_cut_is_finished_here() {
         let (remotes, _cache) = phone();
@@ -1525,8 +1499,7 @@ mod tests {
         .unwrap();
     }
 
-    /// The real clipboard: copying puts a description there that Explorer can paste from, and
-    /// Arke knows it as its own until something else is copied.
+    /// The real clipboard: copying puts a description there that Explorer can paste from, and Arke knows it as its own until something else is copied.
     #[test]
     #[ignore = "uses the real clipboard"]
     fn remote_items_go_on_the_real_clipboard() {

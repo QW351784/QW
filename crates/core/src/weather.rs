@@ -1,6 +1,5 @@
 //! Weather for the dock's left island: the current temperature and a WMO weather code from
-//! Open-Meteo (no key). Parsing, the weather-code mapping, condition words and request URLs are
-//! pure and tested with canned answers.
+//! Open-Meteo (no key). Parsing, the weather-code mapping, condition words and request URLs are pure and tested with canned answers.
 //!
 //! Ported from RustyFiles `rf-win/src/weather.rs` and `rf-app/src/dock/weather_text.rs` (MIT).
 //! WinHTTP requests, refresh timers and GPUI drawing stay in the app. Condition words are given
@@ -97,8 +96,7 @@ pub fn condition(code: u8) -> Condition {
 
 /// The Segoe Fluent Icons code point for a condition. The font has no weather set of its own, so
 /// conditions share: sun by day and moon by night for clear skies, the cloud for partly cloudy,
-/// overcast and unknown, the lines for fog, the drop for every kind of rain, the asterisk for
-/// every kind of snow, the bolt for thunder.
+/// overcast and unknown, the lines for fog, the drop for every kind of rain, the asterisk for every kind of snow, the bolt for thunder.
 #[must_use]
 pub fn glyph(code: u8, is_day: bool) -> char {
     match condition(code) {
@@ -170,8 +168,7 @@ pub fn code_label(code: u8) -> Option<(&'static str, &'static str)> {
     Some((condition_en(c)?, condition_zh(c)?))
 }
 
-/// "12°", "-3°", "0°" (a temperature that rounds to zero has no sign). A non-finite value has no
-/// text.
+/// "12°", "-3°", "0°" (a temperature that rounds to zero has no sign). A non-finite value has no text.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -286,8 +283,7 @@ struct Current {
     is_day: Option<i64>,
 }
 
-/// The geocoder's answer: the first hit, `None` when the city is unknown (the answer then has no
-/// `results`). A hit without believable coordinates is dropped.
+/// The geocoder's answer: the first hit, `None` when the city is unknown (the answer then has no `results`). A hit without believable coordinates is dropped.
 pub fn parse_geocode(json: &str) -> anyhow::Result<Option<Place>> {
     let r: GeoResponse = serde_json::from_str(json)?;
     Ok(r.results

@@ -3,8 +3,7 @@
 //! tar.exe is used only as a decoder: `tar.exe --format pax -cf - @-` reads the archive from stdin
 //! and writes every entry back out as a pax tar on stdout, which the tar crate reads with the same
 //! checks as a plain `.tar` (safe paths, no overwrite, links skipped). Letting tar.exe extract
-//! itself (`-x -k`) was rejected: it can't skip links, and it reports neither skipped existing files
-//! nor what it refused except as ANSI text on stderr.
+//! itself (`-x -k`) was rejected: it can't skip links, and it reports neither skipped existing files nor what it refused except as ANSI text on stderr.
 //!
 //! Known limits, all from tar.exe's ANSI front end or its age:
 //! - stdin is the archive's own file handle: tar.exe reads command-line paths in the ANSI code
@@ -42,8 +41,7 @@ const STATUS_ACCESS_VIOLATION: u32 = 0xC000_0005;
 /// How much of tar.exe's stderr is kept for the error message.
 const STDERR_LIMIT: u64 = 16 * 1024;
 
-/// `System32\tar.exe`, if present. Never `tar` from `PATH`: Git for Windows puts GNU tar there,
-/// which has no RAR support and different options.
+/// `System32\tar.exe`, if present. Never `tar` from `PATH`: Git for Windows puts GNU tar there, which has no RAR support and different options.
 pub(super) fn tar_exe() -> Option<PathBuf> {
     let path = system_dir()?.join("tar.exe");
     path.is_file().then_some(path)
@@ -56,8 +54,7 @@ fn command(tar: &Path, archive: File) -> Command {
         // bsdtar applies these to every run; a user's setting must not change our stream.
         .env_remove("TAR_READER_OPTIONS")
         .env_remove("TAR_WRITER_OPTIONS")
-        // The file itself, not a pipe: libarchive's RAR reader needs to seek, and from a pipe
-        // tar.exe silently outputs no entries and exits 0.
+        // The file itself, not a pipe: libarchive's RAR reader needs to seek, and from a pipe tar.exe silently outputs no entries and exits 0.
         .stdin(Stdio::from(archive))
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -67,12 +64,10 @@ fn command(tar: &Path, archive: File) -> Command {
 
 /// tar.exe's stdout, noting whether the stream reached its end-of-archive block. The tar reader
 /// stops at a zero block (the end tar.exe writes once every entry is out) and also, without an
-/// error, at the end of the stream between two entries (tar.exe stopped early): only the first
-/// means every entry came through.
+/// error, at the end of the stream between two entries (tar.exe stopped early): only the first means every entry came through.
 struct Marked<R> {
     inner: R,
-    /// How many zero bytes the stream read so far ends with (a pipe may hand a block over in
-    /// pieces).
+    /// How many zero bytes the stream read so far ends with (a pipe may hand a block over in pieces).
     trailing_zeros: usize,
     /// A read returned nothing: the stream ended.
     ended: bool,
@@ -108,8 +103,7 @@ impl<R: Read> Read for Marked<R> {
     }
 }
 
-/// The stream from tar.exe ended between two entries: some may be missing, whatever its exit code
-/// says.
+/// The stream from tar.exe ended between two entries: some may be missing, whatever its exit code says.
 fn cut_short() -> ArchiveError {
     ArchiveError::CorruptTar {
         source: io::Error::from(io::ErrorKind::UnexpectedEof),
@@ -144,13 +138,11 @@ fn position_of(file: &File) -> u64 {
     }
 }
 
-/// A running tar.exe decoding one archive. Dropping it kills the process (cancel, or enough
-/// entries listed).
+/// A running tar.exe decoding one archive. Dropping it kills the process (cancel, or enough entries listed).
 struct Decoder {
     child: Child,
     stdout: ChildStdout,
-    /// A duplicate of tar.exe's stdin handle. Duplicates share the file position, so this tells
-    /// how far tar.exe has read (progress).
+    /// A duplicate of tar.exe's stdin handle. Duplicates share the file position, so this tells how far tar.exe has read (progress).
     position: File,
     stderr: Option<JoinHandle<Vec<u8>>>,
     done: bool,
@@ -208,8 +200,7 @@ impl Decoder {
         kind: ArchiveKind,
         decode_legacy: &dyn Fn(&[u8]) -> String,
     ) -> Result<(), ArchiveError> {
-        // The pax end-of-archive padding may still be in the pipe; tar.exe can't exit until
-        // it's read.
+        // The pax end-of-archive padding may still be in the pipe; tar.exe can't exit until it's read.
         let _ = io::copy(&mut self.stdout, &mut io::sink());
         let status = self.child.wait();
         self.done = true;
@@ -256,8 +247,7 @@ impl Decoder {
     }
 
     /// [`Self::finish`] after our reader failed on the stream (`ours`): tar.exe's own error says
-    /// more when it crashed or can't read the archive, ours when it only warned (the stream broke
-    /// on our side, and a list of its warnings would hide where).
+    /// more when it crashed or can't read the archive, ours when it only warned (the stream broke on our side, and a list of its warnings would hide where).
     fn finish_broken(
         self,
         kind: ArchiveKind,
@@ -391,8 +381,7 @@ pub(super) fn scan(
 ///
 /// For RAR, a stream that breaks or brings a damaged file (some RAR5 archives make tar.exe warn
 /// "Truncated write" and put them short into the pax stream) gets a second try through tar.exe's
-/// own extraction, which does extract them: [`extract_staged`]. A RAR whose files can't be checked
-/// goes that way at once.
+/// own extraction, which does extract them: [`extract_staged`]. A RAR whose files can't be checked goes that way at once.
 pub(super) fn extract(
     tar: &Path,
     kind: ArchiveKind,
@@ -409,8 +398,7 @@ pub(super) fn extract(
     match extract_stream(tar, kind, archive, Some(&sums), places, opts) {
         Err(first) if broke_stream(&first) => {
             log::warn!("the stream from tar.exe failed ({first}); extracting with tar.exe itself");
-            // Anything but the second try's own disk or write trouble is reported as the first
-            // failure was, as before.
+            // Anything but the second try's own disk or write trouble is reported as the first failure was, as before.
             extract_staged(tar, kind, archive, Some(&sums), places, opts).map_err(|second| {
                 if matches!(second, ArchiveError::Write { .. }) {
                     second
@@ -423,8 +411,7 @@ pub(super) fn extract(
     }
 }
 
-/// Whether `error` is the pax stream failing (as opposed to the archive, the names or the
-/// destination).
+/// Whether `error` is the pax stream failing (as opposed to the archive, the names or the destination).
 const fn broke_stream(error: &ArchiveError) -> bool {
     matches!(
         error,
@@ -541,8 +528,7 @@ fn crc_of(path: &Path, opts: &ExtractOptions<'_>) -> io::Result<Option<u32>> {
 }
 
 /// Whether the files below `root` are the archive's: all of them, each as its checksum says. This,
-/// not tar.exe's exit code, tells a run that only warned from one that left files out or damaged.
-/// `None`: cancelled.
+/// not tar.exe's exit code, tells a run that only warned from one that left files out or damaged. `None`: cancelled.
 fn all_whole(
     root: &Path,
     staged: &[Staged],
@@ -750,16 +736,14 @@ fn place_staged(
     Ok(summary)
 }
 
-/// Whether the stream brought everything the archive has: `sums` vouches for the files that came,
-/// this for none being left out.
+/// Whether the stream brought everything the archive has: `sums` vouches for the files that came, this for none being left out.
 fn all_came(summary: &ExtractSummary, sums: &Sums) -> bool {
     let came = summary.files + summary.skipped_existing + summary.skipped_unsafe;
     came >= (sums.files + sums.links) as u64
 }
 
 /// The stream path: tar.exe writes a pax stream, which is read and written out entry by entry,
-/// each file checked against `sums`. Without them any warning of tar.exe's is a failure, unless all
-/// that was asked for came before.
+/// each file checked against `sums`. Without them any warning of tar.exe's is a failure, unless all that was asked for came before.
 fn extract_stream(
     tar: &Path,
     kind: ArchiveKind,
@@ -842,8 +826,7 @@ mod tests {
     }
 
     /// A stream read up to its end-of-archive block is whole; one that ends between two entries
-    /// (tar.exe stopped early) isn't, even if the reader saw no error. The end block may come in
-    /// pieces, as from a pipe.
+    /// (tar.exe stopped early) isn't, even if the reader saw no error. The end block may come in pieces, as from a pipe.
     #[test]
     fn a_stream_is_whole_only_up_to_its_end_block() {
         /// Hands the stream over 100 bytes at a time.
@@ -892,8 +875,7 @@ mod tests {
     }
 
     /// A RAR of two programs, and a stand-in for the tar.exe of some Windows 10s (a batch file):
-    /// asked for a stream it passes on `stream` and, like the real one, only warns; asked to
-    /// extract it leaves `extracted`.
+    /// asked for a stream it passes on `stream` and, like the real one, only warns; asked to extract it leaves `extracted`.
     struct OldTar {
         dir: tempfile::TempDir,
         archive: PathBuf,
@@ -990,8 +972,7 @@ mod tests {
         assert_eq!(left, whole());
     }
 
-    /// When tar.exe's own extraction damages the file too, that is an error and the file is not
-    /// left behind.
+    /// When tar.exe's own extraction damages the file too, that is an error and the file is not left behind.
     #[test]
     fn a_damaged_file_is_never_left_behind() {
         let damaged: [(&str, &[u8]); 2] = [("a.exe", FIRST), ("b.exe", CUT)];
@@ -1018,8 +999,7 @@ mod tests {
         assert_eq!(left, whole());
     }
 
-    /// Through the tar.exe and the archiveint.dll of this Windows: the DLL doesn't mind a wrong
-    /// checksum, Arke does.
+    /// Through the tar.exe and the archiveint.dll of this Windows: the DLL doesn't mind a wrong checksum, Arke does.
     #[test]
     fn this_windows_refuses_a_damaged_rar() {
         let dir = tempfile::tempdir().unwrap();
@@ -1062,8 +1042,7 @@ mod tests {
         }
     }
 
-    /// Only a broken pax stream is retried with tar.exe's own extraction, not a refusal or a
-    /// problem on the destination's side.
+    /// Only a broken pax stream is retried with tar.exe's own extraction, not a refusal or a problem on the destination's side.
     #[test]
     fn only_a_broken_stream_is_retried() {
         let broken = || io::Error::from(io::ErrorKind::UnexpectedEof);

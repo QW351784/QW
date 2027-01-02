@@ -8,8 +8,7 @@
 //! Hysteresis keeps the island from flickering near the line: it switches to dark text only above
 //! [`TO_DARK_TEXT_ABOVE`] and back to light text only below [`TO_LIGHT_TEXT_BELOW`]; between the
 //! two it stays as it is. The foreground eases over [`EASE_MS`]. Everything here is pure: the
-//! brightness and time are arguments. Ported from RustyFiles `rf-app/src/dock/tone.rs` (MIT);
-//! GPU glass sampling and drawing stay in the app.
+//! brightness and time are arguments. Ported from RustyFiles `rf-app/src/dock/tone.rs` (MIT); GPU glass sampling and drawing stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -20,8 +19,7 @@ pub const TO_LIGHT_TEXT_BELOW: f32 = 0.46;
 /// How long the foreground takes to change, in milliseconds.
 pub const EASE_MS: u64 = 300;
 
-/// Hysteresis alone: whether the island wants light glass (dark text) after seeing `luma`, given
-/// what it wants now.
+/// Hysteresis alone: whether the island wants light glass (dark text) after seeing `luma`, given what it wants now.
 #[must_use]
 pub fn wants_light_glass(now_light: bool, luma: f32) -> bool {
     if now_light {
@@ -45,8 +43,7 @@ pub struct Tone {
     system_dark: bool,
     /// The island wants the light glass with dark text (the target of the easing).
     light: bool,
-    /// Where the easing started and where it goes: 0 is dark glass with light text, 1 is light
-    /// glass with dark text.
+    /// Where the easing started and where it goes: 0 is dark glass with light text, 1 is light glass with dark text.
     from: f32,
     to: f32,
     since_ms: u64,
@@ -106,8 +103,7 @@ impl Tone {
     }
 
     /// The system's theme changed. While the island goes by the system (no brightness known) this
-    /// changes what it wants; otherwise the backdrop decides and only the starting point of a
-    /// later fallback changes. Returns true when the target changed.
+    /// changes what it wants; otherwise the backdrop decides and only the starting point of a later fallback changes. Returns true when the target changed.
     pub fn set_system(&mut self, dark: bool, backdrop_known: bool, now_ms: u64) -> bool {
         self.system_dark = dark;
         if backdrop_known {
@@ -118,8 +114,7 @@ impl Tone {
         before != self.light
     }
 
-    /// Forces the tone to dark (`true`) or light (`false`) without changing `system_dark`.
-    /// Returns true when the target changed.
+    /// Forces the tone to dark (`true`) or light (`false`) without changing `system_dark`. Returns true when the target changed.
     pub fn set_forced(&mut self, dark: bool, now_ms: u64) -> bool {
         let before = self.light;
         self.retarget(!dark, now_ms);

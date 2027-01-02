@@ -3,8 +3,7 @@
 //! modifier flags), in both directions between that word and its text ("Ctrl + Alt + K").
 //!
 //! Pure logic, no Windows calls, so the rules can be tested. The rules follow the Windows hot key
-//! control that Explorer's Shortcut tab uses (`HKM_SETRULES`): a key typed alone, or with Shift
-//! only, is completed to Ctrl + Alt; Backspace clears the field.
+//! control that Explorer's Shortcut tab uses (`HKM_SETRULES`): a key typed alone, or with Shift only, is completed to Ctrl + Alt; Backspace clears the field.
 //!
 //! Ported from RustyFiles `rf-core/hotkey.rs` (MIT).
 
@@ -49,8 +48,7 @@ pub enum Refusal {
     OnlyModifier,
     /// The Windows key is part of it.
     WinKey,
-    /// A key a shortcut key cannot be (Esc, Tab, Enter, Print Screen, punctuation that depends on
-    /// the keyboard layout...).
+    /// A key a shortcut key cannot be (Esc, Tab, Enter, Print Screen, punctuation that depends on the keyboard layout...).
     KeyNotAllowed,
     /// Windows keeps this combination for itself (Alt + F4, Ctrl + Alt + Del, Alt + Space).
     Reserved,
@@ -82,8 +80,7 @@ fn is_extended(vk: u8) -> bool {
     matches!(vk, 0x21..=0x28 | 0x2d | 0x2e | 0x6f)
 }
 
-/// Keys a shortcut key can be: letters, digits, F1-F24, the number pad, Space, and the navigation
-/// keys.
+/// Keys a shortcut key can be: letters, digits, F1-F24, the number pad, Space, and the navigation keys.
 fn allowed_key(vk: u8) -> bool {
     matches!(
         vk,
@@ -114,8 +111,7 @@ pub fn decide(vk: u8, held: Held) -> Decision {
     if !allowed_key(vk) {
         return Decision::Refused(Refusal::KeyNotAllowed);
     }
-    // the control's rule: no modifier, or Shift alone, is not a valid combination; it is
-    // completed to Ctrl + Alt
+    // the control's rule: no modifier, or Shift alone, is not a valid combination; it is completed to Ctrl + Alt
     let mods = if mods & (CTRL | ALT) == 0 {
         CTRL | ALT
     } else {
@@ -130,8 +126,7 @@ pub fn decide(vk: u8, held: Held) -> Decision {
 }
 
 /// The virtual key for the key name GPUI gives a key press ("a", "5", "f5", "pageup", "space"...),
-/// when it can be a shortcut key or one of the keys the field reacts to ("backspace", "delete").
-/// Number-pad keys are not told apart from the main row by GPUI.
+/// when it can be a shortcut key or one of the keys the field reacts to ("backspace", "delete"). Number-pad keys are not told apart from the main row by GPUI.
 pub fn vk_from_key_name(key: &str) -> Option<u8> {
     let b = key.as_bytes();
     if b.len() == 1 {

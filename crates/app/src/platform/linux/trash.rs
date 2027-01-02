@@ -59,8 +59,7 @@ pub(super) fn restore(items: &[RecycledItem]) -> Result<OpOutcome, ShellError> {
 
 /// Deletes `items` for good, as the Windows Recycle Bin does: progress goes to `progress`
 /// (`work_done` of `work_total` items, `done` files and folders removed), `progress.cancel` stops
-/// before the next file, and the items that fail are reported by name while the rest still go.
-/// Nothing is deleted if one of the items is not in a trash.
+/// before the next file, and the items that fail are reported by name while the rest still go. Nothing is deleted if one of the items is not in a trash.
 pub(super) fn purge(
     items: &[RecycledItem],
     progress: &OpProgress,

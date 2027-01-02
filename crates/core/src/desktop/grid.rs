@@ -3,8 +3,7 @@
 //! WHERE THE NUMBERS COME FROM. Measured on Windows 11 build 26300 at 100 % with the default, medium, size: Explorer's desktop view
 //! reports a spacing of 75 across and 99 DOWN for its 48-pixel icons (`IFolderView::GetSpacing`; the icons' own positions step by
 //! the same 75 and 99). The system metrics `SM_CXICONSPACING` = `SM_CYICONSPACING` = 75 are NOT the desktop's row height: the view
-//! adds room for the label's two lines. The first version of this file took 75 for both, and imported icons stood in rows of 75
-//! with a gap after every third.
+//! adds room for the label's two lines. The first version of this file took 75 for both, and imported icons stood in rows of 75 with a gap after every third.
 //!
 //! TWO GRIDS THEREFORE. [`metrics`] is the BARE square grid (icon + 27, never under 64: 75 for medium), which a layout file written
 //! before the spacing was known is in, and which the pure tests use. [`metrics_spaced`] is the grid of a [`Spacing`]: the one
@@ -42,8 +41,7 @@ impl IconSize {
             Self::Large => 96,
         }
     }
-    /// The step whose size is nearest to `px` (the layout file stores the number; 48 is what Explorer keeps for medium). Halfway
-    /// between two steps the larger one.
+    /// The step whose size is nearest to `px` (the layout file stores the number; 48 is what Explorer keeps for medium). Halfway between two steps the larger one.
     pub fn from_px(px: u32) -> Self {
         Self::ALL
             .into_iter()
@@ -73,8 +71,7 @@ impl IconSize {
     }
 }
 
-/// The spacing Explorer's desktop view reported when its positions were imported, at 100 %: for icons of `icon` pixels, `x` across
-/// and `y` down.
+/// The spacing Explorer's desktop view reported when its positions were imported, at 100 %: for icons of `icon` pixels, `x` across and `y` down.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Spacing {
     /// The icon size the spacing was reported for, at 100 %.

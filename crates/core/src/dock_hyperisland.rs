@@ -41,8 +41,7 @@ pub enum Activity {
     Language { code: String },
     /// A drive may be pulled out now.
     SafeToRemove { letter: char, label: String },
-    /// The music changed: a new track, or it was paused or played again (any program with a Windows media session: Spotify, a
-    /// browser, the Media Player).
+    /// The music changed: a new track, or it was paused or played again (any program with a Windows media session: Spotify, a browser, the Media Player).
     Music {
         title: String,
         artist: String,
@@ -174,8 +173,7 @@ pub struct Island {
     notice_hovered: bool,
     /// When the pointer came onto the add-on notice (`notice_hovered`), for `MAX_HOVER_MS`.
     hover_since: u64,
-    /// The user closed it with a double click: the activities stay (and their times run), nothing shows until the next double click
-    /// or the next news.
+    /// The user closed it with a double click: the activities stay (and their times run), nothing shows until the next double click or the next news.
     closed: bool,
     /// How many double clicks have brought the next activity round since the last news: after the last one comes "closed".
     turns: usize,
@@ -572,8 +570,7 @@ pub fn target_monitor(front: Option<Rect>, monitors: &[Rect], primary: Rect) -> 
 }
 
 /// Whether an incoming activity should be skipped in full screen (issue 4747): with the switch on,
-/// song-change alerts stay away from full-screen programs (borderless included) while other alerts
-/// still show as before.
+/// song-change alerts stay away from full-screen programs (borderless included) while other alerts still show as before.
 pub fn suppress_in_fullscreen(kind: Kind, full_screen: bool, hide_music_fullscreen: bool) -> bool {
     full_screen && hide_music_fullscreen && kind == Kind::Music
 }

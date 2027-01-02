@@ -51,8 +51,7 @@ fn from_local(parts: [u16; 6], local_time: LocalTime<'_>) -> Option<SystemTime> 
     from_unix(at, 0)
 }
 
-/// The date of a zip entry: exact and in UTC where the writer stored it so, otherwise the two
-/// seconds of local time every zip has.
+/// The date of a zip entry: exact and in UTC where the writer stored it so, otherwise the two seconds of local time every zip has.
 pub(super) fn of_zip<R: Read>(
     entry: &zip::read::ZipFile<'_, R>,
     local_time: LocalTime<'_>,
@@ -70,8 +69,7 @@ pub(super) fn of_zip<R: Read>(
     })
 }
 
-/// [`of_zip`] from the entry's record in the directory alone: its extra fields as stored, and the
-/// local time it has.
+/// [`of_zip`] from the entry's record in the directory alone: its extra fields as stored, and the local time it has.
 pub(super) fn of_record(
     extra: &[u8],
     stored: Option<zip::DateTime>,
@@ -105,8 +103,7 @@ fn exact(extra: &[u8]) -> Option<SystemTime> {
     None
 }
 
-/// Turns the local times of many zip entries into moments. The system is asked once for every hour
-/// of the calendar that comes up, not twice for every entry.
+/// Turns the local times of many zip entries into moments. The system is asked once for every hour of the calendar that comes up, not twice for every entry.
 pub(super) struct Clock<'a> {
     local_time: LocalTime<'a>,
     hours: HashMap<[u16; 4], Option<SystemTime>>,
@@ -132,16 +129,14 @@ impl<'a> Clock<'a> {
     }
 }
 
-/// Dates a file just written, which is still open. Ignored when the drive doesn't take it (FAT
-/// begins in 1980): the file itself is whole.
+/// Dates a file just written, which is still open. Ignored when the drive doesn't take it (FAT begins in 1980): the file itself is whole.
 pub(super) fn set_file(file: &File, modified: Option<SystemTime>) {
     if let Some(time) = modified {
         let _ = file.set_modified(time);
     }
 }
 
-/// Dates `folders` (their paths under `dest`), once nothing more is put into them. Ignored like a
-/// file's.
+/// Dates `folders` (their paths under `dest`), once nothing more is put into them. Ignored like a file's.
 pub(super) fn set_folders(dest: &Path, folders: &[(PathBuf, SystemTime)]) {
     for (rel, time) in folders {
         if let Ok(folder) = open_folder(&dest.join(rel)) {

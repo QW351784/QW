@@ -1,8 +1,7 @@
 //! Every way the shell host's process ends says why, in one line of the log, before it ends:
 //! a single exit-reason vocabulary and line formatter, plus the catch-all decision.
 //!
-//! Ported from RustyFiles `rf-app/src/shell/exits.rs` (MIT). Writing to the log, the panic hook
-//! and process startup paths stay in the app.
+//! Ported from RustyFiles `rf-app/src/shell/exits.rs` (MIT). Writing to the log, the panic hook and process startup paths stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -79,8 +78,7 @@ pub fn line(exit: Exit, detail: &str) -> String {
     }
 }
 
-/// The catch-all line for the host process: `Some` when no reason was written. A normal stop
-/// writes its own line first, so the common ends are not said twice.
+/// The catch-all line for the host process: `Some` when no reason was written. A normal stop writes its own line first, so the common ends are not said twice.
 #[must_use]
 pub fn catch_all_line(written: bool) -> Option<String> {
     (!written).then(|| line(Exit::RunReturned, ""))

@@ -1,12 +1,10 @@
 //! What other file managers add to their menus, for Arke's "More options" on Linux: KDE's
 //! service menus (Dolphin's), Nemo's actions (Cinnamon's), Thunar's custom actions (`thunar.rs`),
 //! Caja's FileManager-Actions (`caja.rs`) and the scripts of GNOME Files, Nemo and Caja. Each
-//! kind is read from the folders its file manager reads, matched to the items as it matches them
-//! and started with them as it starts them.
+//! kind is read from the folders its file manager reads, matched to the items as it matches them and started with them as it starts them.
 //!
 //! [`Catalog::read`] reads the files (and checks what they need installed); [`Catalog::menu`]
-//! matches them to a selection, or to a folder's empty space, and gives the rows with the command
-//! lines each would run.
+//! matches them to a selection, or to a folder's empty space, and gives the rows with the command lines each would run.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -74,8 +72,7 @@ pub enum Entry {
     Separator,
 }
 
-/// A program to start: its command line, in a folder, with variables of its own, in a terminal
-/// or not.
+/// A program to start: its command line, in a folder, with variables of its own, in a terminal or not.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Launch {
     /// The program, then its arguments.
@@ -159,8 +156,7 @@ impl Catalog {
             && self.scripts.is_empty()
     }
 
-    /// The rows for `selection`: KDE's, Nemo's, Thunar's, Caja's, then the scripts under
-    /// `scripts_label`, apart.
+    /// The rows for `selection`: KDE's, Nemo's, Thunar's, Caja's, then the scripts under `scripts_label`, apart.
     /// `types` gives an item's type and what it is a kind of (`MimeDb::lineage`).
     pub fn menu(
         &self,
@@ -216,8 +212,7 @@ fn tidy(entries: Vec<Entry>) -> Vec<Entry> {
     out
 }
 
-/// The files named `*.ext` in `dirs`, as text, ordered by name; of two with one name, the one
-/// in the earlier folder (the user's own before the system's).
+/// The files named `*.ext` in `dirs`, as text, ordered by name; of two with one name, the one in the earlier folder (the user's own before the system's).
 fn files_in(dirs: impl Iterator<Item = PathBuf>, ext: &str) -> Vec<(PathBuf, String)> {
     let mut found: Vec<(OsString, PathBuf)> = Vec::new();
     for dir in dirs {
@@ -431,8 +426,7 @@ fn parse_service_menu(
     })
 }
 
-/// Whether a KDE type pattern takes an item whose type and kinds are `lineage`: `all/all` takes
-/// everything, `all/allfiles` every file, `image/*` every image.
+/// Whether a KDE type pattern takes an item whose type and kinds are `lineage`: `all/all` takes everything, `all/allfiles` every file, `image/*` every image.
 fn kde_type_matches(pattern: &str, item: &Item, lineage: &[String]) -> bool {
     match pattern {
         "all/all" => true,
@@ -522,8 +516,7 @@ impl ServiceMenu {
     }
 }
 
-/// The service menus' rows for `selection`: each menu's actions, those of one `X-KDE-Submenu`
-/// together in it, with a line between menus.
+/// The service menus' rows for `selection`: each menu's actions, those of one `X-KDE-Submenu` together in it, with a line between menus.
 fn kde_rows(
     menus: &[ServiceMenu],
     selection: &Selection<'_>,
@@ -689,8 +682,7 @@ fn parse_nemo_action(
 }
 
 /// Whether `path` passes Nemo's `Files`/`Locations` patterns: one allowed (when any is) and no
-/// `!` forbidden one matches. An absolute or `~` pattern, or one starting with `*`, is matched
-/// against the whole path, any other against the name.
+/// `!` forbidden one matches. An absolute or `~` pattern, or one starting with `*`, is matched against the whole path, any other against the name.
 fn passes_patterns(patterns: &[String], path: &Path) -> bool {
     let home = std::env::var("HOME").unwrap_or_default();
     let full = path.to_string_lossy();
@@ -763,8 +755,7 @@ impl NemoAction {
             .any(|pattern| lineage.iter().any(|m| glob_match(pattern, m)))
     }
 
-    /// One of `Conditions`. Arke is never the desktop, can't tell a removable disk or read
-    /// GSettings yet: those don't hold, as an unknown one doesn't.
+    /// One of `Conditions`. Arke is never the desktop, can't tell a removable disk or read GSettings yet: those don't hold, as an unknown one doesn't.
     fn condition_holds(&self, condition: &str, probe: Probe) -> bool {
         let (word, rest) = condition
             .split_once(' ')
@@ -832,8 +823,7 @@ impl NemoAction {
         };
         let first = selection.items.first();
         let mut out = String::new();
-        // The quote the text is in so far, for escaping what is put in, and whether a backslash
-        // makes the next character plain.
+        // The quote the text is in so far, for escaping what is put in, and whether a backslash makes the next character plain.
         let mut open: Option<char> = None;
         let mut escaped = false;
         let mut chars = template.chars();
@@ -934,8 +924,7 @@ fn escape_in(text: &str, open: Option<char>) -> String {
     }
 }
 
-/// `text` split into words as a POSIX shell (and GLib's `g_shell_parse_argv`) does, quotes and
-/// backslashes undone; `None` when a quote doesn't close.
+/// `text` split into words as a POSIX shell (and GLib's `g_shell_parse_argv`) does, quotes and backslashes undone; `None` when a quote doesn't close.
 pub(crate) fn shell_words(text: &str) -> Option<Vec<OsString>> {
     let mut words = Vec::new();
     let mut word = String::new();
@@ -995,8 +984,7 @@ pub(crate) fn shell_words(text: &str) -> Option<Vec<OsString>> {
     Some(words)
 }
 
-/// A GTK label's mnemonic: `_` before the access key, `__` for an underscore. The label without
-/// them, and the key with where it is.
+/// A GTK label's mnemonic: `_` before the access key, `__` for an underscore. The label without them, and the key with where it is.
 fn mnemonic(text: &str) -> (String, Option<(char, usize)>) {
     let mut out = String::with_capacity(text.len());
     let mut access = None;
@@ -1063,13 +1051,11 @@ impl Script {
 }
 
 /// The file managers whose scripts run with the selection, as each names its variables
-/// (`NAUTILUS_SCRIPT_SELECTED_FILE_PATHS`...). Every script gets all of them, so one copied or
-/// linked from another file manager's folder finds its own.
+/// (`NAUTILUS_SCRIPT_SELECTED_FILE_PATHS`...). Every script gets all of them, so one copied or linked from another file manager's folder finds its own.
 const SCRIPT_VARIABLES: [&str; 3] = ["NAUTILUS", "NEMO", "CAJA"];
 
 /// The folders of scripts, in the order their scripts win a name both have: GNOME Files'
-/// (`~/.local/share/nautilus/scripts`), Nemo's (`~/.local/share/nemo/scripts`) and Caja's
-/// (`~/.config/caja/scripts`).
+/// (`~/.local/share/nautilus/scripts`), Nemo's (`~/.local/share/nemo/scripts`) and Caja's (`~/.config/caja/scripts`).
 fn script_dirs(data_home: Option<&Path>, config_home: Option<&Path>) -> Vec<PathBuf> {
     let data = data_home
         .into_iter()
@@ -1079,8 +1065,7 @@ fn script_dirs(data_home: Option<&Path>, config_home: Option<&Path>) -> Vec<Path
 }
 
 /// The scripts of every folder in `dirs`, as one menu: a folder linked to another is read once,
-/// a name two of them have shows once (the first folder's), and subfolders of the same name are
-/// merged.
+/// a name two of them have shows once (the first folder's), and subfolders of the same name are merged.
 fn read_all_scripts(dirs: &[PathBuf]) -> Vec<Script> {
     let mut seen: Vec<PathBuf> = Vec::new();
     let mut out = Vec::new();
@@ -1097,8 +1082,7 @@ fn read_all_scripts(dirs: &[PathBuf]) -> Vec<Script> {
     out
 }
 
-/// Adds `more` to `into`, by name: a folder both have takes both's scripts, anything else
-/// already there stays.
+/// Adds `more` to `into`, by name: a folder both have takes both's scripts, anything else already there stays.
 fn merge_scripts(into: &mut Vec<Script>, more: Vec<Script>) {
     for script in more {
         let same = into.iter_mut().find(|s| s.name() == script.name());
@@ -1237,8 +1221,7 @@ mod bus {
         .unwrap_or(false)
     }
 
-    /// KDE's `X-KDE-ShowIfDBusCall`, `service path interface method` (or `... interface.method`):
-    /// called with the items' URIs, whether it answers true.
+    /// KDE's `X-KDE-ShowIfDBusCall`, `service path interface method` (or `... interface.method`): called with the items' URIs, whether it answers true.
     pub(super) fn call_says_yes(spec: &str, uris: &[String]) -> bool {
         let words: Vec<&str> = spec.split_whitespace().collect();
         let (service, path, interface, method) = match words.as_slice() {

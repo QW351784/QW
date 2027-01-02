@@ -49,8 +49,7 @@ impl Explorer {
         if self.failed.as_ref().is_some_and(|f| f.path == path) {
             return Some(true);
         }
-        // The pane relists the folder it stayed on meanwhile; the toast stays until another
-        // folder is opened or it is closed.
+        // The pane relists the folder it stayed on meanwhile; the toast stays until another folder is opened or it is closed.
         let toast = self
             .error
             .as_ref()
@@ -64,8 +63,7 @@ impl Explorer {
     }
 
     /// The answer of [`Self::ask_folder_access`]: a folder an administrator can open to the user
-    /// gets "Get access permanently…"; one of Windows' own says so instead of the error's words.
-    /// Not when another folder was opened meanwhile.
+    /// gets "Get access permanently…"; one of Windows' own says so instead of the error's words. Not when another folder was opened meanwhile.
     pub(super) fn folder_access_known(
         &mut self,
         path: PathBuf,
@@ -88,8 +86,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// The failure of `path` says Windows doesn't allow opening it, and that File Explorer can't
-    /// either; nothing is offered.
+    /// The failure of `path` says Windows doesn't allow opening it, and that File Explorer can't either; nothing is offered.
     fn say_protected(&mut self, path: &std::path::Path) {
         let why = t!("error.folder_protected").into_owned();
         match self.failure_shown(path) {
@@ -108,8 +105,7 @@ impl Explorer {
         self.error_action = None;
     }
 
-    /// "Get access permanently…" pressed: the elevated change runs in the background, and its end
-    /// comes back as [`AppEvent::AccessAsked`].
+    /// "Get access permanently…" pressed: the elevated change runs in the background, and its end comes back as [`AppEvent::AccessAsked`].
     pub(super) fn get_access(&self, path: PathBuf) {
         let shell = Arc::clone(&self.services.shell);
         let tx = self.events_tx.clone();
@@ -120,8 +116,7 @@ impl Explorer {
     }
 
     /// How "Get access permanently" ended: granted, the folder opens; a "no" at the prompt leaves
-    /// the button to be pressed again; refused as one of Windows' own, it says so; a failure is
-    /// reported, and the button stays.
+    /// the button to be pressed again; refused as one of Windows' own, it says so; a failure is reported, and the button stays.
     pub(super) fn access_asked(
         &mut self,
         path: PathBuf,

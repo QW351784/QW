@@ -717,8 +717,7 @@ mod tests {
 
     #[test]
     fn a_case_sensitive_bin_tells_case_variants_apart() {
-        // On Linux `Report.txt` and `report.txt` in the trash are two items: deleting the one
-        // must not ask for, count, or report the other as gone.
+        // On Linux `Report.txt` and `report.txt` in the trash are two items: deleting the one must not ask for, count, or report the other as gone.
         struct ExactBin(FakeBin);
         impl BinBackend for ExactBin {
             fn key(&self, parsing_path: &str) -> String {

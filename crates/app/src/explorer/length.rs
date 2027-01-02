@@ -7,8 +7,7 @@
 //! online-only cloud file is never asked (reading it would download it), nor is anything on a
 //! server or a phone, as for the Dimensions column. Reading in the background, for the rows on
 //! screen and for a sort by the column, is shared with it (`explorer/reads.rs`). Files without a
-//! length, and files that can't be read, show an empty cell and come last in a sort, whichever way
-//! it runs.
+//! length, and files that can't be read, show an empty cell and come last in a sort, whichever way it runs.
 
 use crate::fast::Map as HashMap;
 use std::sync::Arc;
@@ -20,8 +19,7 @@ use super::Explorer;
 use super::reads::Reads;
 
 impl Reads {
-    /// The lengths known, in milliseconds by name, for a sort by Length. A file with none is left
-    /// out: the sort puts it last.
+    /// The lengths known, in milliseconds by name, for a sort by Length. A file with none is left out: the sort puts it last.
     pub(super) fn millis(&self) -> HashMap<Arc<str>, u64> {
         self.values()
             .filter(|(_, seen)| seen.millis > 0)

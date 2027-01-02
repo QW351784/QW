@@ -1,6 +1,5 @@
 //! Resumable copy records: what a copy was doing (source, destination, how many bytes are
-//! already at the destination), saved as JSON so an interrupted copy can pick up where it
-//! stopped after a pause, a failure or a restart.
+//! already at the destination), saved as JSON so an interrupted copy can pick up where it stopped after a pause, a failure or a restart.
 //!
 //! A record only resumes while the source is still the file it was (same size and last write
 //! time) and the destination holds exactly the bytes the record says: then copying continues
@@ -88,8 +87,7 @@ impl TransferRecord {
         })
     }
 
-    /// Bytes already at the destination: 0 when the destination doesn't exist, `None` when it
-    /// can't be read.
+    /// Bytes already at the destination: 0 when the destination doesn't exist, `None` when it can't be read.
     pub fn destination_bytes(&self) -> Option<u64> {
         match fs::metadata(&self.destination) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Some(0),
@@ -114,8 +112,7 @@ impl TransferRecord {
 
     /// Copies the rest of the source to the destination in `chunk`-byte pieces, starting at
     /// `done`. Stops early and goes to [`TransferState::Paused`] when `cancel` is raised. On an
-    /// error the record goes to [`TransferState::Failed`] and the error is returned; `done`
-    /// holds what made it to the destination.
+    /// error the record goes to [`TransferState::Failed`] and the error is returned; `done` holds what made it to the destination.
     pub fn resume(&mut self, cancel: &AtomicBool, chunk: usize) -> io::Result<()> {
         if self.state == TransferState::Done {
             return Ok(());

@@ -1,6 +1,5 @@
 //! GPUI tests for the folder a window is asked to open on, which is listed while the window is
-//! made (`explorer/ahead.rs`): listed once, shown as it would be otherwise, and nothing of it left
-//! when the window goes.
+//! made (`explorer/ahead.rs`): listed once, shown as it would be otherwise, and nothing of it left when the window goes.
 
 use super::*;
 use crate::explorer::ahead;
@@ -41,8 +40,7 @@ fn until(cx: &mut TestAppContext, what: &str, mut done: impl FnMut(&mut TestAppC
 
 type Window = gpui::WindowHandle<Workspace>;
 
-/// Another `arke.exe` asks for a window on `path`. Only what happens at once has happened when
-/// this returns: no background result was taken in since.
+/// Another `arke.exe` asks for a window on `path`. Only what happens at once has happened when this returns: no background result was taken in since.
 fn open(cx: &mut TestAppContext, services: &Services, path: &str) -> (Window, Entity<Explorer>) {
     let request = OpenRequest {
         path: Some(p(path)),
@@ -82,8 +80,7 @@ fn read<R>(cx: &mut TestAppContext, view: &Entity<Explorer>, f: impl FnOnce(&Exp
     cx.update(|cx| f(view.read(cx)))
 }
 
-/// Listed by the time the window is there, the folder is in the window's first frame, and it is
-/// enumerated once.
+/// Listed by the time the window is there, the folder is in the window's first frame, and it is enumerated once.
 #[gpui::test]
 fn the_first_frame_has_the_list(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -234,8 +231,7 @@ fn other_options_list_the_folder_again(cx: &mut TestAppContext) {
     });
 }
 
-/// "Show in folder": the item is selected and the cursor on it, also when the folder was listed
-/// before the window was there.
+/// "Show in folder": the item is selected and the cursor on it, also when the folder was listed before the window was there.
 #[gpui::test]
 fn the_item_asked_for_is_selected(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -263,8 +259,7 @@ fn the_item_asked_for_is_selected(cx: &mut TestAppContext) {
     assert_eq!(fs.listings_of(Path::new("/a")), 1);
 }
 
-/// A window closed at once leaves no listing and no watch behind, and neither does a listing no
-/// window took.
+/// A window closed at once leaves no listing and no watch behind, and neither does a listing no window took.
 #[gpui::test]
 fn nothing_runs_on_without_the_window(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -277,8 +272,7 @@ fn nothing_runs_on_without_the_window(cx: &mut TestAppContext) {
     drop(view);
     // On Linux a window is brought to the front when it opens (`bring_to_front`), which makes it
     // the test platform's active window, and that one it keeps after the window is removed, with
-    // the input handler the list set on it (a strong handle on the pane). A real platform drops
-    // both with the window.
+    // the input handler the list set on it (a strong handle on the pane). A real platform drops both with the window.
     VisualTestContext::from_window(window.into(), cx).deactivate_window();
     cx.run_until_parked();
     window

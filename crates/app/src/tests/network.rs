@@ -11,8 +11,7 @@ fn in_dialog<'a>(screen: &'a Screen, name: &str) -> Option<Node<'a>> {
         .find(|n| n.label() == name)
 }
 
-/// Puts the keyboard in the dialog's field labelled `name` and types `text` over what it holds,
-/// as the user does.
+/// Puts the keyboard in the dialog's field labelled `name` and types `text` over what it holds, as the user does.
 pub(super) fn type_in(cx: &mut VisualTestContext, name: &str, text: &str) {
     let id = in_dialog(&Screen::read(cx), name)
         .unwrap_or_else(|| panic!("no field {name:?} in the dialog"))
@@ -34,8 +33,7 @@ pub(super) fn press(cx: &mut VisualTestContext, name: &str) {
     cx.run_until_parked();
 }
 
-/// What the dialog's field labelled `name` holds, as a screen reader reads it; `None` when no
-/// such field can be typed in.
+/// What the dialog's field labelled `name` holds, as a screen reader reads it; `None` when no such field can be typed in.
 pub(super) fn field_text(cx: &mut VisualTestContext, name: &str) -> Option<String> {
     let screen = Screen::read(cx);
     let field = in_dialog(&screen, name).filter(|n| n.role() == "TextInput")?;
@@ -112,8 +110,7 @@ fn a_folder_shortcut_to_itself_is_listed(cx: &mut TestAppContext) {
 }
 
 /// Map network drive: Arke's dialog collects folder, letter and credentials and connects in the
-/// background. Failures show in the dialog for editing; it closes only on success. The password
-/// never appears in debug output.
+/// background. Failures show in the dialog for editing; it closes only on success. The password never appears in debug output.
 #[gpui::test]
 fn network_drive_dialog_connects_in_the_background(cx: &mut TestAppContext) {
     use crate::net_dialog::NetDialogKind;
@@ -427,8 +424,7 @@ fn same_folder_tells_remote_and_local_paths_apart() {
 }
 
 /// The remote wrapper must pass every local call through to the Windows shell: trait methods with
-/// a default (PDF pages, cloud states, drive keys) are easy to miss there and would quietly turn
-/// the feature off.
+/// a default (PDF pages, cloud states, drive keys) are easy to miss there and would quietly turn the feature off.
 #[test]
 fn remote_shell_passes_local_calls_through_and_keeps_servers_out() {
     let inner = Arc::new(FakeShell::default());
@@ -454,8 +450,7 @@ fn remote_shell_passes_local_calls_through_and_keeps_servers_out() {
     assert_eq!(shell.drive_key(server), "sftp://u@h");
 }
 
-/// `\\server` lists its disk shares (no `$` shares while hidden items are off); Up from a share
-/// goes back to the server with the share selected.
+/// `\\server` lists its disk shares (no `$` shares while hidden items are off); Up from a share goes back to the server with the share selected.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "UNC paths")]
 fn server_lists_its_shares_and_up_returns_to_it(cx: &mut TestAppContext) {

@@ -1,5 +1,4 @@
-//! Custom names for mapped network drives, network places and saved remote locations, and the
-//! names given to favorites (#259).
+//! Custom names for mapped network drives, network places and saved remote locations, and the names given to favorites (#259).
 //!
 //! Kept in Arke's settings only: Windows' own drive label, its registry and `MountPoints2` are never
 //! touched. An empty name (or the default one) removes the entry and brings the default name back.
@@ -89,8 +88,7 @@ pub(crate) fn shown_name(names: &Names, path: &Path) -> Option<String> {
     })
 }
 
-/// What a folder is called where no custom names are at hand: a phone by its name, any other as
-/// [`arke_core::path::shown_name`] has it.
+/// What a folder is called where no custom names are at hand: a phone by its name, any other as [`arke_core::path::shown_name`] has it.
 pub(crate) fn folder_name(path: &Path) -> String {
     crate::remote_shell::phone_name(path).unwrap_or_else(|| arke_core::path::shown_name(path))
 }
@@ -135,8 +133,7 @@ pub(crate) fn letter_suffix(label: &str) -> Option<usize> {
 }
 
 /// A drive's name on one line that keeps its letter: a long name is cut before ` (C:)`, so two
-/// drives of the same long name (German "Lokaler Datenträger") still tell apart. Other names are
-/// cut at the end as usual.
+/// drives of the same long name (German "Lokaler Datenträger") still tell apart. Other names are cut at the end as usual.
 pub(crate) fn drive_name(label: String) -> gpui::Div {
     let Some(at) = letter_suffix(&label) else {
         return div().min_w_0().truncate().child(label);
@@ -157,8 +154,7 @@ pub(crate) fn drive_name(label: String) -> gpui::Div {
 pub(crate) fn rename_box(input: Entity<TextInput>) -> AnyElement {
     div()
         .debug_selector(|| "place-rename-box".to_owned())
-        // A press anywhere else ends the rename and keeps what was typed, also where nothing takes
-        // the keyboard (the sidebar's empty space, #1045).
+        // A press anywhere else ends the rename and keeps what was typed, also where nothing takes the keyboard (the sidebar's empty space, #1045).
         .on_mouse_down_out({
             let input = input.downgrade();
             move |_, window, cx| {
@@ -210,8 +206,7 @@ impl Settings {
     }
 
     /// The name the user gave a favorite (#259), shown only where the favorite is: its tile or
-    /// row in the sidebar. Kept apart from [`Self::place_names`], which also renames the folder in
-    /// tab titles and the path bar.
+    /// row in the sidebar. Kept apart from [`Self::place_names`], which also renames the folder in tab titles and the path bar.
     pub(crate) fn favorite_name(&self, path: &Path) -> Option<&str> {
         self.favorite_names.get(&key(path)).map(String::as_str)
     }

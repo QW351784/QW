@@ -4,8 +4,7 @@
 //! permanently delete the selection, restore all, or empty. Permanent delete always asks first
 //! (Arke's own dialog) and then runs as Arke's own operation, with no Windows dialogs: progress and
 //! Cancel in a toast, listed in the operation center, items that fail named in an error toast while
-//! the rest go. Name conflicts on restore are left to Windows. Listing, restore and delete run in
-//! the background.
+//! the rest go. Name conflicts on restore are left to Windows. Listing, restore and delete run in the background.
 //!
 //! A big bin (tens of thousands of items) is listed a batch at a time (#660): the first items show
 //! as soon as they are read, and the rest are sorted in as they come, a few times a second. Only
@@ -127,8 +126,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-a", RecycleSelectAll, Some(CONTEXT)),
         KeyBinding::new("ctrl-i", RecycleInvert, Some(CONTEXT)),
         KeyBinding::new("delete", RecyclePurge, Some(CONTEXT)),
-        // As in a folder (#844): Shift+Delete deletes permanently, which Delete already does
-        // here, with the same confirmation.
+        // As in a folder (#844): Shift+Delete deletes permanently, which Delete already does here, with the same confirmation.
         KeyBinding::new("shift-delete", RecyclePurge, Some(CONTEXT)),
         KeyBinding::new("ctrl-x", RecycleCut, Some(CONTEXT)),
         KeyBinding::new("f5", RecycleReload, Some(CONTEXT)),
@@ -172,8 +170,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     cx.bind_keys(views);
 }
 
-/// What the Recycle Bin's view is remembered under, among the folders' (`folder_views.rs`): the
-/// name Windows gives the bin, which no folder has (#1042).
+/// What the Recycle Bin's view is remembered under, among the folders' (`folder_views.rs`): the name Windows gives the bin, which no folder has (#1042).
 const VIEW_KEY: &str = "shell:RecycleBinFolder";
 
 /// The view the Recycle Bin was last left in: Details, or Icons at a size.
@@ -202,8 +199,7 @@ pub(crate) enum RecycleEvent {
     OpenFolder(PathBuf),
     /// Restore or permanent delete finished (drive capacity changed)
     Changed,
-    /// A question asked without the page (`RecycleBin::only_asks`) is over: what to say, if
-    /// anything, or what went wrong.
+    /// A question asked without the page (`RecycleBin::only_asks`) is over: what to say, if anything, or what went wrong.
     Asked(Result<Option<SharedString>, SharedString>),
 }
 
@@ -316,8 +312,7 @@ struct AskKeys {
 }
 
 impl MenuPick {
-    /// The `access.*` name of the row's access key: Delete permanently has the key a folder's
-    /// Delete has (#844).
+    /// The `access.*` name of the row's access key: Delete permanently has the key a folder's Delete has (#844).
     const fn access_name(self) -> &'static str {
         match self {
             Self::Restore => "restore",
@@ -331,8 +326,7 @@ impl MenuPick {
 }
 
 /// The error message's Close for the keyboard, and whether a restore or delete just failed, so
-/// the message takes the keyboard from the items when next drawn, as File Explorer's error dialog
-/// would (#795).
+/// the message takes the keyboard from the items when next drawn, as File Explorer's error dialog would (#795).
 struct FailureKeys {
     close: FocusHandle,
     take: bool,
@@ -367,8 +361,7 @@ pub(crate) struct RecycleBin {
     list_bounds: Rc<Cell<Bounds<Pixels>>>,
     /// A row took the left press that is going to the list next: it starts no rectangle.
     row_pressed: bool,
-    /// A column divider being dragged: the column, where the pointer pressed and the column's
-    /// width then.
+    /// A column divider being dragged: the column, where the pointer pressed and the column's width then.
     col_drag: Option<(crate::prefs::Col, Pixels, Pixels)>,
     ask: Option<Ask>,
     /// The Recycle Bin settings dialog and the subscription that closes it.
@@ -382,8 +375,7 @@ pub(crate) struct RecycleBin {
     /// Not a page, only its question, over whatever the window shows (the sidebar's row menu,
     /// #1057): nothing else is drawn, and it goes once that is over ([`RecycleEvent::Asked`]).
     only_asks: bool,
-    /// The tab the page is in: what a drag out of the page names as its source, so drops of the
-    /// items are heard like any other file drag (#739).
+    /// The tab the page is in: what a drag out of the page names as its source, so drops of the items are heard like any other file drag (#739).
     runner: Option<WeakEntity<Explorer>>,
     /// The confirmation's keys: it takes the keyboard when it opens, on its OK button, keeps Tab
     /// inside and gives the keyboard back to the list once it closes (#795).
@@ -393,8 +385,7 @@ pub(crate) struct RecycleBin {
     /// The open context menu: where it was opened, and the window it is drawn in (`popup.rs`).
     menu: Option<(Point<Pixels>, crate::popup::Single)>,
     /// The menu's keys: its element in this window takes the keyboard while the menu is open,
-    /// so the arrows, Enter and Esc work in it and a screen reader is in it (#795). The menu's
-    /// own window never takes the focus (`popup.rs`).
+    /// so the arrows, Enter and Esc work in it and a screen reader is in it (#795). The menu's own window never takes the focus (`popup.rs`).
     menu_focus: FocusHandle,
     /// Whether the open menu has taken the keyboard yet.
     menu_keys: bool,
@@ -405,13 +396,11 @@ pub(crate) struct RecycleBin {
     /// Where the cursor's row was last drawn, for the menu opened from the keyboard.
     cursor_at: Rc<Cell<Option<Bounds<Pixels>>>>,
     notice: Option<SharedString>,
-    /// Why the last restore or permanent delete failed (some items or all), or why a listing
-    /// stopped partway, until closed
+    /// Why the last restore or permanent delete failed (some items or all), or why a listing stopped partway, until closed
     failure: Option<SharedString>,
     /// The keyboard's way to the error message (#795).
     failure_keys: FailureKeys,
-    /// Items a permanent delete was refused for lack of permission, asking to go on as
-    /// administrator (#1218).
+    /// Items a permanent delete was refused for lack of permission, asking to go on as administrator (#1218).
     admin: Option<admin::AdminAsk>,
     /// Listing request counter; what an older listing still sends is dropped
     serial: u32,
@@ -423,22 +412,18 @@ pub(crate) struct RecycleBin {
     /// Changes with `items` (a new listing or order), so the filter matches the new list.
     revision: u64,
     /// Redraws the progress toast as the operation center polls the job, and follows a restore or
-    /// permanent delete starting and ending (also one started by an earlier page); the search box.
-    /// Also: lists the bin again when a paste took items out of it.
+    /// permanent delete starting and ending (also one started by an earlier page); the search box. Also: lists the bin again when a paste took items out of it.
     _subscriptions: [Subscription; 4],
-    /// Redraws when the Modified and Size columns' widths, the dates or the size units change,
-    /// and when a thumbnail has loaded.
+    /// Redraws when the Modified and Size columns' widths, the dates or the size units change, and when a thumbnail has loaded.
     _redraw: Vec<Subscription>,
     /// The shared cache the rows' thumbnails and icons come from, when there is one.
     media: Option<Entity<crate::media::MediaStore>>,
     /// The window's display scale, as the last frame saw it (what icons are asked at).
     scale: f32,
-    /// Details, or Icons at `icons` (#1042), as a folder's view switcher and keys choose; kept
-    /// with the folders' views ([`VIEW_KEY`]).
+    /// Details, or Icons at `icons` (#1042), as a folder's view switcher and keys choose; kept with the folders' views ([`VIEW_KEY`]).
     view: ViewMode,
     icons: IconSize,
-    /// The Icons view's grid as last laid out: how many columns, the space left of the first one
-    /// and the space between two (`grid_columns`, as a folder's).
+    /// The Icons view's grid as last laid out: how many columns, the space left of the first one and the space between two (`grid_columns`, as a folder's).
     grid: (usize, Pixels, Pixels),
     /// The view or icon size changed: the cursor goes back into view once the grid is known.
     recenter: bool,
@@ -447,8 +432,7 @@ pub(crate) struct RecycleBin {
 }
 
 /// A selection rectangle dragged over the list, like the file list's (`explorer/marquee.rs`): Ctrl
-/// adds to the selection, dragging past an edge scrolls. Kept apart from it, which is built on the
-/// file list's own state.
+/// adds to the selection, dragging past an edge scrolls. Kept apart from it, which is built on the file list's own state.
 struct Marquee {
     /// Where it started, in the list's content (window position minus the scroll)
     start: Point<Pixels>,
@@ -464,8 +448,7 @@ struct Marquee {
 const EDGE_SCROLL: f32 = 0.5;
 
 /// The restore or permanent delete running now, with its progress. Kept by the operation rather
-/// than the page, so closing and reopening the page while the bin empties can't start emptying the
-/// same items again.
+/// than the page, so closing and reopening the page while the bin empties can't start emptying the same items again.
 #[derive(Default)]
 struct Running(Option<(Job, Arc<OpProgress>)>);
 
@@ -474,8 +457,7 @@ impl gpui::Global for Running {}
 /// The items cut on the page (#739), for as long as the clipboard is the one they were cut to
 /// (`seq`). The clipboard holds only their names, as text, so another program has nothing to
 /// paste wrongly (the `$R` files it could take have other names); a folder of Arke that pastes
-/// while the clipboard is still this one moves them out of the bin into it
-/// (`Explorer::paste_files`).
+/// while the clipboard is still this one moves them out of the bin into it (`Explorer::paste_files`).
 #[derive(Clone)]
 pub(crate) struct BinCut {
     /// The clipboard's sequence number after they were cut.
@@ -485,8 +467,7 @@ pub(crate) struct BinCut {
 
 impl gpui::Global for BinCut {}
 
-/// Something other than the page took items out of the bin (a paste into a folder): the page
-/// lists the bin again.
+/// Something other than the page took items out of the bin (a paste into a folder): the page lists the bin again.
 struct BinChanged;
 
 impl gpui::Global for BinChanged {}
@@ -530,8 +511,7 @@ enum Listed {
 /// bin is sorted into the list a few times a second rather than for every few items read.
 const BATCH_EVERY: Duration = Duration::from_millis(150);
 
-/// Gathers what the listing thread reads into the batches it sends: the first at once, then at
-/// most one per [`BATCH_EVERY`], and what is left at the end.
+/// Gathers what the listing thread reads into the batches it sends: the first at once, then at most one per [`BATCH_EVERY`], and what is left at the end.
 #[derive(Default)]
 struct Batcher {
     held: Vec<RecycledItem>,
@@ -560,8 +540,7 @@ impl Batcher {
 }
 
 /// What the listing sent since the page last looked: the items, and its end if that came too. A
-/// listing thread that went away without saying how it ended (it died) ended with an empty
-/// error.
+/// listing thread that went away without saying how it ended (it died) ended with an empty error.
 fn gather(
     first: Result<Listed, flume::RecvError>,
     rx: &flume::Receiver<Listed>,
@@ -693,8 +672,7 @@ impl RecycleBin {
         this
     }
 
-    /// Shows `view`, Icons at `size` when given or else at the size the bin had, and remembers
-    /// it for the bin, as a folder's view is remembered (#1042).
+    /// Shows `view`, Icons at `size` when given or else at the size the bin had, and remembers it for the bin, as a folder's view is remembered (#1042).
     fn show_view(&mut self, view: ViewMode, size: Option<IconSize>, cx: &mut Context<Self>) {
         let icons = size.unwrap_or(self.icons);
         if self.view == view && self.icons == icons {
@@ -768,8 +746,7 @@ impl RecycleBin {
     }
 
     /// Lists the bin again unless a listing is running already (window activation: another
-    /// program may have changed the bin). The running one is recent enough; starting over on every
-    /// activation kept a big bin from ever being shown (#660).
+    /// program may have changed the bin). The running one is recent enough; starting over on every activation kept a big bin from ever being shown (#660).
     pub(crate) fn refresh(&mut self, cx: &mut Context<Self>) {
         if self.listing.is_none() {
             self.reload(cx);
@@ -829,8 +806,7 @@ impl RecycleBin {
         .detach();
     }
 
-    /// Takes what listing `serial` sent: `items`, and how it ended if it did. Returns whether
-    /// more is to come.
+    /// Takes what listing `serial` sent: `items`, and how it ended if it did. Returns whether more is to come.
     fn listed(
         &mut self,
         serial: u32,
@@ -880,8 +856,7 @@ impl RecycleBin {
                 } else {
                     why.into()
                 };
-                // What was listed stays, with the error in a toast; with nothing to show, the
-                // error shows in its place.
+                // What was listed stays, with the error in a toast; with nothing to show, the error shows in its place.
                 if self.only_asks {
                     cx.emit(RecycleEvent::Asked(Err(why)));
                 } else if self.items.is_empty() {
@@ -896,14 +871,12 @@ impl RecycleBin {
     }
 
     /// The page shows "Loading": the first listing hasn't ended, and has shown nothing yet. A
-    /// listing after that (window activation) keeps "empty" or the error up until it has more to
-    /// show, rather than flashing "Loading".
+    /// listing after that (window activation) keeps "empty" or the error up until it has more to show, rather than flashing "Loading".
     fn shows_loading(&self) -> bool {
         self.items.is_empty() && self.error.is_none() && !self.loaded
     }
 
-    /// Restore all and Empty are offered: nothing else runs, and the list is the whole bin (they
-    /// act on all of it, as their confirmations say).
+    /// Restore all and Empty are offered: nothing else runs, and the list is the whole bin (they act on all of it, as their confirmations say).
     fn whole_bin_offered(&self, cx: &App) -> bool {
         Self::busy(cx).is_none() && self.complete && !self.items.is_empty()
     }
@@ -911,8 +884,7 @@ impl RecycleBin {
     /// Changes the items with `change`, then sorts them by the current order, keeping selections
     /// that still exist. While filtered, the rows shown follow their items into the new list until
     /// the filter has matched it (at once for a short list), so a row never stands for another
-    /// item. A batch added to a sorted list costs about one pass over it (the sort finds the
-    /// sorted part as a run).
+    /// item. A batch added to a sorted list costs about one pass over it (the sort finds the sorted part as a run).
     fn relist(&mut self, change: impl FnOnce(&mut Vec<RecycledItem>), cx: &mut Context<Self>) {
         let chosen: BTreeSet<String> = self
             .selected
@@ -1014,8 +986,7 @@ impl RecycleBin {
     fn click_row(&mut self, ix: usize, event: &ClickEvent, cx: &mut Context<Self>) {
         let m = event.modifiers();
         // The same selection rules as a file list: plain click picks one row, Ctrl adds or takes
-        // one away, Shift extends over shown rows from the anchor. Hidden rows between the two
-        // stay out because only the shown items are passed in.
+        // one away, Shift extends over shown rows from the anchor. Hidden rows between the two stay out because only the shown items are passed in.
         let shown: Vec<usize> = self.shown_items().collect();
         let selected: crate::fast::Set<usize> = self.selected.iter().copied().collect();
         let (next, anchor) =
@@ -1037,8 +1008,7 @@ impl RecycleBin {
         }
         self.menu = Some((position, crate::popup::Single::new()));
         self.menu_row = None;
-        // Opened with the mouse: underlined once a key is pressed in it, or always when Windows
-        // is set so.
+        // Opened with the mouse: underlined once a key is pressed in it, or always when Windows is set so.
         self.menu_cues = Cues::opened(false, crate::platform::sys::keyboard_cues_always());
         self.notice = None;
         cx.notify();
@@ -1108,8 +1078,7 @@ impl RecycleBin {
     }
 
     /// A letter or digit in the menu runs the row with that access key, as in a folder's menu
-    /// (#844); Shift with it too (Shift+D deletes permanently, as D does here). Any key shows the
-    /// underlines. Ctrl and Alt make it a shortcut of something else.
+    /// (#844); Shift with it too (Shift+D deletes permanently, as D does here). Any key shows the underlines. Ctrl and Alt make it a shortcut of something else.
     fn menu_key(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
         let mods = event.keystroke.modifiers;
         if self.menu.is_none() || mods.control || mods.alt || mods.platform || mods.function {
@@ -1150,10 +1119,8 @@ impl RecycleBin {
         }
     }
 
-    /// The open menu takes the keyboard the first time it is drawn, and gives it back to the list
-    /// once it closes (unless what it ran put it elsewhere).
-    /// The open confirmation takes the keyboard the first time it is drawn; once it closes the
-    /// list has it again, unless what ran put it somewhere else.
+    /// The open menu takes the keyboard the first time it is drawn, and gives it back to the list once it closes (unless what it ran put it elsewhere).
+    /// The open confirmation takes the keyboard the first time it is drawn; once it closes the list has it again, unless what ran put it somewhere else.
     fn sync_ask_keys(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keys = &mut self.ask_keys;
         if self.ask.is_some() {
@@ -1205,8 +1172,7 @@ impl RecycleBin {
         cx.notify();
     }
 
-    /// While the menu is open, what has its keys in this window: the rows as a screen reader is
-    /// told them, the highlighted one read as focused.
+    /// While the menu is open, what has its keys in this window: the rows as a screen reader is told them, the highlighted one read as focused.
     fn render_menu_keys(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.menu.as_ref()?;
         let active = crate::a11y::active();
@@ -1296,8 +1262,7 @@ impl RecycleBin {
             (_, Step::Last) => last,
             // No cursor yet: the first item, as the file list starts.
             (_, Step::First) | (None, _) => 0,
-            // On the last line Down stays; on the line before a short last one it goes to the
-            // last item.
+            // On the last line Down stays; on the line before a short last one it goes to the last item.
             (Some(row), Step::Next) if row / across == last / across => row,
             (Some(row), Step::Next) => (row + across).min(last),
             (Some(row), Step::Prev) => row.checked_sub(across).unwrap_or(row),
@@ -1316,8 +1281,7 @@ impl RecycleBin {
         cx.notify();
     }
 
-    /// A left press on the list: a row took it (and handles it as a click), or it is empty space,
-    /// which clears the selection (unless Ctrl) and starts a rectangle.
+    /// A left press on the list: a row took it (and handles it as a click), or it is empty space, which clears the selection (unless Ctrl) and starts a rectangle.
     fn list_pressed(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
         if std::mem::take(&mut self.row_pressed) || self.ask.is_some() || self.menu.is_some() {
             return;
@@ -1368,8 +1332,7 @@ impl RecycleBin {
         cx.notify();
     }
 
-    /// The selection: what it was before the drag (with Ctrl) and the rows or tiles the rectangle
-    /// reaches.
+    /// The selection: what it was before the drag (with Ctrl) and the rows or tiles the rectangle reaches.
     fn apply_marquee(&mut self) {
         let Some(marquee) = &self.marquee else {
             return;
@@ -1383,8 +1346,7 @@ impl RecycleBin {
         let height = self.line_h();
         let across = self.per_line();
         if self.view != ViewMode::Icons {
-            // Details rows fill the width: the core band rule selects every shown row the
-            // rectangle's vertical span meets, keeping what Ctrl held.
+            // Details rows fill the width: the core band rule selects every shown row the rectangle's vertical span meets, keeping what Ctrl held.
             let shown: Vec<usize> = self.shown_items().collect();
             let base: crate::fast::Set<usize> = marquee.base.iter().copied().collect();
             let selected = band_selection(
@@ -1426,8 +1388,7 @@ impl RecycleBin {
         }
     }
 
-    /// The columns of tiles a rectangle from `left` to `right` (in the list) reaches into, in the
-    /// Icons view; a row of Details is reached wherever it is.
+    /// The columns of tiles a rectangle from `left` to `right` (in the list) reaches into, in the Icons view; a row of Details is reached wherever it is.
     fn columns_between(&self, left: Pixels, right: Pixels) -> Range<usize> {
         if self.view != ViewMode::Icons {
             return 0..1;
@@ -1446,8 +1407,7 @@ impl RecycleBin {
         }
     }
 
-    /// Measures the list, listens for the rectangle's moves and release anywhere in the window,
-    /// and draws it.
+    /// Measures the list, listens for the rectangle's moves and release anywhere in the window, and draws it.
     fn render_marquee(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let bounds = Rc::clone(&self.list_bounds);
         let active = self.marquee.is_some();
@@ -1548,8 +1508,7 @@ impl RecycleBin {
         self.run(Job::Restore, items, Some(dest), cx);
     }
 
-    /// What a drag that starts on item `ix` carries: the selection if the item is in it, else the
-    /// item alone, as in the file list.
+    /// What a drag that starts on item `ix` carries: the selection if the item is in it, else the item alone, as in the file list.
     pub(crate) fn drag_items(&self, ix: usize) -> Vec<RecycledItem> {
         if self.selected.contains(&ix) {
             self.chosen()
@@ -1621,8 +1580,7 @@ impl RecycleBin {
     }
 
     /// Empty Recycle Bin or Restore all, asked for from outside the page (the sidebar's row
-    /// menu, #679): asks as the page's own buttons do, once the whole bin is listed (those
-    /// buttons wait for it too, since they act on all of it).
+    /// menu, #679): asks as the page's own buttons do, once the whole bin is listed (those buttons wait for it too, since they act on all of it).
     pub(crate) fn ask_whole(&mut self, job: Job, cx: &mut Context<Self>) {
         if self.complete {
             self.ask_all(job, cx);
@@ -1666,8 +1624,7 @@ impl RecycleBin {
         Some(&mut self.ask_keys.keys)
     }
 
-    /// A button of the confirmation pressed from the keyboard (Enter, Space, Y, N, Esc), as its
-    /// click does.
+    /// A button of the confirmation pressed from the keyboard (Enter, Space, Y, N, Esc), as its click does.
     fn press_ask(&mut self, button: ConfirmButton, _: &mut Window, cx: &mut Context<Self>) {
         match button {
             ConfirmButton::Ok => {
@@ -1727,8 +1684,7 @@ impl RecycleBin {
     /// command bar. A permanent delete is Arke's own (no Windows dialogs): it is listed in the
     /// operation center and shows a progress toast with Cancel; failures stay in an error toast.
     ///
-    /// A restore with a folder (`to`) moves the items there instead of back where they were
-    /// deleted from ([`Self::restore_to`]).
+    /// A restore with a folder (`to`) moves the items there instead of back where they were deleted from ([`Self::restore_to`]).
     fn run(
         &mut self,
         job: Job,
@@ -1742,8 +1698,7 @@ impl RecycleBin {
         self.notice = None;
         self.failure = None;
         self.admin = None;
-        // A permanent delete refused for lack of permission asks to go on as administrator
-        // (#1218); not when the page only asks for another one.
+        // A permanent delete refused for lack of permission asks to go on as administrator (#1218); not when the page only asks for another one.
         let asked = (job == Job::Purge && !self.only_asks).then(|| items.clone());
         let shell = Arc::clone(&self.shell);
         let owner = self.owner;
@@ -1910,8 +1865,7 @@ fn outcome_from_report(report: &DeleteReport) -> Result<OpOutcome, ShellError> {
 
 /// What the page says once a restore or permanent delete of `count` items ended with `result`:
 /// done, cancelled (`stopped`: after some items failed), or how many went when some failed
-/// (`tally`, #899). `None` when the failure says it all, or a restore was cancelled in Windows'
-/// own dialog.
+/// (`tally`, #899). `None` when the failure says it all, or a restore was cancelled in Windows' own dialog.
 fn job_notice(
     job: Job,
     count: usize,
@@ -1946,8 +1900,7 @@ fn job_notice(
 }
 
 /// How a permanent delete of `origins` (each item's original path) ended when some items failed:
-/// the items that went, and the items with at least one failure at or inside their path. A folder
-/// that failed on one file inside counts once.
+/// the items that went, and the items with at least one failure at or inside their path. A folder that failed on one file inside counts once.
 fn purge_tally(origins: &[PathBuf], failed: &[ItemFailure]) -> (usize, usize) {
     let held = origins
         .iter()
@@ -2057,8 +2010,7 @@ impl RecycleBin {
         )
     }
 
-    /// The Icons view's grid across the list as it was laid out last (before the first layout,
-    /// across the window), as a folder's grid is laid out.
+    /// The Icons view's grid across the list as it was laid out last (before the first layout, across the window), as a folder's grid is laid out.
     fn lay_out_grid(&mut self, window: &Window) {
         let laid = self.list_bounds.get().size.width;
         let width = if laid > px(0.) {
@@ -2126,8 +2078,7 @@ impl RecycleBin {
             .into_any_element()
     }
 
-    /// Ctrl+wheel and a touchpad pinch over the list step the icon size, as over a folder's
-    /// (#1042): taken before the list scrolls.
+    /// Ctrl+wheel and a touchpad pinch over the list step the icon size, as over a folder's (#1042): taken before the list scrolls.
     fn zoom_capture(cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity();
         canvas(
@@ -2274,8 +2225,7 @@ impl RecycleBin {
         cx.notify();
     }
 
-    /// Each frame: a failed restore or delete puts the keyboard on the message's Close when it
-    /// was on the items, and a Close that is gone gives it back (#795).
+    /// Each frame: a failed restore or delete puts the keyboard on the message's Close when it was on the items, and a Close that is gone gives it back (#795).
     fn sync_failure_keys(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let take = std::mem::take(&mut self.failure_keys.take);
         if self.failure.is_none() {
@@ -2294,8 +2244,7 @@ impl RecycleBin {
         Self::progress(cx).is_some() || self.admin.is_some() || self.failure.is_some()
     }
 
-    /// Bottom right, like the file list's: the running permanent delete (progress, Cancel) and
-    /// what failed (Close).
+    /// Bottom right, like the file list's: the running permanent delete (progress, Cancel) and what failed (Close).
     fn render_toasts(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let mut toasts: Vec<AnyElement> = Vec::new();
         if let Some(progress) = &Self::progress(cx) {
@@ -2366,8 +2315,7 @@ impl RecycleBin {
             .child(
                 div()
                     .id("recycle-status")
-                    // What is running, what just finished or failed, and the count: a screen
-                    // reader user needs it as much as a sighted one.
+                    // What is running, what just finished or failed, and the count: a screen reader user needs it as much as a sighted one.
                     .a11y_text({
                         let status = status.clone();
                         move || status.to_string()
@@ -2451,8 +2399,7 @@ impl RecycleBin {
     }
 
     /// The views the bin has (#1042), as a folder's view switcher draws them at the end of its
-    /// bar: Details, and Icons at the size the bin last had. Columns opens folders, which the bin
-    /// can't; List and the photo wall aren't offered here.
+    /// bar: Details, and Icons at the size the bin last had. Columns opens folders, which the bin can't; List and the photo wall aren't offered here.
     fn render_views(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let details = self.view == ViewMode::Details;
         crate::components::Segmented::new()
@@ -2655,8 +2602,7 @@ impl RecycleBin {
     }
 
     /// A row's or a tile's presses and drag: a click selects, a right press opens the menu, a
-    /// left press starts no rectangle, and dragged to a folder the item is moved out of the bin
-    /// there (#739).
+    /// left press starts no rectangle, and dragged to a folder the item is moved out of the bin there (#739).
     fn item_events(
         &self,
         el: gpui::Stateful<gpui::Div>,
@@ -2712,8 +2658,7 @@ impl RecycleBin {
                 let image = images.get(row - first).cloned().flatten();
                 let deleted = self.deleted_text(item, full_dates);
                 let size = size_text(item);
-                // The outer box fills the list width with side margins; the inner one is the row
-                // (columns aligned with the header).
+                // The outer box fills the list width with side margins; the inner one is the row (columns aligned with the header).
                 let label = || item_a11y_label(item, &deleted, &size);
                 let row = div()
                     .id(("recycle-row", ix))
@@ -2746,8 +2691,7 @@ impl RecycleBin {
                     )
                     .when(wide, |d| {
                         d.child(
-                            // A long path loses its middle, as search results' Location does
-                            // (#625): the drive stays, and so does the folder it was in (#1218).
+                            // A long path loses its middle, as search results' Location does (#625): the drive stays, and so does the folder it was in (#1218).
                             crate::explorer::location_box(crate::prefs::width(
                                 crate::prefs::Col::Location,
                             ))
@@ -2756,8 +2700,7 @@ impl RecycleBin {
                         )
                     })
                     .child(
-                        // The file list's date cell: one line, ending in "…" when the column is
-                        // narrower than the date (#1304: it wrapped to two lines).
+                        // The file list's date cell: one line, ending in "…" when the column is narrower than the date (#1304: it wrapped to two lines).
                         crate::explorer::date_cell(deleted.into(), crate::prefs::modified_width()),
                     )
                     .child(
@@ -2780,8 +2723,7 @@ impl RecycleBin {
             .collect()
     }
 
-    /// The Icons view (#1042): each line of the list is a row of tiles, laid out as a folder's
-    /// grid. Only the tiles on screen ask for their pictures.
+    /// The Icons view (#1042): each line of the list is a row of tiles, laid out as a folder's grid. Only the tiles on screen ask for their pictures.
     fn render_tiles(&mut self, lines: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let across = self.per_line();
         let rows = self.row_count();
@@ -2822,8 +2764,7 @@ impl RecycleBin {
     }
 
     /// One tile of the Icons view: item `ix`, at `row` of the list. Its picture or icon at the
-    /// icon size and its name under it, as a folder's tile; where it was deleted from and when in
-    /// its tooltip, which Details has in its columns.
+    /// icon size and its name under it, as a folder's tile; where it was deleted from and when in its tooltip, which Details has in its columns.
     fn render_tile(
         &self,
         row: usize,
@@ -2890,8 +2831,7 @@ impl RecycleBin {
     /// The thumbnails and icons of the items at `range` of the list (once loaded; `None` where one
     /// has only its kind icon), asked of the shared media cache like a file list's visible items:
     /// thumbnails `image` wide (a row's icon, or a tile's picture, #1042), system icons `icon`
-    /// wide. The `$R` file is what is read, in the background and only on a local disk, so
-    /// nothing waits on it (#372); nothing is written into the bin.
+    /// wide. The `$R` file is what is read, in the background and only on a local disk, so nothing waits on it (#372); nothing is written into the bin.
     fn row_images(
         &self,
         range: &Range<usize>,
@@ -2914,8 +2854,7 @@ impl RecycleBin {
             .map(|row| {
                 let item = self.items.get(self.item_at(row)?)?;
                 let path = PathBuf::from(&item.now);
-                // Only on a local disk: the first look at a drive is answered in the background,
-                // and the page is drawn again then.
+                // Only on a local disk: the first look at a drive is answered in the background, and the page is drawn again then.
                 let local = media.update(cx, |m, _| m.media_allowed(&path));
                 let entry = row_entry(item);
                 let key = if local {
@@ -3068,8 +3007,7 @@ impl RecycleBin {
             .into_any_element()
     }
 
-    /// Confirmation dialog over the page: Enter confirms, Esc or clicking outside cancels (and it
-    /// fades out).
+    /// Confirmation dialog over the page: Enter confirms, Esc or clicking outside cancels (and it fades out).
     fn render_ask(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         use crate::components::{Button, Dialog, DialogButtons};
         let (ask, leaving) = match (&self.ask, &self.ask_closing) {
@@ -3180,8 +3118,7 @@ impl FilterItems for RecycleBin {
             .collect()
     }
 
-    /// Items filtered out leave the selection and the cursor, as in a folder, so Restore and
-    /// Delete only ever act on rows that show.
+    /// Items filtered out leave the selection and the cursor, as in a folder, so Restore and Delete only ever act on rows that show.
     fn show_filtered(
         &mut self,
         shown: Option<Arc<[usize]>>,

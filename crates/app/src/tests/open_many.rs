@@ -1,5 +1,4 @@
-//! GPUI tests: opening a multi-selection hands the files to the shell in one call (#747), and
-//! the pure grouping behind it.
+//! GPUI tests: opening a multi-selection hands the files to the shell in one call (#747), and the pure grouping behind it.
 
 use super::*;
 use crate::shell::{open_groups, runs_itself};

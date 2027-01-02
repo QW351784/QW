@@ -1,7 +1,6 @@
 //! Disks coming and going: the kernel marks `/proc/self/mountinfo` as having an exceptional
 //! condition (`POLLPRI`, `POLLERR`) whenever the mount table changes, so a thread waits on that
-//! with `poll`, reads the table again and tells what was added or removed. No polling by timer,
-//! no dependency on udisks or the desktop.
+//! with `poll`, reads the table again and tells what was added or removed. No polling by timer, no dependency on udisks or the desktop.
 
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
@@ -24,8 +23,7 @@ pub fn watch_drives() -> flume::Receiver<DriveEvent> {
     rx
 }
 
-/// The watching thread: waits for the table to change and sends what that means, until the
-/// receiver is gone.
+/// The watching thread: waits for the table to change and sends what that means, until the receiver is gone.
 fn run(tx: &flume::Sender<DriveEvent>) {
     let home = crate::paths::home();
     // Opened before the first read, so a change in between isn't missed.
@@ -78,8 +76,7 @@ fn wait(file: &std::fs::File) -> std::io::Result<()> {
 /// listed mount that went away is `Leaving` (tabs on it move off), then `Changed` when the
 /// list of mounts the user browses is different (the sidebar reads its drives again).
 fn events(old: &[Mount], new: &[Mount], home: &Path) -> Vec<DriveEvent> {
-    // What identifies a mount for this purpose: not its options (a remount read-only isn't
-    // a drive coming or going).
+    // What identifies a mount for this purpose: not its options (a remount read-only isn't a drive coming or going).
     let listed = |all: &[Mount]| -> Vec<(PathBuf, String, String)> {
         let mut keys: Vec<_> = all
             .iter()

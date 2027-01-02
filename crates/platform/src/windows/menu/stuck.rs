@@ -89,8 +89,7 @@ pub(super) fn phase(phase: impl FnOnce() -> Phase) {
 }
 
 /// Debug builds: with `ARKE_TEST_MENU_STALL` set to `ext:secs`, a menu for an item with that
-/// extension takes that many seconds more, as one held up by a hung extension, to test what
-/// happens then.
+/// extension takes that many seconds more, as one held up by a hung extension, to test what happens then.
 pub(super) fn stall_for_testing(paths: &[std::path::PathBuf]) {
     #[cfg(debug_assertions)]
     if let Some((ext, secs)) = std::env::var("ARKE_TEST_MENU_STALL").ok().and_then(|v| {
@@ -114,8 +113,7 @@ pub struct StuckRead {
     pub secs: u64,
     /// Where it is, for the log.
     pub phase: String,
-    /// File names of the modules with code on the reading thread's stack, innermost first, the
-    /// ones every read goes through (and Arke's own) left out.
+    /// File names of the modules with code on the reading thread's stack, innermost first, the ones every read goes through (and Arke's own) left out.
     pub modules: Vec<String>,
 }
 
@@ -208,8 +206,7 @@ fn copy_stack(thread: HANDLE, words: &mut [usize]) -> Option<(usize, usize)> {
         unsafe { std::mem::zeroed() },
     );
     context.0.ContextFlags = control_flags();
-    // SAFETY: the handle has THREAD_GET_CONTEXT; the context is 16-byte aligned, as the call
-    // wants.
+    // SAFETY: the handle has THREAD_GET_CONTEXT; the context is 16-byte aligned, as the call wants.
     unsafe { GetThreadContext(thread, &raw mut context.0) }.ok()?;
     let (sp, pc) = sp_pc(&context.0);
     let mut info = MEMORY_BASIC_INFORMATION::default();
@@ -308,8 +305,7 @@ mod tests {
 
     use super::*;
 
-    /// A thread waiting in a call into a module is found with that module on its stack, and
-    /// where it is said; it goes on running afterwards.
+    /// A thread waiting in a call into a module is found with that module on its stack, and where it is said; it goes on running afterwards.
     #[test]
     fn a_stuck_read_names_where_it_is() {
         let (ready, is_ready) = mpsc::channel();

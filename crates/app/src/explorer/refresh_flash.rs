@@ -1,5 +1,4 @@
-//! What a refresh shows (#612): without it, F5 or the refresh button looked like nothing
-//! happened when the folder hadn't changed.
+//! What a refresh shows (#612): without it, F5 or the refresh button looked like nothing happened when the folder hadn't changed.
 //!
 //! File Explorer's list blanks for a moment and is drawn again. Here the list fades back in from
 //! blank over `motion::BASE` once the listing the refresh asked for has landed, so it says "this
@@ -8,8 +7,7 @@
 //! nothing is wrapped or mounted anew, and when no refresh just landed it costs nothing.
 //!
 //! With animations off nothing moves: the refresh button's icon takes the accent color for
-//! [`TINT`] instead. Only a refresh the user asked for shows; the folder's own changes, relists
-//! after an operation and settings changes don't.
+//! [`TINT`] instead. Only a refresh the user asked for shows; the folder's own changes, relists after an operation and settings changes don't.
 
 use std::time::Duration;
 
@@ -37,8 +35,7 @@ pub(crate) struct RefreshFlash {
 }
 
 impl RefreshFlash {
-    /// The list's root at the refresh's fade: blank to drawn over `motion::BASE` once a refresh
-    /// landed, as it is otherwise.
+    /// The list's root at the refresh's fade: blank to drawn over `motion::BASE` once a refresh landed, as it is otherwise.
     pub(super) fn list<E: Styled>(&self, el: E, window: &Window) -> E {
         self.cue.slide(el, window, crate::motion::ease_out, 0., 0.)
     }

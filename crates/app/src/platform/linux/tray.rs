@@ -8,8 +8,7 @@ use crate::platform::tray::TrayCommand;
 
 pub(crate) use icon::{available, remove, set_takeover, set_update, set_visible};
 
-/// The icon as a PNG, for a desktop that has none of Arke's in its icon theme (a portable
-/// copy, an install not yet run through the icon cache).
+/// The icon as a PNG, for a desktop that has none of Arke's in its icon theme (a portable copy, an install not yet run through the icon cache).
 const ICON: &[u8] = include_bytes!("../../../assets/brand/arke-96.png");
 
 /// Sets up the command receiver (once); the icon is shown separately with [`set_visible`].
@@ -18,8 +17,7 @@ pub(crate) fn install() -> Option<flume::Receiver<TrayCommand>> {
 }
 
 /// Gives GPUI the activation token the desktop sent with the click being handled, for the window
-/// it opens or brings to the front: on Wayland a window raised without one stays where it is
-/// (GNOME only says it is ready).
+/// it opens or brings to the front: on Wayland a window raised without one stays where it is (GNOME only says it is ready).
 pub(crate) fn apply_activation_token(cx: &mut gpui::App) {
     if let Some(token) = icon::take_activation_token() {
         cx.set_activation_token(token);

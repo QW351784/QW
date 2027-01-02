@@ -1,8 +1,6 @@
-//! Notification text references (`ms-resource:` / `@{...}`) and the specs used
-//! to resolve them through the package's resources.
+//! Notification text references (`ms-resource:` / `@{...}`) and the specs used to resolve them through the package's resources.
 //!
-//! Ported from RustyFiles `rf-win/src/toasts/restext.rs` (MIT). The Win32
-//! indirect-string loader stays in the app and is passed as a callback.
+//! Ported from RustyFiles `rf-win/src/toasts/restext.rs` (MIT). The Win32 indirect-string loader stays in the app and is passed as a callback.
 
 #![forbid(unsafe_code)]
 
@@ -47,8 +45,7 @@ pub fn specs(text: &str, package_full: &str) -> Vec<String> {
     out
 }
 
-/// Resolves a notification text: literal words pass through; a reference is
-/// looked up through `load` using the first spec that gives a non-empty,
+/// Resolves a notification text: literal words pass through; a reference is looked up through `load` using the first spec that gives a non-empty,
 /// non-reference answer. Results are cached by package and text.
 pub fn real(
     text: String,

@@ -5,8 +5,7 @@
 //! per Arke (the folder its settings are in, so a portable copy or a test's profile is an Arke of
 //! its own, as on Windows) and per display (as Windows keys its pipe by session):
 //! `$XDG_RUNTIME_DIR/arke/arke[-dbg]-<key>.sock`, or `/tmp/arke-<uid>/...` without a runtime
-//! folder. The folder is used only when it is this user's and closed to everyone else, and only
-//! processes of this user are served (`SO_PEERCRED`).
+//! folder. The folder is used only when it is this user's and closed to everyone else, and only processes of this user are served (`SO_PEERCRED`).
 //!
 //! Which process serves it is settled by a lock file held as long as it does: of two Arkes
 //! starting together one gets it and binds the socket (atomic: a second bind fails), and a socket
@@ -25,18 +24,15 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-/// The longest request message read: Windows' 128 KiB pipe messages, with room for the paths of
-/// a large selection.
+/// The longest request message read: Windows' 128 KiB pipe messages, with room for the paths of a large selection.
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
 /// The longest activation token read (they are short ids).
 const MAX_TOKEN_BYTES: usize = 4096;
 /// The longest reply read (an API `state` reply can list many selected paths).
 const MAX_REPLY_BYTES: usize = 256 * 1024 * 1024;
-/// How long the resident Arke waits on a client's request or for its reply to be taken, so that
-/// a stuck client can't hold up the ones after it.
+/// How long the resident Arke waits on a client's request or for its reply to be taken, so that a stuck client can't hold up the ones after it.
 const SERVER_IO_TIMEOUT: Duration = Duration::from_secs(5);
-/// How long a client waits on the socket at most. The app gives up much earlier and leaves the
-/// exchange on its helper thread; this ends that thread.
+/// How long a client waits on the socket at most. The app gives up much earlier and leaves the exchange on its helper thread; this ends that thread.
 const CLIENT_IO_TIMEOUT: Duration = Duration::from_secs(60);
 
 // ─── Where the socket is
@@ -51,8 +47,7 @@ pub fn socket_dir() -> io::Result<PathBuf> {
     Ok(dir)
 }
 
-/// [`socket_dir`]'s choice from `$XDG_RUNTIME_DIR`'s value. A relative one counts as unset, as
-/// the XDG spec says.
+/// [`socket_dir`]'s choice from `$XDG_RUNTIME_DIR`'s value. A relative one counts as unset, as the XDG spec says.
 fn socket_dir_for(runtime: Option<OsString>, tmp: &Path, uid: u32) -> PathBuf {
     match runtime.map(PathBuf::from).filter(|dir| dir.is_absolute()) {
         Some(runtime) => runtime.join("arke"),
@@ -93,8 +88,7 @@ fn check_private(is_dir: bool, owner: u32, mode: u32, uid: u32) -> io::Result<()
     Ok(())
 }
 
-/// The display this process's windows open on: `$WAYLAND_DISPLAY`, else `$DISPLAY`, as GPUI
-/// picks them.
+/// The display this process's windows open on: `$WAYLAND_DISPLAY`, else `$DISPLAY`, as GPUI picks them.
 pub fn display() -> Option<OsString> {
     ["WAYLAND_DISPLAY", "DISPLAY"]
         .into_iter()
@@ -155,8 +149,7 @@ impl Endpoint {
 
     /// Becomes the process serving this endpoint: `None` when another one does.
     pub fn listen(&self) -> io::Result<Option<Listener>> {
-        // Left in place when the listener goes: removing it would let a process that opened it
-        // just before lock a file no one else sees.
+        // Left in place when the listener goes: removing it would let a process that opened it just before lock a file no one else sees.
         let lock = fs::OpenOptions::new()
             .read(true)
             .write(true)
@@ -173,8 +166,7 @@ impl Endpoint {
             Ok(socket) => socket,
             Err(err) if err.kind() == io::ErrorKind::AddrInUse => {
                 match UnixStream::connect(&self.socket) {
-                    // Served, though the lock was free: an Arke that holds no lock. Its server
-                    // sees a connection without a request, which it ignores.
+                    // Served, though the lock was free: an Arke that holds no lock. Its server sees a connection without a request, which it ignores.
                     Ok(_) => return Ok(None),
                     // Left by an Arke that crashed: no one listens on it any more.
                     Err(err) if err.kind() == io::ErrorKind::ConnectionRefused => {
@@ -235,8 +227,7 @@ impl Endpoint {
         })
     }
 
-    /// Whether a process serves this endpoint. Connects and hangs up at once; the server sees a
-    /// connection without a request, which it ignores.
+    /// Whether a process serves this endpoint. Connects and hangs up at once; the server sees a connection without a request, which it ignores.
     pub fn exists(&self) -> bool {
         UnixStream::connect(&self.socket).is_ok()
     }
@@ -338,8 +329,7 @@ impl Connection {
             .ok_or_else(|| io::ErrorKind::UnexpectedEof.into())
     }
 
-    /// Reads a client's request (server); `None` when it hung up without sending one, as
-    /// [`Endpoint::exists`] does.
+    /// Reads a client's request (server); `None` when it hung up without sending one, as [`Endpoint::exists`] does.
     pub fn read_request(&mut self) -> io::Result<Option<Incoming>> {
         read_request_from(&mut self.stream)
     }
@@ -427,8 +417,7 @@ fn peer(stream: &UnixStream) -> io::Result<Peer> {
     };
     let mut len = libc::socklen_t::try_from(size_of::<libc::ucred>())
         .map_err(|err| io::Error::new(io::ErrorKind::InvalidInput, err))?;
-    // SAFETY: the descriptor is an open socket; `cred` and `len` are valid for writing during
-    // the call, and `len` is `cred`'s size.
+    // SAFETY: the descriptor is an open socket; `cred` and `len` are valid for writing during the call, and `len` is `cred`'s size.
     let got = unsafe {
         libc::getsockopt(
             stream.as_raw_fd(),
@@ -448,8 +437,7 @@ fn peer(stream: &UnixStream) -> io::Result<Peer> {
 }
 
 /// The program the process `pid` runs, from `/proc/<pid>/exe`; `None` when it can't be read (no
-/// such process, or another user's). A program replaced while it runs (by an update) is named by
-/// its path, without the kernel's ` (deleted)` mark.
+/// such process, or another user's). A program replaced while it runs (by an update) is named by its path, without the kernel's ` (deleted)` mark.
 pub fn process_exe(pid: u32) -> Option<PathBuf> {
     let exe = fs::read_link(format!("/proc/{pid}/exe")).ok()?;
     match without_deleted_mark(&exe) {
@@ -471,8 +459,7 @@ fn pid_t(pid: u32) -> Option<libc::pid_t> {
     libc::pid_t::try_from(pid).ok().filter(|&pid| pid > 0)
 }
 
-/// Whether the process `pid` still runs: it exists (another user's too) and hasn't ended
-/// waiting to be reaped.
+/// Whether the process `pid` still runs: it exists (another user's too) and hasn't ended waiting to be reaped.
 pub fn process_running(pid: u32) -> bool {
     let Some(pid_t) = pid_t(pid) else {
         return false;
@@ -491,8 +478,7 @@ fn is_zombie(pid: u32) -> bool {
         == Some('Z')
 }
 
-/// The state letter of a `/proc/<pid>/stat` line: after the program name in parentheses, which
-/// may itself hold spaces and parentheses.
+/// The state letter of a `/proc/<pid>/stat` line: after the program name in parentheses, which may itself hold spaces and parentheses.
 fn stat_state(stat: &str) -> Option<char> {
     stat.rsplit_once(')')?.1.trim_start().chars().next()
 }

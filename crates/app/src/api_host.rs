@@ -1,5 +1,4 @@
-//! Where the integration API (`api.rs`) meets the app: requests sent to a window or the
-//! resident pipe, and `arke.exe --api` on the command line.
+//! Where the integration API (`api.rs`) meets the app: requests sent to a window or the resident pipe, and `arke.exe --api` on the command line.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -34,8 +33,7 @@ pub(crate) fn start_api(cx: &mut App, services: &Services) -> flume::Sender<api:
     tx
 }
 
-/// The window an API `open` or `run` is for: the one it was sent to when that is a workspace
-/// window, else the one used last.
+/// The window an API `open` or `run` is for: the one it was sent to when that is a workspace window, else the one used last.
 fn api_window(cx: &App, target: api::Target) -> Option<gpui::WindowHandle<Workspace>> {
     let sent_to = match target {
         api::Target::Window(hwnd) => api::window_of(hwnd).and_then(|id| {

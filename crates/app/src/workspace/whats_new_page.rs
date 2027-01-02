@@ -7,8 +7,7 @@
 //! under it, each with its picture (`media.rs`) when this build has it; the rest of its notes
 //! ("other new features and fixes") are folded under them, their counts in the header. Without
 //! highlights its list starts folded too, the counts beside its version. After an update past a
-//! feature release to a fix release, that feature release's cards lead instead, above every
-//! version's whole list. Older versions are listed as before.
+//! feature release to a fix release, that feature release's cards lead instead, above every version's whole list. Older versions are listed as before.
 
 use std::collections::BTreeSet;
 
@@ -44,8 +43,7 @@ pub(crate) enum Mode {
     Available(update::Release),
 }
 
-/// An update that showed its notice instead of the page (see
-/// [`Workspace::render_updated_notice`]).
+/// An update that showed its notice instead of the page (see [`Workspace::render_updated_notice`]).
 pub(super) struct UpdatedNotice {
     /// The version Arke was updated to.
     version: String,
@@ -60,8 +58,7 @@ struct Section {
     testing: bool,
     /// Its highlights, drawn as cards: one version's only (see [`Cards`]).
     highlights: Vec<Highlight>,
-    /// What its list shows: its notes without the highlights' section, and under the cards
-    /// without what they already say.
+    /// What its list shows: its notes without the highlights' section, and under the cards without what they already say.
     blocks: Vec<Block>,
 }
 
@@ -72,8 +69,7 @@ enum Cards {
     No,
     /// It is the first version: its cards, then its other changes, folded.
     Lead,
-    /// An update went past it to a fix release (0.11 to 0.12.1, past 0.12.0): its cards lead
-    /// the page, and its own list stays whole, under the newer version's.
+    /// An update went past it to a fix release (0.11 to 0.12.1, past 0.12.0): its cards lead the page, and its own list stays whole, under the newer version's.
     Above,
 }
 
@@ -105,13 +101,11 @@ pub(crate) struct WhatsNewPage {
     sections: Vec<Section>,
     /// The first version's highlights' pictures, by card (`None`: none in this build).
     pictures: Vec<Option<Entity<CardMedia>>>,
-    /// How wide the page's column was last drawn, which decides how the cards are laid out; zero
-    /// before the first frame.
+    /// How wide the page's column was last drawn, which decides how the cards are laid out; zero before the first frame.
     width: Pixels,
     /// Sections shown open: the first one, or under its cards, its other changes once clicked.
     expanded: BTreeSet<usize>,
-    /// The welcome page's entry is on the page (once, after the first update that has it, for
-    /// someone who never went through it).
+    /// The welcome page's entry is on the page (once, after the first update that has it, for someone who never went through it).
     guide: bool,
     focus: FocusHandle,
     scroll: ScrollHandle,
@@ -156,8 +150,7 @@ impl WhatsNewPage {
             }
         }
         // The version whose highlights are cards: the first, or after an update the newest
-        // since the last run that has any, so an update past a feature release to a fix
-        // release still shows that release's cards.
+        // since the last run that has any, so an update past a feature release to a fix release still shows that release's cards.
         let featured = match &mode {
             Mode::Updated { .. } => whats_new::first_highlighted(versions.iter().map(|(r, _)| r)),
             Mode::Browse | Mode::Available(_) => versions
@@ -177,8 +170,7 @@ impl WhatsNewPage {
                 Section::new(release, testing, cards)
             })
             .collect();
-        // The pictures built in are those of the last version with highlights: never an update's
-        // not installed yet.
+        // The pictures built in are those of the last version with highlights: never an update's not installed yet.
         let pictures = if matches!(mode, Mode::Available(_)) {
             Vec::new()
         } else {
@@ -216,8 +208,7 @@ impl WhatsNewPage {
     }
 
     /// The GitHub release body is English only. Fetches the new version's section of the
-    /// changelog in the UI language (what What's new shows after the update) and swaps it in when
-    /// it arrives; on any failure the English notes stay.
+    /// changelog in the UI language (what What's new shows after the update) and swaps it in when it arrives; on any failure the English notes stay.
     fn fetch_localized_notes(version: String, lang: &'static str, cx: &mut Context<Self>) {
         let (tx, rx) = flume::bounded(1);
         let asked = version.clone();
@@ -252,8 +243,7 @@ impl WhatsNewPage {
     }
 
     /// The pictures of `featured`'s highlights that the build has (the last version with
-    /// highlights up to this one: `cargo xtask version` keeps them until the next). Nothing is
-    /// decoded until a card is on screen.
+    /// highlights up to this one: `cargo xtask version` keeps them until the next). Nothing is decoded until a card is on screen.
     fn pictures(
         featured: Option<&Section>,
         cx: &mut Context<Self>,
@@ -349,8 +339,7 @@ impl WhatsNewPage {
         }
     }
 
-    /// The button that opens or folds the notes of version `ix`, read as `spoken`; the caller
-    /// adds what it shows after the chevron.
+    /// The button that opens or folds the notes of version `ix`, read as `spoken`; the caller adds what it shows after the chevron.
     fn fold_header(
         ix: usize,
         open: bool,
@@ -361,8 +350,7 @@ impl WhatsNewPage {
             .id(("whats-new-section", ix))
             .debug_selector(move || format!("whats-new-section-{ix}"))
             .a11y_lazy(gpui::Role::Button, spoken)
-            // Expanded or collapsed, and opened or folded by a screen reader's Expand and
-            // Collapse (#322).
+            // Expanded or collapsed, and opened or folded by a screen reader's Expand and Collapse (#322).
             .a11y_open_close(open, cx.entity().downgrade(), move |this, _, cx| {
                 this.toggle_section(ix, cx);
             })
@@ -397,13 +385,11 @@ impl WhatsNewPage {
         let open = self.expanded.contains(&ix);
         let release = &section.release;
         let tag = self.tag(ix, section);
-        // The newest version says how many changes of each kind it has, as its list starts
-        // folded.
+        // The newest version says how many changes of each kind it has, as its list starts folded.
         let counts = (ix == 0)
             .then(|| counts_text(&section.blocks))
             .filter(|c| !c.is_empty());
-        // Read as "0.10.2 · What's new, date, counts, tag": the version alone didn't say what the
-        // button is for (#322).
+        // Read as "0.10.2 · What's new, date, counts, tag": the version alone didn't say what the button is for (#322).
         let spoken = || {
             let mut name = format!("{} · {}", release.version, t!("whats_new.title"));
             for part in release
@@ -546,8 +532,7 @@ impl WhatsNewPage {
             .into_any_element()
     }
 
-    /// The first version when it has highlights: its cards, then its other changes, folded,
-    /// with how many there are of each kind.
+    /// The first version when it has highlights: its cards, then its other changes, folded, with how many there are of each kind.
     fn featured(&self, ix: usize, section: &Section, cx: &mut Context<Self>) -> AnyElement {
         let others = (!section.blocks.is_empty()).then(|| {
             let open = self.expanded.contains(&ix);
@@ -593,8 +578,7 @@ impl WhatsNewPage {
     }
 }
 
-/// How many items each heading of `blocks` has, as a fold's header shows it ("Features 6 ·
-/// Fixes 24"); empty without any.
+/// How many items each heading of `blocks` has, as a fold's header shows it ("Features 6 · Fixes 24"); empty without any.
 fn counts_text(blocks: &[Block]) -> String {
     whats_new::counts(blocks)
         .into_iter()
@@ -678,8 +662,7 @@ fn highlight_picture(i: usize, media: &Entity<CardMedia>, look: Look, cx: &App) 
 }
 
 /// A highlight's card: its picture when this build has it, its title (a heading under the page's
-/// title) and its sentence. For a screen reader a group named by the title and described by the
-/// sentence, which Tab stops at; the picture says nothing more.
+/// title) and its sentence. For a screen reader a group named by the title and described by the sentence, which Tab stops at; the picture says nothing more.
 fn highlight_view(
     i: usize,
     highlight: &Highlight,
@@ -861,8 +844,7 @@ fn render_block(line: usize, block: &Block) -> AnyElement {
     let spoken = || block_text(block);
     let el = div().id(("whats-new-line", line));
     match block {
-        // A heading under the page's title, so a screen reader can jump between "Features" and
-        // "Fixes" as the eye does.
+        // A heading under the page's title, so a screen reader can jump between "Features" and "Fixes" as the eye does.
         Block::Heading(text) => el
             .a11y_lazy(gpui::Role::Heading, spoken)
             .aria_level(2)
@@ -980,8 +962,7 @@ impl Render for WhatsNewPage {
                                             .flex_col()
                                             .gap(theme::s_4())
                                             .child(
-                                                // The page's title, as Settings' is: a heading
-                                                // screen readers can jump to.
+                                                // The page's title, as Settings' is: a heading screen readers can jump to.
                                                 div()
                                                     .id("whats-new-title")
                                                     .a11y(gpui::Role::Heading, title.clone())
@@ -1065,8 +1046,7 @@ pub(super) struct WhatsNewView {
     _events: Subscription,
 }
 
-/// Whether this process already decided about opening the page after an update (once, in the
-/// first window that has the settings loaded).
+/// Whether this process already decided about opening the page after an update (once, in the first window that has the settings loaded).
 #[derive(Default)]
 struct StartupDone(bool);
 
@@ -1171,8 +1151,7 @@ impl Workspace {
     }
 
     /// Once per run, as soon as the settings are loaded: after an update, opens the page for a
-    /// version with highlights and otherwise shows the notice that opens it (and remembers the
-    /// version either way).
+    /// version with highlights and otherwise shows the notice that opens it (and remembers the version either way).
     pub(super) fn whats_new_on_startup(window: &Window, cx: &mut Context<Self>) {
         if cx.try_global::<StartupDone>().is_some_and(|d| d.0) {
             return;
@@ -1221,8 +1200,7 @@ impl Workspace {
     }
 
     /// The corner notice after an update that didn't open the page ("Updated to 0.12.1 · See
-    /// what changed"): its button opens the page, its × closes it. Not over the welcome page's
-    /// note or a newer update's notice.
+    /// what changed"): its button opens the page, its × closes it. Not over the welcome page's note or a newer update's notice.
     pub(super) fn render_updated_notice(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let notice = self.pages.updated_notice.as_ref()?;
         if self.pages.welcome_tip || UpdateState::has_news(cx) {

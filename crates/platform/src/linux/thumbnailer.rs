@@ -2,14 +2,12 @@
 //! up in the shared cache (`$XDG_CACHE_HOME/thumbnails`), else made by the thumbnailer the desktop
 //! has for the file's type (`thumbnailers/*.thumbnailer` in the XDG data folders: Totem's or
 //! ffmpegthumbnailer's for videos, Evince's or Papers' for PDFs, the font viewer's for fonts...)
-//! in a process of its own, ended past a time limit, and written back to the cache as GNOME Files
-//! and Dolphin write theirs, so they and Arke share the work.
+//! in a process of its own, ended past a time limit, and written back to the cache as GNOME Files and Dolphin write theirs, so they and Arke share the work.
 //!
 //! A cached picture counts only while its `Thumb::URI`, `Thumb::MTime` and `Thumb::Size` (when
 //! given) still match the file. A thumbnailer that failed on a file is written down in Arke's own
 //! `fail/arke` folder and not run on that file again for a day: the file may be readable by then
-//! (a newer thumbnailer, a download that was still going on). Other programs' failures aren't
-//! believed: their thumbnailers may not be the ones installed now.
+//! (a newer thumbnailer, a download that was still going on). Other programs' failures aren't believed: their thumbnailers may not be the ones installed now.
 //!
 //! The processes run here (`run`) also serve poppler's and ffprobe's (`pdf.rs`, `ffprobe.rs`).
 
@@ -57,8 +55,7 @@ const MAX_CACHED: u64 = 32 * 1024 * 1024;
 
 const PNG_SIGNATURE: [u8; 8] = *b"\x89PNG\r\n\x1a\n";
 
-/// The cache folder for a picture `px` wide on its longest side, and its side: the smallest that
-/// holds pictures at least that big, else the largest.
+/// The cache folder for a picture `px` wide on its longest side, and its side: the smallest that holds pictures at least that big, else the largest.
 pub fn bucket(px: u32) -> (u32, &'static str) {
     BUCKETS
         .iter()
@@ -112,8 +109,7 @@ impl Source {
 }
 
 /// Whether a cached picture's text says it is of `source` as it is now: `Thumb::URI` the same,
-/// `Thumb::MTime` the same second (a fraction some programs write is left out), and
-/// `Thumb::Size`, which is optional, the same when given.
+/// `Thumb::MTime` the same second (a fraction some programs write is left out), and `Thumb::Size`, which is optional, the same when given.
 pub fn is_valid(text: &[(String, String)], source: &Source) -> bool {
     let get = |key: &str| text.iter().find(|(k, _)| k == key).map(|(_, v)| v.trim());
     let mtime = get("Thumb::MTime")
@@ -173,8 +169,7 @@ fn itxt(data: &[u8]) -> Option<(String, String)> {
     (compressed == 0).then(|| (latin1(keyword), String::from_utf8_lossy(text).into_owned()))
 }
 
-/// The text a PNG carries, keyword and text: its `tEXt` chunks and uncompressed `iTXt` ones.
-/// Empty for what isn't a PNG.
+/// The text a PNG carries, keyword and text: its `tEXt` chunks and uncompressed `iTXt` ones. Empty for what isn't a PNG.
 pub fn png_text(png: &[u8]) -> Vec<(String, String)> {
     let Some(chunks) = png_chunks(png) else {
         return Vec::new();
@@ -201,8 +196,7 @@ fn put_chunk(out: &mut Vec<u8>, kind: [u8; 4], data: &[u8]) {
     out.extend_from_slice(&crc.to_be_bytes());
 }
 
-/// `png` with `text` as `tEXt` chunks right after its header; any text it had under the same
-/// keywords goes. `None` for what isn't a whole PNG.
+/// `png` with `text` as `tEXt` chunks right after its header; any text it had under the same keywords goes. `None` for what isn't a whole PNG.
 pub fn with_text(png: &[u8], text: &[(&str, &str)]) -> Option<Vec<u8>> {
     let chunks = png_chunks(png)?;
     let ((first, header), rest) = chunks.split_first()?;
@@ -277,8 +271,7 @@ impl Cache {
         Self { root }
     }
 
-    /// Whether `path` is in the cache: its pictures never get pictures of their own, which
-    /// would each make another.
+    /// Whether `path` is in the cache: its pictures never get pictures of their own, which would each make another.
     pub fn holds(&self, path: &Path) -> bool {
         path.starts_with(&self.root)
     }
@@ -297,8 +290,7 @@ impl Cache {
             })
     }
 
-    /// Whether Arke wrote down in the last day that the thumbnailer failed on `source` as it is
-    /// now.
+    /// Whether Arke wrote down in the last day that the thumbnailer failed on `source` as it is now.
     pub fn failed(&self, source: &Source) -> bool {
         let path = self.fail_dir().join(cache_name(&source.uri));
         let Ok(meta) = std::fs::metadata(&path) else {
@@ -312,14 +304,12 @@ impl Cache {
         recent && read_small(&path).is_some_and(|png| is_valid(&png_text(&png), source))
     }
 
-    /// Keeps `png` as the picture of `source` in the folder `folder` (`normal`, `large`...),
-    /// with the text that says what it is of.
+    /// Keeps `png` as the picture of `source` in the folder `folder` (`normal`, `large`...), with the text that says what it is of.
     pub fn store(&self, folder: &str, source: &Source, png: &[u8]) -> std::io::Result<()> {
         self.store_in(&self.root.join(folder), source, png)
     }
 
-    /// Writes down that the thumbnailer failed on `source` as it is now: an empty picture with
-    /// its text, in Arke's own folder of failures.
+    /// Writes down that the thumbnailer failed on `source` as it is now: an empty picture with its text, in Arke's own folder of failures.
     pub fn store_failure(&self, source: &Source) -> std::io::Result<()> {
         let blank = encode_png(&Thumbnail {
             width: 1,
@@ -356,8 +346,7 @@ fn read_small(path: &Path) -> Option<Vec<u8>> {
 }
 
 /// Writes `bytes` as `dir/name` as the specification asks: the folders made readable by the
-/// user alone (0700) and the file too (0600), under a temporary name first and renamed, so no
-/// program reads half a picture.
+/// user alone (0700) and the file too (0600), under a temporary name first and renamed, so no program reads half a picture.
 fn write_private(dir: &Path, name: &str, bytes: &[u8]) -> std::io::Result<()> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     std::fs::DirBuilder::new()
@@ -399,8 +388,7 @@ pub struct Thumbnailer {
     pub types: Vec<String>,
 }
 
-/// The thumbnailer a `.thumbnailer` file describes (its `[Thumbnailer Entry]`); `None` without a
-/// command line or a type.
+/// The thumbnailer a `.thumbnailer` file describes (its `[Thumbnailer Entry]`); `None` without a command line or a type.
 pub fn parse(text: &str) -> Option<Thumbnailer> {
     let mut inside = false;
     let mut fields: Vec<(&str, &str)> = Vec::new();
@@ -503,8 +491,7 @@ pub struct Thumbnailers(Vec<Thumbnailer>);
 impl Thumbnailers {
     /// Those of the `thumbnailers` folders of `dirs` (most important first) whose program is
     /// installed, as `installed` finds it. A file in a more important folder hides one of the
-    /// same name in the others, so a user can replace one of the system's (or switch it off
-    /// with a file that describes none).
+    /// same name in the others, so a user can replace one of the system's (or switch it off with a file that describes none).
     pub fn read(dirs: &[PathBuf], installed: impl Fn(&str) -> bool) -> Self {
         let mut seen: HashSet<OsString> = HashSet::default();
         let mut found = Vec::new();
@@ -534,8 +521,7 @@ impl Thumbnailers {
         Self(found)
     }
 
-    /// The system's, their types under the names the type database lists them by; read on first
-    /// use. Reads files: not on the UI thread.
+    /// The system's, their types under the names the type database lists them by; read on first use. Reads files: not on the UI thread.
     pub fn system() -> &'static Self {
         static SYSTEM: OnceLock<Thumbnailers> = OnceLock::new();
         SYSTEM.get_or_init(|| {
@@ -558,8 +544,7 @@ impl Thumbnailers {
     }
 
     /// The thumbnailer for a file whose type and what it is a kind of are `lineage`, nearest
-    /// first: the most important one for its own type, else for the nearest type one is for.
-    /// Never one for any stream of bytes.
+    /// first: the most important one for its own type, else for the nearest type one is for. Never one for any stream of bytes.
     pub fn for_types(&self, lineage: &[String]) -> Option<&Thumbnailer> {
         lineage
             .iter()
@@ -584,8 +569,7 @@ const VIDEO_TYPES: [&str; 12] = [
     "video/x-ms-wmv",
 ];
 
-/// Arke's video host (`host`) as a thumbnailer of videos, as if a `.thumbnailer` file described
-/// it; `None` when its path can't be written in a command line.
+/// Arke's video host (`host`) as a thumbnailer of videos, as if a `.thumbnailer` file described it; `None` when its path can't be written in a command line.
 fn video_host_thumbnailer(host: &Path) -> Option<Thumbnailer> {
     let path = host.to_str()?;
     // Quoted whole (a quote can't be), `%` doubled so no code is read in it.
@@ -613,8 +597,7 @@ pub(super) enum Ran {
 }
 
 /// Runs `command` reading nothing, its output kept with `capture` (else dropped, as its errors
-/// are), in a process group of its own that is killed whole past `limit`. Waits for it:
-/// background threads only.
+/// are), in a process group of its own that is killed whole past `limit`. Waits for it: background threads only.
 pub(super) fn run(mut command: Command, limit: Duration, capture: bool) -> Ran {
     use std::os::unix::process::CommandExt as _;
     command
@@ -671,8 +654,7 @@ fn kill_group(child: &Child) {
     let Ok(pid) = libc::pid_t::try_from(child.id()) else {
         return;
     };
-    // SAFETY: `pid` is the child's, not waited for yet (so not reused), and leads the process
-    // group it was started in; a signal to it touches no memory of ours.
+    // SAFETY: `pid` is the child's, not waited for yet (so not reused), and leads the process group it was started in; a signal to it touches no memory of ours.
     unsafe { libc::killpg(pid, libc::SIGKILL) };
 }
 
@@ -718,8 +700,7 @@ pub enum Outcome {
     Picture(Thumbnail),
     /// There is none: the thumbnailer failed on the file (lately), or ran too long.
     Nothing,
-    /// No installed thumbnailer makes pictures of the file's type, or the file isn't one to ask
-    /// about (a picture in the cache itself).
+    /// No installed thumbnailer makes pictures of the file's type, or the file isn't one to ask about (a picture in the cache itself).
     NoThumbnailer,
 }
 
@@ -735,8 +716,7 @@ impl Outcome {
 
 /// The thumbnail of the file at `path` (absolute), fitted within `max_side`: the shared cache's
 /// when it has one still true to the file, else made by the desktop's thumbnailer for its type
-/// and kept in the cache for every program. Waits for the thumbnailer, up to `TIMEOUT`:
-/// background threads only.
+/// and kept in the cache for every program. Waits for the thumbnailer, up to `TIMEOUT`: background threads only.
 pub fn thumbnail(path: &Path, max_side: u32) -> Outcome {
     let cache = Cache::user();
     if !path.is_absolute() || cache.as_ref().is_some_and(|c| c.holds(path)) {
@@ -840,8 +820,7 @@ fn make(thumbnailer: &Thumbnailer, path: &Path, source: &Source, side: u32) -> M
 /// The file a thumbnailer writes its picture into, removed when dropped. In `/tmp` itself and
 /// named as GNOME names its own: Ubuntu's AppArmor profile of Evince's thumbnailer lets it write
 /// there and nowhere else Arke could offer (`/tmp/.gnome_desktop_thumbnail*`). Made here first,
-/// new and readable by the user alone, as GNOME did, so the thumbnailer never writes through a
-/// link someone left under that name.
+/// new and readable by the user alone, as GNOME did, so the thumbnailer never writes through a link someone left under that name.
 struct Output(PathBuf);
 
 impl Output {

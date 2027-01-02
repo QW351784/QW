@@ -76,23 +76,20 @@ const MOVED_IN_MAX: usize = 50_000;
 #[cfg(test)]
 const MOVED_IN_MAX: usize = 10;
 /// After lost watch events, minimum time since the last rebuild before rebuilding again (busy
-/// system drives overflow often, and a rebuild takes tens of seconds). Sooner than that, the
-/// rebuild is scheduled for when it's up.
+/// system drives overflow often, and a rebuild takes tens of seconds). Sooner than that, the rebuild is scheduled for when it's up.
 #[cfg(not(test))]
 const RESCAN_MIN_GAP: Duration = Duration::from_hours(1);
 // Above the index's build time resolution (whole seconds), so "soon after" is really soon.
 #[cfg(test)]
 const RESCAN_MIN_GAP: Duration = Duration::from_secs(2);
 /// After a journal gap, how long to wait before rebuilding: when the journal was deleted, the
-/// system drive gets a new one within seconds, and with it the rebuild can read the MFT instead
-/// of walking every folder.
+/// system drive gets a new one within seconds, and with it the rebuild can read the MFT instead of walking every folder.
 #[cfg(not(test))]
 const GAP_FIRST_DELAY: Duration = Duration::from_secs(5);
 #[cfg(test)]
 const GAP_FIRST_DELAY: Duration = Duration::from_millis(10);
 /// Gaps coming back within this long count as repeats (something keeps deleting the journal, such
-/// as a cleaner): each repeat doubles the wait before the next rebuild, from [`GAP_BACKOFF`] up
-/// to [`GAP_BACKOFF_MAX`].
+/// as a cleaner): each repeat doubles the wait before the next rebuild, from [`GAP_BACKOFF`] up to [`GAP_BACKOFF_MAX`].
 #[cfg(not(test))]
 const GAP_REPEAT_WINDOW: Duration = Duration::from_hours(1);
 #[cfg(test)]
@@ -120,8 +117,7 @@ const REFOLLOW_WAITS: &[Duration] = &[
 const REFOLLOW_WAITS: &[Duration] = &[Duration::from_millis(10), Duration::from_millis(20)];
 /// How often to check whether the index is stale while running.
 const REFRESH_CHECK: Duration = Duration::from_mins(10);
-/// A root that couldn't be listed (offline share) is tried again after this, then after twice as
-/// long each time it still can't be, up to [`ROOT_RETRY_MAX`].
+/// A root that couldn't be listed (offline share) is tried again after this, then after twice as long each time it still can't be, up to [`ROOT_RETRY_MAX`].
 #[cfg(not(test))]
 const ROOT_RETRY: Duration = Duration::from_mins(10);
 #[cfg(test)]
@@ -131,14 +127,12 @@ const ROOT_RETRY_MAX: Duration = Duration::from_hours(1);
 #[cfg(test)]
 const ROOT_RETRY_MAX: Duration = Duration::from_secs(2);
 /// A build stopped at its memory budget (#1242) is tried again after this, with the current index
-/// serving meanwhile: memory may be freer then, and a build that keeps reaching it costs a few
-/// seconds an hour, not the system.
+/// serving meanwhile: memory may be freer then, and a build that keeps reaching it costs a few seconds an hour, not the system.
 const OVER_BUDGET_RETRY: Duration = Duration::from_hours(1);
 /// With [`IndexOptions::incremental`], a full walk at least this often: a refresh doesn't see
 /// files changed in place, or attribute changes, in folders it takes over.
 const FULL_WALK_EVERY: Duration = Duration::from_hours(24 * 7);
-/// How often to consider saving a checkpoint with a journal (latest position + changes since the
-/// build); [`checkpoint_due`] decides whether one is written.
+/// How often to consider saving a checkpoint with a journal (latest position + changes since the build); [`checkpoint_due`] decides whether one is written.
 #[cfg(not(test))]
 const CHECKPOINT_EVERY: Duration = Duration::from_mins(2);
 #[cfg(test)]
@@ -153,8 +147,7 @@ const CHECKPOINTS: CheckpointPolicy = if cfg!(test) {
 } else {
     CheckpointPolicy::DEFAULT
 };
-/// Checkpoint file magic. 2 (0.11): the folders the index skips that changed since it counted
-/// them follow the changes.
+/// Checkpoint file magic. 2 (0.11): the folders the index skips that changed since it counted them follow the changes.
 const CHECKPOINT_MAGIC: &[u8; 8] = b"ARKECKP2";
 
 /// How often to ask again when a rebuild is deferred (low memory, power saving).
@@ -205,8 +198,7 @@ pub struct IndexOptions {
     /// Roots to index (e.g. `C:\`, `D:\`).
     pub roots: Vec<PathBuf>,
     /// The drive each root is on (same order as `roots`; empty or shorter: the rest are
-    /// [`RootDrive::Parallel`]). A root walked on a hard disk gets one thread of its own instead
-    /// of `threads` (#1329).
+    /// [`RootDrive::Parallel`]). A root walked on a hard disk gets one thread of its own instead of `threads` (#1329).
     pub drives: Vec<RootDrive>,
     /// Where to save the index; `None` to not save.
     pub cache: Option<PathBuf>,
@@ -215,19 +207,16 @@ pub struct IndexOptions {
     /// Called at the start of every background thread (the app lowers I/O priority there).
     pub thread_init: ThreadInit,
     /// Rewalk once the index is older than this (at startup or on the periodic check). Changes
-    /// made while closed only show up after a rebuild on volumes without a USN journal; journaled
-    /// volumes ignore this.
+    /// made while closed only show up after a rebuild on volumes without a USN journal; journaled volumes ignore this.
     pub refresh_after: Duration,
     /// Change journal (background service); `None` means watch everything.
     pub journal: Option<Arc<dyn Journal>>,
     /// Whether walking is allowed now (in the app: no memory pressure, no power saving). If not,
     /// it is deferred and asked again later; the existing index stays queryable.
     pub can_build: Arc<dyn Fn() -> bool + Send + Sync>,
-    /// Skip build output and package cache folders (`node_modules`, `target` in Rust projects,
-    /// see [`crate::index::is_build_dir`]).
+    /// Skip build output and package cache folders (`node_modules`, `target` in Rust projects, see [`crate::index::is_build_dir`]).
     pub skip_build_dirs: bool,
-    /// Read the saved index only: no watching, no walking (avoids waking a NAS that hasn't been
-    /// opened yet).
+    /// Read the saved index only: no watching, no walking (avoids waking a NAS that hasn't been opened yet).
     pub passive: bool,
     /// User-excluded folders (the folder itself is findable, its contents are not indexed).
     pub excluded: Vec<PathBuf>,
@@ -260,13 +249,11 @@ pub struct IndexStatus {
     /// A rebuild is due but deferred because resources are tight (queries use the previous index).
     pub waiting: bool,
     /// Changes are seen as they happen in only part of the folders: the system's limit on
-    /// watched folders ran out (Linux without the background service). The rest catches up at
-    /// the next walk.
+    /// watched folders ran out (Linux without the background service). The rest catches up at the next walk.
     pub partial: bool,
 }
 
-/// Why a whole root is walked (or listed from the MFT) again; logged with every rebuild so a
-/// report shows what keeps triggering them.
+/// Why a whole root is walked (or listed from the MFT) again; logged with every rebuild so a report shows what keeps triggering them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rebuild {
     /// No saved index (first run, or the file is gone).
@@ -275,8 +262,7 @@ pub enum Rebuild {
     Unreadable,
     /// The saved index was built with other roots, build-folder or exclusion settings.
     SettingsChanged,
-    /// Older than [`IndexOptions::refresh_after`] (volumes without the journal miss changes
-    /// made while Arke was closed).
+    /// Older than [`IndexOptions::refresh_after`] (volumes without the journal miss changes made while Arke was closed).
     Stale,
     /// The saved journal position doesn't connect to the journal on disk (recreated, wrapped).
     JournalMismatch,
@@ -329,8 +315,7 @@ struct Shared {
     opts: IndexOptions,
     /// Build rules: from `opts`, then as [`IndexService::set_excluded`] changed them.
     rules: RwLock<Arc<BuildRules>>,
-    /// Rules the next rebuild starts with: until then changes are recorded by the rules the
-    /// current index was built with, so it stays right.
+    /// Rules the next rebuild starts with: until then changes are recorded by the rules the current index was built with, so it stays right.
     next_rules: Mutex<Option<Arc<BuildRules>>>,
     index: RwLock<Option<Arc<Index>>>,
     overlay: Mutex<Overlay>,
@@ -341,8 +326,7 @@ struct Shared {
     deferred: AtomicBool,
     /// Saved file currently mapped (only the other one may be written).
     cache_file: Mutex<Option<PathBuf>>,
-    /// Journal position per root (after the last batch received; same order as `opts.roots`).
-    /// Its changes may still be waiting to be stat'ed.
+    /// Journal position per root (after the last batch received; same order as `opts.roots`). Its changes may still be waiting to be stat'ed.
     latest: Mutex<Vec<Option<Cursor>>>,
     /// Journal positions whose changes are all in the overlay (same order as `opts.roots`), and
     /// the [`Shared::follow_all`] call they belong to (a count). What a checkpoint saves while
@@ -408,8 +392,7 @@ struct Shared {
     skipped: Mutex<SkippedChanges>,
     /// The folder watcher works: attached to every watched root, and no events lost since.
     watch_alive: AtomicBool,
-    /// The watcher covers only part of some root ([`WatchEvent::Partial`]): changes elsewhere wait
-    /// for a walk. The next walk tries to watch everything again.
+    /// The watcher covers only part of some root ([`WatchEvent::Partial`]): changes elsewhere wait for a walk. The next walk tries to watch everything again.
     ///
     /// [`WatchEvent::Partial`]: crate::fs::WatchEvent::Partial
     watch_partial: AtomicBool,
@@ -422,8 +405,7 @@ struct Shared {
     last_full_walk: Mutex<Option<u64>>,
     /// Changes per folder over the last hour ([`IndexService::hot_folders`]).
     hot: Mutex<HotFolders>,
-    /// When the last change under each root was recorded (same order as `opts.roots`; short
-    /// until the first change).
+    /// When the last change under each root was recorded (same order as `opts.roots`; short until the first change).
     root_changed: Mutex<Vec<Option<std::time::SystemTime>>>,
     /// Items under each root of the index it was counted for (address and length of the index).
     root_counts: Mutex<Option<RootCounts>>,
@@ -435,14 +417,12 @@ struct Shared {
 /// The folders the index skips (build folders, exclusions) whose totals it took from a listing
 /// ([`crate::index::IndexedDirSize::skipped`]), and which of them changed since. Changes inside
 /// them aren't recorded, so one that changed is walked instead when counted, and that walk's
-/// totals stand in until it changes again. Saved with checkpoints: a restart that replays the
-/// journal from one doesn't see the changes before it again.
+/// totals stand in until it changes again. Saved with checkpoints: a restart that replays the journal from one doesn't see the changes before it again.
 #[derive(Default)]
 struct SkippedChanges {
     /// The number of each folder's last change, by path key (lowercase).
     changed: HashMap<String, u64>,
-    /// Totals from walks, by path key: the numbered changes when the walk started, the cluster
-    /// size it counted space on disk for, and what it found.
+    /// Totals from walks, by path key: the numbered changes when the walk started, the cluster size it counted space on disk for, and what it found.
     walked: HashMap<String, (u64, u64, Usage)>,
     /// Changes numbered so far.
     seq: u64,
@@ -469,8 +449,7 @@ impl SkippedChanges {
             .then_some(usage)
     }
 
-    /// Keeps the totals of a walk of `path` that started when `since` changes were numbered,
-    /// unless it changed during the walk.
+    /// Keeps the totals of a walk of `path` that started when `since` changes were numbered, unless it changed during the walk.
     fn walked(&mut self, path: &Path, since: u64, cluster: u64, usage: Usage) {
         let key = crate::path::key(path);
         if self.changed.get(&key).is_none_or(|&c| c <= since) {
@@ -478,8 +457,7 @@ impl SkippedChanges {
         }
     }
 
-    /// A new index was built from listings that started when `since` changes were numbered: its
-    /// totals have the changes before.
+    /// A new index was built from listings that started when `since` changes were numbered: its totals have the changes before.
     fn rebuilt(&mut self, since: u64) {
         self.changed.retain(|_, c| *c > since);
         self.walked.retain(|_, w| w.0 >= since);
@@ -489,8 +467,7 @@ impl SkippedChanges {
 }
 
 impl IndexService {
-    /// Starts the service (cache loading, watching and rebuilding all happen in the background).
-    /// Calls `on_change` on a background thread when status changes.
+    /// Starts the service (cache loading, watching and rebuilding all happen in the background). Calls `on_change` on a background thread when status changes.
     #[expect(clippy::too_many_lines, reason = "the startup steps, in order")]
     pub fn start(
         fs: Arc<dyn Fs>,
@@ -573,8 +550,7 @@ impl IndexService {
                 match resume {
                     Start::Build(reason) => shared.build(reason),
                     _ if back => shared.build(Rebuild::RootReadable),
-                    // Journal available and the saved position still connects: replay changes from
-                    // while we were closed, no rewalk.
+                    // Journal available and the saved position still connects: replay changes from while we were closed, no rewalk.
                     Start::Resume(cursors) if !(shared.has_unjournaled() && shared.is_stale()) => {
                         shared.follow_all(&cursors);
                         shared.building.store(false, Ordering::Release);
@@ -582,8 +558,7 @@ impl IndexService {
                     }
                     Start::Resume(_) => shared.build(Rebuild::Stale),
                     Start::NoJournal if shared.is_stale() => shared.build(shared.stale_reason()),
-                    // Cheap to rewalk (only changed folders): catch up on what changed while Arke
-                    // was closed, so the index is current again.
+                    // Cheap to rewalk (only changed folders): catch up on what changed while Arke was closed, so the index is current again.
                     Start::NoJournal
                         if shared.opts.incremental && shared.index.read().is_some() =>
                     {
@@ -729,8 +704,7 @@ struct CheckpointPolicy {
     records: u64,
     /// ...or once the last one is this old and anything changed.
     max_age: Duration,
-    /// Only the journal position moved (changes outside the index, like temp files): keep it
-    /// fresh enough that a restart still finds it in the journal.
+    /// Only the journal position moved (changes outside the index, like temp files): keep it fresh enough that a restart still finds it in the journal.
     position_age: Duration,
 }
 
@@ -742,8 +716,7 @@ impl CheckpointPolicy {
     };
 
     /// Whether to write one now. `changes`: records since the last one; `moved`: the journal
-    /// position moved; `age`: time since the last one this run (`None`: none yet, so the
-    /// position on disk may be from an earlier run and is refreshed right away).
+    /// position moved; `age`: time since the last one this run (`None`: none yet, so the position on disk may be from an earlier run and is refreshed right away).
     const fn due(&self, changes: u64, moved: bool, age: Option<Duration>) -> bool {
         let Some(age) = age else {
             return changes > 0 || moved;
@@ -768,8 +741,7 @@ impl Drop for IndexService {
 enum Start {
     /// No journaled volumes: decide by the saved index's age as before.
     NoJournal,
-    /// Journal available but the saved position doesn't connect (no save, journal replaced):
-    /// rebuild.
+    /// Journal available but the saved position doesn't connect (no save, journal replaced): rebuild.
     Build(Rebuild),
     /// Resume from saved positions (same order as `roots`, `None` for unjournaled ones).
     Resume(Vec<Option<Cursor>>),

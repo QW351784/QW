@@ -21,8 +21,7 @@ use crate::settings::Settings;
 use crate::theme;
 use crate::update::{self, UpdateState};
 
-/// Summary text on the right side of the card: the update status. The version itself is shown
-/// once, in the About header.
+/// Summary text on the right side of the card: the update status. The version itself is shown once, in the About header.
 fn summary(state: &UpdateState) -> String {
     match state {
         UpdateState::Idle => t!("update.never_checked").into_owned(),
@@ -89,8 +88,7 @@ fn body(
 ) -> AnyElement {
     // Scoop or winget owns the exe: channels and checks don't apply, point at its command instead.
     if let Some(manager) = update::package_manager() {
-        // Installed from a release's package with no repository to update it from: say how to
-        // add one, or the command above finds nothing new.
+        // Installed from a release's package with no repository to update it from: say how to add one, or the command above finds nothing new.
         let repository = update::repository_missing().then(|| {
             div()
                 .flex()
@@ -179,8 +177,7 @@ fn body(
     let line = match state.clone() {
         UpdateState::Idle | UpdateState::UpToDate | UpdateState::Failed(_) => {
             let (icon, color, text) = match state {
-                // A test version ahead of the stable release has nothing to update to, and no
-                // downgrade is offered: say when it moves over by itself.
+                // A test version ahead of the stable release has nothing to update to, and no downgrade is offered: say when it moves over by itself.
                 UpdateState::UpToDate => update::ahead_of_stable(channel, build_info::VERSION)
                     .map_or_else(
                         || {
@@ -355,8 +352,7 @@ pub(super) fn route_row(
         .into_any_element()
 }
 
-/// Which way the last update request went, while a route is set: through it, or to GitHub
-/// directly because it failed. Never a silent switch.
+/// Which way the last update request went, while a route is set: through it, or to GitHub directly because it failed. Never a silent switch.
 fn route_used() -> Option<AnyElement> {
     let (text, color) = match crate::update_route::last()? {
         crate::update_route::Used::Route(host) => (
@@ -423,8 +419,7 @@ fn last_checked_line(checked: u64, shell: &dyn crate::shell::Shell) -> AnyElemen
 }
 
 /// `checked` and `now` are Unix seconds. Reuses the Home page's relative times; a date is
-/// written by `date`, which is the shell's short date, the one the file list's Modified column
-/// uses (the UI language's own form).
+/// written by `date`, which is the shell's short date, the one the file list's Modified column uses (the UI language's own form).
 pub(super) fn last_checked_text(
     checked: u64,
     now: u64,
@@ -454,8 +449,7 @@ fn release_version(state: &UpdateState) -> String {
     }
 }
 
-/// Opens a URL in the default browser on a background thread. Tests record it instead
-/// ([`opened_urls_for_test`]).
+/// Opens a URL in the default browser on a background thread. Tests record it instead ([`opened_urls_for_test`]).
 pub(crate) fn open_url(url: &str, cx: &mut App) {
     if url.is_empty() {
         return;
@@ -796,8 +790,7 @@ fn notice_card(version: &str, body: String, actions: Vec<AnyElement>) -> AnyElem
 mod tests {
     use super::*;
 
-    /// A found version reads as one line that fills in as it downloads; without a size there is
-    /// no percent to show.
+    /// A found version reads as one line that fills in as it downloads; without a size there is no percent to show.
     #[test]
     fn the_background_download_line_shows_a_percent() {
         let line = |got, total| found_downloading_text("0.11.2", got, total);

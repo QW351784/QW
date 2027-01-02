@@ -1,5 +1,4 @@
-//! "Open folders in Arke": what the system's file manager would have shown, handed to Arke
-//! (Windows: `windows/takeover.rs` and the app's folder handler).
+//! "Open folders in Arke": what the system's file manager would have shown, handed to Arke (Windows: `windows/takeover.rs` and the app's folder handler).
 
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -20,8 +19,7 @@ pub struct OpenRequest {
     pub early: bool,
     /// From the early path, on the network: nobody looked whether the folder is there. Arke checks
     /// it off the UI thread first, answers `false` when it is not a folder it can list (File
-    /// Explorer then gets it back), and opens nothing once `reply` is no longer awaited (no answer
-    /// in time: File Explorer has it already).
+    /// Explorer then gets it back), and opens nothing once `reply` is no longer awaited (no answer in time: File Explorer has it already).
     pub unchecked: bool,
     /// Answered `true` once Arke has a window for it; Explorer's window is closed only then.
     pub reply: flume::Sender<bool>,

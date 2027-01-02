@@ -52,8 +52,7 @@ pub(super) fn uninstall_card(cx: &mut Context<SettingsPanel>) -> gpui::AnyElemen
 }
 
 impl SettingsPanel {
-    /// Opens the confirmation and asks Windows in the background whether the search service is
-    /// installed.
+    /// Opens the confirmation and asks Windows in the background whether the search service is installed.
     pub(super) fn ask_uninstall(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
@@ -120,8 +119,7 @@ impl SettingsPanel {
         }
     }
 
-    /// The confirmation over the settings page (or one cancelled, fading out), or `None` when
-    /// closed.
+    /// The confirmation over the settings page (or one cancelled, fading out), or `None` when closed.
     pub(super) fn render_uninstall_dialog(
         &self,
         cx: &mut Context<Self>,

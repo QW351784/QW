@@ -1,7 +1,6 @@
 //! Search-pipe protocol between a dock and a main window's file index.
 //!
-//! Messages are one line each, fields separated by tabs; a tab, line break or backslash inside a
-//! field is escaped (`\t`, `\n`, `\r`, `\\`).
+//! Messages are one line each, fields separated by tabs; a tab, line break or backslash inside a field is escaped (`\t`, `\n`, `\r`, `\\`).
 //!
 //! ```text
 //! dock -> main   \x01qs-files <TAB> id <TAB> query
@@ -9,8 +8,7 @@
 //! ```
 //!
 //! Ported from RustyFiles `rf-app/src/search_pipe.rs` (MIT). The named-pipe transport, thread
-//! spawning and file-index search stay in the app; this module owns the wire format, request
-//! overtaking, idle shutdown verdict and private-message routing.
+//! spawning and file-index search stay in the app; this module owns the wire format, request overtaking, idle shutdown verdict and private-message routing.
 
 #![forbid(unsafe_code)]
 
@@ -191,8 +189,7 @@ pub fn decode_reply(msg: &str) -> Option<Reply> {
     Some(Reply { id, index, hits })
 }
 
-/// The id of the next request: increasing within a process and starting from the clock so a
-/// restarted dock never reuses an old id.
+/// The id of the next request: increasing within a process and starting from the clock so a restarted dock never reuses an old id.
 #[must_use]
 pub fn next_id() -> u64 {
     static LAST: AtomicU64 = AtomicU64::new(0);
@@ -225,8 +222,7 @@ pub const START_MSG: &str = "\u{1}no-window";
 /// Tells the running main app to quit (stops the dock too).
 pub const QUIT_MSG: &str = "\u{1}quit";
 
-/// A main app that was started only for the dock's search ends itself after this long without a
-/// request, when it has no window.
+/// A main app that was started only for the dock's search ends itself after this long without a request, when it has no window.
 pub const IDLE_QUIT_MS: u64 = 10 * 60 * 1000;
 
 /// When the last request (or greeting) arrived, ms since 1970.
@@ -262,8 +258,7 @@ pub enum Idle {
     Over,
 }
 
-/// Idle shutdown rule: a windowed process never exits; a window-less one exits after
-/// [`IDLE_QUIT_MS`] without a request.
+/// Idle shutdown rule: a windowed process never exits; a window-less one exits after [`IDLE_QUIT_MS`] without a request.
 #[must_use]
 pub fn idle_verdict(has_window: bool, idle_ms: u64) -> Idle {
     if has_window {
@@ -286,8 +281,7 @@ pub enum Incoming {
     Search(Request),
 }
 
-/// Routes one message on the main app's pipe. `start`/`quit` private messages are swallowed
-/// without being treated as launch arguments.
+/// Routes one message on the main app's pipe. `start`/`quit` private messages are swallowed without being treated as launch arguments.
 #[must_use]
 pub fn route(msg: &str) -> Incoming {
     if msg.trim() == START_MSG || msg.trim() == QUIT_MSG {

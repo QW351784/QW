@@ -83,8 +83,7 @@ pub struct Remotes {
     key_files: Mutex<HashMap<String, PathBuf>>,
     /// Origins the user allowed to sign in unencrypted (Basic auth over plain http, or FTP).
     insecure: Mutex<HashSet<String>>,
-    /// By origin, the other servers the user allowed that location's requests to be redirected
-    /// to ([`crate::redirect::server_of`] form, #381).
+    /// By origin, the other servers the user allowed that location's requests to be redirected to ([`crate::redirect::server_of`] form, #381).
     redirects: Mutex<HashMap<String, HashSet<String>>>,
     conns: Mutex<HashMap<String, Slot>>,
     /// FTP servers, by origin.
@@ -167,8 +166,7 @@ impl Remotes {
     }
 
     /// Allows (or takes back) sending the password unencrypted (plain http, FTP) to this location.
-    /// Keyed by origin like passwords are; a private address is not trusted by itself, so this is
-    /// per location, never per network.
+    /// Keyed by origin like passwords are; a private address is not trusted by itself, so this is per location, never per network.
     pub fn set_insecure_allowed(&self, url: &RemoteUrl, allowed: bool) {
         let mut set = self.insecure.lock();
         if allowed {
@@ -183,8 +181,7 @@ impl Remotes {
         self.insecure.lock().contains(&url.origin())
     }
 
-    /// Allows (or takes back) this location's requests being redirected to `server` (as
-    /// [`RemoteError::Elsewhere`] names it), followed without the sign-in (#381).
+    /// Allows (or takes back) this location's requests being redirected to `server` (as [`RemoteError::Elsewhere`] names it), followed without the sign-in (#381).
     pub fn set_redirect_allowed(&self, url: &RemoteUrl, server: &str, allowed: bool) {
         let origin = url.origin();
         if allowed {
@@ -224,8 +221,7 @@ impl Remotes {
     }
 
     /// Signs in with `secret` (password, or the key file's passphrase), checking it by opening
-    /// `url`. On success the secret is kept for this session, and saved in Credential Manager
-    /// when `remember` is set. On failure nothing changes.
+    /// `url`. On success the secret is kept for this session, and saved in Credential Manager when `remember` is set. On failure nothing changes.
     pub fn sign_in(
         &self,
         url: &RemoteUrl,
@@ -258,8 +254,7 @@ impl Remotes {
 
     /// Signs in to the server of `url` with `password` for the rest of this session, without
     /// saving it: one typed in the address (`ftp://user:password@host`, #1169). Its open
-    /// connections close, so the next request signs in with it. Whether a server that doesn't
-    /// encrypt may have it is still asked.
+    /// connections close, so the next request signs in with it. Whether a server that doesn't encrypt may have it is still asked.
     pub fn use_typed_password(&self, url: &RemoteUrl, password: String) {
         self.session.lock().insert(url.origin(), password);
         self.disconnect(url);
@@ -416,8 +411,7 @@ impl Remotes {
         self.portable.devices()
     }
 
-    /// The small picture a phone has of one of its photos or videos (#1009), without downloading
-    /// the file; `None` when it has none, and for servers.
+    /// The small picture a phone has of one of its photos or videos (#1009), without downloading the file; `None` when it has none, and for servers.
     pub fn thumbnail(&self, url: &RemoteUrl) -> RemoteResult<Option<Vec<u8>>> {
         if url.scheme.is_mtp() {
             self.portable.thumbnail(&url.host, &url.path)
@@ -426,8 +420,7 @@ impl Remotes {
         }
     }
 
-    /// Lists a folder: the items whose names are [`plain_name`]s, the others skipped (and
-    /// logged).
+    /// Lists a folder: the items whose names are [`plain_name`]s, the others skipped (and logged).
     pub fn list(&self, url: &RemoteUrl) -> RemoteResult<Vec<Entry>> {
         let mut entries = self.list_as_given(url)?;
         entries.retain(|entry| {
@@ -532,8 +525,7 @@ impl Remotes {
     }
 
     /// Renames or moves on the same server; never replaces an existing item. On a device that
-    /// can't move between its folders itself ([`Self::moves_on_device`]), a move is refused
-    /// ([`RemoteError::Unsupported`]): the caller copies by way of the PC.
+    /// can't move between its folders itself ([`Self::moves_on_device`]), a move is refused ([`RemoteError::Unsupported`]): the caller copies by way of the PC.
     pub fn rename(&self, from: &RemoteUrl, to: &RemoteUrl) -> RemoteResult<()> {
         if from.scheme.is_mtp() {
             return self.phone_rename(from, to);
@@ -554,8 +546,7 @@ impl Remotes {
         })
     }
 
-    /// Deletes permanently (folders with everything in them). There is no recycle bin on a
-    /// server: the caller must have confirmed.
+    /// Deletes permanently (folders with everything in them). There is no recycle bin on a server: the caller must have confirmed.
     pub fn delete(&self, url: &RemoteUrl, sink: &dyn TransferSink) -> RemoteResult<()> {
         if url.scheme.is_mtp() {
             self.phone_may_delete(url)?;
@@ -625,8 +616,7 @@ impl Remotes {
     }
 
     /// Downloads one file to `dest`. On failure or cancel the partial file is removed. A file
-    /// already there is replaced only once the new one is complete: it is written beside it
-    /// first.
+    /// already there is replaced only once the new one is complete: it is written beside it first.
     pub fn download_file(
         &self,
         url: &RemoteUrl,
@@ -662,8 +652,7 @@ impl Remotes {
         result
     }
 
-    /// Streams one file into `out`, in order, as it arrives. Stops when `sink` says cancel or
-    /// `out` fails (its error is returned). Nothing is cached.
+    /// Streams one file into `out`, in order, as it arrives. Stops when `sink` says cancel or `out` fails (its error is returned). Nothing is cached.
     pub fn download_to(
         &self,
         url: &RemoteUrl,
@@ -709,8 +698,7 @@ impl Remotes {
         }
     }
 
-    /// Uploads `len` bytes from `reader` to `url`, replacing a file of that name (callers pick
-    /// free names first). `source` is only for messages.
+    /// Uploads `len` bytes from `reader` to `url`, replacing a file of that name (callers pick free names first). `source` is only for messages.
     pub fn upload_file(
         &self,
         source: &Path,
@@ -767,8 +755,7 @@ impl Remotes {
         result.and(closed)
     }
 
-    /// A local copy of a remote file in the download cache, fetched only if the server's copy
-    /// changed (size or time). For previews and for opening in other apps.
+    /// A local copy of a remote file in the download cache, fetched only if the server's copy changed (size or time). For previews and for opening in other apps.
     pub fn fetch(&self, url: &RemoteUrl, max: u64) -> RemoteResult<PathBuf> {
         let entry = self.stat(url)?;
         if entry.is_dir_like() {
@@ -874,8 +861,7 @@ mod tests {
         }
     }
 
-    /// What a folder holds is one level down from it, whatever names a server sends: one that
-    /// would be a path, or no name at all, is no item of the folder.
+    /// What a folder holds is one level down from it, whatever names a server sends: one that would be a path, or no name at all, is no item of the folder.
     #[test]
     fn a_folders_items_are_inside_it() {
         let dir = RemoteUrl::from_path(Path::new("sftp://u@h/home/u/docs")).unwrap();
@@ -935,8 +921,7 @@ mod tests {
     }
 
     /// A download a location's server sends on to another server waits for the user (#381); once
-    /// allowed for that location it is followed (the transport gets the allowance), and other
-    /// locations still ask.
+    /// allowed for that location it is followed (the transport gets the allowance), and other locations still ask.
     #[test]
     fn a_redirect_elsewhere_is_followed_once_allowed_for_the_location() {
         let front = Arc::new(CdnFront {

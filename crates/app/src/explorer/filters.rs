@@ -1,5 +1,4 @@
-//! The filter section of the search panel (Type, Size, Date modified, Contents) and the content
-//! search for "this folder".
+//! The filter section of the search panel (Type, Size, Date modified, Contents) and the content search for "this folder".
 //!
 //! Each filter is a dropdown button showing its value ("Type: Images"); it opens a menu with a
 //! check on the current choice, and a set filter is a token with an × to remove it. The buttons
@@ -41,12 +40,10 @@ use crate::theme;
 
 /// Minimum time between list updates while matches stream in.
 const STREAM_EVERY: Duration = Duration::from_millis(80);
-/// Files of a network folder read at once by a content search: each waits on a round trip to
-/// the server, not on a disk here.
+/// Files of a network folder read at once by a content search: each waits on a round trip to the server, not on a disk here.
 const NET_READERS: usize = 8;
 
-/// Why the files in `dir` aren't read for their contents: on a server every one would be
-/// downloaded, in an archive every one unpacked. `None` where they are.
+/// Why the files in `dir` aren't read for their contents: on a server every one would be downloaded, in an archive every one unpacked. `None` where they are.
 fn no_contents(dir: &Path) -> Option<Cow<'static, str>> {
     match site_of(dir) {
         Site::Disk => None,
@@ -58,8 +55,7 @@ fn no_contents(dir: &Path) -> Option<Cow<'static, str>> {
 /// The dropdown filters, in panel order.
 pub(crate) const FACETS: [Facet; 3] = [Facet::Type, Facet::Size, Facet::Date];
 
-/// Inputs a filter result depends on: directory, content version, sort, query, and whether the
-/// names similar to it are listed too. Any change means recompute.
+/// Inputs a filter result depends on: directory, content version, sort, query, and whether the names similar to it are listed too. Any change means recompute.
 pub(super) type FilterKey = (Gen, u64, SortSpec, String, bool);
 
 /// A filter result and the inputs it was made from.
@@ -94,8 +90,7 @@ impl Filtered {
 /// computing the next one (in the background, or reading files for `content:`).
 #[derive(Default)]
 pub(super) struct ListFilter {
-    /// The last result; shown while the next one is computed so the full list doesn't flash
-    /// back.
+    /// The last result; shown while the next one is computed so the full list doesn't flash back.
     pub(super) result: Option<Filtered>,
     /// The inputs of the filter running now.
     pub(super) inflight: Option<FilterKey>,
@@ -113,8 +108,7 @@ impl ListFilter {
         self.content = None;
     }
 
-    /// Takes the similar names off the result, which needs no new filter. Not while one is
-    /// running: its own result, for what is asked now, comes instead.
+    /// Takes the similar names off the result, which needs no new filter. Not while one is running: its own result, for what is asked now, comes instead.
     pub(super) fn drop_similar(&mut self) {
         if self.inflight.is_some() {
             return;
@@ -302,8 +296,7 @@ fn state_label<T: Copy>(
     }
 }
 
-/// What a condition token in the search box says (`search_tokens.rs`): the preset's name
-/// ("Images", "This week"), or the term as typed.
+/// What a condition token in the search box says (`search_tokens.rs`): the preset's name ("Images", "This week"), or the term as typed.
 pub(super) fn condition_label(term: &str) -> String {
     state_label(&iq::type_state(term), type_label)
         .or_else(|| state_label(&iq::size_state(term), size_label))
@@ -325,8 +318,7 @@ pub(crate) struct MenuChoice {
     pub(crate) selected: bool,
 }
 
-/// Menu rows for one facet's state: "Any …" first, then terms typed by hand (kept as they are),
-/// then the presets.
+/// Menu rows for one facet's state: "Any …" first, then terms typed by hand (kept as they are), then the presets.
 fn choices<T: Copy + PartialEq>(
     facet: Facet,
     state: &FacetState<T>,
@@ -377,8 +369,7 @@ impl Explorer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        // The conditions become the box's tokens, the rest its text (`search_tokens.rs`); a caret
-        // keeps its distance from the end, where `content:"…"` is.
+        // The conditions become the box's tokens, the rest its text (`search_tokens.rs`); a caret keeps its distance from the end, where `content:"…"` is.
         let (terms, rest) = iq::take_conditions(&text, false);
         let caret = caret.map(|at| rest.len().saturating_sub(text.len().saturating_sub(at)));
         self.filter_terms = terms;
@@ -431,8 +422,7 @@ impl Explorer {
         self.write_query(text, None, false, window, cx);
     }
 
-    /// Why Contents can't be used here: whole-PC search only knows names, and elsewhere see
-    /// [`no_contents`].
+    /// Why Contents can't be used here: whole-PC search only knows names, and elsewhere see [`no_contents`].
     fn contents_unavailable(&self) -> Option<Cow<'static, str>> {
         if self.scope() == Scope::Computer {
             Some(t!("filter.contents_unavailable"))
@@ -495,8 +485,7 @@ impl Explorer {
     }
 
     /// Opens `facet`'s menu (or closes it when open) with the cursor on the current choice, shown
-    /// when opened with the keys (`keys`). The panel takes keyboard focus so the arrows move in the
-    /// menu.
+    /// when opened with the keys (`keys`). The panel takes keyboard focus so the arrows move in the menu.
     pub(crate) fn toggle_filter_menu(
         &mut self,
         facet: Facet,
@@ -548,8 +537,7 @@ impl Explorer {
             crate::components::Button::new("filter-clear-all", t!("filter.clear_all").into_owned())
                 .variant(crate::components::ButtonVariant::Subtle)
                 .into_div()
-                // The panel's keyboard cursor: the ring of a focused control (the panel keeps the
-                // real focus in its search box).
+                // The panel's keyboard cursor: the ring of a focused control (the panel keeps the real focus in its search box).
                 .when(at, |d| {
                     d.aria_active_descendant().shadow(theme::focus_ring())
                 })
@@ -674,8 +662,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// Row `ix` of `facet`'s menu (`count` rows): a check on the current choice, `at` the
-    /// keyboard row (`focused`: reported as focused).
+    /// Row `ix` of `facet`'s menu (`count` rows): a check on the current choice, `at` the keyboard row (`focused`: reported as focused).
     fn menu_option(
         facet: Facet,
         ix: usize,
@@ -707,8 +694,7 @@ impl Explorer {
         let (left, top) = {
             let g = self.panel.geometry.borrow();
             let (panel, button) = (g.panel?, g.buttons[facet_slot(facet)]?);
-            // Under the button, but not past the panel's right edge (the window edge may be
-            // right there).
+            // Under the button, but not past the panel's right edge (the window edge may be right there).
             let room = (panel.size.width - theme::filter_menu_w()).max(gpui::px(0.));
             (
                 (button.left() - panel.left()).min(room),
@@ -748,8 +734,7 @@ impl Explorer {
                         .on_mouse_down(MouseButton::Left, |_: &MouseDownEvent, _, cx| {
                             cx.stop_propagation();
                         })
-                        // A press anywhere else closes it, like any menu. Its own button is left
-                        // to the button's click, which closes it (closing here would reopen it).
+                        // A press anywhere else closes it, like any menu. Its own button is left to the button's click, which closes it (closing here would reopen it).
                         .on_mouse_down_out({
                             let geometry = Rc::clone(&self.panel.geometry);
                             cx.listener(move |this, e: &MouseDownEvent, _, cx| {
@@ -885,8 +870,7 @@ impl Explorer {
 
     /// Starts reading this folder's files for `query`'s content text; matches stream into the
     /// filtered list. Replacing or dropping `filter.content` stops it. The files are those whose
-    /// name is as typed, and then the similar ones once they were opened or when none of the
-    /// others has the text.
+    /// name is as typed, and then the similar ones once they were opened or when none of the others has the text.
     pub(super) fn start_content_filter(
         &mut self,
         key: FilterKey,
@@ -973,8 +957,7 @@ impl Explorer {
 
 impl Reading {
     /// Reads the files among `entries` that `query` is for: those named as typed, then the
-    /// similar ones if `similar` asks for them or none of the others has the text (as a search
-    /// of the subfolders falls back to them).
+    /// similar ones if `similar` asks for them or none of the others has the text (as a search of the subfolders falls back to them).
     fn run(&self, entries: &[Entry], query: &Query, similar: bool) {
         let (names, mut others) = candidates(entries, query, similar);
         let found = self.read_files(names, false) || self.cancel.load(Ordering::Relaxed);
@@ -988,8 +971,7 @@ impl Reading {
     }
 
     /// Reads those of `files` worth it, sending matches and progress. On a file server each file
-    /// waits on a round trip: several are read at once. Matches carry their place in the folder,
-    /// so the list keeps the folder's order. Whether there was a match.
+    /// waits on a round trip: several are read at once. Matches carry their place in the folder, so the list keeps the folder's order. Whether there was a match.
     fn read_files(&self, files: Vec<Entry>, similar: bool) -> bool {
         let files: Vec<Entry> = files.into_iter().filter(worth_reading).collect();
         self.total.fetch_add(files.len(), Ordering::Relaxed);
@@ -1035,8 +1017,7 @@ impl Reading {
     }
 }
 
-/// The entries `query`'s name text and conditions leave: those named as typed, and the similar
-/// ones.
+/// The entries `query`'s name text and conditions leave: those named as typed, and the similar ones.
 fn candidates(entries: &[Entry], query: &Query, similar: bool) -> (Vec<Entry>, Vec<Entry>) {
     let mut names = filter_by_query(entries, query, similar).unwrap_or_default();
     let exact = names.entries.len() - names.similar;
@@ -1044,8 +1025,7 @@ fn candidates(entries: &[Entry], query: &Query, similar: bool) -> (Vec<Entry>, V
     (names.entries, others)
 }
 
-/// Adds a match in its place in the folder, the similar names after the others; true once the
-/// readers are done.
+/// Adds a match in its place in the folder, the similar names after the others; true once the readers are done.
 fn take(msg: Found, found: &mut Vec<Match>) -> bool {
     match msg {
         Found::Match(hit) => {

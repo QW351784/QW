@@ -15,8 +15,7 @@ use crate::types::WindowRef;
 use crate::types::{FileOp, ItemFailure, Landing, OpOutcome, Placed, PutBack, SettledOp, Undo};
 use crate::windows::{fast_copy, fast_move, fast_recycle, purge, shell_notify};
 
-/// Runs a file operation. `silent` suppresses all dialogs, including the permanent
-/// delete confirmation; tests only.
+/// Runs a file operation. `silent` suppresses all dialogs, including the permanent delete confirmation; tests only.
 pub fn perform(
     op: &FileOp,
     owner: Option<WindowRef>,
@@ -26,8 +25,7 @@ pub fn perform(
 }
 
 /// Runs a file operation and records how to undo it. A copy or move goes under the items' own
-/// names: one whose name is taken is refused ([`SettledOp::unchecked`]), never replaced, and
-/// Windows asks nothing about it.
+/// names: one whose name is taken is refused ([`SettledOp::unchecked`]), never replaced, and Windows asks nothing about it.
 pub fn perform_undoable(
     op: &FileOp,
     owner: Option<WindowRef>,
@@ -41,8 +39,7 @@ pub fn perform_undoable(
 /// Pastes the clipboard's own data object into `dest` through the copy engine, with progress
 /// reported to `progress` and no window of the engine's own (#678): for files the clipboard lists
 /// that aren't there, which their program (a virtual machine's tools) brings over only then
-/// ([`perform_data_object`](super::engine::perform_data_object)). OLE must be up on this thread
-/// (`ComThread::ole`).
+/// ([`perform_data_object`](super::engine::perform_data_object)). OLE must be up on this thread (`ComThread::ole`).
 pub fn perform_clipboard_paste(
     dest: &Path,
     owner: Option<WindowRef>,
@@ -142,8 +139,7 @@ fn tracked(
         return recycle_tracked(paths, owner, progress);
     }
     let _watches = arke_core::watches::hold(op.leaving());
-    // Permanent deletes are done by Arke (no Windows error UI, links removed without touching
-    // their targets; see windows/purge.rs). Nothing to undo.
+    // Permanent deletes are done by Arke (no Windows error UI, links removed without touching their targets; see windows/purge.rs). Nothing to undo.
     if let FileOp::Delete {
         paths,
         recycle: false,
@@ -193,8 +189,7 @@ fn settled(
 }
 
 /// What undoes an operation that Arke did in part itself (`fast`) and in part through the
-/// engine. Nothing when the engine's part went unrecorded: an undo of only some of the items
-/// would look like it undid the whole operation.
+/// engine. Nothing when the engine's part went unrecorded: an undo of only some of the items would look like it undid the whole operation.
 pub(super) fn with_fast(engine: EngineUndo, fast: Vec<PutBack>) -> Option<Undo> {
     match engine {
         EngineUndo::Unrecorded => None,
@@ -207,8 +202,7 @@ pub(super) fn with_fast(engine: EngineUndo, fast: Vec<PutBack>) -> Option<Undo> 
     }
 }
 
-/// The result of two parts of one operation run one after the other: failures of both, or the
-/// first that stopped it.
+/// The result of two parts of one operation run one after the other: failures of both, or the first that stopped it.
 pub(super) fn and_then(
     first: Result<OpOutcome, PlatformError>,
     then: Result<OpOutcome, PlatformError>,
@@ -231,8 +225,7 @@ fn goes_on(first: &Result<OpOutcome, PlatformError>) -> bool {
 /// Runs the items of a settled copy or move through the engine, with Arke's progress (and as
 /// administrator when `elevate`). The files to replace need the engine to write over them without
 /// asking (`FOF_NOCONFIRMATION`), everything else to get a new name rather than a question if its
-/// name is taken after all (see [`settled_flags`](super::engine::settled_flags)): when both kinds
-/// are there, they run one after the other.
+/// name is taken after all (see [`settled_flags`](super::engine::settled_flags)): when both kinds are there, they run one after the other.
 pub(super) fn engine_settled(
     op: &SettledOp,
     owner: Option<WindowRef>,
@@ -266,8 +259,7 @@ pub(super) fn engine_settled(
     done
 }
 
-/// Whether `placed` goes under its own name straight into the folder `dest`: what the fast paths
-/// may take.
+/// Whether `placed` goes under its own name straight into the folder `dest`: what the fast paths may take.
 fn free_in(placed: &Placed, dest: &Path) -> bool {
     placed.landing == Landing::Free
         && arke_core::path::key(&placed.folder) == arke_core::path::key(dest)
@@ -275,8 +267,7 @@ fn free_in(placed: &Placed, dest: &Path) -> bool {
 
 /// A settled copy with fast copy on, or with items from WSL (windows/fast_copy.rs): Arke copies
 /// what it can take of the items going under their own names into the destination, then the
-/// engine copies the rest, so whatever it renames sees Arke's copies. Failures and undo are
-/// merged.
+/// engine copies the rest, so whatever it renames sees Arke's copies. Failures and undo are merged.
 fn copy_tracked(
     op: &SettledOp,
     dest: &Path,
@@ -301,8 +292,7 @@ fn copy_tracked(
 type Engine<'a> = dyn FnMut(&SettledOp) -> (Result<OpOutcome, PlatformError>, EngineUndo) + 'a;
 
 /// The rest of [`copy_tracked`] once Arke copied what it could (`fast`, of the items `free`): the
-/// `engine` copies what Arke left and the `others`, then tries what Arke was refused
-/// ([`retry_denied`]).
+/// `engine` copies what Arke left and the `others`, then tries what Arke was refused ([`retry_denied`]).
 fn finish_copy(
     op: &SettledOp,
     dest: &Path,
@@ -355,8 +345,7 @@ const TRY_FIRST: usize = 16;
 /// ([`fast_copy::Denied`], #993), and only that: each refused item into the folder it was going to,
 /// where nothing has its name. Permission is asked for only after this fails too. When it gets none
 /// of the first few through, permission really is missing, and the others are reported as they
-/// were refused instead of failing one by one a second time. Also returns what the engine made;
-/// `None` when that went unrecorded ([`EngineUndo::Unrecorded`]).
+/// were refused instead of failing one by one a second time. Also returns what the engine made; `None` when that went unrecorded ([`EngineUndo::Unrecorded`]).
 fn retry_denied(
     op: &SettledOp,
     denied: &[fast_copy::Denied],
@@ -477,8 +466,7 @@ fn hold_watches(op: &SettledOp) -> arke_core::watches::Hold<'static> {
 }
 
 /// Removes each of `folders` (deepest first) that a move left empty, and tells the shell which
-/// went. One that still holds anything (an item skipped or refused) stays as it is: only an empty
-/// folder can be removed.
+/// went. One that still holds anything (an item skipped or refused) stays as it is: only an empty folder can be removed.
 fn remove_emptied(folders: &[PathBuf]) {
     let mut removed = Vec::new();
     for folder in folders {
@@ -494,8 +482,7 @@ fn remove_emptied(folders: &[PathBuf]) {
 }
 
 /// `result` with the items kept back as too big for the Recycle Bin added to its failures. A
-/// cancel, or a failure of the whole operation, stays what is reported; those items are still
-/// where they were.
+/// cancel, or a failure of the whole operation, stays what is reported; those items are still where they were.
 pub(super) fn with_too_big(
     result: Result<OpOutcome, PlatformError>,
     too_big: Vec<PathBuf>,
@@ -508,8 +495,7 @@ pub(super) fn with_too_big(
     with_failures(result, big)
 }
 
-/// `result` with `failed` added to its failures. A cancel, or a failure of the whole operation,
-/// stays what is reported.
+/// `result` with `failed` added to its failures. A cancel, or a failure of the whole operation, stays what is reported.
 pub(super) fn with_failures(
     result: Result<OpOutcome, PlatformError>,
     failed: Vec<ItemFailure>,
@@ -534,11 +520,9 @@ pub(super) fn with_failures(
 /// the next item, as for any operation Arke tracks. Arke has settled every name conflict
 /// ([`SettledOp`]); a name taken after that stops the operation instead of being replaced
 /// ([`guard`](super::guard)). Items that don't fit the Recycle Bin are asked about first, before
-/// the system asks for permission, as in [`perform_tracked`]. Nothing is recorded to undo: putting the items back would
-/// need the same permission.
+/// the system asks for permission, as in [`perform_tracked`]. Nothing is recorded to undo: putting the items back would need the same permission.
 ///
-/// The engine runs on a thread of its own, a single-threaded apartment ([`run_on_sta`]); this
-/// waits for it. Background thread.
+/// The engine runs on a thread of its own, a single-threaded apartment ([`run_on_sta`]); this waits for it. Background thread.
 pub fn perform_elevated(
     op: &SettledOp,
     owner: Option<WindowRef>,
@@ -594,12 +578,10 @@ fn elevated(
     let result = run_on_sta(move || -> Result<OpOutcome, PlatformError> {
         // Held across every part, so the elevated server (and its proxies) outlive them all.
         let _com = Com::init()?;
-        // The system asks here, once, before anything runs. Declared after `_com`: dropped first.
-        // SAFETY: COM is initialized on this thread until `_com` drops.
+        // The system asks here, once, before anything runs. Declared after `_com`: dropped first. SAFETY: COM is initialized on this thread until `_com` drops.
         let _elevated = match unsafe { Elevated::begin(owner) } {
             Ok(elevated) => elevated,
-            // The user said no, or the prompt went away without an answer (ended, timed out):
-            // nothing ran, as with Cancel, and the card asks again.
+            // The user said no, or the prompt went away without an answer (ended, timed out): nothing ran, as with Cancel, and the card asks again.
             Err(e) => {
                 if e.code() != ERROR_CANCELLED.to_hresult() {
                     log::warn!("elevation: the prompt ended without an answer: {e}");
@@ -650,8 +632,7 @@ mod tests {
     type Ran = (Result<OpOutcome, PlatformError>, Option<Undo>);
 
     /// `src` and `dst` in a temp folder of their own, deleted with it, and that folder's path: by
-    /// its 8.3 name where it has one (as %TEMP% itself can be), while the engine reports what it
-    /// made by long names.
+    /// its 8.3 name where it has one (as %TEMP% itself can be), while the engine reports what it made by long names.
     struct Place(
         #[expect(dead_code, reason = "held for its Drop, which deletes the folder")]
         tempfile::TempDir,
@@ -765,8 +746,7 @@ mod tests {
         );
     }
 
-    /// Where Windows is refused too, every item is reported once and the engine asked once, not
-    /// for each of them.
+    /// Where Windows is refused too, every item is reported once and the engine asked once, not for each of them.
     #[test]
     fn a_real_refusal_is_reported_once() {
         let at = Place::new();
@@ -829,8 +809,7 @@ mod tests {
         assert_eq!(undo, Some(Undo::Remove(vec![at.dst("a.txt")])));
     }
 
-    /// A finished delete leaves one summary line on its progress for the app to log, naming the
-    /// path that ran it.
+    /// A finished delete leaves one summary line on its progress for the app to log, naming the path that ran it.
     #[test]
     fn a_finished_operation_leaves_its_summary_on_the_progress() {
         let at = Place::new();

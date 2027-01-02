@@ -1,7 +1,6 @@
 //! Dock slot spans and pointer hit testing along the island width.
 //!
-//! Ported from RustyFiles `rf-win/src/dock/hover.rs` (MIT). The gap value comes
-//! from settings in the app and is passed explicitly here.
+//! Ported from RustyFiles `rf-win/src/dock/hover.rs` (MIT). The gap value comes from settings in the app and is passed explicitly here.
 
 #![forbid(unsafe_code)]
 
@@ -48,8 +47,7 @@ pub fn slot_spans(slots: &[Slot], icon_sizes: &[f32], gap: f32) -> Vec<(f32, f32
 
 /// Which icon (counted among icons, not slots) is at `x`.
 ///
-/// Gaps belong to the nearer icon; padding at both ends belongs to the first
-/// and last icon; a separator belongs to nobody. `None` when there are no icons.
+/// Gaps belong to the nearer icon; padding at both ends belongs to the first and last icon; a separator belongs to nobody. `None` when there are no icons.
 pub fn icon_at(x: f32, slots: &[Slot], icon_sizes: &[f32], gap: f32) -> Option<usize> {
     icon_at_spans(x, slots, &slot_spans(slots, icon_sizes, gap))
 }

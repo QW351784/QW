@@ -2,8 +2,7 @@
 //! by size, show percentages and lay the tree out as a treemap ([`crate::treemap`]).
 //!
 //! Ported from RustyFiles `crates/rf-win/src/diskusage.rs` and `crates/rf-app/src/disk_usage.rs`
-//! (<https://github.com/gelenmedya/rustyfiles>, MIT License, © RustyFiles contributors), rewritten
-//! on `std` only so it lives in the platform-independent core:
+//! (<https://github.com/gelenmedya/rustyfiles>, MIT License, © RustyFiles contributors), rewritten on `std` only so it lives in the platform-independent core:
 //! - structure-of-arrays tree instead of per-node structs: one flat name list, parent list, size
 //!   list etc., so a million-entry folder costs a handful of allocations instead of a million;
 //! - totals are summed bottom-up once at the end (parents always get a smaller id than their
@@ -12,8 +11,7 @@
 //! - the walk runs on a background thread, reports live progress and stops when cancelled.
 //!
 //! Sizes come in two metrics: `Logical` (file length, what Explorer's "Size" shows) and
-//! `Allocated` (disk clusters used, what "Size on disk" shows; equal to `Logical` on platforms
-//! without clusters).
+//! `Allocated` (disk clusters used, what "Size on disk" shows; equal to `Logical` on platforms without clusters).
 
 use std::fs::Metadata;
 use std::path::{Path, PathBuf};
@@ -66,8 +64,7 @@ impl Progress {
     }
 }
 
-/// A scanned folder tree in compact form. Node 0 is the scanned root; every other node's parent
-/// has a smaller id.
+/// A scanned folder tree in compact form. Node 0 is the scanned root; every other node's parent has a smaller id.
 #[derive(Debug, Default)]
 pub struct DiskTree {
     root: PathBuf,
@@ -96,8 +93,7 @@ fn allocated_bytes(meta: &Metadata) -> u64 {
 }
 
 impl DiskTree {
-    /// Walks `root` and everything below it. Cancelling stops at the next directory entry; the
-    /// partial tree is still returned and reports [`Self::is_cancelled`].
+    /// Walks `root` and everything below it. Cancelling stops at the next directory entry; the partial tree is still returned and reports [`Self::is_cancelled`].
     pub fn build(root: &Path, cancel: &AtomicBool, progress: &Progress) -> Self {
         let mut tree = Self {
             root: root.to_path_buf(),
@@ -268,8 +264,7 @@ impl DiskTree {
         }
     }
 
-    /// Direct children of node `i`, largest first in `metric`. Zero-weight children are left
-    /// out (they take no room in a treemap).
+    /// Direct children of node `i`, largest first in `metric`. Zero-weight children are left out (they take no room in a treemap).
     pub fn sorted_children(&self, i: usize, metric: Metric) -> Vec<u32> {
         let mut kids: Vec<u32> = self
             .children(i)
@@ -341,8 +336,7 @@ pub struct DiskScan {
 }
 
 impl DiskScan {
-    /// Starts walking `root` on a background thread. Progress is available right away, the tree
-    /// once [`take`](Self::take) returns it.
+    /// Starts walking `root` on a background thread. Progress is available right away, the tree once [`take`](Self::take) returns it.
     pub fn start(root: PathBuf) -> Self {
         let cancel = Arc::new(AtomicBool::new(false));
         let progress = Arc::new(Progress::default());

@@ -19,8 +19,7 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        // (a picture may take half of the room at most: one screenshot must not push everything else out. Windows' own history
-        // keeps no item over 4 MB either.)
+        // (a picture may take half of the room at most: one screenshot must not push everything else out. Windows' own history keeps no item over 4 MB either.)
         Self {
             max_entries: 50,
             max_total_bytes: 8 << 20,
@@ -69,8 +68,7 @@ impl Kept {
         }
     }
 
-    /// Same content (the `move_` flag and the image's container do not make a different entry
-    /// for files; two copies of the same bytes are one picture).
+    /// Same content (the `move_` flag and the image's container do not make a different entry for files; two copies of the same bytes are one picture).
     fn same_content(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::Text(a), Self::Text(b)) => a == b,
@@ -433,8 +431,7 @@ mod tests {
         assert_eq!(s.add(f(true), 2), Some(id));
         assert_eq!(s.len(), 1);
         // one entry, but it pastes the way the files were last taken: cut last, so a move;
-        // copied again after that, so a copy (keeping the first flag would move files the
-        // user had just copied)
+        // copied again after that, so a copy (keeping the first flag would move files the user had just copied)
         assert!(matches!(
             s.get(id).map(|e| &e.kept),
             Some(Kept::Files { move_: true, .. })

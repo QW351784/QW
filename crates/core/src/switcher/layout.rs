@@ -1,7 +1,6 @@
 //! Where the cards of the switcher go. Pure arithmetic: a number of windows and a monitor's work
 //! area (device px) and scale in, the panel's rectangle and every card's rectangles out. The
-//! view draws at these positions and the desktop compositor draws the live pictures at the same
-//! ones, so there is one source for both.
+//! view draws at these positions and the desktop compositor draws the live pictures at the same ones, so there is one source for both.
 //!
 //! THE DESIGN (logical px at full size): a card is 224 x 176: 10 px inside the card a 24 px row
 //! with the app's small icon, the title and, on the selected card, a close button at its right
@@ -11,8 +10,7 @@
 //! then evened out (12 windows are 2 rows of 6, not 10 and 2). The panel takes at most 92 % of
 //! the work area's width and 80 % of its height. Up to about 12 windows fit at full size on an
 //! ordinary monitor; more scale the cards down (not the gaps), in steps of 5 %, to half the full
-//! size at the least. Beyond what fits at half size the oldest windows are not shown
-//! ([`Layout::visible`]). The last row is centred when it is not full.
+//! size at the least. Beyond what fits at half size the oldest windows are not shown ([`Layout::visible`]). The last row is centred when it is not full.
 //! Ported from RustyFiles `rf-win/src/switcher/layout.rs` (MIT).
 
 #![forbid(unsafe_code)]
@@ -115,8 +113,7 @@ const FACTOR_STEP: f32 = 0.05;
 /// The layout of the switcher panel and its cards, in device px unless noted.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Layout {
-    /// Where the panel's client area goes, device px, screen coordinates, centred in the work
-    /// area.
+    /// Where the panel's client area goes, device px, screen coordinates, centred in the work area.
     pub window: Rect,
     /// Number of columns.
     pub cols: usize,
@@ -222,8 +219,7 @@ impl Layout {
         Rect::from_xywh(x, y, self.card_w, self.card_h)
     }
 
-    /// The box the live picture (or the large icon) goes in, panel client coordinates: under the
-    /// row.
+    /// The box the live picture (or the large icon) goes in, panel client coordinates: under the row.
     #[must_use]
     pub fn picture(&self, i: usize) -> Rect {
         let c = self.card(i);
@@ -277,8 +273,7 @@ impl Layout {
 }
 
 /// The rectangle of a picture of `src` (width, height) drawn inside `boxr`: as large as fits
-/// without changing its proportions and without growing past its own size, centred. An empty
-/// source gives the whole box.
+/// without changing its proportions and without growing past its own size, centred. An empty source gives the whole box.
 #[must_use]
 pub fn fit_picture(src: (i32, i32), boxr: Rect) -> Rect {
     if src.0 <= 0 || src.1 <= 0 {

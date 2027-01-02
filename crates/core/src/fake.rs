@@ -33,8 +33,7 @@ struct State {
     statted: Vec<PathBuf>,
     /// Every file read ([`Fs::read`], [`Fs::read_head`]), in order ([`FakeFs::read_paths`]).
     read_paths: Vec<PathBuf>,
-    /// Whether names match whatever their case ([`Fs::folds_case`]); yes if unset, as the fake
-    /// finds items whatever their case, the way Windows does.
+    /// Whether names match whatever their case ([`Fs::folds_case`]); yes if unset, as the fake finds items whatever their case, the way Windows does.
     folds_case: Option<bool>,
 }
 
@@ -64,8 +63,7 @@ impl FakeFs {
         Arc::new(Self::default())
     }
 
-    /// Sets whether every folder matches names whatever their case ([`Fs::folds_case`]), as on
-    /// Windows, or as written, as on Linux.
+    /// Sets whether every folder matches names whatever their case ([`Fs::folds_case`]), as on Windows, or as written, as on Linux.
     pub fn set_folds_case(&self, folds: bool) {
         self.state.lock().folds_case = Some(folds);
     }
@@ -97,8 +95,7 @@ impl FakeFs {
         state.dirs.entry(path).or_default().extend(entries);
     }
 
-    /// Makes `link` read back as a link to `target` ([`Fs::read_link`]). The listing entry itself
-    /// comes from [`Self::insert_dir`] (with [`EntryKind::Link`]).
+    /// Makes `link` read back as a link to `target` ([`Fs::read_link`]). The listing entry itself comes from [`Self::insert_dir`] (with [`EntryKind::Link`]).
     pub fn insert_link(&self, link: impl Into<PathBuf>, target: impl Into<PathBuf>) {
         self.state.lock().links.insert(link.into(), target.into());
     }
@@ -175,8 +172,7 @@ impl FakeFs {
         self.state.lock().crashing.insert(path.into());
     }
 
-    /// Makes listing and watching `path` fail with `kind` (a drive that is offline, or that the
-    /// user may not list), until [`Self::stop_failing`].
+    /// Makes listing and watching `path` fail with `kind` (a drive that is offline, or that the user may not list), until [`Self::stop_failing`].
     pub fn fail(&self, path: impl Into<PathBuf>, kind: io::ErrorKind) {
         self.state.lock().failing.insert(path.into(), kind);
     }
@@ -208,8 +204,7 @@ impl FakeFs {
         self.state.lock().listings.get(path).copied().unwrap_or(0)
     }
 
-    /// The files read so far ([`Fs::read`] and [`Fs::read_head`]), in order, each when it started
-    /// (a read that hangs is in it).
+    /// The files read so far ([`Fs::read`] and [`Fs::read_head`]), in order, each when it started (a read that hangs is in it).
     pub fn read_paths(&self) -> Vec<PathBuf> {
         self.state.lock().read_paths.clone()
     }
@@ -227,8 +222,7 @@ impl FakeFs {
         Reading(&self.reading)
     }
 
-    /// The paths asked for with [`Fs::stat`] so far, in order: what a test says was never touched
-    /// (a file on a server that is asleep).
+    /// The paths asked for with [`Fs::stat`] so far, in order: what a test says was never touched (a file on a server that is asleep).
     pub fn statted(&self) -> Vec<PathBuf> {
         self.state.lock().statted.clone()
     }

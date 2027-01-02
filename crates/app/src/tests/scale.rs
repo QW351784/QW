@@ -5,8 +5,7 @@ use crate::settings::{Settings, SettingsStore};
 use crate::theme;
 use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, point, px};
 
-/// The interface scale multiplies every themed size; 100% leaves them alone and
-/// out-of-range values are clamped.
+/// The interface scale multiplies every themed size; 100% leaves them alone and out-of-range values are clamped.
 #[test]
 fn interface_scale_multiplies_themed_sizes() {
     assert!(!theme::set_scale(100), "100% is already the default");
@@ -25,8 +24,7 @@ fn interface_scale_multiplies_themed_sizes() {
     assert_eq!(theme::scale_pct(), 80);
 }
 
-/// The scale and the dragged sidebar width are saved, and old files without them
-/// load with the defaults.
+/// The scale and the dragged sidebar width are saved, and old files without them load with the defaults.
 #[test]
 fn interface_scale_and_sidebar_width_persist() {
     let s = Settings {
@@ -67,8 +65,7 @@ fn changing_the_interface_scale_applies_live(cx: &mut TestAppContext) {
     assert_eq!(theme::scale_pct(), 80);
 }
 
-/// Dragging the sidebar's right edge resizes it within the limits and saves the
-/// width; a double-click on the edge brings the default back.
+/// Dragging the sidebar's right edge resizes it within the limits and saves the width; a double-click on the edge brings the default back.
 #[gpui::test]
 fn sidebar_edge_drag_resizes_and_double_click_resets(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -132,8 +129,7 @@ fn sidebar_edge_drag_resizes_and_double_click_resets(cx: &mut TestAppContext) {
 }
 
 /// #772: the sidebar's edge dragged past halfway to the column of icons collapses it to the
-/// column, which keeps the width the sidebar had; the column's own edge, dragged past the same
-/// point, expands it again as wide as the pointer is.
+/// column, which keeps the width the sidebar had; the column's own edge, dragged past the same point, expands it again as wide as the pointer is.
 #[gpui::test]
 fn the_sidebar_edge_collapses_and_expands_the_sidebar(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -204,8 +200,7 @@ fn the_sidebar_edge_collapses_and_expands_the_sidebar(cx: &mut TestAppContext) {
 }
 
 /// The paper's gap to the window's right and bottom edges and its corner radius follow the
-/// density (#429): about Edge's by default, thinner when compact, the old roomy look when
-/// comfortable.
+/// density (#429): about Edge's by default, thinner when compact, the old roomy look when comfortable.
 #[gpui::test]
 fn density_sets_the_gaps_around_the_paper(cx: &mut TestAppContext) {
     use crate::settings::Density;

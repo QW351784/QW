@@ -14,8 +14,7 @@
 
 use super::Hwnd;
 
-/// The special values `hwndInsertAfter` can have.
-/// Places the window at the top of the z-order.
+/// The special values `hwndInsertAfter` can have. Places the window at the top of the z-order.
 pub const HWND_TOP: Hwnd = 0;
 /// Places the window at the bottom of the z-order.
 pub const HWND_BOTTOM: Hwnd = 1;
@@ -24,8 +23,7 @@ pub const HWND_TOPMOST: Hwnd = -1;
 /// Removes the topmost style.
 pub const HWND_NOTOPMOST: Hwnd = -2;
 
-/// `WINDOWPOS::flags` bits that matter here.
-/// `SWP_NOZORDER`: the request does not change the z-order.
+/// `WINDOWPOS::flags` bits that matter here. `SWP_NOZORDER`: the request does not change the z-order.
 pub const SWP_NOZORDER: u32 = 0x0004;
 /// `SWP_HIDEWINDOW`: the window is being hidden.
 pub const SWP_HIDEWINDOW: u32 = 0x0080;

@@ -1,6 +1,5 @@
 //! The service itself: the disks it follows, each with its journal and the thread reading its
-//! fanotify group, and what keeps that right as disks come and go and the service stops and
-//! starts.
+//! fanotify group, and what keeps that right as disks come and go and the service stops and starts.
 //!
 //! - A disk is followed from the first time Arke asks for its position, and from then on at every
 //!   start while it is mounted (`volumes` in the state folder lists them).
@@ -27,8 +26,7 @@ use super::changelog::Changelog;
 use super::fan::{self, Fan, Resolver};
 use super::mounts::{self, Mount, Mounts};
 
-/// How long the reader gathers changes before adding them to the journal: one write of many
-/// files becomes one batch for Arke.
+/// How long the reader gathers changes before adding them to the journal: one write of many files becomes one batch for Arke.
 const GATHER: Duration = Duration::from_millis(200);
 /// The most changes gathered before they're added anyway.
 const GATHER_MAX: usize = 8192;
@@ -84,8 +82,7 @@ pub(crate) struct Volume {
     pub(crate) changed: Condvar,
     /// The mount the service reads folder handles through.
     marked: Mount,
-    /// The service's own mount of a btrfs top level, unmounted when the disk is no longer
-    /// followed.
+    /// The service's own mount of a btrfs top level, unmounted when the disk is no longer followed.
     top: Option<PathBuf>,
     stop: AtomicBool,
     reader: Mutex<Option<JoinHandle<()>>>,
@@ -162,8 +159,7 @@ impl Service {
         }
     }
 
-    /// Whether the user `uid` is answered: root, and those who installed the service or were
-    /// added.
+    /// Whether the user `uid` is answered: root, and those who installed the service or were added.
     pub(crate) fn allows(&self, uid: u32) -> bool {
         uid == 0
             || std::fs::read_to_string(self.config.users())
@@ -182,8 +178,7 @@ impl Service {
     }
 
     /// The position after the last change on the disk `root` is on, following it from now if it
-    /// wasn't; `None` for what the service can't follow. Asked on the thread that keeps root's
-    /// rights.
+    /// wasn't; `None` for what the service can't follow. Asked on the thread that keeps root's rights.
     pub(crate) fn cursor(&self, root: &Path) -> Option<Cursor> {
         let (reply, answer) = flume::bounded(1);
         self.asks.send((root.to_path_buf(), reply)).ok()?;
@@ -232,8 +227,7 @@ impl Service {
             }
             None if mount.fstype == "btrfs" => self.mount_top(mount, &fan)?,
             None => {
-                // A bind mount of a folder: what's outside it can't be opened through it, and
-                // isn't where Arke looks anyway.
+                // A bind mount of a folder: what's outside it can't be opened through it, and isn't where Arke looks anyway.
                 fan.mark_file_system(&mount.point)?;
                 (mount.clone(), None)
             }
@@ -362,8 +356,7 @@ impl Service {
         }
     }
 
-    /// Takes up, at start, the disks followed before that are mounted now, with their journals
-    /// if the service stopped cleanly.
+    /// Takes up, at start, the disks followed before that are mounted now, with their journals if the service stopped cleanly.
     fn restore(self: &Arc<Self>) {
         let Ok(list) = std::fs::read_to_string(self.config.volumes()) else {
             return;

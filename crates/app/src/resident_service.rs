@@ -1,5 +1,4 @@
-//! The resident Arke: a launch handing its request over to it, the requests it answers, and
-//! quitting with the last window when it shouldn't stay.
+//! The resident Arke: a launch handing its request over to it, the requests it answers, and quitting with the last window when it shouldn't stay.
 
 use std::time::Instant;
 
@@ -13,8 +12,7 @@ use crate::open_request::{
 };
 use crate::{api, instance, settings, update_quiet};
 
-/// Quits when the last window closes, except in `resident` mode with "Keep running in background"
-/// on.
+/// Quits when the last window closes, except in `resident` mode with "Keep running in background" on.
 pub(crate) fn quit_with_last_window(resident: bool, cx: &mut App) {
     cx.on_window_closed(move |cx, _| {
         let keep = resident
@@ -36,8 +34,7 @@ pub(crate) enum HandOff {
     Done,
     /// No resident process; this one becomes resident
     BecomeResident(instance::Listener),
-    /// Resident process unresponsive (or we lost the race and can't connect); open a window here
-    /// without residency
+    /// Resident process unresponsive (or we lost the race and can't connect); open a window here without residency
     Standalone,
 }
 
@@ -56,8 +53,7 @@ pub(crate) fn hand_off(request: &Request) -> HandOff {
                 if let Some(listener) = instance::listen() {
                     return HandOff::BecomeResident(listener);
                 }
-                // Two Arkes launched together and the other became resident first: retry the
-                // handoff once.
+                // Two Arkes launched together and the other became resident first: retry the handoff once.
             }
         }
     }
@@ -81,8 +77,7 @@ pub(crate) fn start_resident_service(
             ));
         }
         let received = Instant::now();
-        // Full speed from now, not once the window is half made: the UI thread wakes and makes
-        // it at the efficiency clocks otherwise (#933).
+        // Full speed from now, not once the window is half made: the UI thread wakes and makes it at the efficiency clocks otherwise (#933).
         if !matches!(request, Request::Quit) {
             crate::resident::leave();
         }
@@ -90,8 +85,7 @@ pub(crate) fn start_resident_service(
         if tx.send((request, received, ack_tx)).is_err() {
             return instance::Reply::Status(false);
         }
-        // If the UI thread doesn't handle it in time, reply failure so the sender opens its own
-        // window.
+        // If the UI thread doesn't handle it in time, reply failure so the sender opens its own window.
         ack_rx
             .recv_timeout(instance::SERVER_ACK_TIMEOUT)
             .unwrap_or(instance::Reply::Status(false))

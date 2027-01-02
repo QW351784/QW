@@ -1,19 +1,16 @@
 //! FTP client: the part of RFC 959 and its usual extensions that a file manager needs, on plain
-//! sockets. No encryption: the user is told before the first connection that the password and the
-//! contents are not (see [`Login::check`]).
+//! sockets. No encryption: the user is told before the first connection that the password and the contents are not (see [`Login::check`]).
 //!
 //! Passive mode only: EPSV, then PASV when the server has no EPSV. The data connection always goes
 //! to the host the control connection is on, whatever address the server announces (a server behind
 //! a router announces its private one, and a hostile one could name a third host).
 //!
 //! Folders are read with MLSD when the server has it (FEAT), else LIST in the Unix and the DOS
-//! layouts ([`listing`]). Names are UTF-8 when valid, else GBK, and are written back the way they
-//! were read ([`Session::wire`]).
+//! layouts ([`listing`]). Names are UTF-8 when valid, else GBK, and are written back the way they were read ([`Session::wire`]).
 //!
 //! What a server says never reaches a command or a path unchecked: names with a CR, LF, NUL, `/` or
 //! `\` are left out of listings, a path with `..` is refused, and replies and listings are read
-//! within limits ([`Tuning`]). Every wait is a timeout, and polls the cancel check ten times a
-//! second.
+//! within limits ([`Tuning`]). Every wait is a timeout, and polls the cancel check ten times a second.
 
 mod listing;
 
@@ -88,8 +85,7 @@ pub(crate) struct Login {
 
 impl Login {
     /// Before any connection: nothing goes out unencrypted, password and contents alike, except
-    /// where the user allowed it (or to this computer), and a user without a password is asked
-    /// for one.
+    /// where the user allowed it (or to this computer), and a user without a password is asked for one.
     fn check(&self) -> RemoteResult<()> {
         if !self.allow_insecure && !crate::dav::is_loopback(&self.host) {
             return Err(RemoteError::Insecure);
@@ -216,8 +212,7 @@ fn lossy(bytes: &[u8]) -> String {
 }
 
 /// The command line for `verb` and its argument (none when empty), with the line end. An argument
-/// with a CR, LF or NUL would end the command and start another one, so it is refused (a name
-/// from a server can have any bytes).
+/// with a CR, LF or NUL would end the command and start another one, so it is refused (a name from a server can have any bytes).
 fn command_line(verb: &str, arg: &[u8]) -> RemoteResult<Vec<u8>> {
     let mut line = verb.as_bytes().to_vec();
     if !arg.is_empty() {
@@ -252,8 +247,7 @@ fn parse_epsv(text: &str) -> Option<u16> {
     parts[3].parse::<u16>().ok().filter(|port| *port != 0)
 }
 
-/// The port of a PASV reply, `(192,168,1,5,19,137)`: the address is not taken (see the module
-/// docs), the six numbers only have to be there.
+/// The port of a PASV reply, `(192,168,1,5,19,137)`: the address is not taken (see the module docs), the six numbers only have to be there.
 fn parse_pasv(text: &str) -> Option<u16> {
     let numbers: Vec<u32> = text
         .split(|c: char| !c.is_ascii_digit())
@@ -288,8 +282,7 @@ fn decode_name(bytes: &[u8]) -> (String, bool) {
 }
 
 /// An absolute path as the bytes of a command, UTF-8 or GBK. Nothing that is not a path gets
-/// through: no line end or NUL, no `..`, nothing relative (which a server would take from its own
-/// working folder, or for an option when it starts with a `-`).
+/// through: no line end or NUL, no `..`, nothing relative (which a server would take from its own working folder, or for an option when it starts with a `-`).
 fn encode_path(path: &str, gbk: bool) -> RemoteResult<Vec<u8>> {
     if !path.starts_with('/')
         || path.split('/').any(|part| part == "..")
@@ -334,8 +327,7 @@ fn lost(err: &io::Error) -> RemoteError {
     RemoteError::Lost
 }
 
-/// Reads some bytes (0 at the end of the stream), waiting `idle` at most for the first of them and
-/// asking `cancel` every [`POLL`].
+/// Reads some bytes (0 at the end of the stream), waiting `idle` at most for the first of them and asking `cancel` every [`POLL`].
 fn read_polled(
     stream: &mut TcpStream,
     buf: &mut [u8],
@@ -613,8 +605,7 @@ impl Session {
     }
 
     /// `path` as the bytes to put in a command ([`encode_path`]), in the encoding the server's
-    /// names are in: GBK once a listing had names in it that weren't UTF-8, and the server was not
-    /// told to use UTF-8.
+    /// names are in: GBK once a listing had names in it that weren't UTF-8, and the server was not told to use UTF-8.
     fn wire(&self, path: &str) -> RemoteResult<Vec<u8>> {
         let gbk = self.legacy.load(Ordering::Relaxed) && !self.features.utf8;
         encode_path(path, gbk)
@@ -655,8 +646,7 @@ impl Session {
     }
 
     /// Starts a transfer (`RETR`, `STOR`, `LIST`...): the data connection, and the command that
-    /// the server must answer with its go-ahead. Until [`Self::finish`] reads the end of it, the
-    /// connection is busy.
+    /// the server must answer with its go-ahead. Until [`Self::finish`] reads the end of it, the connection is busy.
     fn begin(
         &mut self,
         cancel: Cancel<'_>,
@@ -690,8 +680,7 @@ impl Session {
         check(reply, &[226, 250], Unknown::Server).map(|_| ())
     }
 
-    /// After a transfer closed early: the server answers it one way or another; when it doesn't
-    /// soon, the connection is given up.
+    /// After a transfer closed early: the server answers it one way or another; when it doesn't soon, the connection is given up.
     fn settle(&mut self, cancel: Cancel<'_>) {
         let saved = self.tuning.reply;
         self.tuning.reply = saved.min(SETTLE);
@@ -821,8 +810,7 @@ impl Session {
 
     /// Makes the times LIST gave the moments they stand for. It writes them by the server's clock
     /// and doesn't say in which zone that is, but MDTM answers in UTC: asked once per connection,
-    /// for the newest file of the first folder with one, the difference is the zone. A server
-    /// without MDTM is taken to be in this PC's zone, as most people's are.
+    /// for the newest file of the first folder with one, the difference is the zone. A server without MDTM is taken to be in this PC's zone, as most people's are.
     fn right_times(
         &mut self,
         folder: &str,
@@ -1051,8 +1039,7 @@ impl Session {
         check(reply, &[250], Unknown::Server).map(|_| ())
     }
 
-    /// Puts `temp`, a finished upload, in the place of `to`: the file that was there goes first,
-    /// if the server won't rename over it.
+    /// Puts `temp`, a finished upload, in the place of `to`: the file that was there goes first, if the server won't rename over it.
     pub(crate) fn replace(&mut self, temp: &str, to: &str, cancel: Cancel<'_>) -> RemoteResult<()> {
         match self.move_to(temp, to, cancel) {
             Err(err @ (RemoteError::Server(_) | RemoteError::Denied | RemoteError::Exists)) => {
@@ -1111,8 +1098,7 @@ const fn folder() -> Item {
     }
 }
 
-/// One server (scheme, user, host and port): its idle connections, and what has been learned of
-/// it.
+/// One server (scheme, user, host and port): its idle connections, and what has been learned of it.
 pub(crate) struct Server {
     idle: Mutex<Vec<Session>>,
     /// Names seen in GBK ([`Session::wire`]).

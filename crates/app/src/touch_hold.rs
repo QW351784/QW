@@ -7,8 +7,7 @@
 //!
 //! The hold is claimed here, for the whole window, and replayed as a left press where the finger
 //! went down. Moving the finger afterwards moves that press, so everything that follows a mouse
-//! drag works unchanged. Lifting the finger without having moved is a right click instead, the
-//! context menu, as Windows' own press and hold.
+//! drag works unchanged. Lifting the finger without having moved is a right click instead, the context menu, as Windows' own press and hold.
 //!
 //! While a hold drives the press, a drag isn't handed to Windows drag and drop when it leaves the
 //! window ([`TouchPress`]): Windows' drag loop reads the mouse button, which a finger doesn't hold.
@@ -28,8 +27,7 @@ pub(crate) struct TouchHold(Rc<Cell<Option<Hold>>>);
 #[derive(Clone, Copy)]
 struct Hold {
     start: Point<Pixels>,
-    /// The finger moved past the drag threshold: lifting it releases the press (a drop) instead
-    /// of opening the context menu.
+    /// The finger moved past the drag threshold: lifting it releases the press (a drop) instead of opening the context menu.
     moved: bool,
 }
 
@@ -111,9 +109,7 @@ fn on_long_press(hold: &Cell<Option<Hold>>, e: &LongPressEvent, window: &mut Win
                     // Held in place: the context menu, from a right click where the finger is.
                     crate::press_guard::cancel_press(MouseButton::Left, window, cx);
                     press(MouseButton::Right, at, window, cx);
-                    // A real press and release are frames apart, and what the press set up is
-                    // drawn in between (an item's menu opens on release, from a listener the
-                    // press adds).
+                    // A real press and release are frames apart, and what the press set up is drawn in between (an item's menu opens on release, from a listener the press adds).
                     window.draw(cx).clear(cx);
                     release(MouseButton::Right, at, window, cx);
                 }
@@ -134,8 +130,7 @@ fn on_long_press(hold: &Cell<Option<Hold>>, e: &LongPressEvent, window: &mut Win
     }
 }
 
-/// Whether a finger `moved` this far from where it was held counts as a drag: the system's drag
-/// rectangle, as for the mouse.
+/// Whether a finger `moved` this far from where it was held counts as a drag: the system's drag rectangle, as for the mouse.
 fn past_threshold(moved: Point<Pixels>, cx: &App) -> bool {
     let threshold = cx.drag_threshold();
     moved.x.abs() > threshold.width || moved.y.abs() > threshold.height

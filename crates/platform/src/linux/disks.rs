@@ -15,8 +15,7 @@ use std::path::{Path, PathBuf};
 use super::mounts::{self, Mount};
 use crate::types::VolumeInfo;
 
-/// How many devices may be stacked on each other (LVM on md on a partition) before the search
-/// for the disks under them gives up.
+/// How many devices may be stacked on each other (LVM on md on a partition) before the search for the disks under them gives up.
 const MAX_STACK: usize = 8;
 
 /// What the kernel says about the whole disks under a device.
@@ -74,22 +73,19 @@ pub fn is_fixed_disk(path: &Path) -> bool {
 }
 
 /// The mount points of the fixed disks the user browses, each disk once: the root first, then
-/// in the order mounted. Not `/boot`, snaps, bind mounts of a disk already listed, nor what
-/// [`Mount::is_listed`] leaves out.
+/// in the order mounted. Not `/boot`, snaps, bind mounts of a disk already listed, nor what [`Mount::is_listed`] leaves out.
 pub fn fixed_roots(home: &Path) -> Vec<PathBuf> {
     fixed_roots_of(&mounts::mounts(), home, kind_of_mount, |m| {
         std::fs::metadata(&m.point).ok().map(|meta| meta.dev())
     })
 }
 
-/// The mount points of the shares the user browses (NFS, SMB, sshfs, WebDAV...), in the order
-/// mounted.
+/// The mount points of the shares the user browses (NFS, SMB, sshfs, WebDAV...), in the order mounted.
 pub fn network_roots(home: &Path) -> Vec<PathBuf> {
     network_roots_of(&mounts::mounts(), home)
 }
 
-/// Whether `path` is on a share. Looks at the mount table only (no network access, and no
-/// following of links, which could wait on the share).
+/// Whether `path` is on a share. Looks at the mount table only (no network access, and no following of links, which could wait on the share).
 pub fn is_network_path(path: &Path) -> bool {
     let all = mounts::mounts();
     mounts::mount_of(&all, path).is_some_and(Mount::is_network)
@@ -130,8 +126,7 @@ fn block_size(path: &Path) -> Option<u64> {
 }
 
 /// The block device behind a mount: the one its source names (`/dev/sdb1`, `/dev/mapper/vg-lv`),
-/// else the one the file system at the mount point reports, which covers `/dev/root` and
-/// sources the mount table words differently.
+/// else the one the file system at the mount point reports, which covers `/dev/root` and sources the mount table words differently.
 fn device_of_mount(mount: &Mount) -> Option<(u32, u32)> {
     let named = mount
         .source
@@ -206,8 +201,7 @@ fn disks_under(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     out.push(disk.to_path_buf());
 }
 
-/// Whether the disk's sysfs folder is a loop, RAM or optical device, by its name (`loop0`,
-/// `sr0`, `ram0`, `zram0`).
+/// Whether the disk's sysfs folder is a loop, RAM or optical device, by its name (`loop0`, `sr0`, `ram0`, `zram0`).
 fn is_virtual(disk: &Path) -> bool {
     disk.file_name()
         .map(|n| n.to_string_lossy())
@@ -227,8 +221,7 @@ fn is_fixed(mount: &Mount, kind: Option<DiskKind>) -> bool {
 }
 
 /// [`fixed_roots`] for the mounts in `all`. `kind_of` tells what disk a mount is on, and `fs_of`
-/// which file system instance it is (`st_dev`: bind mounts and the same disk mounted twice have
-/// one).
+/// which file system instance it is (`st_dev`: bind mounts and the same disk mounted twice have one).
 fn fixed_roots_of(
     all: &[Mount],
     home: &Path,

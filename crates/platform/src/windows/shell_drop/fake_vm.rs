@@ -2,8 +2,7 @@
 //! `CF_HDROP` lists files in a staging folder that aren't there yet, and they are written there
 //! (slowly, like a transfer from the host) only within the shell's copy, in the `GetData(CF_HDROP)`
 //! it starts with. On Windows 11 that copy asks for `AsyncFlag` just before (seen in a VM's trace),
-//! which is what the fake goes by: earlier calls, as the shell's drop target looks the drop over,
-//! get the list of files not there.
+//! which is what the fake goes by: earlier calls, as the shell's drop target looks the drop over, get the list of files not there.
 #![expect(
     clippy::ref_as_ptr,
     clippy::inline_always,
@@ -135,8 +134,7 @@ impl IDataObject_Impl for FakeVm_Impl {
         Err(E_NOTIMPL.into())
     }
 
-    /// VMware's lists its formats; a data object that doesn't is turned down by the shell's drop
-    /// target when the files it names aren't there.
+    /// VMware's lists its formats; a data object that doesn't is turned down by the shell's drop target when the files it names aren't there.
     fn EnumFormatEtc(&self, _: u32) -> windows::core::Result<IEnumFORMATETC> {
         let formats = [FORMATETC {
             cfFormat: CF_HDROP.0,

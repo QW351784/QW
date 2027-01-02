@@ -46,8 +46,7 @@ pub fn undo_tracked(
             Undo::Remove(paths) => Some(TopItems::new(paths, &[])),
             Undo::PutBack(_) => None,
         },
-        // Putting items back asks nothing (`undo_with`): one whose old name is taken now stays
-        // where it is, reported, and nothing there is replaced.
+        // Putting items back asks nothing (`undo_with`): one whose old name is taken now stays where it is, reported, and nothing there is replaced.
         guard: match undo {
             Undo::PutBack(_) => Some(Guard::new(Vec::new())),
             Undo::Remove(_) => None,
@@ -97,8 +96,7 @@ fn undo_with(
                 silent,
                 sink,
                 &mut Vec::new(),
-                // An undo isn't offered for undo itself: without the sink only its progress is
-                // lost.
+                // An undo isn't offered for undo itself: without the sink only its progress is lost.
                 &mut false,
                 None,
                 false,
@@ -130,8 +128,7 @@ fn undo_with(
                         name: item.name.clone(),
                     }
                 })?;
-                // A move that merged a folder into one of the same name moved its items one by
-                // one and removed the folder they were in: it comes back for them.
+                // A move that merged a folder into one of the same name moved its items one by one and removed the folder they were in: it comes back for them.
                 if let Err(error) = shell_notify::make_folders(&item.parent) {
                     log::warn!("undo: {} can't be made: {error}", item.parent.display());
                 }
@@ -161,8 +158,7 @@ fn undo_with(
             // With Arke's sink, which refuses any old name that is taken now, a name taken in the
             // moment after its look gets a new one instead of a question. Without it Windows asks
             // as it always did, but only where its window is shown: with Arke's progress
-            // (`FOF_SILENT`) the engine would wait on a question nobody sees (#642), so the name
-            // is renamed then too.
+            // (`FOF_SILENT`) the engine would wait on a question nobody sees (#642), so the name is renamed then too.
             let flags = if cookie.is_some() || HIDE_PROGRESS.get() {
                 FOF_RENAMEONCOLLISION | FOF_NOCONFIRMMKDIR
             } else {
@@ -171,9 +167,7 @@ fn undo_with(
             // SAFETY: COM is initialized on this thread and fo was created on it.
             let result = unsafe { finish(&fo, flags, owner, silent, false) };
             if let Some(cookie) = cookie {
-                // The operation is over and fo is released right after, sink and all: nothing to
-                // do if this fails.
-                // SAFETY: the cookie came from Advise on this operation.
+                // The operation is over and fo is released right after, sink and all: nothing to do if this fails. SAFETY: the cookie came from Advise on this operation.
                 let _ = unsafe { fo.Unadvise(cookie) };
             }
             forget_recycled(items.iter().map(|item| item.now.as_str()));
@@ -186,8 +180,7 @@ fn undo_with(
 /// past `MAX_PATH` (#645): the shell can't take such a path on a share, and on a drive the engine
 /// would work by 8.3 names. Returns whether it was handled here; one that goes back to another
 /// volume is left to the engine, which copies. A name taken now is refused, never replaced, as the
-/// sink refuses it for the engine ([`guard`](super::guard)); that and any other failure go to
-/// `failed`, and what was put back to `moved`, for the shell.
+/// sink refuses it for the engine ([`guard`](super::guard)); that and any other failure go to `failed`, and what was put back to `moved`, for the shell.
 fn put_back_directly(
     item: &PutBack,
     failed: &mut Vec<ItemFailure>,
@@ -200,8 +193,7 @@ fn put_back_directly(
     if !over_max_path(now) && !over_max_path(&target) {
         return false;
     }
-    // A move that merged a folder into one of the same name removed the folder its items were
-    // in: it comes back for them.
+    // A move that merged a folder into one of the same name removed the folder its items were in: it comes back for them.
     if let Err(error) = shell_notify::make_folders(&item.parent) {
         log::warn!("undo: {} can't be made: {error}", item.parent.display());
     }

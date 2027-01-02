@@ -13,8 +13,7 @@
 //!
 //! On a big bin on a slow disk the first sum can take many minutes (96,000 records on a hard
 //! disk, #1163). A delete doesn't wait for it then ([`Tracker::usage`]): it goes through Windows
-//! until the sum is done. A long scan keeps what it has read every so often, so the next start
-//! goes on from there.
+//! until the sum is done. A long scan keeps what it has read every so often, so the next start goes on from there.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io;
@@ -206,8 +205,7 @@ impl Tracker {
     /// How much `bin`'s records hold. Until its first scan is done this waits, off the UI thread,
     /// but only until `deadline` and only while the scan would be done by then at the pace it
     /// reads ([`worth_waiting`]); `stop` ends the wait at once (the delete was cancelled). A bin
-    /// that couldn't be listed last time (a drive back, its bin folder made again) is started
-    /// over once.
+    /// that couldn't be listed last time (a drive back, its bin folder made again) is started over once.
     pub(crate) fn usage(&self, bin: &Path, deadline: Instant, stop: &dyn Fn() -> bool) -> Usage {
         let tracked = self.bin(bin);
         let usage = tracked.usage_by(deadline, stop);
@@ -228,8 +226,7 @@ impl Tracker {
         }
     }
 
-    /// The fast path wrote this record: counted now, and not read again when the watcher names
-    /// it.
+    /// The fast path wrote this record: counted now, and not read again when the watcher names it.
     pub(crate) fn note_added(&self, bin: &Path, name: &str, head: Head, stamp: Stamp) {
         if let Some(tracked) = self.get(bin) {
             let mut state = tracked.state.lock();
@@ -249,8 +246,7 @@ impl Tracker {
     /// is gone, returning what the rest hold. A delete goes by this before deleting older items
     /// for good to make room: a record the watcher missed going, or one left without its item,
     /// would count bytes that aren't there (Windows doesn't count them), and room would be made
-    /// for nothing, deleting items Windows would have kept (#1163). `None` when the folder can't
-    /// be listed or the bin isn't kept track of: no room is made then.
+    /// for nothing, deleting items Windows would have kept (#1163). `None` when the folder can't be listed or the bin isn't kept track of: no room is made then.
     pub(crate) fn reconcile(&self, bin: &Path) -> Option<u64> {
         let tracked = self.get(bin)?;
         let listed: HashSet<String> = match self.fs.read_dir(&tracked.path).and_then(|it| {
@@ -341,8 +337,7 @@ impl Tracker {
         let spawned = std::thread::Builder::new()
             .name("bin-usage".into())
             .spawn(move || {
-                // A bin of tens of thousands of items takes a while to sum: it mustn't compete with
-                // what the user is doing on the disk, as folder sizes don't.
+                // A bin of tens of thousands of items takes a while to sum: it mustn't compete with what the user is doing on the disk, as folder sizes don't.
                 #[cfg(not(any(test, feature = "test-support")))]
                 crate::windows::lower_io_priority();
                 run(&*fs, &worker, cache.as_deref(), save_every);
@@ -418,8 +413,7 @@ fn run(fs: &dyn Fs, bin: &Arc<Bin>, cache: Option<&Path>, save_every: Duration) 
 }
 
 /// Whether a first scan is worth waiting for until `deadline`: while it lists the folder there is
-/// nothing to go by yet, so until then; once it reads the records it doesn't know, as long as at
-/// its pace so far it would be done by then.
+/// nothing to go by yet, so until then; once it reads the records it doesn't know, as long as at its pace so far it would be done by then.
 fn worth_waiting(reading: Option<Reading>, now: Instant, deadline: Instant) -> bool {
     /// Reading for less than this says nothing of the pace yet.
     const MEASURE: Duration = Duration::from_millis(250);
@@ -502,8 +496,7 @@ impl Bin {
         }
     }
 
-    /// Waits for the watcher: the records it named, and whether to list the folder again.
-    /// `None` once stopped.
+    /// Waits for the watcher: the records it named, and whether to list the folder again. `None` once stopped.
     fn next_work(&self) -> Option<(Vec<String>, bool)> {
         let mut state = self.state.lock();
         while !state.stopped && !state.rescan && state.pending.is_empty() {
@@ -519,8 +512,7 @@ impl Bin {
     }
 
     /// Lists the folder, reads the records not known yet and forgets those gone. Returns how
-    /// many it read. A long one saves what it knows in `cache` on the way, every `save_every` at
-    /// most.
+    /// many it read. A long one saves what it knows in `cache` on the way, every `save_every` at most.
     fn scan(&self, fs: &dyn Fs, cache: Option<&Path>, save_every: Duration) -> usize {
         let scan = {
             let mut state = self.state.lock();
@@ -652,8 +644,7 @@ impl Bin {
         }
     }
 
-    /// Takes what an earlier start knew about this bin. Before the first scan, which keeps only
-    /// the records still listed the same.
+    /// Takes what an earlier start knew about this bin. Before the first scan, which keeps only the records still listed the same.
     fn load(&self, file: &Path) {
         let Ok(bytes) = std::fs::read(file) else {
             return;
@@ -709,8 +700,7 @@ fn cache_file(dir: &Path, bin: &Path) -> Option<PathBuf> {
 const CACHE_MAGIC: &[u8; 8] = b"ARKEBIN1";
 
 /// `CACHE_MAGIC`, the bin folder's path (u16 LE length, UTF-8), then per record: its name (u16 LE
-/// length, UTF-8), creation time and length (u64 LE each), and version, size and deletion time
-/// (i64, u64, i64 LE).
+/// length, UTF-8), creation time and length (u64 LE each), and version, size and deletion time (i64, u64, i64 LE).
 fn encode_cache(bin: &Path, records: &HashMap<String, Rec>) -> Vec<u8> {
     let mut out = CACHE_MAGIC.to_vec();
     let text = |out: &mut Vec<u8>, s: &str| -> bool {
@@ -1098,8 +1088,7 @@ mod tests {
         assert_eq!(cache_file(dir, Path::new(r"\\server\share\x")), None);
     }
 
-    /// A later start lists the bin and reads only what is new: the records it knew from the
-    /// cache have no content here, so reading them would have dropped them.
+    /// A later start lists the bin and reads only what is new: the records it knew from the cache have no content here, so reading them would have dropped them.
     #[test]
     fn a_later_start_reads_only_new_records() {
         let tmp_dir = tempfile::tempdir().unwrap();

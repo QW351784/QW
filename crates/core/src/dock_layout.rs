@@ -142,8 +142,7 @@ pub const MIN_GAP: f32 = 8.0;
 pub const MIDDLE_HEIGHT: f32 = 72.0;
 /// The left and the right island.
 pub const SIDE_HEIGHT: f32 = 48.0;
-/// Corner radius of every island (a capsule for the 48 px ones).
-/// The islands' corner radius in logical px when nothing else is chosen.
+/// Corner radius of every island (a capsule for the 48 px ones). The islands' corner radius in logical px when nothing else is chosen.
 pub const DEFAULT_RADIUS: f32 = 24.0;
 
 static RADIUS_BITS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x41C0_0000); // 24.0

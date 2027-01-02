@@ -1,7 +1,6 @@
 //! Writing to phones and other portable devices through the remote shell (#737): copies and
 //! moves in, out and on the device, against a fake device that behaves as one does. A moved
-//! original goes only once its copy is whole, and what a device doesn't allow or has no room for
-//! is refused before anything is written.
+//! original goes only once its copy is whole, and what a device doesn't allow or has no room for is refused before anything is written.
 
 use super::*;
 use crate::remote_shell::RemoteShell;
@@ -89,8 +88,7 @@ fn files_and_folders_are_copied_into_a_phone_whole() {
     assert_eq!(b.bytes(), Some(&b"photo"[..]));
 }
 
-/// The original goes to the Recycle Bin only once its copy on the phone is whole: a copy the
-/// phone ends short is removed, and the original stays.
+/// The original goes to the Recycle Bin only once its copy on the phone is whole: a copy the phone ends short is removed, and the original stays.
 #[test]
 fn a_move_into_a_phone_lets_the_original_go_only_once_its_copy_is_whole() {
     let (devices, local, shell, dir) = phone();
@@ -144,8 +142,7 @@ fn what_does_not_fit_on_a_phone_is_refused_before_anything_is_written() {
     assert!(devices.journal().is_empty(), "{:?}", devices.journal());
 }
 
-/// Which of copy in, delete, rename, new folder and move out a phone that allows `access`
-/// refuses at once, before anything is asked or written.
+/// Which of copy in, delete, rename, new folder and move out a phone that allows `access` refuses at once, before anything is asked or written.
 fn refused(access: Access) -> [bool; 5] {
     let (devices, _local, shell, dir) = phone();
     devices.set_access(PHONE, access);
@@ -258,8 +255,7 @@ fn a_move_off_a_phone_lets_the_original_go_only_once_its_copy_is_whole() {
 }
 
 /// Copies and moves between a phone's folders, and renames, new folders and deletes on it.
-/// `own`: the phone moves items itself; otherwise that goes by way of the PC, as every copy does.
-/// Returns the phone's journal.
+/// `own`: the phone moves items itself; otherwise that goes by way of the PC, as every copy does. Returns the phone's journal.
 fn change_on_phone(own: bool) -> Vec<String> {
     let (devices, _local, shell, _dir) = phone();
     devices.set_access(

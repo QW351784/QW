@@ -13,8 +13,7 @@ pub struct UrlIcon {
 }
 
 /// The icon the bytes of a `.url` file name. The file may be UTF-8 (with or without a byte order
-/// mark), UTF-16 (which Windows sometimes writes) or in the ANSI code page, which `legacy` decodes.
-/// `None` for no icon, or for data that isn't text.
+/// mark), UTF-16 (which Windows sometimes writes) or in the ANSI code page, which `legacy` decodes. `None` for no icon, or for data that isn't text.
 pub fn icon_of(bytes: &[u8], legacy: &dyn Fn(&[u8]) -> String) -> Option<UrlIcon> {
     let (text, _) = arke_formats::text::decode_text(bytes, legacy)?;
     icon_in(&text)

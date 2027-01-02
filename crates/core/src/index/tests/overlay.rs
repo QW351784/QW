@@ -114,8 +114,7 @@ fn overlay_adds_and_removes_after_the_build() {
 
 /// Folding the overlay into the index gives what a fresh walk would: new files and moved-in
 /// folders appear, deleted files and folders (and everything below) go, changed files get
-/// their new size, a case-only rename takes the new name. Records whose folder isn't indexed
-/// stay in the overlay.
+/// their new size, a case-only rename takes the new name. Records whose folder isn't indexed stay in the overlay.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn merging_the_overlay_matches_a_fresh_walk() {
@@ -140,8 +139,7 @@ fn merging_the_overlay_matches_a_fresh_walk() {
     };
     let base = walk(&fs);
     let mut overlay = Overlay::default();
-    // As the index service records a change: an item found under another spelling (the
-    // case changed) leaves the old one and goes in under its own.
+    // As the index service records a change: an item found under another spelling (the case changed) leaves the old one and goes in under its own.
     let mut record = |path: &str, fs: &FakeFs| {
         let mut path = PathBuf::from(path);
         if let Some(listed) = fs.listed_name(&path) {

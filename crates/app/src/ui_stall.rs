@@ -1,14 +1,12 @@
 //! The stall log: a line in Arke's log whenever the UI thread is busy for more than half a second
 //! at once, saying with what (a window message, a key press, a foreground task by where it was
-//! spawned) and for how long. Arke promises a UI that never freezes; a report's log then shows
-//! where it did.
+//! spawned) and for how long. Arke promises a UI that never freezes; a report's log then shows where it did.
 //!
 //! The UI thread marks what it is doing as it goes, in GPUI's message loop (on Windows,
 //! `third_party/gpui-pre-windows/src/ui_activity.rs`): a few atomic stores and a read of the
 //! tick count per message, nothing more. A background thread reads the mark ([`crate::platform::sys::ui_activity`]) four times a
 //! second, and forty times a second once one piece of work has gone on for a quarter of a
-//! second, so the end of a long one is timed to within [`FAST_POLL`]. [`StallWatch`] turns what
-//! it reads into lines:
+//! second, so the end of a long one is timed to within [`FAST_POLL`]. [`StallWatch`] turns what it reads into lines:
 //!
 //! - Work that kept the thread more than [`STALL_MS`] is logged as it ends, with its length.
 //! - Work still going after [`STILL_BUSY_MS`] is logged then too, once, in case it never ends.
@@ -17,8 +15,7 @@
 //!   window ends.
 //!
 //! Only the name of the work is logged, no stack. A stretch the watcher may have slept through
-//! (the system was suspended, or the watcher itself starved) is left out: its length can't be
-//! told from a sleep.
+//! (the system was suspended, or the watcher itself starved) is left out: its length can't be told from a sleep.
 
 use std::fmt;
 use std::panic::Location;
@@ -35,8 +32,7 @@ const SLOW_POLL: Duration = Duration::from_millis(250);
 /// How often the mark is read while one piece of work has gone on for [`FAST_AFTER_MS`].
 const FAST_POLL: Duration = Duration::from_millis(25);
 /// From this age (ms) a piece of work could still pass [`STALL_MS`] before the next slow read,
-/// so its end is watched closely. Younger work seen ending at the next slow read was shorter
-/// than [`STALL_MS`] whatever else ran meanwhile.
+/// so its end is watched closely. Younger work seen ending at the next slow read was shorter than [`STALL_MS`] whatever else ran meanwhile.
 const FAST_AFTER_MS: u64 = STALL_MS - SLOW_POLL.as_millis() as u64;
 /// Two reads further apart than this (ms) mean the watcher slept (system suspend, starved).
 const MAX_GAP_MS: u64 = 2_000;
@@ -51,8 +47,7 @@ const MAX_GAP_MS: u64 = 2_000;
     )
 )]
 pub(crate) enum UiWork {
-    /// A system event, by name (on Windows a window message such as `WM_LBUTTONUP`, or OLE
-    /// calling a drop target).
+    /// A system event, by name (on Windows a window message such as `WM_LBUTTONUP`, or OLE calling a drop target).
     Event(&'static str),
     /// A system event without a name here, by number.
     EventNumber(u32),
@@ -70,8 +65,7 @@ impl fmt::Display for UiWork {
     }
 }
 
-/// The UI thread's mark as read at one moment, in milliseconds of one clock (on Windows the
-/// system's tick count).
+/// The UI thread's mark as read at one moment, in milliseconds of one clock (on Windows the system's tick count).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct UiSample {
     /// When this was read.
@@ -105,8 +99,7 @@ struct Repeats {
     longest: u64,
 }
 
-/// Turns reads of the UI thread's mark into log lines (see the module's description). Pure: the
-/// times come in with the samples.
+/// Turns reads of the UI thread's mark into log lines (see the module's description). Pure: the times come in with the samples.
 #[derive(Debug, Default)]
 pub(crate) struct StallWatch {
     current: Option<Stretch>,
@@ -169,8 +162,7 @@ impl StallWatch {
         if could_stall { FAST_POLL } else { SLOW_POLL }
     }
 
-    /// A piece of work ended at `end`: logged if it was a stall, or counted if the same work
-    /// stalled less than [`REPEAT_WINDOW_MS`] before.
+    /// A piece of work ended at `end`: logged if it was a stall, or counted if the same work stalled less than [`REPEAT_WINDOW_MS`] before.
     fn finish(&mut self, ended: Stretch, end: u64, lines: &mut Vec<String>) {
         let length = end - ended.since;
         if ended.doubtful || (length <= STALL_MS && !ended.still_logged) {
@@ -216,8 +208,7 @@ impl StallWatch {
 }
 
 /// Starts the thread that logs stalls of the UI thread. Call on the UI thread before the app
-/// runs: the mark can't be changing then, so no read means a platform that keeps no mark, and no
-/// thread is started.
+/// runs: the mark can't be changing then, so no read means a platform that keeps no mark, and no thread is started.
 pub(crate) fn start() {
     if crate::platform::sys::ui_activity().is_none() {
         return;
@@ -261,8 +252,7 @@ mod tests {
         }
     }
 
-    /// The UI thread's mark at `t` for a timeline of pieces of work `(start, length, work)`, in
-    /// order and apart, the thread idle in between.
+    /// The UI thread's mark at `t` for a timeline of pieces of work `(start, length, work)`, in order and apart, the thread idle in between.
     fn mark_at(timeline: &[(u64, u64, UiWork)], t: u64) -> UiSample {
         let mut idle_since = 0;
         for &(start, length, work) in timeline {
@@ -332,8 +322,7 @@ mod tests {
             busy(1_010, 1_000, PAINT),
             busy(1_300, 1_000, PAINT),
             busy(1_600, 1_000, PAINT),
-            // A message dispatched inside the frame, or right after it: the frame is over for
-            // the stall log from then on.
+            // A message dispatched inside the frame, or right after it: the frame is over for the stall log from then on.
             busy(1_625, 1_620, CLICK),
             idle(1_650, 1_640),
         ];
@@ -360,8 +349,7 @@ mod tests {
                 "UI thread busy again 2 times within 10 s, longest 900 ms: WM_PAINT (frame)",
             ]
         );
-        // The paint window ends 10 s after the first stall ended, at 1,700 ms; the click's,
-        // with no repeat, ends without a line.
+        // The paint window ends 10 s after the first stall ended, at 1,700 ms; the click's, with no repeat, ends without a line.
         assert!((11_700..11_950).contains(&logged[2].0), "{logged:?}");
     }
 
@@ -374,8 +362,7 @@ mod tests {
             (11_200, 800, PAINT),
         ];
         let logged = run(&mut watch, &timeline, 0, 15_000);
-        // The window (until 11,700 ms) closes while the third stall goes on, which then ends
-        // after it.
+        // The window (until 11,700 ms) closes while the third stall goes on, which then ends after it.
         assert_eq!(
             texts(&logged),
             [

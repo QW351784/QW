@@ -1,8 +1,7 @@
 //! [`RoutingFs`]: the app's `Fs`. Remote URLs go to [`Remotes`], places inside archives to an
 //! [`ArchiveFs`], everything on the disk to the local file system, and what only looks like one of
 //! the first two nowhere. Remote folders are not watched (no change notifications over
-//! SFTP/WebDAV); Arke relists them after its own changes and on F5. A folder in an archive is
-//! listed again when the archive file changes.
+//! SFTP/WebDAV); Arke relists them after its own changes and on F5. A folder in an archive is listed again when the archive file changes.
 
 use std::io;
 use std::path::Path;
@@ -27,8 +26,7 @@ pub struct RoutingFs {
 }
 
 impl RoutingFs {
-    /// Routes remote URLs to `remotes` and paths on the disk to `local`. Archives aren't shown as
-    /// folders without [`Self::with_archives`].
+    /// Routes remote URLs to `remotes` and paths on the disk to `local`. Archives aren't shown as folders without [`Self::with_archives`].
     pub fn new(local: Arc<dyn Fs>, remotes: Arc<Remotes>) -> Self {
         Self {
             local,
@@ -45,8 +43,7 @@ impl RoutingFs {
     }
 
     /// Watches the archive file `place` is in, by the folder it lies in on the disk: `changed` is
-    /// called for each change of the file itself, replaced and deleted ones included, and when
-    /// changes there were lost. Other files in that folder say nothing.
+    /// called for each change of the file itself, replaced and deleted ones included, and when changes there were lost. Other files in that folder say nothing.
     fn watch_archive(
         &self,
         place: &ArchivePath,
@@ -79,8 +76,7 @@ fn unsupported() -> io::Error {
     )
 }
 
-/// The error for a path that is written like a URL or a place in an archive but isn't one
-/// ([`Site::Unknown`]): nothing is there, and the disk isn't asked.
+/// The error for a path that is written like a URL or a place in an archive but isn't one ([`Site::Unknown`]): nothing is there, and the disk isn't asked.
 fn nowhere() -> io::Error {
     io::ErrorKind::NotFound.into()
 }
@@ -115,8 +111,7 @@ impl Fs for RoutingFs {
         }
     }
 
-    /// Remote listings and archives carry the names as they are; only local items can be found
-    /// under another spelling (#310).
+    /// Remote listings and archives carry the names as they are; only local items can be found under another spelling (#310).
     fn listed_name(&self, path: &Path) -> Option<String> {
         if off_disk(path) {
             return None;
@@ -125,8 +120,7 @@ impl Fs for RoutingFs {
     }
 
     /// A server may tell `Docs` from `docs`, so names there match as written. An archive can hold
-    /// both, but on Windows nothing is put into one beside an item it couldn't be taken out with
-    /// ([`arke_core::archive::change_zip`]).
+    /// both, but on Windows nothing is put into one beside an item it couldn't be taken out with ([`arke_core::archive::change_zip`]).
     fn folds_case(&self, folder: &Path) -> bool {
         match site_of(folder) {
             Site::Disk => self.local.folds_case(folder),
@@ -135,8 +129,7 @@ impl Fs for RoutingFs {
         }
     }
 
-    /// A server and an archive only have their listing; a local folder is walked by the local file
-    /// system's own (much cheaper) walk, as it was before the router.
+    /// A server and an archive only have their listing; a local folder is walked by the local file system's own (much cheaper) walk, as it was before the router.
     fn scan_sizes(&self, dir: &Path, each: &mut dyn FnMut(SizeItem)) -> io::Result<()> {
         if off_disk(dir) {
             return scan_sizes_by_listing(self, dir, each);
@@ -255,8 +248,7 @@ mod tests {
         RoutingFs::new(local, remotes)
     }
 
-    /// A local file system with a size walk of its own: it lists nothing through `read_dir`, so
-    /// only its own `scan_sizes` can say there is a file.
+    /// A local file system with a size walk of its own: it lists nothing through `read_dir`, so only its own `scan_sizes` can say there is a file.
     struct OwnWalk;
 
     impl Fs for OwnWalk {
@@ -370,8 +362,7 @@ mod tests {
         assert_eq!(error.to_string(), arke_core::archive_fs::not_available());
     }
 
-    /// A folder in an archive is listed again when the archive file changes on the disk, and only
-    /// then.
+    /// A folder in an archive is listed again when the archive file changes on the disk, and only then.
     #[test]
     fn a_change_of_the_archive_file_lists_the_folder_again() {
         use std::sync::atomic::{AtomicUsize, Ordering};
@@ -402,8 +393,7 @@ mod tests {
         assert_eq!(disk.watcher_count(folder), 0);
     }
 
-    /// The folder size walk of a local folder is the local file system's own, not the trait's
-    /// default that builds an `Entry` for every file.
+    /// The folder size walk of a local folder is the local file system's own, not the trait's default that builds an `Entry` for every file.
     #[test]
     fn size_walks_of_local_folders_use_the_local_walk() {
         let fs = routing(Arc::new(OwnWalk));

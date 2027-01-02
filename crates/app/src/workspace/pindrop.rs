@@ -33,8 +33,7 @@ use crate::theme;
 pub(crate) const TILES: u32 = 0;
 pub(crate) const LIST: u32 = 1;
 
-/// How far the cursor may move from where an insertion point was reported and still drop there:
-/// the gaps between tiles and rows are narrower.
+/// How far the cursor may move from where an insertion point was reported and still drop there: the gaps between tiles and rows are narrower.
 const REACH: f32 = 6.;
 
 /// Where the dragged folders would go in, as last reported. One drag at a time, app-wide.
@@ -51,20 +50,17 @@ struct PinDrop {
 }
 
 /// The background check of a drag from Explorer: which of `paths` are folders. `folders` is
-/// `None` until the answer arrives. It belongs to the drag it was started for: [`clear`] drops it.
-/// The drop policy reads it ([`external_folders`]).
+/// `None` until the answer arrives. It belongs to the drag it was started for: [`clear`] drops it. The drop policy reads it ([`external_folders`]).
 struct ExternalCheck {
     paths: Vec<PathBuf>,
     folders: Option<Vec<PathBuf>>,
 }
 
-/// How many of the paths dragged in from Explorer the hover check looks at. A longer drag isn't
-/// checked and keeps showing the insertion marks.
+/// How many of the paths dragged in from Explorer the hover check looks at. A longer drag isn't checked and keeps showing the insertion marks.
 const CHECK_CAP: usize = 64;
 
 /// Where dragged folders would be added to the sidebar and the insertion mark shown for it, as of
-/// this frame. Only this module sets it, once a frame ([`PinTarget::update`]); the sidebar reads
-/// it to draw the marks.
+/// this frame. Only this module sets it, once a frame ([`PinTarget::update`]); the sidebar reads it to draw the marks.
 #[derive(Default)]
 pub(super) struct PinTarget {
     slot: Option<PinSlot>,
@@ -72,8 +68,7 @@ pub(super) struct PinTarget {
 }
 
 impl PinTarget {
-    /// Takes where the drag is this frame: a tab's as reported here, or a file drag's as the
-    /// drop policy answered for the place under the pointer.
+    /// Takes where the drag is this frame: a tab's as reported here, or a file drag's as the drop policy answered for the place under the pointer.
     pub(super) fn update(&mut self, window: &Window, cx: &App) {
         let (slot, mark) = fresh(window, cx)
             .or_else(|| file_insert(window, cx))
@@ -129,8 +124,7 @@ pub(super) const fn slot_at(area: PinArea, ix: usize, at: Insert) -> PinSlot {
     }
 }
 
-/// Where a file drag over the favorites would add its folders, and its mark, as the drop policy
-/// answered for the place under the pointer.
+/// Where a file drag over the favorites would add its folders, and its mark, as the drop policy answered for the place under the pointer.
 fn file_insert(window: &Window, cx: &App) -> Option<(PinSlot, Option<Mark>)> {
     let place = crate::explorer::hovered_at(window.mouse_position(), cx)?;
     let Highlight::Insert(at) = place.decision.highlight else {
@@ -158,8 +152,7 @@ fn file_insert(window: &Window, cx: &App) -> Option<(PinSlot, Option<Mark>)> {
     Some((slot_at(area, ix, at), mark))
 }
 
-/// The insertion point over an item at `start` (`len` long, along the area's axis) for a tab at
-/// `pos`: before it (`ix`) or after it, by halves.
+/// The insertion point over an item at `start` (`len` long, along the area's axis) for a tab at `pos`: before it (`ix`) or after it, by halves.
 fn zone(start: f32, len: f32, pos: f32, ix: usize) -> Option<usize> {
     if len <= 0. {
         return None;
@@ -189,8 +182,7 @@ fn fresh(window: &Window, cx: &App) -> Option<(PinSlot, Option<Mark>)> {
     state.slot.filter(|_| near).map(|slot| (slot, state.mark))
 }
 
-/// Where a tab or a favorite let go at the cursor would go in, if it is near where that was last
-/// reported.
+/// Where a tab or a favorite let go at the cursor would go in, if it is near where that was last reported.
 pub(crate) fn current(window: &Window, cx: &App) -> Option<PinSlot> {
     fresh(window, cx).map(|(slot, _)| slot)
 }
@@ -206,20 +198,17 @@ pub(super) fn over_tiles(cx: &App) -> bool {
     cx.try_global::<PinDrop>().is_some_and(|s| s.over_tiles)
 }
 
-/// The dragged tab's card line over the favorites (the tiles or the list): the drop policy's line
-/// for adding it.
+/// The dragged tab's card line over the favorites (the tiles or the list): the drop policy's line for adding it.
 pub(crate) fn action_label() -> SharedString {
     let key = crate::explorer::drop_policy::Label::AddFavorite.key();
     t!(key).into_owned().into()
 }
 
-/// Whether a drag carries something the favorites can add: folders (as the drop policy says), a
-/// tab showing one, a favorite.
+/// Whether a drag carries something the favorites can add: folders (as the drop policy says), a tab showing one, a favorite.
 pub(super) trait PinDrag: 'static {
     fn adds(&self, ws: &Workspace, cx: &App) -> bool;
 
-    /// The paths whose kinds [`Self::edges`] waits to learn, if any: checked in the background,
-    /// once per drag ([`Workspace::check_hover`]).
+    /// The paths whose kinds [`Self::edges`] waits to learn, if any: checked in the background, once per drag ([`Workspace::check_hover`]).
     fn to_check(&self) -> Option<&[PathBuf]> {
         None
     }
@@ -241,8 +230,7 @@ impl PinDrag for DraggedFiles {
     }
 }
 
-/// A favorite moved within the sidebar (a tile taken out of the grid, or a list entry): over the
-/// list it goes in above or below the row, like a tab.
+/// A favorite moved within the sidebar (a tile taken out of the grid, or a list entry): over the list it goes in above or below the row, like a tab.
 impl PinDrag for super::sidebar::DraggedPin {
     fn adds(&self, _: &Workspace, _: &App) -> bool {
         true
@@ -341,8 +329,7 @@ impl Workspace {
         view.read(cx).display_path().map(Path::to_path_buf)
     }
 
-    /// A drag moved over the favorites: starts the check of what it carries, unless it is under
-    /// way or done for this drag ([`check_folders`]).
+    /// A drag moved over the favorites: starts the check of what it carries, unless it is under way or done for this drag ([`check_folders`]).
     fn check_hover<T: PinDrag>(&self, e: &DragMoveEvent<T>, cx: &mut Context<Self>) {
         let Some(paths) = e.drag(cx).to_check().map(<[PathBuf]>::to_vec) else {
             return;
@@ -381,8 +368,7 @@ impl Workspace {
         }
     }
 
-    /// A tab moved over something that inserts at `slot` as a whole (the "Pinned" heading, the
-    /// "Add to favorites" slot).
+    /// A tab moved over something that inserts at `slot` as a whole (the "Pinned" heading, the "Add to favorites" slot).
     pub(super) fn pin_hover_at<T: PinDrag>(
         &mut self,
         slot: PinSlot,
@@ -398,8 +384,7 @@ impl Workspace {
         }
     }
 
-    /// A drag moved over the tile grid or away from it: the grid shows the "Add to favorites" slot
-    /// while something that can be added is over it.
+    /// A drag moved over the tile grid or away from it: the grid shows the "Add to favorites" slot while something that can be added is over it.
     pub(super) fn tiles_hover<T: PinDrag>(&mut self, e: &DragMoveEvent<T>, cx: &mut Context<Self>) {
         let inside = e.bounds.contains(&e.event.position);
         if inside {
@@ -475,8 +460,7 @@ pub(super) fn insertion_mark(vertical: bool, before: bool) -> AnyElement {
         .into_any_element()
 }
 
-/// The drop handler for a tab, added where [`current`] says. (Files are the drop policy's:
-/// their places are `DropPlace`s.)
+/// The drop handler for a tab, added where [`current`] says. (Files are the drop policy's: their places are `DropPlace`s.)
 pub(super) trait PinDrops: Sized {
     /// A tab let go here is pinned, in window `ws`.
     fn with_pin_drops(self, ws: &gpui::WeakEntity<Workspace>) -> Self;

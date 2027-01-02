@@ -1,10 +1,8 @@
-//! The XDG base directories other programs' data is read from: where shared-mime-info,
-//! applications and icon themes put their files, most important first.
+//! The XDG base directories other programs' data is read from: where shared-mime-info, applications and icon themes put their files, most important first.
 
 use std::path::PathBuf;
 
-/// `$XDG_DATA_HOME` (`~/.local/share`), then each of `$XDG_DATA_DIRS` (`/usr/local/share`,
-/// `/usr/share`).
+/// `$XDG_DATA_HOME` (`~/.local/share`), then each of `$XDG_DATA_DIRS` (`/usr/local/share`, `/usr/share`).
 pub fn data_dirs() -> Vec<PathBuf> {
     dirs(
         "XDG_DATA_HOME",
@@ -29,8 +27,7 @@ pub fn config_dirs() -> Vec<PathBuf> {
     dirs("XDG_CONFIG_HOME", ".config", "XDG_CONFIG_DIRS", "/etc/xdg")
 }
 
-/// The desktops the session is, lowercase, from `$XDG_CURRENT_DESKTOP` (`ubuntu:GNOME` gives
-/// `ubuntu`, `gnome`).
+/// The desktops the session is, lowercase, from `$XDG_CURRENT_DESKTOP` (`ubuntu:GNOME` gives `ubuntu`, `gnome`).
 pub fn current_desktops() -> Vec<String> {
     std::env::var("XDG_CURRENT_DESKTOP")
         .unwrap_or_default()

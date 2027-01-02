@@ -108,8 +108,7 @@ pub fn hex(bytes: &[u8]) -> String {
     out
 }
 
-/// The bytes [`hex`] wrote (either case is read), or `None` for an odd length or anything that
-/// is not a hex digit.
+/// The bytes [`hex`] wrote (either case is read), or `None` for an odd length or anything that is not a hex digit.
 pub fn from_hex(text: &str) -> Option<Vec<u8>> {
     fn digit(c: u8) -> Option<u8> {
         char::from(c)
@@ -200,13 +199,11 @@ impl SystemNames {
     }
 }
 
-/// The language Windows shows its names in, as one of Arke's locales; `None` when it is none of
-/// them (Arke then keeps its own names for the built-in table).
+/// The language Windows shows its names in, as one of Arke's locales; `None` when it is none of them (Arke then keeps its own names for the built-in table).
 static WINDOWS_LANGUAGE: Mutex<Option<String>> = Mutex::new(None);
 
 /// Tells the type names which language Windows' own names are in. Windows' names replace the
-/// built-in ones only when Arke's UI language is the same, so a Traditional Chinese UI on an
-/// English Windows keeps reading Chinese.
+/// built-in ones only when Arke's UI language is the same, so a Traditional Chinese UI on an English Windows keeps reading Chinese.
 pub fn set_windows_language(language: Option<&str>) {
     *WINDOWS_LANGUAGE.lock() = language.map(str::to_owned);
     let mut state = SYSTEM_NAMES.lock();
@@ -228,8 +225,7 @@ fn windows_names_apply() -> bool {
 static SYSTEM_NAMES: LazyLock<Mutex<SystemNames>> = LazyLock::new(Mutex::default);
 /// Requests to the lookup thread; unset until [`start_type_names`].
 static ASK: OnceLock<flume::Sender<String>> = OnceLock::new();
-/// Bumped whenever a name arrives or the language changes; texts cached under an older one are
-/// stale.
+/// Bumped whenever a name arrives or the language changes; texts cached under an older one are stale.
 static NAMES_VERSION: AtomicU32 = AtomicU32::new(0);
 
 /// Version of the known system type names (see [`type_label`]).
@@ -271,8 +267,7 @@ pub fn set_type_name(ext: &str, raw: Option<&str>) {
 }
 
 /// `raw` as a type name, unless it is no name: Windows answers with the registered ProgID
-/// ("Word.Document.12", no spaces and a dot) when the program is not installed, or with the
-/// extension itself.
+/// ("Word.Document.12", no spaces and a dot) when the program is not installed, or with the extension itself.
 pub fn friendly_type_name(ext: &str, raw: &str) -> Option<String> {
     let raw = raw.trim();
     let progid_like = !raw.contains(char::is_whitespace) && raw.contains('.');
@@ -281,8 +276,7 @@ pub fn friendly_type_name(ext: &str, raw: &str) -> Option<String> {
 }
 
 /// Starts the thread that asks `source` for the type name of each extension [`type_label`] needs
-/// (Windows' friendly name; it never touches a file), so the UI thread never waits for it.
-/// `changed` runs after names arrived.
+/// (Windows' friendly name; it never touches a file), so the UI thread never waits for it. `changed` runs after names arrived.
 pub fn start_type_names(
     source: impl Fn(&str) -> Option<String> + Send + 'static,
     changed: impl Fn() + Send + 'static,
@@ -312,8 +306,7 @@ pub fn start_type_names(
     }
 }
 
-/// Every extension [`known_type`] has a name for (a test keeps the two in step); these are looked
-/// up in the background at startup.
+/// Every extension [`known_type`] has a name for (a test keeps the two in step); these are looked up in the background at startup.
 const KNOWN_EXTENSIONS: &[&str] = &[
     "txt", "log", "md", "exe", "msi", "dll", "lnk", "url", "bat", "cmd", "ps1", "zip", "7z", "rar",
     "jpg", "jpeg", "png", "gif", "webp", "svg", "ico", "mp3", "wav", "flac", "mp4", "mkv", "mov",
@@ -375,8 +368,7 @@ mod tests {
         Entry::new(name, EntryKind::File, 1, None, 0)
     }
 
-    /// Switching language moves the version at once (views re-sort by the new texts), not only
-    /// when a text is next asked for.
+    /// Switching language moves the version at once (views re-sort by the new texts), not only when a text is next asked for.
     #[test]
     fn language_switch_moves_the_names_version() {
         rust_i18n::set_locale("en");
@@ -444,8 +436,7 @@ mod tests {
         assert!(!names_apply("en", None));
     }
 
-    /// Asking for the built-in table happens once per language, only when Windows' names apply,
-    /// and a language change starts over (the cache is per UI language).
+    /// Asking for the built-in table happens once per language, only when Windows' names apply, and a language change starts over (the cache is per UI language).
     #[test]
     fn known_extensions_are_asked_once_per_language() {
         let (tx, rx) = flume::unbounded::<String>();
@@ -477,8 +468,7 @@ mod tests {
         assert_eq!(unique.len(), KNOWN_EXTENSIONS.len());
     }
 
-    /// The lookup runs on its own thread, once per extension; the label shows the built-in name
-    /// until the answer arrives.
+    /// The lookup runs on its own thread, once per extension; the label shows the built-in name until the answer arrives.
     #[test]
     fn names_are_looked_up_off_the_calling_thread() {
         rust_i18n::set_locale("en");

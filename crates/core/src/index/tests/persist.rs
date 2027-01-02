@@ -3,8 +3,7 @@
 use super::*;
 use crate::index::persist::{Layout, MAGIC, validate_big, worth_reading_ahead};
 
-/// Mapping the saved file: same results as reading it into memory, no heap use; a corrupt file
-/// fails to open.
+/// Mapping the saved file: same results as reading it into memory, no heap use; a corrupt file fails to open.
 #[test]
 fn opens_the_saved_file_without_copying_it() {
     let tmp_dir = tempfile::tempdir().unwrap();
@@ -37,8 +36,7 @@ fn opens_the_saved_file_without_copying_it() {
     assert!(Index::open(&path).is_err(), "truncated");
 }
 
-/// The file format version changed (8: cloud placeholders marked): a file of the previous one
-/// is refused, so the service rebuilds it.
+/// The file format version changed (8: cloud placeholders marked): a file of the previous one is refused, so the service rebuilds it.
 #[test]
 fn files_of_the_previous_format_are_refused() {
     let mut bytes = Vec::new();
@@ -62,8 +60,7 @@ fn files_of_the_previous_format_are_refused() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Black-tech #6: choosing between the two saved files reads only their headers; the columns
-/// are validated when the chosen one is opened.
+/// Black-tech #6: choosing between the two saved files reads only their headers; the columns are validated when the chosen one is opened.
 #[test]
 fn the_header_is_read_without_the_columns() {
     let dir = std::env::temp_dir().join(format!("arke-index-header-{}", std::process::id()));

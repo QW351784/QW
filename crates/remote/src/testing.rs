@@ -284,8 +284,7 @@ impl russh_sftp::server::Handler for Sftp {
     }
 }
 
-/// Serves `root` over SFTP on 127.0.0.1 from its own runtime thread; returns the port. The
-/// host key comes from `seed`.
+/// Serves `root` over SFTP on 127.0.0.1 from its own runtime thread; returns the port. The host key comes from `seed`.
 pub fn serve_sftp(root: PathBuf, seed: u8) -> u16 {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {

@@ -273,8 +273,7 @@ pub struct DesktopModel {
     user: BTreeMap<String, DesktopFile>,
     public: BTreeMap<String, DesktopFile>,
     virt: VirtualState,
-    /// Which folders have been listed successfully at least once. A folder that never was holds nothing because nothing is known,
-    /// not because it is empty.
+    /// Which folders have been listed successfully at least once. A folder that never was holds nothing because nothing is known, not because it is empty.
     listed: (bool, bool),
 }
 
@@ -445,8 +444,7 @@ impl DesktopModel {
         self.changed_by(|m| m.vis = vis)
     }
 
-    /// The names the model knows in a folder (for the watcher to re-check against the disk).
-    /// The names known in a folder, for a watcher to re-check.
+    /// The names the model knows in a folder (for the watcher to re-check against the disk). The names known in a folder, for a watcher to re-check.
     pub fn known_names(&self, origin: FolderOrigin) -> Vec<String> {
         match origin {
             FolderOrigin::User => self.user.values().map(|f| f.name.clone()).collect(),
@@ -455,8 +453,7 @@ impl DesktopModel {
     }
 }
 
-/// What differs between two snapshots, renames paired up as described at the top of this file. Sorted: renames, removals, additions,
-/// changes, each by id.
+/// What differs between two snapshots, renames paired up as described at the top of this file. Sorted: renames, removals, additions, changes, each by id.
 pub fn diff(before: &[DesktopItem], after: &[DesktopItem]) -> Vec<ItemChange> {
     let b: BTreeMap<&ItemId, &DesktopItem> = before.iter().map(|i| (&i.id, i)).collect();
     let a: BTreeMap<&ItemId, &DesktopItem> = after.iter().map(|i| (&i.id, i)).collect();

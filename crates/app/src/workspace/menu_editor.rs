@@ -49,8 +49,7 @@ const PAGE_CONTEXT: &str = "MenuEditor";
 actions!(
     menu_editor,
     [
-        /// Delete on a row of the menu: into the box of hidden entries; on a row of the box: back
-        /// into the menu.
+        /// Delete on a row of the menu: into the box of hidden entries; on a row of the box: back into the menu.
         HideOrShow,
         /// Ctrl+Z on the page: the last change taken back.
         UndoMenuChange
@@ -77,11 +76,9 @@ pub(in crate::workspace) struct Editor {
     over_box: bool,
     /// The menu settings before each change, for Ctrl+Z.
     undo: Vec<Snapshot>,
-    /// Each row's keyboard focus, by what it moves ([`owner_key`]), so the keyboard stays on a
-    /// row that moves.
+    /// Each row's keyboard focus, by what it moves ([`owner_key`]), so the keyboard stays on a row that moves.
     focus: RefCell<HashMap<String, FocusHandle>>,
-    /// The ones a row drawn this time has: several rows may move as one ("Open" and "Open as
-    /// folder"), and the keyboard can only be on one of them.
+    /// The ones a row drawn this time has: several rows may move as one ("Open" and "Open as folder"), and the keyboard can only be on one of them.
     taken: RefCell<HashSet<String>>,
     /// What screen readers were told of the last change.
     said: Option<String>,
@@ -143,8 +140,7 @@ impl DraggedRow {
         matches!(&self.owner, MenuOwner::Entry(key) if CORE.contains(key))
     }
 
-    /// Whether it goes back to where it was, wherever it is let go: a hidden item of another
-    /// program, which is where Windows has it.
+    /// Whether it goes back to where it was, wherever it is let go: a hidden item of another program, which is where Windows has it.
     fn goes_home(&self) -> bool {
         self.hidden && matches!(self.owner, MenuOwner::Item(_))
     }
@@ -208,8 +204,7 @@ fn row_h() -> gpui::Pixels {
     theme::h_ctl_sm() + theme::s_4()
 }
 
-/// The menu settings as one change makes them: the whole layout, the hidden entries and the
-/// pinned commands.
+/// The menu settings as one change makes them: the whole layout, the hidden entries and the pinned commands.
 struct Change {
     kind: MenuKind,
     layout: Vec<Token>,
@@ -247,8 +242,7 @@ impl Change {
         });
     }
 
-    /// The line at `line` of the layout, as the menu `shown` has it, put right below the rows of
-    /// `above`: where it is now.
+    /// The line at `line` of the layout, as the menu `shown` has it, put right below the rows of `above`: where it is now.
     fn move_line(&mut self, shown: &[Shown], line: usize, above: &MenuOwner) -> Option<usize> {
         self.drop_line(shown, line);
         let at = self.index(above)? + 1;
@@ -331,8 +325,7 @@ fn rows_of(shown: &[Shown]) -> Vec<&Shown> {
 }
 
 /// Whether row `at` of `rows` goes with the one above it: rows of one entry ("Open" and "Open as
-/// folder") move as one, with the line between them if they have one (a drive's own rows below
-/// "Add to favorites"), which is none of the layout's.
+/// folder") move as one, with the line between them if they have one (a drive's own rows below "Add to favorites"), which is none of the layout's.
 fn goes_along(rows: &[&Shown], at: usize) -> bool {
     let owner = |ix: usize| rows.get(ix).and_then(|row| owner_of(row));
     let theirs = |ix: usize| matches!(rows.get(ix), Some(Shown::Line(None)));
@@ -347,8 +340,7 @@ fn goes_along(rows: &[&Shown], at: usize) -> bool {
     theirs(at) || (owner(at).is_some() && above.and_then(owner) == owner(at))
 }
 
-/// Where a row let go before row `at` of `rows` lands, and the line is drawn: between two rows of
-/// one entry there is no place, so below the last of them.
+/// Where a row let go before row `at` of `rows` lands, and the line is drawn: between two rows of one entry there is no place, so below the last of them.
 fn landing(rows: &[&Shown], at: usize) -> usize {
     (at..rows.len())
         .find(|&ix| !goes_along(rows, ix))
@@ -388,15 +380,13 @@ fn drop_row(s: &mut Settings, kind: MenuKind, dragged: &DraggedRow, at: usize) {
     change.save(s);
 }
 
-/// Whether a line between `above` and `below` is seen: they are rows, not lines, and not both other
-/// programs' items, whose order and lines are theirs.
+/// Whether a line between `above` and `below` is seen: they are rows, not lines, and not both other programs' items, whose order and lines are theirs.
 fn line_fits(above: &MenuOwner, below: &MenuOwner) -> bool {
     let line = |owner: &MenuOwner| matches!(owner, MenuOwner::Line(_));
     !line(above) && !line(below) && !matches!(above, MenuOwner::Item(_))
 }
 
-/// `dragged`, one of the buttons, let go before button `at` of the icon row in the menu of `kind`:
-/// a button there, in that place.
+/// `dragged`, one of the buttons, let go before button `at` of the icon row in the menu of `kind`: a button there, in that place.
 fn drop_button(s: &mut Settings, kind: MenuKind, dragged: &DraggedRow, at: usize) {
     let MenuOwner::Entry(key) = &dragged.owner else {
         return;
@@ -620,8 +610,7 @@ fn undo(weak: &WeakEntity<SettingsPanel>, cx: &mut App) {
     });
 }
 
-/// Notes that the row dragged now would land at `target`, and draws the line there; `None` while it
-/// isn't over the menu.
+/// Notes that the row dragged now would land at `target`, and draws the line there; `None` while it isn't over the menu.
 fn aim(weak: &WeakEntity<SettingsPanel>, target: Option<Target>, cx: &mut App) {
     let _ = weak.update(cx, |panel, cx| {
         if let Some(editor) = panel.menu_editor.as_mut()
@@ -645,8 +634,7 @@ fn over_box(weak: &WeakEntity<SettingsPanel>, over: bool, cx: &mut App) {
     });
 }
 
-/// The page: the way back and its title, the one line of help, which menu, the menu with the box
-/// beside it, and the buttons.
+/// The page: the way back and its title, the one line of help, which menu, the menu with the box beside it, and the buttons.
 pub(super) fn draw(
     editor: &Editor,
     s: &Settings,
@@ -807,8 +795,7 @@ fn menu_panel(
         .debug_selector(|| "menu-editor-menu".to_owned())
         .a11y(gpui::Role::List, t!("menuorder.title"))
         .flex_none()
-        // Wider where the icon row's labels need it, as the menu is; with the place after the last
-        // button (`icon_row`).
+        // Wider where the icon row's labels need it, as the menu is; with the place after the last button (`icon_row`).
         .min_w(menu_w())
         .max_w(widest_menu() + theme::s_8() + theme::s_2())
         .py(theme::s_4())
@@ -897,8 +884,7 @@ fn mark(glyph: Option<Icon>, image: Option<Arc<RenderImage>>) -> AnyElement {
 
 /// The row's keyboard: a Tab stop of its own, moved by Shift+Alt with the arrows, Home or End,
 /// into the box (or out of it) with Delete, after which the keyboard is on the page (`page`), as
-/// the row went. `focus` is its focus ([`focus_of`]; without one, `el` as it is), `hidden` whether
-/// it is in the box.
+/// the row went. `focus` is its focus ([`focus_of`]; without one, `el` as it is), `hidden` whether it is in the box.
 fn keyed(
     el: Stateful<gpui::Div>,
     owner: &MenuOwner,
@@ -960,8 +946,7 @@ fn keyed(
 }
 
 /// The focus of the row moving `owner`: the one it had, or a new Tab stop. `None` when a row drawn
-/// before it this time moves the same and has it: one drawn row per focus, as the keyboard (and a
-/// screen reader) can only be on one.
+/// before it this time moves the same and has it: one drawn row per focus, as the keyboard (and a screen reader) can only be on one.
 fn focus_of(editor: &Editor, owner: &MenuOwner, cx: &mut App) -> Option<FocusHandle> {
     let key = owner_key(owner);
     if !editor.taken.borrow_mut().insert(key.clone()) {
@@ -1092,8 +1077,7 @@ fn line_row(
 }
 
 /// `el`, the row at `place` of the menu (`None`: in the box), dragged as `drag`: the whole row is
-/// the handle. Under the pointer it takes the menu's tint, the hand and a grip at its far end;
-/// dragged over, it says whether the row lands above or below it.
+/// the handle. Under the pointer it takes the menu's tint, the hand and a grip at its far end; dragged over, it says whether the row lands above or below it.
 fn draggable(
     el: Stateful<gpui::Div>,
     group: SharedString,
@@ -1145,8 +1129,7 @@ fn draggable(
         })
 }
 
-/// The icon row on top, as the menu opening down from the pointer has it, its line under it. Its
-/// buttons are dragged as the rows are, into the rows and back.
+/// The icon row on top, as the menu opening down from the pointer has it, its line under it. Its buttons are dragged as the rows are, into the rows and back.
 fn icon_row(
     icons: &[ShownButton],
     target: Option<Target>,
@@ -1333,8 +1316,7 @@ fn hidden_box(
 }
 
 /// The row of the box for `key`, one of `Settings::menu_hidden`, as it is dragged back: one of
-/// Arke's entries, or another program's item by the last part of its name, with the icon it last
-/// had. `None` for one this version doesn't know.
+/// Arke's entries, or another program's item by the last part of its name, with the icon it last had. `None` for one this version doesn't know.
 fn hidden_row(s: &Settings, key: &str) -> Option<DraggedRow> {
     if let Some(name) = menu_layout::item_of(key) {
         let label = name.rsplit(" › ").next().unwrap_or(name).trim().to_owned();
@@ -1434,8 +1416,7 @@ mod tests {
             .unwrap()
     }
 
-    /// Let go between two rows, a row goes right after the upper one, in this menu and in the
-    /// others' order (#1431).
+    /// Let go between two rows, a row goes right after the upper one, in this menu and in the others' order (#1431).
     #[test]
     fn a_row_dropped_goes_right_after_the_one_above() {
         let mut s = Settings::default();
@@ -1455,8 +1436,7 @@ mod tests {
         assert!(!s.menu_layout.is_empty());
     }
 
-    /// Let go between "Open" and "Open as folder", which move as one, a row lands below both, where
-    /// the line is drawn.
+    /// Let go between "Open" and "Open as folder", which move as one, a row lands below both, where the line is drawn.
     #[test]
     fn a_row_lands_below_rows_that_move_as_one() {
         let mut s = Settings::default();
@@ -1507,8 +1487,7 @@ mod tests {
         entries
     }
 
-    /// The first row moved in a menu as built is the only thing that changes in that menu, in
-    /// every kind of menu, wherever it goes (#1431).
+    /// The first row moved in a menu as built is the only thing that changes in that menu, in every kind of menu, wherever it goes (#1431).
     #[test]
     fn the_first_move_changes_nothing_else() {
         let built = Settings::default();
@@ -1544,8 +1523,7 @@ mod tests {
         }
     }
 
-    /// An entry turned off first leaves the others as they are, in this kind of menu and in the
-    /// others: there is no layout yet.
+    /// An entry turned off first leaves the others as they are, in this kind of menu and in the others: there is no layout yet.
     #[test]
     fn the_first_entry_turned_off_changes_nothing_else() {
         let built = Settings::default();
@@ -1573,8 +1551,7 @@ mod tests {
         }
     }
 
-    /// The first line added, taken away or moved is the only thing that changes in that menu, in
-    /// every kind of menu.
+    /// The first line added, taken away or moved is the only thing that changes in that menu, in every kind of menu.
     #[test]
     fn the_first_line_changed_changes_nothing_else() {
         let built = Settings::default();
@@ -1644,8 +1621,7 @@ mod tests {
     }
 
     /// What the other kinds of menu look like once one kind was changed first, where that isn't as
-    /// built (before the change itself): there is one order for all, so the ones built in another
-    /// order follow the one that was changed.
+    /// built (before the change itself): there is one order for all, so the ones built in another order follow the one that was changed.
     fn followers(changed: MenuKind) -> &'static [(MenuKind, &'static str)] {
         match changed {
             MenuKind::File
@@ -1659,8 +1635,7 @@ mod tests {
         }
     }
 
-    /// A file's menu and the ones like it: a folder's "Add to favorites" goes down to where a file
-    /// has it, with "Open terminal".
+    /// A file's menu and the ones like it: a folder's "Add to favorites" goes down to where a file has it, with "Open terminal".
     const AFTER_A_FILE: &[(MenuKind, &str)] = {
         use MenuKind as K;
         &[
@@ -1808,8 +1783,7 @@ mod tests {
         ]
     };
 
-    /// The menu changed first is as it was, and what the others are then is [`followers`]: a
-    /// decision, not an accident.
+    /// The menu changed first is as it was, and what the others are then is [`followers`]: a decision, not an accident.
     #[test]
     fn the_other_menus_follow_the_one_changed_first() {
         let built = Settings::default();
@@ -1833,8 +1807,7 @@ mod tests {
         }
     }
 
-    /// Dropped into the box, an entry is turned off and a pinned command unpinned; one that
-    /// can't be turned off stays.
+    /// Dropped into the box, an entry is turned off and a pinned command unpinned; one that can't be turned off stays.
     #[test]
     fn the_box_takes_what_can_go() {
         let mut s = Settings {
@@ -1904,8 +1877,7 @@ mod tests {
         assert_eq!(labels(file, &s), pinned);
     }
 
-    /// Shift+Alt with the arrows moves a row one place among the menu's rows; a line added shows
-    /// and moves the same way.
+    /// Shift+Alt with the arrows moves a row one place among the menu's rows; a line added shows and moves the same way.
     #[test]
     fn rows_and_lines_move_by_key() {
         let mut s = Settings::default();

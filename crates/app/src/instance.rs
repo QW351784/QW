@@ -18,8 +18,7 @@ use std::time::Duration;
 
 use crate::bench::BenchMode;
 
-/// How long the resident process waits for the window to open before replying failure so the sender
-/// opens its own.
+/// How long the resident process waits for the window to open before replying failure so the sender opens its own.
 /// Long enough for a resident paged out while idle, or on a busy PC, to come back: at 2 s a second
 /// Arke and window opened beside the one that was still coming (#933).
 pub(crate) const SERVER_ACK_TIMEOUT: Duration = Duration::from_millis(8000);
@@ -28,8 +27,7 @@ pub(crate) const OPEN_TIMEOUT: Duration = Duration::from_millis(9000);
 /// Timeout for the sender's whole exchange (connect plus waiting for the ack).
 pub(crate) const CLIENT_TIMEOUT: Duration = Duration::from_millis(3000);
 
-// The transport, the system's own (Windows: a named pipe, `platform/windows/pipe.rs`; Linux: a
-// Unix socket, `platform/linux/instance.rs`).
+// The transport, the system's own (Windows: a named pipe, `platform/windows/pipe.rs`; Linux: a Unix socket, `platform/linux/instance.rs`).
 pub(crate) use crate::platform::sys::{
     Listener, ask, listen, process_exe, quit_resident_of, resident_exists, send, serve,
 };
@@ -46,11 +44,9 @@ pub(crate) struct OpenRequest {
     pub(crate) launched_unix_ms: u64,
     /// Open a page instead of a folder (the Recycle Bin; "home" from older versions' Win+E)
     pub(crate) page: Option<Page>,
-    /// A window of its own even in single window mode ("Open in new window", the jump list's
-    /// New window)
+    /// A window of its own even in single window mode ("Open in new window", the jump list's New window)
     pub(crate) new_window: bool,
-    /// Asked for by the shell through the folder handler (`folder_com.rs`), not by a launch: only
-    /// for the log, which says where a window came from.
+    /// Asked for by the shell through the folder handler (`folder_com.rs`), not by a launch: only for the log, which says where a window came from.
     pub(crate) from_handler: bool,
 }
 
@@ -73,8 +69,7 @@ impl Page {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Request {
     Open(OpenRequest),
-    /// Select these items in the window showing their folder ("Show in folder" arrives after the
-    /// folder was opened; see `platform/src/windows/openinfolder.rs`)
+    /// Select these items in the window showing their folder ("Show in folder" arrives after the folder was opened; see `platform/src/windows/openinfolder.rs`)
     Select {
         folder: PathBuf,
         items: Vec<PathBuf>,
@@ -82,17 +77,14 @@ pub(crate) enum Request {
     Quit,
     /// `arke.exe --search <text>`: a window searching the whole computer for the text.
     Search(String),
-    /// An integration API request (`api.rs`, `arke.exe --api <json>`): the JSON text. Its reply
-    /// is the JSON reply, not a status byte.
+    /// An integration API request (`api.rs`, `arke.exe --api <json>`): the JSON text. Its reply is the JSON reply, not a status byte.
     Api(String),
     /// Arke's Properties window for these items (full path, whether it is a folder): a program
-    /// asked the desktop's file manager for them while Arke is it (Linux:
-    /// `platform/linux/takeover.rs`).
+    /// asked the desktop's file manager for them while Arke is it (Linux: `platform/linux/takeover.rs`).
     Properties(Vec<(PathBuf, bool)>),
 }
 
-/// The status byte that answers [`Request::Quit`] when file operations are running: Arke quits
-/// once they are done (#1078).
+/// The status byte that answers [`Request::Quit`] when file operations are running: Arke quits once they are done (#1078).
 pub(crate) const QUITS_LATER: u8 = 2;
 
 /// What the resident process answers a request with.
@@ -110,8 +102,7 @@ impl From<bool> for Reply {
     }
 }
 
-// ─── Protocol: NUL-separated UTF-16 fields (Windows paths may not be valid UTF-8, so no string
-// conversion)
+// ─── Protocol: NUL-separated UTF-16 fields (Windows paths may not be valid UTF-8, so no string conversion)
 
 fn push_field(out: &mut Vec<u16>, field: &[u16]) {
     out.extend_from_slice(field);
@@ -289,8 +280,7 @@ pub(crate) enum Quit {
     OtherCopy(PathBuf),
 }
 
-/// Whether two paths are the same file: compared after resolving links when both exist, and
-/// without case (Windows paths).
+/// Whether two paths are the same file: compared after resolving links when both exist, and without case (Windows paths).
 pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     let text = |p: &Path| p.as_os_str().to_string_lossy().to_lowercase();
     match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
@@ -318,8 +308,7 @@ pub(crate) fn open_new_window(path: Option<PathBuf>) {
         });
         match spawned {
             // Waited for on this thread: it hands the window to this process and ends at once
-            // (or opens it itself, if that fails), and a process nobody waits for stays a zombie
-            // on Linux until this one quits.
+            // (or opens it itself, if that fails), and a process nobody waits for stays a zombie on Linux until this one quits.
             Ok(mut child) => {
                 if let Err(err) = child.wait() {
                     log::warn!("new window process: {err}");

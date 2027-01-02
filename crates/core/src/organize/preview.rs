@@ -1,7 +1,6 @@
 //! The preview of an organizer run: every step is one row with a checkbox, and nothing moves
 //! before Apply. This module owns the pure checkbox/cursor state and the keyboard-to-action map;
-//! the GPUI list, the dialog close and the run starter stay in the app. Ported from RustyFiles
-//! `rf-app/src/organizer/preview.rs` (MIT).
+//! the GPUI list, the dialog close and the run starter stay in the app. Ported from RustyFiles `rf-app/src/organizer/preview.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -113,8 +112,7 @@ impl Preview {
         self.cursor
     }
 
-    /// Moves the keyboard cursor `by` rows, clamped to the list; returns the new cursor. An empty
-    /// list keeps it at 0.
+    /// Moves the keyboard cursor `by` rows, clamped to the list; returns the new cursor. An empty list keeps it at 0.
     pub fn move_cursor(&mut self, by: isize) -> usize {
         if self.checked.is_empty() {
             self.cursor = 0;
@@ -127,8 +125,7 @@ impl Preview {
         self.cursor
     }
 
-    /// Toggles the row under the keyboard cursor; returns whether it changed (false on an empty
-    /// list).
+    /// Toggles the row under the keyboard cursor; returns whether it changed (false on an empty list).
     pub fn toggle_cursor(&mut self) -> bool {
         self.toggle(self.cursor)
     }

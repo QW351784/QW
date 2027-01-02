@@ -2,8 +2,7 @@
 //! and closing them does, and how the sidebar behaves. Which of its sections show, and in what
 //! order, is arranged in the sidebar itself (`layout.rs`, R-10). The Recycle Bin among the
 //! favorites is also changed from the sidebar's own menus (#308); this is a second place for the
-//! same setting. Home follows the sidebar: it hides the favorites and the network when the
-//! sidebar does (#539, #584).
+//! same setting. Home follows the sidebar: it hides the favorites and the network when the sidebar does (#539, #584).
 
 use std::borrow::Cow;
 
@@ -38,8 +37,7 @@ pub(super) fn tab_layout(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEle
     )
 }
 
-/// Under the Tabs card: a double click on a tab closes it, but for a pinned one (#471). Off at
-/// first, so a double click only shows the tab, as before.
+/// Under the Tabs card: a double click on a tab closes it, but for a pinned one (#471). Off at first, so a double click only shows the tab, as before.
 pub(super) fn tab_double_click(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     sub_row(
         t!("settings.double_click_closes_tab"),
@@ -165,8 +163,7 @@ pub(super) fn home_shown(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEle
 }
 
 /// One part's switch under [`home_shown`]: dimmed while Home is off, which switching the last part
-/// off does too. Switching on a part the sidebar hides shows it there again
-/// (`Settings::set_home_shows`).
+/// off does too. Switching on a part the sidebar hides shows it there again (`Settings::set_home_shows`).
 fn home_part(
     part: HomePart,
     id: &'static str,
@@ -205,8 +202,7 @@ pub(super) fn home_recent_files(p: &Page<'_>, _: &mut Context<SettingsPanel>) ->
     home_part(HomePart::Recent, "home-recent-files", t!("home.recent"), p)
 }
 
-/// The Recycle Bin at the end of the favorites; its page's pin button and the sidebar's menus
-/// change it too (#308).
+/// The Recycle Bin at the end of the favorites; its page's pin button and the sidebar's menus change it too (#308).
 pub(super) fn recycle_pinned(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Trash,

@@ -59,8 +59,7 @@ fn ring_on(cx: &mut VisualTestContext, selector: &str) -> bool {
         .is_some_and(|ring| ring.contains(&card.center()))
 }
 
-/// Home over `C:\work`: favorites `C:\music`, `C:\work` and `D:\games` (one row of cards), drives
-/// `C:` and `D:`, and two recent files.
+/// Home over `C:\work`: favorites `C:\music`, `C:\work` and `D:\games` (one row of cards), drives `C:` and `D:`, and two recent files.
 fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, Arc<FakeShell>, &mut VisualTestContext) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\", vec![dir("music"), dir("work")]);
@@ -147,8 +146,7 @@ fn a_recent_file_is_removed_from_the_recent_files(cx: &mut TestAppContext) {
 
 /// Tab brings the keyboard to Home with a ring on the first card; the arrows walk the grid of
 /// cards (Left and Right inside a section, Up and Down to the nearest card above or below, into
-/// the next section at an edge) and the recent files as a column; Tab still goes to the sidebar
-/// and back, to the card it was on.
+/// the next section at an edge) and the recent files as a column; Tab still goes to the sidebar and back, to the card it was on.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn arrows_move_between_the_home_cards(cx: &mut TestAppContext) {
@@ -266,8 +264,7 @@ fn the_first_key_shows_the_ring(cx: &mut TestAppContext) {
     assert_eq!(cursor(&ws, cx).as_deref(), Some(DRIVE_C), "now it moves");
 }
 
-/// Shift+F10 (or the Menu key) opens the card's menu, the one its right click opens, and Esc
-/// closes it back on the card.
+/// Shift+F10 (or the Menu key) opens the card's menu, the one its right click opens, and Esc closes it back on the card.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn shift_f10_opens_the_home_cards_menu(cx: &mut TestAppContext) {
@@ -343,8 +340,7 @@ fn tab_enters_the_home_page_on_favorites(cx: &mut TestAppContext) {
 }
 
 /// Tab walks the page's sections (favorites, drives, recent files), then leaves it for the
-/// sidebar, and Shift+Tab walks them back: a round visits more than two stops, and the arrow keys
-/// still move inside a section (#322).
+/// sidebar, and Shift+Tab walks them back: a round visits more than two stops, and the arrow keys still move inside a section (#322).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_walks_the_home_sections_then_leaves_the_page(cx: &mut TestAppContext) {
@@ -508,8 +504,7 @@ fn drive_root_window(
 }
 
 /// #878: Up in a drive's root has no folder to go to, so it opens Home in this tab with the
-/// keyboard on the drive that was left, which a screen reader reads out. The key and the button do
-/// the same.
+/// keyboard on the drive that was left, which a screen reader reads out. The key and the button do the same.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn up_in_a_drive_root_opens_home_on_that_drive(cx: &mut TestAppContext) {

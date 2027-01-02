@@ -39,8 +39,7 @@ pub enum RemoteError {
     /// The server rejected the credentials.
     #[error("{}", t!("remote.login_failed"))]
     LoginFailed,
-    /// No password was given and the SSH agent gave no key to try: none is running, or it holds
-    /// none (#1628).
+    /// No password was given and the SSH agent gave no key to try: none is running, or it holds none (#1628).
     #[error("{}", t!("remote.no_agent_key"))]
     NoAgentKey,
     /// No password was given and the server took none of the SSH agent's keys (#1628).
@@ -59,8 +58,7 @@ pub enum RemoteError {
     #[error("{}", t!("remote.cert"))]
     Certificate,
     /// The server sent the request on to another server (`https://host:port`, see
-    /// [`crate::redirect::server_of`]), which the user hasn't allowed for the location: they are
-    /// asked first, and the sign-in never goes along (#381).
+    /// [`crate::redirect::server_of`]), which the user hasn't allowed for the location: they are asked first, and the sign-in never goes along (#381).
     #[error("{}", t!("remote.elsewhere", host = crate::redirect::shown_server(.0)))]
     Elsewhere(String),
     /// The key file could not be read or is not a supported private key.
@@ -81,12 +79,10 @@ pub enum RemoteError {
     /// The user cancelled.
     #[error("{}", t!("remote.cancelled"))]
     Cancelled,
-    /// The device doesn't let this be changed: its storage is read-only, or it has no command for
-    /// it (`mtp.rs`).
+    /// The device doesn't let this be changed: its storage is read-only, or it has no command for it (`mtp.rs`).
     #[error("{}", t!("remote.read_only"))]
     ReadOnly,
-    /// The device can't do this itself (a move or copy between its folders); the caller goes
-    /// another way.
+    /// The device can't do this itself (a move or copy between its folders); the caller goes another way.
     #[error("{}", t!("remote.unsupported"))]
     Unsupported,
     /// Not enough free space on the device.
@@ -104,8 +100,7 @@ pub enum RemoteError {
     /// The device was disconnected.
     #[error("{}", t!("remote.device_gone"))]
     DeviceGone,
-    /// The device is there but doesn't answer. It often takes plugging it in again: a phone whose
-    /// transfer was cut off answers no program until then.
+    /// The device is there but doesn't answer. It often takes plugging it in again: a phone whose transfer was cut off answers no program until then.
     #[error("{}", t!("remote.device_silent"))]
     DeviceSilent,
     /// The server answered with an error of its own.
@@ -132,8 +127,7 @@ impl RemoteError {
             | Self::LoginFailed
             | Self::HostKeyUnknown(_)
             | Self::HostKeyChanged(_)
-            // The sign-in dialog is where the user can allow plain http for the location, and
-            // being sent on to another server.
+            // The sign-in dialog is where the user can allow plain http for the location, and being sent on to another server.
             | Self::Insecure
             | Self::Elsewhere(_)
             | Self::BadKey(_) => FailKind::NeedsLogin,
@@ -146,8 +140,7 @@ impl RemoteError {
         matches!(self, Self::Lost | Self::Timeout)
     }
 
-    /// As an `io::Error` for the `Fs` boundary; the message and button survive the trip
-    /// (see [`LocationError`]).
+    /// As an `io::Error` for the `Fs` boundary; the message and button survive the trip (see [`LocationError`]).
     pub fn into_io(self) -> io::Error {
         let kind = match &self {
             Self::NotFound | Self::DeviceGone => io::ErrorKind::NotFound,

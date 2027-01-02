@@ -1,5 +1,4 @@
-//! The Ctrl+T palette (Ctrl+Shift+P for commands) over the window: what it lists from this
-//! window, and what a choice does.
+//! The Ctrl+T palette (Ctrl+Shift+P for commands) over the window: what it lists from this window, and what a choice does.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -13,8 +12,7 @@ use crate::palette::{Candidate, Command, LocationPalette, PaletteEvent, Source, 
 use crate::settings::{NewTabAction, SettingsStore};
 
 impl Workspace {
-    /// Ctrl+G: quick jump over open tabs, bookmarks, recent folders and the disk index; Enter
-    /// switches the active pane in place.
+    /// Ctrl+G: quick jump over open tabs, bookmarks, recent folders and the disk index; Enter switches the active pane in place.
     pub(super) fn open_quick_jump(
         &mut self,
         _: &OpenQuickJump,
@@ -87,8 +85,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Ctrl+T and the New tab buttons: the "Go to folder" box, or straight to a new tab with Home
-    /// or on the current folder, as set in settings (#90).
+    /// Ctrl+T and the New tab buttons: the "Go to folder" box, or straight to a new tab with Home or on the current folder, as set in settings (#90).
     pub(super) fn open_palette(
         &mut self,
         _: &OpenPalette,
@@ -115,8 +112,7 @@ impl Workspace {
         }
     }
 
-    /// Runs a command from the palette: the box closes first, so it runs where focus returns to
-    /// (the active pane).
+    /// Runs a command from the palette: the box closes first, so it runs where focus returns to (the active pane).
     fn run_command(id: &str, window: &mut Window, cx: &mut App) {
         let Some(command) = crate::commands::find(id) else {
             return;
@@ -161,8 +157,7 @@ impl Workspace {
                 push(shown_text(path), None, Target::Tab(ix), Source::Tab);
             }
         }
-        // Bookmarks (folders included, flattened in display order): Ctrl+T finds local folders
-        // through `quick_jump::local_bookmarks`, and web links by name as well.
+        // Bookmarks (folders included, flattened in display order): Ctrl+T finds local folders through `quick_jump::local_bookmarks`, and web links by name as well.
         let bookmarks = crate::bookmarks::BookmarkStore::global(cx)
             .read(cx)
             .items()
@@ -196,8 +191,7 @@ impl Workspace {
             push_web(&mut push, bookmark);
         }
         // Persistent folder history: up to 500 visited folders, merged across runs and ranked by
-        // the palette's own fuzzy path matcher. The current folder is already the first entry
-        // ("New tab here"); do not list it again.
+        // the palette's own fuzzy path matcher. The current folder is already the first entry ("New tab here"); do not list it again.
         let history = crate::folder_history::FolderHistoryStore::global(cx)
             .read(cx)
             .ranked("");

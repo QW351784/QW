@@ -8,8 +8,7 @@ use super::uri::path_of_uri;
 
 /// The bookmarked folders in the order of the file, the local ones only (a share or a
 /// `sftp://` place isn't a path). `config` is `$XDG_CONFIG_HOME`, `home` the home folder.
-/// `Some` of an empty list when nothing is bookmarked; `None` when a bookmarks file exists and
-/// can't be read.
+/// `Some` of an empty list when nothing is bookmarked; `None` when a bookmarks file exists and can't be read.
 pub fn pinned(config: &Path, home: &Path) -> Option<Vec<PathBuf>> {
     for file in [
         config.join("gtk-3.0").join("bookmarks"),
@@ -24,8 +23,7 @@ pub fn pinned(config: &Path, home: &Path) -> Option<Vec<PathBuf>> {
     Some(Vec::new())
 }
 
-/// The local paths of the bookmarks file's lines: `file:///path`, then an optional label after a
-/// space. Blank lines, other schemes and repeats are left out.
+/// The local paths of the bookmarks file's lines: `file:///path`, then an optional label after a space. Blank lines, other schemes and repeats are left out.
 pub(super) fn parse(text: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     for line in text.lines() {

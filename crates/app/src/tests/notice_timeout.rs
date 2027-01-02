@@ -1,6 +1,5 @@
 //! GPUI tests for how the notice toast closes by itself (#887): after its usual time, also the
-//! second time the same text is shown, with animations on or off, and only after the pointer has
-//! left it.
+//! second time the same text is shown, with animations on or off, and only after the pointer has left it.
 
 use std::time::Duration;
 
@@ -28,8 +27,7 @@ fn shown(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> bool {
 }
 
 /// The notice closes after its time, and showing the same text again later (deleting a second
-/// file) closes it again: the finished countdown used to be remembered, so the second notice never
-/// got a timer and stayed for good.
+/// file) closes it again: the finished countdown used to be remembered, so the second notice never got a timer and stayed for good.
 #[gpui::test]
 fn the_same_notice_closes_every_time_it_is_shown(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -47,8 +45,7 @@ fn the_same_notice_closes_every_time_it_is_shown(cx: &mut TestAppContext) {
 }
 
 /// A second notice with the same words while the first still counts down (two deletes a few
-/// seconds apart) counts down from the start: its Undo gets its whole time, not what the first one
-/// left.
+/// seconds apart) counts down from the start: its Undo gets its whole time, not what the first one left.
 #[gpui::test]
 fn a_second_notice_with_the_same_words_counts_from_the_start(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -129,8 +126,7 @@ fn the_notice_waits_for_the_pointer(cx: &mut TestAppContext) {
 }
 
 /// A press on the notice is the notice's: it doesn't go through to the list (and its scroll bars)
-/// under it. With "double-click empty space to go up" on, a quick second press there went up a
-/// folder.
+/// under it. With "double-click empty space to go up" on, a quick second press there went up a folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_press_on_the_notice_does_not_reach_the_list_under_it(cx: &mut TestAppContext) {

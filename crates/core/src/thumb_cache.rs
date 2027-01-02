@@ -50,8 +50,7 @@ const INDEX_NAME: &str = "thumbs.index";
 const LOCK_NAME: &str = "thumbs.lock";
 const SEGMENT_PREFIX: &str = "thumbs-";
 const SEGMENT_SUFFIX: &str = ".pack";
-/// Records appended between two saves of the index: what a start after a crash reads again at
-/// most (about 6 MB).
+/// Records appended between two saves of the index: what a start after a crash reads again at most (about 6 MB).
 const SAVE_EVERY: usize = 1024;
 /// Bytes of a record before its key: length (4, of what follows), checksum (8), key length (4).
 const RECORD_HEAD: usize = 16;
@@ -211,8 +210,7 @@ struct Segment {
     file: LazyFile,
     /// Bytes in it: where the next record goes.
     len: u64,
-    /// Tick it was made at. What in the segment before it was used after this was used since
-    /// that one filled up ([`Disk::trim`]).
+    /// Tick it was made at. What in the segment before it was used after this was used since that one filled up ([`Disk::trim`]).
     created: u64,
 }
 
@@ -271,8 +269,7 @@ impl Pack {
         }
     }
 
-    /// The index file's bytes: the segments (number, bytes covered, creation tick) and every
-    /// slot, then a checksum of all that.
+    /// The index file's bytes: the segments (number, bytes covered, creation tick) and every slot, then a checksum of all that.
     fn index_bytes(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(32 + self.segments.len() * 20 + self.slots.len() * 28);
         out.extend_from_slice(INDEX_MAGIC);
@@ -341,8 +338,7 @@ fn parse_index(bytes: &[u8]) -> Option<SavedIndex> {
     Some(SavedIndex { covered, slots })
 }
 
-/// A record: its length (of what follows), a checksum of what follows that, the key's length, the
-/// key, the image. `None` past [`RECORD_MAX`].
+/// A record: its length (of what follows), a checksum of what follows that, the key's length, the key, the image. `None` past [`RECORD_MAX`].
 fn record(key_bytes: &[u8], image: &[u8]) -> Option<Vec<u8>> {
     let len = u32::try_from(RECORD_HEAD - 4 + key_bytes.len() + image.len())
         .ok()
@@ -456,12 +452,10 @@ struct Disk {
     cap: u64,
     /// Bytes a segment grows to before the next one starts.
     segment_max: u64,
-    /// `None` until opened ([`Disk::ready`]), and when the folder can't be used (another Arke has
-    /// it, or it can't be made).
+    /// `None` until opened ([`Disk::ready`]), and when the folder can't be used (another Arke has it, or it can't be made).
     pack: RwLock<Option<Pack>>,
     opened: OnceLock<()>,
-    /// What the segment files hold ([`Pack::bytes`]), for the UI thread, which never waits on
-    /// the cache's lock.
+    /// What the segment files hold ([`Pack::bytes`]), for the UI thread, which never waits on the cache's lock.
     bytes: AtomicU64,
     /// Counts writes and reads, for least recently used; saved with the index.
     tick: AtomicU64,
@@ -500,8 +494,7 @@ impl Disk {
     }
 
     /// Takes the folder and reads where everything is: the index (about 30 bytes per thumbnail),
-    /// then the records appended after it was saved (at most [`SAVE_EVERY`]). Segment files the
-    /// index knows aren't opened until read from.
+    /// then the records appended after it was saved (at most [`SAVE_EVERY`]). Segment files the index knows aren't opened until read from.
     fn open(&self) -> Option<Pack> {
         if let Err(err) = fs::create_dir_all(&self.dir) {
             log::warn!("thumbnail cache {}: {err}", self.dir.display());
@@ -660,8 +653,7 @@ impl Disk {
         (stored == key_bytes).then(|| image.to_vec())
     }
 
-    /// Appends `image` under `key`; whether the files are over their cap now. A record cut short
-    /// by a crash is found at the next start and written over.
+    /// Appends `image` under `key`; whether the files are over their cap now. A record cut short by a crash is found at the next start and written over.
     #[expect(
         clippy::significant_drop_tightening,
         reason = "the locked pack is read to the end of the block"
@@ -692,8 +684,7 @@ impl Disk {
         Ok(over)
     }
 
-    /// Appends a whole record, last used at tick `used`, to the newest segment, starting a new
-    /// one when it is full. Under the cache's write lock.
+    /// Appends a whole record, last used at tick `used`, to the newest segment, starting a new one when it is full. Under the cache's write lock.
     fn append(&self, pack: &mut Pack, hash: u64, record: &[u8], used: u64) -> io::Result<()> {
         let len = record.len() as u64;
         let full = pack
@@ -765,8 +756,7 @@ impl Disk {
         })
     }
 
-    /// Folders an earlier version's clear moved aside but didn't finish deleting (Arke quit
-    /// meanwhile).
+    /// Folders an earlier version's clear moved aside but didn't finish deleting (Arke quit meanwhile).
     fn remove_leftovers(&self) {
         let (Some(parent), Some(name)) = (self.dir.parent(), self.dir.file_name()) else {
             return;
@@ -787,8 +777,7 @@ impl Disk {
     /// While the files are over their cap, deletes the oldest segment, after appending again the
     /// thumbnails in it that were used since it filled up (most recently used first, at most half
     /// a segment of them): least recently used go first, as a clock. Down to a segment below the
-    /// cap, so it doesn't run again after every write. Reads go on meanwhile; writes wait only
-    /// while one segment's kept thumbnails are appended.
+    /// cap, so it doesn't run again after every write. Reads go on meanwhile; writes wait only while one segment's kept thumbnails are appended.
     #[expect(
         clippy::significant_drop_tightening,
         reason = "the locked pack is read to the end of the block"
@@ -884,8 +873,7 @@ impl Disk {
 }
 
 /// Reads the records of segment `k` after what is known of it (all of them without an index).
-/// A damaged one is passed over; the file is cut after the last good one (what follows is a
-/// record cut short by a crash), so the next record is written there.
+/// A damaged one is passed over; the file is cut after the last good one (what follows is a record cut short by a crash), so the next record is written there.
 fn scan_tail(pack: &mut Pack, dir: &Path, k: usize, tick: u64) {
     let Some(segment) = pack.segments.get(k) else {
         return;
@@ -976,8 +964,7 @@ impl ThumbCache {
         self.memory.lock().release();
     }
 
-    /// The thumbnail from memory, else from disk, else made by `source` and stored in both. On a
-    /// background thread (it may read the disk and decode).
+    /// The thumbnail from memory, else from disk, else made by `source` and stored in both. On a background thread (it may read the disk and decode).
     pub fn load(
         &self,
         key: &ThumbKey,
@@ -1005,8 +992,7 @@ impl ThumbCache {
 
     /// A small record that isn't a picture (a photo's size and day for the photo wall,
     /// [`crate::photo_meta`]), kept by the same rules: from memory, else from disk, else made by
-    /// `source` and stored in both. Its key's `px` must be one no thumbnail is decoded at. On a
-    /// background thread (it may read the disk).
+    /// `source` and stored in both. Its key's `px` must be one no thumbnail is decoded at. On a background thread (it may read the disk).
     pub fn load_record(
         &self,
         key: &ThumbKey,
@@ -1068,8 +1054,7 @@ impl ThumbCache {
     }
 
     /// Opens the cache files in the background, trimming them if they are over the cap (at
-    /// startup, so Settings can show their size, a smaller cap applies, and the first thumbnail
-    /// doesn't wait for the index).
+    /// startup, so Settings can show their size, a smaller cap applies, and the first thumbnail doesn't wait for the index).
     pub fn count_in_background(&self) {
         if let Some(disk) = &self.disk {
             Self::trim_in_background(disk);

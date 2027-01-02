@@ -26,16 +26,13 @@ pub enum Site {
     Server(RemoteUrl),
     /// Inside an archive file.
     Archive(ArchivePath),
-    /// Nowhere: it starts like one of the other two but can't be read as one (`sftp://`, the
-    /// "parent" of an archive's root). Not a path on the disk either.
+    /// Nowhere: it starts like one of the other two but can't be read as one (`sftp://`, the "parent" of an archive's root). Not a path on the disk either.
     Unknown,
 }
 
-/// Whether `path` isn't one on this PC's file system ([`Site::Disk`]): on a server, on a phone,
-/// inside an archive, or written like one of these.
+/// Whether `path` isn't one on this PC's file system ([`Site::Disk`]): on a server, on a phone, inside an archive, or written like one of these.
 ///
-/// Asked for every row in some places, so a path on the disk is told by its first two bytes
-/// (`C:`, `\\`, `/`), without allocating.
+/// Asked for every row in some places, so a path on the disk is told by its first two bytes (`C:`, `\\`, `/`), without allocating.
 pub fn off_disk(path: &Path) -> bool {
     match path.as_os_str().as_encoded_bytes() {
         [b'/' | b'\\', ..] | [_, b':', ..] => false,
@@ -54,8 +51,7 @@ pub fn site_of(path: &Path) -> Site {
     RemoteUrl::from_path(path).map_or(Site::Unknown, Site::Server)
 }
 
-/// `path` in the one spelling of its kind, for comparing it: `Path::join` adds the system's
-/// separator to a URL. Paths on the disk come back unchanged.
+/// `path` in the one spelling of its kind, for comparing it: `Path::join` adds the system's separator to a URL. Paths on the disk come back unchanged.
 pub fn canonical(path: PathBuf) -> PathBuf {
     match site_of(&path) {
         Site::Server(url) => url.to_path(),

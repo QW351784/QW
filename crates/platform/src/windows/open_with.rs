@@ -25,8 +25,7 @@ use crate::windows::long_path;
 /// At most this many apps are listed: File Explorer's submenu has a handful.
 const MOST: usize = 16;
 
-/// The apps Windows recommends for `path`'s type, in its order. Empty for a file without an
-/// extension. Menu host only, on a background thread.
+/// The apps Windows recommends for `path`'s type, in its order. Empty for a file without an extension. Menu host only, on a background thread.
 pub fn recommended_apps(path: &Path) -> Result<Vec<AssocApp>, PlatformError> {
     let _com = Com::init()?;
     let Some(ext) = dotted_extension(path) else {
@@ -103,15 +102,13 @@ fn app_of(handler: &IAssocHandler) -> Option<AssocApp> {
     if id.is_empty() || name.is_empty() {
         return None;
     }
-    // A handler that gives no icon location (or fails to) shows its program's own icon, when the
-    // program is known by its path.
+    // A handler that gives no icon location (or fails to) shows its program's own icon, when the program is known by its path.
     let icon = icon_of(handler).or_else(|| exe_icon(&id));
     Some(AssocApp { id, name, icon })
 }
 
 /// The icon of the program `id` names, when `id` is the path of an `.exe` (the first icon in
-/// it, as File Explorer shows a program): where a handler's own icon location is missing. `None`
-/// for anything else (a packaged app's name, a relative name).
+/// it, as File Explorer shows a program): where a handler's own icon location is missing. `None` for anything else (a packaged app's name, a relative name).
 fn exe_icon(id: &str) -> Option<(String, i32)> {
     let path = Path::new(id);
     let is_exe = path
@@ -120,8 +117,7 @@ fn exe_icon(id: &str) -> Option<(String, i32)> {
     (is_exe && path.is_absolute()).then(|| (id.to_owned(), 0))
 }
 
-/// Where `handler`'s icon is: the file and the index. A packaged app's is a reference into its
-/// package (`@{…}`), not a file: none then.
+/// Where `handler`'s icon is: the file and the index. A packaged app's is a reference into its package (`@{…}`), not a file: none then.
 fn icon_of(handler: &IAssocHandler) -> Option<(String, i32)> {
     let mut file = PWSTR::null();
     let mut index = 0i32;

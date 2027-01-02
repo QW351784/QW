@@ -1,7 +1,6 @@
 //! Split archives, read as one file.
 //!
-//! Two kinds of set exist, and both end up as a single `Read + Seek` the zip and 7z readers
-//! already know how to use:
+//! Two kinds of set exist, and both end up as a single `Read + Seek` the zip and 7z readers already know how to use:
 //! - Byte-split sets (`x.7z.001`, `x.7z.002`... and `x.zip.001`...), 7-Zip's "split to volumes":
 //!   one archive cut into pieces, so the pieces laid end to end are the archive.
 //! - Split zips as WinZip, WinRAR and Info-ZIP write them (`x.z01`, `x.z02`... and `x.zip` as the
@@ -30,11 +29,9 @@ pub(super) const LOCATOR_SIG: u32 = 0x0706_4b50;
 pub(super) const LOCATOR_LEN: usize = 20;
 /// The first 4 bytes of the first disk of a split zip.
 const SPANNING_SIG: u32 = 0x0807_4b50;
-/// Where the end record is looked for: it is followed by a comment of at most 64 KiB, and the
-/// locator comes before it.
+/// Where the end record is looked for: it is followed by a comment of at most 64 KiB, and the locator comes before it.
 const TAIL_WINDOW: u64 = 22 + 65_535 + 20;
-/// Volumes past a missing one that are looked for, so a gap in the middle of a set is told from
-/// a set that simply ends.
+/// Volumes past a missing one that are looked for, so a gap in the middle of a set is told from a set that simply ends.
 const LOOKAHEAD: u32 = 16;
 
 /// The files of a set, with where each begins in the one file they make.
@@ -87,8 +84,7 @@ struct OpenPart {
 }
 
 /// The parts of a set read as one file, followed by `tail` (the rewritten end of a split zip).
-/// Holds one part open at a time, so a set of thousands of parts needs no more handles than one
-/// file.
+/// Holds one part open at a time, so a set of thousands of parts needs no more handles than one file.
 pub(super) struct SplitFile {
     parts: Arc<Parts>,
     tail: Arc<[u8]>,
@@ -432,8 +428,7 @@ fn disk_paths(archive: &Path, disks: u32) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Opens the split zip whose last disk is `archive` as one file: the disks, then a central
-/// directory and end record that point into them.
+/// Opens the split zip whose last disk is `archive` as one file: the disks, then a central directory and end record that point into them.
 fn spanned_zip(archive: &Path, end: &EndRecord) -> Result<SplitFile, ArchiveError> {
     let disks = end.disks();
     if disks > MAX_VOLUMES {
@@ -465,8 +460,7 @@ fn spanned_zip(archive: &Path, end: &EndRecord) -> Result<SplitFile, ArchiveErro
             u64::from(end.cd_size),
         ),
     };
-    // The size comes from the file, so it is held to the file's own length before anything is
-    // allocated for it.
+    // The size comes from the file, so it is held to the file's own length before anything is allocated for it.
     let start = parts
         .start_of(cd_disk)
         .and_then(|start| start.checked_add(cd_offset))
@@ -553,8 +547,7 @@ pub(super) fn rewrite_central_directory(
 }
 
 /// The end records for a central directory of `count` entries and `cd_len` bytes at `cd_offset`:
-/// the zip64 end record and its locator when a number doesn't fit, then the end record, all on
-/// one disk.
+/// the zip64 end record and its locator when a number doesn't fit, then the end record, all on one disk.
 pub(super) fn end_records(count: u64, cd_len: u64, cd_offset: u64) -> Vec<u8> {
     let wide = count >= u64::from(u16::MAX)
         || cd_len >= u64::from(u32::MAX)
@@ -653,8 +646,7 @@ mod tests {
         expected.extend_from_slice(&other);
         assert_eq!(extra, expected);
 
-        // A zip64 field with a size and the offset and disk the entry stored there: the size
-        // stays, the offset is replaced and the disk field is dropped.
+        // A zip64 field with a size and the offset and disk the entry stored there: the size stays, the offset is replaced and the disk field is dropped.
         let mut data = Vec::new();
         data.extend_from_slice(&9u64.to_le_bytes()); // uncompressed size
         data.extend_from_slice(&10u64.to_le_bytes()); // offset on the disk

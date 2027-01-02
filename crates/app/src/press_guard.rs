@@ -6,15 +6,13 @@
 //! down. On Windows the release can go to another window: a program opened by a double-click
 //! comes up under the cursor before the second release, a menu or another program takes the
 //! mouse, a press on an inactive window is released outside it. The press then stayed armed, so
-//! the next move with no button down started a drag of the item, and the next click anywhere
-//! dropped it there: files were moved by plain clicks.
+//! the next move with no button down started a drag of the item, and the next click anywhere dropped it there: files were moved by plain clicks.
 //!
 //! So each Arke window keeps the buttons it saw pressed. An event that shows one of them is up
 //! (a move reporting no such button, or a second press of it) is held back; a release is
 //! dispatched for it first, outside the window so no element takes it as a click or a drop, and
 //! then the event itself. [`is_cancel`] tells Arke's own window-wide listeners that release apart
-//! from a real one. The Windows platform layer sends the same release when the window loses the
-//! mouse capture to another program in the middle of a press.
+//! from a real one. The Windows platform layer sends the same release when the window loses the mouse capture to another program in the middle of a press.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -50,8 +48,7 @@ const BUTTONS: [MouseButton; 5] = [
 ];
 
 /// Of the `held` buttons, the ones a move reporting `pressed` shows are up. A move reports one
-/// button, the first of left, right, middle, back and forward that is down: the ones before it
-/// are up, the ones after it may still be down.
+/// button, the first of left, right, middle, back and forward that is down: the ones before it are up, the ones after it may still be down.
 const fn released(held: u8, pressed: Option<MouseButton>) -> u8 {
     let before = match pressed {
         Some(button) => bit(button) - 1,
@@ -111,14 +108,12 @@ impl HeldButtons {
                     }
                     let b = bit(e.button);
                     if on_down.get() & b != 0 {
-                        // Pressed again without a release in between: the release went
-                        // elsewhere, and this press must not drop or click what the old one armed.
+                        // Pressed again without a release in between: the release went elsewhere, and this press must not drop or click what the old one armed.
                         cx.stop_propagation();
                         replay_after_cancel(b, PlatformInput::MouseDown(e.clone()), window, cx);
                         return;
                     }
-                    // A right-button drag replays its press as a left one while the right button
-                    // is the one down (`explorer/dnd.rs`); the right release ends it.
+                    // A right-button drag replays its press as a left one while the right button is the one down (`explorer/dnd.rs`); the right release ends it.
                     if e.button == MouseButton::Left
                         && cx.has_global::<crate::explorer::RightDrag>()
                     {

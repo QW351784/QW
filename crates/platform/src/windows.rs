@@ -1,6 +1,5 @@
 //! The Windows layer: Win32, COM and WinRT behind the neutral types of the crate root. Each
-//! module wraps one part of the system (the Recycle Bin, the shell's menus, network shares...);
-//! the plain system queries are here.
+//! module wraps one part of the system (the Recycle Bin, the shell's menus, network shares...); the plain system queries are here.
 
 pub mod app_id;
 pub(crate) mod bin_evict;
@@ -96,8 +95,7 @@ pub fn lower_io_priority() {
         THREAD_PRIORITY_LOWEST, ThreadPowerThrottling,
     };
     // Background mode lowers I/O and memory priority only, so CPU is lowered separately; EcoQoS
-    // keeps the thread on efficiency cores. Each is a hint: the index builds either way.
-    // SAFETY: GetCurrentThread returns a pseudo handle that needs no closing.
+    // keeps the thread on efficiency cores. Each is a hint: the index builds either way. SAFETY: GetCurrentThread returns a pseudo handle that needs no closing.
     let thread = unsafe { GetCurrentThread() };
     // SAFETY: thread is this thread's pseudo handle; only this thread changes.
     if let Err(err) = unsafe { SetThreadPriority(thread, THREAD_MODE_BACKGROUND_BEGIN) } {
@@ -127,8 +125,7 @@ pub fn lower_io_priority() {
 }
 
 /// Whether heavy background work (rebuilding the search index) is OK now: memory isn't low and
-/// Windows isn't saving energy (`windows/power.rs`). Cheap system query; called from a background
-/// thread.
+/// Windows isn't saving energy (`windows/power.rs`). Cheap system query; called from a background thread.
 pub fn background_work_ok() -> bool {
     use windows::Win32::System::Memory::{
         CreateMemoryResourceNotification, LowMemoryResourceNotification,
@@ -172,8 +169,7 @@ pub enum ElevateError {
     TimedOut,
 }
 
-/// Runs `exe` elevated (UAC prompt) and waits for it to exit.
-/// Returns the exit code; a cancelled prompt is `Err`. Call from a background thread.
+/// Runs `exe` elevated (UAC prompt) and waits for it to exit. Returns the exit code; a cancelled prompt is `Err`. Call from a background thread.
 pub fn run_elevated(exe: &Path, args: &str) -> Result<u32, ElevateError> {
     use windows::Win32::Foundation::WAIT_OBJECT_0;
     use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
@@ -202,8 +198,7 @@ pub fn run_elevated(exe: &Path, args: &str) -> Result<u32, ElevateError> {
         unsafe { CoUninitialize() };
     }
     started?;
-    // SAFETY: ShellExecuteExW handed this process handle to us (NOCLOSEPROCESS); Owned closes it
-    // once, on every path out of here. An invalid one is not closed.
+    // SAFETY: ShellExecuteExW handed this process handle to us (NOCLOSEPROCESS); Owned closes it once, on every path out of here. An invalid one is not closed.
     let process = unsafe { Owned::new(info.hProcess) };
     if process.is_invalid() {
         return Err(ElevateError::NoProcess);
@@ -257,16 +252,14 @@ pub fn snap_to_default_button() -> bool {
     asked.is_ok() && on.as_bool()
 }
 
-/// Puts the pointer at (`x`, `y`) on the screen, in physical pixels. A failure (a locked desktop)
-/// is ignored: the pointer just stays where it is.
+/// Puts the pointer at (`x`, `y`) on the screen, in physical pixels. A failure (a locked desktop) is ignored: the pointer just stays where it is.
 pub fn move_cursor_to(x: i32, y: i32) {
     // SAFETY: no pointers; the call only moves the cursor.
     let _ = unsafe { windows::Win32::UI::WindowsAndMessaging::SetCursorPos(x, y) };
 }
 
 /// Plays Windows' default sound ("Default Beep" in the sound scheme), as lists do for a key that
-/// matches nothing. Windows queues it and returns at once, so it is fine on the UI thread; a
-/// failure (no sound device) is silence, as everywhere else.
+/// matches nothing. Windows queues it and returns at once, so it is fine on the UI thread; a failure (no sound device) is silence, as everywhere else.
 pub fn beep() {
     use windows::Win32::System::Diagnostics::Debug::MessageBeep;
     use windows::Win32::UI::WindowsAndMessaging::MB_OK;
@@ -282,8 +275,7 @@ pub fn double_click_time() -> std::time::Duration {
 }
 
 /// How long the pointer must rest on an item to select it in single-click mode (Settings >
-/// Mouse; `SPI_GETMOUSEHOVERTIME`, 400 ms by default). Reads one system parameter, fine on the
-/// UI thread.
+/// Mouse; `SPI_GETMOUSEHOVERTIME`, 400 ms by default). Reads one system parameter, fine on the UI thread.
 pub fn mouse_hover_time() -> std::time::Duration {
     use windows::Win32::UI::WindowsAndMessaging::{
         SPI_GETMOUSEHOVERTIME, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
@@ -306,8 +298,7 @@ pub fn mouse_hover_time() -> std::time::Duration {
 }
 
 /// Windows accent color as 0xRRGGBB, as Settings shows it. One registry value, so cheap enough for
-/// the UI thread. DWM's own color is only the fallback: it is the accent blended for window
-/// frames, far darker with some accents (#958).
+/// the UI thread. DWM's own color is only the fallback: it is the accent blended for window frames, far darker with some accents (#958).
 pub fn system_accent() -> Option<u32> {
     use windows::Win32::Graphics::Dwm::DwmGetColorizationColor;
     use windows::Win32::System::Registry::HKEY_CURRENT_USER;
@@ -407,8 +398,7 @@ pub fn shutting_down() -> bool {
     unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
 }
 
-/// Whether Windows says the connection costs by the byte, roams or is over its limit (Settings >
-/// Network > "Metered connection").
+/// Whether Windows says the connection costs by the byte, roams or is over its limit (Settings > Network > "Metered connection").
 pub fn connection_metered() -> bool {
     use windows::Networking::Connectivity::{NetworkCostType, NetworkInformation};
     let Ok(cost) = NetworkInformation::GetInternetConnectionProfile()
@@ -465,8 +455,7 @@ pub fn windows_front_to_back() -> Vec<isize> {
     }
 
     let mut found: Vec<isize> = Vec::new();
-    // Ignored: `each` never stops the enumeration, so a failure is the system's, and the windows
-    // found until then are still the best answer.
+    // Ignored: `each` never stops the enumeration, so a failure is the system's, and the windows found until then are still the best answer.
     // SAFETY: the callback only uses the address of `found` while EnumWindows runs.
     let _ = unsafe { EnumWindows(Some(each), LPARAM((&raw mut found) as isize)) };
     found
@@ -506,8 +495,7 @@ pub fn ui_locale() -> String {
 }
 
 /// The language Windows itself is shown in, or English when Arke has no translation for it,
-/// ignoring `ARKE_LANG` and the Language setting. Not the regional format: an English Windows with
-/// German dates is English (#1076).
+/// ignoring `ARKE_LANG` and the Language setting. Not the regional format: an English Windows with German dates is English (#1076).
 pub(crate) fn system_locale() -> &'static str {
     system_display_locale().unwrap_or("en")
 }
@@ -524,8 +512,7 @@ pub fn user_locale_name() -> String {
 }
 
 /// The language Windows shows its own texts in (File Explorer's type names), as one of Arke's
-/// locales; `None` when Arke has no translation for it. Not the regional format
-/// ([`user_locale_name`]).
+/// locales; `None` when Arke has no translation for it. Not the regional format ([`user_locale_name`]).
 pub fn system_display_locale() -> Option<&'static str> {
     let mut buf = [0u16; 85];
     // SAFETY: no arguments.
@@ -537,8 +524,7 @@ pub fn system_display_locale() -> Option<&'static str> {
 }
 
 /// The temp folder under its long name. Some machines (CI runners) report it as 8.3 short names
-/// (`C:\Users\RUNNER~1\...`) while the shell hands back long paths, so tests that compare paths
-/// returned by the shell must start from this.
+/// (`C:\Users\RUNNER~1\...`) while the shell hands back long paths, so tests that compare paths returned by the shell must start from this.
 #[cfg(any(test, feature = "test-support"))]
 pub(crate) fn long_temp_dir() -> PathBuf {
     use windows::Win32::Storage::FileSystem::GetLongPathNameW;
@@ -553,8 +539,7 @@ pub(crate) fn long_temp_dir() -> PathBuf {
     PathBuf::from(String::from_utf16_lossy(&buf[..len]))
 }
 
-/// A new folder under [`long_temp_dir`], named from `prefix`, deleted when dropped (also when a
-/// test panics).
+/// A new folder under [`long_temp_dir`], named from `prefix`, deleted when dropped (also when a test panics).
 #[cfg(any(test, feature = "test-support"))]
 #[expect(
     clippy::unwrap_used,
@@ -580,8 +565,7 @@ pub fn dos_device(letter: char) -> Option<String> {
 }
 
 /// The drives to list, a bit per letter (A: first): every drive but those the policy "Hide these
-/// specified drives in My Computer" (`NoDrives`) hides, as in File Explorer (#1088). Their folders
-/// still open when asked for.
+/// specified drives in My Computer" (`NoDrives`) hides, as in File Explorer (#1088). Their folders still open when asked for.
 pub fn listed_drives() -> u32 {
     use windows::Win32::UI::Shell::{REST_NODRIVES, SHRestricted};
     // SAFETY: no arguments; reads the current drive letter bitmask.
@@ -637,8 +621,7 @@ pub fn network_drive_roots() -> Vec<PathBuf> {
         .collect()
 }
 
-/// Whether a path is on the network (`\\server\share\…` or a mapped drive). Uses the path and the
-/// drive type Windows records, no network access.
+/// Whether a path is on the network (`\\server\share\…` or a mapped drive). Uses the path and the drive type Windows records, no network access.
 pub fn is_network_path(path: &Path) -> bool {
     arke_core::path::is_network_with(path, |letter| {
         let root = format!("{letter}:\\");

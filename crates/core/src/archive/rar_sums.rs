@@ -17,8 +17,7 @@ const HEADER_MAX: u64 = 2 * 1024 * 1024;
 /// What a RAR says its files are.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Sums {
-    /// Size and CRC-32 of every file. Files are told by these alone: names come out of tar.exe
-    /// changed, and a damaged file matches none of them.
+    /// Size and CRC-32 of every file. Files are told by these alone: names come out of tar.exe changed, and a damaged file matches none of them.
     known: HashSet<(u64, u32)>,
     /// Files in the archive.
     pub(super) files: usize,
@@ -50,8 +49,7 @@ impl Sums {
 enum Entry {
     Folder,
     Link,
-    /// A part of a file that goes on in the next volume. The last part states the whole file's
-    /// size and CRC-32, the ones before it only the part's CRC-32.
+    /// A part of a file that goes on in the next volume. The last part states the whole file's size and CRC-32, the ones before it only the part's CRC-32.
     Part,
     File {
         size: u64,

@@ -16,8 +16,7 @@ pub fn show_folders(folders: &[PathBuf]) -> zbus::Result<()> {
     call("ShowFolders", folders)
 }
 
-/// Shows each of `items` in its folder in the file manager, selected. Asks the session bus: not
-/// for the UI thread.
+/// Shows each of `items` in its folder in the file manager, selected. Asks the session bus: not for the UI thread.
 pub fn show_items(items: &[PathBuf]) -> zbus::Result<()> {
     call("ShowItems", items)
 }
@@ -30,8 +29,7 @@ fn call(method: &str, paths: &[PathBuf]) -> zbus::Result<()> {
     Ok(())
 }
 
-/// The `file://` URI of the absolute path `path`, its bytes percent-encoded but for the ones a
-/// path segment may hold as they are (RFC 3986), `/` included.
+/// The `file://` URI of the absolute path `path`, its bytes percent-encoded but for the ones a path segment may hold as they are (RFC 3986), `/` included.
 pub fn file_uri(path: &Path) -> String {
     const KEPT: &[u8] = b"-._~!$&'()*+,;=:@/";
     let mut uri = String::from("file://");

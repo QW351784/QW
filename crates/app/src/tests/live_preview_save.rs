@@ -44,8 +44,7 @@ fn temp_then_rename(file: &Path, text: &str) {
     fs::rename(&tmp, file).expect("rename over the original");
 }
 
-/// Word: a temp file, the original renamed to a backup, the temp renamed to the name, the backup
-/// deleted. The name has a new file under it.
+/// Word: a temp file, the original renamed to a backup, the temp renamed to the name, the backup deleted. The name has a new file under it.
 fn word_dance(file: &Path, text: &str) {
     let dir = file.parent().expect("a folder");
     let tmp = dir.join("~WRL0001.tmp");
@@ -66,8 +65,7 @@ fn replace_file(file: &Path, text: &str) {
         HSTRING::from(file.as_os_str()),
         HSTRING::from(tmp.as_os_str()),
     );
-    // SAFETY: both paths are NUL-terminated strings that outlive the call; the optional
-    // arguments are null.
+    // SAFETY: both paths are NUL-terminated strings that outlive the call; the optional arguments are null.
     unsafe {
         ReplaceFileW(
             &to,

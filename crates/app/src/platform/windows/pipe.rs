@@ -41,13 +41,11 @@ fn pipe_name() -> Vec<u16> {
     let mut session = 0u32;
     // SAFETY: no arguments; returns this process's ID.
     let pid = unsafe { GetCurrentProcessId() };
-    // Ignored: on failure session stays 0, which only affects the name.
-    // SAFETY: valid out pointer.
+    // Ignored: on failure session stays 0, which only affects the name. SAFETY: valid out pointer.
     let _ = unsafe { ProcessIdToSessionId(pid, &raw mut session) };
     let user = std::env::var("USERNAME").unwrap_or_default();
     let profile = if cfg!(debug_assertions) { "-dbg" } else { "" };
-    // A portable copy is an Arke of its own (#345): it neither takes nor hands over the folders
-    // another copy is asked to open.
+    // A portable copy is an Arke of its own (#345): it neither takes nor hands over the folders another copy is asked to open.
     let portable = crate::platform::paths::portable_dir().map_or_else(String::new, |dir| {
         let key = dir.to_string_lossy().to_lowercase();
         format!("-p{:016x}", arke_core::hash::fnv1a(key.as_bytes()))
@@ -59,8 +57,7 @@ fn pipe_name() -> Vec<u16> {
 /// Owns a pipe HANDLE, closed on drop.
 struct Pipe(Owned<HANDLE>);
 
-// SAFETY: a HANDLE is a kernel object reference usable from any thread; only the owner uses it at a
-// time.
+// SAFETY: a HANDLE is a kernel object reference usable from any thread; only the owner uses it at a time.
 unsafe impl Send for Pipe {}
 
 impl Pipe {
@@ -78,13 +75,11 @@ impl Pipe {
 pub(crate) struct Listener {
     first: Pipe,
     name: Vec<u16>,
-    /// The user SID text (the only account besides SYSTEM the pipe's ACL names, and the only one
-    /// a client may run as).
+    /// The user SID text (the only account besides SYSTEM the pipe's ACL names, and the only one a client may run as).
     sid: String,
 }
 
-/// The pipe's ACL: full access for SYSTEM and for `sid` only, inherited from nobody. Without it
-/// the default ACL lets every local user read from the pipe.
+/// The pipe's ACL: full access for SYSTEM and for `sid` only, inherited from nobody. Without it the default ACL lets every local user read from the pipe.
 fn pipe_sddl(sid: &str) -> Option<String> {
     // The SID goes into SDDL text, so nothing but a plain numeric SID may through.
     is_plain_sid(sid).then(|| format!("D:P(A;;GA;;;SY)(A;;GA;;;{sid})"))
@@ -100,8 +95,7 @@ fn create_instance(name: &[u16], first: bool, sddl: &str) -> Option<Pipe> {
     if first {
         open_mode |= FILE_FLAG_FIRST_PIPE_INSTANCE;
     }
-    // Built per instance (microseconds) so the listener stays `Send` without wrapping the raw
-    // descriptor pointer.
+    // Built per instance (microseconds) so the listener stays `Send` without wrapping the raw descriptor pointer.
     let sd = match SecurityDescriptor::from_sddl(sddl) {
         Ok(sd) => sd,
         Err(err) => {
@@ -141,8 +135,7 @@ pub(crate) fn resident_exists() -> bool {
     if unsafe { WaitNamedPipeW(PCWSTR(name.as_ptr()), 1) }.as_bool() {
         return true;
     }
-    // Busy (every instance taken) means it exists too.
-    // SAFETY: no arguments; reads this thread's last error, set by the call above.
+    // Busy (every instance taken) means it exists too. SAFETY: no arguments; reads this thread's last error, set by the call above.
     let error = unsafe { GetLastError() };
     error != ERROR_FILE_NOT_FOUND
 }
@@ -168,19 +161,16 @@ fn listen_as(name: Vec<u16>, sid: String) -> Option<Listener> {
 }
 
 /// The user SID of the process on the other end of a connected server pipe, read by impersonating
-/// it for an instant (identification only; the thread reverts before anything else runs). Only
-/// works once data has been read from the pipe.
+/// it for an instant (identification only; the thread reverts before anything else runs). Only works once data has been read from the pipe.
 fn client_sid(pipe: &Pipe) -> Option<String> {
     // SAFETY: pipe.0 is a valid, connected pipe handle.
     unsafe { ImpersonateNamedPipeClient(*pipe.0) }.ok()?;
     let mut token = HANDLE::default();
     // SAFETY: no arguments; the pseudo handle of this thread needs no closing.
     let thread = unsafe { GetCurrentThread() };
-    // SAFETY: this thread is impersonating the client; asks for query access only and opens the
-    // token as this process itself (OpenAsSelf).
+    // SAFETY: this thread is impersonating the client; asks for query access only and opens the token as this process itself (OpenAsSelf).
     let opened = unsafe { OpenThreadToken(thread, TOKEN_QUERY, true, &raw mut token) };
-    // SAFETY: plain Win32 call. If reverting fails the thread would keep the client's identity,
-    // so go no further.
+    // SAFETY: plain Win32 call. If reverting fails the thread would keep the client's identity, so go no further.
     if unsafe { RevertToSelf() }.is_err() {
         std::process::abort();
     }
@@ -189,8 +179,7 @@ fn client_sid(pipe: &Pipe) -> Option<String> {
     token_user_sid(token.0)
 }
 
-/// Handle requests on a background thread. `handler` returns `true` when handled (e.g. the window
-/// opened), or the reply to an API request.
+/// Handle requests on a background thread. `handler` returns `true` when handled (e.g. the window opened), or the reply to an API request.
 pub(crate) fn serve<R: Into<Reply>>(
     listener: Listener,
     handler: impl Fn(Request) -> R + Send + 'static,
@@ -225,16 +214,13 @@ fn serve_for<R: Into<Reply>>(
                     continue;
                 }
                 // Create the next instance before handling this connection so the pipe name always
-                // exists; otherwise an Arke launched in the gap would see no server and become a
-                // second resident.
+                // exists; otherwise an Arke launched in the gap would see no server and become a second resident.
                 let Some(next) = create_instance(&name, false, &sddl) else {
                     log::error!("cannot create next pipe instance, stopping resident service");
                     return;
                 };
                 handle_connection(&current, &allowed, &handler);
-                // Logged only: the next connection goes to the next instance either way, and this
-                // one is closed below.
-                // SAFETY: current.0 is a valid, connected pipe HANDLE.
+                // Logged only: the next connection goes to the next instance either way, and this one is closed below. SAFETY: current.0 is a valid, connected pipe HANDLE.
                 if let Err(err) = unsafe { FlushFileBuffers(*current.0) } {
                     log::debug!("resident pipe flush failed: {err}");
                 }
@@ -255,8 +241,7 @@ fn handle_connection<R: Into<Reply>>(pipe: &Pipe, allowed: &str, handler: &impl 
     let mut read = 0u32;
     // SAFETY: buf is valid and writable for the call; read is a valid out pointer.
     let ok = unsafe { ReadFile(*pipe.0, Some(&mut buf), Some(&raw mut read), None) };
-    // The client can only be identified after something was read from the pipe. Whoever isn't the
-    // user (or can't be told) gets no reply and nothing is handled.
+    // The client can only be identified after something was read from the pipe. Whoever isn't the user (or can't be told) gets no reply and nothing is handled.
     if ok.is_ok() {
         match client_sid(pipe) {
             Some(sid) if client_allowed(allowed, &sid) => {}
@@ -284,8 +269,7 @@ fn handle_connection<R: Into<Reply>>(pipe: &Pipe, allowed: &str, handler: &impl 
         Reply::Data(data) => data,
     };
     let mut written = 0u32;
-    // Logged only: a client that gets no reply opens its own window, and there is no one else to
-    // tell.
+    // Logged only: a client that gets no reply opens its own window, and there is no one else to tell.
     // SAFETY: bytes is valid for the call; written is a valid out pointer.
     if let Err(err) = unsafe { WriteFile(*pipe.0, Some(&bytes), Some(&raw mut written), None) } {
         log::debug!("resident pipe reply failed: {err}");
@@ -293,8 +277,7 @@ fn handle_connection<R: Into<Reply>>(pipe: &Pipe, allowed: &str, handler: &impl 
 }
 
 /// Hand the request to the resident process. The exchange runs on a helper thread and the main
-/// thread waits at most `timeout`; if the resident process hangs, the helper is abandoned and this
-/// process opens its own window.
+/// thread waits at most `timeout`; if the resident process hangs, the helper is abandoned and this process opens its own window.
 pub(crate) fn send(req: &Request, timeout: Duration) -> SendOutcome {
     send_to(pipe_name(), req, timeout)
 }
@@ -357,8 +340,7 @@ fn connect(name: &[u16]) -> Result<Pipe, SendOutcome> {
         }
     };
     let mode = PIPE_READMODE_MESSAGE;
-    // Logged, not returned: the exchange is still tried, as before.
-    // SAFETY: pipe.0 is a valid pipe HANDLE; mode is valid for the call.
+    // Logged, not returned: the exchange is still tried, as before. SAFETY: pipe.0 is a valid pipe HANDLE; mode is valid for the call.
     if let Err(err) = unsafe { SetNamedPipeHandleState(*pipe.0, Some(&raw const mode), None, None) }
     {
         log::debug!("resident pipe: could not set message mode: {err}");
@@ -386,12 +368,9 @@ fn talk(pipe: &Pipe, message: &[u8]) -> SendOutcome {
 
 /// [`talk`], with the status byte the reply is; `None` when there was none.
 fn talk_for_status(pipe: &Pipe, message: &[u8]) -> Option<u8> {
-    // This process was just launched by the user and holds foreground rights; pass them to the
-    // resident process so its new window can come to front.
+    // This process was just launched by the user and holds foreground rights; pass them to the resident process so its new window can come to front.
     if let Some(pid) = server_pid(pipe) {
-        // Ignored: only a hint; when refused, the resident's window opens behind the foreground
-        // one.
-        // SAFETY: plain Win32 call with no pointer arguments.
+        // Ignored: only a hint; when refused, the resident's window opens behind the foreground one. SAFETY: plain Win32 call with no pointer arguments.
         let _ = unsafe { AllowSetForegroundWindow(pid) };
     }
 
@@ -436,9 +415,7 @@ fn ask_at(name: Vec<u16>, json: &str, timeout: Duration) -> Asked {
 fn talk_for_reply(pipe: &Pipe, message: &[u8]) -> Asked {
     // As in `talk`: an `open` may bring a window to the front.
     if let Some(pid) = server_pid(pipe) {
-        // Ignored: only a hint; when refused, the resident's window opens behind the foreground
-        // one.
-        // SAFETY: plain Win32 call with no pointer arguments.
+        // Ignored: only a hint; when refused, the resident's window opens behind the foreground one. SAFETY: plain Win32 call with no pointer arguments.
         let _ = unsafe { AllowSetForegroundWindow(pid) };
     }
     let mut written = 0u32;
@@ -471,8 +448,7 @@ fn read_message(pipe: &Pipe) -> Option<Vec<u8>> {
     }
 }
 
-/// Whether a resident process's pipe exists. Only waits on the name, never connects, so the
-/// resident process sees nothing.
+/// Whether a resident process's pipe exists. Only waits on the name, never connects, so the resident process sees nothing.
 fn pipe_exists(name: &[u16]) -> bool {
     use windows::Win32::Foundation::{ERROR_SEM_TIMEOUT, GetLastError};
     // SAFETY: name is a NUL-terminated UTF-16 string valid for the call.
@@ -484,8 +460,7 @@ fn pipe_exists(name: &[u16]) -> bool {
 /// Asks the resident Arke to quit and waits up to `timeout` for it to be gone (`--quit`, the
 /// installer, uninstall), but only when it runs `exe`. The pipe is per user, not per copy: with a
 /// second copy of Arke installed, the resident one may be the other copy, which must keep running.
-/// While file operations run in it, it waits as long as they take: stopping them would leave
-/// broken files (#1078).
+/// While file operations run in it, it waits as long as they take: stopping them would leave broken files (#1078).
 pub(crate) fn quit_resident_of(exe: &Path, timeout: Duration) -> Quit {
     quit_at(&pipe_name(), exe, timeout)
 }
@@ -658,8 +633,7 @@ mod tests {
             quit_at(&name, &me, Duration::from_millis(100)),
             Quit::StillRunning
         );
-        // `quit_at` stops waiting for its pipe thread after `CLIENT_TIMEOUT`; on a busy CI runner
-        // the request can still be on its way then, longer than that again.
+        // `quit_at` stops waiting for its pipe thread after `CLIENT_TIMEOUT`; on a busy CI runner the request can still be on its way then, longer than that again.
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(10)).unwrap(),
             Request::Quit
@@ -714,8 +688,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(1));
     }
 
-    /// The resident process's reply to an API request comes back whole, also when it is longer
-    /// than one read.
+    /// The resident process's reply to an API request comes back whole, also when it is longer than one read.
     #[test]
     fn api_replies_come_back_whole() {
         let name = test_pipe("api");

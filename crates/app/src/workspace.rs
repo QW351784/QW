@@ -103,8 +103,7 @@ actions!(
         NewTab,
         /// Another tab on this tab's folder, next to it (the tab menu's "Duplicate", #632).
         DuplicateTab,
-        /// A terminal in the current folder, as the menu's "Open in Terminal" with nothing
-        /// selected (#632).
+        /// A terminal in the current folder, as the menu's "Open in Terminal" with nothing selected (#632).
         OpenTerminal,
         /// Ctrl+N: another Arke window, on the folder of this tab.
         NewWindow,
@@ -174,12 +173,10 @@ pub(crate) fn bind_keys(cx: &mut App) {
     // Shift+Alt with the arrows moves a favorite or a pinned command, as a drag does (#836).
     crate::key_reorder::bind_keys(cx, "Sidebar", crate::key_reorder::Layout::Tiles);
     crate::key_reorder::bind_keys(cx, "HomePage", crate::key_reorder::Layout::Grid);
-    // Settings › Context menu: Delete removes a program's row; the menu order's rows move, and
-    // go into the box and back (#1431).
+    // Settings › Context menu: Delete removes a program's row; the menu order's rows move, and go into the box and back (#1431).
     menuprefs::bind_keys(cx);
     menu_editor::bind_keys(cx);
-    // The folder keys also work on the pages that cover a tab (Home, Settings, the Recycle Bin,
-    // What's new), which step aside for the folder under them (#77).
+    // The folder keys also work on the pages that cover a tab (Home, Settings, the Recycle Bin, What's new), which step aside for the folder under them (#77).
     for page in ["HomePage", "SettingsPage", "RecycleBin", "WhatsNewPage"] {
         let page = Some(page);
         cx.bind_keys([
@@ -197,8 +194,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
 
 struct Pane {
     view: Entity<Explorer>,
-    /// Folder this pane last finished opening, to tell what kind of move the next one was
-    /// (synchronized browsing repeats it in the other pane).
+    /// Folder this pane last finished opening, to tell what kind of move the next one was (synchronized browsing repeats it in the other pane).
     last: Option<PathBuf>,
     /// The folder "Open folders in Arke" opened here after ending File Explorer's launcher (#285),
     /// and the mark's place in order ([`requests::next_early_mark`]), until this side moves
@@ -221,8 +217,7 @@ struct Tab {
     /// Pinned tabs sit at the top of the list (always a prefix of `Workspace::tabs`), look
     /// compact, and middle click, "Close other tabs" and "Close all tabs" leave them open.
     pinned: bool,
-    /// A pinned tab's own name, shown instead of its folder's and saved with the pin. Only
-    /// meaningful while `pinned`; `None` shows the folder's name.
+    /// A pinned tab's own name, shown instead of its folder's and saved with the pin. Only meaningful while `pinned`; `None` shows the folder's name.
     name: Option<String>,
     /// Dual pane: synchronized browsing.
     synced: bool,
@@ -271,8 +266,7 @@ impl Tab {
 }
 
 thread_local! {
-    /// Folder just pinned to the list (tiles were full) and its serial, so the sidebar row flashes
-    /// and shows where it went.
+    /// Folder just pinned to the list (tiles were full) and its serial, so the sidebar row flashes and shows where it went.
     static PIN_FLASH: std::cell::RefCell<Option<(PathBuf, u32)>> =
         const { std::cell::RefCell::new(None) };
     static PIN_FLASH_SERIAL: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
@@ -357,13 +351,11 @@ enum Startup {
     /// Opened without a path: go where "New windows open to" says.
     Default,
     /// The first window, opened on a folder before the settings were read, or a window opened for
-    /// a search: with "Last tabs" the last session comes back around it, otherwise only the pinned
-    /// tabs.
+    /// a search: with "Last tabs" the last session comes back around it, otherwise only the pinned tabs.
     AroundAsked,
 }
 
-/// The window's dividers being dragged. Each drag starts on its divider's press and ends with
-/// the drag; the window shows the resize cursor meanwhile.
+/// The window's dividers being dragged. Each drag starts on its divider's press and ends with the drag; the window shows the resize cursor meanwhile.
 #[derive(Default)]
 pub(crate) struct Dividers {
     /// Dragging the sidebar edge: the live width is kept in the theme and saved on release.
@@ -375,8 +367,7 @@ pub(crate) struct Dividers {
     panes: bool,
 }
 
-/// The Ctrl+T palette over the window: the one open (and the window's subscription to it), and
-/// a dismissed one fading out.
+/// The Ctrl+T palette over the window: the one open (and the window's subscription to it), and a dismissed one fading out.
 #[derive(Default)]
 pub(crate) struct PaletteOverlay {
     pub(crate) open: Option<(Entity<LocationPalette>, Subscription)>,
@@ -384,8 +375,7 @@ pub(crate) struct PaletteOverlay {
     closing: Option<crate::motion::Leaving<Entity<LocationPalette>>>,
 }
 
-/// The keys an open sidebar, tab or history menu takes while it has the keyboard; any other key
-/// closes it first.
+/// The keys an open sidebar, tab or history menu takes while it has the keyboard; any other key closes it first.
 /// Nothing in `window` has the keyboard any more, after something had it. In tests that is a
 /// failure: whatever took the keyboard away should have put it somewhere (#795). A test that
 /// means it (closing what had the keys on purpose) says so with [`allow_focus_loss`].
@@ -432,23 +422,19 @@ pub(crate) struct Workspace {
     sub_menu: Option<sidebar::SubMenu>,
     /// The open menu of a folder, a drive or a file outside the file list, which a pane draws.
     place_menu: Option<sidebar::OpenPlaceMenu>,
-    /// Where the keyboard was when that menu took it, given back once it closes (#795), and the
-    /// menu's own focus, which the keyboard may still be on then.
+    /// Where the keyboard was when that menu took it, given back once it closes (#795), and the menu's own focus, which the keyboard may still be on then.
     menu_return: Option<(gpui::FocusHandle, gpui::FocusHandle)>,
     /// A tab was just split: the new right pane (its view) slides in from the right as it fades in.
     split_cue: (Option<gpui::EntityId>, crate::motion::Cue),
     /// The window a settings dropdown's list was drawn in last frame, drawn again after this one.
     /// The Settings page sets it as it draws; it stays here so the list goes once the page does.
     dropdown_window: Rc<std::cell::Cell<Option<gpui::AnyWindowHandle>>>,
-    /// The dividers being dragged: the sidebar's edge and the one between the panes (the line
-    /// above the sidebar's tabs is the sidebar's own).
+    /// The dividers being dragged: the sidebar's edge and the one between the panes (the line above the sidebar's tabs is the sidebar's own).
     pub(crate) dividers: Dividers,
-    /// A tab that flashes once (its id, and a serial so each flash animates anew): the folder a
-    /// middle click asked for is already open there.
+    /// A tab that flashes once (its id, and a serial so each flash animates anew): the folder a middle click asked for is already open there.
     tab_flash: Option<(u64, u32)>,
     /// Tabs opened in the background from the active tab's content, as a browser's "opener" run:
-    /// the tab they were opened from and the last of them, so the next goes right after it. Cleared
-    /// when another tab is shown.
+    /// the tab they were opened from and the last of them, so the next goes right after it. Cleared when another tab is shown.
     opener_run: Option<(u64, u64)>,
     /// The Ctrl+T palette, open or fading out.
     pub(crate) palette: PaletteOverlay,
@@ -459,15 +445,13 @@ pub(crate) struct Workspace {
     dialogs: dialogs::Dialogs,
     /// The Workspaces panel and the saved workspace this window shows (`saved.rs` keeps it).
     saved: saved::Saved,
-    /// The pages open in this window's tabs: Home, Settings, Recycle Bin, What's new
-    /// (`pages.rs` keeps them).
+    /// The pages open in this window's tabs: Home, Settings, Recycle Bin, What's new (`pages.rs` keeps them).
     pages: pages::Pages,
     /// What this window does once settings load.
     startup: Startup,
     /// Opened at the default place, before the settings were read: they say where it goes.
     opened_before_settings: bool,
-    /// Opened on a folder asked for (on the command line, by another program): a first run's
-    /// welcome page opens in a tab beside it instead of over it.
+    /// Opened on a folder asked for (on the command line, by another program): a first run's welcome page opens in a tab beside it instead of over it.
     opened_on_folder: bool,
     /// Where the title row above the panes was laid out (the active pane draws it).
     title_layout: crate::explorer::TitleLayout,
@@ -477,8 +461,7 @@ pub(crate) struct Workspace {
     touch_hold: crate::touch_hold::TouchHold,
     /// The dragged tab beside the pointer once it is outside the window.
     tab_ghost: Option<tabghost::TabGhost>,
-    /// The tab being dragged, and the animation and hit testing that reorder the tabs
-    /// (`tabdrag.rs` keeps it; the favorites' drag is the sidebar's).
+    /// The tab being dragged, and the animation and hit testing that reorder the tabs (`tabdrag.rs` keeps it; the favorites' drag is the sidebar's).
     tab_drag: tabdrag::TabDrag,
     /// Where the tabs were drawn last, for a tab dropped here from another window.
     tab_layout: Rc<std::cell::RefCell<tabmove::TabLayoutCache>>,
@@ -493,18 +476,15 @@ pub(crate) struct Workspace {
     /// Redraws when the bookmarks store changes.
     _bookmarks: Subscription,
     /// Redraws when the shared state the window draws from changes (any window may change it):
-    /// the shelf, the saved workspaces (the sidebar and Ctrl+T), the preview's width, the update
-    /// notice.
+    /// the shelf, the saved workspaces (the sidebar and Ctrl+T), the preview's width, the update notice.
     _redraw: Vec<Subscription>,
     last_viewport_width: gpui::Pixels,
-    /// What the window's title was last set to: it follows the active tab, so it's kept per
-    /// window, not per pane.
+    /// What the window's title was last set to: it follows the active tab, so it's kept per window, not per pane.
     window_title: String,
     /// The active tab's shared preview at the last render (split view with the preview on).
     shared_preview: Option<crate::explorer::SharedPreview>,
     /// What the active tab showed last frame, as the place that takes the keyboard there (the
-    /// page's, or the list's): when it gives way to another with the keyboard on it, the
-    /// keyboard follows ([`Self::keys_follow_content`]).
+    /// page's, or the list's): when it gives way to another with the keyboard on it, the keyboard follows ([`Self::keys_follow_content`]).
     content_keys: Option<gpui::FocusHandle>,
     _appearance: Subscription,
     /// Rechecks network folders when Arke regains focus.
@@ -518,8 +498,7 @@ pub(crate) struct Workspace {
     _sidebar_events: Subscription,
     /// Back and forward across tabs.
     nav: nav::NavState,
-    /// What this window last saved of its tabs and place (`save_session_if_changed`,
-    /// `remember_bounds`).
+    /// What this window last saved of its tabs and place (`save_session_if_changed`, `remember_bounds`).
     session: session_save::SessionSave,
     /// Look version this window last rendered ([`theme::look`]).
     look_seen: u32,
@@ -578,8 +557,7 @@ impl Workspace {
             if window.window_handle() != this_window {
                 return;
             }
-            // Esc during a drag cancels it; spring-opened folders go back to where they were.
-            // Taken here, before the list's or a menu's own Esc binding can take the key.
+            // Esc during a drag cancels it; spring-opened folders go back to where they were. Taken here, before the list's or a menu's own Esc binding can take the key.
             if event.keystroke.key == "escape" && cx.has_active_drag() {
                 // Live reorders go back to how they were when the drag started.
                 let _ = weak.update(cx, Self::cancel_reorders);
@@ -594,8 +572,7 @@ impl Workspace {
                 return;
             }
             // The window may be closing; then there is no menu to close. A menu with the keys
-            // keeps its own (#795): the arrows, Enter and Esc walk, run and close it, and a
-            // letter or digit runs the row it is the access key of.
+            // keeps its own (#795): the arrows, Enter and Esc walk, run and close it, and a letter or digit runs the row it is the access key of.
             let key = event.keystroke.key.as_str();
             let mut chars = key.chars();
             let letter =
@@ -764,8 +741,7 @@ impl Workspace {
                 this.start_from_settings(&store, window, cx);
             });
         }
-        // The folders pinned to the sidebar's list are checked for subfolders (#1585), once the
-        // settings are there.
+        // The folders pinned to the sidebar's list are checked for subfolders (#1585), once the settings are there.
         cx.defer_in(window, |this, _, cx| this.check_pinned_leaves(cx));
         // The first switch to another tab is a step back to this one.
         this.note_active(cx);
@@ -823,8 +799,7 @@ impl Workspace {
     ) -> Pane {
         let services = self.services.clone();
         // The sidebar and Home draw the active tab's places: a new tab starts with the ones
-        // already known, not an empty list that shows for the frames until its own load ends
-        // (#588).
+        // already known, not an empty list that shows for the frames until its own load ends (#588).
         let known = self
             .tabs
             .get(self.active)

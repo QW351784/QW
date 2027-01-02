@@ -5,11 +5,9 @@
 //!
 //! The key is stored like every shortcut (`Settings::shortcuts`, command
 //! [`COMMAND_ID`]); `commands.rs` doesn't bind it in the key map, since it isn't for Arke's own
-//! windows. This module keeps the registration in step with the setting, and remembers why a key
-//! could not be registered for the settings row to say so.
+//! windows. This module keeps the registration in step with the setting, and remembers why a key could not be registered for the settings row to say so.
 //!
-//! The system part (`platform/hotkey.rs`) sleeps until the key is pressed, so an unset or idle
-//! hotkey costs nothing.
+//! The system part (`platform/hotkey.rs`) sleeps until the key is pressed, so an unset or idle hotkey costs nothing.
 
 use std::any::Any;
 use std::rc::Rc;
@@ -22,8 +20,7 @@ use crate::settings::SettingsStore;
 /// The command whose key this is (`commands.rs`).
 pub(crate) const COMMAND_ID: &str = "global_search";
 
-/// What registers a key with the system: [`SystemBackend`], or a fake in tests. The value it
-/// returns gives the key back when dropped.
+/// What registers a key with the system: [`SystemBackend`], or a fake in tests. The value it returns gives the key back when dropped.
 pub(crate) trait Backend {
     fn register(
         &self,
@@ -72,8 +69,7 @@ pub(crate) fn failure(chord: &str, cx: &App) -> Option<HotkeyError> {
         .map(|(_, err)| err.clone())
 }
 
-/// Keeps the registration in step with the shortcut setting. Each press runs `on_press`. Once
-/// per process, UI thread.
+/// Keeps the registration in step with the shortcut setting. Each press runs `on_press`. Once per process, UI thread.
 pub(crate) fn follow(
     store: &Entity<SettingsStore>,
     backend: Rc<dyn Backend>,
@@ -144,8 +140,7 @@ fn sync(
             state.failed = Some((wanted, err));
         }
     }
-    // `global_mut` tells the settings page, which says why when the key isn't registered
-    // (`redraw::Stores::HOTKEY`).
+    // `global_mut` tells the settings page, which says why when the key isn't registered (`redraw::Stores::HOTKEY`).
 }
 
 #[cfg(test)]

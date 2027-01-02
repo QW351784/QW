@@ -97,8 +97,7 @@ fn identity() -> arke_core::scrub::Identity {
     }
 }
 
-/// The window the report is about, as it is known on the UI thread when the report is prepared:
-/// the report's own thread can't ask GPUI.
+/// The window the report is about, as it is known on the UI thread when the report is prepared: the report's own thread can't ask GPUI.
 #[derive(Clone, Copy, Debug, Default)]
 struct WindowFacts {
     /// How GPUI draws it.
@@ -107,8 +106,7 @@ struct WindowFacts {
     native: Option<crate::shell::WindowRef>,
 }
 
-/// The active window's facts, for the display lines of the report. UI thread, outside a window's
-/// own update.
+/// The active window's facts, for the display lines of the report. UI thread, outside a window's own update.
 fn window_facts(cx: &mut App) -> WindowFacts {
     cx.active_window()
         .and_then(|handle| {
@@ -247,8 +245,7 @@ fn shell_integration(s: &Settings, with_registry: bool) -> String {
 }
 
 /// The end of the log: whole lines from the previous log (what the log held before it last
-/// restarted) and the current one, the newest `max_bytes` at most. Everything is scrubbed
-/// afterwards like the rest of the report.
+/// restarted) and the current one, the newest `max_bytes` at most. Everything is scrubbed afterwards like the rest of the report.
 fn log_tail(previous: &str, current: &str, max_bytes: usize) -> String {
     let mut kept: Vec<&str> = Vec::new();
     let mut bytes = 0;
@@ -264,8 +261,7 @@ fn log_tail(previous: &str, current: &str, max_bytes: usize) -> String {
 }
 
 /// The log as it is on disk: what the previous log file holds, then the current one's; `None`
-/// when there is no log file to read (a debug build logs to the console). Runs on a background
-/// thread.
+/// when there is no log file to read (a debug build logs to the console). Runs on a background thread.
 fn read_logs() -> Option<(String, String)> {
     let current = std::fs::read_to_string(crate::crashlog::log_path()?).ok()?;
     // Missing (the log hasn't rotated yet) or unreadable: the current log alone.
@@ -329,8 +325,7 @@ fn compose(
     out
 }
 
-/// Where the log's lines begin in a report's `lines`: past its heading, an empty line and the
-/// fence. The end when there is no log.
+/// Where the log's lines begin in a report's `lines`: past its heading, an empty line and the fence. The end when there is no log.
 fn log_start(lines: &[&str]) -> usize {
     let heading = format!("## {}", t!("report.log"));
     let at = lines.iter().position(|line| *line == heading);
@@ -343,8 +338,7 @@ fn says_crash(line: &str) -> bool {
 }
 
 /// `report` (already scrubbed) with no more than `max` characters, for the clipboard: the oldest
-/// log lines go, whole, but for those that tell of a crash, with a "…" where some are missing.
-/// What comes before the log stays as it is.
+/// log lines go, whole, but for those that tell of a crash, with a "…" where some are missing. What comes before the log stays as it is.
 fn to_paste(report: &str, max: usize) -> std::borrow::Cow<'_, str> {
     if report.chars().count() <= max {
         return report.into();
@@ -419,8 +413,7 @@ const MAX_URL: usize = 7_500;
 
 /// New-issue URL on the bug report form, filled in: version, system (the form's Windows field) and
 /// build in their fields, and in Log the report itself (already scrubbed) with the log lines that
-/// help most that the URL can hold (`pick_for_url`). The whole report is on the clipboard as well.
-/// Reads files on Linux: background thread.
+/// help most that the URL can hold (`pick_for_url`). The whole report is on the clipboard as well. Reads files on Linux: background thread.
 pub(super) fn issue_url(repo: &str, report: &str) -> String {
     let windows = system_version();
     let arch = if cfg!(target_arch = "aarch64") {
@@ -442,8 +435,7 @@ pub(super) fn issue_url(repo: &str, report: &str) -> String {
     if whole.len() <= MAX_URL {
         return whole;
     }
-    // What is left out is some of the log's lines (between its heading with the fence and the
-    // closing fence): the ones that help stay, see `pick_for_url`.
+    // What is left out is some of the log's lines (between its heading with the fence and the closing fence): the ones that help stay, see `pick_for_url`.
     let lines: Vec<&str> = report.lines().collect();
     let start = log_start(&lines);
     let end = lines[start..]
@@ -549,8 +541,7 @@ fn pick_for_url(lines: &[&str], room: usize) -> Vec<bool> {
     kept
 }
 
-/// New-issue URL on the idea form: an idea needs no version, log or settings, so nothing is filled
-/// in or copied.
+/// New-issue URL on the idea form: an idea needs no version, log or settings, so nothing is filled in or copied.
 pub(super) fn idea_url(repo: &str) -> String {
     format!("https://github.com/{repo}/issues/new?template=feature_request.yml")
 }
@@ -562,13 +553,11 @@ fn refresh_draft(cx: &mut App) {
     d.loading = true;
     let (generation, with_log, mask) = (d.generation, d.include_log, d.mask_names);
     cx.set_global(d);
-    // After the click that came here is handled: GPUI can't be asked about a window while it
-    // handles one.
+    // After the click that came here is handled: GPUI can't be asked about a window while it handles one.
     cx.defer(move |cx| start_prepare(generation, with_log, mask, cx));
 }
 
-/// Reads the window's facts on the UI thread, then prepares the report of `generation` on a
-/// background thread, unless a newer one was asked for meanwhile.
+/// Reads the window's facts on the UI thread, then prepares the report of `generation` on a background thread, unless a newer one was asked for meanwhile.
 fn start_prepare(generation: u64, with_log: bool, mask: bool, cx: &mut App) {
     if draft(cx).generation != generation {
         return;
@@ -593,8 +582,7 @@ fn start_prepare(generation: u64, with_log: bool, mask: bool, cx: &mut App) {
     .detach();
 }
 
-/// What to copy or save: the text the card shows when it is ready, plus the options to prepare
-/// the same text if it isn't.
+/// What to copy or save: the text the card shows when it is ready, plus the options to prepare the same text if it isn't.
 fn text_to_send(cx: &App) -> (Option<String>, bool, bool) {
     let d = draft(cx);
     (d.text.filter(|_| !d.loading), d.include_log, d.mask_names)
@@ -677,8 +665,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Saves a timestamped report `.txt` to Downloads and selects it in the file list (in Arke,
-    /// not File Explorer).
+    /// Saves a timestamped report `.txt` to Downloads and selects it in the file list (in Arke, not File Explorer).
     fn save_report(&mut self, cx: &mut Context<Self>) {
         let settings = SettingsStore::global(cx).read(cx).settings.clone();
         let explorer = self.active_view().read(cx);
@@ -714,8 +701,7 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             if let Ok(result) = rx.recv_async().await {
                 cx.update(|cx| {
-                    // The saved report is waiting, selected, in the active tab once Settings
-                    // closes; the note says where it went meanwhile.
+                    // The saved report is waiting, selected, in the active tab once Settings closes; the note says where it went meanwhile.
                     if let Ok(path) = &result
                         && let (Some(dir), Some(name)) = (path.parent(), path.file_name())
                     {
@@ -1153,8 +1139,7 @@ mod tests {
     }
 
     /// What the address holds is what helps: the warnings and errors, a crash, the lines around
-    /// the latest error, then the newest lines; in time order, with a mark where lines are left
-    /// out. Start-up chatter of a long log doesn't push them out.
+    /// the latest error, then the newest lines; in time order, with a mark where lines are left out. Start-up chatter of a long log doesn't push them out.
     #[test]
     fn the_url_keeps_errors_and_what_surrounds_the_latest_one() {
         let mut lines: Vec<String> = (0..3000)

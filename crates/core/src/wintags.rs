@@ -1,9 +1,7 @@
 //! The tags Windows keeps for a folder: Explorer's "Tags" of a folder are written into its
-//! `desktop.ini`, under the section of the summary information property set, as
-//! `Prop5=31,Games;Work` (31 is VT_LPWSTR, the tags are separated by semicolons).
+//! `desktop.ini`, under the section of the summary information property set, as `Prop5=31,Games;Work` (31 is VT_LPWSTR, the tags are separated by semicolons).
 //!
-//! Pure: the caller reads the file.
-//! Ported from RustyFiles `rf-core/wintags.rs` (MIT).
+//! Pure: the caller reads the file. Ported from RustyFiles `rf-core/wintags.rs` (MIT).
 
 /// The section of the property set Windows keeps a folder's tags in.
 const SECTION: &str = "[{F29F85E0-4FF9-1068-AB91-08002B27B3D9}]";
@@ -70,8 +68,7 @@ pub fn folder_note(ini: &str) -> Option<String> {
 }
 
 /// A `desktop.ini`'s bytes as text: Windows writes it in UTF-16 (with its byte order mark) when
-/// a name needs it, else in the ANSI code page (read here as UTF-8, which the tags' ASCII
-/// letters are).
+/// a name needs it, else in the ANSI code page (read here as UTF-8, which the tags' ASCII letters are).
 pub fn ini_text(bytes: &[u8]) -> String {
     if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
         let units: Vec<u16> = rest

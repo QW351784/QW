@@ -5,8 +5,7 @@
 //! Single) decides how they reach the program: Windows runs a `Single` verb once per file itself.
 //!
 //! Asked with `CMF_DEFAULTONLY`, which keeps Windows from loading the context-menu extensions
-//! it would otherwise ask for their items: only the file type's own verbs are read, as when
-//! `ShellExecuteEx` opens one file.
+//! it would otherwise ask for their items: only the file type's own verbs are read, as when `ShellExecuteEx` opens one file.
 
 use std::path::PathBuf;
 
@@ -44,8 +43,7 @@ impl Drop for Pidls {
 
 /// Runs the default verb of `files` (all in one folder) as one command. Fails, with nothing
 /// started, when they are not in one folder or their type has no default verb: the caller opens
-/// them one by one then. Returns once the verb has been handed to its program. Background
-/// thread: it runs the file types' own Shell code.
+/// them one by one then. Returns once the verb has been handed to its program. Background thread: it runs the file types' own Shell code.
 pub fn open_together(files: &[PathBuf]) -> Result<(), PlatformError> {
     debug_assert!(!arke_core::fs::is_ui_thread());
     let Some(folder) = files.first().and_then(|f| f.parent()) else {
@@ -109,13 +107,11 @@ fn invoke_default(files: &[PathBuf], directory: &[u16]) -> Result<(), PlatformEr
             nShow: SW_SHOWNORMAL.0,
             ..Default::default()
         };
-        // SAFETY: info is fully initialized with a correct cbSize, so it may be passed as a
-        // CMINVOKECOMMANDINFO; the verb is an offset, not a pointer.
+        // SAFETY: info is fully initialized with a correct cbSize, so it may be passed as a CMINVOKECOMMANDINFO; the verb is an offset, not a pointer.
         unsafe { menu.InvokeCommand((&raw const info).cast::<CMINVOKECOMMANDINFO>()) }?;
         Ok(())
     })();
-    // Ignored: it fails only for a menu that is already gone.
-    // SAFETY: hmenu was created above and not yet destroyed.
+    // Ignored: it fails only for a menu that is already gone. SAFETY: hmenu was created above and not yet destroyed.
     let _ = unsafe { DestroyMenu(hmenu) };
     result
 }

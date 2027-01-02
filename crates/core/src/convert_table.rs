@@ -2,8 +2,7 @@
 //! [--semicolon] [--compact]` arguments and the helper's stdout lines (`OK <path>` or `ERR <why>`).
 //!
 //! Ported from RustyFiles `rf-app/src/convert_table.rs` (MIT). The helper runs in its own process
-//! so a hostile workbook cannot take down the file manager; spawning, timeout, cancellation and
-//! the actual conversion stay in the app.
+//! so a hostile workbook cannot take down the file manager; spawning, timeout, cancellation and the actual conversion stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -33,8 +32,7 @@ pub struct HelperRequest {
     pub compact_json: bool,
 }
 
-/// Reads the words after `--table-helper`. `None` when the source file or target format is
-/// missing (the helper then reports that it was started wrongly).
+/// Reads the words after `--table-helper`. `None` when the source file or target format is missing (the helper then reports that it was started wrongly).
 #[must_use]
 pub fn parse_args(args: &[String]) -> Option<HelperRequest> {
     let file = args.first()?;

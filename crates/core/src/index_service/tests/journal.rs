@@ -100,8 +100,7 @@ fn journal_gaps_trigger_a_rebuild() {
 }
 
 /// #343: the index service going away (stopped, updated) isn't a journal gap. Following
-/// starts again from the last position, which still gets the changes made meanwhile, and
-/// nothing is walked again.
+/// starts again from the last position, which still gets the changes made meanwhile, and nothing is walked again.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_service_going_away_is_followed_again_not_rebuilt() {

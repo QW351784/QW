@@ -1,5 +1,4 @@
-//! Arke as the desktop's file manager: the app that opens folders (`inode/directory`) in the
-//! user's `mimeapps.list`, and the session bus's activation file for
+//! Arke as the desktop's file manager: the app that opens folders (`inode/directory`) in the user's `mimeapps.list`, and the session bus's activation file for
 //! `org.freedesktop.FileManager1`, which starts Arke when a program asks the file manager to show
 //! something while none runs (`file_manager_service.rs` answers it). What was there before is kept
 //! in a record of Arke's and put back when Arke stops being the file manager; an entry the user
@@ -7,8 +6,7 @@
 //!
 //! The XDG MIME Applications spec reads the user's `$desktop-mimeapps.list` files before their
 //! `mimeapps.list`, which comes before every system-wide one. So the default goes in the first of
-//! the desktop's own files that names one for folders (the one that counts), else in
-//! `mimeapps.list`.
+//! the desktop's own files that names one for folders (the one that counts), else in `mimeapps.list`.
 
 use std::ffi::OsStr;
 use std::io;
@@ -32,11 +30,9 @@ const MARK: &str = "# Written by Arke, which answers for the file manager while 
 pub struct Places {
     /// `$XDG_CONFIG_HOME`, where the user's `mimeapps.list` files are.
     pub config_home: PathBuf,
-    /// The session's desktops, lowercase (`xdg::current_desktops`): their own `mimeapps.list`
-    /// files come first.
+    /// The session's desktops, lowercase (`xdg::current_desktops`): their own `mimeapps.list` files come first.
     pub desktops: Vec<String>,
-    /// `$XDG_DATA_HOME/dbus-1/services`, where the session bus looks for the user's activation
-    /// files first.
+    /// `$XDG_DATA_HOME/dbus-1/services`, where the session bus looks for the user's activation files first.
     pub services: PathBuf,
     /// Arke's record of what it replaced.
     pub backup: PathBuf,
@@ -59,8 +55,7 @@ impl Places {
             .join(format!("{}.service", super::file_manager_service::NAME))
     }
 
-    /// The file whose default for `mime` counts: the first of the desktops' own lists that names
-    /// one, else `mimeapps.list`. Reads them.
+    /// The file whose default for `mime` counts: the first of the desktops' own lists that names one, else `mimeapps.list`. Reads them.
     fn counting_list(&self, mime: &str) -> io::Result<PathBuf> {
         for desktop in &self.desktops {
             let list = self.config_home.join(format!("{desktop}-mimeapps.list"));
@@ -161,8 +156,7 @@ pub fn register(places: &Places, desktop_id: &str, exe: &Path, arg: &str) -> io:
 }
 
 /// Puts back what [`register`] replaced (by the record; a default the user changed since stays),
-/// removes Arke's activation file, and the record. Without a record only Arke's activation file
-/// goes, if it is there. Blocking file work.
+/// removes Arke's activation file, and the record. Without a record only Arke's activation file goes, if it is there. Blocking file work.
 pub fn unregister(places: &Places, desktop_id: &str) -> io::Result<Changed> {
     let backup = load(&places.backup)?;
     let mut changed = Changed::default();
@@ -251,8 +245,7 @@ impl Edits {
     }
 }
 
-/// The value of `mime` in the defaults group of the `mimeapps.list` text `text`: the last one, as
-/// GLib reads a key given twice.
+/// The value of `mime` in the defaults group of the `mimeapps.list` text `text`: the last one, as GLib reads a key given twice.
 fn default_value<'t>(text: &'t str, mime: &str) -> Option<&'t str> {
     let mut inside = false;
     let mut found = None;
@@ -280,8 +273,7 @@ fn first_id(value: &str) -> Option<&str> {
     value.split(';').map(str::trim).find(|id| !id.is_empty())
 }
 
-/// `id` first, then the ids of `current` but `id`, so the apps chosen before still open folders
-/// when `id` is no longer installed.
+/// `id` first, then the ids of `current` but `id`, so the apps chosen before still open folders when `id` is no longer installed.
 fn ours_first(current: Option<&str>, id: &str) -> String {
     let mut out = format!("{id};");
     let others = current
@@ -297,8 +289,7 @@ fn ours_first(current: Option<&str>, id: &str) -> String {
 }
 
 /// `text` with `mime` in the defaults group set to `value`, or taken out for `None`; every other
-/// line stays as it is. A key given twice is left once. The group is added at the end when there
-/// is none.
+/// line stays as it is. A key given twice is left once. The group is added at the end when there is none.
 fn with_default(text: &str, mime: &str, value: Option<&str>) -> String {
     let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
     let entry = value.map(|v| format!("{mime}={v}"));
@@ -331,8 +322,7 @@ fn with_default(text: &str, mime: &str, value: Option<&str>) -> String {
                     }
                 }
             } else if let Some(entry) = entry {
-                // After the group's last line, not after the blank lines that part it from the
-                // next group.
+                // After the group's last line, not after the blank lines that part it from the next group.
                 let at = (start + 1..end)
                     .rev()
                     .find(|&i| !lines[i].trim().is_empty())
@@ -358,8 +348,7 @@ fn service_text(exe: &Path, arg: &str) -> String {
     )
 }
 
-/// `word` for an activation file's `Exec=`, which the bus splits as a shell does: as it is when
-/// that keeps it whole, else in single quotes.
+/// `word` for an activation file's `Exec=`, which the bus splits as a shell does: as it is when that keeps it whole, else in single quotes.
 fn exec_word(word: &OsStr) -> String {
     let text = String::from_utf8_lossy(word.as_bytes());
     let plain = !text.is_empty()
@@ -403,8 +392,7 @@ fn save(path: &Path, backup: &Backup) -> io::Result<()> {
     write_atomically(path, &text)
 }
 
-/// Writes `text` to `path` atomically, keeping the old file's permissions and a symlink's target
-/// (see [`arke_core::atomic_file::write_atomic`]).
+/// Writes `text` to `path` atomically, keeping the old file's permissions and a symlink's target (see [`arke_core::atomic_file::write_atomic`]).
 fn write_atomically(path: &Path, text: &str) -> io::Result<()> {
     arke_core::atomic_file::write_atomic(path, text.as_bytes())
 }

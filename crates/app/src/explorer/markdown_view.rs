@@ -1,7 +1,6 @@
 //! Markdown preview layout: lays out the block tree from `arke_core::markdown` (parsed off the UI
 //! thread) the way GitHub shows a README: styled inline text, headings with rules, nested and task
-//! lists, quotes, tables and highlighted code. Links open with Ctrl+click. The text of each block
-//! can be selected and copied (`preview/select.rs`).
+//! lists, quotes, tables and highlighted code. Links open with Ctrl+click. The text of each block can be selected and copied (`preview/select.rs`).
 
 use std::cell::Cell;
 use std::sync::Arc;
@@ -244,8 +243,7 @@ impl Layout<'_> {
             .into_any_element()
     }
 
-    /// Header on a light wash, rules between rows and columns, cells aligned as the separator
-    /// line says.
+    /// Header on a light wash, rules between rows and columns, cells aligned as the separator line says.
     fn table(&self, aligns: &[Align], head: &[Inline], rows: &[Vec<Inline>]) -> AnyElement {
         let row = |cells: &[Inline], header: bool| {
             div().flex().when(header, |d| d.bg(theme::wash())).children(
@@ -256,8 +254,7 @@ impl Layout<'_> {
                         .min_w_0()
                         .px(theme::s_8())
                         .py(theme::s_6())
-                        // Text alignment, not flex justification: a long cell wraps inside
-                        // its column instead of spilling into the next one (#547).
+                        // Text alignment, not flex justification: a long cell wraps inside its column instead of spilling into the next one (#547).
                         .when(align == Align::Center, gpui::Styled::text_center)
                         .when(align == Align::Right, gpui::Styled::text_right)
                         .when(ix > 0, |d| d.border_l_1().border_color(theme::line()))
@@ -344,8 +341,7 @@ impl Layout<'_> {
     }
 
     /// Inline text in runs: bold, italic, struck, code on a wash, links underlined in the accent
-    /// color (Ctrl+click opens them; a tooltip says so). A piece of the selectable text: the
-    /// text on each side of a picture is one of its own.
+    /// color (Ctrl+click opens them; a tooltip says so). A piece of the selectable text: the text on each side of a picture is one of its own.
     fn text_plain(&self, inline: &Inline, weight: FontWeight, tone: Tone) -> AnyElement {
         let mut runs = Vec::with_capacity(inline.runs.len());
         let mut link_ranges = Vec::new();
@@ -437,8 +433,7 @@ fn text_run(len: usize, style: Style, weight: FontWeight, tone: Tone) -> TextRun
     }
 }
 
-/// `[x]` / `[ ]` drawn like Arke's check boxes (`components::Checkbox`'s box: 16 px, the strong
-/// line's edge).
+/// `[x]` / `[ ]` drawn like Arke's check boxes (`components::Checkbox`'s box: 16 px, the strong line's edge).
 fn task_box(done: bool) -> AnyElement {
     div()
         .mt(theme::s_2())
@@ -463,8 +458,7 @@ fn task_box(done: bool) -> AnyElement {
         .into_any_element()
 }
 
-/// Opens web and mail links in the default program; other targets (relative paths, `file:`) are
-/// left alone.
+/// Opens web and mail links in the default program; other targets (relative paths, `file:`) are left alone.
 fn open_link(url: &str, cx: &mut App) {
     let lower = url.to_ascii_lowercase();
     if lower.starts_with("https://") || lower.starts_with("http://") || lower.starts_with("mailto:")

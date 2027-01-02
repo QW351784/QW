@@ -1,5 +1,4 @@
-//! Arke's optional background service `arke-indexd`, plus the parts Arke itself uses (protocol,
-//! client).
+//! Arke's optional background service `arke-indexd`, plus the parts Arke itself uses (protocol, client).
 //!
 //! The service also lives here, entered through [`cli::run`]: release builds run it as
 //! `arke --indexd <command>`, and development can use the standalone `arke-indexd`.

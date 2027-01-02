@@ -1,8 +1,6 @@
-//! The part of sorting by tag, by path (the folder an item lies in) and by sync state that lives
-//! inside the folder view.
+//! The part of sorting by tag, by path (the folder an item lies in) and by sync state that lives inside the folder view.
 //!
-//! The comparisons and the rank helpers are [`crate::sortkeys`]; this module adds what the view
-//! needs around them:
+//! The comparisons and the rank helpers are [`crate::sortkeys`]; this module adds what the view needs around them:
 //!
 //! - [`tag_table`] and [`tag_table_in`] turn QW's tag store into the lower-cased path → tag-rank
 //!   table the sort reads (the rank is the lowest position in the user's tag list);
@@ -12,8 +10,7 @@
 //!   the sort menu offers and what happens to a sort key when the view goes to another folder.
 //!
 //! The background job, its epoch and the list's sort cache stay in the app. Ported from RustyFiles
-//! `rf-app/src/folder_view/sort_ext.rs` (MIT), adapted to QW's name-based tag store and
-//! [`ExtraColumn`] keys.
+//! `rf-app/src/folder_view/sort_ext.rs` (MIT), adapted to QW's name-based tag store and [`ExtraColumn`] keys.
 
 #![forbid(unsafe_code)]
 
@@ -74,8 +71,7 @@ pub fn tag_table(store: &TagStore) -> HashMap<String, u32> {
 }
 
 /// [`tag_table`] for a plain folder: only the tagged items that lie DIRECTLY in `folder`, so a
-/// subfolder's items and a folder whose name starts the same are left out. A trailing separator
-/// is accepted and a drive root works the same.
+/// subfolder's items and a folder whose name starts the same are left out. A trailing separator is accepted and a drive root works the same.
 pub fn tag_table_in(store: &TagStore, folder: &Path) -> HashMap<String, u32> {
     let want = norm(folder);
     let mut table: HashMap<String, u32> = HashMap::default();
@@ -95,15 +91,13 @@ pub fn tag_table_in(store: &TagStore, folder: &Path) -> HashMap<String, u32> {
 }
 
 /// Whether the ranks of `column` order the list now. A sort by a property column leaves the fixed
-/// key (`Tag`, `Path`) underneath unchanged and keeps its own order in the same place: while it is
-/// in force the ranks must not install theirs.
+/// key (`Tag`, `Path`) underneath unchanged and keeps its own order in the same place: while it is in force the ranks must not install theirs.
 pub fn ranks_order_the_list(column: ExtraColumn, property_sort_active: bool) -> bool {
     column.needs_ranks() && !property_sort_active
 }
 
 /// The extra key a view keeps after it goes to another folder: a sort by path only means something
-/// where results from several folders are listed, so it ends in a plain folder (`None`: no extra
-/// key, the base key stays).
+/// where results from several folders are listed, so it ends in a plain folder (`None`: no extra key, the base key stays).
 pub fn key_after_reset(
     column: ExtraColumn,
     results_from_many_folders: bool,
@@ -115,8 +109,7 @@ pub fn key_after_reset(
     }
 }
 
-/// What the sort menu offers beyond the fixed keys. A key in force (`in_force`) is always listed,
-/// so the menu can show it checked.
+/// What the sort menu offers beyond the fixed keys. A key in force (`in_force`) is always listed, so the menu can show it checked.
 pub fn offers_for(
     in_force: Option<ExtraColumn>,
     is_search: bool,

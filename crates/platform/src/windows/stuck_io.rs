@@ -30,16 +30,14 @@ pub(crate) struct Entered<'a> {
 }
 
 impl IoThreads {
-    /// Counts the calling thread among them until the guard drops. `None` when its handle can't
-    /// be had (then its I/O isn't cancelled).
+    /// Counts the calling thread among them until the guard drops. `None` when its handle can't be had (then its I/O isn't cancelled).
     pub(crate) fn enter(&self) -> Option<Entered<'_>> {
         let mut handle = HANDLE::default();
         // SAFETY: plain call; a pseudo handle, valid in this process.
         let process = unsafe { GetCurrentProcess() };
         // SAFETY: plain call; a pseudo handle, valid on this thread.
         let thread = unsafe { GetCurrentThread() };
-        // SAFETY: the pseudo handles are this process's and this thread's; the new handle is
-        // closed when the guard drops.
+        // SAFETY: the pseudo handles are this process's and this thread's; the new handle is closed when the guard drops.
         let duplicated = unsafe {
             DuplicateHandle(
                 process,
@@ -67,8 +65,7 @@ impl IoThreads {
         self.0
             .lock()
             .iter()
-            // SAFETY: each handle is a thread's, open while it is listed (closed only after it
-            // is taken off, under the same lock).
+            // SAFETY: each handle is a thread's, open while it is listed (closed only after it is taken off, under the same lock).
             .filter(|&&handle| unsafe { CancelSynchronousIo(HANDLE(handle as *mut _)) }.is_ok())
             .count()
     }
@@ -82,8 +79,7 @@ impl Drop for Entered<'_> {
     }
 }
 
-/// Runs `work` while watching `cancel`: once it is set, the I/O `threads` wait on is cancelled,
-/// at once and every [`AGAIN`] until `work` returns.
+/// Runs `work` while watching `cancel`: once it is set, the I/O `threads` wait on is cancelled, at once and every [`AGAIN`] until `work` returns.
 pub(crate) fn watch<R>(cancel: &AtomicBool, threads: &IoThreads, work: impl FnOnce() -> R) -> R {
     let done = AtomicBool::new(false);
     std::thread::scope(|scope| {
@@ -108,8 +104,7 @@ fn look_out(cancel: &AtomicBool, threads: &IoThreads, done: &AtomicBool) {
     }
 }
 
-/// One watcher's cancelling of stuck I/O, looked at every [`LOOK`] or so (`watch`, and the copy
-/// engine's watch in `fileops/engine.rs`).
+/// One watcher's cancelling of stuck I/O, looked at every [`LOOK`] or so (`watch`, and the copy engine's watch in `fileops/engine.rs`).
 #[derive(Default)]
 pub(crate) struct Cutter {
     last: Option<Instant>,
@@ -140,8 +135,7 @@ mod tests {
     use super::*;
     use std::io::Read as _;
 
-    /// A thread stuck in a read that never returns (a pipe nobody writes to) is let go once the
-    /// operation is cancelled, and the operation returns.
+    /// A thread stuck in a read that never returns (a pipe nobody writes to) is let go once the operation is cancelled, and the operation returns.
     #[test]
     fn a_read_that_never_returns_is_cancelled_once_the_operation_is() {
         let (mut reader, writer) = std::io::pipe().unwrap();

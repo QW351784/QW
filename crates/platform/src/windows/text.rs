@@ -1,5 +1,4 @@
-//! Text the system converts: code page bytes to and from Unicode, and indirect strings
-//! (`@file.dll,-123`) read from a module's string table.
+//! Text the system converts: code page bytes to and from Unicode, and indirect strings (`@file.dll,-123`) read from a module's string table.
 
 use windows::Win32::Globalization::{
     MULTI_BYTE_TO_WIDE_CHAR_FLAGS, MultiByteToWideChar, WideCharToMultiByte,
@@ -35,8 +34,7 @@ pub fn encode(text: &str, page: u32) -> Option<Vec<u8>> {
     let len = unsafe { WideCharToMultiByte(page, 0, &wide, None, PCSTR::null(), None) };
     let len = usize::try_from(len).ok().filter(|&n| n > 0)?;
     let mut out = vec![0u8; len];
-    // SAFETY: pure conversion into a buffer of the length asked for; the flag pointer is valid
-    // for the call.
+    // SAFETY: pure conversion into a buffer of the length asked for; the flag pointer is valid for the call.
     let n = unsafe {
         WideCharToMultiByte(
             page,
@@ -51,8 +49,7 @@ pub fn encode(text: &str, page: u32) -> Option<Vec<u8>> {
     (!lossy.as_bool()).then_some(out)
 }
 
-/// `@file.dll,-123` read from the file's string table (environment variables expanded); any
-/// other value is the name itself.
+/// `@file.dll,-123` read from the file's string table (environment variables expanded); any other value is the name itself.
 pub fn resolve_indirect(value: &str) -> String {
     use windows::Win32::System::Environment::ExpandEnvironmentStringsW;
     use windows::Win32::UI::Shell::SHLoadIndirectString;

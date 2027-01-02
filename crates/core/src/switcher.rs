@@ -1,7 +1,6 @@
 //! Window switcher pure logic: the Alt+Tab chord state machine, the window item model, the card
 //! grid layout, the selection, and one open session. Ported from RustyFiles
-//! `rf-win/src/switcher/*` (MIT); window enumeration, the keyboard hook and the GPUI view stay
-//! in the app.
+//! `rf-win/src/switcher/*` (MIT); window enumeration, the keyboard hook and the GPUI view stay in the app.
 
 #![forbid(unsafe_code)]
 

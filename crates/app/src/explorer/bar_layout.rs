@@ -21,8 +21,7 @@ use crate::layout::{EditLayout, Item, Region};
 use crate::settings::SettingsStore;
 use crate::theme;
 
-/// The pen that opens the layout editor ([`EditLayout`]), last in the navigation group wherever
-/// it is.
+/// The pen that opens the layout editor ([`EditLayout`]), last in the navigation group wherever it is.
 pub(crate) fn edit_layout_button() -> impl IntoElement {
     ghost_button(
         "edit-layout",
@@ -36,14 +35,12 @@ pub(crate) fn edit_layout_button() -> impl IntoElement {
 }
 
 impl Explorer {
-    /// Whether this pane notes where it draws what the layout editor arranges: the active side
-    /// of a split tab only, which the editor's handles go over.
+    /// Whether this pane notes where it draws what the layout editor arranges: the active side of a split tab only, which the editor's handles go over.
     pub(super) const fn marks_here(&self) -> bool {
         !self.pane.split || self.pane.active
     }
 
-    /// `el`, noting where it is drawn as `mark` for the layout editor, from this pane only when
-    /// it is the one the editor arranges ([`Self::marks_here`]).
+    /// `el`, noting where it is drawn as `mark` for the layout editor, from this pane only when it is the one the editor arranges ([`Self::marks_here`]).
     fn mark_here<E: ParentElement + Styled>(&self, el: E, mark: Mark) -> E {
         if self.marks_here() {
             marks::mark(el, mark)
@@ -80,16 +77,14 @@ impl Explorer {
         // Where the pages put their search box (`top_bar.rs`), from the bar's own edge.
         let measured = self.measure_pane_bar(cx);
         let wrap = || div().relative().flex().flex_col().flex_none();
-        // The layout editor's place for the navigation group, and where it draws its own bar
-        // (the other side of a split tab too, `layout/marks.rs`).
+        // The layout editor's place for the navigation group, and where it draws its own bar (the other side of a split tab too, `layout/marks.rs`).
         if marks::on() {
             let mark = if self.marks_here() {
                 Mark::PaneBar
             } else {
                 Mark::OtherPaneBar
             };
-            // As tall as the editor's bar over it, which wraps in a narrow pane, with the margin
-            // it keeps above and below (`edit_layout.rs`, `bar_area`).
+            // As tall as the editor's bar over it, which wraps in a narrow pane, with the margin it keeps above and below (`edit_layout.rs`, `bar_area`).
             let room = marks::bar_room() + theme::s_8();
             marks::mark(wrap().min_h(room).children(measured).child(bar), mark).into_any_element()
         } else if let Some(measured) = measured {
@@ -220,8 +215,7 @@ impl Explorer {
     }
 
     /// The buttons of `region` drawn in this pane now, in their order, whether or not they fit
-    /// (what folds into "⋯" keeps its place): where Shift+Alt and "Move left" or "Move right"
-    /// move a button among them.
+    /// (what folds into "⋯" keeps its place): where Shift+Alt and "Move left" or "Move right" move a button among them.
     pub(super) fn bar_shown(&self, region: Region) -> Vec<Item> {
         let bar = &self.display.bar;
         match region {
@@ -297,8 +291,7 @@ impl Explorer {
         true
     }
 
-    /// Tells screen readers `text` from the pane bar (a button moved, hidden or shown, the bar
-    /// reset).
+    /// Tells screen readers `text` from the pane bar (a button moved, hidden or shown, the bar reset).
     pub(crate) fn tell_bar(&mut self, text: String, cx: &mut Context<Self>) {
         self.toolbar.said = Some(text);
         cx.notify();

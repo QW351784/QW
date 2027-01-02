@@ -1,11 +1,9 @@
 //! Caja's actions, for "More options": the `.desktop` files of FileManager-Actions
 //! (`caja-actions`), read from `file-manager/actions` in the user's data folder and in each of
 //! `$XDG_DATA_DIRS` (the folders caja-actions' own desktop provider scans, not their subfolders),
-//! matched to the items as its `na_icontext_is_candidate` matches them and started as its
-//! `na_tokens_execute_action` starts them.
+//! matched to the items as its `na_icontext_is_candidate` matches them and started as its `na_tokens_execute_action` starts them.
 //!
-//! Nemo's `.nemo_action` files are another format and Nemo reads no `file-manager/actions`:
-//! nothing of Nemo's support covers these.
+//! Nemo's `.nemo_action` files are another format and Nemo reads no `file-manager/actions`: nothing of Nemo's support covers these.
 
 use crate::fast::Set as HashSet;
 use std::ffi::{CString, OsString};
@@ -20,8 +18,7 @@ use super::{
 use crate::linux::file_manager::file_uri;
 use crate::linux::mime::glob_match;
 
-/// What a node of the menu tree may be shown for: caja-actions' `NAIContext`, of an action, a
-/// menu or one profile of an action.
+/// What a node of the menu tree may be shown for: caja-actions' `NAIContext`, of an action, a menu or one profile of an action.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Context {
     only_in: Vec<String>,
@@ -125,8 +122,7 @@ fn context(g: &super::Group<'_>, installed: &dyn Fn(&str) -> bool) -> Option<Con
     })
 }
 
-/// The node in the file `text`, named `id`; `None` when it is off (`Enabled=false`), needs a
-/// program that isn't `installed`, or is no action that can run.
+/// The node in the file `text`, named `id`; `None` when it is off (`Enabled=false`), needs a program that isn't `installed`, or is no action that can run.
 pub(super) fn parse(
     text: &str,
     id: &str,
@@ -182,8 +178,7 @@ pub(super) fn parse(
     })
 }
 
-/// A profile, `None` when it has no command, runs minimized or maximized (caja-actions starts
-/// nothing then) or needs a program that isn't installed.
+/// A profile, `None` when it has no command, runs minimized or maximized (caja-actions starts nothing then) or needs a program that isn't installed.
 fn profile(g: &super::Group<'_>, installed: &dyn Fn(&str) -> bool) -> Option<Profile> {
     let exec = g.get("Exec").filter(|e| !e.trim().is_empty())?;
     let terminal = match g.get("ExecutionMode").as_deref().unwrap_or("Normal") {
@@ -279,8 +274,7 @@ impl Context {
         }
     }
 
-    /// Each item must be of one of the types allowed and none of those forbidden; a list of
-    /// nothing but wildcards (or none) takes all.
+    /// Each item must be of one of the types allowed and none of those forbidden; a list of nothing but wildcards (or none) takes all.
     fn types_fit(&self, subject: &Subject<'_>) -> bool {
         if self.mime_types.iter().all(|m| any_type(assertion(m).1)) {
             return true;
@@ -436,8 +430,7 @@ fn can(path: &Path, mode: libc::c_int) -> bool {
     unsafe { libc::access(path.as_ptr(), mode) == 0 }
 }
 
-/// What a program writes to its standard output, run without a shell; `None` when it won't
-/// start or doesn't end within a second.
+/// What a program writes to its standard output, run without a shell; `None` when it won't start or doesn't end within a second.
 fn stdout_of(words: &[OsString]) -> Option<String> {
     use std::io::Read as _;
     use std::process::{Command, Stdio};
@@ -468,8 +461,7 @@ fn stdout_of(words: &[OsString]) -> Option<String> {
     Some(out)
 }
 
-/// Whether a program named as `program`'s last part is running (a process's name in
-/// `/proc/<pid>/comm` is cut at 15 bytes).
+/// Whether a program named as `program`'s last part is running (a process's name in `/proc/<pid>/comm` is cut at 15 bytes).
 fn is_running(program: &str) -> bool {
     let name = program.rsplit('/').next().unwrap_or(program);
     let name = &name.as_bytes()[..name.len().min(15)];
@@ -481,8 +473,7 @@ fn is_running(program: &str) -> bool {
     })
 }
 
-/// The rows for `selection`: the top nodes (those no menu holds) ordered by label, menus with
-/// what is in them.
+/// The rows for `selection`: the top nodes (those no menu holds) ordered by label, menus with what is in them.
 pub(super) fn rows(
     nodes: &[Node],
     selection: &Selection<'_>,
@@ -565,8 +556,7 @@ fn row(
     }
 }
 
-/// What `profile` starts: once for all the items when its command takes a list, else once for
-/// each item.
+/// What `profile` starts: once for all the items when its command takes a list, else once for each item.
 fn launches(profile: &Profile, selection: &Selection<'_>, subject: &Subject<'_>) -> Vec<Launch> {
     let dir = expand(&profile.dir, 0, subject, false);
     let dir = if dir.is_empty() {
@@ -591,8 +581,7 @@ fn launches(profile: &Profile, selection: &Selection<'_>, subject: &Subject<'_>)
         .collect()
 }
 
-/// Whether a command is of the singular form: its first code that says is for one item (`%f`)
-/// and not a list (`%F`).
+/// Whether a command is of the singular form: its first code that says is for one item (`%f`) and not a list (`%F`).
 fn is_singular(exec: &str) -> bool {
     let mut chars = exec.chars();
     while let Some(c) = chars.next() {
@@ -756,8 +745,7 @@ Name[C]=Default profile
 MimeTypes=inode/directory;
 ";
 
-    /// `data/actions/my-first-na-menu.desktop` (names and icons cut): a menu of three actions
-    /// that the package ships off.
+    /// `data/actions/my-first-na-menu.desktop` (names and icons cut): a menu of three actions that the package ships off.
     const MY_FIRST_MENU: &str = "\
 [Desktop Entry]
 Type=Menu
@@ -767,8 +755,7 @@ Name[C]=My First Caja-Actions menu
 Enabled = false
 ";
 
-    /// `data/actions/show-na-parameters.desktop`: a file from before a version 2 (its one
-    /// profile is named for that), whose command shows what each code gives.
+    /// `data/actions/show-na-parameters.desktop`: a file from before a version 2 (its one profile is named for that), whose command shows what each code gives.
     const SHOW_PARAMETERS: &str = "\
 [Desktop Entry]
 Type=Action
@@ -879,8 +866,7 @@ Exec=matedialog --list --text=\"parameters\" --column=\"Parameter\" \"count sele
         let folder = Path::new("/p");
         let space = Selection { items: &[], folder };
         let rows = rows_of(&nodes, &space);
-        // The two actions are in the menu, none apart from it; the one that isn't a file is
-        // there and the missing `my-first-na-action` is not.
+        // The two actions are in the menu, none apart from it; the one that isn't a file is there and the missing `my-first-na-action` is not.
         assert_eq!(rows.len(), 1);
         let Entry::Submenu { label, children } = &rows[0] else {
             panic!("{rows:?}")

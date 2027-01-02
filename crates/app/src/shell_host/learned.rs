@@ -1,13 +1,11 @@
 //! What the menu hosts learn of this PC's menus as they read them (#726). It is Arke's, not a
 //! host's, so it stays whatever becomes of the host that learned it, and it is written to disk, so
-//! the next start has it too, an updated Arke's as well: a host warmed up with arke.exe's menu only
-//! took 2.5 to 9.4 s for its first one on a developer's PC.
+//! the next start has it too, an updated Arke's as well: a host warmed up with arke.exe's menu only took 2.5 to 9.4 s for its first one on a developer's PC.
 //!
 //! The file (`menu-learned.json` in the cache folder) has no path in it: of the items right-clicked
 //! last it has only the kind (`.zip`, a folder, a folder's empty space), and not even that while
 //! "Remember folders you visit" is off in Settings (#977). A host that warms up with a kind it has
-//! no item of makes one ([`StandIn`]). A file that can't be read, or of another format, counts as
-//! nothing learned.
+//! no item of makes one ([`StandIn`]). A file that can't be read, or of another format, counts as nothing learned.
 
 use std::path::{Path, PathBuf};
 use std::sync::Once;
@@ -29,17 +27,14 @@ const RECENT_KINDS: usize = 3;
 pub(super) const SLOW_SUBMENUS_KEPT: usize = 16;
 /// Most kinds remembered as given up on.
 const STUCK_KINDS_KEPT: usize = 32;
-/// A kind given up on is warmed up with again once its menu was read this often since: what hung
-/// may have been fixed, or was a drive that was gone.
+/// A kind given up on is warmed up with again once its menu was read this often since: what hung may have been fixed, or was a drive that was gone.
 const FINE_AGAIN: u8 = 3;
-/// The format of the file. One of another number is ignored, not converted: it is learned again
-/// with the next few menus.
+/// The format of the file. One of another number is ignored, not converted: it is learned again with the next few menus.
 const FORMAT: u32 = 1;
 /// The write waits this long, so what one menu teaches is written once.
 const SAVE_AFTER: Duration = Duration::from_secs(2);
 
-/// A menu for a host to warm up with: the kind of item (`item_kind_known`), and the one of that
-/// kind right-clicked last, if any was since Arke started.
+/// A menu for a host to warm up with: the kind of item (`item_kind_known`), and the one of that kind right-clicked last, if any was since Arke started.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct Warmer {
     pub(super) kind: String,
@@ -57,12 +52,10 @@ pub(super) struct Stuck {
 /// See the module's documentation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Learned {
-    /// The kinds of items last right-clicked, latest first: what a host warms up with, so their
-    /// extensions are loaded before it is asked for a menu.
+    /// The kinds of items last right-clicked, latest first: what a host warms up with, so their extensions are loaded before it is asked for a menu.
     pub(super) recent: Vec<Warmer>,
     /// Labels of submenus that took `DEFER_AFTER` or more to fill when asked while a whole menu
-    /// was read: from then on they are left to fill right after the menu is in, so it doesn't wait
-    /// on them.
+    /// was read: from then on they are left to fill right after the menu is in, so it doesn't wait on them.
     pub(super) slow: Vec<String>,
     /// Kinds of items whose menu a host was given up on for, or that it ended on: no host warms up
     /// with them, or it could be stuck on the same extension when it is needed (#726).
@@ -205,8 +198,7 @@ fn from_text(text: &[u8]) -> Option<Learned> {
 /// What was learned, and what is to happen to it.
 struct Kept {
     learned: Learned,
-    /// Whether kinds of items that were right-clicked may be written down; `None` until the
-    /// settings, which say so, are read. Nothing is written before that.
+    /// Whether kinds of items that were right-clicked may be written down; `None` until the settings, which say so, are read. Nothing is written before that.
     keep_kinds: Option<bool>,
     /// The file has such kinds in it.
     kinds_on_disk: bool,
@@ -256,8 +248,7 @@ pub(super) fn read_well(kind: &str) {
 }
 
 /// Remembers the submenus that were slow to fill in a menu for `paths`, read as `timing` says, and
-/// returns the ones that weren't known. One named after an item isn't one of them: no other menu
-/// has it.
+/// returns the ones that weren't known. One named after an item isn't one of them: no other menu has it.
 pub(super) fn slow_to_fill(timing: &ReadTiming, paths: &[PathBuf]) -> Vec<String> {
     if timing.submenus.is_empty() {
         return Vec::new();
@@ -317,15 +308,13 @@ pub(super) fn load() {
     });
 }
 
-/// Whether kinds of items that were right-clicked are written down: follows the setting that lets
-/// Arke remember the folders visited.
+/// Whether kinds of items that were right-clicked are written down: follows the setting that lets Arke remember the folders visited.
 pub(super) fn keep_kinds(keep: bool) {
     LEARNED.lock().keep_kinds = Some(keep);
     follow_the_setting();
 }
 
-/// Writes down what waited for the setting. Turned off, the kinds written down before go: from the
-/// file, and from what the next host warms up with.
+/// Writes down what waited for the setting. Turned off, the kinds written down before go: from the file, and from what the next host warms up with.
 fn follow_the_setting() {
     let mut kept = LEARNED.lock();
     if kept.keep_kinds == Some(false) && kept.kinds_on_disk {
@@ -359,8 +348,7 @@ fn save_soon() {
 }
 
 /// An item for a host to read a menu of, to warm up with a [`Warmer`]: the one right-clicked last
-/// while it is still there, else one Arke has or makes. An empty file is enough: the extensions
-/// are found by its type, and loaded.
+/// while it is still there, else one Arke has or makes. An empty file is enough: the extensions are found by its type, and loaded.
 pub(super) struct StandIn {
     pub(super) path: PathBuf,
     /// The menu is that of the folder's empty space.
@@ -369,8 +357,7 @@ pub(super) struct StandIn {
     made: bool,
 }
 
-/// Types of files that can be run. No such file is made up, not even an empty one: security
-/// software looks at who writes them. Arke's own program stands in.
+/// Types of files that can be run. No such file is made up, not even an empty one: security software looks at who writes them. Arke's own program stands in.
 const RUN: [&str; 28] = [
     ".exe", ".com", ".scr", ".pif", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse",
     ".wsf", ".wsh", ".hta", ".msi", ".msp", ".msix", ".appx", ".reg", ".cpl", ".dll", ".sys",
@@ -479,8 +466,7 @@ mod tests {
     }
 
     /// What is written down comes back at the next start, without a single path in it, and without
-    /// the kinds while the folders visited aren't to be remembered. An extension that is a piece of
-    /// a name stays out as well.
+    /// the kinds while the folders visited aren't to be remembered. An extension that is a piece of a name stays out as well.
     #[test]
     fn kinds_come_back_from_the_file_and_paths_never_go_in() {
         let mut learned = Learned::new();
@@ -514,8 +500,7 @@ mod tests {
         assert!(learned.recent[0].path.is_some());
     }
 
-    /// A damaged file, one of another format and one made by hand are nothing learned, not an
-    /// error.
+    /// A damaged file, one of another format and one made by hand are nothing learned, not an error.
     #[test]
     fn a_file_that_cannot_be_used_is_ignored() {
         assert_eq!(from_text(b""), None);
@@ -527,8 +512,7 @@ mod tests {
     }
 
     /// With no item of a kind at hand (a fresh start, or the last one is gone), one stands in: an
-    /// empty file of the type, gone again afterwards, the folder it would be in, or Arke's own
-    /// program for a type that can be run.
+    /// empty file of the type, gone again afterwards, the folder it would be in, or Arke's own program for a type that can be run.
     #[test]
     fn an_item_stands_in_for_a_kind() {
         let root = tempfile::tempdir().unwrap();

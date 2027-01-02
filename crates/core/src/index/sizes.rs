@@ -33,8 +33,7 @@ impl Index {
     /// Sizes of the subfolders of `dir`, summed from the index with `overlay` applied (see the
     /// module docs). Folders inside that the index has no contents for come back in
     /// [`IndexedDirSize::unindexed`]: walk those and add them for the same total as a full walk.
-    /// The ones it counted from a listing come back in [`IndexedDirSize::skipped`] instead.
-    /// `None` if the index doesn't have `dir`'s contents or `cancel` was set.
+    /// The ones it counted from a listing come back in [`IndexedDirSize::skipped`] instead. `None` if the index doesn't have `dir`'s contents or `cancel` was set.
     ///
     /// Relies on parents being added before their children, which both build paths do.
     pub fn child_dir_sizes(
@@ -51,8 +50,7 @@ impl Index {
     /// directly in it and the folder count in the first value, each subfolder's
     /// [`IndexedDirSize::usage`] (categories, and space on disk for clusters of `cluster` bytes)
     /// in the second. A cloud file that isn't on this device takes no space on disk, as in a walk
-    /// ([`crate::dirsize::file_on_disk`]). Same `None` and unindexed folders as
-    /// [`Self::child_dir_sizes`].
+    /// ([`crate::dirsize::file_on_disk`]). Same `None` and unindexed folders as [`Self::child_dir_sizes`].
     pub fn usage_below(
         &self,
         dir: &Path,
@@ -64,8 +62,7 @@ impl Index {
     }
 
     /// One pass for [`Self::child_dir_sizes`] (`detail` `None`: sizes and counts only, as fast as
-    /// before) and [`Self::usage_below`] (`detail`: the cluster size; categories and space on
-    /// disk too, and the files directly in `dir`).
+    /// before) and [`Self::usage_below`] (`detail`: the cluster size; categories and space on disk too, and the files directly in `dir`).
     fn sum_below(
         &self,
         dir: &Path,
@@ -187,8 +184,7 @@ impl Index {
 
 impl Overlay {
     /// Adds files recorded since the build (new or changed) to the subfolders of `dir` they are
-    /// in (new subfolders get an entry), and with `detail` those right in `dir` to `direct`.
-    /// Files in folders the caller walks anyway are skipped.
+    /// in (new subfolders get an entry), and with `detail` those right in `dir` to `direct`. Files in folders the caller walks anyway are skipped.
     fn add_files_under(
         &self,
         dir: &Path,
@@ -240,8 +236,7 @@ impl Overlay {
 }
 
 /// Counts a file the index knows of (`name`, `size` bytes) into `usage`, as
-/// [`crate::dirsize::count_file`] counts a listed one: a cloud file that isn't on this device
-/// (`cloud`) takes no space on disk.
+/// [`crate::dirsize::count_file`] counts a listed one: a cloud file that isn't on this device (`cloud`) takes no space on disk.
 fn count_indexed(
     usage: &mut crate::dirsize::Usage,
     name: &str,
@@ -260,8 +255,7 @@ fn count_indexed(
     usage.categories[crate::dirsize::Category::of_extension(ext).index()] += size;
 }
 
-/// Overlay paths below one folder as a tree of lowercase names, to match index nodes while
-/// walking the node list.
+/// Overlay paths below one folder as a tree of lowercase names, to match index nodes while walking the node list.
 struct OverlayTrie {
     nodes: Vec<TrieNode>,
 }

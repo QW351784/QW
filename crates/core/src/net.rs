@@ -43,8 +43,7 @@ pub fn probe_misjudged(server: &str) {
     }
 }
 
-/// Whether the probe's word on `server` counts: not once it found the server down while Windows
-/// reached it.
+/// Whether the probe's word on `server` counts: not once it found the server down while Windows reached it.
 pub fn probe_trusted(server: &str) -> bool {
     !MISJUDGED
         .lock()
@@ -52,11 +51,9 @@ pub fn probe_trusted(server: &str) -> bool {
         .any(|s| s.eq_ignore_ascii_case(server))
 }
 
-/// Probes network locations. Implemented in the app, since mapped drives need Windows to
-/// tell which share they point to.
+/// Probes network locations. Implemented in the app, since mapped drives need Windows to tell which share they point to.
 pub trait NetProbe: Send + Sync + 'static {
-    /// UNC path (`\\server\share\...`) of a network location; `None` for local paths.
-    /// No network access, safe on a background thread.
+    /// UNC path (`\\server\share\...`) of a network location; `None` for local paths. No network access, safe on a background thread.
     fn unc(&self, path: &Path) -> Option<PathBuf>;
     /// Whether the server is reachable (touches the network, up to a few seconds).
     fn reach(&self, server: &str) -> Reach;
@@ -66,8 +63,7 @@ pub trait NetProbe: Send + Sync + 'static {
     fn reconnect(&self, _path: &Path) -> Option<io::Result<()>> {
         None
     }
-    /// The shares `server` offers, as it reports them (`\\server` is listed with
-    /// [`share_entries`]). Touches the network; call from a background thread.
+    /// The shares `server` offers, as it reports them (`\\server` is listed with [`share_entries`]). Touches the network; call from a background thread.
     fn shares(&self, server: &str) -> io::Result<Vec<Share>> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
@@ -81,8 +77,7 @@ pub trait NetProbe: Send + Sync + 'static {
 pub struct Share {
     /// Share name (`docs`, `C$`).
     pub name: String,
-    /// `STYPE_*` bits: the low byte is the type, the high bits flag special (administrative) and
-    /// temporary shares.
+    /// `STYPE_*` bits: the low byte is the type, the high bits flag special (administrative) and temporary shares.
     pub kind: u32,
 }
 
@@ -125,8 +120,7 @@ pub fn share_server(path: &Path) -> Option<&str> {
 }
 
 /// Whether `path` is inside a WSL distro (`\\wsl$\<distro>\...` or `\\wsl.localhost\<distro>\...`).
-/// The 9P share behind it sends no change notifications, so a view of it learns about changes
-/// only by listing again. String handling only.
+/// The 9P share behind it sends no change notifications, so a view of it learns about changes only by listing again. String handling only.
 pub fn is_wsl(path: &Path) -> bool {
     let Some(text) = path.to_str() else {
         return false;
@@ -142,8 +136,7 @@ pub fn is_wsl(path: &Path) -> bool {
 }
 
 /// The shares of a server shown as folders, like Explorer: disk shares only (no printers, IPC or
-/// devices). Administrative and other `$` shares (`C$`, `ADMIN$`) are marked hidden, so they only
-/// show with "Hidden items" on.
+/// devices). Administrative and other `$` shares (`C$`, `ADMIN$`) are marked hidden, so they only show with "Hidden items" on.
 pub fn share_entries(shares: &[Share]) -> Vec<Entry> {
     shares
         .iter()
@@ -174,14 +167,12 @@ pub enum FailKind {
     Offline,
     /// Needs sign-in: offer "Sign in..." (Windows credential dialog).
     NeedsLogin,
-    /// The user was asked for something it takes (an archive's password) and said no: nothing to
-    /// report where there is something else to show.
+    /// The user was asked for something it takes (an archive's password) and said no: nothing to report where there is something else to show.
     Declined,
 }
 
 /// An error that already knows how to present itself: remote locations (SFTP, WebDAV) wrap their
-/// failures in this so the directory service shows the right message and button without knowing
-/// the protocol. Travels inside an `io::Error`.
+/// failures in this so the directory service shows the right message and button without knowing the protocol. Travels inside an `io::Error`.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[error("{message}")]
 pub struct LocationError {
@@ -203,8 +194,7 @@ impl LocationError {
     }
 }
 
-/// Server name of `\\server\share\...` (or a bare `\\server`). WSL, WebDAV and local paths are not
-/// SMB servers and are not probed.
+/// Server name of `\\server\share\...` (or a bare `\\server`). WSL, WebDAV and local paths are not SMB servers and are not probed.
 pub fn server_of(unc: &Path) -> Option<String> {
     let server = if let Some(server) = bare_server(unc) {
         server
@@ -250,8 +240,7 @@ pub fn share_root(unc: &Path) -> Option<PathBuf> {
     }
 }
 
-/// Tries the SMB port on `server`. Name resolution gets at most `resolve_budget`, each
-/// address at most `connect_timeout`.
+/// Tries the SMB port on `server`. Name resolution gets at most `resolve_budget`, each address at most `connect_timeout`.
 pub fn tcp_reach(server: &str, resolve_budget: Duration, connect_timeout: Duration) -> Reach {
     tcp_reach_with(server, std_resolve, resolve_budget, connect_timeout)
 }
@@ -274,8 +263,7 @@ pub fn tcp_reach_with(
     resolve_budget: Duration,
     connect_timeout: Duration,
 ) -> Reach {
-    // Name resolution can hang (NetBIOS/LLMNR), so it runs on another thread; past the budget we
-    // report Unknown.
+    // Name resolution can hang (NetBIOS/LLMNR), so it runs on another thread; past the budget we report Unknown.
     let (tx, rx) = flume::bounded(1);
     let host = server.to_string();
     let spawned = std::thread::Builder::new()
@@ -293,8 +281,7 @@ pub fn tcp_reach_with(
         Ok(_) => return Reach::NoSuchHost,
         Err(_) => return Reach::Unknown,
     };
-    // Try 445 and 139 on every address at once (old servers may only have NetBIOS); any
-    // success counts. If all fail we wait at most one `connect_timeout`.
+    // Try 445 and 139 on every address at once (old servers may only have NetBIOS); any success counts. If all fail we wait at most one `connect_timeout`.
     let targets: Vec<SocketAddr> = addrs
         .iter()
         .take(4)
@@ -326,8 +313,7 @@ pub fn tcp_reach_with(
 }
 
 /// The Win32 error code in an `HRESULT_FROM_WIN32` value (`0x8007xxxx`), which shell APIs return
-/// for the same errors; other codes as they are. Without this, "network path not found" arriving
-/// as 0x80070035 showed its raw number and no Retry.
+/// for the same errors; other codes as they are. Without this, "network path not found" arriving as 0x80070035 showed its raw number and no Retry.
 pub(crate) const fn win32_code(code: i32) -> i32 {
     const FACILITY_WIN32: u32 = 0x8007_0000;
     let bits = code.cast_unsigned();
@@ -575,8 +561,7 @@ mod tests {
         );
     }
 
-    /// The name goes through the resolver it is given (on Windows, a wide-character one, since
-    /// the standard library's mangles names that aren't ASCII: #262).
+    /// The name goes through the resolver it is given (on Windows, a wide-character one, since the standard library's mangles names that aren't ASCII: #262).
     #[test]
     fn the_given_resolver_resolves_the_name() {
         fn nowhere(_: &str) -> io::Result<Vec<IpAddr>> {
@@ -611,8 +596,7 @@ mod tests {
             Duration::from_secs(2),
             Duration::from_millis(500),
         );
-        // 127.0.0.2 may have a service in some environments; only require no hang and not
-        // NoSuchHost.
+        // 127.0.0.2 may have a service in some environments; only require no hang and not NoSuchHost.
         assert_ne!(reach, Reach::NoSuchHost);
         assert!(started.elapsed() < Duration::from_secs(3));
         // `.invalid` is reserved to never resolve.

@@ -34,12 +34,10 @@ fn x() -> Option<&'static (RustConnection, Window)> {
 }
 
 /// GPUI's scale on X11, the same for every window (from `Xft.dpi` or its own setting), as bits of
-/// an `f32`; 0 until a popup's owner says it is on X11 ([`owner_on_x11`]). Only GPUI knows how
-/// it chose the scale, so the owner tells it.
+/// an `f32`; 0 until a popup's owner says it is on X11 ([`owner_on_x11`]). Only GPUI knows how it chose the scale, so the owner tells it.
 static SCALE: AtomicU32 = AtomicU32::new(0);
 
-/// Says a popup's owner is an X11 window GPUI draws at `scale` (any of Arke's windows: X11 has
-/// one scale for all).
+/// Says a popup's owner is an X11 window GPUI draws at `scale` (any of Arke's windows: X11 has one scale for all).
 pub(crate) fn owner_on_x11(scale: f32) {
     if scale.is_normal() && scale > 0. {
         SCALE.store(scale.to_bits(), Ordering::Relaxed);
@@ -47,8 +45,7 @@ pub(crate) fn owner_on_x11(scale: f32) {
 }
 
 /// Every monitor with its work area (the screen minus panels and docks) and scale. Empty until
-/// an owner is on X11 (not under Wayland, whose XWayland display isn't the one Arke is on), or
-/// where the server can't tell.
+/// an owner is on X11 (not under Wayland, whose XWayland display isn't the one Arke is on), or where the server can't tell.
 #[cfg_attr(
     any(test, feature = "test-support"),
     expect(dead_code, reason = "tests place menus on monitors of their own")
@@ -193,8 +190,7 @@ pub(crate) fn pass_mouse_through(window: isize) {
 }
 
 /// Makes only `area` of popup window `window` (its physical pixels, here the panel) take the
-/// mouse: presses and moves on the rest (the room around the panel for its shadow) go to what is
-/// below it, as if the popup weren't there.
+/// mouse: presses and moves on the rest (the room around the panel for its shadow) go to what is below it, as if the popup weren't there.
 pub(crate) fn set_hit_area(window: isize, area: ScreenRect) {
     let clamp = |v: i32| i16::try_from(v).unwrap_or(if v < 0 { i16::MIN } else { i16::MAX });
     let size = |v: i32| u16::try_from(v.max(0)).unwrap_or(u16::MAX);
@@ -245,8 +241,7 @@ pub(crate) fn cut_to_panel(window: isize, area: ScreenRect, radius: i32) {
     }
 }
 
-/// `area` as rectangles, one per row of the rounded corners (`radius` pixels) and one for the
-/// middle.
+/// `area` as rectangles, one per row of the rounded corners (`radius` pixels) and one for the middle.
 fn rounded_rect(area: ScreenRect, radius: i32) -> Vec<Rectangle> {
     let clamp = |v: i32| i16::try_from(v).unwrap_or(if v < 0 { i16::MIN } else { i16::MAX });
     let size = |v: i32| u16::try_from(v.max(0)).unwrap_or(u16::MAX);

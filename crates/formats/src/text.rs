@@ -1,8 +1,7 @@
 //! Encoding detection for text previews: BOM, then UTF-16 (with or without BOM), then
 //! UTF-8, then the system legacy code page (Big5 on Traditional Chinese systems).
 //!
-//! Only the head of the file is read (64 KB), so it may end mid-character; UTF-8 drops the
-//! incomplete tail. Binary-looking data returns `None`.
+//! Only the head of the file is read (64 KB), so it may end mid-character; UTF-8 drops the incomplete tail. Binary-looking data returns `None`.
 
 /// Detected encoding, shown in the preview details.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,8 +81,7 @@ pub fn decode_route(bytes: &[u8], encoding: TextEncoding) -> &'static str {
 /// Whether `bytes`, which are not entirely valid UTF-8, are UTF-8 with a few broken bytes: they
 /// hold multi-byte characters, and at most one invalid sequence in twenty of those. A legacy
 /// double-byte text (GBK, Big5, Shift-JIS) is nearly all invalid UTF-8, with at most the odd pair
-/// that happens to be valid. A sequence cut at the very end (the file is read only this far) is
-/// not counted.
+/// that happens to be valid. A sequence cut at the very end (the file is read only this far) is not counted.
 fn mostly_utf8(bytes: &[u8]) -> bool {
     let (mut multi, mut broken) = (0usize, 0usize);
     let mut chunks = bytes.utf8_chunks().peekable();
@@ -160,8 +158,7 @@ fn utf16_units(bytes: &[u8], little_endian: bool) -> Vec<u16> {
         .collect()
 }
 
-/// Guesses BOM-less UTF-16: odd (LE) or even (BE) bytes are mostly 0 and the other side almost
-/// never is.
+/// Guesses BOM-less UTF-16: odd (LE) or even (BE) bytes are mostly 0 and the other side almost never is.
 fn utf16_without_bom(bytes: &[u8]) -> Option<bool> {
     let pairs = bytes.len() / 2;
     if pairs < 4 {

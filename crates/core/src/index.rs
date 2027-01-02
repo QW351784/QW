@@ -1,8 +1,6 @@
-//! Global search index ("This PC"): like Everything, but **without admin rights and without
-//! bundling third-party programs**.
+//! Global search index ("This PC"): like Everything, but **without admin rights and without bundling third-party programs**.
 //!
-//! Everything reads the NTFS MFT directly, which needs the volume handle (`\\.\C:`) and admin
-//! rights. Instead:
+//! Everything reads the NTFS MFT directly, which needs the volume handle (`\\.\C:`) and admin rights. Instead:
 //! - **Build**: several background threads walk directories (`Fs::read_dir` returns name, size,
 //!   mtime and attributes without opening files). Symlinks and junctions are not followed
 //!   (cycles), and a few system folders are skipped. A hard disk is walked by one thread of its
@@ -69,15 +67,12 @@ const FLAG_DIR: u8 = 1;
 const FLAG_HIDDEN: u8 = 2;
 /// Symlink, junction or mount point (to a file or a folder).
 const FLAG_LINK: u8 = 4;
-/// A real folder whose contents are not in the index (build folders, exclusions, hidden system
-/// folders, cloud placeholder folders).
+/// A real folder whose contents are not in the index (build folders, exclusions, hidden system folders, cloud placeholder folders).
 const FLAG_PRUNED: u8 = 8;
 /// On a file (never with [`FLAG_DIR`] or [`FLAG_LINK`]): a cloud placeholder whose contents aren't
-/// on this device ([`Entry::is_cloud_placeholder`]). The bit is [`FLAG_PRUNED`]'s, which only
-/// folders carry, so a node stays 8 bytes.
+/// on this device ([`Entry::is_cloud_placeholder`]). The bit is [`FLAG_PRUNED`]'s, which only folders carry, so a node stays 8 bytes.
 const FLAG_CLOUD: u8 = FLAG_PRUNED;
-/// `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`: what an item of a cloud placeholder carries, so
-/// [`Entry::is_cloud_placeholder`] holds for it as for a listed one.
+/// `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`: what an item of a cloud placeholder carries, so [`Entry::is_cloud_placeholder`] holds for it as for a listed one.
 const ATTR_RECALL_ON_DATA_ACCESS: u32 = 0x40_0000;
 /// `FILE_ATTRIBUTE_DIRECTORY`.
 const ATTR_DIRECTORY: u32 = 0x10;
@@ -88,17 +83,14 @@ const ATTR_NOT_HERE: u32 = ATTR_RECALL_ON_DATA_ACCESS | 0x4_0000 | 0x1000;
 /// The cluster size skipped folders' space on disk is counted for ([`IndexedDirSize::skipped`]):
 /// NTFS's default, which nearly every drive has. A count for another size walks those folders.
 pub const SKIPPED_CLUSTER: u64 = 4096;
-/// Words of one skipped folder's totals: bytes, space on disk, files, folders, then bytes per
-/// [`crate::dirsize::Category`].
+/// Words of one skipped folder's totals: bytes, space on disk, files, folders, then bytes per [`crate::dirsize::Category`].
 const SKIPPED_WORDS: usize = 4 + crate::dirsize::CATEGORY_COUNT;
 /// In a skipped folder's bytes: its totals aren't known (a folder inside it the listing doesn't go
 /// into, such as a hidden system one, which a walk would count).
 const SKIPPED_UNKNOWN: u64 = u64::MAX;
-/// What [`Index::add_entries`] gives for a folder the rules skip that a walk would go into (build
-/// folders, exclusions): its id with this bit.
+/// What [`Index::add_entries`] gives for a folder the rules skip that a walk would go into (build folders, exclusions): its id with this bit.
 const RULE_SKIPPED: u32 = 1 << 30;
-/// While a listing is added: what the items inside the `k`-th skipped folder map to (this plus
-/// `k`; ids are below it).
+/// While a listing is added: what the items inside the `k`-th skipped folder map to (this plus `k`; ids are below it).
 const IN_SKIPPED: u32 = 1 << PARENT_BITS;
 
 /// Whether node flags mark a cloud placeholder file ([`FLAG_CLOUD`]).
@@ -119,8 +111,7 @@ const ATTR_HIDDEN: u32 = 0x2;
 const ATTR_SYSTEM: u32 = 0x4;
 /// `FILE_ATTRIBUTE_ARCHIVE`.
 const ATTR_ARCHIVE: u32 = 0x20;
-/// The attributes an index keeps per item, a bit each in its attribute byte: the ones the
-/// Attributes column shows ([`crate::entry::attribute_letters`]).
+/// The attributes an index keeps per item, a bit each in its attribute byte: the ones the Attributes column shows ([`crate::entry::attribute_letters`]).
 const KEPT_ATTRS: [u32; 4] = [ATTR_READONLY, ATTR_HIDDEN, ATTR_SYSTEM, ATTR_ARCHIVE];
 
 /// The attribute byte an index keeps for `attributes` (see [`KEPT_ATTRS`]).
@@ -150,8 +141,7 @@ const fn attrs_of(byte: u8) -> u32 {
 }
 
 /// Folders never entered: the system recycle bin, restore data and Windows Update staging, and on
-/// NAS shares their snapshots (each a full copy of the share), recycle bins and thumbnail caches
-/// (Synology, QNAP, NetApp, ZFS, snapper and others).
+/// NAS shares their snapshots (each a full copy of the share), recycle bins and thumbnail caches (Synology, QNAP, NetApp, ZFS, snapper and others).
 const SKIP_DIRS: [&str; 14] = [
     "$recycle.bin",
     "system volume information",
@@ -172,14 +162,12 @@ const SKIP_DIRS: [&str; 14] = [
 /// Whether a folder (lowercase name) is never entered: one of [`SKIP_DIRS`], or a single
 /// snapshot of a share by its time stamp (`GMT+08-2026.10.13-08.00.02` on Synology,
 /// `@GMT-2026.10.13-00.00.00` from Samba and Windows previous versions). Those also show up
-/// outside a snapshot folder, through a link on the server or a share of the snapshot folder,
-/// and each is a whole copy of the share.
+/// outside a snapshot folder, through a link on the server or a share of the snapshot folder, and each is a whole copy of the share.
 pub fn is_skipped_dir(name_lower: &str) -> bool {
     SKIP_DIRS.contains(&name_lower) || is_snapshot_name(name_lower)
 }
 
-/// Whether `path` is inside a share's previous version: one of its folders is the
-/// `@GMT-yyyy.mm.dd-hh.mm.ss` token Windows' Previous Versions opens (#1125).
+/// Whether `path` is inside a share's previous version: one of its folders is the `@GMT-yyyy.mm.dd-hh.mm.ss` token Windows' Previous Versions opens (#1125).
 pub fn in_previous_version(path: &std::path::Path) -> bool {
     path.components().any(|part| {
         let name = part.as_os_str().to_string_lossy().to_ascii_lowercase();
@@ -231,8 +219,7 @@ const BUILD_DIRS: [&str; 12] = [
 ];
 
 /// Whether a folder is build output or a package cache. `siblings` are the other names in the
-/// same folder (lowercase), used to recognize projects: `target` next to `Cargo.toml`,
-/// `bin`/`obj` next to a `.csproj` and the like.
+/// same folder (lowercase), used to recognize projects: `target` next to `Cargo.toml`, `bin`/`obj` next to a `.csproj` and the like.
 pub fn is_build_dir<'a>(name_lower: &str, siblings: &mut impl Iterator<Item = &'a str>) -> bool {
     if is_named_build_dir(name_lower) {
         return true;
@@ -245,14 +232,12 @@ pub fn is_build_dir<'a>(name_lower: &str, siblings: &mut impl Iterator<Item = &'
     }
 }
 
-/// Build or package cache folder by name alone (`node_modules`, `.git`...; not ones like
-/// `target` that need their siblings).
+/// Build or package cache folder by name alone (`node_modules`, `.git`...; not ones like `target` that need their siblings).
 pub fn is_named_build_dir(name_lower: &str) -> bool {
     BUILD_DIRS.contains(&name_lower)
 }
 
-// The saved file is used directly as memory, so little-endian only (x64 and ARM64 Windows both
-// are).
+// The saved file is used directly as memory, so little-endian only (x64 and ARM64 Windows both are).
 #[cfg(target_endian = "big")]
 compile_error!("index files are little-endian");
 const _: () = assert!(size_of::<Node>() == 8 && align_of::<Node>() == 4);
@@ -271,8 +256,7 @@ const MAX_ITEMS: usize = PARENT_MASK as usize;
 /// Longest name the pool stores, in bytes (a file name is at most 765). A longer one is skipped.
 const NAME_MAX: usize = 0x3FFF;
 
-/// Nodes on disk match the in-memory layout (8 bytes, little-endian), so the file can be mapped
-/// directly.
+/// Nodes on disk match the in-memory layout (8 bytes, little-endian), so the file can be mapped directly.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(C)]
 struct Node {
@@ -313,8 +297,7 @@ impl Node {
     }
 }
 
-/// Marks a size of 4 GiB - 1 or more in [`Index`]'s 4-byte size column; the real one is in its
-/// big sizes.
+/// Marks a size of 4 GiB - 1 or more in [`Index`]'s 4-byte size column; the real one is in its big sizes.
 const SIZE_BIG: u32 = u32::MAX;
 
 /// An index's sizes: 4 bytes per item, the few of 4 GiB - 1 and more looked up by id.
@@ -327,8 +310,7 @@ struct Sizes<'a> {
 }
 
 impl Sizes<'_> {
-    /// Size of item `i` (0 past the end; a big one missing from the table, only in a corrupt
-    /// file, reads as [`SIZE_BIG`]).
+    /// Size of item `i` (0 past the end; a big one missing from the table, only in a corrupt file, reads as [`SIZE_BIG`]).
     fn get(self, i: usize) -> u64 {
         match self.small.get(i) {
             Some(&SIZE_BIG) => u32::try_from(i)
@@ -369,8 +351,7 @@ impl IndexHit {
     }
 
     /// The attributes the index knows for an entry of this hit: the ones the Attributes column
-    /// shows, and whether it's a cloud placeholder file ([`Entry::is_cloud_placeholder`]), so
-    /// nothing reads it by accident.
+    /// shows, and whether it's a cloud placeholder file ([`Entry::is_cloud_placeholder`]), so nothing reads it by accident.
     pub const fn attributes(&self) -> u32 {
         let attributes = attrs_of(self.attrs);
         if self.cloud {
@@ -409,20 +390,17 @@ pub struct BuildRules {
     pub skip_build_dirs: bool,
     /// User-excluded folders: the folder itself is findable, its contents are not indexed.
     pub excluded: Vec<PathBuf>,
-    /// Stop entering folders once the index holds this many items (network shares, which can be
-    /// far larger than anyone searches); `None` for no limit.
+    /// Stop entering folders once the index holds this many items (network shares, which can be far larger than anyone searches); `None` for no limit.
     pub max_items: Option<usize>,
 }
 
 impl BuildRules {
-    /// Fingerprint of the exclusion list, stored in the saved index so changing the list
-    /// invalidates it. 0 when nothing is excluded (also what older saves have).
+    /// Fingerprint of the exclusion list, stored in the saved index so changing the list invalidates it. 0 when nothing is excluded (also what older saves have).
     ///
     /// Hashes the folders' [`crate::path::key`]s, so a change to the key that changes them
     /// rebuilds the index once. Keys of the usual `C:\Folder` exclusions came out the same under
     /// the old index key (lowercase, trailing separators trimmed); only an exclusion saved with
-    /// `/`, a `\\?\` prefix, as a remote URL or as a bare drive (`E:`, made `E:\` by the settings
-    /// migration) hashes differently now.
+    /// `/`, a `\\?\` prefix, as a remote URL or as a bare drive (`E:`, made `E:\` by the settings migration) hashes differently now.
     pub fn fingerprint(&self) -> u32 {
         if self.excluded.is_empty() {
             return 0;
@@ -446,8 +424,7 @@ impl BuildRules {
         }
     }
 
-    /// Whether the path is inside an excluded folder (the folder itself doesn't count); decides
-    /// whether watch or journal changes are recorded.
+    /// Whether the path is inside an excluded folder (the folder itself doesn't count); decides whether watch or journal changes are recorded.
     pub fn is_inside_excluded(&self, path: &Path) -> bool {
         self.excluded_folder_of(path).is_some()
     }
@@ -474,25 +451,21 @@ pub type Lister<'a> = &'a (dyn Fn(&Path, ListSink) -> io::Result<()> + Sync);
 /// The drive a root is on, which decides how a walk lists its folders (#1329).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum RootDrive {
-    /// No seek penalty (an SSD), or not known: its folders go to the threads all such roots
-    /// share, several listed at once.
+    /// No seek penalty (an SSD), or not known: its folders go to the threads all such roots share, several listed at once.
     #[default]
     Parallel,
     /// A drive with a seek penalty (a hard disk), named by its physical disk (`disk2`): one thread
     /// of its own lists its folders one at a time, depth first, so the heads move along instead
-    /// of back and forth between folders far apart. Roots on the same disk (two partitions) are
-    /// walked one after the other, never at once.
+    /// of back and forth between folders far apart. Roots on the same disk (two partitions) are walked one after the other, never at once.
     Seeking(String),
 }
 
 /// Why a root couldn't be listed (#1499).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RootFailure {
-    /// No permission (a protected system partition that has a letter): trying again soon changes
-    /// nothing, so the index is built without it.
+    /// No permission (a protected system partition that has a letter): trying again soon changes nothing, so the index is built without it.
     Denied,
-    /// Anything else (offline, not ready, locked, an I/O error): away for now, which doesn't mean
-    /// it is empty.
+    /// Anything else (offline, not ready, locked, an I/O error): away for now, which doesn't mean it is empty.
     Away,
 }
 
@@ -532,12 +505,10 @@ pub struct Index {
     /// had, by id, ascending: a count of a drive takes their totals instead of walking them
     /// ([`IndexedDirSize::skipped`]). Only from listings; a walk never goes into them.
     skipped_ids: Column<u32>,
-    /// What each holds, [`SKIPPED_WORDS`] words per folder in the same order (space on disk for
-    /// [`SKIPPED_CLUSTER`]-byte clusters).
+    /// What each holds, [`SKIPPED_WORDS`] words per folder in the same order (space on disk for [`SKIPPED_CLUSTER`]-byte clusters).
     skipped: Column<u64>,
     names: Names,
-    /// Where every [`NAME_CHUNK`]-th entry of `names` starts: a query's first pass splits the
-    /// pool there ([`Index::match_names`]).
+    /// Where every [`NAME_CHUNK`]-th entry of `names` starts: a query's first pass splits the pool there ([`Index::match_names`]).
     ///
     /// [`NAME_CHUNK`]: storage::NAME_CHUNK
     name_marks: Column<u32>,
@@ -545,16 +516,14 @@ pub struct Index {
     name_count: usize,
     /// Build start time (Unix seconds).
     built_at: u64,
-    /// Journal position per root before walking (only with the background service); the next
-    /// start replays changes from here.
+    /// Journal position per root before walking (only with the background service); the next start replays changes from here.
     cursors: Vec<Option<Cursor>>,
     /// Whether build folders were skipped (a settings change invalidates the save).
     skipped_build_dirs: bool,
     /// Exclusions used for the build ([`BuildRules::fingerprint`]; 0 for none).
     excluded_hash: u32,
     /// Build-time only: one node per distinct name, found by [`name_hash`], so each name is
-    /// stored once in the pool. Holds just the node id (4 bytes a name; a map keyed by the hash
-    /// would take 16). Dropped after the build.
+    /// stored once in the pool. Holds just the node id (4 bytes a name; a map keyed by the hash would take 16). Dropped after the build.
     dedup: Option<hashbrown::HashTable<u32>>,
     /// Each folder's children, once the index is installed ([`Index::index_children`]).
     children: Option<Children>,
@@ -565,31 +534,26 @@ pub struct Index {
 pub struct BuildProgress {
     /// Items listed so far; updated from the walker threads.
     pub scanned: AtomicUsize,
-    /// Items and name bytes of the index this build replaces (0 for a first build). Memory for
-    /// about that much is set aside up front instead of growing into it.
+    /// Items and name bytes of the index this build replaces (0 for a first build). Memory for about that much is set aside up front instead of growing into it.
     pub expected: (AtomicUsize, AtomicUsize),
-    /// Folders a refresh took over from the old index without listing them (see
-    /// [`Index::refresh`]).
+    /// Folders a refresh took over from the old index without listing them (see [`Index::refresh`]).
     pub reused: AtomicUsize,
     /// Roots that couldn't be listed, by their place among the build's roots, and why.
     pub failed_roots: parking_lot::Mutex<Vec<(usize, RootFailure)>>,
-    /// Set by the caller when there's no index to search yet: the walk then puts a copy of what
-    /// it has so far in `partial` every few seconds.
+    /// Set by the caller when there's no index to search yet: the walk then puts a copy of what it has so far in `partial` every few seconds.
     pub want_partial: AtomicBool,
     /// What the walk has so far (see `want_partial`); emptied when it ends.
     pub partial: parking_lot::Mutex<Option<Arc<Index>>>,
     /// Bytes the build may hold at most (0: no limit), set before it starts ([`build_budget`]):
     /// past it the build stops, so a rebuild can't take the whole system's memory (#1242).
     pub memory_budget: AtomicUsize,
-    /// The build stopped at [`Self::memory_budget`]: what it made is incomplete, and the index it
-    /// was to replace stays.
+    /// The build stopped at [`Self::memory_budget`]: what it made is incomplete, and the index it was to replace stays.
     pub over_budget: AtomicBool,
 }
 
 impl BuildProgress {
     /// Whether a build holding `bytes` is past its [`Self::memory_budget`]; the first time, marks
-    /// it [`Self::over_budget`]. Asked as the build goes (each listed batch or folder), so it costs
-    /// a comparison, no timer.
+    /// it [`Self::over_budget`]. Asked as the build goes (each listed batch or folder), so it costs a comparison, no timer.
     pub(crate) fn past_budget(&self, bytes: usize) -> bool {
         let budget = self.memory_budget.load(Ordering::Relaxed);
         if budget == 0 || bytes <= budget {
@@ -637,8 +601,7 @@ fn budget_from(free: usize, replaced: usize) -> usize {
     }
 }
 
-/// Memory free now: the smaller of free physical memory and what can still be committed. 0 where
-/// it can't be read.
+/// Memory free now: the smaller of free physical memory and what can still be committed. 0 where it can't be read.
 fn free_memory() -> usize {
     #[cfg(windows)]
     {
@@ -657,16 +620,14 @@ fn free_memory() -> usize {
 }
 
 /// Receives the items of [`Index::items_under`] one at a time: the path relative to the folder
-/// asked about (`sub\file.txt`) and the item as a listing gives it (of the attributes only Hidden
-/// is known). [`ControlFlow::Break`] stops the pass.
+/// asked about (`sub\file.txt`) and the item as a listing gives it (of the attributes only Hidden is known). [`ControlFlow::Break`] stops the pass.
 pub type ItemSink<'a> = dyn FnMut(&str, Entry) -> std::ops::ControlFlow<()> + 'a;
 
 /// What [`Index::items_under`] has below a folder besides the items it handed over.
 #[derive(Clone, Debug, Default)]
 pub struct IndexedTree {
     /// Folders there whose contents the index doesn't have (build folders with "skip build
-    /// folders", exclusions, hidden system folders), relative like the items: a search walks
-    /// these itself. Snapshots and recycle bins aren't among them.
+    /// folders", exclusions, hidden system folders), relative like the items: a search walks these itself. Snapshots and recycle bins aren't among them.
     pub unindexed: Vec<String>,
 }
 
@@ -767,8 +728,7 @@ impl Index {
             + self.skipped.heap_capacity() * 8
     }
 
-    /// Bytes of its data, held in memory or mapped from its file: about what building it again
-    /// takes ([`build_budget`]).
+    /// Bytes of its data, held in memory or mapped from its file: about what building it again takes ([`build_budget`]).
     pub fn size_bytes(&self) -> usize {
         self.names.len()
             + self.nodes.len() * size_of::<Node>()
@@ -845,8 +805,7 @@ impl Index {
             return None;
         }
         let id = u32::try_from(self.nodes.len()).ok()?;
-        // Repeated names (`index.js`, `package.json`, `mod.rs`...) are stored once in the pool,
-        // which saves more than half on a developer's disk.
+        // Repeated names (`index.js`, `package.json`, `mod.rs`...) are stored once in the pool, which saves more than half on a developer's disk.
         let name_start = if let Some(dedup) = self.dedup.as_mut() {
             let (nodes, names) = (&*self.nodes, &*self.names);
             let name_of = |id: u32| name_entry(names, nodes[id as usize].name).unwrap_or("");
@@ -932,11 +891,9 @@ impl Seen {
     }
 }
 
-/// Changes since the index was built: added and removed paths. Merged into queries; a rebuild
-/// happens when it grows too large.
+/// Changes since the index was built: added and removed paths. Merged into queries; a rebuild happens when it grows too large.
 ///
-/// Records carry a sequence number; once a rebuild finishes, records older than its start are
-/// already in the new index and can be dropped.
+/// Records carry a sequence number; once a rebuild finishes, records older than its start are already in the new index and can be dropped.
 #[derive(Clone, Default, Debug)]
 pub struct Overlay {
     /// Paths that exist (added or modified).
@@ -979,8 +936,7 @@ pub fn roots_label(roots: &[PathBuf]) -> String {
 }
 
 /// Whether the walk enters this folder: only plain folders. Not symlinks/junctions (cycles or
-/// duplicates), not cloud placeholder folders (listing recalls from the cloud), not
-/// hidden+system folders or the recycle bin.
+/// duplicates), not cloud placeholder folders (listing recalls from the cloud), not hidden+system folders or the recycle bin.
 pub fn descends_into(entry: &Entry) -> bool {
     lists_into(entry) && !entry.is_cloud_placeholder()
 }
@@ -995,8 +951,7 @@ pub fn lists_into(entry: &Entry) -> bool {
         && (!entry.is_hidden() || !entry.is_system())
 }
 
-/// Whether a watched path is recorded: inside the indexed roots and not in a skipped system
-/// folder (e.g. a file moved to the recycle bin).
+/// Whether a watched path is recorded: inside the indexed roots and not in a skipped system folder (e.g. a file moved to the recycle bin).
 pub fn is_indexable(roots: &[PathBuf], path: &Path) -> bool {
     roots.iter().any(|r| path.starts_with(r))
         && !path.components().any(|c| {

@@ -1,8 +1,6 @@
-//! Portable settings export/import: profile paths, private keys, and the
-//! program/folder settings that need user confirmation on import.
+//! Portable settings export/import: profile paths, private keys, and the program/folder settings that need user confirmation on import.
 //!
-//! Ported from RustyFiles `rf-app/src/settings_transfer.rs` (MIT). Applying the
-//! result to the live settings model and registry dialog switch stay in the app.
+//! Ported from RustyFiles `rf-app/src/settings_transfer.rs` (MIT). Applying the result to the live settings model and registry dialog switch stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -68,8 +66,7 @@ pub const PRIVATE_KEYS: &[&str] = &[
 
 const PROFILE_VAR: &str = "%USERPROFILE%";
 
-/// Keys of [`PROGRAM_KEYS`] whose imported value differs from the current one,
-/// followed by [`FOLDER_KEYS`] that bring a network address not already present.
+/// Keys of [`PROGRAM_KEYS`] whose imported value differs from the current one, followed by [`FOLDER_KEYS`] that bring a network address not already present.
 pub fn changed_programs(imported: &toml::Table, current: &toml::Table) -> Vec<&'static str> {
     let programs = PROGRAM_KEYS
         .iter()
@@ -138,8 +135,7 @@ fn map_strings(v: &mut toml::Value, f: &dyn Fn(&str) -> String) {
     }
 }
 
-/// Exported settings text with private keys removed, profile paths made
-/// portable, and the Open/Save dialog choice included.
+/// Exported settings text with private keys removed, profile paths made portable, and the Open/Save dialog choice included.
 pub fn export_text(
     settings: &toml::Table,
     dialogs_on: bool,
@@ -156,8 +152,7 @@ pub fn export_text(
     toml::to_string_pretty(&t)
 }
 
-/// Reads exported text back with this PC's profile restored, private keys
-/// stripped, and the optional Open/Save dialog choice removed.
+/// Reads exported text back with this PC's profile restored, private keys stripped, and the optional Open/Save dialog choice removed.
 pub fn import_text(text: &str, profile: &str) -> Result<(String, Option<bool>), String> {
     let mut t: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
     let dialogs = t.remove(DIALOGS_KEY).and_then(|v| v.as_bool());

@@ -1,5 +1,4 @@
-//! The commands of Arke: one list that the command palette (Ctrl+Shift+P) searches and the
-//! Keyboard shortcuts settings edit.
+//! The commands of Arke: one list that the command palette (Ctrl+Shift+P) searches and the Keyboard shortcuts settings edit.
 //!
 //! Each command is an action that already exists, plus its name (a locale key), where its keys are
 //! bound and what they are by default. The defaults are still bound where the actions are declared
@@ -7,8 +6,7 @@
 //!
 //! Changed shortcuts are stored in `Settings::shortcuts` (only the changes). Whenever they change
 //! the key map is built again: the defaults of a changed command are dropped and its new keys are
-//! bound in the same places. Keys of text boxes are bound deeper than any command, so they keep
-//! working whatever is assigned.
+//! bound in the same places. Keys of text boxes are bound deeper than any command, so they keep working whatever is assigned.
 
 use std::collections::BTreeMap;
 
@@ -233,8 +231,7 @@ pub(crate) static COMMANDS: &[Command] = &[
         also["backspace"],
         crate::explorer::GoUp
     ),
-    // No key by default (#878): File Explorer on Windows 11 gives Alt+Home nothing, so neither
-    // does Arke; it is in the palette and can be given one in Settings.
+    // No key by default (#878): File Explorer on Windows 11 gives Alt+Home nothing, so neither does Arke; it is in the palette and can be given one in Settings.
     command!("go_home", WORKSPACE, [], crate::workspace::GoHome),
     command!(
         "go_back",
@@ -274,8 +271,7 @@ pub(crate) static COMMANDS: &[Command] = &[
         ["ctrl-k"],
         crate::explorer::FocusComputerSearch
     ),
-    // From any program: no key by default, registered with the system (`global_hotkey.rs`, #293).
-    // Run from the palette it does what Ctrl+K does.
+    // From any program: no key by default, registered with the system (`global_hotkey.rs`, #293). Run from the palette it does what Ctrl+K does.
     Command {
         id: crate::global_hotkey::COMMAND_ID,
         name: "cmd.global_search",
@@ -510,8 +506,7 @@ pub(crate) fn find(id: &str) -> Option<&'static Command> {
 }
 
 /// Commands that move keyboard focus into Arke's window (a box, the palette, a page). When one is
-/// run through the integration API the window comes to the front, so typing goes where the
-/// caller expects; the others leave the foreground alone.
+/// run through the integration API the window comes to the front, so typing goes where the caller expects; the others leave the foreground alone.
 const MOVES_FOCUS: &[&str] = &[
     "command_palette",
     "go_to_folder",
@@ -583,14 +578,12 @@ pub(crate) fn key_static(id: &str, cx: &App) -> Option<&'static str> {
     Some(text)
 }
 
-/// `label` followed by the key command `id` has now, in the brackets the language uses ("Back
-/// (Alt+Left)"); the label alone when the user cleared its keys.
+/// `label` followed by the key command `id` has now, in the brackets the language uses ("Back (Alt+Left)"); the label alone when the user cleared its keys.
 pub(crate) fn with_key(label: impl std::fmt::Display, id: &str, cx: &App) -> String {
     with_key_in(label, id, &rust_i18n::locale(), cx)
 }
 
-/// [`with_key`] with the brackets of `locale`, for a text made in another language than the one
-/// shown.
+/// [`with_key`] with the brackets of `locale`, for a text made in another language than the one shown.
 pub(crate) fn with_key_in(
     label: impl std::fmt::Display,
     id: &str,
@@ -611,8 +604,7 @@ pub(crate) fn with_key_in(
 }
 
 /// `ctrl-shift-p` as `Ctrl+Shift+P`. A key Windows reports as the shifted symbol (`ctrl-_`, which
-/// is what recording Ctrl+Shift+- stores and what older settings hold) is shown as the keys
-/// pressed, `Ctrl+Shift+-`, using the current keyboard layout (#883).
+/// is what recording Ctrl+Shift+- stores and what older settings hold) is shown as the keys pressed, `Ctrl+Shift+-`, using the current keyboard layout (#883).
 pub(crate) fn display(chord: &str, cx: &App) -> String {
     let mapper = cx.keyboard_mapper();
     display_with(chord, |key| {
@@ -647,8 +639,7 @@ fn display_with(chord: &str, map: impl FnOnce(Keystroke) -> KeybindingKeystroke)
     out
 }
 
-/// A key written the one way every key is stored in (modifier order, spelling), or `None` when it
-/// is not a single keystroke.
+/// A key written the one way every key is stored in (modifier order, spelling), or `None` when it is not a single keystroke.
 pub(crate) fn canonical(chord: &str) -> Option<String> {
     let mut parts = chord.split_whitespace();
     let (Some(one), None) = (parts.next(), parts.next()) else {
@@ -665,8 +656,7 @@ pub(crate) fn chord_of(key: &Keystroke) -> Option<String> {
 }
 
 /// Whether a recorded keystroke can be a shortcut: not a bare key that a text box would take as
-/// typing. Control, Alt or Win with a key, a function key, or Delete or Backspace (#881 #891; text
-/// boxes bind both deeper, so they keep deleting).
+/// typing. Control, Alt or Win with a key, a function key, or Delete or Backspace (#881 #891; text boxes bind both deeper, so they keep deleting).
 pub(crate) fn assignable(key: &Keystroke) -> bool {
     if key.is_modifier_key() {
         return false;
@@ -716,8 +706,7 @@ pub(crate) fn holder(chord: &str, except: &str, overrides: &Overrides) -> Option
     })
 }
 
-/// Gives `chord` to `id` and nothing else; with `swap` the command that had it takes the key
-/// `id` gave up. Stores only what differs from the defaults.
+/// Gives `chord` to `id` and nothing else; with `swap` the command that had it takes the key `id` gave up. Stores only what differs from the defaults.
 pub(crate) fn assign(overrides: &mut Overrides, id: &str, chord: &str, swap: bool) {
     let Some(command) = find(id) else {
         return;
@@ -947,8 +936,7 @@ mod shifted_symbol_tests {
         ("?", "/"),
     ];
 
-    /// What the Windows keyboard mapper does on a US layout: `ctrl-_` and `ctrl-shift--` both
-    /// become Control and Shift on the key `-`.
+    /// What the Windows keyboard mapper does on a US layout: `ctrl-_` and `ctrl-shift--` both become Control and Shift on the key `-`.
     fn us_layout(mut key: Keystroke) -> KeybindingKeystroke {
         let mut shown = key.modifiers;
         if let Some((_, base)) = US_ROW.iter().find(|(symbol, _)| *symbol == key.key) {

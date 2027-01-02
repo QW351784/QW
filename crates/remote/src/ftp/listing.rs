@@ -1,6 +1,5 @@
 //! What an FTP server lists, read into [`Item`]s: MLSD's facts, and the two layouts of LIST that
-//! servers use (Unix's `ls -l` and the DOS-style one). A line that makes no sense is skipped, never
-//! an error: a folder with one odd line still lists.
+//! servers use (Unix's `ls -l` and the DOS-style one). A line that makes no sense is skipped, never an error: a folder with one odd line still lists.
 //!
 //! Names stay the bytes the server sent: which encoding they are in is for the caller to say.
 
@@ -36,8 +35,7 @@ pub(super) fn lines(data: &[u8]) -> impl Iterator<Item = &[u8]> {
         .filter(|line| !line.is_empty() && line.len() <= MAX_LINE)
 }
 
-/// The item a line of LIST describes, in either layout; `now` tells which year a time without one
-/// is in.
+/// The item a line of LIST describes, in either layout; `now` tells which year a time without one is in.
 pub(super) fn parse_list(line: &[u8], now: SystemTime) -> Option<Item> {
     parse_unix(line, now).or_else(|| parse_dos(line))
 }
@@ -91,8 +89,7 @@ fn unix_seconds(time: SystemTime) -> i64 {
     }
 }
 
-/// Whether a listed time has hours and minutes: an old file's line gives only its day, which reads
-/// as midnight.
+/// Whether a listed time has hours and minutes: an old file's line gives only its day, which reads as midnight.
 pub(super) fn has_clock(listed: SystemTime) -> bool {
     unix_seconds(listed) % 86_400 != 0
 }
@@ -138,8 +135,7 @@ pub(super) const fn by_this_pcs_clock(listed: SystemTime) -> SystemTime {
     listed
 }
 
-/// A moment in UTC; LIST's times are set right later, by the server's zone. `None` for one that
-/// doesn't exist or is before 1970.
+/// A moment in UTC; LIST's times are set right later, by the server's zone. `None` for one that doesn't exist or is before 1970.
 fn at(year: i64, month: u32, day: u32, time: (u32, u32, u32)) -> Option<SystemTime> {
     let (hour, minute, second) = time;
     if !(1970..=9999).contains(&year) || hour > 23 || minute > 59 || second > 59 {
@@ -351,8 +347,7 @@ fn parse_unix(line: &[u8], now: SystemTime) -> Option<Item> {
     None
 }
 
-/// `2024-01-15` and `12:30` (the second word), as `Some(time)` when they are one; the time is
-/// `None` inside when it can't exist.
+/// `2024-01-15` and `12:30` (the second word), as `Some(time)` when they are one; the time is `None` inside when it can't exist.
 #[expect(
     clippy::option_option,
     reason = "not a date, and a date that can't exist, are two answers"

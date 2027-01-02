@@ -1,6 +1,5 @@
 //! Contents of one tab: toolbar (back/forward/up/refresh, path bar, filter box), sidebar,
-//! virtualized file list (or subfolder search results) and status bar. The tab strip lives in
-//! `workspace.rs`.
+//! virtualized file list (or subfolder search results) and status bar. The tab strip lives in `workspace.rs`.
 //!
 //! Everything here runs on the UI thread and must not do file system or Shell I/O.
 //! Directory I/O goes through `DirService`, search through `SearchService`, and Shell calls run
@@ -119,8 +118,7 @@ pub(crate) use menu::{
 };
 // The access keys of those menus, drawn and told as the file list's menu does.
 pub(crate) use menu::{Cues, access_key_text, access_text, assign_access};
-// The menus of folders and files outside the file list, and the submenus of the window's own
-// menus, which are the file list's menu's.
+// The menus of folders and files outside the file list, and the submenus of the window's own menus, which are the file list's menu's.
 pub(crate) use menu::{MenuCommand, PlaceMenu, SideMenu, SideRow, glyph_for, submenu_chevron};
 // The menus Settings › Context menu shows the order of (#1431).
 pub(crate) use menu::{
@@ -184,8 +182,7 @@ actions!(
         SelectLast,
         ExtendPrev,
         ExtendNext,
-        /// Shift+Left and Shift+Right: one item back or on in the views with several to a row
-        /// (#990).
+        /// Shift+Left and Shift+Right: one item back or on in the views with several to a row (#990).
         ExtendLeft,
         ExtendRight,
         ExtendPageUp,
@@ -204,14 +201,12 @@ actions!(
         /// Selects what isn't selected and deselects what is (no key by default, #879).
         InvertSelection,
         ToggleCursor,
-        /// Space: Quick Look (or the external preview program), a command like the others so its
-        /// key can be changed or cleared.
+        /// Space: Quick Look (or the external preview program), a command like the others so its key can be changed or cleared.
         SpacePreview,
         Escape,
         OpenSelected,
         OpenInNewTab,
-        /// The folder under the cursor opens in the other side of a split tab, splitting it first
-        /// when it isn't (no key by default).
+        /// The folder under the cursor opens in the other side of a split tab, splitting it first when it isn't (no key by default).
         OpenInSplit,
         /// Alt+Enter: the Properties window for the selection.
         ShowProperties,
@@ -227,11 +222,9 @@ actions!(
         FocusComputerSearch,
         ToggleSearchMode,
         ToggleHidden,
-        /// Shows or hides file name extensions, as the view options' switch does (no key by
-        /// default, #880).
+        /// Shows or hides file name extensions, as the view options' switch does (no key by default, #880).
         ToggleExtensions,
-        /// Folds the preview pane's details away or brings them back, as the button over them
-        /// does (no key by default, #180).
+        /// Folds the preview pane's details away or brings them back, as the button over them does (no key by default, #180).
         TogglePreviewDetails,
         /// Collapses every group of the list, as a group header's menu does (no key by default,
         /// #489).
@@ -240,8 +233,7 @@ actions!(
         ExpandAllGroups,
         /// Ctrl+numpad plus: sizes every Details column to fit what it shows, as Explorer does.
         FitColumns,
-        /// Ctrl+Shift+C: quoted paths of the selection, one per line, or the current folder if
-        /// nothing is selected.
+        /// Ctrl+Shift+C: quoted paths of the selection, one per line, or the current folder if nothing is selected.
         CopyAsPath,
         MoveLeft,
         MoveRight,
@@ -319,15 +311,12 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("alt-enter", ShowProperties, list),
         KeyBinding::new("shift-enter", OpenLocation, list),
         KeyBinding::new("backspace", GoUp, list),
-        // Grid view: move one cell left or right (no-op in details view).
-        // Details view with the folder tree on: expand/collapse.
+        // Grid view: move one cell left or right (no-op in details view). Details view with the folder tree on: expand/collapse.
         KeyBinding::new("left", MoveLeft, list),
         KeyBinding::new("right", MoveRight, list),
         // Dual pane: Alt+C copies and Alt+M moves to the other side (as in OneCommander). Tab and
-        // Shift+Tab reach the other pane as the next and previous stop (`workspace.rs`), so
-        // there is no separate key to switch (`FocusOtherPane` stays as a command).
-        // Total Commander's F5/F6 are avoided on purpose: F5 is refresh on Windows, and a slip
-        // would copy files.
+        // Shift+Tab reach the other pane as the next and previous stop (`workspace.rs`), so there is no separate key to switch (`FocusOtherPane` stays as a command).
+        // Total Commander's F5/F6 are avoided on purpose: F5 is refresh on Windows, and a slip would copy files.
         // Without a split these keys fall through to other handlers.
         KeyBinding::new("alt-c", CopyToPeer, list),
         KeyBinding::new("alt-m", MoveToPeer, list),
@@ -335,8 +324,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-=", LookZoomIn, list),
         KeyBinding::new("ctrl--", LookZoomOut, list),
         KeyBinding::new("ctrl-0", LookZoomReset, list),
-        // Explorer's Ctrl+numpad plus: the numpad key reports "+", and so does Ctrl+Shift+= (the
-        // shift is taken up by producing the character).
+        // Explorer's Ctrl+numpad plus: the numpad key reports "+", and so does Ctrl+Shift+= (the shift is taken up by producing the character).
         KeyBinding::new("ctrl-+", FitColumns, list),
         KeyBinding::new("ctrl-shift-enter", LookOpenWith, list),
         // Down in the filter box moves focus to the list.
@@ -361,8 +349,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     ]);
     // Same as Explorer: Ctrl+Shift+6 details, Ctrl+Shift+1/2/3/4 extra large, large, medium and
     // small icons, Ctrl+Shift+5 list. The photo wall takes Ctrl+Shift+9, which Explorer leaves
-    // free (its 7 and 8 are views Arke doesn't have, and a press there shouldn't land on the
-    // wall).
+    // free (its 7 and 8 are views Arke doesn't have, and a press there shouldn't land on the wall).
     // On Windows Shift+digit produces a symbol (Shift+2 = @). KeyBinding::new doesn't map that, so
     // KeyBinding::load is needed to apply the platform keyboard mapping or the keys never match.
     let platform_bindings: Vec<KeyBinding> = [
@@ -404,19 +391,16 @@ pub(crate) enum ErrorAction {
     Retry(PathBuf),
     /// Log in to the share containing this location, then open it.
     Login(PathBuf),
-    /// Run this file operation again: the items of a failed one that are worth retrying (a
-    /// program had them open, say).
+    /// Run this file operation again: the items of a failed one that are worth retrying (a program had them open, say).
     RetryOp(Box<crate::shell::FileOp>),
-    /// Open this archive with the app Windows has for it: Arke can't read how it is compressed
-    /// (#341).
+    /// Open this archive with the app Windows has for it: Arke can't read how it is compressed (#341).
     OpenDefault(PathBuf),
     /// Windows' dialog that unlocks this BitLocker drive, then open it (#623).
     Unlock(PathBuf),
     /// A drive that can't be read (#1516): try it again, or Format it through Windows' dialog.
     BrokenDrive(PathBuf),
     /// "Get access permanently" to this folder, whose permissions refuse the user, as File
-    /// Explorer's Continue does (#1085), then open it. `asking` while the system's permission
-    /// prompt is up and the permissions change.
+    /// Explorer's Continue does (#1085), then open it. `asking` while the system's permission prompt is up and the permissions change.
     GetAccess { path: PathBuf, asking: bool },
     /// Ask for the password of the archive this is in.
     ArchivePassword(PathBuf),
@@ -426,8 +410,7 @@ pub(crate) enum ErrorAction {
 pub(crate) struct Services {
     pub(crate) fs: Arc<dyn Fs>,
     pub(crate) shell: Arc<dyn Shell>,
-    /// SFTP and WebDAV servers (sign-in, host keys); `fs` and `shell` already route remote
-    /// paths there.
+    /// SFTP and WebDAV servers (sign-in, host keys); `fs` and `shell` already route remote paths there.
     pub(crate) remotes: Arc<arke_remote::Remotes>,
 }
 
@@ -450,8 +433,7 @@ pub(crate) enum AppEvent {
     LockedDrivesChanged,
     /// The locked drive can be listed now: it is opened, if it is still what failed.
     DriveUnlocked(PathBuf),
-    /// How the folder that failed to list stands: refused by its permissions, and whether
-    /// "Get access permanently" can help (#1085).
+    /// How the folder that failed to list stands: refused by its permissions, and whether "Get access permanently" can help (#1085).
     FolderAccess {
         path: PathBuf,
         access: crate::shell::FolderAccess,
@@ -461,8 +443,7 @@ pub(crate) enum AppEvent {
         path: PathBuf,
         result: Result<crate::shell::AccessGrant, crate::shell::ShellError>,
     },
-    /// The folder shown (`gone`) no longer exists: `to` is the nearest folder above it that does,
-    /// which the pane goes to if it still shows `gone`.
+    /// The folder shown (`gone`) no longer exists: `to` is the nearest folder above it that does, which the pane goes to if it still shows `gone`.
     FolderGone {
         gone: PathBuf,
         to: PathBuf,
@@ -490,47 +471,40 @@ pub(crate) enum AppEvent {
         /// Boxed: the follow-up is large and events stay small.
         follow: Box<ops::OpFollowUp>,
     },
-    /// A copy or move found names taken in its destination and waits for the user to say what to
-    /// do about them (`conflicts.rs`, `conflict_dialog.rs`).
+    /// A copy or move found names taken in its destination and waits for the user to say what to do about them (`conflicts.rs`, `conflict_dialog.rs`).
     ConflictAsk(Box<conflicts::Ask>),
-    /// Some items of a delete don't fit the Recycle Bin, and it waits for the user to say what to
-    /// do before anything moves (`bin_ask.rs`, `confirm.rs`).
+    /// Some items of a delete don't fit the Recycle Bin, and it waits for the user to say what to do before anything moves (`bin_ask.rs`, `confirm.rs`).
     BinAsk(Box<bin_ask::Ask>),
     /// A command of Windows' own menu ended: it may have pinned a folder to Quick Access (#1735).
     ShellCommandDone,
     /// Status bar message (Ok) or error (Err), already as display text.
     Notice(Result<String, String>),
-    /// Items made by something other than a file operation (its name's locale key), recorded for
-    /// Ctrl+Z.
+    /// Items made by something other than a file operation (its name's locale key), recorded for Ctrl+Z.
     Made {
         verb: &'static str,
         items: Vec<PathBuf>,
     },
     /// Open this folder in Arke (e.g. a shortcut to a folder).
     OpenFolder(PathBuf),
-    /// Archives opened in a new tab or the other pane that Arke goes into, as folders
-    /// (`explorer/enter.rs`).
+    /// Archives opened in a new tab or the other pane that Arke goes into, as folders (`explorer/enter.rs`).
     EnterArchives {
         folders: Vec<PathBuf>,
         how: enter::EnterIn,
     },
-    /// What the archive says of the folder named `folder` of the one shown, `dir`, and of its items
-    /// (`explorer/facts.rs`).
+    /// What the archive says of the folder named `folder` of the one shown, `dir`, and of its items (`explorer/facts.rs`).
     ArchiveFacts {
         dir: PathBuf,
         folder: Arc<str>,
         generation: Gen,
         facts: Arc<arke_core::archive_fs::FolderFacts>,
     },
-    /// The location being opened as `generation` is the archive `path`: `folder` is where it is
-    /// gone into, `None` when a program opens it.
+    /// The location being opened as `generation` is the archive `path`: `folder` is where it is gone into, `None` when a program opens it.
     ArchiveOpens {
         generation: Gen,
         path: PathBuf,
         folder: Option<PathBuf>,
     },
-    /// Where the folder shortcut just opened leads; `token` is the pane's `retry_token` when it was
-    /// looked up.
+    /// Where the folder shortcut just opened leads; `token` is the pane's `retry_token` when it was looked up.
     ShortcutTarget {
         target: PathBuf,
         token: u64,
@@ -548,8 +522,7 @@ pub(crate) enum AppEvent {
         name: Arc<str>,
         bytes: Option<u64>,
     },
-    /// The size of a selected folder the status row was asked to work out (#991; `None` if
-    /// unreadable).
+    /// The size of a selected folder the status row was asked to work out (#991; `None` if unreadable).
     AskedFolderSize {
         dir: PathBuf,
         name: Arc<str>,
@@ -602,14 +575,12 @@ pub(crate) enum AppEvent {
         generation: u64,
         images: Vec<(String, preview::MdImage)>,
     },
-    /// The total size of the previewed folder, worked out or looked up in the background
-    /// (`explorer/preview/folder_total.rs`).
+    /// The total size of the previewed folder, worked out or looked up in the background (`explorer/preview/folder_total.rs`).
     PreviewFolderTotal {
         generation: u64,
         total: sizes::Total,
     },
-    /// The total size of the folder the status row asked about, with everything below it (`None`:
-    /// it couldn't be read); `request` tells it from an earlier ask's.
+    /// The total size of the folder the status row asked about, with everything below it (`None`: it couldn't be read); `request` tells it from an earlier ask's.
     StatusFolderTotal {
         request: u64,
         bytes: Option<u64>,
@@ -619,14 +590,12 @@ pub(crate) enum AppEvent {
         generation: u64,
         image: Option<Arc<gpui::RenderImage>>,
     },
-    /// A listing, change or failure for one of the column view's levels above the current folder
-    /// (`column` tells which, and it apart from an earlier one's).
+    /// A listing, change or failure for one of the column view's levels above the current folder (`column` tells which, and it apart from an earlier one's).
     ParentIo {
         column: u64,
         event: IoEvent,
     },
-    /// Link target column: where these links in the folder listed as `generation` point (`None`
-    /// when unreadable).
+    /// Link target column: where these links in the folder listed as `generation` point (`None` when unreadable).
     LinkTargets {
         generation: Gen,
         found: Vec<(Arc<str>, Option<PathBuf>)>,
@@ -659,8 +628,7 @@ pub(crate) enum AppEvent {
         checked: Vec<(Arc<str>, bool)>,
         found: Vec<(Arc<str>, arke_core::entry::CloudSync)>,
     },
-    /// Listing the folder shown as `generation` (at `version`) again finished; `changed`: items
-    /// came or went.
+    /// Listing the folder shown as `generation` (at `version`) again finished; `changed`: items came or went.
     CloudRechecked {
         dir: PathBuf,
         generation: Gen,
@@ -669,8 +637,7 @@ pub(crate) enum AppEvent {
         /// What the folder holds now, for the log.
         counts: cloud::CloudCounts,
     },
-    /// A "Show in folder" caller selected these items of `dir` through the shell's window list
-    /// (`platform/src/windows/folder_visit.rs`).
+    /// A "Show in folder" caller selected these items of `dir` through the shell's window list (`platform/src/windows/folder_visit.rs`).
     ShellSelected {
         dir: PathBuf,
         names: Vec<Arc<str>>,
@@ -682,8 +649,7 @@ pub(crate) enum AppEvent {
         job: u64,
         batch: Vec<photos::Found>,
     },
-    /// The sizes and lengths the Dimensions and Length columns' reader found for the folder it
-    /// was started for (`token`, `explorer/reads.rs`).
+    /// The sizes and lengths the Dimensions and Length columns' reader found for the folder it was started for (`token`, `explorer/reads.rs`).
     MediaReads {
         token: u64,
         found: Vec<reads::Found>,
@@ -709,8 +675,7 @@ pub(crate) enum ViewMode {
     Columns,
     /// The photo wall (#289): pictures at their own shapes in a masonry, with a timeline.
     Photos,
-    /// List (#364): small icons and names running down a column and on into the next, the list
-    /// scrolling sideways, as File Explorer's List.
+    /// List (#364): small icons and names running down a column and on into the next, the list scrolling sideways, as File Explorer's List.
     List,
 }
 
@@ -725,20 +690,17 @@ pub(crate) enum ExplorerEvent {
     OpenInSplit {
         path: PathBuf,
     },
-    /// A pinned tab was asked to go to another folder: it stays, and `path` opens in a new tab
-    /// with `select` selected there.
+    /// A pinned tab was asked to go to another folder: it stays, and `path` opens in a new tab with `select` selected there.
     LockedNav {
         path: PathBuf,
         select: Vec<Arc<str>>,
     },
     /// "Open file location in new tab" on search results (#487, #695): each folder opens in a
-    /// tab of its own, with the hits of the selection that are in it selected. The first
-    /// comes to the front.
+    /// tab of its own, with the hits of the selection that are in it selected. The first comes to the front.
     OpenLocations {
         folders: Vec<(PathBuf, Vec<Arc<str>>)>,
     },
-    /// "New folder in…" / "New file in…" on a subfolder of a pinned tab: `dir` opens in a new
-    /// tab (or the one already on it), and the item is made there.
+    /// "New folder in…" / "New file in…" on a subfolder of a pinned tab: `dir` opens in a new tab (or the one already on it), and the item is made there.
     LockedNewItem {
         dir: PathBuf,
         kind: ops::NewItem,
@@ -766,8 +728,7 @@ pub(crate) enum ExplorerEvent {
     NetLogin(PathBuf),
     /// Extracting an archive needs its password (Workspace asks, then calls `extract_archive`).
     ArchivePassword(crate::archive_password::PasswordAsk),
-    /// Moved to another folder (recorded in Recent).
-    /// Arrived at a folder; `stepped` when the history recorded a step back to where it was.
+    /// Moved to another folder (recorded in Recent). Arrived at a folder; `stepped` when the history recorded a step back to where it was.
     /// `kind` is how it got there (a history menu jump moves the timeline only once it lands).
     Navigated {
         path: PathBuf,
@@ -780,24 +741,19 @@ pub(crate) enum ExplorerEvent {
         page: NavPage,
         kind: NavKind,
     },
-    /// Back, forward or a history jump went to the folder the page covers: the workspace closes
-    /// the page.
+    /// Back, forward or a history jump went to the folder the page covers: the workspace closes the page.
     PageHidden {
         kind: NavKind,
     },
-    /// A folder opened from this page couldn't be listed: the workspace shows the page again, as
-    /// nothing was opened.
+    /// A folder opened from this page couldn't be listed: the workspace shows the page again, as nothing was opened.
     PageBack(NavPage),
     /// Home picked from the path bar's drive menu: the workspace shows the Home page.
     OpenHome,
-    /// Up from a drive's root (#878): the workspace shows Home in this tab with the keyboard on
-    /// this drive's card.
+    /// Up from a drive's root (#878): the workspace shows Home in this tab with the keyboard on this drive's card.
     UpToHome(PathBuf),
-    /// A folder typed or picked in the path bar on the Home page (#479): the workspace opens it
-    /// as a folder picked on Home.
+    /// A folder typed or picked in the path bar on the Home page (#479): the workspace opens it as a folder picked on Home.
     PathFromHome(PathBuf),
-    /// An operation changed this remote folder (servers send no change notifications; panes
-    /// showing it relist).
+    /// An operation changed this remote folder (servers send no change notifications; panes showing it relist).
     RemoteChanged(PathBuf),
     /// The watcher of the folder `dir` shown here reported entries that left it (`gone`) and
     /// entries that arrived or changed (`new`: folders only): the sidebar's tree follows (#914).
@@ -806,14 +762,11 @@ pub(crate) enum ExplorerEvent {
         gone: Vec<Arc<str>>,
         new: Vec<Arc<str>>,
     },
-    /// An operation here took these paths away (deleted, or moved elsewhere): the sidebar's tree
-    /// drops them (#914).
+    /// An operation here took these paths away (deleted, or moved elsewhere): the sidebar's tree drops them (#914).
     PathsGone(Vec<PathBuf>),
-    /// The watcher of the folder shown lost changes and the list reads it again: the sidebar's
-    /// tree reads it again too (#914).
+    /// The watcher of the folder shown lost changes and the list reads it again: the sidebar's tree reads it again too (#914).
     FolderRescanned(PathBuf),
-    /// Right-click on the empty part of the top bar (window drag area): window menu, owned by
-    /// Workspace.
+    /// Right-click on the empty part of the top bar (window drag area): window menu, owned by Workspace.
     WindowMenu(gpui::Point<gpui::Pixels>),
     /// "Import Arke settings" on a `.json` (the settings page is owned by Workspace).
     ImportSettings(PathBuf),
@@ -834,8 +787,7 @@ pub(crate) enum ExplorerEvent {
     SelectDifferences,
     /// Open the list of deeper differences found by recursive comparison.
     ShowCompareList,
-    /// F2 with nothing to rename in the list while a drive or network place is open: the
-    /// workspace renames that place if it can be renamed.
+    /// F2 with nothing to rename in the list while a drive or network place is open: the workspace renames that place if it can be renamed.
     RenamePlace(PathBuf),
     /// Right-click on a folder of the path bar: the workspace shows the folder's menu, the same
     /// one as in the sidebar (a drive's has its rows and Properties too) (#257).
@@ -844,22 +796,19 @@ pub(crate) enum ExplorerEvent {
         position: gpui::Point<Pixels>,
     },
     /// Right-click (or Shift+F10) on the pane bar: the workspace shows the menu that arranges it
-    /// (`workspace/arrange.rs`), for `item` (`None`: the bar itself) among `shown`, the items of
-    /// its segment drawn now; `by_key`: opened from the keyboard.
+    /// (`workspace/arrange.rs`), for `item` (`None`: the bar itself) among `shown`, the items of its segment drawn now; `by_key`: opened from the keyboard.
     LayoutMenu {
         item: Option<crate::layout::Item>,
         shown: Vec<crate::layout::Item>,
         position: gpui::Point<Pixels>,
         by_key: bool,
     },
-    /// Right-click on Back or Forward in the pane bar (the navigation group moved there, #707):
-    /// the workspace lists this pane's history.
+    /// Right-click on Back or Forward in the pane bar (the navigation group moved there, #707): the workspace lists this pane's history.
     HistoryMenu {
         back: bool,
         position: gpui::Point<Pixels>,
     },
-    /// This row of a menu of a place, or of a submenu of one of the window's own menus, was picked
-    /// (`menu/side.rs`).
+    /// This row of a menu of a place, or of a submenu of one of the window's own menus, was picked (`menu/side.rs`).
     SideMenu(MenuCommand),
 }
 
@@ -915,8 +864,7 @@ impl Default for PaneInfo {
 
 impl EventEmitter<ExplorerEvent> for Explorer {}
 
-/// A location that failed on first open with nothing to go back to. The list shows an error page
-/// and the path bar keeps the path.
+/// A location that failed on first open with nothing to go back to. The list shows an error page and the path bar keeps the path.
 pub(crate) struct FailedNav {
     pub(crate) path: PathBuf,
     /// Reason text from the system, e.g. folder not found.
@@ -937,8 +885,7 @@ struct PendingNav {
     generation: Gen,
     path: PathBuf,
     kind: NavKind,
-    /// Names to select once listed (e.g. "Open file location", or the items another program
-    /// asked to show selected).
+    /// Names to select once listed (e.g. "Open file location", or the items another program asked to show selected).
     select: Vec<Arc<str>>,
     /// Per-folder view state to save or put back when this finishes.
     folder_view: folder_view::PendingView,
@@ -1024,21 +971,17 @@ type SortJob = (
     Option<u64>,
 );
 
-/// What the list's current order was made with, and the background sort making the next one
-/// ([`Explorer::ensure_sorted`]).
+/// What the list's current order was made with, and the background sort making the next one ([`Explorer::ensure_sorted`]).
 #[derive(Default)]
 struct Resort {
     /// The sort running in the background.
     inflight: Option<SortJob>,
     task: Option<Task<()>>,
-    /// Version of the system type names the current order was sorted with (`None`: the sort
-    /// doesn't use the Type column). Names arrive after the first sort.
+    /// Version of the system type names the current order was sorted with (`None`: the sort doesn't use the Type column). Names arrive after the first sort.
     type_names: Option<u32>,
-    /// Folder size version the current order was sorted with (dir, content version, size
-    /// version). `None` if sizes weren't used.
+    /// Folder size version the current order was sorted with (dir, content version, size version). `None` if sizes weren't used.
     sizes: Option<(Gen, u64, u64)>,
-    /// Picture size version the current order was sorted with (dir, content version, size
-    /// version). `None` if the Dimensions column wasn't used.
+    /// Picture size version the current order was sorted with (dir, content version, size version). `None` if the Dimensions column wasn't used.
     pixels: Option<(Gen, u64, u64)>,
     /// The same for the lengths of the Length column.
     lengths: Option<(Gen, u64, u64)>,
@@ -1077,15 +1020,12 @@ pub(crate) struct Explorer {
     pending: Option<PendingNav>,
     pub(crate) history: History,
     /// The page the workspace shows over this pane (Home, the Recycle Bin), which is where the
-    /// pane is as far as the history goes: the folder under it stays loaded. Set when a page
-    /// opens or history steps to one, cleared once a folder is opened.
+    /// pane is as far as the history goes: the folder under it stays loaded. Set when a page opens or history steps to one, cleared once a folder is opened.
     page: Option<NavPage>,
-    /// Back and forward button states set by the workspace when they follow the timeline
-    /// across tabs (`workspace/nav.rs`); `None`: this pane's own history.
+    /// Back and forward button states set by the workspace when they follow the timeline across tabs (`workspace/nav.rs`); `None`: this pane's own history.
     pub(crate) global_nav: Option<(bool, bool)>,
     /// The pane is in a pinned tab, which keeps its folder: going anywhere else opens a new tab
-    /// instead ([`ExplorerEvent::LockedNav`]), and its own back and forward are off. Set by the
-    /// workspace.
+    /// instead ([`ExplorerEvent::LockedNav`]), and its own back and forward are off. Set by the workspace.
     pub(crate) locked: bool,
     pub(crate) sort: SortSpec,
     /// Per-folder view memory as this tab sees it (`explorer/folder_view.rs`).
@@ -1096,8 +1036,7 @@ pub(crate) struct Explorer {
     pub(crate) localized: localized_names::LocalizedNames,
     /// The Details view's divider drag and link targets (`details.rs` keeps them).
     details: details::DetailsView,
-    /// Sizes and lengths of the Dimensions and Length columns and of a sort by them
-    /// (`reads.rs` keeps them).
+    /// Sizes and lengths of the Dimensions and Length columns and of a sort by them (`reads.rs` keeps them).
     reads: reads::Reads,
     /// What an archive says of the items shown (packed sizes, what needs the password).
     facts: facts::Facts,
@@ -1117,8 +1056,7 @@ pub(crate) struct Explorer {
     pub(crate) selection: Selection,
     /// Cursor index in the displayed list (cache of `selection.cursor()`).
     pub(crate) cursor: Option<usize>,
-    /// Scroll to the cursor once it resolves (a folder opened with an item to select, an operation
-    /// that names its result), and how.
+    /// Scroll to the cursor once it resolves (a folder opened with an item to select, an operation that names its result), and how.
     scroll_to_cursor: Option<ScrollStrategy>,
     /// The item a navigation selected (the folder we came from) while folder sizes may still
     /// re-sort the list under it: each re-sort scrolls it back into view (#161).
@@ -1141,17 +1079,13 @@ pub(crate) struct Explorer {
     /// The keyboard in the row's flyouts, Sort and View options.
     flyout: toolbar::FlyoutKeys,
     filter_input: Entity<TextInput>,
-    /// What the search box holds: its tokens, then its text (without an uncommitted IME
-    /// composition).
+    /// What the search box holds: its tokens, then its text (without an uncommitted IME composition).
     pub(crate) query: String,
-    /// The conditions shown as tokens in the search box (Type, Size, Date terms,
-    /// `search_tokens.rs`); the box's text input holds the rest of the query.
+    /// The conditions shown as tokens in the search box (Type, Size, Date terms, `search_tokens.rs`); the box's text input holds the rest of the query.
     filter_terms: Vec<String>,
-    /// The query's result over this folder and the filter computing it (`filters.rs` keeps
-    /// it).
+    /// The query's result over this folder and the filter computing it (`filters.rs` keeps it).
     filter: filters::ListFilter,
-    /// The search panel under the box: its filter menu, keyboard position and whether it is
-    /// open (`scope.rs` keeps it).
+    /// The search panel under the box: its filter menu, keyboard position and whether it is open (`scope.rs` keeps it).
     panel: scope::SearchPanel,
     /// What is selected in the search results (#413), with the list's own [`Selection`].
     pub(crate) search_pick: search_select::SearchPick,
@@ -1163,8 +1097,7 @@ pub(crate) struct Explorer {
     /// An input method composing in the list, for the type-ahead (`list_ime.rs` keeps it).
     list_ime: list_ime::ListIme,
     pub(crate) view_mode: ViewMode,
-    /// The Icons view's icon size and its zoom (`icons.rs` keeps them); the photo wall's picture
-    /// size too.
+    /// The Icons view's icon size and its zoom (`icons.rs` keeps them); the photo wall's picture size too.
     pub(crate) icons: icons::IconZoom,
     /// The photo wall: its layout, the pictures' headers and its timeline (`photos.rs`).
     photos: photos::PhotoWall,
@@ -1180,11 +1113,9 @@ pub(crate) struct Explorer {
     /// Parent window (HWND) for file operation dialogs.
     owner: Option<WindowRef>,
     pub(crate) renaming: Option<ops::Renaming>,
-    /// A rename sent and not finished yet, and whether the item was opened meanwhile
-    /// (`ops.rs`).
+    /// A rename sent and not finished yet, and whether the item was opened meanwhile (`ops.rs`).
     rename_in_flight: Option<ops::RenameInFlight>,
-    /// The context menu: open, made on a right press and waiting for the release, or fading
-    /// out (`menu.rs` keeps it).
+    /// The context menu: open, made on a right press and waiting for the release, or fading out (`menu.rs` keeps it).
     pub(crate) context_menu: menu::Menus,
     /// This tab's archive jobs and its place in the archive queue (`menu/archive.rs` keeps them).
     pub(crate) archives: menu::Archives,
@@ -1197,18 +1128,15 @@ pub(crate) struct Explorer {
     pub(crate) running: ops::Running,
     /// The progress center's dropdown in the top bar (`op_view.rs` keeps it).
     pub(crate) ops_list: op_view::OpsList,
-    /// The notice toast ("Copied 3 items"), what it offers and its timer (`view/toasts.rs`
-    /// draws it).
+    /// The notice toast ("Copied 3 items"), what it offers and its timer (`view/toasts.rs` draws it).
     pub(crate) notice: view::toasts::Notice,
     /// The sidebar's places, shared: the sidebar, the rail and Home take them on every frame,
     /// before drawing needs `cx` to itself, and a copy of the list would be made each time.
     pub(crate) places: Arc<[Place]>,
     pub(crate) pane: PaneInfo,
-    /// Dual pane folder compare: how this pane's items differ from the other side's, by name.
-    /// Dropped on navigation.
+    /// Dual pane folder compare: how this pane's items differ from the other side's, by name. Dropped on navigation.
     pub(crate) compare: Option<Arc<crate::fast::Map<Arc<str>, arke_core::panecompare::Mark>>>,
-    /// What the last presses and clicks on items left for the next one: a selection to narrow
-    /// on release, a slow second click's rename, point to select's timer.
+    /// What the last presses and clicks on items left for the next one: a selection to narrow on release, a slow second click's rename, point to select's timer.
     press: Press,
     /// The preview pane was just turned on: it slides in (only then, not on every redraw).
     pub(crate) preview_cue: crate::motion::Cue,
@@ -1226,15 +1154,12 @@ pub(crate) struct Explorer {
     /// The confirmation dialog, open or fading out (`confirm.rs` keeps it).
     pub(crate) confirm_dialog: confirm::ConfirmDialog,
     /// Items a recycle left because they are too big for the Recycle Bin (or, off Windows, have
-    /// no trash where they are), waiting to be asked about with why (the dialog needs a Window;
-    /// asked during render, once no other dialog is open).
+    /// no trash where they are), waiting to be asked about with why (the dialog needs a Window; asked during render, once no other dialog is open).
     pub(crate) too_big_ask: Option<(Vec<PathBuf>, ops::OpFollowUp, confirm::NoBinWhy)>,
     /// A remote file whose server sent it on to another server not allowed for its location yet
-    /// (the file, and that server), waiting to ask whether to get it from there (#381, #1404;
-    /// asked like `too_big_ask`).
+    /// (the file, and that server), waiting to ask whether to get it from there (#381, #1404; asked like `too_big_ask`).
     pub(crate) redirect_ask: Option<(PathBuf, String)>,
-    /// A rename or new item refused for lack of permission, waiting to ask in its dialog whether
-    /// to run it as administrator (#586).
+    /// A rename or new item refused for lack of permission, waiting to ask in its dialog whether to run it as administrator (#586).
     pub(crate) admin_ask: Option<crate::shell::FileOp>,
     /// Items copies and moves kept back because the destination can't keep some of their
     /// properties, waiting to be asked about, one operation at a time (asked like `too_big_ask`).
@@ -1245,8 +1170,7 @@ pub(crate) struct Explorer {
     status_total: status_total::StatusTotal,
     /// Sizes of selected folders the status row was asked to work out (#991).
     asked_sizes: asked_sizes::AskedSizes,
-    /// The selection's totals, kept until the list or the selection changes
-    /// (`selection_totals.rs`).
+    /// The selection's totals, kept until the list or the selection changes (`selection_totals.rs`).
     sel_totals: selection_totals::TotalsCache,
     /// The preview pane and Quick Look: the item they show, its reads, scrolling, zoom and video
     /// (an entity of its own, `preview/pane.rs`, which redraws on its own when a read lands).
@@ -1255,18 +1179,15 @@ pub(crate) struct Explorer {
     preview_edge: preview::PaneEdge,
     /// Cloud sync states of the current folder (`explorer/cloud.rs`).
     pub(crate) cloud: cloud::CloudStates,
-    /// The window, pane, preview and column sizes the last render worked out (`view.rs` keeps
-    /// them).
+    /// The window, pane, preview and column sizes the last render worked out (`view.rs` keeps them).
     pub(crate) measured: view::Measured,
-    /// A refresh the user asked for, and the list's fade (or the button's tint) once it lands
-    /// (#612).
+    /// A refresh the user asked for, and the list's fade (or the button's tint) once it lands (#612).
     refresh_flash: refresh_flash::RefreshFlash,
     pub(crate) show_loading: bool,
     pub(crate) error: Option<String>,
     /// Failed on first open: the list shows an error page instead of a toast.
     pub(crate) failed: Option<FailedNav>,
-    /// The optical drive being opened (or open) holds a blank disc: the list shows a note instead
-    /// of waiting to list nothing (#470).
+    /// The optical drive being opened (or open) holds a blank disc: the list shows a note instead of waiting to list nothing (#470).
     pub(crate) blank_disc: Option<PathBuf>,
     /// Scrollbar drag state.
     pub(crate) scrollbar_drag: crate::scrollbar::ScrollbarDrag,
@@ -1276,17 +1197,14 @@ pub(crate) struct Explorer {
     pub(crate) ring: std::rc::Rc<op_view::RingState>,
     /// Error banner button (server unreachable: retry; login needed: log in).
     pub(crate) error_action: Option<ErrorAction>,
-    /// The full list of failed items behind an operation's error toast, with the toast's text it
-    /// belongs to (it only shows while that text does, #575).
+    /// The full list of failed items behind an operation's error toast, with the toast's text it belongs to (it only shows while that text does, #575).
     pub(crate) error_failures: Option<(String, crate::shell::FailureList)>,
     /// The error toast's buttons for the keyboard (`view/toasts.rs`, #795).
     error_keys: view::toasts::ErrorKeys,
     /// The buttons of the page shown when a folder can't be opened, for the keyboard
-    /// (`view/list.rs`, #795): Retry or Sign in (or Get access), Up, Edit path, and Retry beside
-    /// Get access (#1085).
+    /// (`view/list.rs`, #795): Retry or Sign in (or Get access), Up, Edit path, and Retry beside Get access (#1085).
     failed_keys: [FocusHandle; 4],
-    /// Showing the last cached contents of a network folder (fresh listing pending, or the server
-    /// is unreachable).
+    /// Showing the last cached contents of a network folder (fresh listing pending, or the server is unreachable).
     pub(crate) showing_cached: bool,
     /// Changes on every navigation; auto-retry only reopens if the user hasn't gone elsewhere.
     retry_token: u64,
@@ -1318,8 +1236,7 @@ pub(crate) struct DisplayPrefs {
     pub(crate) show_checkboxes: bool,
     /// The status row at the paper's bottom, with the item count (settings, #528).
     pub(crate) status_chip: bool,
-    /// The default grouping (settings): that of folders that never picked their own
-    /// ([`Explorer::group_choice`]).
+    /// The default grouping (settings): that of folders that never picked their own ([`Explorer::group_choice`]).
     pub(crate) group: groups::Grouping,
     /// Show thumbnails in the grid (settings).
     pub(crate) show_thumbnails: bool,
@@ -1338,8 +1255,7 @@ pub(crate) struct DisplayPrefs {
     pub(crate) preview_pane: bool,
     /// Preview pane sits at the right or bottom (settings).
     pub(crate) preview_pos: arke_core::previewpane::PreviewPos,
-    /// The tab strip is in the title bar (settings): the search is in the path box
-    /// (`top_bar.rs`).
+    /// The tab strip is in the title bar (settings): the search is in the path box (`top_bar.rs`).
     pub(crate) search_in_path: bool,
     /// The pane bar as arranged (`layout.rs`), worked out when the settings change.
     pub(crate) bar: crate::layout::Bar,
@@ -1375,37 +1291,29 @@ struct Press {
     row: bool,
     /// When the last left press landed on the list's empty space, if it did.
     empty_at: Option<Instant>,
-    /// The last press landed on this item's name (set by the name, read by the item's handler,
-    /// which runs after it).
+    /// The last press landed on this item's name (set by the name, read by the item's handler, which runs after it).
     name: Option<usize>,
-    /// A marquee drawn from a row's blank space (#917) just ended: the release over that row is
-    /// no click on its item. Cleared by the next press on an item.
+    /// A marquee drawn from a row's blank space (#917) just ended: the release over that row is no click on its item. Cleared by the next press on an item.
     after_marquee: bool,
-    /// A press on a selected item keeps the selection (it may be dragged): what its release does
-    /// to it, on which item, if no drag happened.
+    /// A press on a selected item keeps the selection (it may be dragged): what its release does to it, on which item, if no drag happened.
     on_release: Option<(usize, selection::OnRelease)>,
     /// What the last single-click-mode click opened: the item and the folder it was in. A later
     /// click of the same quick run that lands on the same item in the same folder must not open
-    /// it again (a file would launch twice; a folder that did not navigate is not worth a retry).
-    /// A folder that did navigate never matches: the folder differs.
+    /// it again (a file would launch twice; a folder that did not navigate is not worth a retry). A folder that did navigate never matches: the folder differs.
     last_open: Option<(PathBuf, Option<PathBuf>)>,
-    /// An Alt+click just opened Properties (single-click mode); its double-click must not open a
-    /// second window (#493).
+    /// An Alt+click just opened Properties (single-click mode); its double-click must not open a second window (#493).
     alt_props_opened: bool,
-    /// A press on the name of the only selected item (#89): released without a second click, it
-    /// renames once the double-click time has passed, like Explorer.
+    /// A press on the name of the only selected item (#89): released without a second click, it renames once the double-click time has passed, like Explorer.
     rename: Option<Arc<str>>,
     rename_wait: Option<Task<()>>,
-    /// Single-click mode, point to select: the item the pointer rests on (row, name) and the
-    /// timer that selects it when the system hover time has passed (#46).
+    /// Single-click mode, point to select: the item the pointer rests on (row, name) and the timer that selects it when the system hover time has passed (#46).
     hover_pick: Option<(usize, Arc<str>, Task<()>)>,
 }
 
 impl Press {
     /// A left press reached the list (`double`: the system counts it as a double click's second):
     /// whether it is a double click on empty space, with both presses there. The first one may
-    /// have been on something that went away with it: Retry, which reads the folder again
-    /// (#1675), a notice's Close, or a folder opened with one click.
+    /// have been on something that went away with it: Retry, which reads the folder again (#1675), a notice's Close, or a folder opened with one click.
     fn twice_on_empty(&mut self, double: bool) -> bool {
         /// Longer than any double click: only tells the press just before from an older one.
         const JUST_NOW: Duration = Duration::from_secs(1);
@@ -1418,8 +1326,7 @@ impl Press {
     }
 }
 
-/// Path for messages: only the last two components (`…\Projects\Reports`), since a full path crowds
-/// out the reason.
+/// Path for messages: only the last two components (`…\Projects\Reports`), since a full path crowds out the reason.
 pub(crate) fn short_path(path: &Path) -> String {
     if let Some(phone) = crate::remote_shell::phone_name(path) {
         return phone;
@@ -1441,8 +1348,7 @@ struct DeltaMerge {
     _task: Task<()>,
 }
 
-/// A button on the notice toast that isn't a file operation's Undo: the notice text it belongs
-/// to, its label and what it does.
+/// A button on the notice toast that isn't a file operation's Undo: the notice text it belongs to, its label and what it does.
 pub(crate) struct NoticeAction {
     pub(crate) text: String,
     pub(crate) label: SharedString,
@@ -1493,8 +1399,7 @@ impl Explorer {
                 }
             }),
             cx.subscribe_in(&filter_input, window, Self::on_filter_event),
-            // Quick Look is a transient overlay: switching to another window closes it, so it's
-            // never found still open (and taking over clicks) on return.
+            // Quick Look is a transient overlay: switching to another window closes it, so it's never found still open (and taking over clicks) on return.
             cx.observe_window_activation(window, |this, window, cx| {
                 if !window.is_window_active() {
                     this.close_quick_look(cx);
@@ -1503,8 +1408,7 @@ impl Explorer {
         ];
         // The rest of the shared state the list draws from: the progress center (start, finish,
         // the periodic poll: the top bar's ring and overlay), Undo and Redo, the items cut to the
-        // clipboard (drawn faded), the column widths, which a drag in any window changes, and
-        // folder sizes another tab found out of date.
+        // clipboard (drawn faded), the column widths, which a drag in any window changes, and folder sizes another tab found out of date.
         subscriptions.extend(crate::redraw::follow(
             Stores::OPS | Stores::UNDO | Stores::CUT | Stores::PREFS | Stores::SIZES,
             cx,
@@ -1679,8 +1583,7 @@ impl Explorer {
             dir_service = dir_service.with_probe(probe);
         }
         let search_tx = events_tx.clone();
-        // Below a drive or network location in "this PC" search, its index stands in for walking
-        // all of it (#563).
+        // Below a drive or network location in "this PC" search, its index stands in for walking all of it (#563).
         let search = SearchService::with_index(
             Arc::clone(&services.fs),
             Arc::new(move |results| {
@@ -1688,8 +1591,7 @@ impl Explorer {
             }),
             Some(Arc::new(crate::global_search::indexed_tree)),
         );
-        // Background results are handled in order on this foreground task; awaiting doesn't block
-        // the UI thread.
+        // Background results are handled in order on this foreground task; awaiting doesn't block the UI thread.
         let event_loop = cx.spawn(async move |this, cx| {
             // First what came before there was a pane, unless its first frame has it already.
             let _ = this.update(cx, Self::take_ahead);
@@ -1750,13 +1652,11 @@ impl Explorer {
         self.tree_setting(settings.details_tree);
         if settings.language != self.display.language {
             self.display.language = settings.language;
-            // Use the language from settings rather than the global locale; main's observer may not
-            // have run yet.
+            // Use the language from settings rather than the global locale; main's observer may not have run yet.
             self.refresh_placeholders(&settings.language.locale(), cx);
         }
         // New default sort/view: with per-folder memory on, folders without a remembered view
-        // show the defaults and remembered ones keep theirs. With it off, tabs still on the old
-        // defaults follow and tabs changed by hand keep theirs.
+        // show the defaults and remembered ones keep theirs. With it off, tabs still on the old defaults follow and tabs changed by hand keep theirs.
         // Folder placement follows the setting unless the folder (or the tab) picked its own.
         let policy = self.folder_view_settings(settings.remember_folder_views);
         let defaults = (
@@ -1804,8 +1704,7 @@ impl Explorer {
             }
         }
         let show_hidden = settings.show_hidden;
-        // Hidden rules (dotfiles, protected system files) live in core; set them and check whether
-        // they changed.
+        // Hidden rules (dotfiles, protected system files) live in core; set them and check whether they changed.
         arke_core::entry::set_hidden_rules(settings.hide_dotfiles, settings.show_protected);
         let rules = arke_core::entry::hidden_rules_version();
         // Showing hidden items applies to all tabs (global, like Explorer).
@@ -1827,13 +1726,10 @@ impl Explorer {
         !arke_core::site::off_disk(dir) && self.media.update(cx, |m, _| m.media_allowed(dir))
     }
 
-    /// Whether items in `dir` may be read for thumbnails and exe icons: yes on local disks, on
-    /// network
-    /// locations only if the setting is on. Folder sizes ignore this and are never computed on
-    /// network locations.
+    /// Whether items in `dir` may be read for thumbnails and exe icons: yes on local disks, on network
+    /// locations only if the setting is on. Folder sizes ignore this and are never computed on network locations.
     pub(super) fn media_ok(&self, dir: &Path, cx: &mut Context<Self>) -> bool {
-        // Thumbnails and file icons would download every file from the server, or unpack every one
-        // in an archive.
+        // Thumbnails and file icons would download every file from the server, or unpack every one in an archive.
         if arke_core::site::off_disk(dir) {
             return false;
         }

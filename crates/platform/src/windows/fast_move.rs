@@ -19,8 +19,7 @@
 //! An item whose rename fails for any reason (in use, access denied, a name Windows refuses, a
 //! path too long) is left to the engine, which reports or asks as it does today. Undo is the same
 //! "put back" list the engine records. Explorer windows and the desktop are told what moved
-//! ([`shell_notify`](crate::windows::shell_notify)): each item up to its limit, else the folders
-//! involved once.
+//! ([`shell_notify`](crate::windows::shell_notify)): each item up to its limit, else the folders involved once.
 //! Same-volume renames move no bytes, so none are counted, as with the engine.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
@@ -128,8 +127,7 @@ struct Renamed {
     is_dir: bool,
 }
 
-/// Renames what it can of `sources` into the folder `dest` (see the module docs); the rest is
-/// returned for the engine. Background thread.
+/// Renames what it can of `sources` into the folder `dest` (see the module docs); the rest is returned for the engine. Background thread.
 pub(crate) fn rename(sources: &[PathBuf], dest: &Path, progress: &OpProgress) -> Moved {
     let mut out = Moved::default();
     if progress.cancel.load(Ordering::Relaxed) {
@@ -231,8 +229,7 @@ fn rename_one(
 fn move_one(from: &Path, to: &Path) -> windows::core::Result<()> {
     let from = HSTRING::from(from.as_os_str());
     let to = HSTRING::from(to.as_os_str());
-    // SAFETY: both strings are NUL-terminated and outlive the call; no flags means no replacing
-    // and no copying.
+    // SAFETY: both strings are NUL-terminated and outlive the call; no flags means no replacing and no copying.
     unsafe { MoveFileExW(&from, &to, MOVE_FILE_FLAGS(0)) }
 }
 
@@ -258,8 +255,7 @@ mod tests {
 
     use super::*;
 
-    /// A folder under %TEMP% named for this test and process, with `src` and `dst` in it; only it
-    /// is ever touched.
+    /// A folder under %TEMP% named for this test and process, with `src` and `dst` in it; only it is ever touched.
     struct Scratch(PathBuf);
 
     impl Scratch {
@@ -423,8 +419,7 @@ mod tests {
         );
     }
 
-    /// Explorer windows and the desktop are told each item left its folder and arrived in the
-    /// destination, not only that it was renamed (#831).
+    /// Explorer windows and the desktop are told each item left its folder and arrived in the destination, not only that it was renamed (#831).
     #[test]
     fn the_shell_is_told_what_moved() {
         use crate::windows::shell_notify::{Event, Notice, recorded};

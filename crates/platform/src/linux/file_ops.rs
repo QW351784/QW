@@ -43,21 +43,17 @@ use crate::types::{
     Undo,
 };
 
-/// Bytes handed to `copy_file_range` at a time: between two calls a cancel is seen and progress
-/// moves.
+/// Bytes handed to `copy_file_range` at a time: between two calls a cancel is seen and progress moves.
 const RANGE_STEP: usize = 8 * 1024 * 1024;
-/// Bytes read and written at a time where the kernel can't copy: large, so a spinning disk reads
-/// and writes in long runs.
+/// Bytes read and written at a time where the kernel can't copy: large, so a spinning disk reads and writes in long runs.
 const BUFFER_SIZE: usize = 4 * 1024 * 1024;
-/// Counting what a copy will write gives up past this many items, or this long, as on Windows:
-/// progress then counts what is done.
+/// Counting what a copy will write gives up past this many items, or this long, as on Windows: progress then counts what is done.
 const COUNT_MAX_ITEMS: usize = 300_000;
 const COUNT_MAX_TIME: Duration = Duration::from_secs(5);
 
 /// Where items deleted to the trash go, and come back from.
 pub trait Bin {
-    /// Puts `path` in the trash; returns where it is there. An error of kind
-    /// [`io::ErrorKind::Unsupported`]: its file system has no usable trash.
+    /// Puts `path` in the trash; returns where it is there. An error of kind [`io::ErrorKind::Unsupported`]: its file system has no usable trash.
     fn put(&self, path: &Path) -> io::Result<PathBuf>;
     /// Puts the item at `in_trash` back where it was deleted from; returns where that is.
     fn take_back(&self, in_trash: &Path) -> io::Result<PathBuf>;
@@ -76,17 +72,14 @@ impl Bin for Trash {
     }
 }
 
-/// How an operation treats what it makes: the user's own ([`Rules::USER`]), or run as root for
-/// another user ([`Rules::ROOT`], `admin.rs`).
+/// How an operation treats what it makes: the user's own ([`Rules::USER`]), or run as root for another user ([`Rules::ROOT`], `admin.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rules {
-    /// The permission bits a copied file may keep. `fchmod` ignores the umask, so this is the
-    /// only limit on what a copy keeps.
+    /// The permission bits a copied file may keep. `fchmod` ignores the umask, so this is the only limit on what a copy keeps.
     pub file_mode: u32,
     /// The same for a copied folder (the sticky bit is the only special one kept).
     pub folder_mode: u32,
-    /// Whether a copy goes on into a folder that is another file system mounted inside the one
-    /// copied (`cp -r` does). A delete never does ([`Run::remove_in`]).
+    /// Whether a copy goes on into a folder that is another file system mounted inside the one copied (`cp -r` does). A delete never does ([`Run::remove_in`]).
     pub cross_mounts: bool,
 }
 
@@ -185,8 +178,7 @@ pub fn run_with(
 
 /// Runs a copy or move whose name conflicts were settled with the user: every item lands where
 /// `op` says, and a target taken by anything but a file the user chose to replace, still as they
-/// saw it, is refused and reported. Returns how it ended and how to undo what was done: the
-/// copies to remove, or the moved items to put back.
+/// saw it, is refused and reported. Returns how it ended and how to undo what was done: the copies to remove, or the moved items to put back.
 pub fn run_settled(
     op: &SettledOp,
     progress: &Arc<OpProgress>,
@@ -306,8 +298,7 @@ struct Run<'a> {
     in_bytes: bool,
     /// The block reads and writes go through, made the first time one is needed.
     buffer: Vec<u8>,
-    /// While a move to another file system copies: each item copied whole (and each folder
-    /// copied), to delete once the copy is over.
+    /// While a move to another file system copies: each item copied whole (and each folder copied), to delete once the copy is over.
     copied: Option<HashSet<Ident>>,
     failed: Vec<ItemFailure>,
     /// The item a permanent delete was in the middle of when it was cancelled.
@@ -363,8 +354,7 @@ impl<'a> Run<'a> {
     }
 
     /// Records that `source`, going to `target`, failed with `error`: at `target` when its name
-    /// was taken there, else at `source`. Not when `source` is gone meanwhile: nothing is left to
-    /// do, as with the copy engine.
+    /// was taken there, else at `source`. Not when `source` is gone meanwhile: nothing is left to do, as with the copy engine.
     fn record(&mut self, source: &Path, target: &Path, error: &io::Error) {
         let reason = reason(error);
         if reason == FailReason::Gone && fs::symlink_metadata(source).is_err() {
@@ -400,8 +390,7 @@ impl<'a> Run<'a> {
         }
     }
 
-    /// Copies or moves one item of a settled operation to where it lands; what fails is
-    /// recorded. Returns where it landed, for the undo (`None` when it didn't).
+    /// Copies or moves one item of a settled operation to where it lands; what fails is recorded. Returns where it landed, for the undo (`None` when it didn't).
     fn place(
         &mut self,
         op: &SettledOp,
@@ -467,8 +456,7 @@ impl<'a> Run<'a> {
     }
 
     /// Moves `source` (`meta`, not followed) to `target`, which nothing may have unless
-    /// `replace`: renamed on one file system, else copied and the source deleted. Returns whether
-    /// all of it moved.
+    /// `replace`: renamed on one file system, else copied and the source deleted. Returns whether all of it moved.
     fn move_item(
         &mut self,
         source: &Path,
@@ -531,8 +519,7 @@ impl<'a> Run<'a> {
         }
     }
 
-    /// Copies `src` to `target` as one item of the operation: when cancelled, what was made of
-    /// it is removed again.
+    /// Copies `src` to `target` as one item of the operation: when cancelled, what was made of it is removed again.
     fn copy_top(
         &mut self,
         src: Src<'_>,
@@ -549,8 +536,7 @@ impl<'a> Run<'a> {
     }
 
     /// Copies `src` (`meta`, not followed) to `target`, which nothing may have unless `replace`:
-    /// a link as a link, a folder with everything in it. What fails inside a folder is recorded
-    /// and the rest goes on: returns whether all of it was copied.
+    /// a link as a link, a folder with everything in it. What fails inside a folder is recorded and the rest goes on: returns whether all of it was copied.
     fn copy_any(
         &mut self,
         src: Src<'_>,
@@ -578,13 +564,11 @@ impl<'a> Run<'a> {
         Ok(true)
     }
 
-    /// Makes the folder `target` and copies what is in `src` into it, read through the folder
-    /// open, then gives it the source's permissions and times.
+    /// Makes the folder `target` and copies what is in `src` into it, read through the folder open, then gives it the source's permissions and times.
     fn copy_folder(&mut self, src: Src<'_>, meta: &Metadata, target: &Path) -> Result<bool, Fault> {
         let source = src.path;
         let opened = open_dir(src, meta);
-        // Another file system mounted inside the item: left out where the rules say so, before
-        // anything is made for it.
+        // Another file system mounted inside the item: left out where the rules say so, before anything is made for it.
         if !self.rules.cross_mounts
             && let (Some((parent, _)), Ok(dir)) = (src.at, &opened)
             && another_file_system(parent, dir)
@@ -785,8 +769,7 @@ impl<'a> Run<'a> {
     /// with `only` just the items it holds (what a move copied whole). Each item is found, looked
     /// at and deleted through the folder it is in, and a folder is opened as the one looked at:
     /// nothing is reached through a link, even one put in an item's place meanwhile. Errors are
-    /// recorded, and the rest goes on; with `only`, a folder that keeps anything stays quietly.
-    /// Stops when cancelled, but not with `only`.
+    /// recorded, and the rest goes on; with `only`, a folder that keeps anything stays quietly. Stops when cancelled, but not with `only`.
     fn remove_in(
         &mut self,
         dir: &File,
@@ -825,8 +808,7 @@ impl<'a> Run<'a> {
             }
             match open_dir(item, &meta) {
                 // Another file system mounted in the folder (a bind-mounted `/home` in an old
-                // chroot): a delete leaves it whole and says so; a move's cleanup takes from it
-                // only where its copy went into it.
+                // chroot): a delete leaves it whole and says so; a move's cleanup takes from it only where its copy went into it.
                 Ok(sub)
                     if (only.is_none() || !self.rules.cross_mounts)
                         && another_file_system(dir, &sub) =>
@@ -854,8 +836,7 @@ impl<'a> Run<'a> {
         Ok(())
     }
 
-    /// Renames `path` to `new_name` in its folder; a name taken there is refused. Returns how to
-    /// put it back.
+    /// Renames `path` to `new_name` in its folder; a name taken there is refused. Returns how to put it back.
     fn rename(&mut self, path: &Path, new_name: &str) -> Option<PutBack> {
         let Some(parent) = path.parent().filter(|_| valid_name(new_name)) else {
             self.record(path, path, &io::Error::from_raw_os_error(libc::EINVAL));
@@ -874,8 +855,7 @@ impl<'a> Run<'a> {
         }
     }
 
-    /// Makes the empty folder (or file) `name` in `parent`; a name taken there is refused.
-    /// Returns its path.
+    /// Makes the empty folder (or file) `name` in `parent`; a name taken there is refused. Returns its path.
     fn make(&mut self, parent: &Path, name: &str, folder: bool) -> Option<PathBuf> {
         let path = parent.join(name);
         let made = if !valid_name(name) {
@@ -911,8 +891,7 @@ impl<'a> Run<'a> {
             self.refuse(target);
             return Ok(());
         }
-        // A move that merged a folder into one of the same name removed the folder its items
-        // were in: it comes back for them.
+        // A move that merged a folder into one of the same name removed the folder its items were in: it comes back for them.
         if let Err(error) = fs::create_dir_all(&item.parent) {
             self.failed.push(failure(item.parent.clone(), &error));
             return Ok(());
@@ -934,8 +913,7 @@ impl<'a> Run<'a> {
         };
         match self.move_item(now, &meta, &target, false) {
             Ok(_) => {
-                // Out of the trash somewhere else (dragged or pasted out of it): its record
-                // there goes too, as the trash's own restore takes it.
+                // Out of the trash somewhere else (dragged or pasted out of it): its record there goes too, as the trash's own restore takes it.
                 if let Some(info) = info {
                     let _ = fs::remove_file(info);
                 }
@@ -950,8 +928,7 @@ impl<'a> Run<'a> {
     }
 
     /// Takes away an item the operation made: an empty folder or file for good (nothing is
-    /// lost), anything else to the trash, so it can still be got back. Where there is no usable
-    /// trash it stays, reported.
+    /// lost), anything else to the trash, so it can still be got back. Where there is no usable trash it stays, reported.
     fn remove_made(&mut self, path: &Path, bin: &dyn Bin) {
         let Ok(meta) = fs::symlink_metadata(path) else {
             // Gone already: nothing to undo.
@@ -979,8 +956,7 @@ impl<'a> Run<'a> {
 }
 
 /// Sets `progress` up for a copy or move of `items`: in bytes when anything is copied (counted
-/// on a thread of its own, so the work starts at once), else in items. Returns whether it counts
-/// bytes.
+/// on a thread of its own, so the work starts at once), else in items. Returns whether it counts bytes.
 fn start(items: &[Placed], is_move: bool, progress: &Arc<OpProgress>) -> bool {
     let copied: Vec<PathBuf> = items
         .iter()
@@ -1004,8 +980,7 @@ fn start(items: &[Placed], is_move: bool, progress: &Arc<OpProgress>) -> bool {
     true
 }
 
-/// Whether `a` is on the file system of the folder `b`; true when either can't be read (the
-/// move then finds out).
+/// Whether `a` is on the file system of the folder `b`; true when either can't be read (the move then finds out).
 fn same_file_system(a: &Path, b: &Path) -> bool {
     match (fs::symlink_metadata(a), fs::metadata(b)) {
         (Ok(a), Ok(b)) => a.dev() == b.dev(),
@@ -1013,8 +988,7 @@ fn same_file_system(a: &Path, b: &Path) -> bool {
     }
 }
 
-/// Bytes in the files of `paths` and everything in them (links not followed). `None` past
-/// [`COUNT_MAX_ITEMS`] items or [`COUNT_MAX_TIME`].
+/// Bytes in the files of `paths` and everything in them (links not followed). `None` past [`COUNT_MAX_ITEMS`] items or [`COUNT_MAX_TIME`].
 fn tree_size(paths: &[PathBuf]) -> Option<u64> {
     let started = Instant::now();
     let mut stack = paths.to_vec();
@@ -1039,8 +1013,7 @@ fn tree_size(paths: &[PathBuf]) -> Option<u64> {
     Some(total)
 }
 
-/// Removes the folders a move emptied into folders of the same names, deepest first; one that
-/// still holds anything stays.
+/// Removes the folders a move emptied into folders of the same names, deepest first; one that still holds anything stays.
 fn remove_emptied(folders: &[PathBuf]) {
     let mut folders: Vec<&PathBuf> = folders.iter().collect();
     folders.sort_by_key(|f| std::cmp::Reverse(f.components().count()));
@@ -1050,8 +1023,7 @@ fn remove_emptied(folders: &[PathBuf]) {
 }
 
 /// How to put back the item that was at `from` and is now at `now`. `None` when either isn't
-/// valid UTF-8, which an undo record can't hold: putting it back under another name would be
-/// worse than not offering it.
+/// valid UTF-8, which an undo record can't hold: putting it back under another name would be worse than not offering it.
 fn put_back(from: &Path, now: &Path) -> Option<PutBack> {
     Some(PutBack {
         now: now.to_str()?.to_owned(),
@@ -1073,8 +1045,7 @@ fn found_at(target: &Path) -> Option<Found> {
     }
 }
 
-/// Whether `folder` is `source` or inside it, links resolved: a folder copied or moved there
-/// would go into itself.
+/// Whether `folder` is `source` or inside it, links resolved: a folder copied or moved there would go into itself.
 fn inside(folder: &Path, source: &Path) -> bool {
     let real = |p: &Path| fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     real(folder).starts_with(real(source))
@@ -1086,8 +1057,7 @@ fn valid_name(name: &str) -> bool {
 }
 
 /// A name for a copy of `name` that nothing in `folder` has, as Arke names a copy kept beside
-/// another: `a (2).txt`, `folder (2)`, `.bashrc (2)`. Compared as written: Linux names are
-/// case-sensitive.
+/// another: `a (2).txt`, `folder (2)`, `.bashrc (2)`. Compared as written: Linux names are case-sensitive.
 fn free_name(folder: &Path, name: &OsStr, is_dir: bool) -> OsString {
     let taken = |candidate: &OsStr| fs::symlink_metadata(folder.join(candidate)).is_ok();
     if !taken(name) {
@@ -1119,8 +1089,7 @@ fn c_path(path: &Path) -> io::Result<CString> {
 }
 
 /// An item to read: one handed to the operation, by its path; or one inside a folder being
-/// copied or deleted, through that folder, open, and its name there. Never through a link: a
-/// link is the item itself.
+/// copied or deleted, through that folder, open, and its name there. Never through a link: a link is the item itself.
 #[derive(Clone, Copy)]
 struct Src<'a> {
     /// Its path, for what is reported.
@@ -1135,8 +1104,7 @@ impl<'a> Src<'a> {
         Self { path, at: None }
     }
 
-    /// Opens the item itself with `flags` (`O_RDONLY`, `O_PATH`, ...), never what a link points
-    /// to.
+    /// Opens the item itself with `flags` (`O_RDONLY`, `O_PATH`, ...), never what a link points to.
     fn open(self, flags: i32) -> io::Result<File> {
         match self.at {
             Some((dir, name)) => open_at(dir, name, flags),
@@ -1165,8 +1133,7 @@ impl<'a> Src<'a> {
 }
 
 /// Which item a [`Metadata`] is of, to know it again: its file system and inode, and for anything
-/// but a folder its size and when it was last written, so another item that got the same inode
-/// meanwhile isn't taken for it.
+/// but a folder its size and when it was last written, so another item that got the same inode meanwhile isn't taken for it.
 type Ident = (u64, u64, u64, i64, i64);
 
 fn ident(meta: &Metadata) -> Ident {
@@ -1196,8 +1163,7 @@ fn open_dir(src: Src<'_>, meta: &Metadata) -> io::Result<File> {
 }
 
 /// Whether the folder open as `dir`, found in the folder open as `parent`, is another file
-/// system: on another device, or the root of a mount (a bind mount of the same disk is on the
-/// same device).
+/// system: on another device, or the root of a mount (a bind mount of the same disk is on the same device).
 fn another_file_system(parent: &File, dir: &File) -> bool {
     let devices = parent
         .metadata()
@@ -1205,13 +1171,11 @@ fn another_file_system(parent: &File, dir: &File) -> bool {
     devices.is_ok_and(|(p, d)| p.dev() != d.dev()) || mount_root(dir)
 }
 
-/// Whether the folder open as `dir` is where a file system is mounted (`statx`'s
-/// `STATX_ATTR_MOUNT_ROOT`, Linux 5.8). False where the kernel can't tell.
+/// Whether the folder open as `dir` is where a file system is mounted (`statx`'s `STATX_ATTR_MOUNT_ROOT`, Linux 5.8). False where the kernel can't tell.
 fn mount_root(dir: &File) -> bool {
     // SAFETY: `statx` is plain data; all zeros is a valid value, overwritten by the call.
     let mut stat: libc::statx = unsafe { std::mem::zeroed() };
-    // SAFETY: `dir` is open for the call, the empty path is NUL-terminated (with
-    // `AT_EMPTY_PATH` it names `dir` itself), and `stat` is writable.
+    // SAFETY: `dir` is open for the call, the empty path is NUL-terminated (with `AT_EMPTY_PATH` it names `dir` itself), and `stat` is writable.
     let status = unsafe {
         libc::statx(
             dir.as_raw_fd(),
@@ -1233,8 +1197,7 @@ fn c_name(name: &OsStr) -> io::Result<CString> {
 /// Opens `name` in the folder open as `dir` with `flags`, never following a link.
 fn open_at(dir: &File, name: &OsStr, flags: i32) -> io::Result<File> {
     let name = c_name(name)?;
-    // SAFETY: `dir` is open for the call and `name` is NUL-terminated; nothing is created, so
-    // no mode is passed.
+    // SAFETY: `dir` is open for the call and `name` is NUL-terminated; nothing is created, so no mode is passed.
     let fd = unsafe {
         libc::openat(
             dir.as_raw_fd(),
@@ -1249,8 +1212,7 @@ fn open_at(dir: &File, name: &OsStr, flags: i32) -> io::Result<File> {
     Ok(unsafe { File::from_raw_fd(fd) })
 }
 
-/// Removes `name` from the folder open as `dir`: a file or link, or with `AT_REMOVEDIR` an empty
-/// folder. A link is removed, never what it points to.
+/// Removes `name` from the folder open as `dir`: a file or link, or with `AT_REMOVEDIR` an empty folder. A link is removed, never what it points to.
 fn unlink_at(dir: &File, name: &OsStr, flags: i32) -> io::Result<()> {
     let name = c_name(name)?;
     // SAFETY: `dir` is open for the call and `name` is NUL-terminated.
@@ -1266,8 +1228,7 @@ fn unlink_at(dir: &File, name: &OsStr, flags: i32) -> io::Result<()> {
 fn read_link_at(dir: &File, name: &OsStr) -> io::Result<PathBuf> {
     let name = c_name(name)?;
     let mut buffer = vec![0u8; libc::PATH_MAX as usize + 1];
-    // SAFETY: `dir` is open, `name` NUL-terminated and `buffer` writable for its whole length
-    // through the call.
+    // SAFETY: `dir` is open, `name` NUL-terminated and `buffer` writable for its whole length through the call.
     let n = unsafe {
         libc::readlinkat(
             dir.as_raw_fd(),
@@ -1301,15 +1262,13 @@ fn names_in(dir: &File) -> io::Result<Vec<OsString>> {
         unsafe { libc::close(fd) };
         return Err(error);
     }
-    // SAFETY: the stream is open. The copy shares its place in the folder with `dir`, so it
-    // starts over.
+    // SAFETY: the stream is open. The copy shares its place in the folder with `dir`, so it starts over.
     unsafe { libc::rewinddir(stream) };
     let mut names = Vec::new();
     let read = loop {
         // SAFETY: only gives the address of this thread's `errno`.
         let errno = unsafe { libc::__errno_location() };
-        // SAFETY: that address is valid for this thread. Cleared, so the end of the folder (a
-        // null entry, `errno` untouched) can be told from a failure.
+        // SAFETY: that address is valid for this thread. Cleared, so the end of the folder (a null entry, `errno` untouched) can be told from a failure.
         unsafe { *errno = 0 };
         // SAFETY: the stream is open; the entry stays valid until the next call on it.
         let entry = unsafe { libc::readdir(stream) };
@@ -1334,15 +1293,13 @@ fn names_in(dir: &File) -> io::Result<Vec<OsString>> {
 }
 
 /// Renames `from` to `to`, refused (`EEXIST`) when `to` is taken unless `replace`, which
-/// swaps it in in one step. Where the file system can't refuse by itself, `to` is looked at
-/// just before.
+/// swaps it in in one step. Where the file system can't refuse by itself, `to` is looked at just before.
 fn rename_into(from: &Path, to: &Path, replace: bool) -> io::Result<()> {
     if replace {
         return fs::rename(from, to);
     }
     let (from_c, to_c) = (c_path(from)?, c_path(to)?);
-    // SAFETY: both are NUL-terminated paths that live through the call; they are absolute, so
-    // `AT_FDCWD` changes nothing.
+    // SAFETY: both are NUL-terminated paths that live through the call; they are absolute, so `AT_FDCWD` changes nothing.
     let renamed = unsafe {
         libc::renameat2(
             libc::AT_FDCWD,
@@ -1375,8 +1332,7 @@ fn temp_name(folder: &Path) -> PathBuf {
     folder.join(format!(".arke-{}-{n}.part", std::process::id()))
 }
 
-/// A new file in `folder` under a temporary name, readable and writable only by the user while
-/// it is written; with its path.
+/// A new file in `folder` under a temporary name, readable and writable only by the user while it is written; with its path.
 fn temp_file(folder: &Path) -> io::Result<(PathBuf, File)> {
     loop {
         let path = temp_name(folder);
@@ -1435,8 +1391,7 @@ fn keep_attributes(file: &File, meta: &Metadata, mask: u32) {
 /// Shares `from`'s blocks with `to` (Btrfs, XFS, bcachefs; a server's copy on some shares): no
 /// data is copied. False where the file system can't, or they are on two.
 fn reflink(from: &File, to: &File) -> bool {
-    // SAFETY: both descriptors are open for the call; `FICLONE` takes the source's descriptor as
-    // its argument and changes nothing when it fails.
+    // SAFETY: both descriptors are open for the call; `FICLONE` takes the source's descriptor as its argument and changes nothing when it fails.
     unsafe { libc::ioctl(to.as_raw_fd(), libc::FICLONE, from.as_raw_fd()) == 0 }
 }
 
@@ -1475,8 +1430,7 @@ fn advise_sequential(file: &File) {
     let _ = unsafe { libc::posix_fadvise(file.as_raw_fd(), 0, 0, libc::POSIX_FADV_SEQUENTIAL) };
 }
 
-/// The record of the trash item at `path` (the trash's `info/<name>.trashinfo` beside its
-/// `files/<name>`), when it is one.
+/// The record of the trash item at `path` (the trash's `info/<name>.trashinfo` beside its `files/<name>`), when it is one.
 fn trash_info(path: &Path) -> Option<PathBuf> {
     let name = path.file_name()?;
     let files = path.parent()?;
@@ -1490,8 +1444,7 @@ fn trash_info(path: &Path) -> Option<PathBuf> {
 }
 
 /// Where the trash item recorded in `info` was deleted from: its `Path=`, percent-decoded, and
-/// for a relative one under the top folder of the trash's file system (`$topdir/.Trash-$uid`, or
-/// `$topdir/.Trash/$uid`).
+/// for a relative one under the top folder of the trash's file system (`$topdir/.Trash-$uid`, or `$topdir/.Trash/$uid`).
 fn original_of(info: &Path) -> Option<PathBuf> {
     let text = fs::read(info).ok()?;
     let value = text
@@ -1533,8 +1486,7 @@ fn percent_decode(text: &[u8]) -> Vec<u8> {
 }
 
 /// A failure of `path` with `error`, with the system's text without its "(os error N)". A
-/// program file that can't be written because it runs names the programs running it, so the
-/// report can say which to close.
+/// program file that can't be written because it runs names the programs running it, so the report can say which to close.
 pub(super) fn failure(path: PathBuf, error: &io::Error) -> ItemFailure {
     let text = error.to_string();
     let detail = text
@@ -1548,8 +1500,7 @@ pub(super) fn failure(path: PathBuf, error: &io::Error) -> ItemFailure {
     failure
 }
 
-/// Why `error` failed, in the user's words. Linux's error numbers, not Windows' codes
-/// (`arke_core::failure::from_io` reads a raw error as a Win32 code).
+/// Why `error` failed, in the user's words. Linux's error numbers, not Windows' codes (`arke_core::failure::from_io` reads a raw error as a Win32 code).
 fn reason(error: &io::Error) -> FailReason {
     let Some(errno) = error.raw_os_error() else {
         return match error.kind() {
@@ -1672,8 +1623,7 @@ mod tests {
         }
     }
 
-    /// A tree to copy: a file with its own mode and time, a large file (past one block of the
-    /// kernel's copy), a link, and an empty folder.
+    /// A tree to copy: a file with its own mode and time, a large file (past one block of the kernel's copy), a link, and an empty folder.
     fn tree(root: &Path) -> (PathBuf, SystemTime) {
         let dir = root.join("dir");
         fs::create_dir_all(dir.join("sub")).unwrap();
@@ -1729,8 +1679,7 @@ mod tests {
     }
 
     /// A copy the user makes keeps its source's permissions; one made as root lets nobody else
-    /// write to it, whatever its source allowed: a world-writable file copied into a folder
-    /// root trusts must not become a root-owned file anyone may change.
+    /// write to it, whatever its source allowed: a world-writable file copied into a folder root trusts must not become a root-owned file anyone may change.
     #[test]
     fn a_copy_as_root_lets_nobody_else_write() {
         let tmp = tempfile::tempdir().unwrap();
@@ -1768,8 +1717,7 @@ mod tests {
 
     /// What is mounted inside an item: a delete never goes into it (a bind-mounted `/home` in
     /// an old chroot stays whole), nor does a copy run as root; the user's copy does, as
-    /// `cp -r`. Run in a mount namespace of its own ([`mounts_child`]), where the system lets a
-    /// user have one (`unshare -rm`); skipped elsewhere.
+    /// `cp -r`. Run in a mount namespace of its own ([`mounts_child`]), where the system lets a user have one (`unshare -rm`); skipped elsewhere.
     #[test]
     fn mounts_inside_items_are_left_alone() {
         let usable = std::process::Command::new("unshare")
@@ -2152,8 +2100,7 @@ mod tests {
     }
 
     /// A folder, as looked at before, is only opened while its name is still that folder: a link
-    /// or another folder put in its place meanwhile is refused, so nothing is read or deleted
-    /// through it.
+    /// or another folder put in its place meanwhile is refused, so nothing is read or deleted through it.
     #[test]
     fn a_folder_swapped_for_a_link_is_not_followed() {
         let tmp = tempfile::tempdir().unwrap();
@@ -2222,8 +2169,7 @@ mod tests {
         );
     }
 
-    /// After a move to another file system, only what was copied is deleted from the source:
-    /// something that wasn't (put there meanwhile) stays, with its folder.
+    /// After a move to another file system, only what was copied is deleted from the source: something that wasn't (put there meanwhile) stays, with its folder.
     #[test]
     fn a_move_deletes_only_what_it_copied() {
         let tmp = tempfile::tempdir().unwrap();

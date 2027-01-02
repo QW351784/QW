@@ -40,8 +40,7 @@ pub(crate) fn command_line_request(arg: &str, raw: &str) -> String {
         return arg.to_owned();
     }
     // Windows PowerShell 5.1 passes the JSON without escaping its quotes, and wraps it in one more
-    // pair when it holds a space: the parsed argument lost them, the raw command line still has
-    // the request as written.
+    // pair when it holds a space: the parsed argument lost them, the raw command line still has the request as written.
     let Some(at) = raw
         .match_indices(ARG)
         .find(|&(i, _)| i == 0 || raw[..i].ends_with([' ', '\t', '"']))
@@ -122,8 +121,7 @@ pub(crate) enum Request {
         /// Most hits to return, 1 to [`MAX_SEARCH_LIMIT`]
         limit: usize,
     },
-    /// Tests only, and only with `ARKE_TEST_COMMANDS` set: every window draws again from nothing
-    /// (`fresh_redraw.rs`). Not in `docs/integration.md`.
+    /// Tests only, and only with `ARKE_TEST_COMMANDS` set: every window draws again from nothing (`fresh_redraw.rs`). Not in `docs/integration.md`.
     FreshRedraw,
 }
 
@@ -337,8 +335,7 @@ pub(crate) fn encode_request(request: &Request) -> String {
     value.to_string()
 }
 
-/// A request from the command line with its relative path made absolute: it means the folder the
-/// command runs in, not the resident Arke's.
+/// A request from the command line with its relative path made absolute: it means the folder the command runs in, not the resident Arke's.
 pub(crate) fn absolute(request: Request) -> Request {
     match request {
         Request::Open {
@@ -412,8 +409,7 @@ fn location_json(location: &Location) -> Value {
     }
 }
 
-/// The `state` reply: windows front to back, the first being the one used last. Without
-/// `selection` the panes have no `selection` field.
+/// The `state` reply: windows front to back, the first being the one used last. Without `selection` the panes have no `selection` field.
 pub(crate) fn state_json(snapshot: &Snapshot, selection: bool) -> Value {
     let windows: Vec<Value> = snapshot
         .windows
@@ -454,8 +450,7 @@ pub(crate) fn state_json(snapshot: &Snapshot, selection: bool) -> Value {
 /// Which window an `open` or `run` is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Target {
-    /// The window a `WM_COPYDATA` was sent to (its HWND); when that isn't a workspace window (a
-    /// Properties window, a menu), the one used last
+    /// The window a `WM_COPYDATA` was sent to (its HWND); when that isn't a workspace window (a Properties window, a menu), the one used last
     Window(isize),
     /// The window used last (the command line)
     LastUsed,
@@ -496,8 +491,7 @@ pub(crate) trait Env {
     fn snapshot(&self) -> Snapshot;
     fn probe(&self, path: &Path) -> Probe;
     /// The best `limit` items of the whole computer's index that match `query`, in the order the
-    /// This PC search shows them. Runs on the thread that answers (never the UI thread's own
-    /// work), so it must not touch GPUI.
+    /// This PC search shows them. Runs on the thread that answers (never the UI thread's own work), so it must not touch GPUI.
     fn search(&self, query: &str, limit: usize) -> Result<Vec<Hit>, ApiError>;
 }
 
@@ -556,8 +550,7 @@ fn respond(
         Request::Commands => Ok((commands_json(), None)),
         Request::FreshRedraw => Ok((ok_json(), Some(Action::FreshRedraw))),
         Request::Search { query, limit } => {
-            // A `WM_COPYDATA` is answered in the window procedure, on the UI thread, which a
-            // query must never hold: only the pipe (`arke.exe --api`) searches.
+            // A `WM_COPYDATA` is answered in the window procedure, on the UI thread, which a query must never hold: only the pipe (`arke.exe --api`) searches.
             if matches!(target, Target::Window(_)) {
                 return Err(ApiError::new(
                     ErrorCode::Unavailable,
@@ -706,8 +699,7 @@ pub(crate) fn serve(request: &[u8], target: Target, queue: &flume::Sender<Action
     answer.reply
 }
 
-/// What `path` is. Checked on a helper thread so a share that stopped answering can't hold the
-/// caller (the window procedure) longer than [`PROBE_TIMEOUT`].
+/// What `path` is. Checked on a helper thread so a share that stopped answering can't hold the caller (the window procedure) longer than [`PROBE_TIMEOUT`].
 pub(crate) fn probe(path: &Path) -> Probe {
     if off_disk(path) {
         return Probe::Unknown;
@@ -811,13 +803,11 @@ pub(crate) struct TabInput<'a> {
 }
 
 /// What a pane's state is made from. Every frame compares it with the pane in place
-/// ([`Self::matches`]), which reads a few numbers and one path and builds nothing; only when
-/// something moved is the state built again and the key taken anew.
+/// ([`Self::matches`]), which reads a few numbers and one path and builds nothing; only when something moved is the state built again and the key taken anew.
 #[derive(Debug)]
 struct PaneKey {
     spot: Spot,
-    /// The selection's revision, which every change to it moves (names, cursor, anchor): which
-    /// names are selected, without walking them however many there are.
+    /// The selection's revision, which every change to it moves (names, cursor, anchor): which names are selected, without walking them however many there are.
     selection: u64,
     /// The listing (its order is the selection's order): its generation and version, which every
     /// change bumps (the list itself can change in place, at the same address).
@@ -826,8 +816,7 @@ struct PaneKey {
     search: Option<SearchKey>,
 }
 
-/// Search results shown: the hits (by address), the cursor, whether the user picked a
-/// selection, and that selection's revision.
+/// Search results shown: the hits (by address), the cursor, whether the user picked a selection, and that selection's revision.
 type SearchKey = (usize, Option<usize>, bool, u64);
 
 /// Where a pane is, as [`location_of`] reads it: what the location is made from (the path, not
@@ -1065,8 +1054,7 @@ fn selection_of(pane: &PaneInput<'_>) -> Vec<String> {
         .map(|e| &e.name)
         .collect();
     if names.len() < selection.len() {
-        // Some aren't in the listing (still loading, or in an expanded tree folder): those go
-        // after, by name.
+        // Some aren't in the listing (still loading, or in an expanded tree folder): those go after, by name.
         let seen: HashSet<Arc<str>> = names.iter().map(|n| Arc::clone(*n)).collect();
         let mut rest: Vec<&Arc<str>> = selection.names().filter(|n| !seen.contains(*n)).collect();
         rest.sort_unstable();
@@ -1079,8 +1067,7 @@ fn selection_of(pane: &PaneInput<'_>) -> Vec<String> {
 }
 
 /// Keeps the state of one window fresh; called as it renders. When nothing it is made from
-/// changed (nearly every frame) nothing is built: the last key is compared with the panes in
-/// place. Returns whether the state was built and published again.
+/// changed (nearly every frame) nothing is built: the last key is compared with the panes in place. Returns whether the state was built and published again.
 pub(crate) fn publish(window: u64, hwnd: isize, active_tab: usize, tabs: &[TabInput<'_>]) -> bool {
     let same = WINDOWS
         .lock()
@@ -1131,8 +1118,7 @@ pub(crate) fn window_of(hwnd: isize) -> Option<u64> {
         .map(|(id, _)| *id)
 }
 
-/// The published windows: in `order` (HWNDs front to back), leaving out those not in it, or in
-/// the order they opened.
+/// The published windows: in `order` (HWNDs front to back), leaving out those not in it, or in the order they opened.
 pub(crate) fn snapshot(order: Option<&[isize]>) -> Snapshot {
     let mut windows: Vec<Arc<WindowState>> = WINDOWS
         .lock()
@@ -1156,8 +1142,7 @@ pub(crate) fn snapshot(order: Option<&[isize]>) -> Snapshot {
 
 // ─── Command line
 
-/// Writes a reply to the launching terminal (or wherever stdout goes) and returns the exit code:
-/// 1 for an error reply.
+/// Writes a reply to the launching terminal (or wherever stdout goes) and returns the exit code: 1 for an error reply.
 pub(crate) fn print_reply(reply: &[u8]) -> std::process::ExitCode {
     use std::io::Write as _;
     let mut out = std::io::stdout().lock();
@@ -1701,8 +1686,7 @@ mod tests {
                 .collect()),
         });
         let caller = std::thread::current().id();
-        // The window procedure and the pipe thread answer on threads of their own; the answer
-        // needs nothing but the index (no GPUI context is made here).
+        // The window procedure and the pipe thread answer on threads of their own; the answer needs nothing but the index (no GPUI context is made here).
         let on_pipe_thread = Arc::clone(&index);
         let reply = std::thread::spawn(move || {
             answer(

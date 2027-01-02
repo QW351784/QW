@@ -3,8 +3,7 @@
 //! The drive list never asks: telling a locked drive costs a few shell calls (`Shell::is_drive_locked`),
 //! so it is asked here, on a thread of its own after the list is in, and only for the local drives
 //! that couldn't say how full they are (a locked drive can't). The answer is kept for the icons to
-//! read while they draw; a drive found locked by failing to open, or opened after unlocking, updates
-//! it too.
+//! read while they draw; a drive found locked by failing to open, or opened after unlocking, updates it too.
 
 use std::path::{Path, PathBuf};
 
@@ -72,8 +71,7 @@ mod tests {
         }
     }
 
-    /// Only a local drive that gave no free space is asked: the others (and every other kind of
-    /// place) cost no shell call.
+    /// Only a local drive that gave no free space is asked: the others (and every other kind of place) cost no shell call.
     #[test]
     fn only_local_drives_without_space_are_candidates() {
         let places = [

@@ -1,8 +1,7 @@
 //! System queries the rest of Arke makes, one implementation per operating system with the same
 //! signatures (no trait object: tests don't replace these). Grouped as in the port plan. Where
 //! Arke isn't ported, the stand-ins of `unported/sys.rs` take these names (on Linux through
-//! `linux/sys.rs`, which replaces those it has ported); what only Windows'
-//! helper processes use (the menu and thumbnail hosts) has none.
+//! `linux/sys.rs`, which replaces those it has ported); what only Windows' helper processes use (the menu and thumbnail hosts) has none.
 
 // The current user's SID as text (`None` when it can't be read)
 #[cfg(not(windows))]
@@ -12,8 +11,7 @@ pub(crate) use arke_indexd::sec::current_user_sid;
 
 // The whole-computer search service (arke-indexd, `arke --indexd`; Windows: the USN journal and
 // MFT, Linux: fanotify): whether it is installed and its version, its journal of the drives'
-// changes and file tables, whose profile folders it lists without contents, and who to install
-// it for (Windows: the user's SID, Linux: their uid)
+// changes and file tables, whose profile folders it lists without contents, and who to install it for (Windows: the user's SID, Linux: their uid)
 #[cfg(target_os = "linux")]
 pub(crate) use super::port::sys::search_service_user;
 #[cfg(not(any(windows, target_os = "linux")))]
@@ -37,8 +35,7 @@ pub(crate) const fn search_service_from_config() -> bool {
     false
 }
 
-// Remote places: where remembered passwords go (Windows: Credential Manager), and phones and
-// other portable devices (Windows: WPD)
+// Remote places: where remembered passwords go (Windows: Credential Manager), and phones and other portable devices (Windows: WPD)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{SystemPortable, SystemSecrets};
 #[cfg(windows)]
@@ -47,8 +44,7 @@ pub(crate) use arke_remote::{
 };
 
 // Text: bytes in a code page to and from Unicode (`None`: a character has no place in it), and
-// an indirect string such as `@%SystemRoot%\system32\shell32.dll,-21769` resolved (empty when it
-// can't be)
+// an indirect string such as `@%SystemRoot%\system32\shell32.dll,-21769` resolved (empty when it can't be)
 #[cfg(windows)]
 pub(crate) use super::windows::text::{
     decode as decode_code_page, encode as encode_code_page,
@@ -81,8 +77,7 @@ pub(crate) use super::windows::{
     system_accent,
 };
 
-// Arke's own windows
-// Requests other programs send to one of Arke's windows (Windows: `WM_COPYDATA`), answered with
+// Arke's own windows Requests other programs send to one of Arke's windows (Windows: `WM_COPYDATA`), answered with
 // the handler's bytes, and Arke's windows front to back (their HWNDs)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::serve_window_requests;
@@ -107,21 +102,18 @@ pub(crate) use super::windows::ui_activity;
 pub(crate) use super::unported::sys::set_taskbar_progress;
 #[cfg(windows)]
 pub(crate) use super::windows::taskbar_progress::set as set_taskbar_progress;
-// Whether the window in front on the desktop is one of Arke's (elsewhere than on Windows, GPUI's
-// active window says it)
+// Whether the window in front on the desktop is one of Arke's (elsewhere than on Windows, GPUI's active window says it)
 #[cfg(not(windows))]
 pub(crate) use super::unported::sys::owns_foreground;
 #[cfg(windows)]
 pub(crate) use super::windows::process::owns_foreground;
-// Arke's identity on the taskbar: the process takes it before its first window, and each window
-// as it opens, so that a pin starts a plain Arke (#589)
+// Arke's identity on the taskbar: the process takes it before its first window, and each window as it opens, so that a pin starts a plain Arke (#589)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{label_app_window, take_taskbar_identity};
 #[cfg(windows)]
 pub(crate) use super::windows::{label_app_window, take_taskbar_identity};
 
-// Process and system
-// Whether the system is shutting down, and whether the network connection is metered
+// Process and system Whether the system is shutting down, and whether the network connection is metered
 /// The Windows version, for bug reports; Linux gives its os-release instead (report_page.rs).
 #[cfg(all(not(windows), not(target_os = "linux")))]
 pub(crate) use super::port::sys::windows_version;
@@ -175,8 +167,7 @@ pub(crate) use super::windows::fast_copy::set_enabled as set_fast_copy;
 pub(crate) use super::windows::fast_recycle::set_enabled as set_fast_recycle;
 #[cfg(windows)]
 pub(crate) use super::windows::is_virtual_drop;
-// Drops for the shell's drop target (a source naming no files, #553): which they are, and handing
-// the one being handled on
+// Drops for the shell's drop target (a source naming no files, #553): which they are, and handing the one being handled on
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{drop_for_shell, is_shell_drop};
 #[cfg(windows)]
@@ -194,12 +185,10 @@ pub(crate) use super::windows::shell_drop::drop_on_folder as drop_marshaled_on_f
 // the folder, for a virtual machine's tools to bring the files over
 #[cfg(windows)]
 pub(crate) use super::windows::shell_drop::bring_over_clipboard;
-// The menu host's side of ejecting an optical drive and of unlocking a BitLocker drive: the
-// shell's `eject` or `unlock-bde` verb on the drive
+// The menu host's side of ejecting an optical drive and of unlocking a BitLocker drive: the shell's `eject` or `unlock-bde` verb on the drive
 #[cfg(windows)]
 pub(crate) use super::windows::eject::run_shell_verb;
-// The virtual files of the drop being handled (`None`: nothing to read), and setting a thread up
-// to read and write them, or the clipboard's
+// The virtual files of the drop being handled (`None`: nothing to read), and setting a thread up to read and write them, or the clipboard's
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::take_virtual_drop;
 #[cfg(not(windows))]
@@ -220,8 +209,7 @@ pub(crate) use super::windows::{
 pub(crate) use super::port::sys::{drop_allows, show_drop_effect};
 #[cfg(windows)]
 pub(crate) use super::windows::{drop_allows, show_drop_effect};
-// Drags from other programs: whether the one under way is made with the right button, whose drop
-// asks what to do (false with no such drag)
+// Drags from other programs: whether the one under way is made with the right button, whose drop asks what to do (false with no such drag)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::dropped_with_right_button;
 #[cfg(windows)]
@@ -310,8 +298,7 @@ pub(crate) use super::windows::before_quit;
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::run_helper;
 // Off Windows, the helper that runs an operation as administrator, started by the system's
-// permission prompt (`pkexec`), and the only thing Arke's program does when started so (`None`:
-// it wasn't)
+// permission prompt (`pkexec`), and the only thing Arke's program does when started so (`None`: it wasn't)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::admin_helper;
 #[cfg(not(windows))]
@@ -401,13 +388,11 @@ pub(crate) use super::windows::pipe::{
     Listener, ask, listen, process_exe, quit_resident_of, resident_exists, send, serve,
 };
 // The activation token a request to the resident Arke came with, given to GPUI before it is
-// handled so the window it opens may take the focus (Wayland; Windows passes foreground rights
-// from the sender instead)
+// handled so the window it opens may take the focus (Wayland; Windows passes foreground rights from the sender instead)
 #[cfg(target_os = "linux")]
 pub(crate) use super::port::sys::apply_activation_token;
 
-// OS strings as the system's 16-bit units, exactly (protocols, the command line), and the
-// command line as the system passed it
+// OS strings as the system's 16-bit units, exactly (protocols, the command line), and the command line as the system passed it
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::{os_str_to_wide, os_string_from_wide, raw_command_line};
 #[cfg(windows)]

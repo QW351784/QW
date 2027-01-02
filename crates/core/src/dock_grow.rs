@@ -336,8 +336,7 @@ pub enum Engine {
 /// Whether the clock may start now. The island's own glass is put away the moment it starts, so it must not start before the panel's
 /// glass has a frame on the screen: with the engine STARTING the clock waits for the engine's own signal (the limit is only a net,
 /// [`ARM_ENGINE_MAX_MS`]; an earlier fixed limit of 90 ms put the island's glass away from under a slow engine and showed an opaque
-/// dark box until the engine caught up). With the engine GONE no glass is coming, waiting would only delay the plain fill, so it starts
-/// at once.
+/// dark box until the engine caught up). With the engine GONE no glass is coming, waiting would only delay the plain fill, so it starts at once.
 pub fn arm_done(engine: Engine, waited_ms: u64) -> bool {
     match engine {
         Engine::Running | Engine::Gone => true,

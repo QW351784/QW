@@ -1,10 +1,8 @@
-//! The one line a file operation leaves in `arke.log` when it ends, so "the copy got stuck" or
-//! "some items failed" can be read from the log without asking.
+//! The one line a file operation leaves in `arke.log` when it ends, so "the copy got stuck" or "some items failed" can be read from the log without asking.
 //!
 //! What it says: how many items, how many bytes, how long, which path ran it (the copy engine,
 //! fast copy, fast move, fast recycle, purge), how long single files took where that is measured,
-//! and what failed, grouped by error code with the names of the first few and, for a file in
-//! use, the program holding it.
+//! and what failed, grouped by error code with the names of the first few and, for a file in use, the program holding it.
 //!
 //! Nothing here is written per file: the paths only count ([`TimeHist`] is a fixed array of
 //! counters), and the line is built once, after the operation, from the failures it collected.
@@ -35,8 +33,7 @@ const BUCKETS: usize = 24;
 
 /// How long single files took, in a fixed number of counters: the operation records each file
 /// with a few atomic additions, and the summary reads the median and the slow tail off it.
-/// Percentiles are the upper edge of the bucket they fall in (at most twice too high), capped at
-/// the longest time seen.
+/// Percentiles are the upper edge of the bucket they fall in (at most twice too high), capped at the longest time seen.
 #[derive(Default)]
 pub struct TimeHist {
     buckets: [AtomicU64; BUCKETS],
@@ -73,8 +70,7 @@ impl TimeHist {
         Duration::from_micros(self.longest_us.load(Ordering::Relaxed))
     }
 
-    /// The time `per_mille` thousandths of the files took at most (500: the median, 990: the
-    /// slowest hundredth starts above it); `None` when nothing was recorded.
+    /// The time `per_mille` thousandths of the files took at most (500: the median, 990: the slowest hundredth starts above it); `None` when nothing was recorded.
     pub fn quantile(&self, per_mille: u64) -> Option<Duration> {
         let total = self.count();
         if total == 0 {
@@ -111,8 +107,7 @@ pub struct OpLog {
 }
 
 impl OpLog {
-    /// Notes that `how` ("fast copy", "copy engine"...) ran part of the operation. Once per path,
-    /// not per item.
+    /// Notes that `how` ("fast copy", "copy engine"...) ran part of the operation. Once per path, not per item.
     pub fn ran(&self, how: &'static str) {
         let mut ran = self.ran.lock();
         if !ran.contains(&how) {
@@ -386,8 +381,7 @@ const DRIVE_CDROM: u32 = 5;
 const DRIVE_RAMDISK: u32 = 6;
 
 /// The kind of place `path` is in. `drive_type` says what a drive letter is (`GetDriveTypeW`'s
-/// number for it; it is asked once, for a path with a drive letter). Text only otherwise: no
-/// network, no disc is touched.
+/// number for it; it is asked once, for a path with a drive letter). Text only otherwise: no network, no disc is touched.
 pub fn path_kind(path: &Path, drive_type: impl FnOnce(char) -> u32) -> PathKind {
     match arke_core::site::site_of(path) {
         Site::Server(url) if url.scheme.is_mtp() => return PathKind::Phone,
@@ -427,8 +421,7 @@ pub fn path_kind(path: &Path, drive_type: impl FnOnce(char) -> u32) -> PathKind 
 /// The one line a failed operation leaves in the log (at WARN): the operation (`verb`), each
 /// cause with how many items it failed, the error code and what it means where there is one, and
 /// the kind of place; then which paths ran it (`ran`, [`OpLog::paths`]). No name of anything on
-/// the user's disks. `causes` has one entry per item: the system's code (or none), the reason
-/// and the kind of place of the item.
+/// the user's disks. `causes` has one entry per item: the system's code (or none), the reason and the kind of place of the item.
 pub fn failure_line(
     verb: &str,
     causes: &[(Option<u32>, FailReason, PathKind)],

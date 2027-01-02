@@ -61,8 +61,7 @@ pub const DEFAULT: [&str; 36] = [
     "more",
 ];
 
-/// The left group in the Windows File Explorer look (Sort and View stand in it there,
-/// Properties at its end).
+/// The left group in the Windows File Explorer look (Sort and View stand in it there, Properties at its end).
 pub const DEFAULT_EXPLORER: [&str; 39] = [
     "new",
     "newfolder",
@@ -114,8 +113,7 @@ fn default_of(explorer: bool) -> &'static [&'static str] {
 }
 
 /// The left group's order for this look: the saved names that the look has (each button once,
-/// lines as saved), then the buttons the saved list does not name, in their default order. An
-/// empty list is the default order with its lines.
+/// lines as saved), then the buttons the saved list does not name, in their default order. An empty list is the default order with its lines.
 pub fn order(saved: &[String], explorer: bool) -> Vec<String> {
     let default = default_of(explorer);
     if saved.is_empty() {
@@ -146,13 +144,11 @@ pub fn order(saved: &[String], explorer: bool) -> Vec<String> {
     out
 }
 
-/// The right group's buttons in the ordinary look and in the Windows File Explorer look (there
-/// Sort and View stand in the left group).
+/// The right group's buttons in the ordinary look and in the Windows File Explorer look (there Sort and View stand in the left group).
 const RIGHT: [&str; 4] = ["filter", "sort", "view", "preview"];
 const RIGHT_EXPLORER: [&str; 2] = ["filter", "preview"];
 
-/// The right group's order: the saved names this look has, each once, then the ones the saved
-/// list does not name in their default order.
+/// The right group's order: the saved names this look has, each once, then the ones the saved list does not name in their default order.
 pub fn right_order(saved: &[String], explorer: bool) -> Vec<String> {
     let all: &[&str] = if explorer { &RIGHT_EXPLORER } else { &RIGHT };
     let mut out: Vec<String> = Vec::new();
@@ -169,8 +165,7 @@ pub fn right_order(saved: &[String], explorer: bool) -> Vec<String> {
     out
 }
 
-/// The order after the entry at `ix` moved one place up (towards the start) or down. Out of
-/// range: unchanged.
+/// The order after the entry at `ix` moved one place up (towards the start) or down. Out of range: unchanged.
 pub fn moved(order: &[String], ix: usize, up: bool) -> Vec<String> {
     let mut v = order.to_vec();
     let other = if up { ix.checked_sub(1) } else { Some(ix + 1) };
@@ -223,8 +218,7 @@ pub fn view_item_pinned(show_toolbar: bool, toolbar_extra: &[String], key: &str)
 /// How a button is shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Look {
-    /// As it always was (most are a picture; New and, in a wide window of the Explorer look,
-    /// Sort and View have their word too).
+    /// As it always was (most are a picture; New and, in a wide window of the Explorer look, Sort and View have their word too).
     Auto,
     /// Picture only.
     Icon,

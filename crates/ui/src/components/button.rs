@@ -2,8 +2,8 @@
 //! larger ones of dialogs, the quiet ones of the context bar and the subtle ones of lists.
 
 use gpui::{
-    AnyView, App, ClickEvent, Div, ElementId, FocusHandle, Pixels, Rgba, SharedString, Stateful,
-    StyleRefinement, Window, div, prelude::*, svg,
+    Div, ElementId, FocusHandle, Pixels, Rgba, SharedString, Stateful, StyleRefinement, div,
+    prelude::*, svg,
 };
 
 use super::{ClickHandler, TooltipBuilder};
@@ -23,21 +23,17 @@ pub enum ButtonVariant {
     /// Muted text and a 12 px icon, no outline or fill until the pointer is on it, then the
     /// strong wash: a small action inside a list or a panel (Cancel and Undo in the operations
     /// list, the Shelf's Copy here). Always [`theme::h_ctl_xs`] high, whatever its size, with a
-    /// small radius ([`theme::r_4`]) and little padding, so a row of them lines up with the text
-    /// around it.
+    /// small radius ([`theme::r_4`]) and little padding, so a row of them lines up with the text around it.
     Subtle,
     /// Muted text and a 16 px icon, no outline or fill until the pointer is on it, then a light
-    /// wash: an action in a bar that shouldn't compete with what the bar is about (the context
-    /// bar's and the Recycle Bin's commands, the welcome guide's Skip).
+    /// wash: an action in a bar that shouldn't compete with what the bar is about (the context bar's and the Recycle Bin's commands, the welcome guide's Skip).
     Quiet,
     /// [`Self::Quiet`] that turns to the danger color under the pointer: a bar's Delete. A red
-    /// label sitting in a bar all the time would draw the eye to the one button you least want
-    /// to hit by accident.
+    /// label sitting in a bar all the time would draw the eye to the one button you least want to hit by accident.
     QuietDanger,
     /// Filled in the danger color: the OK of a dialog that deletes or removes.
     Danger,
-    /// Outlined in the danger color: opens something destructive without shouting next to the
-    /// other cards ("Remove Arke from this PC").
+    /// Outlined in the danger color: opens something destructive without shouting next to the other cards ("Remove Arke from this PC").
     DangerOutline,
 }
 
@@ -54,16 +50,14 @@ pub enum ButtonSize {
     /// [`theme::h_ctl_sm`] high with 12 px text: buttons in settings rows, cards and bars.
     #[default]
     Small,
-    /// [`theme::h_ctl`] high (a text box's height) with 14 px text: a dialog's buttons, an empty
-    /// state's.
+    /// [`theme::h_ctl`] high (a text box's height) with 14 px text: a dialog's buttons, an empty state's.
     Regular,
 }
 
 /// A text button, with an optional icon before the text.
 ///
 /// The common case is `Button::new(id, label).on_click(...)`: a small outlined button, as in the
-/// settings rows. Screen readers read it as a button named by its text. An icon alone is an
-/// [`super::IconButton`].
+/// settings rows. Screen readers read it as a button named by its text. An icon alone is an [`super::IconButton`].
 ///
 /// Every variant has the same states: a wash under the pointer and the strong one while pressed
 /// (a filled one takes [`theme::accent_hover`] and [`theme::accent_pressed`], or the danger
@@ -125,65 +119,27 @@ impl Button {
         self
     }
 
-    /// The UAC shield before the text: what the button runs asks for administrator permission,
-    /// as Windows marks such buttons ([`uac_shield`]).
+    /// The UAC shield before the text: what the button runs asks for administrator permission, as Windows marks such buttons ([`uac_shield`]).
     pub fn uac_shield(mut self) -> Self {
         self.lead = Some(Lead::UacShield);
         self
     }
 
-    /// Greyed out and inert: no hover, no click, not a Tab stop, and read as unavailable.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// A stop of the page's Tab order ([`crate::keynav`]): Space and Enter press it, and a ring
-    /// shows when it has the keyboard. Settings pages and their dialogs use this.
-    pub fn key_stop(mut self) -> Self {
-        self.key_stop = true;
-        self
-    }
-
     /// Uses `focus` as its focus handle, so the caller can give it the keyboard (a dialog that
-    /// opens with the keyboard on its action). While disabled it keeps the keyboard it has, but
-    /// Tab passes it by.
+    /// opens with the keyboard on its action). While disabled it keeps the keyboard it has, but Tab passes it by.
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
     }
 
-    /// Sits in a settings row: screen readers read the row's title with the text ("What's new,
-    /// View"), as the text alone doesn't say what it acts on (see
+    /// Sits in a settings row: screen readers read the row's title with the text ("What's new, View"), as the text alone doesn't say what it acts on (see
     /// [`crate::a11y::A11yExt::a11y_row_button`]).
     pub fn in_row(mut self) -> Self {
         self.in_row = true;
         self
     }
 
-    /// The debug selector tests find it by, when it isn't the id.
-    pub fn selector(mut self, selector: impl Into<String>) -> Self {
-        self.selector = Some(selector.into());
-        self
-    }
-
-    /// What a click (or Space and Enter on a [`Self::key_stop`]) runs.
-    pub fn on_click(
-        mut self,
-        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.on_click = Some(Box::new(handler));
-        self
-    }
-
-    /// The tooltip shown while the pointer rests on it, built by the caller.
-    pub fn tooltip(mut self, build: impl Fn(&mut Window, &mut App) -> AnyView + 'static) -> Self {
-        self.tooltip = Some(Box::new(build));
-        self
-    }
-
-    /// A [`ButtonVariant::Subtle`] button's padding before its icon: a row of them lines its
-    /// icons up with what is above when it starts this much further left.
+    /// A [`ButtonVariant::Subtle`] button's padding before its icon: a row of them lines its icons up with what is above when it starts this much further left.
     pub fn subtle_padding() -> Pixels {
         theme::s_6()
     }
@@ -229,8 +185,7 @@ impl Button {
         } else {
             el.a11y_button(label.clone()).a11y_disabled(disabled)
         };
-        // A little less room before an icon, so the icon and the text look centered; a subtle
-        // button's padding is small already.
+        // A little less room before an icon, so the icon and the text look centered; a subtle button's padding is small already.
         let pad = if lead.is_some() && style != ButtonVariant::Subtle {
             look.pad - theme::s_4()
         } else {
@@ -238,11 +193,9 @@ impl Button {
         };
         let mut el = el
             .when(key_stop && enabled, KeyStop::key_stop)
-            // Disabled with the keyboard on it (a Fix that starts a prompt): it keeps the
-            // keyboard, out of Tab's way, rather than leaving nothing focused (#795).
+            // Disabled with the keyboard on it (a Fix that starts a prompt): it keeps the keyboard, out of Tab's way, rather than leaving nothing focused (#795).
             .when(key_stop && !enabled, |d| d.tab_index(0).tab_stop(false))
-            // GPUI makes its own handles Tab stops each frame, not a caller's: the same here.
-            // Disabled, it still holds the keyboard it has (out of Tab's way), as above.
+            // GPUI makes its own handles Tab stops each frame, not a caller's: the same here. Disabled, it still holds the keyboard it has (out of Tab's way), as above.
             .when_some(focus, |d, focus| {
                 d.track_focus(&focus.tab_stop(key_stop && enabled))
             })
@@ -260,8 +213,7 @@ impl Button {
             .text_color(look.text)
             .focus_visible(|s| s.shadow(theme::focus_ring()))
             .map(|d| match (style, enabled) {
-                // A filled button that can't be used turns gray rather than fading: a faded
-                // accent lets Mica show through and still reads as the one to press.
+                // A filled button that can't be used turns gray rather than fading: a faded accent lets Mica show through and still reads as the one to press.
                 (ButtonVariant::Primary | ButtonVariant::Danger, false) => {
                     d.bg(theme::fill_disabled())
                 }
@@ -411,17 +363,9 @@ impl Look {
     }
 }
 
-impl Styled for Button {
-    fn style(&mut self) -> &mut StyleRefinement {
-        &mut self.refine
-    }
-}
+styled_refine!(Button);
 
-impl RenderOnce for Button {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.into_div()
-    }
-}
+render_into_div!(Button);
 
 #[cfg(test)]
 mod tests {
@@ -497,8 +441,7 @@ mod tests {
     }
 
     /// Every variant is its size's height whatever it shows (an outline or none, an icon, enabled
-    /// or not), a subtle button is always the extra-small height, an icon button is a square of
-    /// its size, and a text box is as high as a dialog's buttons.
+    /// or not), a subtle button is always the extra-small height, an icon button is a square of its size, and a text box is as high as a dialog's buttons.
     #[gpui::test]
     fn buttons_of_a_size_line_up(cx: &mut TestAppContext) {
         use crate::components::{IconButton, IconButtonSize, field_frame};
@@ -556,3 +499,9 @@ mod tests {
         }
     }
 }
+
+disabled_method!(Button);
+key_stop_method!(Button);
+selector_method!(Button);
+click_handler_method!(Button);
+tooltip_method!(Button);

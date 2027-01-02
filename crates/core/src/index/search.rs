@@ -1,5 +1,4 @@
-//! Queries: the first pass over the distinct names, the scan over the items on the scan threads,
-//! and ranking and highlighting the winners.
+//! Queries: the first pass over the distinct names, the scan over the items on the scan threads, and ranking and highlighting the winners.
 
 use crate::fast::Map as HashMap;
 use std::cmp::Reverse;
@@ -18,11 +17,9 @@ use crate::index_query::{NameMatch, Query, exact_text, fuzzy_text};
 const CHUNK: usize = 16 * 1024;
 
 /// Terms of at most this many chars are matched as substrings ([`fuzzy_text`]), the cheapest
-/// match there is: for a query of only such terms the first pass may not pay
-/// ([`Index::first_pass_pays`]).
+/// match there is: for a query of only such terms the first pass may not pay ([`Index::first_pass_pays`]).
 const SHORT_TERM: usize = 2;
-/// Distinct names the char mask is tried on to tell how broad a query of short terms is, spread
-/// over the whole pool ([`Index::mask_share`]).
+/// Distinct names the char mask is tried on to tell how broad a query of short terms is, spread over the whole pool ([`Index::mask_share`]).
 pub(super) const SAMPLE_NAMES: usize = 4096;
 /// The share of sampled names (out of [`BROAD_OF`]) the char mask lets through from which a query
 /// of short terms is matched item by item ([`Index::first_pass_pays`]).
@@ -107,8 +104,7 @@ impl Index {
     }
 
     /// Query: apply filters, fuzzy-match names, return the top `limit` by score. With `\` in the
-    /// name, the last segment matches the name and the rest the containing folder. Filters only,
-    /// no name: newest first.
+    /// name, the last segment matches the name and the rest the containing folder. Filters only, no name: newest first.
     pub fn search(&self, s: &Search) -> SearchResult {
         let empty = SearchResult {
             hits: Vec::new(),
@@ -135,16 +131,14 @@ impl Index {
         let threads = s.threads.max(1).min(total.div_ceil(CHUNK).max(1));
         let matching = Matching {
             pattern: pattern.as_ref(),
-            // Exact names are left out while scanning, so they don't take the places of similar
-            // ones; with a folder part that waits for the folder's path (`finish`).
+            // Exact names are left out while scanning, so they don't take the places of similar ones; with a folder part that waits for the folder's path (`finish`).
             exclude: exact.as_ref().filter(|e| e.dir.is_none()).map(|e| &e.name),
             needle: (!name_part.is_empty()).then(|| Needle::new(name_part)),
             keep,
             names: None,
         };
         let cancelled = || s.cancel.is_some_and(|c| c.load(Ordering::Relaxed));
-        // First pass over the distinct names; not when narrowing (`within` holds far fewer), nor
-        // for a query so broad that it doesn't pay.
+        // First pass over the distinct names; not when narrowing (`within` holds far fewer), nor for a query so broad that it doesn't pay.
         let first = match (matching.pattern, s.within) {
             (Some(_), None) if self.first_pass_pays(name_part, matching.needle) => {
                 match self.match_names(&matching, s.threads.max(1), &cancelled) {
@@ -197,8 +191,7 @@ impl Index {
         }
     }
 
-    /// The pass over the nodes (`total` ids, or positions in `within`), split over `threads`:
-    /// each thread's best ranks, and its matched ids when collected.
+    /// The pass over the nodes (`total` ids, or positions in `within`), split over `threads`: each thread's best ranks, and its matched ids when collected.
     fn scan_nodes(
         &self,
         s: &Search,
@@ -207,8 +200,7 @@ impl Index {
         threads: usize,
         cancelled: &(dyn Fn() -> bool + Sync),
     ) -> Vec<Chunk> {
-        // Small chunks: faster (performance) cores naturally do more, nobody waits on the slowest
-        // thread.
+        // Small chunks: faster (performance) cores naturally do more, nobody waits on the slowest thread.
         let next = AtomicUsize::new(0);
         let worker = || {
             WORK.with_borrow_mut(|slot| {
@@ -288,8 +280,7 @@ impl Index {
                 let Some(entry) = node_entry(names, node.name) else {
                     continue;
                 };
-                // Char mask: a name (and its spellings) missing a letter the query needs can't
-                // match.
+                // Char mask: a name (and its spellings) missing a letter the query needs can't match.
                 if m.needle.is_some_and(|needle| {
                     !needle.may_match(entry.mask) && !entry.spelled.may_match(Some(needle))
                 }) || !accepts(entry.name)
@@ -358,8 +349,7 @@ impl Index {
     }
 
     /// Of a sample of the distinct names (a few from each piece of the pool, so not only the
-    /// first folders walked), how many the char mask lets through for `needle`, and how many were
-    /// looked at.
+    /// first folders walked), how many the char mask lets through for `needle`, and how many were looked at.
     pub(super) fn mask_share(&self, needle: Needle) -> (usize, usize) {
         let pool: &str = &self.names;
         let marks: &[u32] = &self.name_marks;
@@ -538,8 +528,7 @@ struct NameHit {
 }
 
 /// `pattern`'s score on a pooled name or, when the name doesn't match, on its pinyin spellings
-/// (lower, [`crate::pinyin::spelled_score`]). The char masks skip what can't match first: a
-/// name without Han characters costs what it did before.
+/// (lower, [`crate::pinyin::spelled_score`]). The char masks skip what can't match first: a name without Han characters costs what it did before.
 fn entry_score(
     needle: Option<Needle>,
     pattern: &Pattern,
@@ -571,8 +560,7 @@ struct Piece<'a> {
 }
 
 impl Piece<'_> {
-    /// The piece's matching names, in pool order, each with its bit set in `seen` (OR-ed in
-    /// once per 64 slots: pieces next to each other can share a word).
+    /// The piece's matching names, in pool order, each with its bit set in `seen` (OR-ed in once per 64 slots: pieces next to each other can share a word).
     fn matches(
         &self,
         m: &Matching,
@@ -724,8 +712,7 @@ const fn char_bit(b: u8) -> u32 {
     }
 }
 
-/// Char mask of a name: one bit each for a-z (case-insensitive), digits, `.` `_` `-` space, and
-/// non-ASCII.
+/// Char mask of a name: one bit each for a-z (case-insensitive), digits, `.` `_` `-` space, and non-ASCII.
 pub(super) fn char_mask(name: &str) -> u32 {
     name.bytes().fold(0, |m, b| m | char_bit(b))
 }
@@ -766,8 +753,7 @@ impl Needle {
     }
 }
 
-/// Name pattern. As typed for [`NameMatch::Exact`]; otherwise fuzzy from 3 chars, with shorter
-/// terms as substrings ([`crate::index_query::fuzzy_text`]).
+/// Name pattern. As typed for [`NameMatch::Exact`]; otherwise fuzzy from 3 chars, with shorter terms as substrings ([`crate::index_query::fuzzy_text`]).
 pub(super) fn name_pattern(name_part: &str, names: NameMatch) -> Pattern {
     let text = match names {
         NameMatch::Exact => exact_text(name_part),
@@ -791,8 +777,7 @@ pub(super) fn dir_pattern(dir_part: &str, names: NameMatch) -> Pattern {
     }
 }
 
-/// What [`NameMatch::Similar`] leaves out: the paths an exact search finds (name and folder part
-/// both as typed), which are listed above the similar ones.
+/// What [`NameMatch::Similar`] leaves out: the paths an exact search finds (name and folder part both as typed), which are listed above the similar ones.
 pub(super) struct ExactMatch {
     name: Pattern,
     dir: Option<Pattern>,
@@ -819,8 +804,7 @@ impl ExactMatch {
             .is_none_or(|d| d.score(Utf32Str::new(dir, buf), matcher).is_some())
     }
 
-    /// Whether `name` in the folder `dir` (built only when the query has a folder part) is an
-    /// exact match.
+    /// Whether `name` in the folder `dir` (built only when the query has a folder part) is an exact match.
     pub(super) fn matches(
         &self,
         name: &str,

@@ -45,22 +45,19 @@ pub enum Request {
         /// Volume root, e.g. `C:\`.
         root: PathBuf,
     },
-    /// Send changes from `from` onward and keep sending; the connection only carries [`Reply`]
-    /// after this.
+    /// Send changes from `from` onward and keep sending; the connection only carries [`Reply`] after this.
     Follow {
         /// Volume root to follow.
         root: PathBuf,
         /// Resume position (usually saved with the index).
         from: Cursor,
     },
-    /// List the whole root from the MFT: several [`Reply::Listing`] batches, then
-    /// [`Reply::ListDone`] (or [`Reply::ListFailed`]).
+    /// List the whole root from the MFT: several [`Reply::Listing`] batches, then [`Reply::ListDone`] (or [`Reply::ListFailed`]).
     List {
         /// Volume root to list.
         root: PathBuf,
         /// Read the MFT at very low I/O priority (Arke already has an older index to show, so
-        /// the rescan can yield to whatever the user is doing). Sent as a trailing byte only
-        /// when set, so a plain request is the same bytes an older service expects.
+        /// the rescan can yield to whatever the user is doing). Sent as a trailing byte only when set, so a plain request is the same bytes an older service expects.
         background: bool,
     },
 }
@@ -405,8 +402,7 @@ mod tests {
             journal: u64::MAX - 1,
             usn: 9_876_543_210,
         };
-        // A lone surrogate is a valid Windows file name but not valid UTF-8; on Linux, a byte that
-        // isn't UTF-8.
+        // A lone surrogate is a valid Windows file name but not valid UTF-8; on Linux, a byte that isn't UTF-8.
         #[cfg(windows)]
         let odd = PathBuf::from(OsString::from_wide(&[0x43, 0x3A, 0x5C, 0xD800, 0x42]));
         #[cfg(unix)]

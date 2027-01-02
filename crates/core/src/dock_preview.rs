@@ -263,12 +263,10 @@ impl<K: Clone + PartialEq> Machine<K> {
 // ---------------------------------------------------------------- where a pop-up above an icon goes
 
 /// The gap between the top of the dock's glass and the bottom of a pop-up above an icon, logical px at the default dock size. An icon
-/// under the pointer grows up to [`ICON_GROW`] px over the glass's top edge (`rf-app` middle island), so the gap is that and the
-/// panels' own 8 px.
+/// under the pointer grows up to [`ICON_GROW`] px over the glass's top edge (`rf-app` middle island), so the gap is that and the panels' own 8 px.
 pub const ICON_GAP: f32 = 16.0;
 
-/// How far an icon under the pointer grows above the top of the dock's glass, logical px at the default dock size (the middle island's
-/// magnification).
+/// How far an icon under the pointer grows above the top of the dock's glass, logical px at the default dock size (the middle island's magnification).
 pub const ICON_GROW: f32 = 8.0;
 
 /// The gap above the glass at a dock size (`dock` is the size factor, 1.0 the default): the growth of the icons scales with the dock,
@@ -282,8 +280,7 @@ pub fn icon_gap(dock: f32) -> f32 {
 
 /// The peak size factor of the icon under the pointer (Settings › Dock: off / subtle / full), set by the app when the setting
 /// changes. The room left above the glass for a grown icon follows it: it was always sized for the full 1.55 times, so with
-/// "subtle" (1.25) or no growth a menu or preview stood visibly higher above the Dock than the icon could reach (the owner,
-/// 2026-12-23).
+/// "subtle" (1.25) or no growth a menu or preview stood visibly higher above the Dock than the icon could reach (the owner, 2026-12-23).
 static MAGNIFY_PEAK: std::sync::atomic::AtomicU32 =
     std::sync::atomic::AtomicU32::new(crate::dock_magnify::MAX_PEAK.to_bits());
 
@@ -727,8 +724,7 @@ impl Layout {
     }
 
     /// The card that holds the point (logical px in the preview window), if any. The toolkit says which card the pointer is on only
-    /// when it comes onto one; after the cards were laid out anew under a pointer that did not move (a window was closed with the x),
-    /// this says it.
+    /// when it comes onto one; after the cards were laid out anew under a pointer that did not move (a window was closed with the x), this says it.
     pub fn card_at(&self, point: (f32, f32)) -> Option<usize> {
         (0..self.grid.shown).find(|&i| {
             let [x, y, w, h] = self.card(i).card;

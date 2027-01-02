@@ -172,8 +172,7 @@ mod workspace;
 #[cfg(test)]
 mod tests;
 
-// UI string tables (locales/*.yml), from `texts.rs`; falls back to English. The folder named here
-// doesn't exist, so the macro builds in no tables of its own.
+// UI string tables (locales/*.yml), from `texts.rs`; falls back to English. The folder named here doesn't exist, so the macro builds in no tables of its own.
 rust_i18n::i18n!(
     "locales-in-texts-rs",
     fallback = "en",
@@ -210,13 +209,11 @@ use crate::tray::install_tray;
 use crate::window_place::use_mica;
 use arke_core::takeover::Target;
 
-/// Single binary: `arke --indexd <command>` is the background service (arke-indexd) and opens no
-/// window.
+/// Single binary: `arke --indexd <command>` is the background service (arke-indexd) and opens no window.
 #[cfg(any(windows, target_os = "linux"))]
 pub(crate) const INDEXD_ARG: &str = "--indexd";
 
-/// Runs Arke with this process's command line: what `arke.exe` does (its `main` only calls
-/// this). Returns the process's exit code.
+/// Runs Arke with this process's command line: what `arke.exe` does (its `main` only calls this). Returns the process's exit code.
 pub fn run() -> std::process::ExitCode {
     text_input::set_edit_labels(edit_label);
     let args = text_args();
@@ -262,8 +259,7 @@ pub fn run() -> std::process::ExitCode {
         };
         return run_api_cli(json.trim());
     }
-    // The platform's own one-shot helpers (on Windows a Browse button's file dialog, and whether
-    // the shell reaches Arke's folder-open COM class).
+    // The platform's own one-shot helpers (on Windows a Browse button's file dialog, and whether the shell reaches Arke's folder-open COM class).
     if let Some(code) = platform::sys::run_helper(&args) {
         return code;
     }
@@ -283,8 +279,7 @@ pub fn run() -> std::process::ExitCode {
                 return std::process::ExitCode::SUCCESS;
             }
             // Home, This PC and Quick access are where File Explorer starts from Start or the
-            // taskbar: File Explorer started on purpose stays File Explorer unless Win+E is meant to
-            // open Arke too.
+            // taskbar: File Explorer started on purpose stays File Explorer unless Win+E is meant to open Arke too.
             arke_core::takeover::Route::Arke(Target::Home) if !settings::home_opens_arke() => {
                 hand_to_explorer(target);
                 return std::process::ExitCode::SUCCESS;
@@ -298,8 +293,7 @@ pub fn run() -> std::process::ExitCode {
                 args.path = None;
                 args.page = Some(Page::RecycleBin);
             }
-            // A server's URI from the desktop, in Arke's own spelling (`route_desktop_uri`), or a
-            // place in an archive.
+            // A server's URI from the desktop, in Arke's own spelling (`route_desktop_uri`), or a place in an archive.
             arke_core::takeover::Route::Arke(Target::Folder(folder))
                 if arke_core::site::off_disk(&folder) =>
             {
@@ -328,8 +322,7 @@ pub fn run() -> std::process::ExitCode {
 }
 
 /// The folder handler's `arke.exe` hands what Arke doesn't show to File Explorer, unless it keeps
-/// coming back ([`open_request::hand_back`], #913): then nothing more is started, and that is
-/// logged once.
+/// coming back ([`open_request::hand_back`], #913): then nothing more is started, and that is logged once.
 fn hand_to_explorer(target: &str) {
     match open_request::hand_back(target) {
         arke_core::takeover::Repeat::Go => {
@@ -376,8 +369,7 @@ fn app_main(mut args: Args) {
 
     // Relative paths resolve against the launching process's cwd, so make them absolute before
     // handing off. std::path::absolute is string handling only (GetFullPathNameW) and never touches
-    // the filesystem. A server's URL or a place in an archive is no path for it: it would be made
-    // a folder of the cwd.
+    // the filesystem. A server's URL or a place in an archive is no path for it: it would be made a folder of the cwd.
     if let Some(path) = &args.path
         && !arke_core::site::off_disk(path)
         && let Ok(abs) = std::path::absolute(path)
@@ -386,8 +378,7 @@ fn app_main(mut args: Args) {
     }
     args.path = args.path.take().map(open_request::into_archive);
 
-    // `arke --quit` (the installer before it replaces the exe): returns once the resident Arke is
-    // gone, so its files are free.
+    // `arke --quit` (the installer before it replaces the exe): returns once the resident Arke is gone, so its files are free.
     if args.quit {
         // Only this copy: the installer and uninstaller of one copy must not close another.
         let Ok(exe) = std::env::current_exe() else {
@@ -407,8 +398,7 @@ fn app_main(mut args: Args) {
     // desktop shell without it, and exit. Here, after the one-shot commands the installer waits for
     // (`--quit` above, `--uninstall` in main), with the log open for why, and before this copy
     // opens a window or takes over residency, which the new copy does instead. Not when COM started
-    // this copy (`-Embedding`): COM waits for this process to register its class, so a copy
-    // started elsewhere would leave the caller waiting.
+    // this copy (`-Embedding`): COM waits for this process to register its class, so a copy started elsewhere would leave the caller waiting.
     if !args.embedding && platform::sys::restart_unguarded(settings::redirection_guard_by_policy) {
         crashlog::flush(Duration::from_millis(200));
         return;
@@ -437,8 +427,7 @@ fn app_main(mut args: Args) {
     let linger = shell_window(&args);
     let listener = if args.background || args.embedding {
         // Background launch: if a resident process exists we're not needed; otherwise become
-        // resident without a window. Started by COM, the folders come through the class.
-        // Elevated, there is nothing to do (see above).
+        // resident without a window. Started by COM, the folders come through the class. Elevated, there is nothing to do (see above).
         match instance::listen() {
             Some(_) if elevated => return,
             Some(listener) => Some(listener),
@@ -466,15 +455,13 @@ fn app_main(mut args: Args) {
         };
         match hand_off(&request) {
             HandOff::Done => {
-                // A "Show in folder" caller may still be selecting: stay until the stand-in
-                // shell window is done.
+                // A "Show in folder" caller may still be selecting: stay until the stand-in shell window is done.
                 if let Some(linger) = linger {
                     linger.wait();
                 }
                 return;
             }
-            // The resident Arke went away or doesn't answer: the copy started as the user deals
-            // with it; failing that, a window here without residency.
+            // The resident Arke went away or doesn't answer: the copy started as the user deals with it; failing that, a window here without residency.
             outcome if elevated => {
                 // Closes the pipe first, so the new copy can become the resident Arke.
                 drop(outcome);
@@ -505,8 +492,7 @@ fn app_main(mut args: Args) {
     let start_search = args.search;
     let resident = listener.is_some();
     // From here on this process opens the window itself: its folder is listed while the rest of
-    // the start goes on, most of which is making the graphics device. A benchmark measures the
-    // pane's own listing.
+    // the start goes on, most of which is making the graphics device. A benchmark measures the pane's own listing.
     let ahead = start_path
         .as_deref()
         .filter(|_| !background && bench.is_none())
@@ -549,8 +535,7 @@ fn app_main(mut args: Args) {
             },
         );
         frame_probe::init();
-        // Settings load in the background; benchmarks neither read nor write, so test folders don't
-        // land in Recent.
+        // Settings load in the background; benchmarks neither read nor write, so test folders don't land in Recent.
         let store = settings::SettingsStore::init(
             if bench.is_some() {
                 None
@@ -673,8 +658,7 @@ fn app_main(mut args: Args) {
         // Auto-update: delete the old binary left from last time; check a bit after startup so it
         // doesn't compete, then every hour while Arke keeps running (it can stay in the
         // notification area for days). `auto_check` skips a tick that comes too soon after a check.
-        // A download that is waiting (from before Windows restarted) waits again; with
-        // automatic updates on it goes in when Arke quits (`update_quiet.rs`).
+        // A download that is waiting (from before Windows restarted) waits again; with automatic updates on it goes in when Arke quits (`update_quiet.rs`).
         if bench.is_none() {
             let (pending_tx, pending_rx) = flume::bounded(1);
             explorer::spawn_thread("update-cleanup", move || {
@@ -744,8 +728,7 @@ fn app_main(mut args: Args) {
             prewarm_shell_host();
             // What the system drive's Recycle Bin holds, for the first delete (#379).
             platform::sys::warm_up_recycle_bin();
-            // How pinned Windows commands looked, for the first menu (#278), and what the menus
-            // had.
+            // How pinned Windows commands looked, for the first menu (#278), and what the menus had.
             let pinned = settings::SettingsStore::global(cx)
                 .read(cx)
                 .settings

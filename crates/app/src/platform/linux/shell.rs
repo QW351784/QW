@@ -1,6 +1,5 @@
 //! [`Shell`] on Linux: the freedesktop.org standards (places, mounts, apps, icons, the trash,
-//! file managers' actions), the desktop's clipboard, and Arke's own file operations. What isn't
-//! ported keeps the trait's defaults.
+//! file managers' actions), the desktop's clipboard, and Arke's own file operations. What isn't ported keeps the trait's defaults.
 
 use crate::fast::Map as HashMap;
 use std::ffi::OsString;
@@ -47,8 +46,7 @@ const fn wall(t: LocalTime) -> WallClock {
     }
 }
 
-/// The words of Arke's desktop entries in each of its languages, English first as the keys
-/// without a locale suffix.
+/// The words of Arke's desktop entries in each of its languages, English first as the keys without a locale suffix.
 fn entry_words() -> Vec<desktop_entry::Words> {
     let mut words: Vec<_> = crate::texts::locales()
         .map(|locale| desktop_entry::Words {
@@ -69,8 +67,7 @@ fn entry_words() -> Vec<desktop_entry::Words> {
 
 /// `arke --desktop-entry`: prints Arke's application menu entry for the program on the `PATH`
 /// (`Exec=arke`), in every language Arke has, and exits. The release tarball and the
-/// distribution packages ship it (`packaging/linux/bundle.sh`), so it says what the entry Arke
-/// writes itself says.
+/// distribution packages ship it (`packaging/linux/bundle.sh`), so it says what the entry Arke writes itself says.
 pub(crate) const DESKTOP_ENTRY_ARG: &str = "--desktop-entry";
 
 /// What [`DESKTOP_ENTRY_ARG`] does.
@@ -209,8 +206,7 @@ fn open_with(entry: &DesktopEntry, files: &[PathBuf]) -> Result<(), ShellError> 
 
 /// Hands `uri`, a place Arke doesn't show (`smb://server/share`, `network:///`, `recent:///`), to
 /// the desktop's other file manager, the first that opens folders after Arke (GNOME Files, Dolphin,
-/// Nemo...), as Windows hands such places to File Explorer. Whether one was started. Reads the
-/// desktop's app lists: not on the UI thread.
+/// Nemo...), as Windows hands such places to File Explorer. Whether one was started. Reads the desktop's app lists: not on the UI thread.
 pub(crate) fn open_in_other_file_manager(uri: &str) -> bool {
     let db = MimeDb::system();
     let Some(entry) = apps::all_for(db, "inode/directory")
@@ -237,8 +233,7 @@ pub(crate) fn open_in_other_file_manager(uri: &str) -> bool {
 
 /// Puts the files Arke opened with `entry` on the desktop's recent files (`recently-used.xbel`),
 /// as GNOME Files does for the files it opens, and as Windows lists the files File Explorer opens
-/// in Recent items: GTK's file dialogs, the desktop's and Arke's Recent show them. Background
-/// thread.
+/// in Recent items: GTK's file dialogs, the desktop's and Arke's Recent show them. Background thread.
 fn note_opened(entry: &DesktopEntry, files: &[PathBuf]) {
     let db = MimeDb::system();
     for path in files
@@ -252,8 +247,7 @@ fn note_opened(entry: &DesktopEntry, files: &[PathBuf]) {
 }
 
 /// Whether opening `path` puts it on the recent files: not a folder, a launcher (`.desktop`, as
-/// Windows leaves out shortcuts), or one of Arke's own temporary files in `temp` (downloaded remote
-/// files, drops).
+/// Windows leaves out shortcuts), or one of Arke's own temporary files in `temp` (downloaded remote files, drops).
 fn records_as_recent(path: &Path, temp: &Path) -> bool {
     let launcher = path
         .extension()
@@ -342,8 +336,7 @@ fn read_actions() -> Arc<Catalog> {
     catalog
 }
 
-/// Reads the actions and the type database on a thread of their own, once, so the first menu
-/// can tell whether it has "More options".
+/// Reads the actions and the type database on a thread of their own, once, so the first menu can tell whether it has "More options".
 fn read_actions_soon() {
     static STARTED: AtomicBool = AtomicBool::new(false);
     if STARTED.swap(true, Ordering::Relaxed) {
@@ -360,8 +353,7 @@ fn read_actions_soon() {
     }
 }
 
-/// What a menu for `paths` is for: the folder's empty space with `background`, else the items
-/// in the first one's folder. `is_dir` tells a folder.
+/// What a menu for `paths` is for: the folder's empty space with `background`, else the items in the first one's folder. `is_dir` tells a folder.
 fn selection_parts(
     paths: &[(PathBuf, bool)],
     background: bool,
@@ -380,8 +372,7 @@ fn selection_parts(
     Some((items, first.parent().unwrap_or(first).to_path_buf()))
 }
 
-/// An item's type and what it is a kind of; a file's type from its name alone with `by_name`
-/// (one the name says nothing of may be text or not).
+/// An item's type and what it is a kind of; a file's type from its name alone with `by_name` (one the name says nothing of may be text or not).
 fn item_types(db: &MimeDb, item: &file_actions::Item, by_name: bool) -> Vec<String> {
     if item.is_dir {
         return vec![mime::DIRECTORY.to_owned()];
@@ -702,8 +693,7 @@ impl Shell for SystemShell {
         super::admin::can_elevate(paths)
     }
 
-    /// Arke's own program as root, started by `pkexec`, runs it with the same engine
-    /// (`admin.rs`).
+    /// Arke's own program as root, started by `pkexec`, runs it with the same engine (`admin.rs`).
     fn file_op_elevated(
         &self,
         op: &SettledOp,
@@ -845,8 +835,7 @@ impl Shell for SystemShell {
     }
 
     /// In `arke-video-host`, GStreamer's player in a process of its own (`video_host.rs`), when
-    /// it is installed next to Arke and no host found GStreamer missing; otherwise Quick Look
-    /// shows the poster frame. Reads no file but the first time.
+    /// it is installed next to Arke and no host found GStreamer missing; otherwise Quick Look shows the poster frame. Reads no file but the first time.
     fn open_video(&self, path: &Path, max: (u32, u32)) -> Option<crate::video_host::VideoSession> {
         crate::video_host::available().then(|| crate::video_host::open(path, 0, max))
     }
@@ -891,8 +880,7 @@ impl Shell for SystemShell {
         })
     }
 
-    /// Told from the actions read last, matched by the items' names; before they are read,
-    /// they are asked for and the row is kept.
+    /// Told from the actions read last, matched by the items' names; before they are read, they are asked for and the row is kept.
     fn has_shell_menu(&self, items: &[(PathBuf, bool)], background: bool) -> bool {
         let catalog = ACTIONS.lock().clone();
         let (Some(catalog), Some(db)) = (catalog, MimeDb::system_if_read()) else {
@@ -954,8 +942,7 @@ impl Shell for SystemShell {
     }
 
     /// In the desktop's file manager, over its bus interface; without one, or when that is Arke
-    /// ("Open folders in Arke", `takeover.rs`), the folder opened with the app that opens folders
-    /// (not Arke itself).
+    /// ("Open folders in Arke", `takeover.rs`), the folder opened with the app that opens folders (not Arke itself).
     fn reveal_in_explorer(&self, path: &Path, select: bool) -> Result<(), ShellError> {
         if super::takeover::file_manager_is_arke() {
             log::info!("the bus's file manager is Arke: the folder opens with another app");
@@ -990,8 +977,7 @@ impl Shell for SystemShell {
         open_with(&entry, &[folder.to_path_buf()])
     }
 
-    /// In the user's terminal, in `dir`: the path bar's `htop`, `bash`, `code .`. A GUI program
-    /// started this way gets a terminal around it that closes with it.
+    /// In the user's terminal, in `dir`: the path bar's `htop`, `bash`, `code .`. A GUI program started this way gets a terminal around it that closes with it.
     fn run_in(&self, command_line: &str, dir: &Path) -> Result<(), ShellError> {
         debug_assert!(
             !arke_core::fs::is_ui_thread(),
@@ -1040,8 +1026,7 @@ impl Shell for SystemShell {
         arke_platform::linux::bookmarks::pinned(&config, &arke_platform::paths::home())
     }
 
-    /// Read-only is the write permission; hidden, system and archive have no place in a Unix
-    /// file's mode, so they succeed without changing anything.
+    /// Read-only is the write permission; hidden, system and archive have no place in a Unix file's mode, so they succeed without changing anything.
     fn set_attributes(&self, paths: &[PathBuf], set: u32, clear: u32) -> Result<(), ShellError> {
         Ok(arke_platform::linux::file_details::set_attributes(
             paths, set, clear,
@@ -1138,8 +1123,7 @@ impl Shell for SystemShell {
         arke_platform::linux::system::decode_ansi(bytes)
     }
 
-    /// Start at login: an entry in the user's autostart folder that starts Arke in the
-    /// background.
+    /// Start at login: an entry in the user's autostart folder that starts Arke in the background.
     fn set_autostart(&self, on: bool) -> Result<(), ShellError> {
         debug_assert!(
             !arke_core::fs::is_ui_thread(),

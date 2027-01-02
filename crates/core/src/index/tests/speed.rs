@@ -100,8 +100,7 @@ fn folder_size_speed() {
 }
 
 /// Builds an index from `text`, one full path per line (a trailing `\` marks a folder; a path
-/// that has children is a folder anyway). Sizes are made up from the name length. Returns the
-/// index and its distinct names.
+/// that has children is a folder anyway). Sizes are made up from the name length. Returns the index and its distinct names.
 fn index_from_paths(text: &str) -> (Index, HashSet<&str>) {
     let lines: Vec<&str> = text
         .lines()
@@ -260,8 +259,7 @@ fn index_bench_from_paths() {
 /// list `index_bench_from_paths` takes, `ARKE_INDEX_BENCH_NAMES`): `cargo test --release -p
 /// arke-core -- --ignored --nocapture first_pass_crossover`. Per query of short terms: the
 /// share of names the char mask lets through, the median of 20 runs with the first pass and
-/// item by item, and which one `first_pass_pays` picks. [`BROAD_SHARE`] should sit where the
-/// faster one changes.
+/// item by item, and which one `first_pass_pays` picks. [`BROAD_SHARE`] should sit where the faster one changes.
 #[test]
 #[ignore = "benchmark; run manually"]
 #[expect(
@@ -319,8 +317,7 @@ fn first_pass_crossover() {
     }
 }
 
-/// Query speed over many items (`cargo test -p arke-core -- --ignored --nocapture
-/// index_speed`).
+/// Query speed over many items (`cargo test -p arke-core -- --ignored --nocapture index_speed`).
 #[test]
 #[ignore = "benchmark; run manually"]
 #[expect(
@@ -529,8 +526,7 @@ fn merge_speed() {
 }
 
 /// Fast typing: four queries 2 ms apart, each on its own thread like the app's. Latency of
-/// the last one, with the earlier ones left running or cancelled (`cargo test --release -p
-/// arke-core -- --ignored --nocapture typing_burst_speed`).
+/// the last one, with the earlier ones left running or cancelled (`cargo test --release -p arke-core -- --ignored --nocapture typing_burst_speed`).
 #[test]
 #[ignore = "benchmark; run manually"]
 #[expect(
@@ -693,8 +689,7 @@ fn rank_speed() {
     }
 }
 
-/// Real disk (lists directories only, opens no files): `cargo test --release -p arke-core --
-/// --ignored --nocapture real_drive_index`
+/// Real disk (lists directories only, opens no files): `cargo test --release -p arke-core -- --ignored --nocapture real_drive_index`
 #[test]
 #[ignore = "benchmark; run manually (walks the whole local drive)"]
 #[expect(

@@ -3,8 +3,7 @@
 //! A redirect within the same server (scheme, host and port) is followed with the request as it
 //! was, sign-in included. One to another server is followed only to a server the user allowed
 //! for the location (#381, #1404), and without the sign-in: the password is for the location's
-//! server alone. Any other is the transport's to stop at, and the user is asked
-//! ([`crate::RemoteError::Elsewhere`]). From https to http is never followed.
+//! server alone. Any other is the transport's to stop at, and the user is asked ([`crate::RemoteError::Elsewhere`]). From https to http is never followed.
 
 use std::borrow::Cow;
 
@@ -13,19 +12,16 @@ use std::borrow::Cow;
 pub struct Url<'a> {
     /// `https` rather than `http`.
     pub secure: bool,
-    /// Host name or address. An IPv6 address has no brackets, which is how WinHTTP wants it
-    /// (it puts them into the `Host` header itself).
+    /// Host name or address. An IPv6 address has no brackets, which is how WinHTTP wants it (it puts them into the `Host` header itself).
     pub host: &'a str,
     /// Port, the scheme's default when the URL has none.
     pub port: u16,
-    /// Path and query, `/` when empty. Owned only when the URL has a query but no path
-    /// (`https://h?q` asks for `/?q`).
+    /// Path and query, `/` when empty. Owned only when the URL has a query but no path (`https://h?q` asks for `/?q`).
     pub path: Cow<'a, str>,
 }
 
 /// `http(s)://[user@]host[:port][/path][?query][#fragment]` taken apart; `None` for any other
-/// scheme or a bad port. The user part and the fragment are left out: neither is sent (WinHTTP
-/// takes credentials apart, and a fragment stays with the client).
+/// scheme or a bad port. The user part and the fragment are left out: neither is sent (WinHTTP takes credentials apart, and a fragment stays with the client).
 #[must_use]
 pub fn split_url(url: &str) -> Option<Url<'_>> {
     let (secure, rest) = if let Some(r) = url.strip_prefix("https://") {
@@ -34,8 +30,7 @@ pub fn split_url(url: &str) -> Option<Url<'_>> {
         (false, url.strip_prefix("http://")?)
     };
     let rest = rest.split_once('#').map_or(rest, |(before, _)| before);
-    // The authority ends where the path or, with no path, the query starts: a `/` or `?` there is
-    // never part of the host.
+    // The authority ends where the path or, with no path, the query starts: a `/` or `?` there is never part of the host.
     let (authority, tail) = rest.split_at(rest.find(['/', '?']).unwrap_or(rest.len()));
     let path = match tail.as_bytes().first() {
         None => Cow::Borrowed("/"),
@@ -66,8 +61,7 @@ pub fn split_url(url: &str) -> Option<Url<'_>> {
 }
 
 /// Where a redirect from `from` to `location` (a URL, or a path on the same server) goes, and
-/// whether the request's sign-in goes along: only to the same scheme, host and port. `None` when
-/// it isn't followed: from https to http, or to anything else.
+/// whether the request's sign-in goes along: only to the same scheme, host and port. `None` when it isn't followed: from https to http, or to anything else.
 #[must_use]
 pub fn redirect_target(from: &str, location: &str) -> Option<(String, bool)> {
     let origin = split_url(from)?;
@@ -97,8 +91,7 @@ pub fn redirect_target(from: &str, location: &str) -> Option<(String, bool)> {
     Some((target, same))
 }
 
-/// The server of an http(s) URL as the user's allowances name it: `https://host:port`, the host
-/// in lowercase and the port always written, no user and no path.
+/// The server of an http(s) URL as the user's allowances name it: `https://host:port`, the host in lowercase and the port always written, no user and no path.
 #[must_use]
 pub fn server_of(url: &str) -> Option<String> {
     let url = split_url(url)?;
@@ -111,8 +104,7 @@ pub fn server_of(url: &str) -> Option<String> {
     })
 }
 
-/// The server's name as a person reads it: the host, with the port when it isn't the scheme's
-/// default (`cdn.example.net`, `files.example.net:8443`).
+/// The server's name as a person reads it: the host, with the port when it isn't the scheme's default (`cdn.example.net`, `files.example.net:8443`).
 #[must_use]
 pub fn shown_server(server: &str) -> String {
     match split_url(server) {
@@ -138,8 +130,7 @@ pub enum Hop {
         /// With the location's sign-in: on the same server only.
         sign_in: bool,
     },
-    /// A redirect to another server the user hasn't allowed for the location
-    /// ([`server_of`] form): stop and ask.
+    /// A redirect to another server the user hasn't allowed for the location ([`server_of`] form): stop and ask.
     Ask(String),
     /// Not a redirect to follow: the response stands.
     Stop,

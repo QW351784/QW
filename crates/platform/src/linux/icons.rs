@@ -3,8 +3,7 @@
 //! `kdeglobals`), then the themes it inherits from, then `hicolor`, then the loose icons of
 //! `/usr/share/pixmaps`. Of an icon's sizes, the one made for the size asked wins, else one drawn
 //! to any size (SVG), else the nearest larger one (to be shrunk), else the nearest smaller one.
-//! Each theme's folders are listed once, on first use. PNG and SVG files; SVG drawn with resvg,
-//! the copy GPUI draws its own SVGs with.
+//! Each theme's folders are listed once, on first use. PNG and SVG files; SVG drawn with resvg, the copy GPUI draws its own SVGs with.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
@@ -58,8 +57,7 @@ enum Kind {
     Threshold,
 }
 
-/// One folder of a theme as its `index.theme` describes it, sizes in physical pixels (`Size`
-/// times `Scale`, so a `16x16@2` folder holds 32 px icons).
+/// One folder of a theme as its `index.theme` describes it, sizes in physical pixels (`Size` times `Scale`, so a `16x16@2` folder holds 32 px icons).
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Dir {
     /// Under the theme's folder: `16x16/mimetypes`.
@@ -72,8 +70,7 @@ struct Dir {
 }
 
 /// How well a folder's icons fit `px` physical pixels, best lowest: made for exactly that size,
-/// drawn to it (scalable), near enough (threshold), then larger ones by how much larger (shrunk,
-/// they stay sharp), then smaller ones by how much smaller.
+/// drawn to it (scalable), near enough (threshold), then larger ones by how much larger (shrunk, they stay sharp), then smaller ones by how much smaller.
 fn fit_rank(dir: &Dir, px: u32) -> (u8, u32) {
     match dir.kind {
         Kind::Fixed | Kind::Threshold if dir.size == px => (0, 0),
@@ -182,8 +179,7 @@ fn dir_of(path: String, group: &HashMap<&str, &str>) -> Option<Dir> {
     })
 }
 
-/// Where one icon file is: its folder (in [`Theme::dirs`]), the base folder it is under (in
-/// [`Icons::bases`]), its format.
+/// Where one icon file is: its folder (in [`Theme::dirs`]), the base folder it is under (in [`Icons::bases`]), its format.
 type Place = (usize, usize, Format);
 
 /// One theme: its folders, and where in them each icon is.
@@ -234,8 +230,7 @@ impl Theme {
         Some((theme, index.inherits))
     }
 
-    /// The file of icon `name` that fits `px` best; of equals, the one in the folder listed
-    /// first, then in the more important base folder.
+    /// The file of icon `name` that fits `px` best; of equals, the one in the folder listed first, then in the more important base folder.
     fn find(&self, name: &str, px: u32) -> Option<Place> {
         self.files
             .get(name)?
@@ -259,8 +254,7 @@ pub struct Icons {
 
 impl Icons {
     /// The desktop's icons: its theme and those it inherits from, read on first use (the theme
-    /// chosen later shows at the next start). Asks the session bus and lists the themes' folders:
-    /// not on the UI thread.
+    /// chosen later shows at the next start). Asks the session bus and lists the themes' folders: not on the UI thread.
     pub fn system() -> &'static Self {
         static SYSTEM: OnceLock<Icons> = OnceLock::new();
         SYSTEM.get_or_init(|| {
@@ -364,8 +358,7 @@ pub fn base_dirs() -> Vec<PathBuf> {
 }
 
 /// The icon theme to use, of those installed under `bases`: the desktop's (KDE's first in a
-/// KDE session, else GNOME's, then GTK's own setting), else Adwaita or Breeze, else `hicolor`.
-/// May ask the session bus: not on the UI thread.
+/// KDE session, else GNOME's, then GTK's own setting), else Adwaita or Breeze, else `hicolor`. May ask the session bus: not on the UI thread.
 fn chosen_theme(bases: &[PathBuf]) -> String {
     let installed = |name: &str| {
         valid_name(name)
@@ -427,8 +420,7 @@ fn kde_icon_theme(config_dirs: &[PathBuf]) -> Option<String> {
     })
 }
 
-/// The icon theme GTK's own settings file names (`gtk-icon-theme-name`), which desktops
-/// without the portal setting (Xfce, MATE) may write.
+/// The icon theme GTK's own settings file names (`gtk-icon-theme-name`), which desktops without the portal setting (Xfce, MATE) may write.
 fn gtk_icon_theme(config_dirs: &[PathBuf]) -> Option<String> {
     config_dirs.iter().find_map(|dir| {
         ["gtk-4.0", "gtk-3.0"].iter().find_map(|gtk| {
@@ -439,8 +431,7 @@ fn gtk_icon_theme(config_dirs: &[PathBuf]) -> Option<String> {
 }
 
 /// The picture in the icon file at `path`: an SVG drawn to fit a `px` square (0: [`LARGEST`]);
-/// a PNG, or any other picture the `image` crate reads (an ICO's largest frame), at its own
-/// size. `None` when it can't be read.
+/// a PNG, or any other picture the `image` crate reads (an ICO's largest frame), at its own size. `None` when it can't be read.
 pub fn render(path: &Path, px: u32) -> Option<Thumbnail> {
     if std::fs::metadata(path).ok()?.len() > MAX_FILE {
         return None;
@@ -519,8 +510,7 @@ pub fn folder_icon_names(path: &Path, home: &Path, config: &Path) -> Vec<&'stati
     names
 }
 
-/// The `Icon=` of a desktop entry file's `[Desktop Entry]` group: a theme icon's name or a
-/// file's absolute path.
+/// The `Icon=` of a desktop entry file's `[Desktop Entry]` group: a theme icon's name or a file's absolute path.
 pub fn desktop_file_icon(text: &str) -> Option<String> {
     let groups = groups(text);
     let icon = super::apps::unescape(groups.get("Desktop Entry")?.get("Icon")?);
@@ -564,8 +554,7 @@ mod tests {
         [48x48/apps]\nSize=48\nType=Threshold\n";
 
     /// A fake tree: theme Child (inheriting Parent) in a user base folder, Parent and hicolor in
-    /// a system one, and a loose icon in a pixmaps folder. Icon files are empty: lookups only
-    /// list them.
+    /// a system one, and a loose icon in a pixmaps folder. Icon files are empty: lookups only list them.
     fn tree(root: &Path) -> Vec<PathBuf> {
         let user = root.join("user");
         let system = root.join("system");

@@ -116,8 +116,7 @@ fn a_tar_gives_back_its_dates() {
     assert_dates(&extracted(&sb, &path, 1), "tar");
 }
 
-/// The formats Windows' own tar.exe writes: a zip with the exact UTC times beside the local ones,
-/// a 7z, and an xz tar through each of the two system readers.
+/// The formats Windows' own tar.exe writes: a zip with the exact UTC times beside the local ones, a 7z, and an xz tar through each of the two system readers.
 #[cfg(windows)]
 #[test]
 fn archives_of_windows_tar_give_back_their_dates() {
@@ -167,8 +166,7 @@ fn archives_of_windows_tar_give_back_their_dates() {
     }
 }
 
-/// What the dates cost: many small files in many folders, with and without them (a zip of local
-/// times only, whose dates can't be told without a clock).
+/// What the dates cost: many small files in many folders, with and without them (a zip of local times only, whose dates can't be told without a clock).
 #[test]
 #[ignore = "benchmark; run manually"]
 #[expect(clippy::print_stderr, reason = "the result")]

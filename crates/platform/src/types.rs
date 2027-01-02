@@ -1,7 +1,6 @@
 //! The plain data the platform layer and the rest of Arke hand each other: file operations and
 //! their progress, undo records, Recycle Bin items, the system's context menu, failures and
-//! system errors. No behavior of its own beyond small helpers; the user-facing text for these
-//! (failure reports, error messages) is the app's (`shell.rs`).
+//! system errors. No behavior of its own beyond small helpers; the user-facing text for these (failure reports, error messages) is the app's (`shell.rs`).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -28,8 +27,7 @@ impl WindowRef {
     }
 }
 
-/// What a window's taskbar button shows of the work under way (#895): on Windows, the green bar
-/// under its icon.
+/// What a window's taskbar button shows of the work under way (#895): on Windows, the green bar under its icon.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TaskbarProgress {
     /// Nothing under way: the button is plain.
@@ -101,8 +99,7 @@ impl From<windows::core::Error> for OsError {
     }
 }
 
-/// The access key of a menu label (`&O` in Windows' text): the letter that picks the item while
-/// the menu is open.
+/// The access key of a menu label (`&O` in Windows' text): the letter that picks the item while the menu is open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Access {
     /// The key as written; compared without regard to case.
@@ -196,12 +193,10 @@ pub struct ShellMenu {
     /// The items, in order.
     pub entries: Vec<ShellMenuEntry>,
     /// Not everything was read: a submenu still filling when the wait ran out, one left to fill
-    /// when it opens, or the item limit. A command missing from it may still be there, so it
-    /// doesn't count as gone (#278).
+    /// when it opens, or the item limit. A command missing from it may still be there, so it doesn't count as gone (#278).
     #[serde(default)]
     pub partial: bool,
-    /// Submenus left still filling (their `lazy` number, label): not waited for while the menu
-    /// was read, filled right after it (#278).
+    /// Submenus left still filling (their `lazy` number, label): not waited for while the menu was read, filled right after it (#278).
     #[serde(default)]
     pub filling: Vec<(u32, String)>,
 }
@@ -245,8 +240,7 @@ pub enum ShellMenuEntry {
         icon: Option<arke_core::thumbs::Thumbnail>,
         /// Its items.
         children: Vec<Self>,
-        /// Set when it was still empty: its extension may fill it only when it is opened, and
-        /// the app's `Shell::fill_shell_submenu` reads it by this number then.
+        /// Set when it was still empty: its extension may fill it only when it is opened, and the app's `Shell::fill_shell_submenu` reads it by this number then.
         #[serde(default)]
         lazy: Option<u32>,
     },
@@ -309,8 +303,7 @@ mod icon_wire {
     }
 }
 
-/// File operations. On Windows these all go through `IFileOperation`, the same copy engine,
-/// progress and conflict dialogs as Explorer.
+/// File operations. On Windows these all go through `IFileOperation`, the same copy engine, progress and conflict dialogs as Explorer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FileOp {
     /// Copies `sources` into `dest`.
@@ -327,8 +320,7 @@ pub enum FileOp {
         /// The folder they are moved into.
         dest: PathBuf,
     },
-    /// `recycle` moves to the Recycle Bin; false deletes permanently. Permanent deletes do not prompt
-    /// again, so the caller must confirm first (Arke's own dialog).
+    /// `recycle` moves to the Recycle Bin; false deletes permanently. Permanent deletes do not prompt again, so the caller must confirm first (Arke's own dialog).
     Delete {
         /// The items deleted.
         paths: Vec<PathBuf>,
@@ -413,8 +405,7 @@ impl FileOp {
 /// so auto-renamed copies and Recycle Bin locations are what actually happened, not guesses.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Undo {
-    /// Put back: current location (file path, or the Recycle Bin item's parsing name), original folder and name.
-    /// Used for move, rename and recycle.
+    /// Put back: current location (file path, or the Recycle Bin item's parsing name), original folder and name. Used for move, rename and recycle.
     PutBack(Vec<PutBack>),
     /// Items the operation created (copies, new folders and files): recycled, so still recoverable.
     Remove(Vec<PathBuf>),
@@ -482,8 +473,7 @@ pub enum Landing {
     Free,
     /// Under this other name, which nothing in its folder had ("Keep both").
     Renamed(String),
-    /// On the file of the same name, which it replaces: the user chose "Replace" for that file,
-    /// as the list showed it ([`SettledOp::replaced`]).
+    /// On the file of the same name, which it replaces: the user chose "Replace" for that file, as the list showed it ([`SettledOp::replaced`]).
     Replaces,
     /// A copy into the item's own folder, kept beside it under the name the system gives a copy
     /// there ("a - Copy.txt", in the system's language), as File Explorer does.
@@ -522,8 +512,7 @@ impl Placed {
     }
 }
 
-/// A file the user chose to replace, as the list showed it: replacing it is allowed only while it
-/// is still that file.
+/// A file the user chose to replace, as the list showed it: replacing it is allowed only while it is still that file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Seen {
     /// Where it is.
@@ -555,8 +544,7 @@ impl Found {
 }
 
 /// How far apart two readings of a file's modified time may be and still be the same file: a
-/// folder listing and the file itself are read differently, and some file systems keep times in
-/// 2-second steps.
+/// folder listing and the file itself are read differently, and some file systems keep times in 2-second steps.
 const SEEN_SLACK: std::time::Duration = std::time::Duration::from_secs(2);
 
 impl Seen {
@@ -586,13 +574,11 @@ pub struct SettledOp {
     /// The files the user chose to replace.
     pub replaced: Vec<Seen>,
     /// For a move: folders whose items were moved one by one into a folder of the same name.
-    /// Each is removed afterwards if nothing is left in it (an item skipped stays, and so does
-    /// its folder), deepest first.
+    /// Each is removed afterwards if nothing is left in it (an item skipped stays, and so does its folder), deepest first.
     pub emptied: Vec<PathBuf>,
     /// Copy or move the items without the properties the destination can't keep (alternate data
     /// streams, extended attributes), as File Explorer does once the user agrees. Set only to run
-    /// again the items that failed for that reason ([`FailReason::PropertiesLost`]), after the
-    /// user said so.
+    /// again the items that failed for that reason ([`FailReason::PropertiesLost`]), after the user said so.
     pub drop_properties: bool,
 }
 
@@ -610,8 +596,7 @@ impl SettledOp {
 
     /// A copy or move nobody settled: every item goes under its own name into the destination,
     /// and one whose name is taken there is refused, never replaced or asked about. A copy into
-    /// the item's own folder is a duplicate; a move into it has nothing to do. Any other operation
-    /// is [`SettledOp::plain`].
+    /// the item's own folder is a duplicate; a move into it has nothing to do. Any other operation is [`SettledOp::plain`].
     pub fn unchecked(op: FileOp) -> Self {
         let (FileOp::Copy { sources, dest } | FileOp::Move { sources, dest }) = &op else {
             return Self::plain(op);
@@ -680,8 +665,7 @@ impl SettledOp {
     /// Whether the engine may write `target` for `source`, knowing that it replaces whatever is
     /// there without asking: when nothing is there (`found` is `None`), when it is the item
     /// itself (a rename that only changes the case, a copy beside itself), or when it is a file
-    /// the user chose to replace and still the one they saw. Anything else would be written over
-    /// without a decision, so the item is refused instead.
+    /// the user chose to replace and still the one they saw. Anything else would be written over without a decision, so the item is refused instead.
     pub fn may_write(
         replaced: &[Seen],
         source: Option<&Path>,
@@ -709,8 +693,7 @@ pub struct ClipboardFiles {
     pub cut: bool,
 }
 
-/// What the clipboard holds when it has no files: a picture or text, which Arke pastes as a new
-/// file (#675).
+/// What the clipboard holds when it has no files: a picture or text, which Arke pastes as a new file (#675).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ClipboardData {
     /// A PNG file's bytes (the `PNG` format, which keeps a picture's transparency).
@@ -738,14 +721,12 @@ pub struct RecycledItem {
     pub is_dir: bool,
 }
 
-/// What a delete asks before anything of it moves: some of its items don't fit the Recycle Bin, and
-/// could only be deleted for good (#1132).
+/// What a delete asks before anything of it moves: some of its items don't fit the Recycle Bin, and could only be deleted for good (#1132).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BinQuestion {
     /// How many items the delete has in all.
     pub total: usize,
-    /// The ones that don't fit, in the delete's order: each alone bigger than its drive's bin may
-    /// hold, or past it together with the items before it.
+    /// The ones that don't fit, in the delete's order: each alone bigger than its drive's bin may hold, or past it together with the items before it.
     pub over: Vec<PathBuf>,
 }
 
@@ -759,8 +740,7 @@ impl BinQuestion {
 /// The answer to a [`BinQuestion`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BinAnswer {
-    /// Recycle what fits and delete the rest for good. The recycle itself never does the latter:
-    /// whoever asked does it, once what fits is in the bin.
+    /// Recycle what fits and delete the rest for good. The recycle itself never does the latter: whoever asked does it, once what fits is in the bin.
     All,
     /// Recycle what fits and leave the rest where it is.
     Fitting,
@@ -772,8 +752,7 @@ pub enum BinAnswer {
 pub type AskBin = Arc<dyn Fn(BinQuestion) -> BinAnswer + Send + Sync>;
 
 /// The shell's own IDs of Recycle Bin items, read in the background when a drag of them starts
-/// so the drag can leave the window (see `drag_out_recycled`): plain bytes, so they can cross
-/// threads. Empty (the default) when nothing could be read.
+/// so the drag can leave the window (see `drag_out_recycled`): plain bytes, so they can cross threads. Empty (the default) when nothing could be read.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RecycleIds {
     /// The Recycle Bin folder's ID list.
@@ -782,8 +761,7 @@ pub struct RecycleIds {
     pub children: Vec<Vec<u8>>,
 }
 
-/// File operation progress. Arke draws its own progress instead of the Windows progress window.
-/// Written by the background thread, read by the UI thread.
+/// File operation progress. Arke draws its own progress instead of the Windows progress window. Written by the background thread, read by the UI thread.
 #[derive(Default)]
 pub struct OpProgress {
     /// Cancel requested; stops before the next item starts.
@@ -794,8 +772,7 @@ pub struct OpProgress {
     pub work_done: std::sync::atomic::AtomicU64,
     /// Work to do in all, in the same unit as `work_done`; 0 while still counting.
     pub work_total: std::sync::atomic::AtomicU64,
-    /// `work_done` and `work_total` count bytes (or work weighted by bytes), not items: until
-    /// some is done, the total is no count of items to show.
+    /// `work_done` and `work_total` count bytes (or work weighted by bytes), not items: until some is done, the total is no count of items to show.
     pub work_in_bytes: std::sync::atomic::AtomicBool,
     /// Bytes of files finished copying or moving across volumes, for speed. Same-volume moves are renames and do not count.
     pub bytes: std::sync::atomic::AtomicU64,
@@ -804,8 +781,7 @@ pub struct OpProgress {
     pub bytes_total: std::sync::atomic::AtomicU64,
     /// Waiting in the operation queue for another job on the same drive (or a paused queue).
     pub queued: std::sync::atomic::AtomicBool,
-    /// While `queued`: this job's place in the line (1 is next) and how many jobs wait in all;
-    /// both 0 until the queue has counted.
+    /// While `queued`: this job's place in the line (1 is next) and how many jobs wait in all; both 0 until the queue has counted.
     pub queue_place: std::sync::atomic::AtomicU32,
     /// How many jobs wait in the operation queue in all, this one included (see `queue_place`).
     pub queue_total: std::sync::atomic::AtomicU32,
@@ -815,17 +791,14 @@ pub struct OpProgress {
     pub checking: std::sync::atomic::AtomicBool,
     /// Waiting for the user to say what to do about the names taken in the destination.
     pub asking: std::sync::atomic::AtomicBool,
-    /// Run as administrator (#586): the system's permission prompt was approved, and the
-    /// operation runs.
+    /// Run as administrator (#586): the system's permission prompt was approved, and the operation runs.
     pub approved: std::sync::atomic::AtomicBool,
     /// Run as administrator: the user said no at the system's permission prompt, so nothing ran.
     pub refused: std::sync::atomic::AtomicBool,
     /// The work starts over from here (a paste copying what a virtual machine's tools brought
-    /// over, #678): the time it took so far counts for neither the speed nor the time left. Taken
-    /// back by whoever shows the progress.
+    /// over, #678): the time it took so far counts for neither the speed nor the time left. Taken back by whoever shows the progress.
     pub restart: std::sync::atomic::AtomicBool,
-    /// Items on their way to the Recycle Bin were deleted for good instead: Windows asked, as
-    /// they didn't fit, and the user agreed (#1132).
+    /// Items on their way to the Recycle Bin were deleted for good instead: Windows asked, as they didn't fit, and the user agreed (#1132).
     pub deleted_for_good: std::sync::atomic::AtomicBool,
     /// Asks about items that don't fit the Recycle Bin before any item moves (#1132). Without it,
     /// what fits is recycled and the rest reported ([`FailReason::TooBigForBin`]).
@@ -863,8 +836,7 @@ impl OpProgress {
 /// Pause and resume of a running operation (from its card in the operation center or its toast).
 /// The operation's threads wait in [`Self::wait`] where they look at its cancel, so a paused one
 /// starts no new item and, inside a big file, no new chunk; what it has open stays open. No thread
-/// polls: they sleep until [`Self::set`] resumes them or the operation is cancelled
-/// ([`OpProgress::request_cancel`]).
+/// polls: they sleep until [`Self::set`] resumes them or the operation is cancelled ([`OpProgress::request_cancel`]).
 #[derive(Default)]
 pub struct Pause {
     /// Paused, read without the lock on every look ([`Self::wait`] while running).
@@ -981,8 +953,7 @@ pub struct DragImageRequest {
 pub struct FileDetails {
     /// Last access time.
     pub accessed: Option<SystemTime>,
-    /// Space the file takes on disk (compressed or sparse files take less than their size, cloud
-    /// files that are not on this device none). `None` when unknown.
+    /// Space the file takes on disk (compressed or sparse files take less than their size, cloud files that are not on this device none). `None` when unknown.
     pub size_on_disk: Option<u64>,
 }
 
@@ -997,12 +968,10 @@ pub struct VolumeInfo {
     pub cluster: u64,
 }
 
-/// What a problem report says about the security software (Settings > About > Report a problem).
-/// Read when the report is prepared, never kept.
+/// What a problem report says about the security software (Settings > About > Report a problem). Read when the report is prepared, never kept.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SecurityReport {
-    /// The antivirus products the system's security center knows. `None` when it couldn't be
-    /// asked (a server edition has none, or its service is stopped).
+    /// The antivirus products the system's security center knows. `None` when it couldn't be asked (a server edition has none, or its service is stopped).
     pub antivirus: Option<Vec<SecurityProduct>>,
     /// File system filter drivers in the antivirus range, by service name.
     pub filters: Vec<FilterDriver>,
@@ -1048,8 +1017,7 @@ pub struct DriveReport {
     pub letter: char,
     /// What kind of drive it is.
     pub kind: DriveKind,
-    /// "NTFS", "ReFS", "exFAT"...; `None` when it wasn't read (locked, no medium, a network or
-    /// optical drive).
+    /// "NTFS", "ReFS", "exFAT"...; `None` when it wasn't read (locked, no medium, a network or optical drive).
     pub file_system: Option<String>,
     /// Volume label; empty when it has none or it wasn't read.
     pub label: String,
@@ -1107,8 +1075,7 @@ pub struct LoadedModule {
 /// One monitor as a problem report describes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MonitorReport {
-    /// Its resolution in pixels, as the display is set to (not as a program that doesn't know
-    /// about scaling is told).
+    /// Its resolution in pixels, as the display is set to (not as a program that doesn't know about scaling is told).
     pub size: (u32, u32),
     /// Its scale in whole percent (200 for 192 dpi).
     pub scale: u32,
@@ -1138,8 +1105,7 @@ pub struct DisplayReport {
     pub window: Option<WindowDisplay>,
 }
 
-/// An app Windows offers for a file's type under "Open with" (#821), as the menu host reads it
-/// (`windows::open_with::recommended_apps`) and sends it to Arke.
+/// An app Windows offers for a file's type under "Open with" (#821), as the menu host reads it (`windows::open_with::recommended_apps`) and sends it to Arke.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AssocApp {
     /// What Windows names it by (its program's path, or a packaged app's id).
@@ -1151,12 +1117,10 @@ pub struct AssocApp {
     pub icon: Option<(String, i32)>,
 }
 
-/// An app Windows offers for a file's type under "Open with" (#821), as File Explorer's submenu
-/// lists it, with its icon read.
+/// An app Windows offers for a file's type under "Open with" (#821), as File Explorer's submenu lists it, with its icon read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeApp {
-    /// What Windows names it by (its program's path, or a packaged app's id): the file is opened
-    /// with the app of this name.
+    /// What Windows names it by (its program's path, or a packaged app's id): the file is opened with the app of this name.
     pub id: String,
     /// Its name as Windows shows it ("Notepad").
     pub name: String,
@@ -1170,11 +1134,9 @@ pub struct FolderVisit {
     pub window: Option<WindowRef>,
     /// The folder.
     pub dir: PathBuf,
-    /// Something hints that the folder's items changed (a sync client may have added
-    /// placeholders without a watcher event): list it again.
+    /// Something hints that the folder's items changed (a sync client may have added placeholders without a watcher event): list it again.
     pub changed: Box<dyn Fn() + Send>,
-    /// A "Show in folder" caller that found the announcement selected these items of the folder
-    /// (all of them so far, in order).
+    /// A "Show in folder" caller that found the announcement selected these items of the folder (all of them so far, in order).
     pub select: Box<dyn Fn(Vec<Arc<str>>) + Send>,
 }
 
@@ -1214,8 +1176,7 @@ pub struct CloudScan {
     pub sync_root: bool,
     /// Items the sync client reports as not in sync.
     pub syncing: Vec<Arc<str>>,
-    /// Plain files the sync client hasn't taken over (filled in by the explorer from the
-    /// attributes it already has).
+    /// Plain files the sync client hasn't taken over (filled in by the explorer from the attributes it already has).
     pub not_synced: Vec<Arc<str>>,
 }
 
@@ -1237,8 +1198,7 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
-    /// A paused operation's thread sleeps where it looks at the pause until it is resumed, and a
-    /// cancel wakes it too; not paused, it goes straight on.
+    /// A paused operation's thread sleeps where it looks at the pause until it is resumed, and a cancel wakes it too; not paused, it goes straight on.
     #[test]
     fn a_paused_operation_waits_until_resumed_or_cancelled() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -1286,8 +1246,7 @@ mod tests {
     }
 
     /// Only a copy or move where nothing replaces anything lets the engine rename what turns out
-    /// to be taken; a rename keeps the name the user typed. (Forward slashes: the paths read the
-    /// same on every system.)
+    /// to be taken; a rename keeps the name the user typed. (Forward slashes: the paths read the same on every system.)
     #[test]
     fn the_engine_renames_on_collision_only_when_nothing_is_replaced() {
         let free = SettledOp {
@@ -1323,8 +1282,7 @@ mod tests {
         );
     }
 
-    /// A copy or move nobody settled goes under its own names, a copy into its own folder is a
-    /// duplicate, and a move into its own folder has nothing to do.
+    /// A copy or move nobody settled goes under its own names, a copy into its own folder is a duplicate, and a move into its own folder has nothing to do.
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows folder names ignore case")]
     fn an_unchecked_operation_lands_every_item_under_its_own_name() {

@@ -21,8 +21,7 @@ unsafe impl Sync for OwnedHandle {}
 impl Drop for OwnedHandle {
     fn drop(&mut self) {
         if !self.0.is_invalid() {
-            // Ignored: nothing to do if closing fails.
-            // SAFETY: self.0 is a valid handle owned by this struct and not yet closed.
+            // Ignored: nothing to do if closing fails. SAFETY: self.0 is a valid handle owned by this struct and not yet closed.
             let _ = unsafe { CloseHandle(self.0) };
         }
     }
@@ -44,8 +43,7 @@ pub fn is_plain_sid(s: &str) -> bool {
 /// The token's user SID as a string.
 pub fn token_user_sid(token: HANDLE) -> Option<String> {
     let mut len = 0u32;
-    // Ignored: without a buffer this call fails by design; it only reports the size needed, and
-    // `len` is checked below.
+    // Ignored: without a buffer this call fails by design; it only reports the size needed, and `len` is checked below.
     // SAFETY: the first call only asks for the required size.
     let _ = unsafe { GetTokenInformation(token, TokenUser, None, 0, &raw mut len) };
     if len == 0 || len > 64 * 1024 {
@@ -69,8 +67,7 @@ pub fn token_user_sid(token: HANDLE) -> Option<String> {
     let mut text = PWSTR::null();
     // SAFETY: user.User.Sid is a valid SID; text is a valid out pointer.
     unsafe { ConvertSidToStringSidW(user.User.Sid, &raw mut text) }.ok()?;
-    // SAFETY: ConvertSidToStringSidW allocated the string for this function; LocalFree'd on drop,
-    // after it is copied below.
+    // SAFETY: ConvertSidToStringSidW allocated the string for this function; LocalFree'd on drop, after it is copied below.
     let text_memory = unsafe { Owned::new(HLOCAL(text.0.cast())) };
     // SAFETY: text is a system-allocated NUL-terminated string.
     let sid = unsafe { text.to_string() }.ok();
@@ -97,8 +94,7 @@ impl SecurityDescriptor {
     pub fn from_sddl(sddl: &str) -> windows::core::Result<Self> {
         let wide = arke_core::wide(sddl);
         let mut sd = PSECURITY_DESCRIPTOR::default();
-        // SAFETY: wide is NUL-terminated and valid for the call; sd is system-allocated and
-        // LocalFree'd on drop.
+        // SAFETY: wide is NUL-terminated and valid for the call; sd is system-allocated and LocalFree'd on drop.
         unsafe {
             ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 PCWSTR(wide.as_ptr()),
@@ -113,8 +109,7 @@ impl SecurityDescriptor {
 
 impl Drop for SecurityDescriptor {
     fn drop(&mut self) {
-        // Ignored: nothing to do if freeing fails.
-        // SAFETY: self.0 was allocated by ConvertStringSecurityDescriptorToSecurityDescriptorW.
+        // Ignored: nothing to do if freeing fails. SAFETY: self.0 was allocated by ConvertStringSecurityDescriptorToSecurityDescriptorW.
         let _ = unsafe { LocalFree(Some(HLOCAL(self.0.0))) };
     }
 }

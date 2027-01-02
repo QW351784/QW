@@ -150,8 +150,7 @@ fn restores_home_from_the_last_session(cx: &mut TestAppContext) {
         "it opens on Home"
     );
     assert_eq!(ws.update(cx, |ws, cx| ws.session_snapshot(cx)), session);
-    // Back (the mouse button, over the sidebar) shows the folder under it, which the session no
-    // longer marks as Home.
+    // Back (the mouse button, over the sidebar) shows the folder under it, which the session no longer marks as Home.
     cx.simulate_event(gpui::MouseUpEvent {
         button: gpui::MouseButton::Navigate(gpui::NavigationDirection::Back),
         position: gpui::point(gpui::px(8.), gpui::px(300.)),
@@ -163,8 +162,7 @@ fn restores_home_from_the_last_session(cx: &mut TestAppContext) {
     assert!(!ws.update(cx, |ws, cx| ws.session_snapshot(cx)).tabs[0].home);
 }
 
-/// Only the window created with the process start time is a cold start, and only once. Any other
-/// (a window opened later) would log hours as a cold start.
+/// Only the window created with the process start time is a cold start, and only once. Any other (a window opened later) would log hours as a cold start.
 #[gpui::test]
 fn only_the_process_start_window_is_a_cold_start(cx: &mut TestAppContext) {
     use crate::explorer::claim_cold_start;
@@ -234,8 +232,7 @@ fn a_folder_under_home_is_not_a_cold_start(cx: &mut TestAppContext) {
 }
 
 /// #343: the folder the first frame waited for never finished, and another one was opened later:
-/// that listing isn't the start's, so it isn't logged as the cold start's first full listing
-/// (the log said 703657 ms).
+/// that listing isn't the start's, so it isn't logged as the cold start's first full listing (the log said 703657 ms).
 #[gpui::test]
 fn a_later_folder_is_not_the_cold_starts_listing(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -267,8 +264,7 @@ fn a_later_folder_is_not_the_cold_starts_listing(cx: &mut TestAppContext) {
     assert_eq!(clock, StartClock::Untimed, "but not as the cold start's");
 }
 
-/// A window the resident Arke opens on request, hours after it started: not a cold start, and
-/// its first frame is timed from when the request arrived.
+/// A window the resident Arke opens on request, hours after it started: not a cold start, and its first frame is timed from when the request arrived.
 #[gpui::test]
 fn a_window_opened_on_request_is_timed_from_the_request(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

@@ -1,18 +1,14 @@
-//! "New" in a folder's menu (#735): Folder, Shortcut, then the file types programs register for
-//! it, as in File Explorer.
+//! "New" in a folder's menu (#735): Folder, Shortcut, then the file types programs register for it, as in File Explorer.
 //!
 //! Like Files, Arke reads those registrations itself (`ShellNew` and packaged apps' manifests,
-//! `arke_platform::shell_new`) and lists them in its own "New"; Windows' "New" under "More options"
-//! goes
+//! `arke_platform::shell_new`) and lists them in its own "New"; Windows' "New" under "More options" goes
 //! (`windows_menu::without_duplicates`). Arke still makes the file and starts renaming it, as
 //! "New text document" always did; a type's template, bytes or command are given to it once it is
-//! there (`Shell::fill_new_file`). "Shortcut" makes the file and starts Windows' shortcut wizard
-//! on it, as File Explorer does.
+//! there (`Shell::fill_new_file`). "Shortcut" makes the file and starts Windows' shortcut wizard on it, as File Explorer does.
 //!
 //! Reading the registrations takes a while (every extension's key), so it is done in the
 //! background, kept, and read again only now and then. A menu never waits for it: it lists what
-//! was read last. The very first time that is Folder and the text document, and an open menu takes
-//! the rest as soon as the read is done.
+//! was read last. The very first time that is Folder and the text document, and an open menu takes the rest as soon as the read is done.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -25,8 +21,7 @@ use crate::explorer::{AppEvent, Explorer, spawn_thread};
 use crate::media::MenuIcon;
 use crate::shell::{NewType, NewTypes};
 
-/// How long what was read is listed before a menu asks for it again (a program installed
-/// meanwhile shows from then on).
+/// How long what was read is listed before a menu asks for it again (a program installed meanwhile shows from then on).
 const KEPT_FOR: Duration = Duration::from_mins(10);
 
 /// The size the types' icons are asked for, in physical pixels (a menu icon at 200 %).
@@ -71,8 +66,7 @@ struct Known {
 impl Global for Known {}
 
 /// The rows of a folder's "New": Folder (F), Shortcut (S), then the types by name. The text
-/// document is Arke's own command (its name, its key T); without a registration for it (or before
-/// the first read) it is Arke's own row.
+/// document is Arke's own command (its name, its key T); without a registration for it (or before the first read) it is Arke's own row.
 pub(super) fn new_rows(list: &NewList) -> Vec<MenuEntry> {
     use MenuCommand as C;
     let mut rows = vec![item(
@@ -121,8 +115,7 @@ pub(super) fn new_rows(list: &NewList) -> Vec<MenuEntry> {
 }
 
 impl ContextMenu {
-    /// A folder menu's "New" takes the list just read (one made before it was in shows Folder
-    /// and the text document only). The highlight in it stays where it was.
+    /// A folder menu's "New" takes the list just read (one made before it was in shows Folder and the text document only). The highlight in it stays where it was.
     fn show_new_list(&mut self, list: &NewList, cx: &gpui::App) {
         if self.new_list.is_none() {
             return;
@@ -153,8 +146,7 @@ impl ContextMenu {
 }
 
 impl Explorer {
-    /// What a folder's "New" lists now, for a menu opening; read again in the background when it
-    /// is old or was never read. Never waits.
+    /// What a folder's "New" lists now, for a menu opening; read again in the background when it is old or was never read. Never waits.
     pub(super) fn new_list(&self, cx: &mut Context<Self>) -> NewList {
         let known = cx.default_global::<Known>();
         let list = known.list.clone();
@@ -165,8 +157,7 @@ impl Explorer {
             let tx = self.events_tx.clone();
             spawn_thread("new-types", move || {
                 let found = shell.new_file_types();
-                // Windows' icon for the extension, else the one the type's class names (a type
-                // registered under a class the shell doesn't map back shows its blank document).
+                // Windows' icon for the extension, else the one the type's class names (a type registered under a class the shell doesn't map back shows its blank document).
                 let icons = found
                     .types
                     .iter()
@@ -188,8 +179,7 @@ impl Explorer {
         list
     }
 
-    /// The types under "New" were read: kept for every menu, and a folder menu open (or about to
-    /// show) lists them now.
+    /// The types under "New" were read: kept for every menu, and a folder menu open (or about to show) lists them now.
     pub(super) fn new_types_read(&mut self, read: NewRead, cx: &mut Context<Self>) {
         let NewRead { found, icons } = read;
         let rows: Vec<NewRow> = found
@@ -220,8 +210,7 @@ impl Explorer {
         }
     }
 
-    /// "Shortcut" in a folder's "New": an empty shortcut, given to Windows' wizard, as File
-    /// Explorer does; not renamed (the wizard names it).
+    /// "Shortcut" in a folder's "New": an empty shortcut, given to Windows' wizard, as File Explorer does; not renamed (the wizard names it).
     pub(super) fn new_shortcut(&mut self, list: Option<&NewList>, cx: &mut Context<Self>) {
         let Some(kind) = list.and_then(|l| l.shortcut.as_deref()) else {
             return;
@@ -230,8 +219,7 @@ impl Explorer {
         self.create_new_of_type(&stem, ".lnk", kind.fill.clone(), false, cx);
     }
 
-    /// File type `ix` of a folder's "New": made under its own name ("New Microsoft Word
-    /// Document"), then renamed.
+    /// File type `ix` of a folder's "New": made under its own name ("New Microsoft Word Document"), then renamed.
     pub(super) fn new_of_type(
         &mut self,
         list: Option<&NewList>,

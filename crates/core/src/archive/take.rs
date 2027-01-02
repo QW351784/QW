@@ -28,8 +28,7 @@ pub(super) struct Wanted<'a> {
 }
 
 impl<'a> Wanted<'a> {
-    /// `items` with everything in them, each under its own name. An item inside another one of them
-    /// comes with that one, not a second time.
+    /// `items` with everything in them, each under its own name. An item inside another one of them comes with that one, not a second time.
     pub(super) fn new(tree: &'a ArchiveTree, items: &[NodeId]) -> Self {
         let chosen: HashSet<NodeId> = items.iter().copied().collect();
         let mut entries = Vec::new();
@@ -53,8 +52,7 @@ impl<'a> Wanted<'a> {
     }
 
     /// `items` with everything in them, each at its own path. The archive has an entry once: where
-    /// it is to go to several places, it comes out to the first of them, and the others are
-    /// returned, each with that one.
+    /// it is to go to several places, it comes out to the first of them, and the others are returned, each with that one.
     fn placed(tree: &'a ArchiveTree, items: &[(NodeId, PathBuf)]) -> (Self, Vec<Twin>) {
         let mut first: HashMap<usize, PathBuf> = HashMap::default();
         let mut entries = Vec::new();
@@ -196,8 +194,7 @@ pub(super) struct Placing<'a> {
 
 /// Takes items out of the archive `tree` was read from, each to the path given with it, folders
 /// with everything in them, all in one pass. Names in a folder that are one on Windows get a
-/// number, so each of them comes out. `placed` is told of every file once it is complete, with
-/// the path it has.
+/// number, so each of them comes out. `placed` is told of every file once it is complete, with the path it has.
 ///
 /// Nothing is to be at those paths yet: a file that is there is left as it is and counted
 /// ([`ExtractSummary::skipped_existing`]). The rest is as for [`extract_items`].
@@ -265,8 +262,7 @@ pub fn copy_item(
     }
 }
 
-/// Reads all of `reader`, the file `rel`, into `pour`; `expected` is its size where the archive
-/// states it reliably.
+/// Reads all of `reader`, the file `rel`, into `pour`; `expected` is its size where the archive states it reliably.
 pub(super) fn pour_all(
     rel: &Path,
     mut reader: impl Read,
@@ -306,8 +302,7 @@ pub(super) fn pour_all(
 }
 
 /// Takes `items` out of the archive `tree` was read from, folders with everything in them, into the
-/// folder `dest` (made when it isn't there): `docs/a.txt` becomes `dest/a.txt`. The root
-/// ([`NodeId::ROOT`]) stands for everything in the archive.
+/// folder `dest` (made when it isn't there): `docs/a.txt` becomes `dest/a.txt`. The root ([`NodeId::ROOT`]) stands for everything in the archive.
 ///
 /// The same as [`super::extract`] in all else: existing files are never overwritten, links never
 /// followed or made. Progress is measured as there, over what has to be read for the items.
@@ -339,11 +334,9 @@ pub struct ItemStart {
 }
 
 /// Reads the file `item` of the archive `tree` was read from into memory, up to `limit` bytes.
-/// Nothing is written to the disk, except for a RAR on a Windows without its own library for them,
-/// when that can't be read any other way. `None`: cancelled.
+/// Nothing is written to the disk, except for a RAR on a Windows without its own library for them, when that can't be read any other way. `None`: cancelled.
 ///
-/// For a whole file no bigger than some limit, look at [`super::ArchiveNode::size`] first, and then
-/// at [`ItemStart::whole`]: an archive may say what it likes.
+/// For a whole file no bigger than some limit, look at [`super::ArchiveNode::size`] first, and then at [`ItemStart::whole`]: an archive may say what it likes.
 pub fn read_item(
     archive: &Path,
     tree: &ArchiveTree,
@@ -381,8 +374,7 @@ pub(super) struct Head {
 }
 
 impl Head {
-    /// Takes the file `rel` from `reader`; `expected` is its size where the archive states it
-    /// reliably.
+    /// Takes the file `rel` from `reader`; `expected` is its size where the archive states it reliably.
     pub(super) fn fill(
         &self,
         rel: &Path,

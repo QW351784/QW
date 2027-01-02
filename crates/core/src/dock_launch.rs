@@ -68,8 +68,7 @@ pub enum Way {
 /// The decision of [`activate`]. A restore is refused for a window of a program that runs with more rights than ours (as
 /// administrator: `ShowWindowAsync` answers false, error 5), and a window that stays minimised cannot be brought forward by any
 /// foreground call. Measured on a real PC (the app was the
-/// one running as administrator): the restore was refused and the window stayed minimised, `SwitchToThisWindow` restored it and put
-/// it in front.
+/// one running as administrator): the restore was refused and the window stayed minimised, `SwitchToThisWindow` restored it and put it in front.
 pub fn way(minimized: bool, restore_taken: bool) -> Way {
     if minimized && !restore_taken {
         Way::AltTab
@@ -84,8 +83,7 @@ pub fn way(minimized: bool, restore_taken: bool) -> Way {
 /// Discord, 2026-12-18; builds 19044 and 19045, the Dock standing in for the taskbar while Explorer runs underneath) describe the
 /// same thing as issue 2086: a click on the icon of a minimised app gives it the keyboard (Alt+F4 closes it) but the window is
 /// not seen until the next window change; with Windows' "Animate windows when minimizing and maximizing" off it came up every
-/// time. Not tried on a Windows 10 PC of our own: there is none. On Windows 11 beside Explorer the animation works and stays.
-/// Pure.
+/// time. Not tried on a Windows 10 PC of our own: there is none. On Windows 11 beside Explorer the animation works and stays. Pure.
 pub fn restore_without_animation(shell: bool, win11: bool) -> bool {
     shell || !win11
 }
@@ -117,8 +115,7 @@ pub(crate) fn is_delphi_app_class(class: &str) -> bool {
     class.eq_ignore_ascii_case("TApplication")
 }
 
-/// Pure decision for [`restore_target_async`] and [`is_minimized_target`]: returns which handle to restore and how, plus whether
-/// it is currently minimized.
+/// Pure decision for [`restore_target_async`] and [`is_minimized_target`]: returns which handle to restore and how, plus whether it is currently minimized.
 pub(crate) fn plan_restore(
     hwnd: isize,
     class: &str,
@@ -131,8 +128,7 @@ pub(crate) fn plan_restore(
     if let Some((owner_hwnd, owner_class, owner_minimized)) = owner
         && owner_hwnd != 0
         && is_delphi_app_class(owner_class)
-        // Issue 5987 (MobaXterm): the form alone is minimized and its owner is not. Such a program ignores SC_RESTORE on the
-        // owner; restoring the form itself works.
+        // Issue 5987 (MobaXterm): the form alone is minimized and its owner is not. Such a program ignores SC_RESTORE on the owner; restoring the form itself works.
         && (owner_minimized || !hwnd_minimized)
     {
         return (

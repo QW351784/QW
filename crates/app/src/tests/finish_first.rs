@@ -5,8 +5,7 @@ use crate::finish_first;
 use crate::settings::SettingsStore;
 use crate::update_quiet::{self, QuitReason};
 
-/// A window on `C:\src` copying `a.txt` into `C:\dst`, with "Keep running" off; the copy goes on
-/// once something is sent.
+/// A window on `C:\src` copying `a.txt` into `C:\dst`, with "Keep running" off; the copy goes on once something is sent.
 fn copying(cx: &mut TestAppContext, taken: bool) -> (Arc<FakeShell>, flume::Sender<()>) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\src", vec![file("a.txt", 1)]);
@@ -137,8 +136,7 @@ fn a_failure_without_a_window_opens_one(cx: &mut TestAppContext) {
     until(cx, "quits", |_| update_quiet::quit_noted());
 }
 
-/// A name taken in the destination, found after the last window closed, is asked about in a new
-/// window instead of dropping the copy.
+/// A name taken in the destination, found after the last window closed, is asked about in a new window instead of dropping the copy.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_question_without_a_window_opens_one(cx: &mut TestAppContext) {

@@ -114,8 +114,7 @@ pub(super) fn errors(cx: &mut VisualTestContext) -> Vec<String> {
         .collect()
 }
 
-/// The texts a screen reader reads in the window (a row's is "Size, 4.9 KB"; the lines under the
-/// name are read as they are).
+/// The texts a screen reader reads in the window (a row's is "Size, 4.9 KB"; the lines under the name are read as they are).
 pub(super) fn texts(cx: &mut VisualTestContext) -> Vec<String> {
     read(cx).labels("Label")
 }
@@ -133,8 +132,7 @@ fn counted(cx: &mut VisualTestContext) -> Option<String> {
     info(cx, "Size").filter(|size| *size != t!("props.calculating"))
 }
 
-/// What a Properties window opened from the main window shows the item as, read by a screen
-/// reader: the window's title and the folder the item is in.
+/// What a Properties window opened from the main window shows the item as, read by a screen reader: the window's title and the folder the item is in.
 fn shown_item(window: gpui::WindowHandle<Properties>, cx: &VisualTestContext) -> (String, String) {
     let mut cx = VisualTestContext::from_window(window.into(), &cx.cx);
     let cx = &mut cx;
@@ -207,8 +205,7 @@ fn a_file_shows_its_details(cx: &mut TestAppContext) {
     assert!(shell.ops().is_empty());
 }
 
-/// The window has the keyboard from the start, and a screen reader is told where: in the item's
-/// Properties, not in a window with nothing focused (#795).
+/// The window has the keyboard from the start, and a screen reader is told where: in the item's Properties, not in a window with nothing focused (#795).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_screen_reader_is_in_the_properties_from_the_start(cx: &mut TestAppContext) {
@@ -374,8 +371,7 @@ fn a_refused_attribute_shows_the_error(cx: &mut TestAppContext) {
     );
 }
 
-/// A folder is counted in the background: the numbers arrive, with files, folders and the space
-/// they take.
+/// A folder is counted in the background: the numbers arrive, with files, folders and the space they take.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folder_is_counted_in_the_background(cx: &mut TestAppContext) {
@@ -407,8 +403,7 @@ fn a_folder_is_counted_in_the_background(cx: &mut TestAppContext) {
     );
 }
 
-/// While a folder is being walked its size counts up; Stop ends it and what arrives late is
-/// ignored.
+/// While a folder is being walked its size counts up; Stop ends it and what arrives late is ignored.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn counting_can_be_stopped(cx: &mut TestAppContext) {
@@ -464,8 +459,7 @@ fn a_hung_disk_never_freezes_the_window(cx: &mut TestAppContext) {
     assert!(view.update(cx, |v, _| v.is_stopped_for_test()));
 }
 
-/// A cloud file that is not on this device: no icon is read for it, no program is asked about its
-/// content, and it takes no space on disk.
+/// A cloud file that is not on this device: no icon is read for it, no program is asked about its content, and it takes no space on disk.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_cloud_placeholder_is_never_opened(cx: &mut TestAppContext) {
@@ -559,8 +553,7 @@ fn question(cx: &mut VisualTestContext) -> Option<String> {
         .map(|n| n.label().to_owned())
 }
 
-/// A new extension is asked about first, as in the list: No leaves the file and puts the old name
-/// back, Yes renames it.
+/// A new extension is asked about first, as in the list: No leaves the file and puts the old name back, Yes renames it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_new_extension_is_asked_about(cx: &mut TestAppContext) {
@@ -659,8 +652,7 @@ fn an_unchanged_name_runs_nothing(cx: &mut TestAppContext) {
     assert!(shell.ops().is_empty());
 }
 
-/// "Windows properties..." hands the items to Windows' own window; "Change..." opens Windows'
-/// "Choose another app" and shows the program picked.
+/// "Windows properties..." hands the items to Windows' own window; "Change..." opens Windows' "Choose another app" and shows the program picked.
 #[gpui::test]
 #[cfg_attr(
     not(windows),
@@ -733,8 +725,7 @@ fn a_shortcut_shows_its_target(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("props-target").is_some());
 }
 
-/// A symbolic link or junction shows where it points in the General card, not only behind
-/// "Windows properties"; an item that is not a link has no such row.
+/// A symbolic link or junction shows where it points in the General card, not only behind "Windows properties"; an item that is not a link has no such row.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_link_shows_where_it_points(cx: &mut TestAppContext) {
@@ -862,8 +853,7 @@ fn closing_the_window_stops_the_count(cx: &mut TestAppContext) {
     fs.release(Path::new(r"C:\big\slow"));
 }
 
-/// Alt+Enter in a folder opens a window for the selection, one per request; with nothing selected
-/// it is the folder itself.
+/// Alt+Enter in a folder opens a window for the selection, one per request; with nothing selected it is the folder itself.
 #[gpui::test]
 fn alt_enter_opens_the_window(cx: &mut TestAppContext) {
     let fs = file_fs();

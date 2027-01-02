@@ -17,8 +17,7 @@ pub fn link_target(link: &Path) -> io::Result<PathBuf> {
     Ok(resolve_target(link, &raw))
 }
 
-/// Turns the raw target read from `link` into what the user should see and where "Go to link
-/// target" goes. Pure: no file system access.
+/// Turns the raw target read from `link` into what the user should see and where "Go to link target" goes. Pure: no file system access.
 pub fn resolve_target(link: &Path, raw: &Path) -> PathBuf {
     let plain = strip_verbatim(raw);
     let absolute = if plain.has_root() || plain.components().next().is_some_and(is_prefix) {
@@ -156,8 +155,7 @@ mod tests {
         }
     }
 
-    /// A real junction (`mklink /J` needs no admin rights) reads back as its target, listed as a
-    /// folder link.
+    /// A real junction (`mklink /J` needs no admin rights) reads back as its target, listed as a folder link.
     #[cfg(windows)]
     #[test]
     fn junction_target_is_read_without_following() {

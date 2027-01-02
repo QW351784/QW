@@ -3,8 +3,7 @@
 //! The list is a row of columns in an area that scrolls sideways; the vertical wheel scrolls it
 //! sideways too, as in File Explorer. Each column holds the rows the Details view draws, without
 //! their other cells, so selection, the keyboard's item, renaming, dragging, drops, the check boxes
-//! and what screen readers hear are the same. Only the columns in view are drawn: spacers before
-//! and after them keep the list as wide as all of them.
+//! and what screen readers hear are the same. Only the columns in view are drawn: spacers before and after them keep the list as wide as all of them.
 
 use std::ops::Range;
 use std::rc::Rc;
@@ -33,8 +32,7 @@ impl Explorer {
         let Some(entries) = self.view() else {
             return div().flex_1().into_any_element();
         };
-        // The list's own scroll handle, which the marquee, the drag's edge scrolling and the
-        // sideways scrollbar read too; only its sideways offset is used here.
+        // The list's own scroll handle, which the marquee, the drag's edge scrolling and the sideways scrollbar read too; only its sideways offset is used here.
         let handle = self.scroll.0.borrow().base_handle.clone();
         let asked = self.list_flow.reveal.take();
         let (flow, scroll) = self.lay_out_flow(&entries, -handle.offset().x, asked, window);
@@ -62,8 +60,7 @@ impl Explorer {
                     .into_any_element()
             })
             .collect();
-        // Blank for the columns before and after those drawn, so the list is as wide as all of
-        // them and its scrollbar right.
+        // Blank for the columns before and after those drawn, so the list is as wide as all of them and its scrollbar right.
         let before = flow.column_left(shown.start);
         let after = flow.content_w(len) - flow.column_left(shown.end);
         let area = div()
@@ -75,8 +72,7 @@ impl Explorer {
             .flex()
             .flex_row()
             .items_start()
-            // Sideways only; the vertical wheel scrolls it sideways (GPUI turns it when the area
-            // scrolls one way).
+            // Sideways only; the vertical wheel scrolls it sideways (GPUI turns it when the area scrolls one way).
             .overflow_x_scroll()
             .overflow_y_hidden()
             .track_scroll(&handle)
@@ -102,8 +98,7 @@ impl Explorer {
 
     /// The List view's geometry for `entries` in the area as last drawn (before it was: the list
     /// as last laid out, or the pane), scrolled `scroll` to the right or to the item `reveal`
-    /// asks for, and where it is scrolled to: the columns drawn measured, those before them only
-    /// placed ([`flow::FlowState::lay_out`]).
+    /// asks for, and where it is scrolled to: the columns drawn measured, those before them only placed ([`flow::FlowState::lay_out`]).
     fn lay_out_flow(
         &self,
         entries: &Arc<Vec<Entry>>,
@@ -130,8 +125,7 @@ impl Explorer {
             };
             size(width, height)
         });
-        // As they are drawn, in whole device pixels: at 125% a row of 26.25 pixels is 26 tall, and
-        // the geometry would be off by a row far down a tall column (#1449).
+        // As they are drawn, in whole device pixels: at 125% a row of 26.25 pixels is 26 tall, and the geometry would be off by a row far down a tall column (#1449).
         let snap = |length| window.pixel_snap(length);
         let row_h = snap(self.row_height());
         let margins = Margins {
@@ -164,8 +158,7 @@ impl Explorer {
             .lay_out(entries, key, frame, scroll, reveal, measure, known)
     }
 
-    /// What a row of the List view takes besides its name: its padding, the check box and icon
-    /// before the name, and a little air after it.
+    /// What a row of the List view takes besides its name: its padding, the check box and icon before the name, and a little air after it.
     fn flow_name_chrome(&self) -> Pixels {
         layout::row_pad_l() + self.name_lead(None) + theme::s_8() + layout::row_pad_r()
     }
@@ -177,8 +170,7 @@ impl Explorer {
             .name_width(&name, || name_width(window, &name))
     }
 
-    /// Which items of `range` get a tooltip with their whole name: those cut off, only measured
-    /// in the columns where some name is ([`Flow::capped`]).
+    /// Which items of `range` get a tooltip with their whole name: those cut off, only measured in the columns where some name is ([`Flow::capped`]).
     fn flow_tips(
         &self,
         entries: &[Entry],
@@ -203,8 +195,7 @@ impl Explorer {
     }
 
     /// Notes the size the area was drawn at. Laid out for another size (the first frame, the
-    /// window resized, the view just switched to), the list is laid out again, and the item it
-    /// was scrolled to (`asked`) is scrolled to again for the new size.
+    /// window resized, the view just switched to), the list is laid out again, and the item it was scrolled to (`asked`) is scrolled to again for the new size.
     fn flow_watch(
         &self,
         laid: Size<Pixels>,

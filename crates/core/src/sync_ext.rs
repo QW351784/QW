@@ -2,14 +2,12 @@
 //! the column is off), as File Explorer shows it: icons, with their text in the tooltip.
 //!
 //! The entry's attributes give a first answer at once; Windows' own sync status replaces it when
-//! it arrives. Only the rows drawn are asked, off this thread, the last ones drawn first: an item
-//! takes about 10 ms with OneDrive.
+//! it arrives. Only the rows drawn are asked, off this thread, the last ones drawn first: an item takes about 10 ms with OneDrive.
 //!
 //! The end of an upload changes nothing on the disk that the folder watcher could see, so an item
 //! that is pending, syncing, in warning or in error is asked again every [`ASK_AGAIN`] for as
 //! long as it is drawn. This module owns the pure asking/answering state machine; the GPUI task,
-//! Windows `rf-win::syncstatus` reader, icons and tooltips stay in the app. Ported from RustyFiles
-//! `rf-app/src/folder_view/sync_ext.rs` (MIT).
+//! Windows `rf-win::syncstatus` reader, icons and tooltips stay in the app. Ported from RustyFiles `rf-app/src/folder_view/sync_ext.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -26,8 +24,7 @@ pub const ASK_AGAIN: Duration = Duration::from_secs(2);
 pub const CHANGE_SETTLES: Duration = Duration::from_millis(300);
 /// How many items one background status read asks for.
 pub const BATCH: usize = 16;
-/// How often in a row an item that was pending may stay without an answer before its attributes
-/// speak for it again.
+/// How often in a row an item that was pending may stay without an answer before its attributes speak for it again.
 pub const MISSES: u8 = 5;
 
 /// The sync-query state of the folder view: which items are known, which are queued to ask, which
@@ -57,8 +54,7 @@ impl SyncExt {
         new
     }
 
-    /// Takes the next batch to ask, newest queued items first (the rows last drawn are nearest the
-    /// pointer and are wanted first). Empty when nothing waits.
+    /// Takes the next batch to ask, newest queued items first (the rows last drawn are nearest the pointer and are wanted first). Empty when nothing waits.
     pub fn next_batch(&mut self) -> Vec<Arc<str>> {
         self.want.split_off(self.want.len().saturating_sub(BATCH))
     }
@@ -92,8 +88,7 @@ impl SyncExt {
 
     /// Takes the answers for `names` in: what they say replaces what was known of these items. One
     /// without an answer goes back to its attributes, but one that was pending keeps its state for
-    /// [`MISSES`] tries: a read that failed once must not end an upload's marks with a green tick.
-    /// Returns whether anything shown changed.
+    /// [`MISSES`] tries: a read that failed once must not end an upload's marks with a green tick. Returns whether anything shown changed.
     pub fn take_in(&mut self, names: &[Arc<str>], got: Vec<(String, SyncStatus)>) -> bool {
         let mut got: HashMap<String, SyncStatus> = got.into_iter().collect();
         let mut changed = false;
@@ -115,8 +110,7 @@ impl SyncExt {
                     false
                 }
             };
-            // (a refresh may have come while this answer was on its way: the item is asked anew
-            // then, and a second time in the queue it would take its own answer away)
+            // (a refresh may have come while this answer was on its way: the item is asked anew then, and a second time in the queue it would take its own answer away)
             if again && self.asked.contains(name) && !self.want.contains(name) {
                 self.retry.insert(Arc::clone(name));
             }
@@ -203,8 +197,7 @@ mod tests {
         }
     }
 
-    /// Issue 2198: an upload ends without a change on the disk, so a pending item is asked again
-    /// until it is up to date.
+    /// Issue 2198: an upload ends without a change on the disk, so a pending item is asked again until it is up to date.
     #[test]
     fn a_pending_item_is_asked_again_until_it_is_up_to_date() {
         let rows = names(2);
@@ -257,8 +250,7 @@ mod tests {
         assert!(s.asked.is_empty());
     }
 
-    /// An answer that was on its way when a refresh came must not make its item due while that is
-    /// queued anew.
+    /// An answer that was on its way when a refresh came must not make its item due while that is queued anew.
     #[test]
     fn a_late_answer_does_not_queue_its_item_twice() {
         let rows = names(1);
@@ -316,8 +308,7 @@ mod tests {
         assert!(s.known.is_empty() && s.retry.is_empty() && s.misses.is_empty());
     }
 
-    /// A tag, a library or a search from Home shows items of many folders and has none itself:
-    /// their badge went missing.
+    /// A tag, a library or a search from Home shows items of many folders and has none itself: their badge went missing.
     #[test]
     fn only_the_shown_folders_own_items_are_asked_of_windows() {
         let (a, b) = (Path::new("a"), Path::new("b"));

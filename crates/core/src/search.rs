@@ -91,8 +91,7 @@ pub struct SearchResults {
     pub contents: bool,
     /// Files whose contents were read so far.
     pub read: u64,
-    /// Hits at the end of `hits` that only match fuzzily, after the exact ones (with
-    /// [`NameMatch::Similar`]; 0 otherwise).
+    /// Hits at the end of `hits` that only match fuzzily, after the exact ones (with [`NameMatch::Similar`]; 0 otherwise).
     pub similar: usize,
 }
 
@@ -100,8 +99,7 @@ pub struct SearchResults {
 pub type SearchSink = Arc<dyn Fn(SearchResults) + Send + Sync>;
 
 /// Everything below a folder (any depth) from an index, handed to the sink as found: `(folder,
-/// show hidden, cancel, sink)`. `None` when no index covers the folder, before anything is
-/// handed over; also when cancelled or when the sink breaks (see
+/// show hidden, cancel, sink)`. `None` when no index covers the folder, before anything is handed over; also when cancelled or when the sink breaks (see
 /// [`crate::index_service::IndexService::items_under`]).
 pub type TreeSource =
     Arc<dyn Fn(&Path, bool, &AtomicBool, &mut ItemSink<'_>) -> Option<IndexedTree> + Send + Sync>;
@@ -132,8 +130,7 @@ enum Cmd {
 pub struct SearchService {
     cmd: flume::Sender<Cmd>,
     generation: AtomicU64,
-    /// What the coordinator thread takes, until the first search starts it: each tab has a
-    /// search, and most tabs never search.
+    /// What the coordinator thread takes, until the first search starts it: each tab has a search, and most tabs never search.
     unstarted: parking_lot::Mutex<Option<Unstarted>>,
 }
 
@@ -150,8 +147,7 @@ impl SearchService {
         Self::with_index(fs, sink, None)
     }
 
-    /// Like [`Self::new`], but a search below a folder that `index` covers takes the folder's
-    /// items from it instead of walking all of it.
+    /// Like [`Self::new`], but a search below a folder that `index` covers takes the folder's items from it instead of walking all of it.
     pub fn with_index(fs: Arc<dyn Fs>, sink: SearchSink, index: Option<TreeSource>) -> Self {
         let (cmd, rx) = flume::unbounded();
         Self {
@@ -195,8 +191,7 @@ impl SearchService {
         self.generation.load(Ordering::SeqCst)
     }
 
-    /// Starts a new search from `root` (fresh walk). `clock` is for date filters. Returns
-    /// immediately.
+    /// Starts a new search from `root` (fresh walk). `clock` is for date filters. Returns immediately.
     pub fn start(&self, root: PathBuf, show_hidden: bool, query: &str, clock: Clock) -> Gen {
         self.start_parsed(root, show_hidden, Query::parse(query, clock))
     }
@@ -208,8 +203,7 @@ impl SearchService {
 
     /// [`Self::start_parsed`] with the root's own items as its pane lists them (`root_items`,
     /// hidden ones as the pane shows them). They are the first level of the search, so it doesn't
-    /// take them from the index (which may not have a change yet, #1216) or read the folder
-    /// again; deeper folders come from the index or the walk as before.
+    /// take them from the index (which may not have a change yet, #1216) or read the folder again; deeper folders come from the index or the walk as before.
     pub fn start_listed(
         &self,
         root: PathBuf,
@@ -229,8 +223,7 @@ impl SearchService {
         generation
     }
 
-    /// Changes the query. Reuses walked items when only the name text changed; new filters
-    /// rewalk. Returns immediately.
+    /// Changes the query. Reuses walked items when only the name text changed; new filters rewalk. Returns immediately.
     pub fn set_query(&self, query: &str, clock: Clock) -> Gen {
         self.set_parsed(Query::parse(query, clock))
     }
@@ -241,8 +234,7 @@ impl SearchService {
     }
 
     /// [`Self::set_parsed`] with the root's items as the pane lists them now, for when the folder
-    /// changed and the search walks it again ([`Self::start_listed`]). Only a shared reference
-    /// is handed over; it is let go at once when the walk is reused.
+    /// changed and the search walks it again ([`Self::start_listed`]). Only a shared reference is handed over; it is let go at once when the walk is reused.
     pub fn set_listed(&self, query: Query, root_items: Option<RootListing>) -> Gen {
         let generation = self.next_gen();
         if self.unstarted.lock().is_some() {
@@ -328,8 +320,7 @@ fn coordinator(
     rx: &flume::Receiver<Cmd>,
     wake_tx: &flume::WeakSender<Cmd>,
 ) {
-    // nucleo calls notify for every pushed item; a flag coalesces them into at most one pending
-    // Wake.
+    // nucleo calls notify for every pushed item; a flag coalesces them into at most one pending Wake.
     let wake_pending = Arc::new(AtomicBool::new(false));
     let notify: Notify = {
         let wake_tx = wake_tx.clone();
@@ -395,8 +386,7 @@ impl Coordinator {
                 let Some(a) = self.active.as_mut() else {
                     return;
                 };
-                // Something below the root changed since the walk: its items are out of date
-                // (#1216). Walked again when a new search starts in the box (it was blank), not
+                // Something below the root changed since the walk: its items are out of date (#1216). Walked again when a new search starts in the box (it was blank), not
                 // on every key while one is typed: a busy tree (a drive's root) always changes.
                 let stale = a.walk.changed.load(Ordering::Relaxed)
                     && a.query.is_empty()
@@ -503,8 +493,7 @@ const COL_PATH: usize = 1;
 const COLUMNS: u32 = 2;
 
 /// A query with a path separator (e.g. `src\main`) matches the relative path, otherwise only the
-/// file name. Name-only matching keeps out deep files whose path happens to contain the letters in
-/// order.
+/// file name. Name-only matching keeps out deep files whose path happens to contain the letters in order.
 fn is_path_query(query: &str) -> bool {
     query.contains(['\\', '/'])
 }
@@ -518,8 +507,7 @@ fn pattern_text(query: &Query) -> Cow<'_, str> {
     }
 }
 
-/// `hits` (in score order) with the exact matches of `text` first, then the others, and how many
-/// the others are.
+/// `hits` (in score order) with the exact matches of `text` first, then the others, and how many the others are.
 fn exact_first(hits: Vec<Arc<SearchHit>>, text: &str) -> (Vec<Arc<SearchHit>>, usize) {
     let path = is_path_query(text);
     let pattern = nucleo::pattern::Pattern::parse(
@@ -569,16 +557,14 @@ fn reparse(nucleo: &mut Nucleo<Arc<SearchHit>>, query: &str, append: bool) {
 
 fn snapshot(nucleo: &Nucleo<Arc<SearchHit>>, a: &Active, searching: bool) -> SearchResults {
     let snap = nucleo.snapshot();
-    // Blank query: nucleo would match everything; show nothing instead. Filters alone list what
-    // passed them.
+    // Blank query: nucleo would match everything; show nothing instead. Filters alone list what passed them.
     let (hits, matched) = if a.query.is_empty() {
         (Vec::new(), 0)
     } else {
         let mut matched = snap.matched_item_count();
         let spelled = a.walk.progress.spelled.load(Ordering::Relaxed);
         let mut hits: Vec<Arc<SearchHit>> = if spelled > 0 {
-            // A hit can match through its own item and its spellings' (`push_hit`): the best
-            // one stays, in the same order. A window twice as wide leaves room for those.
+            // A hit can match through its own item and its spellings' (`push_hit`): the best one stays, in the same order. A window twice as wide leaves room for those.
             let take = matched.min(2 * MAX_HITS as u32);
             let mut seen: crate::fast::Set<*const SearchHit> = crate::fast::Set::default();
             let mut hits = Vec::new();
@@ -601,8 +587,7 @@ fn snapshot(nucleo: &Nucleo<Arc<SearchHit>>, a: &Active, searching: bool) -> Sea
                 .map(|item| Arc::clone(item.data))
                 .collect()
         };
-        // No name to rank by: newest first, like "This PC". Content hits stay in the order
-        // found so the list doesn't jump while files are read.
+        // No name to rank by: newest first, like "This PC". Content hits stay in the order found so the list doesn't jump while files are read.
         if a.query.text.trim().is_empty() && a.query.content_needle().is_none() {
             hits.sort_by_key(|h| std::cmp::Reverse(h.entry.modified));
         }
@@ -666,8 +651,7 @@ fn spawn_walk(
             notify();
             // Watched only once the results are out, so opening the watch (a round trip on a
             // file server) delays nothing. Through the watch registry, so it is closed while Arke
-            // moves the folder or one above it (#1131). Where no watch opens, the items are
-            // reused as before.
+            // moves the folder or one above it (#1131). Where no watch opens, the items are reused as before.
             if !cancel.load(Ordering::Relaxed) {
                 let seen = Arc::clone(&changed);
                 match fs.watch_tree(
@@ -689,8 +673,7 @@ fn spawn_walk(
 
 /// Hands a hit to nucleo. A name with Han characters goes in once more per pinyin spelling
 /// (#217), each such item with the spelling as its name and no path (a path query matches the
-/// hit's own item), all sharing the hit: [`snapshot`] keeps one per hit. Counted in
-/// [`Progress::spelled`]; other names cost one check of their bytes.
+/// hit's own item), all sharing the hit: [`snapshot`] keeps one per hit. Counted in [`Progress::spelled`]; other names cost one check of their bytes.
 fn push_hit(injector: &Injector<Arc<SearchHit>>, progress: &Progress, hit: SearchHit) {
     let spellings = crate::pinyin::spellings(&hit.entry.name);
     let hit = Arc::new(hit);
@@ -710,8 +693,7 @@ fn push_hit(injector: &Injector<Arc<SearchHit>>, progress: &Progress, hit: Searc
     });
 }
 
-/// Walks the tree; plain searches add every item passing the filters, content searches hand
-/// those files to reader threads, which add the matches.
+/// Walks the tree; plain searches add every item passing the filters, content searches hand those files to reader threads, which add the matches.
 fn walk_tree(
     fs: &Arc<dyn Fs>,
     spec: &WalkSpec,
@@ -719,8 +701,7 @@ fn walk_tree(
     cancel: &Arc<AtomicBool>,
     progress: &Progress,
 ) {
-    // Reading file contents on an SFTP or WebDAV server would download every file, and in an
-    // archive unpack every one.
+    // Reading file contents on an SFTP or WebDAV server would download every file, and in an archive unpack every one.
     if spec.query.content_needle().is_some() && crate::site::off_disk(&spec.root) {
         return;
     }
@@ -732,8 +713,7 @@ fn walk_tree(
         (1, CONTENT_THREADS)
     };
     // An index that covers the folder stands in for the walk, for a content search too: its items
-    // know which files are cloud placeholders, which the walk never reads (reading one downloads
-    // it), and nothing else decides what's read.
+    // know which files are cloud placeholders, which the walk never reads (reading one downloads it), and nothing else decides what's read.
     let index = spec.index.as_ref();
     let Some(matcher) = spec.query.content_needle().and_then(ContentMatcher::new) else {
         gather(
@@ -814,8 +794,7 @@ fn gather(
     progress: &Progress,
     found: &mut dyn FnMut(SearchHit),
 ) {
-    // Taken out of the spec and let go once handed over, so the pane's list isn't shared for the
-    // whole walk.
+    // Taken out of the spec and let go once handed over, so the pane's list isn't shared for the whole walk.
     let listing = spec.root_items.lock().take();
     let listed = listing.is_some();
     let mut root = vec![PathBuf::new()];
@@ -852,8 +831,7 @@ fn gather(
     }
 }
 
-/// Whether the walk leaves a NAS's snapshots and recycle bin alone: it does, unless the search
-/// is inside one.
+/// Whether the walk leaves a NAS's snapshots and recycle bin alone: it does, unless the search is inside one.
 fn skips_snapshots(spec: &WalkSpec) -> bool {
     !spec
         .root
@@ -918,8 +896,7 @@ enum FromIndex {
 }
 
 /// Hands the index's items below the root to `found`, as they are found, filtered like a walk
-/// filters them. With `skip_first_level` the root's own items are left out: the caller has them
-/// from the folder's pane.
+/// filters them. With `skip_first_level` the root's own items are left out: the caller has them from the folder's pane.
 fn from_index(
     source: &TreeSource,
     spec: &WalkSpec,
@@ -967,8 +944,7 @@ const CANCEL_POLL: Duration = Duration::from_millis(50);
 /// Walks breadth first from the folders `start` (relative to the root; their contents, not
 /// them): `threads` list folders (one keeps the order folders were found in), this thread takes
 /// their contents in turn and calls `found`. The listers aren't waited for: once cancelled or
-/// done, this returns even while one is stuck on a folder that never answers (a dead share);
-/// it ends when that listing does.
+/// done, this returns even while one is stuck on a folder that never answers (a dead share); it ends when that listing does.
 fn walk_items(
     fs: &Arc<dyn Fs>,
     spec: &WalkSpec,
@@ -1014,8 +990,7 @@ fn walk_items(
                 continue;
             }
             let rel_path = rel_dir.join(&*entry.name);
-            // Only enter real folders (links and junctions can form cycles), and not a NAS's
-            // snapshots or recycle bin: each snapshot is a whole copy of the share.
+            // Only enter real folders (links and junctions can form cycles), and not a NAS's snapshots or recycle bin: each snapshot is a whole copy of the share.
             if entry.kind == EntryKind::Dir
                 && !(skip_snapshots && crate::index::is_skipped_dir(&entry.sort_key))
             {
@@ -1134,8 +1109,7 @@ mod tests {
         )
     }
 
-    /// A real index of what `fs` holds below `root` (no changes since, children table built as
-    /// the index service builds it), as a search source.
+    /// A real index of what `fs` holds below `root` (no changes since, children table built as the index service builds it), as a search source.
     fn index_of(fs: &FakeFs, root: &str, skip_build_dirs: bool) -> TreeSource {
         let mut index = crate::index::Index::build(
             fs,
@@ -1247,8 +1221,7 @@ mod tests {
     }
 
     /// #1216: what appears below the root after the walk (here and in a subfolder) is found by
-    /// the next search started in the box; with nothing changed, or while one search is typed,
-    /// the walk is reused.
+    /// the next search started in the box; with nothing changed, or while one search is typed, the walk is reused.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_new_search_walks_again_once_the_folder_changed() {
@@ -1400,8 +1373,7 @@ mod tests {
         assert_eq!(r.similar, 0, "all three have the text as typed");
     }
 
-    /// A tab that never searches has no search thread, and what it is told before its first search
-    /// (stop on leaving a folder, a query) queues nothing.
+    /// A tab that never searches has no search thread, and what it is told before its first search (stop on leaving a folder, a query) queues nothing.
     #[test]
     fn no_thread_until_the_first_search() {
         let fs = FakeFs::new();
@@ -1437,8 +1409,7 @@ mod tests {
         fs.release_all();
     }
 
-    /// A NAS keeps a whole copy of the share for every snapshot: searching the share finds the
-    /// snapshot folder itself, but walks and reads nothing inside one.
+    /// A NAS keeps a whole copy of the share for every snapshot: searching the share finds the snapshot folder itself, but walks and reads nothing inside one.
     #[test]
     #[cfg_attr(not(windows), ignore = "UNC paths")]
     fn snapshots_on_a_share_are_not_walked() {
@@ -1478,8 +1449,7 @@ mod tests {
     }
 
     /// Below a folder an index covers, a search takes the items from the index: nothing is
-    /// listed, and a content search opens only the files that qualify, on a network folder as on
-    /// a local one. Folders no index covers are walked.
+    /// listed, and a content search opens only the files that qualify, on a network folder as on a local one. Folders no index covers are walked.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn indexed_folders_are_not_walked() {
@@ -1560,8 +1530,7 @@ mod tests {
         assert_eq!((fs.read_dir_calls(), r.scanned), (2, 3));
     }
 
-    /// Folders the index doesn't enter (build folders, exclusions) are walked on top of what the
-    /// index has, so a search there still finds what's inside them.
+    /// Folders the index doesn't enter (build folders, exclusions) are walked on top of what the index has, so a search there still finds what's inside them.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn folders_the_index_skips_are_walked() {
@@ -1587,8 +1556,7 @@ mod tests {
     }
 
     /// #1216: the root's own items come from the listing its pane shows, not from the index,
-    /// which doesn't have a file just made there yet. Deeper folders still come from the index,
-    /// and nothing is listed from the disk.
+    /// which doesn't have a file just made there yet. Deeper folders still come from the index, and nothing is listed from the disk.
     #[test]
     fn the_panes_listing_stands_in_for_the_roots_items_in_the_index() {
         let fs = FakeFs::new();
@@ -1627,8 +1595,7 @@ mod tests {
         assert_eq!(sorted(&settle(&rx, g)), ["a.txt", r"sub\a-sub.txt"]);
     }
 
-    /// Without an index the walk starts in the listing's folders instead of listing the root
-    /// again; hidden items stay out unless shown.
+    /// Without an index the walk starts in the listing's folders instead of listing the root again; hidden items stay out unless shown.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_walk_given_the_panes_listing_does_not_list_the_root() {
@@ -1695,8 +1662,7 @@ mod tests {
     /// From a real index of the same tree, a search finds exactly what the walk finds: hidden
     /// items only when shown, links listed but not entered, snapshots and the recycle bin not
     /// entered, build folders (not in the index) walked, and the same filters. Every hit shows the
-    /// attribute letters a walk shows; cloud placeholders come as placeholders, and a content
-    /// search never reads them: it reads the same files either way.
+    /// attribute letters a walk shows; cloud placeholders come as placeholders, and a content search never reads them: it reads the same files either way.
     #[test]
     #[expect(clippy::too_many_lines, reason = "one tree, every query compared")]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
@@ -1821,8 +1787,7 @@ mod tests {
         }
     }
 
-    /// A new search stops the index's pass of the last one: a source that never ends on its own
-    /// sees the search stop asking.
+    /// A new search stops the index's pass of the last one: a source that never ends on its own sees the search stop asking.
     #[test]
     fn a_new_search_stops_the_index_pass() {
         let fs = FakeFs::new();

@@ -34,8 +34,7 @@ struct Opened(u64);
 
 impl Global for Opened {}
 
-/// A number for a window that is opening, higher than any before it: the order the windows opened
-/// in, which is the order of their buttons in the taskbar.
+/// A number for a window that is opening, higher than any before it: the order the windows opened in, which is the order of their buttons in the taskbar.
 pub(crate) fn number_window(cx: &mut App) -> u64 {
     let opened = cx.default_global::<Opened>();
     opened.0 += 1;
@@ -106,8 +105,7 @@ pub(crate) fn activated(handle: AnyWindowHandle, cx: &mut App) {
 }
 
 /// The last session's windows came back, `front_to_back` as they were stacked: they were used last
-/// in that order, whatever order they opened and saved themselves in. Any other keeps its order
-/// after them.
+/// in that order, whatever order they opened and saved themselves in. Any other keeps its order after them.
 pub(crate) fn restored(front_to_back: &[AnyWindowHandle], cx: &mut App) {
     change(cx, |open| {
         open.sort_by_key(|w| {
@@ -119,8 +117,7 @@ pub(crate) fn restored(front_to_back: &[AnyWindowHandle], cx: &mut App) {
     });
 }
 
-/// Every window is about to close for a quit (`finish_first.rs`): the saved session keeps them
-/// all.
+/// Every window is about to close for a quit (`finish_first.rs`): the saved session keeps them all.
 pub(crate) fn keep_all(cx: &mut App) {
     if cx.has_global::<OpenWindows>() {
         cx.global_mut::<OpenWindows>().0.clear();
@@ -135,14 +132,12 @@ fn closed(cx: &mut App, window: WindowId) {
     if others {
         change(cx, |open| open.retain(|w| w.id != window));
     } else {
-        // The last window: the saved session keeps it. The next window to save starts the session
-        // anew, so this one isn't saved beside it.
+        // The last window: the saved session keeps it. The next window to save starts the session anew, so this one isn't saved beside it.
         cx.global_mut::<OpenWindows>().0.clear();
     }
 }
 
-/// The open windows as the session keeps them: the one used last first, each with its place in
-/// the taskbar.
+/// The open windows as the session keeps them: the one used last first, each with its place in the taskbar.
 fn in_session(open: &[Open]) -> Vec<SessionWindow> {
     let mut numbers: Vec<u64> = open.iter().map(|w| w.number).collect();
     numbers.sort_unstable();

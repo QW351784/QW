@@ -1,7 +1,6 @@
 //! GPUI integration tests driving the whole Explorer view with FakeFs / FakeShell.
 //!
-//! The test thread is the UI thread (`mark_ui_thread` is called) and FakeFs panics when called
-//! from it, so any UI-thread I/O fails the test.
+//! The test thread is the UI thread (`mark_ui_thread` is called) and FakeFs panics when called from it, so any UI-thread I/O fails the test.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -106,8 +105,7 @@ fn previewed(v: &Explorer, cx: &App) -> bool {
         .is_some_and(|p| !matches!(p.body, PreviewBody::Loading(_)))
 }
 
-/// Presses and releases `key`, as a person does: GPUI presses the focused control on the release
-/// of Space or Enter, which `simulate_keystrokes` doesn't send.
+/// Presses and releases `key`, as a person does: GPUI presses the focused control on the release of Space or Enter, which `simulate_keystrokes` doesn't send.
 fn press(cx: &mut VisualTestContext, key: &'static str) {
     cx.simulate_keystrokes(key);
     let keystroke = gpui::Keystroke::parse(key).unwrap();
@@ -143,8 +141,7 @@ fn drive(letter: char) -> Place {
     }
 }
 
-/// Whether a screen reader reads the pane row's button `id` as focused: the one the keyboard is
-/// on.
+/// Whether a screen reader reads the pane row's button `id` as focused: the one the keyboard is on.
 fn keyboard_on(cx: &mut VisualTestContext, id: &str) -> bool {
     screen::connect(cx);
     let element = format!("\"{id}\"");
@@ -360,8 +357,7 @@ type PdfRenderCall = (PathBuf, u32, (u32, u32));
 #[cfg(windows)]
 struct FakeClipboardData(crate::platform::DropData);
 
-// SAFETY: only ever holds the in-process fake source of
-// `platform/src/windows/virtual_drop/tests.rs`, which keeps
+// SAFETY: only ever holds the in-process fake source of `platform/src/windows/virtual_drop/tests.rs`, which keeps
 // no thread state of its own and is reference-counted atomically, like any COM object.
 #[cfg(windows)]
 unsafe impl Send for FakeClipboardData {}
@@ -374,12 +370,10 @@ type SelectCallback = Box<dyn Fn(Vec<Arc<str>>) + Send>;
 
 /// A video host with no decoding, for Quick Look's player: each video opens as a 64 × 36 clip of
 /// a minute with sound (`broken*` and `nocodec*` fail to open; `nocodec*` still has a thumbnail,
-/// `broken*` none; `noplayer*` can't be played here at all; `slow*` opens but its first frame never
-/// comes), plays
+/// `broken*` none; `noplayer*` can't be played here at all; `slow*` opens but its first frame never comes), plays
 /// and pauses when told, and seeks where it is told. It hands out no texture handles, so nothing
 /// real is ever drawn or closed. Every command it gets is kept, with its session; a test can send
-/// a session reports of its own ([`FakeVideoHost::report`]) and see whether Quick Look gave up on
-/// it ([`FakeVideoHost::abandoned`]).
+/// a session reports of its own ([`FakeVideoHost::report`]) and see whether Quick Look gave up on it ([`FakeVideoHost::abandoned`]).
 #[derive(Default)]
 struct FakeVideoHost {
     commands: Arc<Mutex<Vec<(u64, crate::video_host::Command)>>>,
@@ -441,8 +435,7 @@ impl FakeVideoHost {
                     });
                 }
             }
-            // Each command is answered before it is kept, so a test that sees it kept knows its
-            // answer is on the way.
+            // Each command is answered before it is kept, so a test that sees it kept knows its answer is on the way.
             for command in &from_session {
                 match &command {
                     Command::Play => send(Report::State {
@@ -530,8 +523,7 @@ struct FakeShell {
     type_icon_sizes: Mutex<Vec<u32>>,
     /// Extensions whose default app's icon was asked for (#280).
     app_icons: Mutex<Vec<String>>,
-    /// The extensions whose default app has an icon; none unless a test says so, so other tests'
-    /// pictures aren't joined by badges.
+    /// The extensions whose default app has an icon; none unless a test says so, so other tests' pictures aren't joined by badges.
     app_icon_types: Mutex<Vec<String>>,
     /// Videos asked for a thumbnail; ones named `broken*` have none.
     video_thumbs: Mutex<Vec<PathBuf>>,
@@ -541,8 +533,7 @@ struct FakeShell {
     device_thumbs: Mutex<Vec<PathBuf>>,
     /// Files asked for their details; ones named `silent*` have none.
     detail_reads: Mutex<Vec<PathBuf>>,
-    /// Lengths in milliseconds by file name, for the files a test gives one (every other file is
-    /// 3:07).
+    /// Lengths in milliseconds by file name, for the files a test gives one (every other file is 3:07).
     media_lengths: Mutex<crate::fast::Map<String, u64>>,
     /// Picture sizes by file name, for the files a test gives one (every other file is 1920 × 1080).
     media_sizes: Mutex<crate::fast::Map<String, (u32, u32)>>,
@@ -586,8 +577,7 @@ struct FakeShell {
     partial_extensions: Mutex<Vec<String>>,
     /// Whether the whole Windows menu comes back only partly read.
     partial_menu: std::sync::atomic::AtomicBool,
-    /// Submenus added to the end of the whole Windows menu empty, filled only when opened
-    /// (lazy index is the position here): label and what filling it gives.
+    /// Submenus added to the end of the whole Windows menu empty, filled only when opened (lazy index is the position here): label and what filling it gives.
     lazy_submenus: Mutex<Vec<(String, Vec<crate::shell::ShellMenuEntry>)>>,
     /// Lazy submenus filled (session, index).
     submenus_filled: Mutex<Vec<(u64, u32)>>,
@@ -603,8 +593,7 @@ struct FakeShell {
     recycled: Mutex<Vec<crate::shell::RecycledItem>>,
     /// The fake bin is listed this many items at a time (0: all at once).
     recycle_chunk: std::sync::atomic::AtomicUsize,
-    /// While set, listing the bin waits for a message on it before each batch after the first (a
-    /// slow bin: big folders, a busy disk).
+    /// While set, listing the bin waits for a message on it before each batch after the first (a slow bin: big folders, a busy disk).
     recycle_gate: Mutex<Option<flume::Receiver<()>>>,
     /// Listing the bin fails with this after the items (an unreadable bin).
     recycle_error: Mutex<Option<String>>,
@@ -615,8 +604,7 @@ struct FakeShell {
     purge_gate: Mutex<Option<flume::Receiver<()>>>,
     /// Files handed to Windows drag and drop (dragged into other apps).
     dragged_out: Mutex<Vec<Vec<PathBuf>>>,
-    /// Recycle Bin items whose shell IDs were read for a drag out (their `now` places), and how
-    /// many items each drag handed to Windows.
+    /// Recycle Bin items whose shell IDs were read for a drag out (their `now` places), and how many items each drag handed to Windows.
     recycle_ids_read: Mutex<Vec<Vec<String>>>,
     dragged_recycled: Mutex<Vec<usize>>,
     /// Programs started with files dropped on them (program, files).
@@ -682,8 +670,7 @@ struct FakeShell {
     pick_requests: Mutex<Vec<crate::shell::PickRequest>>,
     /// PDF pages rendered.
     pdf_renders: Mutex<Vec<PdfRenderCall>>,
-    /// The system's code every PDF page fails with (`None`: they render), as when Windows has no
-    /// PDF component or the file can't be opened.
+    /// The system's code every PDF page fails with (`None`: they render), as when Windows has no PDF component or the file can't be opened.
     pdf_fails_with: Mutex<Option<i32>>,
     /// What `cloud_scan` reports, and the folders and items it was asked about.
     cloud: Mutex<crate::shell::CloudScan>,
@@ -707,16 +694,13 @@ struct FakeShell {
     net_probe: Mutex<Option<Arc<dyn arke_core::net::NetProbe>>>,
     /// Items deletes fail on: why, and the programs holding them.
     fail_delete: Mutex<Vec<(PathBuf, FailReason, Vec<crate::shell::Holder>)>>,
-    /// Items too big for the Recycle Bin are only found out while the others are recycled, and
-    /// kept back, instead of asked about first.
+    /// Items too big for the Recycle Bin are only found out while the others are recycled, and kept back, instead of asked about first.
     weighs_late: std::sync::atomic::AtomicBool,
-    /// Items a copy or move refuses for lack of permission, as into a folder only administrators
-    /// may change: the operation stops with them, nothing done.
+    /// Items a copy or move refuses for lack of permission, as into a folder only administrators may change: the operation stops with them, nothing done.
     deny_settled: Mutex<Vec<PathBuf>>,
     /// Drives (or folders) without a Recycle Bin: nothing under them has one.
     no_bin: Mutex<Vec<PathBuf>>,
-    /// Programs started (program, command line after it), for the external copy and preview
-    /// programs.
+    /// Programs started (program, command line after it), for the external copy and preview programs.
     program_runs: Mutex<Vec<(PathBuf, String)>>,
     /// Starting a program fails, as when its exe is gone (it is still recorded).
     program_fails: std::sync::atomic::AtomicBool,
@@ -726,16 +710,14 @@ struct FakeShell {
     pipe_missing: std::sync::atomic::AtomicBool,
     /// Files Windows' "Choose another app" dialog was opened for.
     chose_app: Mutex<Vec<PathBuf>>,
-    /// The apps every file's type offers in the "Open with" submenu (#821), as (id, name), and
-    /// how many times they were read.
+    /// The apps every file's type offers in the "Open with" submenu (#821), as (id, name), and how many times they were read.
     type_apps: Mutex<Vec<(String, String)>>,
     type_apps_read: std::sync::atomic::AtomicUsize,
     /// Files opened with one of those apps: the file and the app's id.
     opened_with: Mutex<Vec<(PathBuf, String)>>,
     /// Files the "choose the default app" dialog (Properties "Change...") was opened for.
     set_default_app_calls: Mutex<Vec<PathBuf>>,
-    /// Attribute changes asked for (paths, bits set, bits cleared); they fail while
-    /// `fail_attributes` is set.
+    /// Attribute changes asked for (paths, bits set, bits cleared); they fail while `fail_attributes` is set.
     attribute_calls: Mutex<Vec<(Vec<PathBuf>, u32, u32)>>,
     fail_attributes: std::sync::atomic::AtomicBool,
     /// The program every file opens with; Windows' "Choose another app" dialog makes it Paint.
@@ -747,18 +729,15 @@ struct FakeShell {
     native_properties: Mutex<Vec<Vec<PathBuf>>>,
     /// Drives holding a blank disc.
     blank_discs: Mutex<Vec<PathBuf>>,
-    /// BitLocker drives that are locked; asking to unlock one (`unlock_drive`) lists it as asked
-    /// and unlocks it.
+    /// BitLocker drives that are locked; asking to unlock one (`unlock_drive`) lists it as asked and unlocks it.
     pub(crate) locked_drives: Mutex<Vec<PathBuf>>,
     /// The drives `unlock_drive` was asked for.
     pub(crate) unlocks_asked: Mutex<Vec<PathBuf>>,
     /// Drives that can't be read, and why (#1516).
     pub(crate) broken_drives: Mutex<Vec<(PathBuf, crate::shell::DriveFault)>>,
-    /// Folders whose permissions refuse the user (#1085), and how each stands; any other is
-    /// `NotDenied`.
+    /// Folders whose permissions refuse the user (#1085), and how each stands; any other is `NotDenied`.
     pub(crate) folder_access: Mutex<Vec<(PathBuf, crate::shell::FolderAccess)>>,
-    /// What `grant_folder_access` answers (the system's prompt), and the folders it was asked
-    /// for. Granted, the folder is no longer refused.
+    /// What `grant_folder_access` answers (the system's prompt), and the folders it was asked for. Granted, the folder is no longer refused.
     pub(crate) access_answer: Mutex<Option<crate::shell::AccessGrant>>,
     pub(crate) access_asked: Mutex<Vec<PathBuf>>,
     /// Drives that can be ejected (USB sticks); ejecting one fails as a drive in use does.
@@ -777,19 +756,16 @@ struct FakeShell {
     pub(crate) namespace_opened: Mutex<Vec<String>>,
     /// Extensions (lowercase, no dot) Windows opens with Arke itself (`opens_with_arke`, #913).
     pub(crate) arke_types: Mutex<Vec<String>>,
-    /// Extensions of archives File Explorer shows as folders (`opens_as_folder`); any other opens
-    /// in a program of its own.
+    /// Extensions of archives File Explorer shows as folders (`opens_as_folder`); any other opens in a program of its own.
     pub(crate) folder_types: Mutex<Vec<&'static str>>,
     /// Operations run as administrator ("Continue as administrator", #586).
     elevated: Mutex<Vec<crate::shell::SettledOp>>,
     /// Copies and moves run as settled with the user (`Shell::file_op_settled`).
     settled: Mutex<Vec<crate::shell::SettledOp>>,
-    /// Items a copy or move leaves out because the destination can't keep some of their
-    /// properties (an exFAT drive, #613), unless it runs without them
+    /// Items a copy or move leaves out because the destination can't keep some of their properties (an exFAT drive, #613), unless it runs without them
     /// (`SettledOp::drop_properties`).
     lose_properties: Mutex<Vec<PathBuf>>,
-    /// Copies and moves that reached `file_op_tracked` without being settled first: those are
-    /// what Windows could have asked about. Arke itself never sends one.
+    /// Copies and moves that reached `file_op_tracked` without being settled first: those are what Windows could have asked about. Arke itself never sends one.
     unsettled: Mutex<Vec<FileOp>>,
     /// Asking for administrator permission can help (`Shell::can_elevate`).
     elevation: std::sync::atomic::AtomicBool,
@@ -797,8 +773,7 @@ struct FakeShell {
     op_gate: Mutex<Option<flume::Receiver<()>>>,
     /// When set, putting files on the clipboard waits for a message on it.
     clipboard_gate: Mutex<Option<flume::Receiver<()>>>,
-    /// While set, an operation run as administrator reports its first item done and waits for a
-    /// message on it, or for its cancel.
+    /// While set, an operation run as administrator reports its first item done and waits for a message on it, or for its cancel.
     elevate_gate: Mutex<Option<flume::Receiver<()>>>,
     /// The system's permission prompt is answered no: nothing runs as administrator.
     refuse_elevation: std::sync::atomic::AtomicBool,
@@ -1091,8 +1066,7 @@ impl Shell for FakeShell {
         progress.approved.store(true, Ordering::Relaxed);
         let gate = self.elevate_gate.lock().clone();
         if gate.is_some() {
-            // What the copy engine's progress sink reports: its own units, and items as they
-            // finish.
+            // What the copy engine's progress sink reports: its own units, and items as they finish.
             progress.work_total.store(4, Ordering::Relaxed);
             progress.work_done.store(1, Ordering::Relaxed);
             progress.done.store(1, Ordering::Relaxed);
@@ -1632,8 +1606,7 @@ impl Shell for FakeShell {
             icon: None,
         };
         let item = |id, label: &str| verb_item(id, label, None);
-        // "Open" and "Copy" duplicate Arke's own items (matched by verb), so they're dropped
-        // along with the extra separator.
+        // "Open" and "Copy" duplicate Arke's own items (matched by verb), so they're dropped along with the extra separator.
         let mut entries = vec![
             verb_item(4, "Open", Some("open")),
             E::Separator,
@@ -1814,8 +1787,7 @@ impl Shell for FakeShell {
         _group: u64,
     ) -> Result<(crate::shell::ShellMenu, Duration), ShellError> {
         assert!(!arke_core::fs::is_ui_thread());
-        // A source this shell doesn't have (Send To, asked for on every menu) answers at once,
-        // so a gated test's messages go to the sources it set up.
+        // A source this shell doesn't have (Send To, asked for on every menu) answers at once, so a gated test's messages go to the sources it set up.
         if !self.extensions.lock().iter().any(|(h, _)| h == handler) {
             return Err(ShellError::Unsupported);
         }
@@ -2565,8 +2537,7 @@ fn setup<'a>(
     start: &str,
 ) -> (Entity<Explorer>, &'a mut VisualTestContext) {
     arke_core::fs::mark_ui_thread();
-    // The locale is process-wide. Tests run in English, the default, so expected text built
-    // with t!() before this call still matches.
+    // The locale is process-wide. Tests run in English, the default, so expected text built with t!() before this call still matches.
     rust_i18n::set_locale("en");
     // Background results wake the foreground task through channels, so the scheduler may park.
     cx.executor().allow_parking();
@@ -2642,8 +2613,7 @@ fn wait_until(
     }
 }
 
-/// Like [`wait_until`] for a predicate that reads more than the pane: its preview is an entity of
-/// its own, read through `cx`.
+/// Like [`wait_until`] for a predicate that reads more than the pane: its preview is an entity of its own, read through `cx`.
 fn wait_until_app(
     cx: &mut VisualTestContext,
     view: &Entity<Explorer>,
@@ -2771,8 +2741,7 @@ fn setup_workspace_services(
     start: PathBuf,
 ) -> (Entity<Workspace>, &mut VisualTestContext) {
     arke_core::fs::mark_ui_thread();
-    // The locale is process-wide. Tests run in English, the default, so expected text built
-    // with t!() before this call still matches.
+    // The locale is process-wide. Tests run in English, the default, so expected text built with t!() before this call still matches.
     rust_i18n::set_locale("en");
     crate::text_input::set_edit_labels(crate::cli::edit_label);
     cx.executor().allow_parking();
@@ -2817,8 +2786,7 @@ fn pinned_tabs(ws: &Workspace, cx: &App) -> Vec<bool> {
         .collect()
 }
 
-/// The window's tabs as a screen reader reads them, in order: each one's name (a split tab's
-/// titles joined, `a | b`) and whether it is the tab shown.
+/// The window's tabs as a screen reader reads them, in order: each one's name (a split tab's titles joined, `a | b`) and whether it is the tab shown.
 fn tabs_read(cx: &mut VisualTestContext) -> Vec<(String, bool)> {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -2836,14 +2804,12 @@ fn tabs_read(cx: &mut VisualTestContext) -> Vec<(String, bool)> {
         .collect()
 }
 
-/// The names of the window's tabs, in order, as a screen reader reads them. A tab showing a page
-/// is named after the page (Home, Settings...).
+/// The names of the window's tabs, in order, as a screen reader reads them. A tab showing a page is named after the page (Home, Settings...).
 fn tab_names(cx: &mut VisualTestContext) -> Vec<String> {
     tabs_read(cx).into_iter().map(|(name, _)| name).collect()
 }
 
-/// The page the shown tab shows (Home, Settings, the Recycle Bin, What's new), read from the
-/// tab's name; `None` while it shows a folder.
+/// The page the shown tab shows (Home, Settings, the Recycle Bin, What's new), read from the tab's name; `None` while it shows a folder.
 fn shown_page(cx: &mut VisualTestContext) -> Option<String> {
     let pages = [
         t!("home.title"),
@@ -2951,8 +2917,7 @@ fn close_settings(cx: &mut VisualTestContext) {
     click_drawn(cx, "open-settings");
 }
 
-/// A fake bin with `names` (deleted from `C:\o`, newest first in the list), and the open
-/// Recycle Bin page once they are listed, read by a screen reader.
+/// A fake bin with `names` (deleted from `C:\o`, newest first in the list), and the open Recycle Bin page once they are listed, read by a screen reader.
 fn open_recycle_page<'a>(
     cx: &'a mut TestAppContext,
     shell: &Arc<FakeShell>,
@@ -3013,8 +2978,7 @@ fn click_drawn(cx: &mut VisualTestContext, selector: &'static str) {
     cx.run_until_parked();
 }
 
-/// The permanent-delete job in the operation center: (state, items done, items finished of how
-/// many).
+/// The permanent-delete job in the operation center: (state, items done, items finished of how many).
 fn purge_job(cx: &mut VisualTestContext) -> Option<(crate::op_center::JobState, u64, u64, u64)> {
     cx.update(|_, cx| {
         crate::op_center::OpCenter::jobs(cx)
@@ -3064,8 +3028,7 @@ fn wait_shell(what: &str, pred: impl Fn() -> bool) {
     }
 }
 
-/// Like [`wait_shell`] for shell calls the UI starts: keeps the UI going while it waits, since a
-/// busy machine may not have reached the call yet.
+/// Like [`wait_shell`] for shell calls the UI starts: keeps the UI going while it waits, since a busy machine may not have reached the call yet.
 fn wait_shell_in(cx: &mut VisualTestContext, what: &str, pred: impl Fn() -> bool) {
     let deadline = Instant::now() + Duration::from_secs(20);
     loop {
@@ -3079,8 +3042,7 @@ fn wait_shell_in(cx: &mut VisualTestContext, what: &str, pred: impl Fn() -> bool
 }
 
 /// A folder listed a moment ago (a tree folder expanded to create in it) is watched from a
-/// thread of its own: give it a moment to start, as Windows' watcher would have, so the change
-/// isn't lost. Folders nobody watches just wait a little.
+/// thread of its own: give it a moment to start, as Windows' watcher would have, so the change isn't lost. Folders nobody watches just wait a little.
 fn settle_watcher(fs: &FakeFs, dir: &Path) {
     let deadline = Instant::now() + Duration::from_millis(500);
     while fs.watcher_count(dir) == 0 && Instant::now() < deadline {
@@ -3182,8 +3144,7 @@ fn run_command(view: &Entity<Explorer>, cx: &mut VisualTestContext, command: Men
     cx.run_until_parked();
 }
 
-/// Every `.rs` file under `dir`, subfolders included, with its path relative to `dir`
-/// (`/`-separated, so `tests.rs` is only the one at the top), sorted.
+/// Every `.rs` file under `dir`, subfolders included, with its path relative to `dir` (`/`-separated, so `tests.rs` is only the one at the top), sorted.
 fn rust_sources(dir: &std::path::Path) -> Vec<(String, PathBuf)> {
     let mut found = Vec::new();
     let mut folders = vec![dir.to_path_buf()];
@@ -3273,8 +3234,7 @@ impl arke_core::net::NetProbe for SharesProbe {
     }
 }
 
-/// A window started at `started_at` that restores `session`; `received`: opened on a request that
-/// arrived then.
+/// A window started at `started_at` that restores `session`; `received`: opened on a request that arrived then.
 fn cold_window(
     cx: &mut TestAppContext,
     fs: Arc<FakeFs>,

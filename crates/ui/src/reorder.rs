@@ -13,8 +13,7 @@
 //! - calls [`Reorder::settle`] when the item is let go over the list (in `on_drop`).
 //!
 //! A list that an item from another list can join (a favorite going from the list to the tiles)
-//! [`Reorder::watch`]es the drag instead, and [`Reorder::set_lifted`] says when the item is
-//! among its own.
+//! [`Reorder::watch`]es the drag instead, and [`Reorder::set_lifted`] says when the item is among its own.
 
 use std::cell::{Cell, RefCell};
 use std::hash::Hash;
@@ -46,8 +45,7 @@ impl<K> Default for Reorder<K> {
 }
 
 impl<K: Eq + Hash + Clone + 'static> Reorder<K> {
-    /// A drag of item `key`, taken hold of at `grab`, starts: its place stays empty, the items
-    /// note where they are drawn.
+    /// A drag of item `key`, taken hold of at `grab`, starts: its place stays empty, the items note where they are drawn.
     pub fn lift(&self, key: K, grab: Point<Pixels>) {
         self.watch(grab);
         *self.lifted.borrow_mut() = Some(key);
@@ -77,8 +75,7 @@ impl<K: Eq + Hash + Clone + 'static> Reorder<K> {
         }
     }
 
-    /// Once a frame, before the items are built. `dragging`: a drag is still going on (once it
-    /// isn't, the drag [`Self::end`]s).
+    /// Once a frame, before the items are built. `dragging`: a drag is still going on (once it isn't, the drag [`Self::end`]s).
     pub fn frame(&self, dragging: bool) {
         if !dragging {
             self.end();
@@ -86,8 +83,7 @@ impl<K: Eq + Hash + Clone + 'static> Reorder<K> {
         self.flip.frame();
     }
 
-    /// Whether item `key` is the one being dragged (`key` may be borrowed: a `&Path` for a
-    /// `PathBuf`, so drawing an item asks without copying its key).
+    /// Whether item `key` is the one being dragged (`key` may be borrowed: a `&Path` for a `PathBuf`, so drawing an item asks without copying its key).
     pub fn is_lifted<Q>(&self, key: &Q) -> bool
     where
         K: std::borrow::Borrow<Q>,
@@ -99,8 +95,7 @@ impl<K: Eq + Hash + Clone + 'static> Reorder<K> {
             .is_some_and(|lifted| <K as std::borrow::Borrow<Q>>::borrow(lifted) == key)
     }
 
-    /// The order is about to change under the drag: the items that move slide from where they
-    /// are drawn now.
+    /// The order is about to change under the drag: the items that move slide from where they are drawn now.
     pub fn moving(&self) {
         self.flip.moved();
     }
@@ -111,8 +106,7 @@ impl<K: Eq + Hash + Clone + 'static> Reorder<K> {
         self.flip.settle(key, mouse, self.grab.get(), scale);
     }
 
-    /// Whether items are drawn through [`Self::item`] now (during a drag and while they slide):
-    /// for an owner that wraps more than the items themselves.
+    /// Whether items are drawn through [`Self::item`] now (during a drag and while they slide): for an owner that wraps more than the items themselves.
     pub fn wanted(&self) -> bool {
         self.flip.wanted()
     }
@@ -138,8 +132,7 @@ impl<K: Eq + Hash + Clone + 'static> Reorder<K> {
 /// Styles an item that drags to reorder: the hand at rest, as on the favorites tiles, and its
 /// place left empty while it is `lifted` (the copy under the pointer stands in for it).
 ///
-/// The hand, not a grab cursor: Windows has none of its own, and GPUI draws its open and closed
-/// hands as the plain arrow there.
+/// The hand, not a grab cursor: Windows has none of its own, and GPUI draws its open and closed hands as the plain arrow there.
 pub fn draggable<E: Styled>(el: E, lifted: bool) -> E {
     let el = el.cursor_pointer();
     if lifted { el.invisible() } else { el }

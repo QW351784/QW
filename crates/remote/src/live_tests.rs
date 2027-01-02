@@ -1,6 +1,5 @@
 //! End to end over real SSH and FTP: the test servers in [`crate::testing`] and
-//! [`crate::testing_ftp`] serve a temp folder and `Remotes` browses and changes it through the
-//! public API.
+//! [`crate::testing_ftp`] serve a temp folder and `Remotes` browses and changes it through the public API.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -47,8 +46,7 @@ fn remotes(cache: &Path) -> Arc<Remotes> {
 }
 
 /// #1030: an RSA key file signs in to a real OpenSSH server, which the test server can't check
-/// (russh without RSA). `ARKE_TEST_SFTP` is the server (`sftp://user@host/`), `ARKE_TEST_KEY` a key
-/// file it takes.
+/// (russh without RSA). `ARKE_TEST_SFTP` is the server (`sftp://user@host/`), `ARKE_TEST_KEY` a key file it takes.
 #[test]
 #[ignore = "needs an OpenSSH server and a key it takes; run by hand"]
 fn an_rsa_key_signs_in_to_openssh() {
@@ -66,8 +64,7 @@ fn an_rsa_key_signs_in_to_openssh() {
 }
 
 /// #1628: with the password left empty the SSH agent's keys are tried, and when the server takes
-/// none the failure says so, instead of the bare "sign in" that reads as if an empty password
-/// weren't allowed. The button stays the sign-in one.
+/// none the failure says so, instead of the bare "sign in" that reads as if an empty password weren't allowed. The button stays the sign-in one.
 #[test]
 fn an_empty_password_says_when_no_agent_key_was_taken() {
     let (root, _root) = temp_dir("agent-root");
@@ -304,8 +301,7 @@ fn browses_and_changes_a_webdav_server_over_winhttp() {
 }
 
 /// A WebDAV server that hands its downloads to another server (#381, #1404), through the real
-/// WinHTTP transport: the download stops at the other server until it is allowed for the
-/// location, then comes from there, and the sign-in never goes along.
+/// WinHTTP transport: the download stops at the other server until it is allowed for the location, then comes from there, and the sign-in never goes along.
 #[cfg(windows)]
 #[test]
 fn a_download_sent_to_another_server_waits_to_be_allowed_over_winhttp() {
@@ -581,8 +577,7 @@ fn an_ftp_server_that_asks_nobody_is_browsed_without_an_account() {
 }
 
 /// Plain FTP is told apart from the user's own network only by the user: before anything is sent
-/// (the address does not even answer here) the sign-in says it would not be encrypted, and goes on
-/// only for the location the user allowed.
+/// (the address does not even answer here) the sign-in says it would not be encrypted, and goes on only for the location the user allowed.
 #[test]
 fn a_password_for_ftp_goes_out_only_where_it_was_allowed() {
     let (cache, _cache) = temp_dir("ftp-insecure");
@@ -708,8 +703,7 @@ fn hostile_names_in_an_ftp_listing_never_reach_a_command() {
 /// #1169 against a real FTP server (the one in a VM): `ARKE_TEST_FTP` is a folder of it that may be
 /// written to (`ftp://user@host[:port]/some/folder`), `ARKE_TEST_FTP_PASSWORD` the user's
 /// password. A folder `arke-test-<pid>` is made inside it, used and deleted again; if a step
-/// fails, it is left there. The names with Chinese characters come last, and fail on a server that
-/// can't take them in UTF-8 or GBK.
+/// fails, it is left there. The names with Chinese characters come last, and fail on a server that can't take them in UTF-8 or GBK.
 #[test]
 #[ignore = "needs an FTP server and an account on it; run by hand"]
 fn works_against_a_real_ftp_server() {
@@ -775,8 +769,7 @@ fn works_against_a_real_ftp_server() {
 }
 
 /// How long signing in to a server takes, and 256 MB up and down again, with no network between.
-/// `russh` and what signs for it are built for size (`Cargo.toml`): run in release with that and
-/// without.
+/// `russh` and what signs for it are built for size (`Cargo.toml`): run in release with that and without.
 #[test]
 #[ignore = "benchmark; run manually"]
 #[expect(clippy::print_stdout, reason = "the result")]
@@ -849,8 +842,7 @@ impl log::Log for Printed {
 }
 
 /// A big folder of a real phone is listed, again and again, and the phone still takes a change
-/// after it: `ARKE_TEST_PHONE` is that folder, as for [`a_real_phone_takes_every_change`]. One
-/// folder of its own is made there and deleted.
+/// after it: `ARKE_TEST_PHONE` is that folder, as for [`a_real_phone_takes_every_change`]. One folder of its own is made there and deleted.
 #[cfg(windows)]
 #[test]
 #[ignore = "needs a phone plugged in; run by hand"]
@@ -893,8 +885,7 @@ fn a_real_phone_lists_a_big_folder_and_goes_on() {
 
 /// A real phone taken away while a big file is written to it, as a pulled cable does: Windows
 /// restarts its USB device (`ARKE_TEST_PHONE_ID`, as `pnputil` names it; needs an administrator).
-/// What is left of the file is removed, or the error names it; once the phone is back, nothing of
-/// it is there. The folder of its own is deleted at the end.
+/// What is left of the file is removed, or the error names it; once the phone is back, nothing of it is there. The folder of its own is deleted at the end.
 #[cfg(windows)]
 #[test]
 #[ignore = "needs a phone plugged in and an administrator; run by hand"]

@@ -77,8 +77,7 @@ impl Copies {
         }
     }
 
-    /// The items' paths, whether there is anything there yet or not: programs look at the names
-    /// while the pointer is over them.
+    /// The items' paths, whether there is anything there yet or not: programs look at the names while the pointer is over them.
     pub(super) fn paths(&self) -> windows::core::Result<&[PathBuf]> {
         self.places
             .get_or_init(|| self.items.drop_places())
@@ -122,8 +121,7 @@ impl Copies {
 
 impl Drop for Copies {
     fn drop(&mut self) {
-        // Kept for the program that has them; a later start of Arke deletes them
-        // (`remote_shell::prune_cache`).
+        // Kept for the program that has them; a later start of Arke deletes them (`remote_shell::prune_cache`).
         if self.state.get() == State::Made {
             return;
         }
@@ -142,8 +140,7 @@ pub(super) struct Paths {
 }
 
 impl Paths {
-    /// What a program asking for the paths gets: before the drop their names, at the drop files
-    /// that are there.
+    /// What a program asking for the paths gets: before the drop their names, at the drop files that are there.
     pub(super) fn answer(&self) -> windows::core::Result<Vec<PathBuf>> {
         if self.dropped.get() {
             self.copies.make()?;
@@ -152,8 +149,7 @@ impl Paths {
     }
 }
 
-/// Waits for `rx` with this thread's messages handled, as the drag loop around it does. `None`:
-/// the sender is gone, or Arke is quitting.
+/// Waits for `rx` with this thread's messages handled, as the drag loop around it does. `None`: the sender is gone, or Arke is quitting.
 fn wait_handling_messages<T>(rx: &flume::Receiver<T>) -> Option<T> {
     /// How long before looking at `rx` again when no message comes.
     const TICK_MS: u32 = 30;
@@ -196,8 +192,7 @@ mod tests {
         }
     }
 
-    /// Paths are offered to a program that turns the contents down, as long as the pointer is
-    /// over its window, and to nobody else.
+    /// Paths are offered to a program that turns the contents down, as long as the pointer is over its window, and to nobody else.
     #[test]
     fn paths_go_to_programs_that_refuse_the_contents() {
         let start = Offer::Contents;

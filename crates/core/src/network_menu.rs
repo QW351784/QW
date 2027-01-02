@@ -2,8 +2,7 @@
 //! app's own client can open, and the list of FTP connections shown in the menu (network
 //! locations first, then FTP folders pinned in the sidebar, each once, never showing a password).
 //!
-//! Ported from RustyFiles `rf-app/src/network_menu.rs` (MIT). The menu UI, shell folder lookup and
-//! FTP client stay in the app.
+//! Ported from RustyFiles `rf-app/src/network_menu.rs` (MIT). The menu UI, shell folder lookup and FTP client stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -24,8 +23,7 @@ pub fn ftp_address(target: &Path) -> Option<PathBuf> {
     (!rest.is_empty()).then(|| PathBuf::from(format!("{scheme}://{rest}")))
 }
 
-/// Hides the password part of `scheme://user:password@host/...`, keeping the user name. Text
-/// without user info is returned unchanged.
+/// Hides the password part of `scheme://user:password@host/...`, keeping the user name. Text without user info is returned unchanged.
 #[must_use]
 pub fn redact_credentials(url: &str) -> String {
     let Some((scheme, rest)) = url.split_once("://") else {
@@ -43,8 +41,7 @@ pub fn redact_credentials(url: &str) -> String {
 }
 
 /// The FTP connections the user has: the network locations that point at an FTP site, then the
-/// FTP folders pinned in the sidebar, each once. Returns `(name to show, address to open)`; the
-/// shown name never carries a password.
+/// FTP folders pinned in the sidebar, each once. Returns `(name to show, address to open)`; the shown name never carries a password.
 #[must_use]
 pub fn ftp_connections(
     shortcuts: &[(String, PathBuf)],

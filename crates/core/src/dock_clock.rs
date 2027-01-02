@@ -1,8 +1,6 @@
-//! Pure formatting for the dock's clock: time/date patterns, locale names,
-//! and the delay until the next minute.
+//! Pure formatting for the dock's clock: time/date patterns, locale names, and the delay until the next minute.
 //!
-//! Ported from RustyFiles `rf-win/src/dock/clock.rs` (MIT). Reading Windows
-//! locale formats, the system clock and additional time zones stays in the app.
+//! Ported from RustyFiles `rf-win/src/dock/clock.rs` (MIT). Reading Windows locale formats, the system clock and additional time zones stays in the app.
 
 #![forbid(unsafe_code)]
 
@@ -129,10 +127,8 @@ pub fn format_pattern(pattern: &str, t: &ClockTime, am: &str, pm: &str) -> Strin
 
 /// Fills a Windows time or date pattern.
 ///
-/// Understood: `d dd` (day), `M MM` (month number), `y yy yyyy` (year),
-/// `h hh` (12-hour clock), `H HH` (24-hour clock), `m mm`, `s ss`, `t tt`
-/// and `'quoted text'`. With `names`, `ddd`/`dddd` and `MMM`/`MMMM` resolve
-/// weekday and month names; without them those tokens fall back to numbers.
+/// Understood: `d dd` (day), `M MM` (month number), `y yy yyyy` (year), `h hh` (12-hour clock), `H HH` (24-hour clock), `m mm`, `s ss`, `t tt`
+/// and `'quoted text'`. With `names`, `ddd`/`dddd` and `MMM`/`MMMM` resolve weekday and month names; without them those tokens fall back to numbers.
 pub fn format_pattern_named(
     pattern: &str,
     t: &ClockTime,

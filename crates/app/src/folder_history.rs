@@ -2,8 +2,7 @@
 //!
 //! The pure model — latest folders, passing-folder filtering, exclusions, forgetting, fuzzy
 //! ranking — lives in [`arke_core::folder_history`]. This store reads the file on a background
-//! thread, merges visits made while the read is in flight, and writes changes after a short delay
-//! on its own writer thread.
+//! thread, merges visits made while the read is in flight, and writes changes after a short delay on its own writer thread.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};

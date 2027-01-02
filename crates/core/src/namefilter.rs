@@ -1,13 +1,11 @@
-//! What a search text asks of a file's name: a part of the name (or a `*`/`?` pattern), and, with
-//! `ext:`, its extension.
+//! What a search text asks of a file's name: a part of the name (or a `*`/`?` pattern), and, with `ext:`, its extension.
 //!
 //! `ext:pdf`, `ext:.pdf`, `ext:jpg,png` and `ext:jpg;png` name extensions; the words beside it are
 //! the name part as before (`rapor ext:pdf,docx`). A text may hold several `ext:` words: their
 //! extensions add up. `-ext:lnk` leaves those extensions out (the Desktop folder without its
 //! shortcuts); it goes with `ext:` and with a name part alike. The filter of the open folder, the
 //! search of the subfolders on the disk and the one in the name index all read a text through
-//! this, so the three agree. (`kind:video` is turned into such a list by the app before it gets
-//! here: which extensions a kind has is the app's table.)
+//! this, so the three agree. (`kind:video` is turned into such a list by the app before it gets here: which extensions a kind has is the app's table.)
 //!
 //! Ported from RustyFiles `rf-core/namefilter.rs` (MIT).
 
@@ -16,8 +14,7 @@ use unicode_normalization::UnicodeNormalization as _;
 /// The parts of a search text (see the module).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NameFilter {
-    /// What is left for the name, trimmed: a substring, or a pattern when it holds `*` or `?`.
-    /// Empty: every name.
+    /// What is left for the name, trimmed: a substring, or a pattern when it holds `*` or `?`. Empty: every name.
     pub name: String,
     /// The extensions asked for, lower case, without the dot. Empty: any.
     pub exts: Vec<String>,
@@ -25,8 +22,7 @@ pub struct NameFilter {
     pub not_exts: Vec<String>,
 }
 
-/// Does `text` hold an `ext:` word? (The cheap question, asked before [`parse`] where every name
-/// of a folder is tested.)
+/// Does `text` hold an `ext:` word? (The cheap question, asked before [`parse`] where every name of a folder is tested.)
 pub fn has_ext_word(text: &str) -> bool {
     text.split_whitespace().any(|w| ext_list(w).is_some())
 }
@@ -77,8 +73,7 @@ pub fn parse(text: &str) -> NameFilter {
 
 impl NameFilter {
     /// Is the extension of `name` one of those asked for (any, when none was)? A name with no
-    /// extension, and one that is only an extension (`.gitignore`), has none. And not one of
-    /// those left out.
+    /// extension, and one that is only an extension (`.gitignore`), has none. And not one of those left out.
     pub fn ext_ok(&self, name: &str) -> bool {
         if self.exts.is_empty() && self.not_exts.is_empty() {
             return true;
@@ -90,8 +85,7 @@ impl NameFilter {
         };
         let lower =
             (!ext.is_ascii()).then(|| ext.nfc().flat_map(char::to_lowercase).collect::<String>());
-        // (an ASCII extension, nearly every one, is compared as it is, with nothing made for it:
-        // this runs for every name in the list)
+        // (an ASCII extension, nearly every one, is compared as it is, with nothing made for it: this runs for every name in the list)
         let one_of = |list: &[String]| match &lower {
             None => list.iter().any(|e| e.eq_ignore_ascii_case(ext)),
             Some(l) => list.iter().any(|e| e == l),

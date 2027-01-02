@@ -64,8 +64,7 @@ pub(super) fn search_box_name(cx: &mut VisualTestContext) -> String {
     names[0].clone()
 }
 
-/// The condition tokens in the search box, as a screen reader finds them: by their × buttons,
-/// each named after its token.
+/// The condition tokens in the search box, as a screen reader finds them: by their × buttons, each named after its token.
 pub(super) fn search_tokens(cx: &mut VisualTestContext) -> Vec<String> {
     let message = t!("filter.remove_named", name = HOLE);
     let (before, after) = message
@@ -88,13 +87,11 @@ pub(super) fn search_tokens(cx: &mut VisualTestContext) -> Vec<String> {
         .collect()
 }
 
-/// Whether the keyboard is in the search panel, the control it is on there, and the open filter's
-/// menu with the row it is on.
+/// Whether the keyboard is in the search panel, the control it is on there, and the open filter's menu with the row it is on.
 pub(super) type PanelRead = (bool, Option<String>, Option<(String, Option<usize>)>);
 
 /// The search panel as a screen reader finds it: whether the keyboard is in it, the name of the
-/// control the keyboard is on there, and the open filter's menu with the row the keyboard is on
-/// (counted from 0). All empty while the panel isn't shown.
+/// control the keyboard is on there, and the open filter's menu with the row the keyboard is on (counted from 0). All empty while the panel isn't shown.
 pub(super) fn panel_read(cx: &mut VisualTestContext) -> PanelRead {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -332,8 +329,7 @@ fn resting_the_pointer_selects_a_search_hit(cx: &mut TestAppContext) {
     cx.update(|_, cx| crate::prefs::apply(&crate::settings::Settings::default(), cx));
 }
 
-/// With a permanently hung subfolder, search still streams the results found so far and the UI
-/// stays responsive.
+/// With a permanently hung subfolder, search still streams the results found so far and the UI stays responsive.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn search_with_hung_subfolder_streams_partial_results(cx: &mut TestAppContext) {
@@ -430,8 +426,7 @@ fn filter_chips_and_content_search(cx: &mut TestAppContext) {
     assert_eq!(lines, ["old invoice 7", "pay the Invoice"]);
 }
 
-/// In a network folder the content search reads several files at once: one slow file doesn't hold
-/// up the others, and matches still show in the folder's order.
+/// In a network folder the content search reads several files at once: one slow file doesn't hold up the others, and matches still show in the folder's order.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "UNC paths")]
 fn network_content_search_reads_files_at_once(cx: &mut TestAppContext) {
@@ -619,8 +614,7 @@ fn ctrl_f_in_the_box_returns_to_this_folder(cx: &mut TestAppContext) {
     assert!(in_box(cx));
 }
 
-/// Whole-PC search: network locations added by the user have their own index, and their results
-/// merge with local ones. Removing a location drops its results.
+/// Whole-PC search: network locations added by the user have their own index, and their results merge with local ones. Removing a location drops its results.
 /// Searching file contents below a network location that "this PC" search indexes takes the files
 /// from its index: the share isn't walked again, only the files that qualify are read.
 #[gpui::test]
@@ -765,10 +759,8 @@ fn whole_computer_search_includes_chosen_network_locations(cx: &mut TestAppConte
     }
 }
 
-/// Search box scope: this folder, subfolders, whole PC (index) from the search panel, keeping the
-/// query.
-/// Whole-PC results open with Enter in the default app; Shift+Enter opens the containing folder
-/// and selects the item. Ctrl+T lists only locations, not files.
+/// Search box scope: this folder, subfolders, whole PC (index) from the search panel, keeping the query.
+/// Whole-PC results open with Enter in the default app; Shift+Enter opens the containing folder and selects the item. Ctrl+T lists only locations, not files.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn search_box_scopes_reach_the_whole_computer(cx: &mut TestAppContext) {
@@ -910,8 +902,7 @@ fn search_panel_keyboard(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("left left left delete");
     assert!(view.update(cx, |v, _| v.query.is_empty()));
 
-    // Down to Contents (Tab would leave the panel: it is one stop), Space: the box takes focus
-    // inside the empty quotes.
+    // Down to Contents (Tab would leave the panel: it is one stop), Space: the box takes focus inside the empty quotes.
     cx.simulate_keystrokes("down");
     assert_eq!(state(cx).1, Some(panel_name(PanelItem::Contents)));
     cx.simulate_keystrokes("space");
@@ -937,8 +928,7 @@ fn search_panel_keyboard(cx: &mut TestAppContext) {
     assert!(!panel_shown(cx), "Esc closes the panel");
 }
 
-/// "This PC" puts the copy the user opens first among same-name results, until the history is
-/// cleared or turned off.
+/// "This PC" puts the copy the user opens first among same-name results, until the history is cleared or turned off.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn whole_pc_results_put_what_you_open_first(cx: &mut TestAppContext) {
@@ -1182,8 +1172,7 @@ fn filter_menu_closes_on_a_press_outside(cx: &mut TestAppContext) {
     );
     click(cx, size_button.center());
     assert_eq!(menu(cx), None, "its own button closes it");
-    // Also at the button's right end: the measured button is the button itself, not shifted by
-    // its padding (a press there left the menu open).
+    // Also at the button's right end: the measured button is the button itself, not shifted by its padding (a press there left the menu open).
     click(cx, type_button.center());
     click(
         cx,
@@ -1193,8 +1182,7 @@ fn filter_menu_closes_on_a_press_outside(cx: &mut TestAppContext) {
 }
 
 /// Tab passes the search panel by, as File Explorer's search box does (#795): a screen reader
-/// user tabbing round reaches the files. Enter in the empty box, or
-/// Alt+Down, moves into the panel instead, and Esc closes it.
+/// user tabbing round reaches the files. Enter in the empty box, or Alt+Down, moves into the panel instead, and Esc closes it.
 #[gpui::test]
 fn tab_passes_the_search_panel_by(cx: &mut TestAppContext) {
     use crate::explorer::scope::{PanelItem, Scope};

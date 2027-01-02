@@ -5,8 +5,7 @@ use std::os::unix::ffi::OsStringExt;
 use std::path::PathBuf;
 
 /// The local path of a `file://` URI (`file:///home/a/b%20c`, or `file://localhost/...`), its
-/// percent escapes undone byte by byte (a name need not be UTF-8). `None` for any other scheme,
-/// a URI naming another host, or one that isn't an absolute path.
+/// percent escapes undone byte by byte (a name need not be UTF-8). `None` for any other scheme, a URI naming another host, or one that isn't an absolute path.
 pub fn path_of_uri(uri: &str) -> Option<PathBuf> {
     let rest = strip_scheme(uri.trim())?;
     let path = if rest.starts_with('/') {

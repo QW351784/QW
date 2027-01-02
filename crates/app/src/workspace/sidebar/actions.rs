@@ -1,5 +1,4 @@
-//! What the sidebar's events and menu rows do in the window, and the drives' own actions
-//! (leave, eject, disconnect, the system's network drive dialogs).
+//! What the sidebar's events and menu rows do in the window, and the drives' own actions (leave, eject, disconnect, the system's network drive dialogs).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -55,15 +54,13 @@ impl Workspace {
     }
 
     /// Opens a file with its program, on a background thread, and remembers it for search: a
-    /// recent file on Home, a favorite file in the sidebar (#348). The shown tab says why when it
-    /// can't be opened.
+    /// recent file on Home, a favorite file in the sidebar (#348). The shown tab says why when it can't be opened.
     pub(in crate::workspace) fn open_with_shell(&self, path: PathBuf, cx: &mut Context<Self>) {
         self.active_view()
             .update(cx, |e, cx| e.open_file_elsewhere(path, cx));
     }
 
-    /// Removes a saved remote location, and its saved password unless another saved location
-    /// uses the same account.
+    /// Removes a saved remote location, and its saved password unless another saved location uses the same account.
     fn forget_remote(&self, url: &Path, cx: &mut Context<Self>) {
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(|st| st.forget_remote_place(url), cx);
@@ -213,8 +210,7 @@ impl Workspace {
             }
             SidebarAction::TogglePin(path) => {
                 let places = Arc::clone(&self.active_view().read(cx).places);
-                // Taken off: with Undo on the toast, as a drag off the sidebar does, so a
-                // favorite removed by mistake comes back in a click.
+                // Taken off: with Undo on the toast, as a drag off the sidebar does, so a favorite removed by mistake comes back in a click.
                 let pinned = crate::quick_access::is_favorite(
                     &SettingsStore::global(cx).read(cx).settings,
                     &path,
@@ -396,8 +392,7 @@ impl Workspace {
                 .display_path()
                 .is_some_and(|p| on_drive(p, drive));
             if on_drive {
-                // A page over the tab (the Recycle Bin, Home) stays where it is, and the folder
-                // it returns to is the user folder with nothing of the drive left.
+                // A page over the tab (the Recycle Bin, Home) stays where it is, and the folder it returns to is the user folder with nothing of the drive left.
                 let covered = self.keep_pages_over(view.entity_id(), &home);
                 let home = home.clone();
                 // Pinned tabs too: nothing may keep the drive busy.
@@ -461,8 +456,7 @@ impl Workspace {
                             this.reload_all_places(cx);
                             t!("eject.done", name = name).into_owned()
                         }
-                        // Windows' own dialog (or the administrator prompt for a mounted VHD) was
-                        // cancelled: nothing happened.
+                        // Windows' own dialog (or the administrator prompt for a mounted VHD) was cancelled: nothing happened.
                         Ok(false)
                         | Err(crate::shell::ShellError::Eject(
                             crate::shell::EjectError::StillThere,
@@ -488,8 +482,7 @@ impl Workspace {
     }
 
     /// Retry and, where the shell has an eject of its own to hand over to (`offer_windows`,
-    /// [`crate::shell::Shell::ejects_with_windows`]), "Eject with Windows" on the notice that
-    /// `drive` is in use (`notice`).
+    /// [`crate::shell::Shell::ejects_with_windows`]), "Eject with Windows" on the notice that `drive` is in use (`notice`).
     fn eject_actions(
         drive: &std::path::Path,
         notice: &str,

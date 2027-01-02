@@ -27,8 +27,7 @@ fn make_zip(path: &Path, inner: &str, body: &str) {
     zip.finish().unwrap();
 }
 
-/// A tar at `path` holding `inner` with `body`, written by hand (one ustar header, the data,
-/// and the two empty blocks that end it).
+/// A tar at `path` holding `inner` with `body`, written by hand (one ustar header, the data, and the two empty blocks that end it).
 fn make_tar(path: &Path, inner: &str, body: &str) {
     let mut header = [0u8; 512];
     header[..inner.len()].copy_from_slice(inner.as_bytes());
@@ -105,8 +104,7 @@ fn wait_extractions(
     }
 }
 
-/// Several archives selected: the menu offers to extract each to its own folder, and each is
-/// extracted into a folder named after it, one after another.
+/// Several archives selected: the menu offers to extract each to its own folder, and each is extracted into a folder named after it, one after another.
 #[gpui::test]
 fn several_archives_extract_each_into_its_own_folder(cx: &mut TestAppContext) {
     let dir = sandbox("each");
@@ -148,8 +146,7 @@ fn several_archives_extract_each_into_its_own_folder(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Two archives that would make the same folder: the second, queued before the first has made
-/// it, still gets a folder of its own.
+/// Two archives that would make the same folder: the second, queued before the first has made it, still gets a folder of its own.
 #[gpui::test]
 fn queued_archives_named_alike_get_folders_of_their_own(cx: &mut TestAppContext) {
     let dir = sandbox("alike");
@@ -181,8 +178,7 @@ fn queued_archives_named_alike_get_folders_of_their_own(cx: &mut TestAppContext)
 
 /// While this tab is busy with an archive (its turn held here), a new extraction waits instead
 /// of being refused, and one after it waits behind it. Both are listed as queued in the
-/// operation center; Cancel there takes the second out of the line without extracting it, and
-/// the first runs once the tab is free.
+/// operation center; Cancel there takes the second out of the line without extracting it, and the first runs once the tab is free.
 #[gpui::test]
 fn a_second_extraction_waits_in_the_line_and_can_be_cancelled(cx: &mut TestAppContext) {
     let dir = sandbox("line");
@@ -276,8 +272,7 @@ fn make_zip_many(path: &Path, count: usize) {
     zip.finish().unwrap();
 }
 
-/// An archive with many small files: the finished entry counts every one of them, not the last
-/// progress report that got through.
+/// An archive with many small files: the finished entry counts every one of them, not the last progress report that got through.
 #[gpui::test]
 fn a_finished_extraction_counts_every_file(cx: &mut TestAppContext) {
     const FILES: usize = 200;

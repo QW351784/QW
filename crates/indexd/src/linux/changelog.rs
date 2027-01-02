@@ -34,8 +34,7 @@ pub(crate) struct Changelog {
 pub(crate) enum Since {
     /// The changes after it (at most the number asked for), and the position after them.
     Changes(Vec<Change>, Cursor),
-    /// Not in this journal any more (another ID, dropped, or ahead of it): the follower lost its
-    /// place.
+    /// Not in this journal any more (another ID, dropped, or ahead of it): the follower lost its place.
     Lost,
 }
 
@@ -71,8 +70,7 @@ impl Changelog {
         }
     }
 
-    /// Starts anew under a new ID: changes were missed (the queue overflowed, the disk went
-    /// away).
+    /// Starts anew under a new ID: changes were missed (the queue overflowed, the disk went away).
     pub(crate) fn reset(&mut self) {
         *self = Self::new();
     }

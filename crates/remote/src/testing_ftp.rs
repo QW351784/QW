@@ -67,8 +67,7 @@ pub struct FtpOptions {
     pub anonymous: bool,
     /// RNTO onto a name that is taken is refused.
     pub no_overwrite: bool,
-    /// FEAT offers MDTM, which answers this (UTC) for every file; without it, MDTM answers all the
-    /// same but isn't offered.
+    /// FEAT offers MDTM, which answers this (UTC) for every file; without it, MDTM answers all the same but isn't offered.
     pub mdtm: Option<&'static str>,
     /// How it misbehaves, if it does.
     pub hostile: Option<Hostile>,
@@ -96,8 +95,7 @@ impl FtpHandle {
     }
 }
 
-/// Serves `root` as an FTP server on 127.0.0.1, signing in as [`USER`] with [`PASSWORD`]. Serves
-/// until the process exits.
+/// Serves `root` as an FTP server on 127.0.0.1, signing in as [`USER`] with [`PASSWORD`]. Serves until the process exits.
 pub fn serve_ftp(root: PathBuf, options: FtpOptions) -> FtpHandle {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();

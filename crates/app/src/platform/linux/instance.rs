@@ -78,8 +78,7 @@ fn listen_at(endpoint: &Endpoint) -> Option<Listener> {
     }
 }
 
-/// Handle requests on a background thread. `handler` returns `true` when handled (e.g. the window
-/// opened), or the reply to an API request.
+/// Handle requests on a background thread. `handler` returns `true` when handled (e.g. the window opened), or the reply to an API request.
 pub(crate) fn serve<R: Into<Reply>>(
     listener: Listener,
     handler: impl Fn(Request) -> R + Send + 'static,
@@ -128,16 +127,14 @@ fn handle_connection<R: Into<Reply>>(connection: &mut Connection, handler: &impl
         Reply::Status(status) => vec![u8::from(status)],
         Reply::Data(data) => data,
     };
-    // Logged only: a client that gets no reply opens its own window, and there is no one else to
-    // tell.
+    // Logged only: a client that gets no reply opens its own window, and there is no one else to tell.
     if let Err(err) = connection.reply(&bytes) {
         log::debug!("resident socket reply failed: {err}");
     }
 }
 
 /// Hand the request to the resident process. The exchange runs on a helper thread and the main
-/// thread waits at most `timeout`; if the resident process hangs, the helper is abandoned and this
-/// process opens its own window.
+/// thread waits at most `timeout`; if the resident process hangs, the helper is abandoned and this process opens its own window.
 pub(crate) fn send(req: &Request, timeout: Duration) -> SendOutcome {
     match endpoint() {
         Some(endpoint) => send_to(endpoint, req, own_activation_token(), timeout),
@@ -198,8 +195,7 @@ fn connect(endpoint: &Endpoint) -> Result<Connection, SendOutcome> {
     })
 }
 
-/// Sends one request on a connection and reads the status byte that answers it; `None` when
-/// there was none.
+/// Sends one request on a connection and reads the status byte that answers it; `None` when there was none.
 fn talk_for_status(connection: &mut Connection, token: Option<&str>, message: &[u8]) -> Option<u8> {
     connection.send_request(token, message).ok()?;
     match connection.read_reply().ok()?.as_slice() {
@@ -208,8 +204,7 @@ fn talk_for_status(connection: &mut Connection, token: Option<&str>, message: &[
     }
 }
 
-/// Sends an integration API request (`arke --api <json>`) to the resident process and waits at
-/// most `timeout` for its reply, on a helper thread like [`send`].
+/// Sends an integration API request (`arke --api <json>`) to the resident process and waits at most `timeout` for its reply, on a helper thread like [`send`].
 pub(crate) fn ask(json: &str, timeout: Duration) -> Asked {
     match endpoint() {
         Some(endpoint) => ask_at(endpoint, json, own_activation_token(), timeout),
@@ -250,8 +245,7 @@ fn talk_for_reply(connection: &mut Connection, token: Option<&str>, message: &[u
 
 /// Asks the resident Arke to quit and waits up to `timeout` for it to be gone (`--quit`), but only
 /// when it runs `exe`: the socket is per user and settings folder, and another copy of Arke may
-/// share them. While file operations run in it, it waits as long as they take: stopping them
-/// would leave broken files (#1078).
+/// share them. While file operations run in it, it waits as long as they take: stopping them would leave broken files (#1078).
 pub(crate) fn quit_resident_of(exe: &Path, timeout: Duration) -> Quit {
     match endpoint() {
         Some(endpoint) => quit_at(&endpoint, exe, timeout),
@@ -408,8 +402,7 @@ mod tests {
             quit_at(&endpoint, &me, Duration::from_millis(100)),
             Quit::StillRunning
         );
-        // `quit_at` stops waiting for its thread after `CLIENT_TIMEOUT`; on a busy CI runner the
-        // request can still be on its way then.
+        // `quit_at` stops waiting for its thread after `CLIENT_TIMEOUT`; on a busy CI runner the request can still be on its way then.
         assert_eq!(rx.recv_timeout(CLIENT_TIMEOUT).unwrap(), Request::Quit);
     }
 

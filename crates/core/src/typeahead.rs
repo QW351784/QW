@@ -61,8 +61,7 @@ impl TypeAhead {
 
     /// First item from `start` (wrapping around) with a Chinese name whose pinyin, full or
     /// initials, starts with the typed text (`wd` or `wendang` for 文档, #659). Only tried when
-    /// no name starts with it. Names without Han characters cost one ASCII check; the others
-    /// are spelled once per typing and stop at the first match.
+    /// no name starts with it. Names without Han characters cost one ASCII check; the others are spelled once per typing and stop at the first match.
     fn find_spelled(&mut self, entries: &[Entry], typed: &str, start: usize) -> Option<usize> {
         // Pinyin is ASCII letters (and digits kept from the name), so other text can't match.
         if !typed.is_ascii() {
@@ -95,8 +94,7 @@ impl TypeAhead {
         None
     }
 
-    /// A type-ahead is in progress (last key still within the timeout), so space is part of
-    /// the name rather than quick preview.
+    /// A type-ahead is in progress (last key still within the timeout), so space is part of the name rather than quick preview.
     pub fn is_typing(&self, now: Instant) -> bool {
         !self.buffer.is_empty()
             && self

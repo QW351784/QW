@@ -1,5 +1,4 @@
-//! The platform layer: what the rest of Arke asks of the operating system, under names that don't
-//! say which one.
+//! The platform layer: what the rest of Arke asks of the operating system, under names that don't say which one.
 //!
 //! Three kinds of seams:
 //! - [`crate::shell::Shell`], for everything tests replace with a fake (file operations, the shell
@@ -23,8 +22,7 @@
 //! Only Windows is implemented. Modules that exist only there (the uninstaller, the legacy tools)
 //! are declared on Windows alone and call `crate::platform::windows` directly. On other systems
 //! the facades take stand-ins by the same names from `unported.rs`, which find nothing, do
-//! nothing or fail as unsupported, so the app builds there. Linux's port (`linux.rs`) replaces
-//! them one by one and passes on the rest.
+//! nothing or fail as unsupported, so the app builds there. Linux's port (`linux.rs`) replaces them one by one and passes on the rest.
 
 // Read in the menu host (`shell_host.rs`), which only Windows has.
 #[cfg(windows)]
@@ -85,8 +83,7 @@ pub(crate) use ::windows::Win32::System::Com::IDataObject as DropData;
 
 pub(crate) use arke_platform::{DriveEvent, os_code, spawn_thread};
 
-/// What a drop of files dragged in from another program does to them, which its cursor shows
-/// ([`sys::show_drop_effect`]).
+/// What a drop of files dragged in from another program does to them, which its cursor shows ([`sys::show_drop_effect`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DropEffect {
     Copy,

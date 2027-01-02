@@ -1,12 +1,10 @@
-//! A zip's central directory as it is stored: one record per entry, with its numbers taken out of
-//! the zip64 field where they are there.
+//! A zip's central directory as it is stored: one record per entry, with its numbers taken out of the zip64 field where they are there.
 //!
 //! The `zip` crate reads archives, but hands out neither the bytes of a record nor a way to write
 //! one back unchanged. Both are needed where an entry only moves: reading a split zip as one file
 //! ([`super::split`]) points every record somewhere else and leaves the rest of it alone. Listing a
 //! zip needs the bytes for the exact dates, which the crate only gives once it has also read the
-//! entry's local header ([`super::contents`]). Changing one copies the records of what stays
-//! ([`super::edit`]).
+//! entry's local header ([`super::contents`]). Changing one copies the records of what stays ([`super::edit`]).
 
 use super::split::{EOCD_LEN, EOCD_SIG, EOCD64_LEN, EOCD64_SIG, LOCATOR_LEN, LOCATOR_SIG};
 use super::{ArchiveError, Unchangeable};
@@ -72,8 +70,7 @@ impl<'a> Fields<'a> {
     }
 }
 
-/// Splits an extra field block into its zip64 field (the data, without the header) and every
-/// other field, as they were.
+/// Splits an extra field block into its zip64 field (the data, without the header) and every other field, as they were.
 fn split_extra(extra: &[u8]) -> Result<(Option<&[u8]>, Vec<u8>), ArchiveError> {
     let mut zip64 = None;
     let mut others = Vec::new();
@@ -157,8 +154,7 @@ impl<'a> Central<'a> {
     }
 
     /// Appends the entry to the directory `out`, its local header now at `offset` of a zip on one
-    /// disk. The rest stays as it was; the offset goes into a zip64 field when it doesn't fit 32
-    /// bits.
+    /// disk. The rest stays as it was; the offset goes into a zip64 field when it doesn't fit 32 bits.
     pub(super) fn write(&self, offset: u64, out: &mut Vec<u8>) -> Result<(), ArchiveError> {
         let far = offset >= u64::from(u32::MAX);
         let mut head = self.head;
@@ -305,8 +301,7 @@ impl Tail {
         &self.bytes
     }
 
-    /// Where the record of every entry is in [`Self::bytes`], also of one that a later one of the
-    /// same name replaces (the `zip` crate leaves those out).
+    /// Where the record of every entry is in [`Self::bytes`], also of one that a later one of the same name replaces (the `zip` crate leaves those out).
     pub(super) fn records(&self) -> Vec<usize> {
         let mut records = Vec::new();
         let mut at = 0;
@@ -339,13 +334,11 @@ impl Tail {
 pub(super) struct Record {
     /// Where its record is in the directory.
     pub(super) at: usize,
-    /// What is its own in the file: from its local header to the next entry's, or to the directory.
-    /// That is also whatever its writer put behind the data.
+    /// What is its own in the file: from its local header to the next entry's, or to the directory. That is also whatever its writer put behind the data.
     pub(super) range: Range<u64>,
 }
 
-/// A zip's directory, when everything in the file is accounted for by it, so that the entries can
-/// be moved as they are.
+/// A zip's directory, when everything in the file is accounted for by it, so that the entries can be moved as they are.
 #[derive(Debug)]
 pub(super) struct Directory {
     /// In the directory's order.
@@ -418,8 +411,7 @@ fn comment_after(bytes: &[u8], mut at: usize) -> Option<Range<usize>> {
     (le32(bytes, at) == EOCD_SIG && to == bytes.len()).then_some(from..to)
 }
 
-/// Whether an entry of this name signs the others: in a Java archive, a Windows or Office package,
-/// an OpenDocument file or a NuGet package.
+/// Whether an entry of this name signs the others: in a Java archive, a Windows or Office package, an OpenDocument file or a NuGet package.
 fn signs(name: &[u8]) -> bool {
     const FILES: [&[u8]; 5] = [
         b"AppxSignature.p7x",
@@ -454,8 +446,7 @@ mod tests {
         out
     }
 
-    /// The field with the old name in UTF-8 goes; the others stay, and so does padding too short
-    /// to be one.
+    /// The field with the old name in UTF-8 goes; the others stay, and so does padding too short to be one.
     #[test]
     fn a_new_name_takes_the_old_unicode_one_away() {
         let other = field(0x5455, &[1, 2, 3, 4, 5]);

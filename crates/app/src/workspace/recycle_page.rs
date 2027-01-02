@@ -17,8 +17,7 @@ pub(super) struct RecyclePage {
     /// Tab that owns the page.
     pub(super) owner: super::pages::Owner,
     /// "Open folders in Arke" showed it after ending File Explorer's launcher (#285), with the
-    /// mark's place in order: a File Explorer window on the Recycle Bin that comes anyway shows
-    /// here once (`Workspace::merge_early`). Goes with the page.
+    /// mark's place in order: a File Explorer window on the Recycle Bin that comes anyway shows here once (`Workspace::merge_early`). Goes with the page.
     pub(super) early: Option<u64>,
     _events: Subscription,
 }
@@ -58,8 +57,7 @@ impl Workspace {
     }
 
     /// "Empty Recycle Bin" or "Restore all" from the sidebar row's menu (#679): asks as the page's
-    /// own buttons do, once the whole bin is listed. The page asks when it is the one shown;
-    /// otherwise the question comes over what is, which stays (#1057).
+    /// own buttons do, once the whole bin is listed. The page asks when it is the one shown; otherwise the question comes over what is, which stays (#1057).
     pub(super) fn ask_recycle_whole(
         &mut self,
         job: crate::recycle_bin::Job,
@@ -90,8 +88,7 @@ impl Workspace {
         Some(view.clone().into_any_element())
     }
 
-    /// Shows the Recycle Bin page over the active tab (`new_tab`: the tab was opened for it).
-    /// The history is the caller's: this only draws the page.
+    /// Shows the Recycle Bin page over the active tab (`new_tab`: the tab was opened for it). The history is the caller's: this only draws the page.
     pub(super) fn show_recycle(
         &mut self,
         new_tab: bool,
@@ -172,16 +169,14 @@ impl Workspace {
         }
     }
 
-    /// Reloads on window activation; another program may have changed the bin. A listing still
-    /// running goes on rather than starting over (#660).
+    /// Reloads on window activation; another program may have changed the bin. A listing still running goes on rather than starting over (#660).
     pub(super) fn recycle_refresh(&self, cx: &mut App) {
         if let Some(page) = &self.pages.recycle {
             page.view.update(cx, RecycleBin::refresh);
         }
     }
 
-    /// The Recycle Bin page as the search box's interface sees it, while the active tab shows
-    /// it.
+    /// The Recycle Bin page as the search box's interface sees it, while the active tab shows it.
     pub(super) fn recycle_filter_page<'a>(
         &'a self,
         cx: &'a App,

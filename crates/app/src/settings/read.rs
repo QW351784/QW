@@ -2,8 +2,7 @@
 //!
 //! `#[derive(Deserialize)]` would do the same, but puts the reading of every setting into one
 //! function: with this many settings that was 0.7 MB of the exe, and as much again in what cleans
-//! up half-read settings. Here each type is read by one function that all settings of that type
-//! share.
+//! up half-read settings. Here each type is read by one function that all settings of that type share.
 
 use serde::de::{DeserializeOwned, Error as _};
 use serde::{Deserialize, Deserializer};
@@ -58,8 +57,7 @@ impl<'de> Deserialize<'de> for Settings {
     }
 }
 
-/// Defines `from_keys`. Taking [`Settings`] apart names every field, so one left out of the lists
-/// below doesn't compile.
+/// Defines `from_keys`. Taking [`Settings`] apart names every field, so one left out of the lists below doesn't compile.
 macro_rules! settings {
     (
         plain: $($plain:ident)*;
@@ -84,8 +82,7 @@ macro_rules! settings {
             $(with(&mut keys, stringify!($list), $list, string_list)?;)*
             // What is left has no setting here. `HANDLED_KEYS`: migrations read those from the
             // raw file, or this version writes them itself, so keeping them would write them
-            // twice or bring an old switch back. Dropped here, so every way of reading settings
-            // (the file, a backup, a plain `serde_json` read) leaves them out.
+            // twice or bring an old switch back. Dropped here, so every way of reading settings (the file, a backup, a plain `serde_json` read) leaves them out.
             keys.retain(|key, _| !HANDLED_KEYS.contains(&key.as_str()));
             *other = keys;
             Ok(settings)

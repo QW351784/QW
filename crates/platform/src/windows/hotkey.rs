@@ -2,8 +2,7 @@
 //!
 //! The thread owns the registration (a hotkey belongs to the thread that made it) and sleeps in
 //! `GetMessageW` until Windows posts `WM_HOTKEY`, so while nothing is pressed it costs no CPU and
-//! no hook runs in other programs. Each press is sent on the channel for the UI thread; dropping
-//! the [`Registration`] unregisters the key and ends the thread.
+//! no hook runs in other programs. Each press is sent on the channel for the UI thread; dropping the [`Registration`] unregisters the key and ends the thread.
 
 use std::thread::JoinHandle;
 
@@ -31,8 +30,7 @@ pub struct Registration {
 /// Registers `chord`; each press sends `()` on `tx` (a full channel drops the press).
 ///
 /// # Errors
-/// [`HotkeyError::Taken`] when another program has the key, [`HotkeyError::Unsupported`] for a
-/// key without a virtual-key code.
+/// [`HotkeyError::Taken`] when another program has the key, [`HotkeyError::Unsupported`] for a key without a virtual-key code.
 pub fn register(chord: &Chord, tx: flume::Sender<()>) -> Result<Registration, HotkeyError> {
     let vk = virtual_key(&chord.key).ok_or(HotkeyError::Unsupported)?;
     let mut modifiers = MOD_NOREPEAT;
@@ -86,8 +84,7 @@ fn run(
     }
     // SAFETY: no arguments.
     let _ = ready.send(Ok(unsafe { GetCurrentThreadId() }));
-    // GetMessageW is positive for every message but WM_QUIT (0) and an error (-1).
-    // SAFETY: msg is a valid out pointer for this thread's own queue.
+    // GetMessageW is positive for every message but WM_QUIT (0) and an error (-1). SAFETY: msg is a valid out pointer for this thread's own queue.
     while unsafe { GetMessageW(&raw mut msg, None, 0, 0) }.0 > 0 {
         if msg.message == WM_HOTKEY {
             let _ = tx.try_send(());

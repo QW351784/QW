@@ -66,8 +66,7 @@ impl Global {
         }
         // SAFETY: the locked block has room for bytes.len() bytes and doesn't overlap bytes.
         unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len()) };
-        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-        // SAFETY: pairs with the GlobalLock above.
+        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
         let _ = unsafe { GlobalUnlock(h) };
         Ok(global)
     }
@@ -86,8 +85,7 @@ impl Global {
 impl Drop for Global {
     fn drop(&mut self) {
         if let Some(h) = self.0.take() {
-            // A failure leaves the block allocated; there is nothing else to do in a drop.
-            // SAFETY: h was allocated here and not handed to the system.
+            // A failure leaves the block allocated; there is nothing else to do in a drop. SAFETY: h was allocated here and not handed to the system.
             let _ = unsafe { GlobalFree(Some(h)) };
         }
     }
@@ -99,8 +97,7 @@ pub(crate) fn parse_hdrop(hdrop: HDROP) -> Vec<PathBuf> {
     let count = unsafe { DragQueryFileW(hdrop, u32::MAX, None) };
     (0..count)
         .map(|i| {
-            // SAFETY: hdrop is valid CF_HDROP memory and i a valid index; no buffer queries the
-            // length.
+            // SAFETY: hdrop is valid CF_HDROP memory and i a valid index; no buffer queries the length.
             let len = unsafe { DragQueryFileW(hdrop, i, None) } as usize;
             let mut buf = vec![0u16; len + 1];
             // SAFETY: as above; the buffer is sized from the reported length.
@@ -165,8 +162,7 @@ impl MessageWindow {
 
 impl Drop for MessageWindow {
     fn drop(&mut self) {
-        // A message-only window with no state; if it can't be destroyed it goes with the thread.
-        // SAFETY: self.0 was created by this struct on the same thread.
+        // A message-only window with no state; if it can't be destroyed it goes with the thread. SAFETY: self.0 was created by this struct on the same thread.
         let _ = unsafe { DestroyWindow(self.0) };
     }
 }
@@ -178,8 +174,7 @@ pub(super) fn drop_effect_format() -> u32 {
 
 /// Shell data object, the same kind Explorer puts on the clipboard (CF_HDROP, Shell IDList
 /// Array, file names, ...) plus Preferred DropEffect. Needed for Explorer's "Paste shortcut"
-/// and apps like Outlook that only accept shell formats. Parsing network paths can block, so
-/// call from a background thread with COM initialized.
+/// and apps like Outlook that only accept shell formats. Parsing network paths can block, so call from a background thread with COM initialized.
 pub(crate) fn shell_data_object(
     paths: &[PathBuf],
     cut: bool,
@@ -244,8 +239,7 @@ pub(crate) fn shell_data_object(
         },
         pUnkForRelease: ManuallyDrop::new(None),
     };
-    // SAFETY: format and medium are valid for the call; with fRelease = true the data object
-    // owns the memory on success.
+    // SAFETY: format and medium are valid for the call; with fRelease = true the data object owns the memory on success.
     unsafe {
         object.SetData(
             std::ptr::from_ref(&format),
@@ -257,8 +251,7 @@ pub(crate) fn shell_data_object(
     Ok(object)
 }
 
-/// Puts a shell data object on the clipboard and flushes it (`OleFlushClipboard`) so the
-/// data no longer depends on this thread or object staying alive.
+/// Puts a shell data object on the clipboard and flushes it (`OleFlushClipboard`) so the data no longer depends on this thread or object staying alive.
 fn set_clipboard_shell(files: &ClipboardFiles) -> Result<(), PlatformError> {
     use windows::Win32::System::Ole::{
         OleFlushClipboard, OleInitialize, OleSetClipboard, OleUninitialize,
@@ -277,17 +270,14 @@ fn set_clipboard_shell(files: &ClipboardFiles) -> Result<(), PlatformError> {
     result
 }
 
-/// Puts `files` on the clipboard, cut or copied, the way File Explorer does; returns the
-/// clipboard's sequence number after it.
+/// Puts `files` on the clipboard, cut or copied, the way File Explorer does; returns the clipboard's sequence number after it.
 pub fn set_clipboard_files(files: &ClipboardFiles) -> Result<u32, PlatformError> {
-    // Paths and drop effect at once, shell IDs only when a program asks for them: nothing is
-    // parsed here, so thousands of files cost no more than a few.
+    // Paths and drop effect at once, shell IDs only when a program asks for them: nothing is parsed here, so thousands of files cost no more than a few.
     match lazy_clipboard::set(files) {
         Ok(seq) => return Ok(seq),
         Err(err) => log::info!("clipboard without delayed rendering: {err}"),
     }
-    // Otherwise the shell data object (most formats); if e.g. a path can't be parsed, fall back
-    // to a hand-built CF_HDROP.
+    // Otherwise the shell data object (most formats); if e.g. a path can't be parsed, fall back to a hand-built CF_HDROP.
     match set_clipboard_shell(files) {
         // SAFETY: only reads the sequence number.
         Ok(()) => return Ok(unsafe { GetClipboardSequenceNumber() }),
@@ -306,15 +296,13 @@ pub fn set_clipboard_files(files: &ClipboardFiles) -> Result<u32, PlatformError>
         let _clipboard = OpenedClipboard::open(Some(window.0))?;
         // SAFETY: the clipboard is open on this thread.
         unsafe { EmptyClipboard() }?;
-        // SAFETY: the clipboard is open on this thread; after SetClipboardData succeeds the
-        // system owns the memory, hence release.
+        // SAFETY: the clipboard is open on this thread; after SetClipboardData succeeds the system owns the memory, hence release.
         unsafe { SetClipboardData(u32::from(CF_HDROP.0), hdrop.handle()) }?;
         hdrop.release();
         // SAFETY: as above.
         match unsafe { SetClipboardData(drop_effect_format(), effect_mem.handle()) } {
             Ok(_) => effect_mem.release(),
-            // The files are on the clipboard; without the effect a paste copies them, even after
-            // a cut.
+            // The files are on the clipboard; without the effect a paste copies them, even after a cut.
             Err(err) => log::warn!("clipboard: no drop effect for the files: {err}"),
         }
     }
@@ -348,8 +336,7 @@ pub fn set_clipboard_text(text: &str) -> Result<(), PlatformError> {
 pub fn clipboard_files() -> Result<Option<(ClipboardFiles, u32)>, PlatformError> {
     // SAFETY: only queries the sequence number; the clipboard isn't opened.
     let seq = unsafe { GetClipboardSequenceNumber() };
-    // Files Arke put there itself are known without opening it, which another program may hold
-    // for a long while ([`lazy_clipboard::own_files`]).
+    // Files Arke put there itself are known without opening it, which another program may hold for a long while ([`lazy_clipboard::own_files`]).
     if let Some(files) = lazy_clipboard::own_files() {
         return Ok(Some((files, seq)));
     }
@@ -359,8 +346,7 @@ pub fn clipboard_files() -> Result<Option<(ClipboardFiles, u32)>, PlatformError>
         return Ok(None);
     }
     let _clipboard = OpenedClipboard::open(None)?;
-    // The handles belong to the clipboard and are only read before it closes, never freed.
-    // SAFETY: the clipboard is open.
+    // The handles belong to the clipboard and are only read before it closes, never freed. SAFETY: the clipboard is open.
     let Ok(handle) = (unsafe { GetClipboardData(u32::from(CF_HDROP.0)) }) else {
         return Ok(None);
     };
@@ -393,17 +379,14 @@ unsafe fn global_u32(mem: HGLOBAL) -> Option<u32> {
     }
     // SAFETY: the block is locked and at least 4 bytes long; read unaligned.
     let value = unsafe { ptr.read_unaligned() };
-    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-    // SAFETY: pairs with the GlobalLock above.
+    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
     let _ = unsafe { GlobalUnlock(mem) };
     Some(value)
 }
 
-/// Empties the clipboard if it still holds what it held at sequence number `seq` (cut files
-/// that were moved).
+/// Empties the clipboard if it still holds what it held at sequence number `seq` (cut files that were moved).
 pub fn clear_clipboard_if(seq: u32) {
-    // SAFETY: only reads the sequence number. Clear only if unchanged, so content copied
-    // later is kept.
+    // SAFETY: only reads the sequence number. Clear only if unchanged, so content copied later is kept.
     if unsafe { GetClipboardSequenceNumber() } != seq {
         return;
     }
@@ -510,8 +493,7 @@ unsafe fn global_bytes(mem: HGLOBAL) -> Option<Vec<u8>> {
     }
     // SAFETY: the block is locked and `size` bytes long.
     let bytes = unsafe { std::slice::from_raw_parts(ptr, size) }.to_vec();
-    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-    // SAFETY: pairs with the GlobalLock above.
+    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
     let _ = unsafe { GlobalUnlock(mem) };
     Some(bytes)
 }
@@ -522,8 +504,7 @@ mod shell_clipboard_tests {
     use crate::windows::fileops::Com;
     use windows::Win32::System::Com::{DVASPECT_CONTENT, FORMATETC, TYMED_HGLOBAL};
 
-    /// Shell data object, inspected without the clipboard: CF_HDROP with the same paths,
-    /// Shell IDList Array, and the cut marker.
+    /// Shell data object, inspected without the clipboard: CF_HDROP with the same paths, Shell IDList Array, and the cut marker.
     #[test]
     fn shell_data_object_has_files_ids_and_the_cut_flag() {
         let tmp_dir = crate::windows::long_tempdir("arke-clip-");
@@ -564,8 +545,7 @@ mod shell_clipboard_tests {
         // SAFETY: the block is locked and holds the drop effect; read unaligned.
         let value = unsafe { ptr.read_unaligned() };
         assert_eq!(value & DROPEFFECT_MOVE, DROPEFFECT_MOVE, "cut");
-        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-        // SAFETY: pairs with the GlobalLock above.
+        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
         let _ = unsafe { GlobalUnlock(effect) };
     }
 
@@ -582,8 +562,7 @@ mod shell_clipboard_tests {
         assert_eq!(parsed, paths);
     }
 
-    /// A drop-effect block shorter than a `u32`, as another program may put on the clipboard,
-    /// reads as no effect instead of past its end.
+    /// A drop-effect block shorter than a `u32`, as another program may put on the clipboard, reads as no effect instead of past its end.
     #[test]
     fn short_drop_effect_is_ignored() {
         let short = Global::new(&[2, 0]).unwrap();

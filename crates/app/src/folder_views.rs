@@ -1,15 +1,12 @@
 //! Per-folder view memory, like Windows File Explorer: the view mode, icon size and sort the user
 //! picked in a folder come back whenever that folder is opened again, in any tab and after a restart.
-//! So do its grouping and where its folders go (#309, #478) and its Details columns (#732, #1020),
-//! once picked there.
+//! So do its grouping and where its folders go (#309, #478) and its Details columns (#732, #1020), once picked there.
 //!
 //! A folder never set takes what the nearest folder above it set (#905): its view and sort from
 //! the nearest remembered one, and each of folder order and columns from the nearest one that has
-//! it. Not its grouping: that is the folder's own, or else the default in Settings (#478). A
-//! folder set later above it reaches it the next time it opens.
+//! it. Not its grouping: that is the folder's own, or else the default in Settings (#478). A folder set later above it reaches it the next time it opens.
 //!
-//! Stored in its own file, `%APPDATA%\Arke\folder_views.json`, next to `settings.json` rather than
-//! inside it:
+//! Stored in its own file, `%APPDATA%\Arke\folder_views.json`, next to `settings.json` rather than inside it:
 //! - it can hold up to [`MAX_FOLDERS`] entries; inside `settings.json` they would bury the settings a
 //!   person might want to read or edit by hand;
 //! - `SettingsStore::update` clones, compares and rewrites the whole settings file on every change,
@@ -39,8 +36,7 @@ pub(crate) const MAX_FOLDERS: usize = 1000;
 /// A burst of changes (clicking through sort columns) becomes one write.
 const SAVE_DELAY: Duration = Duration::from_millis(500);
 /// How long startup waits for the file (read in the background, usually 1–2 ms), so the first
-/// window already opens its folder the remembered way. A slow `%APPDATA%` doesn't hold up the
-/// window: the views are applied once they arrive.
+/// window already opens its folder the remembered way. A slow `%APPDATA%` doesn't hold up the window: the views are applied once they arrive.
 const STARTUP_WAIT: Duration = Duration::from_millis(60);
 /// Written into the file so a later format can tell old files apart.
 const FILE_VERSION: u32 = 1;
@@ -60,8 +56,7 @@ pub(crate) struct FolderView {
 }
 
 /// What a folder may set beyond its view and sort; `None` where it hasn't, which takes the
-/// nearest folder above that has (see [`FolderViews::resolve`]), or else the settings. The
-/// grouping is the exception: it never comes from a folder above.
+/// nearest folder above that has (see [`FolderViews::resolve`]), or else the settings. The grouping is the exception: it never comes from a folder above.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Picked {
     /// How its list is grouped (#402, #478, #995).
@@ -73,8 +68,7 @@ pub(crate) struct Picked {
 }
 
 impl Picked {
-    /// What this lacks, from `farther`, a folder further up. Not the grouping: that stays the
-    /// folder's own (#478).
+    /// What this lacks, from `farther`, a folder further up. Not the grouping: that stays the folder's own (#478).
     fn fill_from(&mut self, farther: &Self) {
         self.folders = self.folders.or(farther.folders);
         self.columns = self.columns.or(farther.columns);
@@ -89,13 +83,11 @@ impl Picked {
 /// How a folder is to be shown, from what it and the folders above it set.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Resolved {
-    /// The view and sort of the nearest remembered folder: this one's own, or the nearest one's
-    /// above it (#905).
+    /// The view and sort of the nearest remembered folder: this one's own, or the nearest one's above it (#905).
     pub(crate) view: FolderView,
     /// `view` is the folder's own.
     pub(crate) own: bool,
-    /// Folder order and columns, each from the nearest folder that set it; the grouping only
-    /// when this folder set it.
+    /// Folder order and columns, each from the nearest folder that set it; the grouping only when this folder set it.
     pub(crate) picked: Picked,
 }
 
@@ -109,8 +101,7 @@ thread_local! {
 /// can be typed with a trailing separator, forward slashes, `.` / `..` or the `\\?\` prefix, so all
 /// of those have to land on one entry: [`arke_core::path::key`] with `.` and `..` resolved. The
 /// key comes first so `normalize` sees a plain path (no `\\?\`, whose components are read
-/// differently), and again after, for the separator `normalize` leaves at the end of a root.
-/// String work only; the file system is never asked.
+/// differently), and again after, for the separator `normalize` leaves at the end of a root. String work only; the file system is never asked.
 ///
 /// The file saves each folder's path, not this key, so a change to the key is picked up on load.
 pub(crate) fn folder_key(path: &Path) -> String {
@@ -156,8 +147,7 @@ pub(crate) enum FolderViewsError {
     },
 }
 
-/// One folder as stored in the file. The path is kept as the user last saw it (not the lowercase
-/// key) so the file stays readable.
+/// One folder as stored in the file. The path is kept as the user last saw it (not the lowercase key) so the file stays readable.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 struct StoredFolder {
     path: PathBuf,
@@ -172,8 +162,7 @@ struct StoredFolder {
     /// Secondary and tertiary sort keys; left out when there are none. Older Arke ignores it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     then_by: Vec<StoredKey>,
-    /// Grouping picked here; left out when none was. One that can't be read (a newer Arke's) is
-    /// dropped, not the folder. Older Arke ignores these three.
+    /// Grouping picked here; left out when none was. One that can't be read (a newer Arke's) is dropped, not the folder. Older Arke ignores these three.
     #[serde(
         default,
         deserialize_with = "lenient",
@@ -260,8 +249,7 @@ impl StoredColumns {
     }
 }
 
-/// A value that can't be read (a newer Arke's, or a hand edit) falls back to the default rather
-/// than dropping the folder.
+/// A value that can't be read (a newer Arke's, or a hand edit) falls back to the default rather than dropping the folder.
 fn lenient<'de, D, T>(d: D) -> Result<T, D::Error>
 where
     D: serde::Deserializer<'de>,
@@ -295,8 +283,7 @@ impl StoredKey {
     }
 }
 
-/// Stored keys back into the fixed slots; extra ones (a hand edit) are dropped, and a key repeating
-/// an earlier column is skipped.
+/// Stored keys back into the fixed slots; extra ones (a hand edit) are dropped, and a key repeating an earlier column is skipped.
 fn then_keys(primary: SortColumn, stored: &[StoredKey]) -> [Option<SortKey>; MAX_SORT_KEYS - 1] {
     let mut out = [None; MAX_SORT_KEYS - 1];
     let mut seen = vec![primary];
@@ -327,8 +314,7 @@ struct Slot {
     used: u64,
 }
 
-/// The remembered views themselves, without GPUI or files: lookup, recording and the
-/// least-recently-used cap.
+/// The remembered views themselves, without GPUI or files: lookup, recording and the least-recently-used cap.
 pub(crate) struct FolderViews {
     slots: HashMap<String, Slot>,
     clock: u64,
@@ -365,8 +351,7 @@ impl FolderViews {
         self.clock
     }
 
-    /// The remembered view for `path`, counting this as a use (so folders that are opened often
-    /// aren't the ones forgotten).
+    /// The remembered view for `path`, counting this as a use (so folders that are opened often aren't the ones forgotten).
     #[cfg(test)]
     pub(crate) fn get(&mut self, path: &Path) -> Option<FolderView> {
         let now = self.tick();
@@ -486,8 +471,7 @@ impl FolderViews {
         }
     }
 
-    /// Rebuild from the file's list (most recent first). A folder listed twice (the file was
-    /// edited by hand) keeps its first, most recent, entry.
+    /// Rebuild from the file's list (most recent first). A folder listed twice (the file was edited by hand) keeps its first, most recent, entry.
     fn from_folders(folders: Vec<StoredFolder>, cap: usize) -> Self {
         let mut out = Self::with_cap(cap);
         for folder in folders.into_iter().rev() {
@@ -587,8 +571,7 @@ pub(crate) struct GlobalFolderViews(Entity<FolderViewStore>);
 impl Global for GlobalFolderViews {}
 
 impl FolderViewStore {
-    /// Create the app-wide memory and read the file in the background. `path` is `None` to keep
-    /// it in memory only (tests, benchmarks).
+    /// Create the app-wide memory and read the file in the background. `path` is `None` to keep it in memory only (tests, benchmarks).
     pub(crate) fn init(path: Option<PathBuf>, cx: &mut App) -> Entity<Self> {
         let store = cx.new(|_| Self {
             views: FolderViews::default(),
@@ -641,8 +624,7 @@ impl FolderViewStore {
         }
     }
 
-    /// The file arrived. Anything recorded in the meantime is newer and wins; a reset in the
-    /// meantime means the user wanted none of the old ones.
+    /// The file arrived. Anything recorded in the meantime is newer and wins; a reset in the meantime means the user wanted none of the old ones.
     fn finish_loading(&mut self, mut loaded: FolderViews, cx: &mut Context<Self>) {
         if self.resets == 0 {
             loaded.merge_newer(&self.views);
@@ -677,8 +659,7 @@ impl FolderViewStore {
         self.views.peek(path)
     }
 
-    /// Remember `view` for `path` and save soon. Doesn't notify: open tabs don't change because
-    /// another tab picked a view.
+    /// Remember `view` for `path` and save soon. Doesn't notify: open tabs don't change because another tab picked a view.
     pub(crate) fn record(&mut self, path: &Path, view: FolderView, cx: &mut Context<Self>) {
         self.views.insert(path, view);
         self.schedule_save(cx);
@@ -840,8 +821,7 @@ mod tests {
         assert!(load(&path).unwrap().is_empty());
     }
 
-    /// Secondary sort keys survive the file; repeats and extras from a hand edit are dropped, and a
-    /// view without them writes no `then_by` at all.
+    /// Secondary sort keys survive the file; repeats and extras from a hand edit are dropped, and a view without them writes no `then_by` at all.
     #[test]
     fn secondary_sort_keys_round_trip() {
         let mut multi = fv(ViewMode::Details, SortColumn::Type, true);
@@ -884,8 +864,7 @@ mod tests {
         );
     }
 
-    /// A bad entry is skipped, a broken file is an error (logged by the caller), a BOM is fine,
-    /// and a folder listed twice keeps its first (most recent) entry.
+    /// A bad entry is skipped, a broken file is an error (logged by the caller), a BOM is fine, and a folder listed twice keeps its first (most recent) entry.
     #[test]
     #[cfg_attr(not(windows), ignore = "Windows folder names ignore case")]
     fn tolerates_odd_files() {
@@ -996,8 +975,7 @@ mod tests {
     }
 
     /// #905, #478: a folder never set takes the nearest remembered folder's view above it, and
-    /// each of folder order and columns from the nearest folder that set it. Not its grouping:
-    /// that is the folder's own, or else Settings' default.
+    /// each of folder order and columns from the nearest folder that set it. Not its grouping: that is the folder's own, or else Settings' default.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn folders_take_what_the_nearest_folder_above_set() {
@@ -1056,8 +1034,7 @@ mod tests {
         assert_eq!(below.picked.group, None);
     }
 
-    /// Grouping, folder order and columns survive the file, are left out when not set, and one
-    /// that can't be read drops only itself.
+    /// Grouping, folder order and columns survive the file, are left out when not set, and one that can't be read drops only itself.
     #[test]
     fn picked_settings_round_trip() {
         use crate::prefs::{Col, FolderColumns};

@@ -225,8 +225,7 @@ pub enum Fate {
     Dead(Dead),
 }
 
-/// `Adobe Photoshop 2026` -> `adobe photoshop #`: the name with every run of digits replaced, so two versions of a program have the
-/// same skeleton.
+/// `Adobe Photoshop 2026` -> `adobe photoshop #`: the name with every run of digits replaced, so two versions of a program have the same skeleton.
 fn skeleton(name: &str) -> String {
     let mut out = String::with_capacity(name.len());
     let mut in_digits = false;
@@ -330,8 +329,7 @@ fn shared_prefix(a: &Path, b: &Path) -> usize {
 }
 
 /// What happened to a program whose shortcut names a file that is not there any more, if anything can be found: the newer install
-/// next to it, the place Windows registered a program of that name at, a Start menu shortcut to a program of that name (the closest
-/// to the old place first).
+/// next to it, the place Windows registered a program of that name at, a Start menu shortcut to a program of that name (the closest to the old place first).
 pub fn find_replacement(target: &Path, disk: &dyn Disk) -> Option<PathBuf> {
     if let Some(p) = newer_install(target, disk) {
         return Some(p);

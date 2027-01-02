@@ -1,16 +1,13 @@
-//! Arke's folder-open COM class (#340): the folder verbs' `DelegateExecute` once it was checked to
-//! work (`arke_core::folder_handler::ARKE_CLSID`).
+//! Arke's folder-open COM class (#340): the folder verbs' `DelegateExecute` once it was checked to work (`arke_core::folder_handler::ARKE_CLSID`).
 //!
 //! With an empty `DelegateExecute` the shell starts `"arke.exe" "%1"` from the calling program's
 //! process. Programs that block their own child processes (an "Open file location" command in
 //! some office suites) then fail. With Arke's class id the shell asks COM for the class instead:
 //! the resident Arke has registered it ([`serve`]), so the call reaches it over RPC and no process
-//! is started; with no Arke running, COM starts `arke.exe -Embedding`, which becomes the resident
-//! Arke.
+//! is started; with no Arke running, COM starts `arke.exe -Embedding`, which becomes the resident Arke.
 //!
 //! `Execute` runs on an MTA thread of COM's and only queues the folders; a worker thread routes
-//! them the way `lib.rs` routes a folder argument and hands them to the resident Arke through
-//! its pipe, so the caller never waits for Arke's UI.
+//! them the way `lib.rs` routes a folder argument and hands them to the resident Arke through its pipe, so the caller never waits for Arke's UI.
 //!
 //! Whether COM accepts the class is checked before the verbs rely on it ([`works`]). On some
 //! per-machine installs (the exe under Program Files, a per-user `HKCU` class) DCOM was seen to
@@ -19,8 +16,7 @@
 //! install (a test machine passed the check in about 0.1 s, and started `-Embedding` cold, for an
 //! exe both in a user's folder and in a Program Files folder owned by Administrators). When the
 //! check fails the verbs keep running the command (`folder_handler::verbs_without_com` decides
-//! what they get instead). Only the class goes in before the check; the verbs are written after
-//! it, straight in the mode it found (#540).
+//! what they get instead). Only the class goes in before the check; the verbs are written after it, straight in the mode it found (#540).
 #![expect(
     clippy::inline_always,
     clippy::ref_as_ptr,
@@ -54,8 +50,7 @@ pub(crate) const CHECK_ARG: &str = "--com-check";
 /// The class id; the same as `arke_core::folder_handler::ARKE_CLSID`.
 const CLSID: GUID = GUID::from_u128(0x8F3B_6C21_4E7A_4D2B_9C5E_A1D0_4F7E_3340);
 
-/// How long [`works`] waits for the check: a working class answers in milliseconds; a refused one
-/// makes the caller wait about a minute.
+/// How long [`works`] waits for the check: a working class answers in milliseconds; a refused one makes the caller wait about a minute.
 const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// How long a forwarding server ([`forward_until_idle`]) stays after its last call.
@@ -76,8 +71,7 @@ fn touch() {
 /// A folder `Execute` was called for.
 struct Asked {
     /// Its desktop parsing name: the path of a file-system folder, `::{CLSID}` for This PC, the
-    /// Recycle Bin and other virtual folders; what the shell passes as `%1`. Some virtual folders
-    /// have none, or one the shell itself can't read back.
+    /// Recycle Bin and other virtual folders; what the shell passes as `%1`. Some virtual folders have none, or one the shell itself can't read back.
     name: String,
     /// The folder itself, to hand to File Explorer.
     id: Option<ItemId>,
@@ -203,8 +197,7 @@ fn asked(items: &IShellItemArray, new_window: bool) -> Vec<Asked> {
                 new_window,
             });
         }
-        // SAFETY: the name was allocated with CoTaskMemAlloc for this caller and is not used
-        // after this.
+        // SAFETY: the name was allocated with CoTaskMemAlloc for this caller and is not used after this.
         unsafe { CoTaskMemFree(Some(name.0.cast_const().cast())) };
     }
     out
@@ -286,8 +279,7 @@ pub(crate) fn serve() -> flume::Receiver<bool> {
 }
 
 /// COM started this Arke (`-Embedding`) though another one is resident (it had not registered the
-/// class yet, or an older Arke is running): passes each call on to it, then returns once nothing
-/// called for a while.
+/// class yet, or an older Arke is running): passes each call on to it, then returns once nothing called for a while.
 pub(crate) fn forward_until_idle() {
     if !serve().recv().unwrap_or(false) {
         return;
@@ -304,8 +296,7 @@ pub(crate) fn forward_until_idle() {
 }
 
 /// Hands the folder `id` to File Explorer (by its name `target` if that can't be), unless it keeps
-/// coming back to Arke through the folder verb (`open_request::hand_back`, #913): then it is left
-/// alone, and that is logged once.
+/// coming back to Arke through the folder verb (`open_request::hand_back`, #913): then it is left alone, and that is logged once.
 fn hand_to_explorer(target: &str, id: Option<ItemId>) {
     match crate::open_request::hand_back(target) {
         Repeat::Go => {
@@ -322,8 +313,7 @@ fn hand_to_explorer(target: &str, id: Option<ItemId>) {
     }
 }
 
-/// Routes one folder from `Execute` like a folder argument (`lib.rs`) and hands it to the
-/// resident Arke.
+/// Routes one folder from `Execute` like a folder argument (`lib.rs`) and hands it to the resident Arke.
 fn open(
     Asked {
         name,
@@ -353,15 +343,13 @@ fn open(
             if crate::platform::windows::takeover::handed_to_explorer(&path) =>
         {
             log::info!("folder COM: {name} is on a drive handed to Explorer, opening it there");
-            // Not counted: File Explorer opens folders on it many times while it burns, and a
-            // drive folder opened through `explorer.exe` doesn't come back.
+            // Not counted: File Explorer opens folders on it many times while it burns, and a drive folder opened through `explorer.exe` doesn't come back.
             crate::platform::windows::open_in_explorer(name);
             return;
         }
         Route::Arke(Target::Folder(path)) => (Some(path), None),
     };
-    // "Show in folder" looks the folder's window up next: the stand-in collects what it selects.
-    // Nobody selects anything after "Open in new window".
+    // "Show in folder" looks the folder's window up next: the stand-in collects what it selects. Nobody selects anything after "Open in new window".
     if let Some(folder) = path.clone().filter(|p| p.is_absolute() && !new_window) {
         let _ = crate::platform::windows::openinfolder::start(folder, |folder, items| {
             let count = items.len();
@@ -442,8 +430,7 @@ pub(crate) fn works() -> bool {
 
 /// `arke.exe --com-check`: what the shell does, short of calling `Execute`.
 pub(crate) fn check_cli() -> std::process::ExitCode {
-    // Ignored: without COM the activation below fails, and the check says so.
-    // SAFETY: first COM call of this short-lived process.
+    // Ignored: without COM the activation below fails, and the check says so. SAFETY: first COM call of this short-lived process.
     let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
     // SAFETY: plain activation; the object is released when dropped.
     let made: windows::core::Result<IExecuteCommand> =
@@ -480,8 +467,7 @@ mod tests {
         );
     }
 
-    /// The shell names the verb before `Execute`: only "Open in new window" asks for a window of
-    /// its own (#1528).
+    /// The shell names the verb before `Execute`: only "Open in new window" asks for a window of its own (#1528).
     #[test]
     fn the_verb_says_whether_a_new_window_is_wanted() {
         use windows::core::{ComObject, w};

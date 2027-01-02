@@ -1,8 +1,7 @@
 //! Calendar date arithmetic and month-grid logic for the dock clock panel.
 //!
 //! Ported from RustyFiles `rf-win/src/dock/calendar.rs` (MIT). Windows locale-name
-//! lookups for arbitrary locales and system settings stay in the app; the fixed
-//! Turkish/English/Spanish tables and all date/keyboard arithmetic are pure.
+//! lookups for arbitrary locales and system settings stay in the app; the fixed Turkish/English/Spanish tables and all date/keyboard arithmetic are pure.
 
 #![forbid(unsafe_code)]
 

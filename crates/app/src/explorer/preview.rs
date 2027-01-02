@@ -32,18 +32,15 @@
 //! Open, Open with, Close), the content on a stage (images and PDF pages edge to edge, text like an
 //! editor), and a bottom bar with key hints and the item's position.
 //!
-//! Reading and decoding run on background threads. Fast cursor movement is debounced and stale
-//! results dropped.
+//! Reading and decoding run on background threads. Fast cursor movement is debounced and stale results dropped.
 //!
 //! The text of text files, Markdown, Word documents and slides can be selected with the mouse and
-//! copied with Ctrl+C or a right click (`preview/select.rs`, #273). The pane's details can be
-//! folded away so the preview takes their room (#180).
+//! copied with Ctrl+C or a right click (`preview/select.rs`, #273). The pane's details can be folded away so the preview takes their room (#180).
 //!
 //! The preview is an entity of its own (`preview/pane.rs`), which each pane (`Explorer`) holds:
 //! it keeps the item on screen and its reads (`preview/load.rs`), draws the side pane and Quick
 //! Look (`preview/quick_look.rs`, zoom in `preview/zoom.rs`), and redraws on its own when a read
-//! lands. This file is the pane's side: which item to show, Quick Look opening and closing, the
-//! pane's edge, and a multiple selection's summary.
+//! lands. This file is the pane's side: which item to show, Quick Look opening and closing, the pane's edge, and a multiple selection's summary.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -118,8 +115,7 @@ pub(crate) struct CodeLine {
     pub(crate) marks: Vec<(std::ops::Range<usize>, Token)>,
 }
 
-/// Split text into lines and distribute highlight ranges per line (multi-line comments and strings
-/// are marked on each line).
+/// Split text into lines and distribute highlight ranges per line (multi-line comments and strings are marked on each line).
 fn split_lines(text: &str, marks: &[(std::ops::Range<usize>, Token)]) -> Vec<CodeLine> {
     lines_with_marks(text, line_spans(text), marks)
 }
@@ -154,8 +150,7 @@ fn lines_with_marks(
     lines
 }
 
-/// The first [`TEXT_LINES`] lines of a Markdown file, joined with `\n` (the layout splits on that),
-/// with every hard break ending a line as in [`line_spans`].
+/// The first [`TEXT_LINES`] lines of a Markdown file, joined with `\n` (the layout splits on that), with every hard break ending a line as in [`line_spans`].
 fn markdown_lines(text: &str) -> String {
     line_spans(text)
         .take(TEXT_LINES)
@@ -166,8 +161,7 @@ fn markdown_lines(text: &str) -> String {
 
 /// Byte ranges of the lines in `text`, without their breaks. Every hard break DirectWrite knows
 /// ends a line, not just `\n`: CRLF, a lone `\r` (old Mac CSV exports), VT, FF, NEL and the Unicode
-/// line and paragraph separators. Left inside a line, DirectWrite breaks it into more lines than
-/// GPUI's layout reads, and the whole line draws empty.
+/// line and paragraph separators. Left inside a line, DirectWrite breaks it into more lines than GPUI's layout reads, and the whole line draws empty.
 fn line_spans(text: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
     let mut start = Some(0);
     let mut chars = text.char_indices().peekable();
@@ -213,8 +207,7 @@ pub(crate) enum PreviewBody {
     Gzip(GzipInner),
     /// A rendered PDF page
     Pdf(PdfView),
-    /// Markdown, parsed, and the pictures in it that were read from its folder (#554), keyed by
-    /// the source as written; they arrive after the text.
+    /// Markdown, parsed, and the pictures in it that were read from its folder (#554), keyed by the source as written; they arrive after the text.
     Markdown(Arc<arke_core::markdown::Doc>, MdImages),
     /// Archive contents
     Archive(Arc<ArchiveListing>),
@@ -233,11 +226,9 @@ pub(crate) enum PreviewBody {
     Nothing,
     /// Cloud placeholder: content isn't local and reading would trigger a download, so it's skipped
     Cloud,
-    /// An archive that can't be listed, with the localized reason (e.g. a RAR on a Windows without
-    /// a RAR reader), so it doesn't look like an empty preview
+    /// An archive that can't be listed, with the localized reason (e.g. a RAR on a Windows without a RAR reader), so it doesn't look like an empty preview
     Unreadable(SharedString),
-    /// In an archive whose password isn't given yet, with a button to give it: looking at a file
-    /// never asks by itself
+    /// In an archive whose password isn't given yet, with a button to give it: looking at a file never asks by itself
     Locked,
 }
 
@@ -381,8 +372,7 @@ pub(crate) fn saved_since(shown: &Entry, now: &Entry) -> Saved {
 }
 
 /// Space-bar Quick Look: whether it is open, and its fade out once dismissed. Opened and closed
-/// in this module (`toggle_quick_look`, `close_quick_look`); the rest of the pane asks whether
-/// it is open, and tests see it fading.
+/// in this module (`toggle_quick_look`, `close_quick_look`); the rest of the pane asks whether it is open, and tests see it fading.
 #[derive(Default)]
 pub(crate) struct QuickLook {
     /// Quick Look is open.
@@ -391,8 +381,7 @@ pub(crate) struct QuickLook {
     pub(crate) closing: Option<crate::motion::Leaving<()>>,
 }
 
-/// How long the selection rests before the external preview program is told about it, so that
-/// arrowing through a folder sends one message, not one per item.
+/// How long the selection rests before the external preview program is told about it, so that arrowing through a folder sends one message, not one per item.
 const EXTERNAL_SWITCH_DELAY: Duration = Duration::from_millis(120);
 
 /// The external preview program's preview, as Arke believes it to be: it can't ask the program,
@@ -439,14 +428,12 @@ impl Explorer {
     /// The item to preview: the cursor item when it's selected, otherwise the only selected item.
     /// With nothing selected (Esc, a click on empty space, back from another folder) there's
     /// nothing to preview, even though the keyboard cursor still rests on an item; showing it
-    /// would contradict the status line. Quick Look follows the cursor regardless, since Space on
-    /// the cursor item asks for it explicitly.
+    /// would contradict the status line. Quick Look follows the cursor regardless, since Space on the cursor item asks for it explicitly.
     fn preview_target(&self) -> Option<(PathBuf, Entry)> {
         self.item_target(self.quick_look.open)
     }
 
-    /// [`preview_target`](Self::preview_target); `follow_cursor` takes the cursor item even when
-    /// it isn't selected (Quick Look).
+    /// [`preview_target`](Self::preview_target); `follow_cursor` takes the cursor item even when it isn't selected (Quick Look).
     fn item_target(&self, follow_cursor: bool) -> Option<(PathBuf, Entry)> {
         if self.search.mode {
             // The hit under the cursor, while it is selected (or asked for).
@@ -507,8 +494,7 @@ impl Explorer {
     /// The icon the side preview shows for an item it has nothing to preview of (#1138): what the
     /// list draws for it, at the preview's size. A program shows its own icon as in File
     /// Explorer, a file Arke's icon for its type, which wears the default app's. Asked of the
-    /// shared media cache after the list's own pictures (read on the icon thread, kept by size),
-    /// only while such an item is shown.
+    /// shared media cache after the list's own pictures (read on the icon thread, kept by size), only while such an item is shown.
     fn preview_icon(&mut self, cx: &mut Context<Self>) -> PreviewIcon {
         if self.quick_look.open || !(self.preview_shown() || self.hosts_shared_preview()) {
             return PreviewIcon::default();
@@ -557,8 +543,7 @@ impl Explorer {
         }
     }
 
-    /// Called on every render: when the preview is open and the cursor moved to another item,
-    /// the preview reads it.
+    /// Called on every render: when the preview is open and the cursor moved to another item, the preview reads it.
     pub(super) fn sync_preview(&mut self, cx: &mut Context<Self>) {
         let mut props = self.preview_props();
         // Asked of the media cache while drawing, with the list's own pictures.
@@ -629,8 +614,7 @@ impl Explorer {
         }
     }
 
-    /// Ctrl+C: the text selected in the preview, while there is some (#273); `false` leaves the
-    /// key to the files.
+    /// Ctrl+C: the text selected in the preview, while there is some (#273); `false` leaves the key to the files.
     pub(super) fn copy_preview_text(&self, cx: &gpui::App) -> bool {
         self.preview.read(cx).copy_text()
     }
@@ -649,8 +633,7 @@ impl Explorer {
         pane::toggle_info(cx);
     }
 
-    /// Quick Look's previous / next buttons: the item before or after the cursor, as ↑ and ↓ do
-    /// in a list.
+    /// Quick Look's previous / next buttons: the item before or after the cursor, as ↑ and ↓ do in a list.
     fn look_step(&mut self, forward: bool, cx: &mut Context<Self>) {
         let Some(cursor) = self.current_cursor() else {
             return;
@@ -667,8 +650,7 @@ impl Explorer {
         }
     }
 
-    /// Results of the preview's background reads, which come to this pane's channel: handed on
-    /// to the preview, which redraws on its own (this pane doesn't).
+    /// Results of the preview's background reads, which come to this pane's channel: handed on to the preview, which redraws on its own (this pane doesn't).
     pub(super) fn preview_result(&mut self, event: AppEvent, cx: &mut Context<Self>) {
         let folder_total = matches!(event, AppEvent::PreviewFolderTotal { .. });
         if matches!(event, AppEvent::PreviewUnpacked { .. }) {
@@ -713,8 +695,7 @@ impl Explorer {
         self.preview_result(AppEvent::Preview { generation, data }, cx);
     }
 
-    /// Quick Look turns a PDF's pages or a presentation's slides (see
-    /// [`PreviewPane::turn_pdf_page`]).
+    /// Quick Look turns a PDF's pages or a presentation's slides (see [`PreviewPane::turn_pdf_page`]).
     pub(super) fn turn_pdf_page(&mut self, turn: PageTurn, cx: &mut Context<Self>) -> bool {
         self.preview.update(cx, |p, cx| p.turn_pdf_page(turn, cx))
     }
@@ -765,8 +746,7 @@ impl Explorer {
     /// Space: the external preview program when that setting is set (it toggles its own preview,
     /// so Space again closes it, as QuickLook does), otherwise Arke's Quick Look. The setting is a
     /// command line, or a line for a named pipe with a command line as its fallback
-    /// (`external.rs`). When neither works (exe gone, a pipe that isn't there and no fallback, a
-    /// setting it can't read), Arke's Quick Look opens instead.
+    /// (`external.rs`). When neither works (exe gone, a pipe that isn't there and no fallback, a setting it can't read), Arke's Quick Look opens instead.
     pub(super) fn space_preview(&mut self, cx: &mut Context<Self>) {
         let program = crate::external::Preview::parse(
             &crate::settings::SettingsStore::global(cx)
@@ -871,8 +851,7 @@ impl Explorer {
         });
     }
 
-    /// Space: toggle Quick Look. Closing fades the card out; the item (and zoom) stay until the
-    /// fade is over so the ghost doesn't change under it.
+    /// Space: toggle Quick Look. Closing fades the card out; the item (and zoom) stay until the fade is over so the ghost doesn't change under it.
     pub(super) fn toggle_quick_look(&mut self, cx: &mut Context<Self>) {
         self.quick_look.open = !self.quick_look.open;
         if self.quick_look.open {
@@ -899,8 +878,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Quick Look is closed (and done fading): back to normal zoom, and drop the item unless the
-    /// preview pane shows it.
+    /// Quick Look is closed (and done fading): back to normal zoom, and drop the item unless the preview pane shows it.
     fn after_quick_look(&mut self, cx: &mut Context<Self>) {
         let keep = self.display.preview_pane;
         self.preview.update(cx, |p, cx| p.after_look(keep, cx));
@@ -951,8 +929,7 @@ impl Explorer {
 
     /// Divider on the preview pane's left edge: drag to resize the pane (app-wide), double click
     /// to go back to the automatic width. Same feel as the Details column dividers. In the column
-    /// view it is the current folder column's divider instead (drag to size that column, double
-    /// click to fit it to its names; the preview takes the rest).
+    /// view it is the current folder column's divider instead (drag to size that column, double click to fit it to its names; the preview takes the rest).
     /// `in_gap`: a split tab's shared preview, whose edge is the gap left of its paper.
     pub(super) fn preview_resize_handle(
         &self,
@@ -960,15 +937,13 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let gap = super::layout::shared_gap();
-        // Centered on the gap, and no narrower than the pane's own edge when the gap is thin
-        // (compact density): the rest reaches over the preview's edge.
+        // Centered on the gap, and no narrower than the pane's own edge when the gap is thin (compact density): the rest reaches over the preview's edge.
         let hit_w = gap.max(theme::s_8());
         let hit = div()
             .absolute()
             .top_0()
             .bottom_0()
-            // Starts on the border and covers the pane's padding: the list's scrollbar stops at
-            // the border, so both stay easy to grab.
+            // Starts on the border and covers the pane's padding: the list's scrollbar stops at the border, so both stay easy to grab.
             .when(!in_gap, |d| d.left_0().w(theme::s_8()))
             // The gap lies over the right pane's box: keep the press from reaching that pane,
             // which would make it the active side and hand the preview (and this drag) over.
@@ -983,8 +958,7 @@ impl Explorer {
         Splitter::new("preview-resize", gpui::CursorStyle::ResizeColumn)
             .round(in_gap)
             .dragging(self.preview_edge.drag_start.is_some())
-            // Where the press started and the width then: the drag moves the edge by as much as
-            // the cursor moved, so it neither jumps to the cursor nor lags behind it.
+            // Where the press started and the width then: the drag moves the edge by as much as the cursor moved, so it neither jumps to the cursor nor lags behind it.
             .on_start(cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 this.pressed_preview(window, cx);
                 this.preview_edge.drag_start = Some((e.position.x, this.preview_w()));
@@ -1018,8 +992,7 @@ impl Explorer {
             .render(hit, line)
     }
 
-    /// Splitter on the bottom preview's top edge: drag to change its height, double click to
-    /// return to the core default height.
+    /// Splitter on the bottom preview's top edge: drag to change its height, double click to return to the core default height.
     pub(super) fn bottom_preview_resize_handle(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let hit = div().absolute().top(px(-3.)).left_0().right_0().h(px(6.));
         let line = div()
@@ -1091,8 +1064,7 @@ impl Explorer {
     }
 
     /// A press on the preview's dividers, which go no further: what a press anywhere in the
-    /// preview does (it leaves the path and filter boxes), and in split view the side becomes
-    /// the active one.
+    /// preview does (it leaves the path and filter boxes), and in split view the side becomes the active one.
     fn pressed_preview(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.activate_on_press(cx);
         self.cancel_path_edit(window, cx);
@@ -1133,8 +1105,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Tests: whether a divider of this pane (a Details column's, the column view's, the
-    /// preview's edge or its boundary) is being dragged.
+    /// Tests: whether a divider of this pane (a Details column's, the column view's, the preview's edge or its boundary) is being dragged.
     #[cfg(test)]
     pub(crate) fn divider_drag_for_test(&self, cx: &gpui::App) -> bool {
         self.details.dragging()
@@ -1144,8 +1115,7 @@ impl Explorer {
             || self.preview.read(cx).split_held()
     }
 
-    /// After dragging the boundary under the preview's frame (or resetting it): save the share to
-    /// settings (all windows).
+    /// After dragging the boundary under the preview's frame (or resetting it): save the share to settings (all windows).
     fn save_preview_split(cx: &mut Context<Self>) {
         let share = crate::prefs::stored_preview_split();
         log::info!("preview split: {share:?}");
@@ -1165,8 +1135,7 @@ impl Explorer {
         self.display.preview_pane && self.measured.fit.preview
     }
 
-    /// Side preview pane (inside the paper, right of the list).
-    /// What the preview pane shows, for screen readers: the item's name and details.
+    /// Side preview pane (inside the paper, right of the list). What the preview pane shows, for screen readers: the item's name and details.
     pub(super) fn preview_a11y_description(&self, cx: &gpui::App) -> Option<String> {
         if self.selection.len() > 1 && !self.search.mode {
             return Some(tn!("preview.selected", self.selection.len()).into_owned());
@@ -1192,8 +1161,7 @@ impl Explorer {
         };
         if self.quick_look.open {
             // Quick Look shows the item itself, but the pane keeps its room: the list behind it
-            // would otherwise reflow into more columns, and Up and Down would step by that many
-            // instead of the rows seen when it opened.
+            // would otherwise reflow into more columns, and Up and Down would step by that many instead of the rows seen when it opened.
             return Some(frame().into_any_element());
         }
         Some(self.side_preview(frame))
@@ -1201,8 +1169,7 @@ impl Explorer {
 
     /// What the side preview shows: a summary of a multiple selection in `frame` (previewing the
     /// cursor item means little then), else the preview, which draws its own frame from the
-    /// props (`sync_preview` hands them over before this is drawn). Drawn as its own view, the
-    /// preview redraws without this pane when a read lands.
+    /// props (`sync_preview` hands them over before this is drawn). Drawn as its own view, the preview redraws without this pane when a read lands.
     pub(super) fn side_preview(&self, frame: impl FnOnce() -> gpui::Div) -> AnyElement {
         if self.selection.len() > 1 && !self.search.mode {
             return self.selection_summary(frame());
@@ -1210,8 +1177,7 @@ impl Explorer {
         self.preview.clone().into_any_element()
     }
 
-    /// Modified-date range of the selection, from its oldest and newest modified time (a single
-    /// value if all share the same minute).
+    /// Modified-date range of the selection, from its oldest and newest modified time (a single value if all share the same minute).
     fn modified_range(
         &self,
         range: Option<(std::time::SystemTime, std::time::SystemTime)>,
@@ -1317,8 +1283,7 @@ const KINDS_SHOWN: usize = 6;
 
 #[cfg(test)]
 impl PreviewBody {
-    /// Tests: text preview content, as far as it was read with the head (lines joined by
-    /// newlines).
+    /// Tests: text preview content, as far as it was read with the head (lines joined by newlines).
     pub(crate) fn text(&self) -> Option<String> {
         match self {
             Self::Text { doc, .. } => Some(doc.head_text()),
@@ -1373,8 +1338,7 @@ mod code_tests {
         assert_eq!(wrappable_path(r"D:\My Files"), "D:\\\u{200b}My\u{a0}Files");
     }
 
-    /// Markdown saved with lone CRs previewed empty (one line with a CR per paragraph), and a
-    /// paragraph with form feeds vanished; both now split like text does.
+    /// Markdown saved with lone CRs previewed empty (one line with a CR per paragraph), and a paragraph with form feeds vanished; both now split like text does.
     #[test]
     fn markdown_lines_end_at_every_hard_break() {
         assert_eq!(

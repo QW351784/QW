@@ -19,8 +19,7 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
     wait_until(cx, &view, "load", loaded(r"C:\o"));
     cx.run_until_parked();
     let (bounds, row) = view.update(cx, |v, _| (v.list_bounds_for_test(), v.row_height()));
-    // Press on row 2 (b.txt), move a little inside the window to start the drag, then out past the
-    // left edge.
+    // Press on row 2 (b.txt), move a little inside the window to start the drag, then out past the left edge.
     let start = point(bounds.left() + px(60.), bounds.top() + row * 1.5);
     cx.simulate_mouse_down(start, MouseButton::Left, Modifiers::none());
     cx.simulate_mouse_move(
@@ -59,8 +58,7 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
 }
 
 /// A drag over another program's window on top of Arke (a launcher toolbar, an always-on-top
-/// window) goes to Windows drag and drop even inside Arke's bounds, so the drop lands there
-/// instead of moving the files into the pane underneath (#128).
+/// window) goes to Windows drag and drop even inside Arke's bounds, so the drop lands there instead of moving the files into the pane underneath (#128).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn dragging_over_a_window_on_top_of_arke_hands_off_to_windows(cx: &mut TestAppContext) {
@@ -102,8 +100,7 @@ fn dragging_over_a_window_on_top_of_arke_hands_off_to_windows(cx: &mut TestAppCo
 /// #326: Alt+Tab in the middle of a drag. Another program takes the mouse, and the window is told
 /// the press is over (our GPUI patch sends a release far outside): the files go to Windows drag
 /// and drop, which goes on across the switch. It is marked as handed over after a lost press, so
-/// it drops only once Windows has seen the button down (Arke can't tell from the background).
-/// A press lost before any drag started hands nothing over.
+/// it drops only once Windows has seen the button down (Arke can't tell from the background). A press lost before any drag started hands nothing over.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn alt_tab_mid_drag_hands_the_files_to_windows(cx: &mut TestAppContext) {
@@ -132,8 +129,7 @@ fn alt_tab_mid_drag_hands_the_files_to_windows(cx: &mut TestAppContext) {
     assert!(shell.dragged_out.lock().is_empty(), "no drag yet");
     cx.update(|_, cx| assert!(!cx.has_active_drag()));
 
-    // Esc with Ctrl held: Windows opens Start, which takes the mouse the same way. The drag is
-    // cancelled, as with Esc alone.
+    // Esc with Ctrl held: Windows opens Start, which takes the mouse the same way. The drag is cancelled, as with Esc alone.
     cx.simulate_mouse_down(start, MouseButton::Left, Modifiers::none());
     cx.simulate_mouse_move(
         start + point(px(30.), px(4.)),
@@ -177,8 +173,7 @@ fn alt_tab_mid_drag_hands_the_files_to_windows(cx: &mut TestAppContext) {
 }
 
 /// Dragging out and back in: Windows drag is cancelled and Arke's own drag resumes. Dropping on a
-/// folder still moves (not the copy GPUI always reports), and dragging out again hands off to
-/// Windows again.
+/// folder still moves (not the copy GPUI always reports), and dragging out again hands off to Windows again.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn dragging_back_into_the_window_resumes_arkes_own_drag(cx: &mut TestAppContext) {
@@ -436,19 +431,39 @@ fn dragging_files_onto_a_tab_switches_to_it_after_a_pause(cx: &mut TestAppContex
     assert_eq!(ws.update(cx, |ws, _| ws.active), 1);
 }
 
-/// Dragging a favorite tile over another moves it there right away (like tabs) and saves the order;
-/// releasing keeps it.
+/// Dragging a favorite tile over another moves it there right away (like tabs) and saves the order; releasing keeps it.
 #[gpui::test]
 fn dragging_a_tile_reorders_the_tiles_live(cx: &mut TestAppContext) {
     use gpui::{Modifiers, MouseButton, point, px};
     let fs = FakeFs::new();
-    fs.insert_dir(r"C:", vec![dir("a"), dir("b"), dir("c"), dir("d")]);
-    let (ws, cx) = setup_workspace(cx, fs, r"C:");
+    fs.insert_dir(
+        r"C:
+",
+        vec![dir("a"), dir("b"), dir("c"), dir("d")],
+    );
+    let (ws, cx) = setup_workspace(
+        cx, fs, r"C:
+",
+    );
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
-    wait_until(cx, &view, "load", loaded(r"C:"));
+    wait_until(
+        cx,
+        &view,
+        "load",
+        loaded(
+            r"C:
+",
+        ),
+    );
     let tiles: Vec<PathBuf> = ["a", "b", "c", "d"]
         .iter()
-        .map(|n| PathBuf::from(r"C:").join(n))
+        .map(|n| {
+            PathBuf::from(
+                r"C:
+",
+            )
+            .join(n)
+        })
         .collect();
     let order = |names: &[usize]| -> Option<Vec<PathBuf>> {
         Some(names.iter().map(|&i| tiles[i].clone()).collect())
@@ -497,13 +512,15 @@ fn dragging_a_tile_reorders_the_tiles_live(cx: &mut TestAppContext) {
     assert_eq!(settings(cx).favorites, order(&[1, 2, 0, 3]));
     assert_eq!(
         view.read_with(cx, |v, _| v.display_path().map(Path::to_path_buf)),
-        Some(PathBuf::from(r"C:")),
+        Some(PathBuf::from(
+            r"C:
+"
+        )),
         "dropping a tile does not open it"
     );
 }
 
-/// Alt-drop menu: the default action comes first; "Copy" and "Create shortcut" do that, "Cancel"
-/// does nothing.
+/// Alt-drop menu: the default action comes first; "Copy" and "Create shortcut" do that, "Cancel" does nothing.
 #[gpui::test]
 fn alt_drop_asks_what_to_do(cx: &mut TestAppContext) {
     use crate::explorer::MenuCommand as C;
@@ -540,8 +557,7 @@ fn alt_drop_asks_what_to_do(cx: &mut TestAppContext) {
     };
     open(cx);
     let shown = labels(cx);
-    // Move, copy, create shortcut, separator, cancel. Locale depends on other tests, so only the
-    // structure is checked.
+    // Move, copy, create shortcut, separator, cancel. Locale depends on other tests, so only the structure is checked.
     assert_eq!(shown.len(), 5, "{shown:?}");
     assert!(
         shown[0].contains("target") && shown[1].contains("target"),
@@ -574,8 +590,7 @@ fn alt_drop_asks_what_to_do(cx: &mut TestAppContext) {
         (sources.clone(), dest.clone())
     );
 
-    // Dropping into one of the dragged items shows no menu. (Into the folder they are in, the
-    // policy offers a copy or shortcuts, #667.)
+    // Dropping into one of the dragged items shows no menu. (Into the folder they are in, the policy offers a copy or shortcuts, #667.)
     cx.update(|window, cx| {
         view.update(cx, |v, cx| {
             v.open_drop_menu(
@@ -592,8 +607,7 @@ fn alt_drop_asks_what_to_do(cx: &mut TestAppContext) {
 }
 
 /// The drop menu offers only what the drop policy said: a program that only lets its files be
-/// copied gets a copy (and cancel), and the Recycle Bin's menu recycles or deletes permanently,
-/// the permanent delete first while Shift was held.
+/// copied gets a copy (and cancel), and the Recycle Bin's menu recycles or deletes permanently, the permanent delete first while Shift was held.
 #[gpui::test]
 fn the_drop_menu_offers_only_what_the_policy_said(cx: &mut TestAppContext) {
     use crate::explorer::MenuCommand as C;
@@ -832,8 +846,7 @@ fn a_right_drag_in_its_own_folder_offers_a_copy_or_shortcuts(cx: &mut TestAppCon
 }
 
 /// #667: a right drag taken to another tab (by resting on it) and let go in its folder asks
-/// there, in the tab in front: the tab the drag came from is behind it now, and a menu there
-/// would never be seen. The answer runs.
+/// there, in the tab in front: the tab the drag came from is behind it now, and a menu there would never be seen. The answer runs.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_right_drag_into_another_tabs_folder_asks_in_that_tab(cx: &mut TestAppContext) {
@@ -934,8 +947,7 @@ fn a_right_drag_into_another_tabs_folder_asks_in_that_tab(cx: &mut TestAppContex
 
 /// #667: a right drag that leaves the window goes on in Windows' drag and drop (with the right
 /// button held, so the program it is let go on, File Explorer, asks with its own menu), offering
-/// a copy, a move or shortcuts. Arke opens no menu of its own, and its right drag is over once
-/// Windows' is.
+/// a copy, a move or shortcuts. Arke opens no menu of its own, and its right drag is over once Windows' is.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_right_drag_out_of_the_window_hands_the_files_to_windows(cx: &mut TestAppContext) {
@@ -1076,8 +1088,7 @@ fn drop_on_blank_area(view: &Entity<Explorer>, cx: &mut VisualTestContext) {
 
 /// #596: a file dragged up to a folder that the path bar opened on the way (the spring-loaded
 /// folder opens in the very list the drag started in) and dropped on the blank area moves there,
-/// as it does into a folder whose tab the drag switched to. The list now shows another folder, so
-/// what the drag carries can't be read from it at the drop.
+/// as it does into a folder whose tab the drag switched to. The list now shows another folder, so what the drag carries can't be read from it at the drop.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_drop_into_a_folder_the_path_bar_opened_takes_the_dragged_file(cx: &mut TestAppContext) {
@@ -1199,8 +1210,7 @@ fn drop_from_another_program(
 
 /// Files dragged in from the desktop or another program follow the keys held during the drag,
 /// as in File Explorer (#609): Shift moves them from another drive, Ctrl copies them on the same
-/// drive, Ctrl+Shift makes shortcuts; with no key, the same drive moves and another copies. The
-/// cursor shows the same.
+/// drive, Ctrl+Shift makes shortcuts; with no key, the same drive moves and another copies. The cursor shows the same.
 #[cfg(windows)]
 #[gpui::test]
 fn keys_held_while_dragging_from_another_program_decide_the_drop(cx: &mut TestAppContext) {
@@ -1318,8 +1328,7 @@ fn a_dropped_file_still_being_written_arrives_whole(cx: &mut TestAppContext) {
 /// Alt pressed (and never released) in the window before a drag from another program (#639,
 /// #609): the window's own modifiers stay at Alt, since the program the files come from has the
 /// keyboard while it drags. The drop follows the keys Windows reports with the drag, so with no
-/// Alt there it moves or copies at once and the copy/move menu doesn't open; a drag that does
-/// have Alt held still asks.
+/// Alt there it moves or copies at once and the copy/move menu doesn't open; a drag that does have Alt held still asks.
 #[cfg(windows)]
 #[gpui::test]
 fn a_stale_alt_does_not_open_the_menu_for_a_drop_from_another_program(cx: &mut TestAppContext) {
@@ -1369,8 +1378,7 @@ fn a_stale_alt_does_not_open_the_menu_for_a_drop_from_another_program(cx: &mut T
 }
 
 /// A right-button drag from File Explorer or another program asks on the drop what to do, as an
-/// internal right drag does and as File Explorer does (#667); Windows reports the button with the
-/// drag. Without the right button the same drop moves at once.
+/// internal right drag does and as File Explorer does (#667); Windows reports the button with the drag. Without the right button the same drop moves at once.
 #[cfg(windows)]
 #[gpui::test]
 fn a_right_button_drag_from_another_program_asks_what_to_do(cx: &mut TestAppContext) {
@@ -1405,8 +1413,7 @@ fn a_right_button_drag_from_another_program_asks_what_to_do(cx: &mut TestAppCont
 /// the program put it, into the folder it was let go on, before the drop returns (with the right
 /// button too: the program doesn't wait for a menu). Arke's own transfer ran after the drop and
 /// told the program nothing. Drops that aren't that go on as before: from a program that lets
-/// shortcuts be made to its items (File Explorer, the desktop), or of a folder that holds
-/// something.
+/// shortcuts be made to its items (File Explorer, the desktop), or of a folder that holds something.
 #[cfg(windows)]
 #[gpui::test]
 fn a_programs_placeholder_folder_goes_through_the_shells_copy(cx: &mut TestAppContext) {
@@ -1464,8 +1471,7 @@ fn a_programs_placeholder_folder_goes_through_the_shells_copy(cx: &mut TestAppCo
     );
 }
 
-/// With "always copy" as the drag default (the Total / Double Commander preset), a plain drag on
-/// one drive copies, and the cursor says so; Shift still moves.
+/// With "always copy" as the drag default (the Total / Double Commander preset), a plain drag on one drive copies, and the cursor says so; Shift still moves.
 #[cfg(windows)]
 #[gpui::test]
 fn the_copy_drag_default_copies_on_the_same_drive(cx: &mut TestAppContext) {
@@ -1512,8 +1518,7 @@ fn the_copy_drag_default_copies_on_the_same_drive(cx: &mut TestAppContext) {
     );
 }
 
-/// Files dropped on a program in the list open with it, as in File Explorer (#458): the card says
-/// "Open with", and nothing is moved or copied.
+/// Files dropped on a program in the list open with it, as in File Explorer (#458): the card says "Open with", and nothing is moved or copied.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn files_dropped_on_a_program_open_with_it(cx: &mut TestAppContext) {

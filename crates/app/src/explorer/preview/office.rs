@@ -41,16 +41,14 @@ fn row_cell_h() -> gpui::Pixels {
 /// Narrowest and widest sheet column (logical pixels at 12 px text)
 const COL_MIN: f32 = 44.;
 const COL_MAX: f32 = 240.;
-/// Narrowest and widest a column the sheet sets the width of gets (logical pixels at 12 px text):
-/// a hairline column stays a hairline, but not past the pane.
+/// Narrowest and widest a column the sheet sets the width of gets (logical pixels at 12 px text): a hairline column stays a hairline, but not past the pane.
 const SET_COL_MIN: f32 = 8.;
 const SET_COL_MAX: f32 = 600.;
 /// Shortest and tallest a row the sheet sets the height of gets.
 const SET_ROW_MIN: f32 = 12.;
 const SET_ROW_MAX: f32 = 200.;
 
-/// A workbook on screen: one sheet's cells, its column widths and row heights, and a sheet being
-/// loaded.
+/// A workbook on screen: one sheet's cells, its column widths and row heights, and a sheet being loaded.
 pub(crate) struct WorkbookView {
     pub(crate) book: Arc<Workbook>,
     /// Column widths at 12 px text
@@ -74,8 +72,7 @@ impl WorkbookView {
     }
 }
 
-/// Logical pixels of a column width the sheet sets (hundredths of a character; a character is
-/// 7 px at 12 px text, as in Excel's own measure).
+/// Logical pixels of a column width the sheet sets (hundredths of a character; a character is 7 px at 12 px text, as in Excel's own measure).
 fn set_width_px(hundredths: u32) -> f32 {
     (hundredths as f32 / 100. * 7.).clamp(SET_COL_MIN, SET_COL_MAX)
 }
@@ -85,8 +82,7 @@ fn set_height_px(hundredths: u32) -> f32 {
     (hundredths as f32 / 100. * 96. / 72.).clamp(SET_ROW_MIN, SET_ROW_MAX)
 }
 
-/// Row heights the sheet sets (the default for rows it sets none for); `None` when it sets
-/// none at all.
+/// Row heights the sheet sets (the default for rows it sets none for); `None` when it sets none at all.
 fn row_heights(book: &Workbook) -> Option<Vec<f32>> {
     let sheet = &book.sheet;
     sheet.row_height(0)?;
@@ -97,8 +93,7 @@ fn row_heights(book: &Workbook) -> Option<Vec<f32>> {
     )
 }
 
-/// A presentation on screen: the slides, the thumbnail for the pane, and the slide Quick Look
-/// shows.
+/// A presentation on screen: the slides, the thumbnail for the pane, and the slide Quick Look shows.
 pub(crate) struct SlidesView {
     pub(crate) deck: Arc<Presentation>,
     thumb: Option<Arc<RenderImage>>,
@@ -114,8 +109,7 @@ impl SlidesView {
         }
     }
 
-    /// Whether the embedded thumbnail decoded: the pane shows it for a single slide instead of
-    /// the slide's text.
+    /// Whether the embedded thumbnail decoded: the pane shows it for a single slide instead of the slide's text.
     pub(crate) const fn has_thumb(&self) -> bool {
         self.thumb.is_some()
     }
@@ -204,8 +198,7 @@ pub(super) fn load_office(
     })
 }
 
-/// Documents, workbooks and presentations (their slide list) get a page-shaped frame in the
-/// pane, like PDFs.
+/// Documents, workbooks and presentations (their slide list) get a page-shaped frame in the pane, like PDFs.
 pub(super) fn page_shaped(entry: &Entry) -> bool {
     office::office_kind(&entry.name).is_some()
 }
@@ -226,8 +219,7 @@ pub(super) fn details(body: &PreviewBody) -> Option<(String, String)> {
 }
 
 impl PreviewPane {
-    /// A sheet read for the workbook on screen (a click on a sheet tab). Returns `data` when it
-    /// was something else.
+    /// A sheet read for the workbook on screen (a click on a sheet tab). Returns `data` when it was something else.
     pub(super) fn handle_sheet(
         &mut self,
         data: PreviewData,
@@ -255,8 +247,7 @@ impl PreviewPane {
         None
     }
 
-    /// Shows sheet `index` of the workbook on screen, read in the background while the current
-    /// one stays up.
+    /// Shows sheet `index` of the workbook on screen, read in the background while the current one stays up.
     pub(crate) fn select_sheet(&mut self, index: usize, cx: &mut Context<Self>) {
         let generation = self.previewer.generation;
         let Some(preview) = self.preview.as_mut() else {
@@ -354,8 +345,7 @@ impl PreviewPane {
             .into_any_element()
     }
 
-    /// Quick Look on a presentation: one slide as a text card on the stage, with the floating
-    /// "Slide N of M" pill below like a PDF's pages.
+    /// Quick Look on a presentation: one slide as a text card on the stage, with the floating "Slide N of M" pill below like a PDF's pages.
     pub(super) fn slides_look(&self, view: &SlidesView, cx: &mut Context<Self>) -> AnyElement {
         let fit = fit_rect(Bounds::new(Point::default(), self.look_page_area()), 16, 9);
         let pages = view.deck.slides.len();
@@ -410,8 +400,7 @@ impl PreviewPane {
 
 // ───────────────────────── Documents ─────────────────────────
 
-/// A document's blocks, scrollable like the Markdown preview (a reading column in Quick Look),
-/// their text selectable on `select`'s surface.
+/// A document's blocks, scrollable like the Markdown preview (a reading column in Quick Look), their text selectable on `select`'s surface.
 pub(super) fn document_body(
     doc: &Document,
     large: bool,
@@ -616,8 +605,7 @@ const FONT_SCALE: (f32, f32) = (0.75, 2.);
 /// Excel's automatic text and border color, and the white text takes on a dark fill.
 const BLACK: u32 = 0x00_0000;
 const WHITE: u32 = 0xFF_FFFF;
-/// Contrast a sheet's text color keeps in the dark theme (WCAG's level for large text, so
-/// colored text such as red stays as it is).
+/// Contrast a sheet's text color keeps in the dark theme (WCAG's level for large text, so colored text such as red stays as it is).
 const TEXT_CONTRAST: f32 = 3.;
 /// Contrast a sheet's border keeps against the dark theme's paper.
 const LINE_CONTRAST: f32 = 2.;
@@ -647,8 +635,7 @@ fn is_gray(color: Rgba) -> bool {
         && (color.r - color.b).abs() < SAME
 }
 
-/// `color` mixed with white in steps until it reads on a ground of luminance `ground`
-/// ([`TEXT_CONTRAST`]); white if no step does.
+/// `color` mixed with white in steps until it reads on a ground of luminance `ground` ([`TEXT_CONTRAST`]); white if no step does.
 fn lighter_to_read(color: Rgba, ground: f32) -> Rgba {
     (1..=10)
         .map(|step| {
@@ -687,8 +674,7 @@ enum Side {
 /// The sheet's own colors are drawn on the theme's paper. They are chosen for white paper, which
 /// the light theme is close to, so there they are drawn as they are. In the dark theme they are
 /// kept where they still read and swapped where they would vanish: automatic, black or gray text
-/// on the paper takes the theme's text color, and colored text keeps its hue, lighter; text on a
-/// fill the sheet sets keeps its color when it
+/// on the paper takes the theme's text color, and colored text keeps its hue, lighter; text on a fill the sheet sets keeps its color when it
 /// reads on that fill, or else turns black or white, whichever reads; a border too dark for the
 /// paper takes a quiet theme line. Fills stay as they are, being the sheet's content like a
 /// picture's colors. Drawing every sheet as a white page instead would look more like the
@@ -735,8 +721,7 @@ impl<'a> SheetPaint<'a> {
         let reads = |ground: f32| contrast(luminance(ink), ground) >= TEXT_CONTRAST;
         match fill {
             None if reads(self.paper) => ink,
-            // Text the sheet colors (dark red for a value under its limit) keeps its color's
-            // meaning: the same hue, made light enough to read on the paper.
+            // Text the sheet colors (dark red for a value under its limit) keeps its color's meaning: the same hue, made light enough to read on the paper.
             None if color.is_some() && !is_gray(ink) => lighter_to_read(ink, self.paper),
             None => self.ink,
             Some(fill) => {
@@ -752,8 +737,7 @@ impl<'a> SheetPaint<'a> {
         }
     }
 
-    /// The color of a border the sheet colors `color` (`None`: automatic) along a cell filled
-    /// `fill`.
+    /// The color of a border the sheet colors `color` (`None`: automatic) along a cell filled `fill`.
     fn line_color(&self, color: Option<u32>, fill: Option<u32>) -> Rgba {
         if !self.dark {
             return color.map_or(self.ink, gpui::rgb);
@@ -775,8 +759,7 @@ impl<'a> SheetPaint<'a> {
     }
 
     /// The line between the cell looking `here` and the one after it (`next`, to its right or
-    /// below): the border either sets for it (the heavier), or else the gridline, which a fill on
-    /// either side covers, as in the spreadsheet.
+    /// below): the border either sets for it (the heavier), or else the gridline, which a fill on either side covers, as in the spreadsheet.
     fn edge(&self, here: &CellLook, line: Option<Line>, next: &CellLook) -> Option<Stroke> {
         match line {
             Some(line) => Some(self.stroke(line, here.fill)),
@@ -894,8 +877,7 @@ impl<'a> SheetPaint<'a> {
     /// The cell at (`row`, `col`), inside the merged range `merge`: it has lines only at the
     /// range's edges (its outer cells' borders), so those meet the other cells' lines whatever
     /// the heights round to. The range's first cell from row `first` on (the first one built)
-    /// also has its text, laid out over the whole range in the top-left cell's look (`tops`:
-    /// where each row starts, and last where the sheet ends).
+    /// also has its text, laid out over the whole range in the top-left cell's look (`tops`: where each row starts, and last where the sheet ends).
     fn merged(
         &self,
         merge: Merge,
@@ -981,8 +963,7 @@ fn edged(cell: gpui::Div, edges: [Option<Stroke>; 4], all_over: bool) -> gpui::D
     cell.children(over)
 }
 
-/// A line along one side of its parent, as a box of the line's width. The element's border can't
-/// dot, so dotted lines are dashed.
+/// A line along one side of its parent, as a box of the line's width. The element's border can't dot, so dotted lines are dashed.
 fn laid_line(side: Side, stroke: Stroke) -> gpui::Div {
     let line = div().absolute();
     let line = match side {
@@ -1014,8 +995,7 @@ fn laid_line(side: Side, stroke: Stroke) -> gpui::Div {
     }
 }
 
-/// A sheet as a grid: column letters and row numbers stay in place while the cells scroll both
-/// ways. Only the rows in view are built.
+/// A sheet as a grid: column letters and row numbers stay in place while the cells scroll both ways. Only the rows in view are built.
 pub(super) fn sheet_grid(
     view: &WorkbookView,
     large: bool,
@@ -1025,8 +1005,7 @@ pub(super) fn sheet_grid(
     sheet_grid_at(view, large.then_some(1.), scroll, bars)
 }
 
-/// [`sheet_grid`]; `zoom` is Quick Look's text scale (`None` in the pane). Rows and columns grow
-/// with the text.
+/// [`sheet_grid`]; `zoom` is Quick Look's text scale (`None` in the pane). Rows and columns grow with the text.
 #[expect(
     clippy::too_many_lines,
     reason = "Header, gutter and cells share the same scroll math; split up they'd pass it all around"
@@ -1253,8 +1232,7 @@ fn sheet_grid_at(
 
 // ───────────────────────── Slides ─────────────────────────
 
-/// The pane: the embedded thumbnail, or the first slide's text without one (selectable on
-/// `select`'s surface).
+/// The pane: the embedded thumbnail, or the first slide's text without one (selectable on `select`'s surface).
 pub(super) fn slides_pane(view: &SlidesView, select: &TextSelect) -> AnyElement {
     match &view.thumb {
         Some(image) => img(Arc::clone(image))
@@ -1273,8 +1251,7 @@ pub(super) fn slides_pane(view: &SlidesView, select: &TextSelect) -> AnyElement 
     }
 }
 
-/// One slide as a card: the title and the text lines as bullets. `size` fixes the card's size
-/// (Quick Look); without it the card fills its frame.
+/// One slide as a card: the title and the text lines as bullets. `size` fixes the card's size (Quick Look); without it the card fills its frame.
 fn slide_card(
     slide: Option<&Slide>,
     size: Option<gpui::Size<Pixels>>,
@@ -1285,8 +1262,7 @@ fn slide_card(
     slide_card_at(slide, size, large, 1., scroll, select)
 }
 
-/// [`slide_card`] with its text scaled by `zoom` (Quick Look's Ctrl+wheel); the card keeps its
-/// size and scrolls when the text no longer fits.
+/// [`slide_card`] with its text scaled by `zoom` (Quick Look's Ctrl+wheel); the card keeps its size and scrolls when the text no longer fits.
 fn slide_card_at(
     slide: Option<&Slide>,
     size: Option<gpui::Size<Pixels>>,
@@ -1378,8 +1354,7 @@ fn bullet(depth: u8, text: &str, indent: Pixels, size: Pixels, select: &TextSele
 
 /// The pane on a presentation with several slides: each slide under its number, the embedded
 /// thumbnail as the first (it is a picture of it) and the others as text cards, `width` wide.
-/// Text is all there is to show of the rest without a slide renderer; it can be selected on
-/// `select`'s surface.
+/// Text is all there is to show of the rest without a slide renderer; it can be selected on `select`'s surface.
 pub(super) fn slides_list(
     view: &SlidesView,
     width: Pixels,

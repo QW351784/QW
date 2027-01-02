@@ -3,8 +3,7 @@
 use super::*;
 use crate::settings::SettingsStore;
 
-/// Whether a path is being typed: the address bar holds a text field in place of the folder's
-/// levels, as a screen reader finds it.
+/// Whether a path is being typed: the address bar holds a text field in place of the folder's levels, as a screen reader finds it.
 pub(super) fn editing_path(cx: &mut VisualTestContext) -> bool {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -15,8 +14,7 @@ pub(super) fn editing_path(cx: &mut VisualTestContext) -> bool {
         .any(|bar| bar.descendants().iter().any(|n| n.role() == "TextInput"))
 }
 
-/// The folder levels the address bar shows, left to right, as a screen reader reads them (the
-/// links in it; the levels folded into "…" aren't among them).
+/// The folder levels the address bar shows, left to right, as a screen reader reads them (the links in it; the levels folded into "…" aren't among them).
 pub(super) fn crumbs(cx: &mut VisualTestContext) -> Vec<String> {
     screen::connect(cx);
     let screen = screen::Screen::read(cx);
@@ -118,8 +116,7 @@ fn path_bar_expands_environment_variables(cx: &mut TestAppContext) {
     );
 }
 
-/// Path bar autocomplete lists matching folders (not files); Down selects, Tab completes, Enter
-/// goes.
+/// Path bar autocomplete lists matching folders (not files); Down selects, Tab completes, Enter goes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn path_bar_suggests_folders(cx: &mut TestAppContext) {
@@ -150,8 +147,7 @@ fn path_bar_suggests_folders(cx: &mut TestAppContext) {
 }
 
 /// Ctrl+Shift+C copies selected paths quoted, one per line, or the current folder if nothing is
-/// selected (network locations start with \). The path bar menu has copy address (unquoted), copy
-/// as path, edit address and clear history.
+/// selected (network locations start with \). The path bar menu has copy address (unquoted), copy as path, edit address and clear history.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "UNC paths")]
 fn copy_as_path_and_the_path_bar_menu(cx: &mut TestAppContext) {
@@ -269,8 +265,7 @@ fn typing_a_command_in_the_path_bar_runs_it_here(cx: &mut TestAppContext) {
 }
 
 /// #504: a place only File Explorer shows (a Control Panel page typed as Explorer shows it, a
-/// `shell:` folder, a `::{CLSID}` object) is handed to File Explorer as typed; the folder stays.
-/// Names that are in this folder never ask the shell.
+/// `shell:` folder, a `::{CLSID}` object) is handed to File Explorer as typed; the folder stays. Names that are in this folder never ask the shell.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn shell_places_typed_in_the_path_bar_open_in_file_explorer(cx: &mut TestAppContext) {
@@ -314,8 +309,7 @@ fn shell_places_typed_in_the_path_bar_open_in_file_explorer(cx: &mut TestAppCont
 }
 
 /// The path bar's list of recent locations: Alt+Down in the box (or the button at the bar's end)
-/// opens the folders visited or typed lately, newest first and each once, the keyboard on the
-/// list; Enter on one goes there; its last row forgets them all.
+/// opens the folders visited or typed lately, newest first and each once, the keyboard on the list; Enter on one goes there; its last row forgets them all.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "Windows folder names ignore case")]
 fn the_path_bar_lists_recent_locations(cx: &mut TestAppContext) {
@@ -389,8 +383,7 @@ fn the_path_bar_lists_recent_locations(cx: &mut TestAppContext) {
 
 /// #479: Home has the path bar too, reading "Home". Ctrl+L there edits it with an empty box and
 /// Home stays; Esc gives the keyboard back to Home with nothing changed; a click on the bar's
-/// blank end edits it as on a folder; a path typed there and Enter opens it in this tab, Home
-/// giving way, and Back comes back to Home.
+/// blank end edits it as on a folder; a path typed there and Enter opens it in this tab, Home giving way, and Back comes back to Home.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn home_has_the_path_bar(cx: &mut TestAppContext) {

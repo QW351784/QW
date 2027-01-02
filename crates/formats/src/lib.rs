@@ -1,6 +1,5 @@
 //! arke-formats: the file formats Arke previews and reads text from. Office Open XML documents,
-//! Markdown, EXIF orientation, text encodings and line indexing, syntax highlighting, and the
-//! thumbnails design files carry.
+//! Markdown, EXIF orientation, text encodings and line indexing, syntax highlighting, and the thumbnails design files carry.
 //!
 //! Each module parses bytes it is handed; none of them lists folders, watches files or knows about
 //! the rest of Arke. arke-core re-exports them under their own names (`arke_core::office`, ...).

@@ -1,6 +1,5 @@
 //! The named pipe transport of the external preview program (`external.rs`): one line written to
-//! `\\.\pipe\<name>`, then the pipe is closed. The program on the other end reads one line per
-//! connection, so it needs no new process for each preview.
+//! `\\.\pipe\<name>`, then the pipe is closed. The program on the other end reads one line per connection, so it needs no new process for each preview.
 //!
 //! Connecting never waits for a pipe that isn't there (`ERROR_FILE_NOT_FOUND` comes back at once,
 //! reported as [`io::ErrorKind::NotFound`]); a pipe that is busy with another client is waited for
@@ -41,8 +40,7 @@ pub fn send_line(pipe: &str, line: &str, busy_wait: Duration) -> io::Result<()> 
                 }
                 let ms = u32::try_from(left.as_millis()).unwrap_or(u32::MAX).max(1);
                 let name = arke_core::wide(pipe);
-                // Ignored: the loop tries to open the pipe again either way, until the deadline.
-                // SAFETY: name is a NUL-terminated UTF-16 string valid for the call.
+                // Ignored: the loop tries to open the pipe again either way, until the deadline. SAFETY: name is a NUL-terminated UTF-16 string valid for the call.
                 let _ = unsafe { WaitNamedPipeW(PCWSTR(name.as_ptr()), ms) };
             }
             Err(err) => return Err(err),
@@ -76,8 +74,7 @@ mod tests {
         )
     }
 
-    /// A server that takes one connection on `pipe` and returns every byte it reads. It has
-    /// created the pipe when this returns.
+    /// A server that takes one connection on `pipe` and returns every byte it reads. It has created the pipe when this returns.
     fn serve_once(pipe: &str) -> std::thread::JoinHandle<Vec<u8>> {
         let name = arke_core::wide(pipe);
         let (ready_tx, ready_rx) = flume::bounded(1);
@@ -99,8 +96,7 @@ mod tests {
             // SAFETY: CreateNamedPipeW returned a new handle that only this thread holds.
             let handle = unsafe { Owned::new(handle) };
             ready_tx.send(()).expect("the test is waiting");
-            // A client that connected first makes this fail with ERROR_PIPE_CONNECTED: fine.
-            // SAFETY: handle is a valid pipe HANDLE; synchronous mode needs no OVERLAPPED.
+            // A client that connected first makes this fail with ERROR_PIPE_CONNECTED: fine. SAFETY: handle is a valid pipe HANDLE; synchronous mode needs no OVERLAPPED.
             let _ = unsafe { ConnectNamedPipe(*handle, None) };
             let mut got = Vec::new();
             let mut buf = [0u8; 256];

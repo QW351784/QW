@@ -1,5 +1,4 @@
-//! Quitting never cuts off a file operation (#1078): Arke goes on without a window until they are
-//! done, then quits, as File Explorer does.
+//! Quitting never cuts off a file operation (#1078): Arke goes on without a window until they are done, then quits, as File Explorer does.
 //!
 //! What an operation still has to say once the tab that started it is gone (names taken in the
 //! destination, items that failed) goes to the window used last, or to one opened for it.
@@ -44,8 +43,7 @@ pub(crate) fn init(services: Services, cx: &mut App) {
     .detach();
 }
 
-/// Sends what an operation reports to its tab, or past it when the tab is gone. `false` when
-/// nobody is left to see it. Any thread.
+/// Sends what an operation reports to its tab, or past it when the tab is gone. `false` when nobody is left to see it. Any thread.
 pub(crate) fn deliver(tab: &flume::Sender<AppEvent>, event: AppEvent) -> bool {
     match tab.send(event) {
         Ok(()) => true,
@@ -53,8 +51,7 @@ pub(crate) fn deliver(tab: &flume::Sender<AppEvent>, event: AppEvent) -> bool {
     }
 }
 
-/// Shows what an operation whose tab is gone needs the user for. One that simply ended needs
-/// nothing: the operation center notices by itself.
+/// Shows what an operation whose tab is gone needs the user for. One that simply ended needs nothing: the operation center notices by itself.
 fn show(event: AppEvent, services: &Services, cx: &mut App) {
     if !Explorer::needs_user(&event) {
         return;
@@ -105,8 +102,7 @@ pub(crate) fn busy(cx: &App) -> bool {
 }
 
 /// Quits once the file operations are done. The user's own quit closes the windows now, and is
-/// off when one opens again meanwhile. Any other (the installer, an update) leaves them open, so
-/// the operation stays in sight, and goes ahead with them open.
+/// off when one opens again meanwhile. Any other (the installer, an update) leaves them open, so the operation stays in sight, and goes ahead with them open.
 pub(crate) fn quit_after(reason: QuitReason, cx: &mut App) {
     let waiting = cx.default_global::<Waiting>();
     let started = waiting.reason.is_some();

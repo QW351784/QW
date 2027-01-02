@@ -106,12 +106,10 @@ fn listed(parent: u32, name: &str, attributes: u32, size: u64) -> Listed {
     }
 }
 
-/// What a subfolder holds per the index: its items by relative path, and the folders the
-/// index doesn't enter.
+/// What a subfolder holds per the index: its items by relative path, and the folders the index doesn't enter.
 type Under<T> = (Vec<(String, T)>, Vec<String>);
 
-/// [`Index::items_under`] collected: each item's relative path and entry, and the folders it
-/// doesn't have.
+/// [`Index::items_under`] collected: each item's relative path and entry, and the folders it doesn't have.
 fn collect_under(
     index: &Index,
     dir: &Path,

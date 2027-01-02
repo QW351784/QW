@@ -1,5 +1,4 @@
-//! Zoom calculations for the picture viewer (pure). Ported from RustyFiles
-//! `rf-app/src/look/viewers/zoom.rs` (MIT).
+//! Zoom calculations for the picture viewer (pure). Ported from RustyFiles `rf-app/src/look/viewers/zoom.rs` (MIT).
 
 #![forbid(unsafe_code)]
 
@@ -10,8 +9,7 @@ pub const MAX: f32 = 3.0;
 const FACTOR: f32 = 1.1;
 
 /// One wheel notch is 10% (fractional notches proportionally); the zoom snaps to the fit zoom or
-/// 100% when either falls between the old and new zoom, and stays inside the limits. The lower
-/// limit is the fit zoom when that is below [`MIN`].
+/// 100% when either falls between the old and new zoom, and stays inside the limits. The lower limit is the fit zoom when that is below [`MIN`].
 #[must_use]
 pub fn step(zoom: f32, fit: f32, notches: f32) -> f32 {
     let up = notches > 0.0;
@@ -34,8 +32,7 @@ pub fn fit_zoom(image: (f32, f32), area: (f32, f32)) -> f32 {
         .min(1.0)
 }
 
-/// New offset so the image point under the cursor stays under it when the zoom changes from
-/// `old` to `new`.
+/// New offset so the image point under the cursor stays under it when the zoom changes from `old` to `new`.
 #[must_use]
 pub fn zoom_offset(offset: (f32, f32), cursor: (f32, f32), old: f32, new: f32) -> (f32, f32) {
     let k = new / old;
@@ -45,8 +42,7 @@ pub fn zoom_offset(offset: (f32, f32), cursor: (f32, f32), old: f32, new: f32) -
     )
 }
 
-/// An image smaller than the area on an axis is centred; a larger one cannot be dragged past the
-/// area's edges.
+/// An image smaller than the area on an axis is centred; a larger one cannot be dragged past the area's edges.
 #[must_use]
 pub fn clamp_offset(offset: (f32, f32), shown: (f32, f32), area: (f32, f32)) -> (f32, f32) {
     let axis = |o: f32, s: f32, a: f32| {

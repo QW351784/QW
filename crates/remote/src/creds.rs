@@ -1,6 +1,5 @@
 //! Saved passwords: Windows Credential Manager, generic credential
-//! `Arke:<scheme>://<user>@<host>:<port>`, written only when the user ticks "Remember". Never in
-//! settings or any file of Arke's.
+//! `Arke:<scheme>://<user>@<host>:<port>`, written only when the user ticks "Remember". Never in settings or any file of Arke's.
 
 use arke_core::remote::RemoteUrl;
 #[cfg(windows)]
@@ -15,8 +14,7 @@ pub trait SecretStore: Send + Sync + 'static {
     /// Removes a saved secret.
     fn forget(&self, url: &RemoteUrl);
     /// Moves passwords saved by host alone (before 0.12.3) to the names of the saved
-    /// `places` they can only be for ([`owners_of_host_passwords`]). Touches the store: background
-    /// thread.
+    /// `places` they can only be for ([`owners_of_host_passwords`]). Touches the store: background thread.
     fn adopt_host_passwords(&self, _places: &[RemoteUrl]) {}
 }
 
@@ -31,8 +29,7 @@ impl SecretStore for NoSecrets {
     fn forget(&self, _: &RemoteUrl) {}
 }
 
-/// Credential Manager target name: `Arke:<scheme>://<user>@<host>:<port>`, so a password is only
-/// read back for the location it was saved for.
+/// Credential Manager target name: `Arke:<scheme>://<user>@<host>:<port>`, so a password is only read back for the location it was saved for.
 pub fn target_name(url: &RemoteUrl) -> String {
     let host = if url.host.contains(':') {
         format!("[{}]", url.host)
@@ -159,19 +156,16 @@ pub struct CredentialManager;
 
 /// `len` items at `ptr`, or none when `ptr` is null or `len` is 0.
 ///
-/// Credential Manager hands back a null `CredentialBlob` for an empty secret, and
-/// `from_raw_parts` needs a non-null, aligned pointer even for an empty slice.
+/// Credential Manager hands back a null `CredentialBlob` for an empty secret, and `from_raw_parts` needs a non-null, aligned pointer even for an empty slice.
 ///
 /// # Safety
-/// When `ptr` is non-null and `len` is not 0, `ptr` must be aligned and point to `len`
-/// initialized items that stay valid and unchanged for `'a`.
+/// When `ptr` is non-null and `len` is not 0, `ptr` must be aligned and point to `len` initialized items that stay valid and unchanged for `'a`.
 #[cfg(windows)]
 unsafe fn raw_slice<'a, T>(ptr: *const T, len: usize) -> &'a [T] {
     if ptr.is_null() || len == 0 {
         return &[];
     }
-    // SAFETY: ptr is non-null; the caller guarantees it is aligned and points to `len` items
-    // valid for 'a.
+    // SAFETY: ptr is non-null; the caller guarantees it is aligned and points to `len` items valid for 'a.
     unsafe { std::slice::from_raw_parts(ptr, len) }
 }
 
@@ -197,16 +191,14 @@ impl CredentialManager {
         .ok()?;
         // SAFETY: CredReadW succeeded, so `found` is a valid CREDENTIALW until CredFree.
         let cred = unsafe { &*found };
-        // A credential written by another program may have no user name: to_string would read
-        // through the null pointer.
+        // A credential written by another program may have no user name: to_string would read through the null pointer.
         let user = if cred.UserName.is_null() {
             String::new()
         } else {
             // SAFETY: UserName is a non-null, NUL-terminated string inside the credential.
             unsafe { cred.UserName.to_string() }.unwrap_or_default()
         };
-        // SAFETY: when not null, the blob is CredentialBlobSize bytes inside the credential,
-        // valid until CredFree.
+        // SAFETY: when not null, the blob is CredentialBlobSize bytes inside the credential, valid until CredFree.
         let blob = unsafe {
             raw_slice(
                 cred.CredentialBlob.cast_const(),
@@ -316,8 +308,7 @@ mod tests {
         RemoteUrl::parse_input(text).unwrap()
     }
 
-    /// A password is saved under its location's scheme, user, host and port, so another one
-    /// on the same host never reads it.
+    /// A password is saved under its location's scheme, user, host and port, so another one on the same host never reads it.
     #[test]
     fn a_password_is_saved_for_its_location() {
         assert_eq!(
@@ -342,8 +333,7 @@ mod tests {
         );
     }
 
-    /// A password saved by host alone goes to the one saved location on that host; with
-    /// several (another scheme, port or user), or none with a user, to none.
+    /// A password saved by host alone goes to the one saved location on that host; with several (another scheme, port or user), or none with a user, to none.
     #[test]
     fn a_host_password_goes_only_where_it_can_only_be_for() {
         let places = [

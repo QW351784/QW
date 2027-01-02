@@ -4,12 +4,10 @@
 //! (`card`, `row`, `sub_row`, `expander`, group headings) notes its title and second line here as
 //! it is made, under the page being built ([`page`]), so the search always matches what the pages
 //! show. Rows are matched in the UI language and in English, so "search X in Settings" written in
-//! English works in every language, and by the extra words the settings' table gives a row
-//! (`registry.rs`: "dark mode" finds the theme).
+//! English works in every language, and by the extra words the settings' table gives a row (`registry.rs`: "dark mode" finds the theme).
 //!
 //! Picking a hit shows its page, scrolls the row into view and lights it for a moment.
-//! Ctrl+F (the "focus filter" key) puts the cursor in the box, Up and Down move through the hits,
-//! Enter goes to one, Esc clears the box.
+//! Ctrl+F (the "focus filter" key) puts the cursor in the box, Up and Down move through the hits, Enter goes to one, Esc clears the box.
 
 use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
@@ -86,8 +84,7 @@ impl Search {
         self.input.read(cx).committed_text().trim().to_owned()
     }
 
-    /// Starts noting rows for this frame: all of them while `query` is typed, and the row to
-    /// light while `category` (the page shown) is the one a hit went to.
+    /// Starts noting rows for this frame: all of them while `query` is typed, and the row to light while `category` (the page shown) is the one a hit went to.
     pub(super) fn begin(&self, query: &str, category: usize) {
         let target = self
             .flash
@@ -101,8 +98,7 @@ impl Search {
         });
     }
 
-    /// A page was picked from the categories: the box empties (the page shows) and a hit's row
-    /// is no longer lit. Whether that changed what the page shows.
+    /// A page was picked from the categories: the box empties (the page shows) and a hit's row is no longer lit. Whether that changed what the page shows.
     pub(super) fn left(&mut self, cx: &mut App) -> bool {
         let lit = self.flash.take().is_some();
         self.cursor = 0;
@@ -113,8 +109,7 @@ impl Search {
         lit || typed
     }
 
-    /// The hits for `query` among `rows` (from [`finish`]) and the page names (`pages`, in
-    /// order), as a list to draw in place of the page.
+    /// The hits for `query` among `rows` (from [`finish`]) and the page names (`pages`, in order), as a list to draw in place of the page.
     pub(super) fn results(
         &self,
         query: &str,
@@ -135,8 +130,7 @@ impl Search {
             })
             .collect();
         all.extend(rows);
-        // Page by page, each page's name before its rows (the sort keeps the order they were
-        // made in).
+        // Page by page, each page's name before its rows (the sort keeps the order they were made in).
         all.sort_by_key(|r| (r.page, !r.whole_page));
         let hits = matches(&all, query, &english);
         let cursor = self.cursor.min(hits.len().saturating_sub(1));
@@ -187,8 +181,7 @@ pub(super) fn keywords(words: &'static [&'static str]) {
     BUILD.with_borrow_mut(|b| b.keywords = words);
 }
 
-/// A row was made (title and second line). Returns the serial to light it with when it is the row
-/// a hit went to.
+/// A row was made (title and second line). Returns the serial to light it with when it is the row a hit went to.
 pub(super) fn note(title: &str, desc: Option<&str>) -> Option<usize> {
     BUILD.with_borrow_mut(|b| {
         let page = b.page;
@@ -222,8 +215,7 @@ pub(super) fn finish() -> Vec<Row> {
     })
 }
 
-/// `el`, lit when [`note`] said it is the row a hit went to: the accent wash that fades, and the
-/// row scrolled into view the first time it is drawn.
+/// `el`, lit when [`note`] said it is the row a hit went to: the accent wash that fades, and the row scrolled into view the first time it is drawn.
 pub(super) fn light<E>(el: E, lit: Option<usize>) -> AnyElement
 where
     E: IntoElement + Styled + ParentElement + 'static,
@@ -482,8 +474,7 @@ fn press_moved(
 
 /// The box in the Settings title bar, drawn like the folder search box. It fills the slot it is
 /// put in: as wide as a folder tab's path box with the tabs in the title bar
-/// (`explorer::page_search_row`), as the other pages' in their title row otherwise
-/// (`workspace::title_bar`, `page_title_middle`).
+/// (`explorer::page_search_row`), as the other pages' in their title row otherwise (`workspace::title_bar`, `page_title_middle`).
 pub(super) fn search_box(
     search: &Search,
     window: &Window,
@@ -494,8 +485,7 @@ pub(super) fn search_box(
     crate::components::search_frame(focused, typed)
         .debug_selector(|| "settings-search".to_owned())
         // In the window's title row (the tabs not in the title bar), dragging the box moves the
-        // window, as a folder's does there. Whether it was being typed in is read before the
-        // press reaches the text box, which takes the keyboard on it.
+        // window, as a folder's does there. Whether it was being typed in is read before the press reaches the text box, which takes the keyboard on it.
         .capture_any_mouse_down(cx.listener(|this, e: &gpui::MouseDownEvent, window, cx| {
             if e.button == gpui::MouseButton::Left {
                 let in_title_row = !crate::explorer::tabs_in_title_bar(cx);
@@ -557,8 +547,7 @@ fn clear_button(cx: &mut Context<SettingsPanel>) -> impl IntoElement {
 }
 
 impl SettingsPanel {
-    /// Typing in the search box shows the hits; Enter goes to the one under the cursor; Esc
-    /// empties the box, and in an empty box gives the focus back to the page.
+    /// Typing in the search box shows the hits; Enter goes to the one under the cursor; Esc empties the box, and in an empty box gives the focus back to the page.
     fn on_settings_search(
         &mut self,
         input: &Entity<TextInput>,
@@ -590,8 +579,7 @@ impl SettingsPanel {
         cx.notify();
     }
 
-    /// Ctrl+F (the key of "focus filter") on Settings: the cursor goes to the search box, its
-    /// text selected, instead of to the folder's search box under the page.
+    /// Ctrl+F (the key of "focus filter") on Settings: the cursor goes to the search box, its text selected, instead of to the folder's search box under the page.
     pub(super) fn focus_settings_search(
         &mut self,
         _: &crate::explorer::FocusFilter,
@@ -613,8 +601,7 @@ impl SettingsPanel {
         cx.notify();
     }
 
-    /// Up or Down with the cursor in the search box and hits shown: moves through them. `false`
-    /// when the key isn't for the search.
+    /// Up or Down with the cursor in the search box and hits shown: moves through them. `false` when the key isn't for the search.
     pub(super) fn settings_search_move(
         &mut self,
         down: bool,
@@ -637,8 +624,7 @@ impl SettingsPanel {
         true
     }
 
-    /// Goes to hit `ix`: shows its page with the row scrolled into view and lit, and empties the
-    /// box.
+    /// Goes to hit `ix`: shows its page with the row scrolled into view and lit, and empties the box.
     pub(super) fn settings_search_go(
         &mut self,
         ix: usize,

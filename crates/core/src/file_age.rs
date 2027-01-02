@@ -1,5 +1,4 @@
-//! The short text of the age column: how long ago an item last changed
-//! (`"<1 min"`, `"5 min"`, `"3 h"`, `"2 d"`, `"6 mo"`, `"1 y"`).
+//! The short text of the age column: how long ago an item last changed (`"<1 min"`, `"5 min"`, `"3 h"`, `"2 d"`, `"6 mo"`, `"1 y"`).
 //!
 //! Ported from RustyFiles `rf-app/src/folder_view/file_age.rs` (MIT).
 

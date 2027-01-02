@@ -34,8 +34,7 @@ pub enum Status {
 }
 
 impl Status {
-    /// The usual order (what the island had while the order was fixed; the input language stands where Windows' own taskbar has it,
-    /// before the network symbol).
+    /// The usual order (what the island had while the order was fixed; the input language stands where Windows' own taskbar has it, before the network symbol).
     pub const ALL: [Self; 6] = [
         Self::Eject,
         Self::Security,
@@ -105,8 +104,7 @@ pub fn shown(
         .collect()
 }
 
-/// What the island draws: [`shown`], and the IME's mode directly before the input language while the window in front types through
-/// an IME (`mode`).
+/// What the island draws: [`shown`], and the IME's mode directly before the input language while the window in front types through an IME (`mode`).
 ///
 /// WHY THE TWO TOGETHER, AND THE MODE ALSO WITHOUT A SECOND INPUT METHOD (Windows 11's taskbar, looked at with the IMEs Mozkey, Google
 /// Japanese Input, Microsoft IME and Meltype, and with US English added): the taskbar has the mode's symbol and, after it, one button

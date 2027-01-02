@@ -1,6 +1,5 @@
 //! GPUI tests for the external copy and preview programs (`external.rs`): copies and moves, and
-//! Space, go to the program the settings name, started through the shell's launcher (the fake one
-//! here records it).
+//! Space, go to the program the settings name, started through the shell's launcher (the fake one here records it).
 
 use super::*;
 use crate::settings::SettingsStore;
@@ -56,8 +55,7 @@ fn paste_one(view: &Entity<Explorer>, cx: &mut VisualTestContext, shell: &FakeSh
 }
 
 /// With an external copy program set, a paste starts it with the filled-in command line instead
-/// of copying in Arke; a move goes to it only when its arguments have `{op}`, and a setting that
-/// can't be used leaves the job to Arke.
+/// of copying in Arke; a move goes to it only when its arguments have `{op}`, and a setting that can't be used leaves the job to Arke.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn copies_go_to_the_external_copy_program_when_set(cx: &mut TestAppContext) {
@@ -114,8 +112,7 @@ fn copies_go_to_the_external_copy_program_when_set(cx: &mut TestAppContext) {
 }
 
 /// With the setting empty Space opens Arke's Quick Look; set, Space starts the program with the
-/// item every time (it toggles its own preview, so Space again closes it), and Arke's stays
-/// closed.
+/// item every time (it toggles its own preview, so Space again closes it), and Arke's stays closed.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn space_goes_to_the_external_preview_program_when_set(cx: &mut TestAppContext) {
@@ -148,8 +145,7 @@ fn space_goes_to_the_external_preview_program_when_set(cx: &mut TestAppContext) 
     assert!(!view.update(cx, |v, _| v.quick_look.open));
 }
 
-/// A preview program that can't be started (its exe is gone) or a setting that can't be read:
-/// Space opens Arke's Quick Look instead, with no error shown.
+/// A preview program that can't be started (its exe is gone) or a setting that can't be read: Space opens Arke's Quick Look instead, with no error shown.
 #[gpui::test]
 fn space_falls_back_to_quick_look_when_the_preview_program_fails(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -191,8 +187,7 @@ fn wait_pipe_writes(cx: &mut VisualTestContext, shell: &FakeShell, n: usize) {
 
 const PIPE_LINE: &str = r"pipe:\\.\pipe\arke-test-tool Toggle|{file}";
 
-/// The pipe form of the preview setting writes one line to the pipe, as the item's path, and
-/// starts nothing; Space again writes again (the program toggles).
+/// The pipe form of the preview setting writes one line to the pipe, as the item's path, and starts nothing; Space again writes again (the program toggles).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn space_writes_to_the_preview_pipe_without_starting_a_program(cx: &mut TestAppContext) {
@@ -225,8 +220,7 @@ fn space_writes_to_the_preview_pipe_without_starting_a_program(cx: &mut TestAppC
     assert!(!view.update(cx, |v, _| v.quick_look.open), "not Arke's");
 }
 
-/// No pipe (the program isn't running): its fallback command line starts it, and without one
-/// Arke's Quick Look opens, as for a program that doesn't start.
+/// No pipe (the program isn't running): its fallback command line starts it, and without one Arke's Quick Look opens, as for a program that doesn't start.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn space_starts_the_fallback_when_the_pipe_is_missing(cx: &mut TestAppContext) {

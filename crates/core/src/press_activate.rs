@@ -1,8 +1,6 @@
-//! Pure decision for Explorer-style "hold activation of a background window
-//! until a press on an item turns out not to be a drag".
+//! Pure decision for Explorer-style "hold activation of a background window until a press on an item turns out not to be a drag".
 //!
-//! Ported from RustyFiles `rf-win/src/press_activate.rs` (MIT). Window
-//! procedure subclassing and `SetForegroundWindow` stay in the app.
+//! Ported from RustyFiles `rf-win/src/press_activate.rs` (MIT). Window procedure subclassing and `SetForegroundWindow` stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -13,8 +11,7 @@ pub const WM_LBUTTONDOWN: u32 = 0x0201;
 /// `WM_RBUTTONDOWN` message id.
 pub const WM_RBUTTONDOWN: u32 = 0x0204;
 
-/// What happens to a press, decided from `WM_MOUSEACTIVATE`'s hit-test code
-/// and mouse message: only a left press in the client area is held back.
+/// What happens to a press, decided from `WM_MOUSEACTIVATE`'s hit-test code and mouse message: only a left press in the client area is held back.
 #[must_use]
 pub fn holds_activation(hit: u32, mouse_msg: u32) -> bool {
     hit == HTCLIENT && mouse_msg == WM_LBUTTONDOWN

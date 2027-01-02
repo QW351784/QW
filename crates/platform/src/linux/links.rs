@@ -10,8 +10,7 @@ use super::uri::path_of_uri;
 const DESKTOP_LIMIT: u64 = 64 * 1024;
 
 /// Where the link to `source` goes in `dest`, named as file managers name it: `label` of the
-/// item's name ("Link to X"), and a number after it (`Link to X (2)`) when `taken` says the
-/// name is there. Pure.
+/// item's name ("Link to X"), and a number after it (`Link to X (2)`) when `taken` says the name is there. Pure.
 pub fn link_path(
     source: &Path,
     dest: &Path,
@@ -67,8 +66,7 @@ pub fn create_links(
 
 /// What a shortcut points to and whether that is a folder: a symbolic link's target (a relative
 /// one is from the link's folder), or the file URL of a `.desktop` file of `Type=Link`. `None`
-/// for anything else, a link to something that isn't a local path, and a link whose target is
-/// gone (the folder flag needs it).
+/// for anything else, a link to something that isn't a local path, and a link whose target is gone (the folder flag needs it).
 pub fn shortcut_target(path: &Path) -> Option<(PathBuf, bool)> {
     let meta = std::fs::symlink_metadata(path).ok()?;
     let target = if meta.file_type().is_symlink() {

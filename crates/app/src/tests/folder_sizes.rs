@@ -39,8 +39,7 @@ fn folder_sizes_are_computed_in_the_background(cx: &mut TestAppContext) {
     assert_eq!(view.update(cx, |v, _| v.selected_size()), Some(1031));
 }
 
-/// Opening a folder measures the subfolders on screen, not all of them: the rest follow when
-/// scrolled to, or all at once when sorting by size needs them.
+/// Opening a folder measures the subfolders on screen, not all of them: the rest follow when scrolled to, or all at once when sorting by size needs them.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn only_folders_on_screen_are_measured_until_needed(cx: &mut TestAppContext) {
@@ -93,8 +92,7 @@ fn only_folders_on_screen_are_measured_until_needed(cx: &mut TestAppContext) {
 }
 
 /// Going back to a folder, or into a subfolder that was measured on the way, shows sizes right
-/// away instead of walking the same tree again. A change seen inside a folder makes the folders
-/// above it compute again.
+/// away instead of walking the same tree again. A change seen inside a folder makes the folders above it compute again.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn recent_folder_sizes_are_reused_instead_of_walking_again(cx: &mut TestAppContext) {
@@ -161,8 +159,7 @@ fn recent_folder_sizes_are_reused_instead_of_walking_again(cx: &mut TestAppConte
 }
 
 /// #1349: files taken out of a folder deep inside one of the rows, seen by another tab's watcher
-/// (which marks the cached sizes of that folder and everything above it out of date), show in this
-/// row's size without going away and back or pressing F5.
+/// (which marks the cached sizes of that folder and everything above it out of date), show in this row's size without going away and back or pressing F5.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_change_deep_inside_a_row_updates_its_size(cx: &mut TestAppContext) {
@@ -253,8 +250,7 @@ fn going_up_in_a_size_sorted_folder_keeps_the_folder_on_screen(cx: &mut TestAppC
 }
 
 /// Sorting by size before the folder sizes are known: the rows stay where they are while sizes
-/// come in, and the list reorders once, when the last one is known (it used to reorder as each
-/// arrived, so rows kept jumping).
+/// come in, and the list reorders once, when the last one is known (it used to reorder as each arrived, so rows kept jumping).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn sorting_by_size_reorders_once_when_sizes_are_done(cx: &mut TestAppContext) {
@@ -279,8 +275,7 @@ fn sorting_by_size_reorders_once_when_sizes_are_done(cx: &mut TestAppContext) {
     // list's order at that moment. Sorted by size with no size known, the list is in reverse name
     // order (a tie falls back to the name, flipped for a descending sort), so asking after the sort
     // would put the folder that stays hung first and block the others behind it. Asking happens
-    // when the rows are drawn, after a background check of the drive (a thread) has answered:
-    // wait for it, so the order is always the name order the rows had.
+    // when the rows are drawn, after a background check of the drive (a thread) has answered: wait for it, so the order is always the name order the rows had.
     wait_until(cx, &view, "all four handed to the size worker", |v| {
         v.folder_sizes_pending() == 4
     });
@@ -399,8 +394,7 @@ fn sorting_by_size_uses_folder_sizes(cx: &mut TestAppContext) {
         names(v) == ["a-small", "c-mid", "b-big", "f.bin"]
     });
 
-    // List changed (one more folder): others stay sorted by size; the new one counts as 0 until
-    // computed.
+    // List changed (one more folder): others stay sorted by size; the new one counts as 0 until computed.
     let deadline = Instant::now() + Duration::from_secs(20);
     while fs.watcher_count(root) == 0 {
         assert!(Instant::now() < deadline, "watcher did not start");
@@ -507,8 +501,7 @@ fn size_order_follows_the_folder_being_shown(cx: &mut TestAppContext) {
     });
 }
 
-/// Windows' type names arrive after the folder was sorted by type: the list is ordered again by
-/// the text the column shows then.
+/// Windows' type names arrive after the folder was sorted by type: the list is ordered again by the text the column shows then.
 #[gpui::test]
 fn type_order_follows_names_that_arrive_later(cx: &mut TestAppContext) {
     rust_i18n::set_locale("en");
@@ -532,8 +525,7 @@ fn type_order_follows_names_that_arrive_later(cx: &mut TestAppContext) {
     }
 }
 
-/// Type names that arrive while folder sizes are still being computed reorder a list sorted by
-/// type at once: only a sort by size waits for the sizes.
+/// Type names that arrive while folder sizes are still being computed reorder a list sorted by type at once: only a sort by size waits for the sizes.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn type_order_does_not_wait_for_folder_sizes(cx: &mut TestAppContext) {
@@ -624,8 +616,7 @@ fn a_relisting_while_sizes_compute_keeps_the_size_order(cx: &mut TestAppContext)
     fs.release_all();
 }
 
-/// A folder size walk that panics doesn't leave the list waiting forever: that folder is
-/// unknown, the others are computed, and the list is sorted by size.
+/// A folder size walk that panics doesn't leave the list waiting forever: that folder is unknown, the others are computed, and the list is sorted by size.
 #[gpui::test]
 fn a_folder_size_walk_that_panics_still_lets_the_list_sort(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

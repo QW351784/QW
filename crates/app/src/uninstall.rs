@@ -108,8 +108,7 @@ pub(crate) struct Ours {
 }
 
 impl Machine {
-    /// This PC, as seen from the environment. `service`: whether the search service is installed
-    /// (the app already knows; the command line asks Windows).
+    /// This PC, as seen from the environment. `service`: whether the search service is installed (the app already knows; the command line asks Windows).
     pub(crate) fn detect(service: bool) -> Option<Self> {
         let env = |name: &str| {
             std::env::var_os(name)
@@ -154,8 +153,7 @@ const SETUP_UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Un
 
 /// Other copies of Arke this user has: installed by the installer (for this user or for all
 /// users), by winget or by Scoop, in the usual per-user folder, or running now in this session
-/// (a portable copy). They share the search service, the folder handler, saved passwords, the
-/// jump list and the data folders with this one. Only reads.
+/// (a portable copy). They share the search service, the folder handler, saved passwords, the jump list and the data folders with this one. Only reads.
 pub(crate) fn other_copies(exe: &Path) -> Vec<PathBuf> {
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
@@ -209,8 +207,7 @@ fn distinct_others(exe: &Path, candidates: impl IntoIterator<Item = PathBuf>) ->
     out
 }
 
-/// The exes of Arke processes in this session (`arke*.exe`, not the search service, which runs
-/// in session 0 as `arke-indexd.exe`).
+/// The exes of Arke processes in this session (`arke*.exe`, not the search service, which runs in session 0 as `arke-indexd.exe`).
 fn running_copies() -> Vec<PathBuf> {
     use windows::Win32::System::ProcessStatus::EnumProcesses;
     use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
@@ -257,8 +254,7 @@ pub(crate) enum Shortcut {
 pub(crate) enum Step {
     QuitArke,
     RemoveService,
-    /// Hand folders back to File Explorer; with kept settings, also turn the setting off in this
-    /// file.
+    /// Hand folders back to File Explorer; with kept settings, also turn the setting off in this file.
     RestoreFolderHandler {
         settings: Option<PathBuf>,
     },
@@ -337,8 +333,7 @@ pub(crate) fn plan(m: &Machine, keep_settings: bool) -> Vec<Step> {
 fn plan_with_other_copy(m: &Machine, other: &Path) -> Vec<Step> {
     let mut steps = vec![Step::QuitArke, Step::KeepShared(other.to_path_buf())];
     if m.ours.folder_handler {
-        // Folders go back to File Explorer, so the shared setting reads off; the other copy can
-        // turn it on again for itself.
+        // Folders go back to File Explorer, so the shared setting reads off; the other copy can turn it on again for itself.
         steps.push(Step::RestoreFolderHandler {
             settings: m
                 .appdata
@@ -500,8 +495,7 @@ fn stop_other_copies(exe: &Path) -> usize {
             // SAFETY: the handle has terminate access.
             let terminated = unsafe { TerminateProcess(*process, 1) };
             if terminated.is_ok() {
-                // Ignored: the process is ending either way; this only gives it a moment to.
-                // SAFETY: the handle has synchronize access.
+                // Ignored: the process is ending either way; this only gives it a moment to. SAFETY: the handle has synchronize access.
                 let _ = unsafe { WaitForSingleObject(*process, 3000) };
                 stopped += 1;
             }
@@ -538,8 +532,7 @@ pub(crate) fn label(step: &Step) -> String {
 }
 
 /// The step to run in place of `step`. When handing folders back failed earlier, the settings
-/// folder holds the backup that step restores from, so it stays for running the removal again
-/// instead of being deleted (#360).
+/// folder holds the backup that step restores from, so it stays for running the removal again instead of being deleted (#360).
 fn after_restore(step: Step, restore_failed: bool) -> Step {
     match step {
         Step::DeleteSettings(folder) if restore_failed => Step::KeepForRetry(folder),
@@ -557,8 +550,7 @@ fn run_step(step: &Step, exe: &Path) -> Outcome {
         Step::QuitArke => {
             use crate::instance::Quit;
             let quit = crate::instance::quit_resident_of(exe, Duration::from_secs(15));
-            // A context menu helper that just ran a command stays a while after Arke quits
-            // (`shell_host.rs`) and keeps the exe busy; Arke is going, so it goes too.
+            // A context menu helper that just ran a command stays a while after Arke quits (`shell_host.rs`) and keeps the exe busy; Arke is going, so it goes too.
             let stopped = stop_other_copies(exe);
             if stopped > 0 {
                 log::info!("uninstall: stopped {stopped} leftover Arke processes");
@@ -680,9 +672,7 @@ fn wait_for_exit(pid: u32) {
     if let Ok(handle) = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid) } {
         // SAFETY: OpenProcess returned a new handle that only this function holds.
         let handle = unsafe { Owned::new(handle) };
-        // Ignored: the uninstall goes on the same way whether the app exited or the wait timed
-        // out.
-        // SAFETY: the handle has synchronize access.
+        // Ignored: the uninstall goes on the same way whether the app exited or the wait timed out. SAFETY: the handle has synchronize access.
         let _ = unsafe { WaitForSingleObject(*handle, 30_000) };
     }
 }
@@ -778,8 +768,7 @@ pub(crate) fn start_from_app(keep_settings: bool) -> std::io::Result<()> {
     use std::os::windows::process::CommandExt as _;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     // A test pressing "Remove Arke" (the keyboard reach tests press every button) would start
-    // the test binary as the uninstaller and quit the app under the test: it gets the error
-    // instead, which the dialog shows.
+    // the test binary as the uninstaller and quit the app under the test: it gets the error instead, which the dialog shows.
     if cfg!(test) {
         return Err(std::io::Error::other("tests never remove Arke"));
     }
@@ -923,8 +912,7 @@ mod tests {
                 ]
             );
         }
-        // The folder handler and shortcuts that start the other copy are left alone too; an
-        // installed copy leaves its files to the installer.
+        // The folder handler and shortcuts that start the other copy are left alone too; an installed copy leaves its files to the installer.
         m.ours = Ours {
             folder_handler: false,
             start_menu: false,
@@ -1130,8 +1118,7 @@ mod tests {
     }
 
     /// #360: when handing folders back failed, the settings folder that holds its backup isn't
-    /// deleted (even with --purge): running the removal again can still finish. Otherwise it goes
-    /// as planned, and nothing else changes.
+    /// deleted (even with --purge): running the removal again can still finish. Otherwise it goes as planned, and nothing else changes.
     #[test]
     fn the_settings_stay_when_folders_were_not_handed_back() {
         let settings = PathBuf::from(r"C:\Users\me\AppData\Roaming\Arke");

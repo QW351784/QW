@@ -254,8 +254,7 @@ fn the_magnifier_starts_on_the_default_scope(cx: &mut TestAppContext) {
 }
 
 /// With a query the box stays the search, even without the keyboard; Ctrl+L shows the path
-/// (the query kept), and leaving it brings the search back. Esc in the box clears it first, and
-/// in the empty box brings the path back.
+/// (the query kept), and leaving it brings the search back. Esc in the box clears it first, and in the empty box brings the path back.
 #[gpui::test]
 fn a_query_keeps_the_search_box(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open_in_title(cx, 1500., NavPlace::SidebarTop);
@@ -304,8 +303,7 @@ fn an_empty_search_left_shows_the_path(cx: &mut TestAppContext) {
     assert!(drawn(cx, "path-bar") && !drawn(cx, "path-search-box"));
 }
 
-/// Dragging the search box in the path box selects or clicks; only the title row's search box
-/// moves the window.
+/// Dragging the search box in the path box selects or clicks; only the title row's search box moves the window.
 #[gpui::test]
 fn the_search_box_in_the_path_box_does_not_move_the_window(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open_in_title(cx, 1500., NavPlace::SidebarTop);
@@ -324,8 +322,7 @@ fn the_search_box_in_the_path_box_does_not_move_the_window(cx: &mut TestAppConte
     assert!(searching(cx, &view));
 }
 
-/// Mockup Ⓒ: each pane of a split has its own box; Ctrl+F searches the active one, and the
-/// other's magnifier searches that one, each keeping its own query.
+/// Mockup Ⓒ: each pane of a split has its own box; Ctrl+F searches the active one, and the other's magnifier searches that one, each keeping its own query.
 #[gpui::test]
 fn each_pane_searches_in_its_own_path_box(cx: &mut TestAppContext) {
     let (ws, left, cx) = open_in_title(cx, 1500., NavPlace::SidebarTop);
@@ -410,8 +407,7 @@ fn the_pages_search_under_the_title_row(cx: &mut TestAppContext) {
     );
 }
 
-/// With the navigation group in the pane bar, Home draws it before its path box as a folder does,
-/// so its path box is where a folder's is.
+/// With the navigation group in the pane bar, Home draws it before its path box as a folder does, so its path box is where a folder's is.
 #[gpui::test]
 fn home_has_the_navigation_group_in_the_bar_too(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open_in_title(cx, 1500., NavPlace::PaneBar);
@@ -426,8 +422,7 @@ fn home_has_the_navigation_group_in_the_bar_too(cx: &mut TestAppContext) {
     );
 }
 
-/// The pages' search box in their own title row is where a folder tab's is, as wide: switching
-/// tabs leaves it in place.
+/// The pages' search box in their own title row is where a folder tab's is, as wide: switching tabs leaves it in place.
 #[gpui::test]
 fn the_pages_search_where_the_folders_search_is(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx, 1500.);
@@ -449,8 +444,7 @@ fn the_pages_search_where_the_folders_search_is(cx: &mut TestAppContext) {
     check(cx, "page-search", "Home");
 }
 
-/// A press at the middle of what `selector` draws, a move by `by` with the button down, and the
-/// release.
+/// A press at the middle of what `selector` draws, a move by `by` with the button down, and the release.
 fn drag_by(cx: &mut VisualTestContext, selector: &'static str, by: f32) {
     cx.set_drag_threshold(size(px(4.), px(4.)));
     let at = bounds(cx, selector).center();
@@ -461,8 +455,7 @@ fn drag_by(cx: &mut VisualTestContext, selector: &'static str, by: f32) {
     settle(cx);
 }
 
-/// Whether the keyboard is in a search box, as a screen reader tells it: on a text box named
-/// "Search…".
+/// Whether the keyboard is in a search box, as a screen reader tells it: on a text box named "Search…".
 fn page_searching(cx: &mut VisualTestContext) -> bool {
     super::screen::connect(cx);
     super::screen::Screen::read(cx)
@@ -470,8 +463,7 @@ fn page_searching(cx: &mut VisualTestContext) -> bool {
         .is_some_and(|n| n.label().starts_with("Search"))
 }
 
-/// Home's search box in the window's title row moves the window when dragged, as a folder's
-/// does there; a small move is still a click into it.
+/// Home's search box in the window's title row moves the window when dragged, as a folder's does there; a small move is still a click into it.
 #[gpui::test]
 fn dragging_homes_search_box_moves_the_window(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx, 1500.);
@@ -485,8 +477,7 @@ fn dragging_homes_search_box_moves_the_window(cx: &mut TestAppContext) {
     assert!(page_searching(cx), "the click enters the search");
 }
 
-/// Settings' search box in the window's title row moves the window when dragged too; once it is
-/// being typed in, a drag there doesn't.
+/// Settings' search box in the window's title row moves the window when dragged too; once it is being typed in, a drag there doesn't.
 #[gpui::test]
 fn dragging_settings_search_box_moves_the_window(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open(cx, 1500.);
@@ -501,8 +492,7 @@ fn dragging_settings_search_box_moves_the_window(cx: &mut TestAppContext) {
     assert_eq!(cx.window_moves(), 1, "typing, a drag selects text");
 }
 
-/// With the tabs in the title bar the pages' search box is in the paper, not the window's title
-/// row: a drag on it doesn't move the window.
+/// With the tabs in the title bar the pages' search box is in the paper, not the window's title row: a drag on it doesn't move the window.
 #[gpui::test]
 fn a_page_search_box_under_the_title_row_does_not_move_the_window(cx: &mut TestAppContext) {
     let (_ws, _view, cx) = open_in_title(cx, 1500., NavPlace::SidebarTop);
@@ -547,8 +537,7 @@ fn the_pages_keep_their_search_in_the_title_row_otherwise(cx: &mut TestAppContex
 
 // ───────────────────────── Narrow windows and the empty title bar ─────────────────────────
 
-/// With room to spare the tabs are drawn at their own width, and the empty drag area is what the
-/// row has left, not a wide gap with the tabs shrunk.
+/// With room to spare the tabs are drawn at their own width, and the empty drag area is what the row has left, not a wide gap with the tabs shrunk.
 #[gpui::test]
 fn the_tabs_take_their_width_before_the_drag_area_does(cx: &mut TestAppContext) {
     let (ws, _view, cx) = open_in_title(cx, 1600., NavPlace::SidebarTop);
@@ -572,8 +561,7 @@ fn the_tabs_take_their_width_before_the_drag_area_does(cx: &mut TestAppContext) 
 }
 
 /// U-2-4: in a 720 px window the tabs shrink, then "All tabs" lists them; the drag area keeps
-/// its minimum and the window buttons stay at the end. With the navigation group there too, what
-/// the row can't hold goes into that list.
+/// its minimum and the window buttons stay at the end. With the navigation group there too, what the row can't hold goes into that list.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_narrow_window_keeps_the_drag_area(cx: &mut TestAppContext) {
@@ -650,8 +638,7 @@ fn the_empty_title_bar_is_left_to_the_system(cx: &mut TestAppContext) {
 
 // ───────────────────────── Screen readers ─────────────────────────
 
-/// The switch between the path and the search is said, and the search box is read as where it
-/// searches.
+/// The switch between the path and the search is said, and the search box is read as where it searches.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn screen_readers_hear_the_switch(cx: &mut TestAppContext) {

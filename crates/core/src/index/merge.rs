@@ -23,12 +23,10 @@ impl Index {
     /// A new index with `overlay` folded in, without walking or reading the MFT again: removed
     /// paths are dropped with everything below them, changed ones get their new size and time,
     /// and added ones are appended under their folder (parents stay before children). Paths
-    /// whose folder isn't in the index come back in [`Merged::unplaced`] (keep them in the
-    /// overlay). `None` if cancelled.
+    /// whose folder isn't in the index come back in [`Merged::unplaced`] (keep them in the overlay). `None` if cancelled.
     ///
     /// The result keeps the walk time plus one second: it stays as stale as the walk for volumes
-    /// that miss changes while Arke is closed, yet sorts after the index it came from, so the
-    /// newer file is loaded and old checkpoints don't apply to it.
+    /// that miss changes while Arke is closed, yet sorts after the index it came from, so the newer file is loaded and old checkpoints don't apply to it.
     #[expect(
         clippy::too_many_lines,
         reason = "one pass over the index, then one over the adds"
@@ -140,8 +138,7 @@ impl Index {
                 placed[r][c] = new;
             }
         }
-        // Skipped folders still there, and still folders, keep their totals (what changed inside
-        // them since is the index service's to follow).
+        // Skipped folders still there, and still folders, keep their totals (what changed inside them since is the index service's to follow).
         for (k, &id) in self.skipped_ids.iter().enumerate() {
             let new = new_id.get(id as usize).copied().unwrap_or(NO_PARENT);
             let still = out.nodes.get(new as usize).is_some_and(|n| {
@@ -172,8 +169,7 @@ impl Index {
                     && out.nodes[parent as usize].flags() & (FLAG_DIR | FLAG_PRUNED | FLAG_LINK)
                         == FLAG_DIR;
                 if !parent_ok {
-                    // Under a folder that's gone: gone too. Otherwise its folder isn't indexed
-                    // (yet); it stays an overlay record.
+                    // Under a folder that's gone: gone too. Otherwise its folder isn't indexed (yet); it stays an overlay record.
                     if !trie.under_removed(c) {
                         unplaced.push(t.path.clone());
                     }

@@ -1,8 +1,7 @@
 //! Popups under Wayland, where the compositor places windows and tells no window where it is on
 //! the screen. A popup can't be put somewhere: it asks to be put against its anchor
 //! (`Window::place_popup`, an `xdg_positioner`), flipped or slid by the compositor to stay on the
-//! screen, as [`super::place_at`], [`super::place_beside`] and [`super::place_below`] do elsewhere,
-//! and reads where it went once the compositor says.
+//! screen, as [`super::place_at`], [`super::place_beside`] and [`super::place_below`] do elsewhere, and reads where it went once the compositor says.
 //!
 //! The "screen" the anchors and a popup's place are in is the owner window's own pixels: under
 //! Wayland its origin is 0. A submenu's popup is a child of its parent level's, so the compositor
@@ -30,8 +29,7 @@ pub(super) fn pass_mouse_through(window: &Window) {
     window.set_input_region(Some(&[]));
 }
 
-/// What a Wayland popup asked the compositor for: where it goes, its size, and the part of it
-/// that is placed (the panel, without the room for its shadow).
+/// What a Wayland popup asked the compositor for: where it goes, its size, and the part of it that is placed (the panel, without the room for its shadow).
 #[derive(Clone, PartialEq)]
 struct Asked {
     options: PopupOptions,
@@ -67,8 +65,7 @@ impl Placement {
         }
     }
 
-    /// After the panel of `popup` was laid out at `bounds` in its `window`: asks the compositor to
-    /// put it where it goes at its size, and shows it the first time.
+    /// After the panel of `popup` was laid out at `bounds` in its `window`: asks the compositor to put it where it goes at its size, and shows it the first time.
     pub(super) fn drawn(
         &self,
         popup: &PopupState,
@@ -85,8 +82,7 @@ impl Placement {
                 bounds.size.width + px(2. * SHADOW_X),
                 bounds.size.height + px(SHADOW_TOP + SHADOW_BOTTOM),
             ),
-            // The panel's resting place, not `bounds.origin`: a panel that slides in is first
-            // drawn off it.
+            // The panel's resting place, not `bounds.origin`: a panel that slides in is first drawn off it.
             geometry: Bounds::new(point(px(SHADOW_X), px(SHADOW_TOP)), bounds.size),
         };
         if self.asked.borrow().as_ref() == Some(&asked) {
@@ -99,8 +95,7 @@ impl Placement {
         cx.defer(move |cx| {
             let _ = handle.update(cx, |_, window, _| {
                 window.place_popup(&asked.options, asked.size, asked.geometry);
-                // Only the panel takes the mouse: a press on the room around it for the shadow
-                // reaches what is below, as beside a File Explorer menu (#600).
+                // Only the panel takes the mouse: a press on the room around it for the shadow reaches what is below, as beside a File Explorer menu (#600).
                 window.set_input_region(Some(&[asked.geometry]));
                 if show {
                     window.activate_window();
@@ -110,8 +105,7 @@ impl Placement {
     }
 
     /// Before `popup` draws in its `window`: where the compositor put it, once it has, kept as
-    /// its place, the way it opened and whether it flipped up. Its submenus are placed again
-    /// when it moved.
+    /// its place, the way it opened and whether it flipped up. Its submenus are placed again when it moved.
     pub(super) fn learn(&self, popup: &PopupState, window: &Window, cx: &mut App) {
         let Some(asked) = self.asked.borrow().clone().filter(|_| self.shown.get()) else {
             return;

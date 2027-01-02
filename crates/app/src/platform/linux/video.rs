@@ -1,6 +1,5 @@
 //! Quick Look's video frames on Linux: the ring of NV12 pictures a video host
-//! (`arke-video-host`) shares, mapped here and read by GPUI's renderer as it presents
-//! (`gpui::SharedFrames`).
+//! (`arke-video-host`) shares, mapped here and read by GPUI's renderer as it presents (`gpui::SharedFrames`).
 
 use std::os::fd::BorrowedFd;
 use std::sync::Arc;
@@ -8,8 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use arke_video::ring::{Matrix, Reader};
 
-/// A ring of frames a video host writes into and shares with Arke, as `video.rs` holds it on
-/// every system (Windows: `gpui::SharedTexture`).
+/// A ring of frames a video host writes into and shares with Arke, as `video.rs` holds it on every system (Windows: `gpui::SharedTexture`).
 #[derive(Clone, Debug)]
 pub(crate) struct SharedTexture {
     /// Names the ring.
@@ -22,8 +20,7 @@ pub(crate) struct SharedTexture {
     pub(crate) width: u32,
     /// The frames' height in pixels.
     pub(crate) height: u32,
-    /// What GPUI draws; `None` when the ring couldn't be mapped (or there is none: a sound
-    /// file).
+    /// What GPUI draws; `None` when the ring couldn't be mapped (or there is none: a sound file).
     frames: Option<gpui::SharedFrames>,
 }
 
@@ -39,8 +36,7 @@ impl SharedTexture {
     ) -> Self {
         let frames = handles.first().and_then(|&handle| {
             let fd = i32::try_from(handle).ok().filter(|fd| *fd >= 0)?;
-            // SAFETY: the session keeps the descriptor the host handed over open until the ring
-            // is done with, which is after this; the mapping outlives the descriptor.
+            // SAFETY: the session keeps the descriptor the host handed over open until the ring is done with, which is after this; the mapping outlives the descriptor.
             let fd = unsafe { BorrowedFd::borrow_raw(fd) };
             match Reader::open(fd) {
                 Ok(reader) => Some(gpui::SharedFrames {
@@ -129,8 +125,7 @@ mod tests {
 
     use super::*;
 
-    /// The renderer reads the frame of the slot the last report named, with its color space;
-    /// handles that aren't a ring give nothing to draw.
+    /// The renderer reads the frame of the slot the last report named, with its color space; handles that aren't a ring give nothing to draw.
     #[test]
     fn the_renderer_reads_the_current_slot() {
         let mut writer = Writer::new(32, 18).unwrap();

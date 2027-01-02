@@ -1,5 +1,4 @@
-//! Folder aliases (Files' "@name"): a user-defined short name for a folder, typed in the
-//! address box as `@name` or `@name\sub\path`.
+//! Folder aliases (Files' "@name"): a user-defined short name for a folder, typed in the address box as `@name` or `@name\sub\path`.
 //!
 //! Ported from RustyFiles `rf-app/src/aliases.rs` (MIT). Upstream keeps one process-wide list
 //! behind a lock because path parsing anywhere reads it; QW keeps the same rules in an explicit
@@ -55,8 +54,7 @@ impl AliasBook {
         !n.is_empty() && !n.contains(['\\', '/']) && !n.starts_with(PREFIX)
     }
 
-    /// Splits typed text into the alias name and the sub-path after it. `@name` has an empty
-    /// sub-path; anything that does not start with `@` is not an alias.
+    /// Splits typed text into the alias name and the sub-path after it. `@name` has an empty sub-path; anything that does not start with `@` is not an alias.
     #[must_use]
     pub fn split(text: &str) -> Option<(&str, &str)> {
         let rest = text.trim().strip_prefix(PREFIX)?;
@@ -105,8 +103,7 @@ impl AliasBook {
             .map(|(n, _)| n.clone())
     }
 
-    /// The name the edit dialog opens with: the current alias, or the folder's own name in
-    /// lower case with spaces changed to hyphens.
+    /// The name the edit dialog opens with: the current alias, or the folder's own name in lower case with spaces changed to hyphens.
     #[must_use]
     pub fn initial_name(&self, dir: &Path) -> String {
         if let Some(current) = self.name_of(dir) {
@@ -123,8 +120,7 @@ impl AliasBook {
         folder.to_lowercase().replace(' ', "-")
     }
 
-    /// Checks a name typed in the edit dialog for `dir`, trimming spaces and a leading `@`.
-    /// Returns the cleaned name or why it cannot be saved.
+    /// Checks a name typed in the edit dialog for `dir`, trimming spaces and a leading `@`. Returns the cleaned name or why it cannot be saved.
     pub fn check_new_name(&self, typed: &str, dir: &Path) -> Result<String, AliasError> {
         let name = typed.trim().trim_start_matches(PREFIX).trim().to_string();
         if !Self::is_valid_name(&name) {

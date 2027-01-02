@@ -1,6 +1,5 @@
 //! Markdown for previews: CommonMark plus GitHub's tables, task lists and strikethrough, parsed with
-//! pulldown-cmark into a small block tree that the app lays out. Pure computation; the preview
-//! loader runs it off the UI thread.
+//! pulldown-cmark into a small block tree that the app lays out. Pure computation; the preview loader runs it off the UI thread.
 
 use std::borrow::Cow;
 use std::ops::Range;

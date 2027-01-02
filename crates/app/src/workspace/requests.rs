@@ -1,6 +1,5 @@
 //! What other programs ask of this window: folders opened here, with the marks "Open folders in
-//! Arke" leaves on them (#285), the integration API (`api.rs`), and searches from the command
-//! line or the global hotkey.
+//! Arke" leaves on them (#285), the integration API (`api.rs`), and searches from the command line or the global hotkey.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -54,8 +53,7 @@ impl Workspace {
     /// "Open folders in Arke" just showed `target` here after ending File Explorer's launcher
     /// (#285; [`Self::open_external`] or [`Self::show_taken_over`]): marks the side of the active
     /// tab showing it, or the Recycle Bin page. The mark lives with that tab: it goes when the tab
-    /// closes or moves elsewhere, or the page closes, or a late window used it. Marked again, it
-    /// becomes the newest.
+    /// closes or moves elsewhere, or the page closes, or a late window used it. Marked again, it becomes the newest.
     pub(crate) fn mark_early(&mut self, target: &arke_core::takeover::Target, cx: &App) {
         use arke_core::takeover::Target;
         let mark = next_early_mark();
@@ -87,8 +85,7 @@ impl Workspace {
     }
 
     /// The newest mark here ([`Self::mark_early`]) a File Explorer window on `target` would use,
-    /// to compare windows: the newest of all of them wins (`merge_into_early_tab` in
-    /// `open_request.rs`).
+    /// to compare windows: the newest of all of them wins (`merge_into_early_tab` in `open_request.rs`).
     pub(crate) fn early_mark(&self, target: &arke_core::takeover::Target, cx: &App) -> Option<u64> {
         use arke_core::takeover::Target;
         match target {
@@ -106,8 +103,7 @@ impl Workspace {
     /// A File Explorer window on `target` came although "Open folders in Arke" ended its launcher
     /// (#285: the launcher had handed it over already), or some other program opened it then: if a
     /// tab marked by [`Self::mark_early`] still shows it, the newest such tab comes forward with
-    /// `select` selected there, and nothing else opens. The mark is used up: one launch merges at
-    /// most once. False when no tab here holds such a mark.
+    /// `select` selected there, and nothing else opens. The mark is used up: one launch merges at most once. False when no tab here holds such a mark.
     pub(crate) fn merge_early(
         &mut self,
         target: &arke_core::takeover::Target,
@@ -145,8 +141,7 @@ impl Workspace {
         }
     }
 
-    /// The tab side with the newest [`Self::mark_early`] mark for `path` that still shows it with
-    /// no page over it, and that mark.
+    /// The tab side with the newest [`Self::mark_early`] mark for `path` that still shows it with no page over it, and that mark.
     fn early_pane(&self, path: &Path, cx: &App) -> Option<(usize, usize, u64)> {
         let mark = |pane: &Pane| {
             let (early, mark) = pane.early.as_ref()?;
@@ -190,8 +185,7 @@ impl Workspace {
         crate::api::window_state(0, self.active, &self.api_tabs(cx))
     }
 
-    /// Tests: publishes this window's state as window `id` with HWND `hwnd`; whether it was
-    /// built again (see [`crate::api::publish`]).
+    /// Tests: publishes this window's state as window `id` with HWND `hwnd`; whether it was built again (see [`crate::api::publish`]).
     #[cfg(test)]
     pub(crate) fn api_publish_for_test(&self, id: u64, hwnd: isize, cx: &App) -> bool {
         crate::api::publish(id, hwnd, self.active, &self.api_tabs(cx))
@@ -224,8 +218,7 @@ impl Workspace {
             .collect()
     }
 
-    /// The integration API's `open` (`api.rs`): `path` in the active pane, or in a new tab, with
-    /// the items named in `select` selected once it is listed.
+    /// The integration API's `open` (`api.rs`): `path` in the active pane, or in a new tab, with the items named in `select` selected once it is listed.
     pub(crate) fn api_open(
         &mut self,
         path: PathBuf,
@@ -269,8 +262,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The integration API's `run` (`api.rs`): `command` in the active pane, dispatched as the
-    /// command palette does, without counting as a recently run command.
+    /// The integration API's `run` (`api.rs`): `command` in the active pane, dispatched as the command palette does, without counting as a recently run command.
     pub(crate) fn api_run(
         &mut self,
         command: &crate::commands::Command,
@@ -296,8 +288,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The global hotkey (#293): the active pane's search box, set to "Search this PC", with the
-    /// text it has.
+    /// The global hotkey (#293): the active pane's search box, set to "Search this PC", with the text it has.
     pub(crate) fn focus_computer_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.search_asked();
         self.drop_shown_page();

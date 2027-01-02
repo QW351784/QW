@@ -6,8 +6,7 @@
 //! old state. Each view follows what it draws from once, in its constructor, with [`follow`], and
 //! keeps the subscriptions it returns. What changes this state notifies its observers: a store
 //! through `cx.notify()`, a global by being written with `cx.set_global` or `cx.update_global`
-//! (never through interior mutability behind a shared read), the display preferences through
-//! their setters in `prefs.rs`.
+//! (never through interior mutability behind a shared read), the display preferences through their setters in `prefs.rs`.
 //!
 //! Globals no view follows say why in `tests/source_checks.rs` (`drawn_globals_are_observed`), and
 //! so does every process-wide static with interior mutability (`shared_state_is_listed`).
@@ -21,8 +20,7 @@ pub(crate) struct Stores(u32);
 impl Stores {
     /// The settings (`SettingsStore`).
     pub(crate) const SETTINGS: Self = Self(1);
-    /// The list display preferences (`prefs.rs`): the columns, their widths and order, the
-    /// preview's size, dates and size units.
+    /// The list display preferences (`prefs.rs`): the columns, their widths and order, the preview's size, dates and size units.
     pub(crate) const PREFS: Self = Self(1 << 1);
     /// The shelf (`ShelfStore`).
     pub(crate) const SHELF: Self = Self(1 << 2);
@@ -65,13 +63,11 @@ impl std::ops::BitOr for Stores {
     }
 }
 
-/// Redraws the view of `cx` whenever one of `stores` changes. Call once, in the view's
-/// constructor, and keep what it returns for as long as the view lives.
+/// Redraws the view of `cx` whenever one of `stores` changes. Call once, in the view's constructor, and keep what it returns for as long as the view lives.
 pub(crate) fn follow<V: 'static>(stores: Stores, cx: &mut Context<V>) -> Vec<Subscription> {
     let mut watch = Vec::new();
     if stores.has(Stores::SETTINGS) {
-        // Read only: the settings exist before any view (memory-only in tests), and one made here
-        // would be replaced by the app's own, leaving this one followed.
+        // Read only: the settings exist before any view (memory-only in tests), and one made here would be replaced by the app's own, leaving this one followed.
         if let Some(settings) = crate::settings::SettingsStore::try_global(cx) {
             watch.push(cx.observe(&settings, |_, _, cx| cx.notify()));
         }
@@ -96,8 +92,7 @@ pub(crate) fn follow<V: 'static>(stores: Stores, cx: &mut Context<V>) -> Vec<Sub
         watch.push(cx.observe(&history, |_, _, cx| cx.notify()));
     }
     if stores.has(Stores::GLOBAL_SEARCH) {
-        // Made at startup, before any window (`lib.rs`); without it (a benchmark, most tests)
-        // there is no index to draw.
+        // Made at startup, before any window (`lib.rs`); without it (a benchmark, most tests) there is no index to draw.
         if let Some(search) = crate::global_search::GlobalSearch::global(cx) {
             watch.push(cx.observe(&search, |_, _, cx| cx.notify()));
         }

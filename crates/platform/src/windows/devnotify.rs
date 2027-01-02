@@ -5,27 +5,22 @@
 //! a volume with open handles. A hidden window on its own thread holds a query-only handle to the
 //! root of every local drive and registers it for device notifications. Before a removal
 //! (`DBT_DEVICEQUERYREMOVE`) or a lock (`GUID_IO_VOLUME_LOCK`) goes ahead, Windows asks that
-//! window first: it closes its own handle and every watcher on the drive
-//! (`arke_core::watches::release_volume`, which waits until the handles are gone) before
+//! window first: it closes its own handle and every watcher on the drive (`arke_core::watches::release_volume`, which waits until the handles are gone) before
 //! answering, and tells the UI to move tabs on that drive to the home folder like Arke's own
 //! eject does. If the removal or lock is cancelled, everything is reopened and rescanned. Some
-//! drives send none of this, or only that they are dismounted: the app looks for those itself
-//! (`crates/app/src/drive_check.rs`, #1782).
+//! drives send none of this, or only that they are dismounted: the app looks for those itself (`crates/app/src/drive_check.rs`, #1782).
 //!
 //! The same window is registered for the shell's folder rename notices (`SHCNE_RENAMEFOLDER`), so
 //! a tab can follow its folder, or one above it, to the new name (#690). Only renames are asked
 //! for: nothing is delivered for ordinary file changes, and nothing is polled.
 //!
 //! The shell's media notice (`SHCNE_MEDIAINSERTED`) comes the same way: a BitLocker stick that is
-//! plugged in arrives locked, and unlocking it (by itself, with auto-unlock on) sends no device
-//! message at all, only this one (#1450).
+//! plugged in arrives locked, and unlocking it (by itself, with auto-unlock on) sends no device message at all, only this one (#1450).
 //!
-//! The same window hears when a phone or other portable device is plugged in or pulled out
-//! (`GUID_DEVINTERFACE_WPD`), so This PC lists it (#292).
+//! The same window hears when a phone or other portable device is plugged in or pulled out (`GUID_DEVINTERFACE_WPD`), so This PC lists it (#292).
 //!
 //! And it hears the broadcast that the system's or the user's environment variables changed
-//! (`WM_SETTINGCHANGE`, "Environment"), which `env_sync.rs` answers on a thread of its own, so
-//! what Arke starts gets the new values (#1568).
+//! (`WM_SETTINGCHANGE`, "Environment"), which `env_sync.rs` answers on a thread of its own, so what Arke starts gets the new values (#1568).
 
 use crate::DriveEvent;
 use crate::fast::Map as HashMap;
@@ -203,12 +198,10 @@ impl Watcher {
         matches!(kind, DRIVE_REMOVABLE | DRIVE_FIXED | DRIVE_CDROM)
     }
 
-    /// Opens a query-only handle to the drive root and registers it. `None` when the drive has
-    /// no medium or can't be opened.
+    /// Opens a query-only handle to the drive root and registers it. `None` when the drive has no medium or can't be opened.
     fn open(&self, letter: char) -> Option<(Owned<HANDLE>, Owned<HDEVNOTIFY>)> {
         let path = wide(format!("{letter}:\\"));
-        // SAFETY: path is NUL-terminated; no access rights are asked for, so this neither needs
-        // admin rights nor reads anything.
+        // SAFETY: path is NUL-terminated; no access rights are asked for, so this neither needs admin rights nor reads anything.
         let handle = unsafe {
             CreateFileW(
                 PCWSTR(path.as_ptr()),
@@ -221,8 +214,7 @@ impl Watcher {
             )
         }
         .ok()?;
-        // SAFETY: CreateFileW returned a new handle that only this function holds; closed here
-        // when it can't be registered, else by the Volume it goes into.
+        // SAFETY: CreateFileW returned a new handle that only this function holds; closed here when it can't be registered, else by the Volume it goes into.
         let handle = unsafe { Owned::new(handle) };
         let filter = DEV_BROADCAST_HANDLE {
             dbch_size: u32::try_from(size_of::<DEV_BROADCAST_HANDLE>()).unwrap_or(0),
@@ -230,8 +222,7 @@ impl Watcher {
             dbch_handle: *handle,
             ..DEV_BROADCAST_HANDLE::default()
         };
-        // SAFETY: hwnd is this thread's window; filter is a valid DEV_BROADCAST_HANDLE that lives
-        // through the call.
+        // SAFETY: hwnd is this thread's window; filter is a valid DEV_BROADCAST_HANDLE that lives through the call.
         let notify = unsafe {
             RegisterDeviceNotificationW(
                 HANDLE(self.hwnd.0),
@@ -366,8 +357,7 @@ fn on_device_change(wparam: WPARAM, lparam: LPARAM) {
     let Ok(kind) = u32::try_from(wparam.0) else {
         return;
     };
-    // SAFETY: for these events lparam points at a DEV_BROADCAST_HDR from Windows, valid for the
-    // duration of the message.
+    // SAFETY: for these events lparam points at a DEV_BROADCAST_HDR from Windows, valid for the duration of the message.
     let header = unsafe { &*(lparam.0 as *const DEV_BROADCAST_HDR) };
     WATCHER.with(|cell| {
         // A notice sent while one is being handled (shouldn't happen) is skipped, not a panic.
@@ -415,16 +405,14 @@ fn on_device_change(wparam: WPARAM, lparam: LPARAM) {
     });
 }
 
-/// The path a shell item id list names, if it is a file system folder (not longer than
-/// `MAX_PATH`: longer ones are left to the next refresh).
+/// The path a shell item id list names, if it is a file system folder (not longer than `MAX_PATH`: longer ones are left to the next refresh).
 fn path_of(pidl: *const ITEMIDLIST) -> Option<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
     if pidl.is_null() {
         return None;
     }
     let mut buf = [0u16; 260];
-    // SAFETY: `pidl` is one of the two lists of a notice that is locked while this runs; `buf`
-    // is the MAX_PATH buffer the call writes to.
+    // SAFETY: `pidl` is one of the two lists of a notice that is locked while this runs; `buf` is the MAX_PATH buffer the call writes to.
     if !unsafe { SHGetPathFromIDListW(pidl, &mut buf) }.as_bool() {
         return None;
     }
@@ -450,8 +438,7 @@ fn on_media_inserted(drive: &Path) {
     });
 }
 
-/// `SHCNE_RENAMEFOLDER` and `SHCNE_MEDIAINSERTED` with new delivery: `wparam` is the notice's
-/// handle, `lparam` the id of the process that sent it.
+/// `SHCNE_RENAMEFOLDER` and `SHCNE_MEDIAINSERTED` with new delivery: `wparam` is the notice's handle, `lparam` the id of the process that sent it.
 fn on_shell_notice(wparam: WPARAM, lparam: LPARAM) {
     let mut pidls: *mut *mut ITEMIDLIST = std::ptr::null_mut();
     let mut event = 0i32;
@@ -469,14 +456,12 @@ fn on_shell_notice(wparam: WPARAM, lparam: LPARAM) {
         return;
     }
     if !pidls.is_null() && event.cast_unsigned() == SHCNE_MEDIAINSERTED.0 {
-        // SAFETY: every notice carries two lists, valid while it is locked; for this one the
-        // first is the drive.
+        // SAFETY: every notice carries two lists, valid while it is locked; for this one the first is the drive.
         if let Some(drive) = path_of(unsafe { *pidls }) {
             on_media_inserted(&drive);
         }
     } else if !pidls.is_null() {
-        // SAFETY: a rename notice carries two lists, the old item and the new one, valid while
-        // the notice is locked.
+        // SAFETY: a rename notice carries two lists, the old item and the new one, valid while the notice is locked.
         let old = unsafe { *pidls };
         // SAFETY: as above, the second of the two.
         let second = unsafe { pidls.add(1) };
@@ -500,13 +485,11 @@ fn on_shell_notice(wparam: WPARAM, lparam: LPARAM) {
 /// `WM_SETTINGCHANGE` with "Environment": the system or user variables changed (#1568). The
 /// reading is done on a thread of its own, so this window answers the broadcast at once.
 fn on_setting_change(wparam: WPARAM, lparam: LPARAM) {
-    // The variables' notice has no setting number (`wparam` 0) and names the area; for another
-    // `wparam`, `lparam` isn't necessarily a string.
+    // The variables' notice has no setting number (`wparam` 0) and names the area; for another `wparam`, `lparam` isn't necessarily a string.
     if wparam.0 != 0 || lparam.0 == 0 {
         return;
     }
-    // SAFETY: for this notice `lparam` is a NUL-terminated string that Windows keeps valid while
-    // the message is handled.
+    // SAFETY: for this notice `lparam` is a NUL-terminated string that Windows keeps valid while the message is handled.
     let area = unsafe { PCWSTR(lparam.0 as *const u16).to_string() };
     if area.is_ok_and(|area| area == "Environment") {
         WATCHER.with(|cell| {
@@ -563,8 +546,7 @@ fn run(events: flume::Sender<DriveEvent>) -> windows::core::Result<()> {
         return Err(windows::core::Error::from_thread());
     }
     // A hidden top-level window (not message-only): drive arrival broadcasts only reach top-level
-    // windows. Never shown, and a tool window, so it stays out of the taskbar and Alt+Tab.
-    // SAFETY: the class was registered above on this thread.
+    // windows. Never shown, and a tool window, so it stays out of the taskbar and Alt+Tab. SAFETY: the class was registered above on this thread.
     let hwnd = unsafe {
         CreateWindowExW(
             WS_EX_TOOLWINDOW,
@@ -598,8 +580,7 @@ fn run(events: flume::Sender<DriveEvent>) -> windows::core::Result<()> {
         dbcc_classguid: WPD_INTERFACE,
         ..DEV_BROADCAST_DEVICEINTERFACE_W::default()
     };
-    // SAFETY: hwnd is this thread's window; the filter lives through the call. The registration
-    // lasts as long as the window (the process).
+    // SAFETY: hwnd is this thread's window; the filter lives through the call. The registration lasts as long as the window (the process).
     if let Err(err) = unsafe {
         RegisterDeviceNotificationW(
             HANDLE(hwnd.0),
@@ -615,8 +596,7 @@ fn run(events: flume::Sender<DriveEvent>) -> windows::core::Result<()> {
         pidl: std::ptr::null_mut(),
         fRecursive: true.into(),
     };
-    // SAFETY: hwnd is this thread's window; the entry lives through the call. The registration
-    // lasts as long as the window (the process).
+    // SAFETY: hwnd is this thread's window; the entry lives through the call. The registration lasts as long as the window (the process).
     let id = unsafe {
         SHChangeNotifyRegister(
             hwnd,
@@ -692,8 +672,7 @@ mod tests {
         );
     }
 
-    /// VeraCrypt and format: lock, dismount, unlock. Reopening after a dismount would mount the
-    /// volume again, so only a mount (or a failed dismount) rearms.
+    /// VeraCrypt and format: lock, dismount, unlock. Reopening after a dismount would mount the volume again, so only a mount (or a failed dismount) rearms.
     #[test]
     fn nothing_reopens_a_dismounted_volume_until_it_mounts() {
         assert_eq!(

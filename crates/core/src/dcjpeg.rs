@@ -18,8 +18,7 @@ pub struct DcJpeg {
     pub bw: usize,
     /// Height of `rgb` in blocks.
     pub bh: usize,
-    /// the thumbnail's size; each of its rows is taken from one block row (`sample_row`)
-    /// the thumbnail's width
+    /// the thumbnail's size; each of its rows is taken from one block row (`sample_row`) the thumbnail's width
     pub ow: usize,
     /// the thumbnail's height
     pub oh: usize,
@@ -29,8 +28,7 @@ pub struct DcJpeg {
     pub segments_decoded: usize,
 }
 
-/// The thumbnail as RGB, `ow` x `oh`: each output row is one block row (`sample_row`), each output pixel the mean of the block columns
-/// it covers.
+/// The thumbnail as RGB, `ow` x `oh`: each output row is one block row (`sample_row`), each output pixel the mean of the block columns it covers.
 pub fn to_rgb(d: &DcJpeg) -> (usize, usize, Vec<u8>) {
     let (ow, oh) = (d.ow, d.oh);
     let mut out = vec![0u8; ow * oh * 3];
@@ -609,8 +607,7 @@ pub fn decode(
 }
 
 /// The blocks to an RGB picture at the block resolution of the largest sampling: a pixel a block, the chroma of a block taken
-/// from the block of its own sampling that covers it. MCU rows not marked in `wanted` are left black; the thumbnail never reads
-/// them (see `sample_row`).
+/// from the block of its own sampling that covers it. MCU rows not marked in `wanted` are left black; the thumbnail never reads them (see `sample_row`).
 #[expect(
     clippy::similar_names,
     reason = "MCU column/row names follow the JPEG spec"

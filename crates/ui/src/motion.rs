@@ -21,14 +21,12 @@
 //! [`SLIDE_LG`] (Quick Look card, preview pane, a new split pane). Menus, dropdown lists and
 //! tooltips don't move, entering or leaving; dialogs fade in and out where they are, with their
 //! veil: a modal over a veil is seen at once without travelling. Whatever moves is laid out in its
-//! final place at once: only its offset and opacity animate, so it can be used (and the content
-//! beside it has its new size) from the first frame.
+//! final place at once: only its offset and opacity animate, so it can be used (and the content beside it has its new size) from the first frame.
 //!
 //! Nothing that should be instant is animated: folder switches, tab switches, list navigation,
 //! selection, typing, scrolling, resizing by drag. Hover and press styles are instant too (GPUI has
 //! no style transitions, and Windows list hover is immediate). The one thing that moves with a
-//! switch is the sidebar's highlight of the current folder or tab ([`Glide`]): the switch is done
-//! at once, the highlight travels to it over [`BASE`].
+//! switch is the sidebar's highlight of the current folder or tab ([`Glide`]): the switch is done at once, the highlight travels to it over [`BASE`].
 //!
 //! Exits: GPUI drops an element as soon as render stops returning it, so a surface that fades out is
 //! kept as a [`Leaving`] ghost. The real state closes at once (focus, key bindings and every "is it
@@ -38,8 +36,7 @@
 //!
 //! Reduced motion: the app reads Windows "Animation effects" and hands it to
 //! [`set_system_setting`] (at startup and whenever a window is activated), and mirrors it into
-//! `App::set_reduce_motion`, so every `with_animation` draws its final state at once, and no ghosts
-//! are made.
+//! `App::set_reduce_motion`, so every `with_animation` draws its final state at once, and no ghosts are made.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -110,8 +107,7 @@ pub fn ease_out_soft(t: f32) -> f32 {
 
 /// A spring a little under critical damping: it passes the target by about a tenth, comes back
 /// a hair short and settles, as a soft thing that is pushed into a new shape (a dragged favorite
-/// changing between a tile and a row). 0 at the start, 1 at the end; between, it may leave
-/// [0, 1], so use it only for sizes and places, never for opacity.
+/// changing between a tile and a row). 0 at the start, 1 at the end; between, it may leave [0, 1], so use it only for sizes and places, never for opacity.
 pub fn spring(t: f32) -> f32 {
     const ZETA: f32 = 0.55;
     const OMEGA: f32 = 11.;
@@ -157,8 +153,7 @@ pub fn exit() -> Animation {
 /// Element at progress `t` (0 to 1): fades in and slides from offset (`dx`, `dy`) into place.
 ///
 /// The offset is set with `left` and `top`: on an element placed with `right` or `bottom` (a corner
-/// card) it would pin the element to the top left instead, so animate a child of the placed box
-/// ([`corner_card`]).
+/// card) it would pin the element to the top left instead, so animate a child of the placed box ([`corner_card`]).
 pub fn slide_in<E: Styled>(el: E, t: f32, dx: f32, dy: f32) -> E {
     if !enabled() {
         return el;
@@ -188,8 +183,7 @@ pub fn corner_card(card: impl IntoElement) -> AnyElement {
         .into_any_element()
 }
 
-/// Element at progress `t` (0 to 1, linear): fades out while sliding (eased in) toward offset
-/// (`dx`, `dy`).
+/// Element at progress `t` (0 to 1, linear): fades out while sliding (eased in) toward offset (`dx`, `dy`).
 pub fn slide_out<E: Styled>(el: E, t: f32, dx: f32, dy: f32) -> E {
     if !enabled() {
         return el;
@@ -244,8 +238,7 @@ pub fn inert(el: impl IntoElement) -> AnyElement {
 /// animates only while the cue is fresh, so mounting it again later (switching tabs, a folder with
 /// the pane already open) draws it in place instead of replaying the entrance. It is drawn from
 /// the cue's own clock by styling the element in place ([`Cue::slide`], [`drop_in`]), never by
-/// wrapping it in an animation for a while: taking the wrapper away mounts everything inside anew,
-/// and a press made before that frame would lose its release.
+/// wrapping it in an animation for a while: taking the wrapper away mounts everything inside anew, and a press made before that frame would lose its release.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Cue {
     serial: u64,
@@ -261,8 +254,7 @@ impl Cue {
         }
     }
 
-    /// Tests: play the transition from now (`true`) or have it over (`false`), without firing
-    /// again.
+    /// Tests: play the transition from now (`true`) or have it over (`false`), without firing again.
     #[cfg(any(test, feature = "test-support"))]
     pub fn set_playing_for_test(&mut self, playing: bool) {
         self.at = playing.then(Instant::now);
@@ -299,14 +291,12 @@ impl Cue {
         }
     }
 
-    /// [`Cue::progress_at`] now, for drawing code that has no `Window`: while it is `Some`, the
-    /// view that owns the cue has to ask for the next frame itself.
+    /// [`Cue::progress_at`] now, for drawing code that has no `Window`: while it is `Some`, the view that owns the cue has to ask for the next frame itself.
     pub fn progress(&self) -> Option<f32> {
         self.progress_at(Instant::now())
     }
 
-    /// Linear progress (0 to 1) through [`BASE`] of the transition at `now`; `None` before it
-    /// fired and once it is over.
+    /// Linear progress (0 to 1) through [`BASE`] of the transition at `now`; `None` before it fired and once it is over.
     pub(crate) fn progress_at(&self, now: Instant) -> Option<f32> {
         let elapsed = now.saturating_duration_since(self.at?);
         (elapsed < BASE).then(|| elapsed.as_secs_f32() / BASE.as_secs_f32())
@@ -315,8 +305,7 @@ impl Cue {
 
 /// Rows just revealed under their heading (a tree node, a sidebar section, the Shelf) at linear
 /// progress `t` of a cue: each fades in as it drops from [`NUDGE`] above, eased out. The box each
-/// row is put in has no id, so nothing inside it is mounted anew when the rows are drawn without
-/// it again: a click on a row during the transition still lands.
+/// row is put in has no id, so nothing inside it is mounted anew when the rows are drawn without it again: a click on a row during the transition still lands.
 pub fn drop_in(rows: Vec<AnyElement>, t: f32) -> impl Iterator<Item = AnyElement> {
     let t = ease_out(t);
     rows.into_iter()
@@ -334,8 +323,7 @@ pub struct Leaving<T> {
 }
 
 impl<T: 'static> Leaving<T> {
-    /// Start fading `value` out: stores the ghost in `slot(view)` and drops it after [`EXIT`]. Does
-    /// nothing (the surface just vanishes) when animations are off.
+    /// Start fading `value` out: stores the ghost in `slot(view)` and drops it after [`EXIT`]. Does nothing (the surface just vanishes) when animations are off.
     pub fn start<V: 'static>(
         view: &mut V,
         value: T,
@@ -365,8 +353,7 @@ impl<T: 'static> Leaving<T> {
     }
 
     /// [`Self::start`] for a ghost kept in something the view may drop meanwhile (a page that
-    /// can be closed): `slot` finds its place, `None` once that is gone (and then there is no
-    /// ghost).
+    /// can be closed): `slot` finds its place, `None` once that is gone (and then there is no ghost).
     pub fn start_in<V: 'static>(
         view: &mut V,
         value: T,
@@ -448,14 +435,11 @@ impl Slide<(f32, f32)> {
 /// wherever the change moved them (a reorder, an item coming or going before them), across and
 /// down alike: rows, tiles, cards and tabs on top. Each item is drawn through [`Flip::row`],
 /// which notes where it was drawn; [`Flip::moved`] says the list is about to change, and on the
-/// next frame each item that moved starts from where it was drawn before. Items are laid out in
-/// their final place at once: only the drawing moves.
+/// next frame each item that moved starts from where it was drawn before. Items are laid out in their final place at once: only the drawing moves.
 ///
-/// Let go, the dragged item glides into its place from where its copy under the pointer was
-/// ([`Flip::settle`]).
+/// Let go, the dragged item glides into its place from where its copy under the pointer was ([`Flip::settle`]).
 ///
-/// Off until [`Flip::start`] (and once [`Flip::stop`]ped, after its slides end): then items are
-/// drawn as they are, with nothing noted.
+/// Off until [`Flip::start`] (and once [`Flip::stop`]ped, after its slides end): then items are drawn as they are, with nothing noted.
 pub struct Flip<K> {
     state: std::cell::RefCell<FlipState<K>>,
 }
@@ -504,8 +488,7 @@ impl<K> Default for Flip<K> {
 }
 
 /// How far a dropped item is from its place `home`: from its copy under the pointer at `mouse`
-/// (taken hold of at `grab`, drawn `scale` times the item's size around that point) to the place,
-/// center to center.
+/// (taken hold of at `grab`, drawn `scale` times the item's size around that point) to the place, center to center.
 pub fn settle_offset(
     mouse: Point<Pixels>,
     grab: Point<Pixels>,
@@ -599,8 +582,7 @@ impl<K: Eq + std::hash::Hash + Clone + 'static> Flip<K> {
         st.on || st.before.is_some() || !st.slides.is_empty() || st.settle.is_some()
     }
 
-    /// `child`, the item known as `key`, drawn where it slides (or as it is when not
-    /// [`Self::wanted`]).
+    /// `child`, the item known as `key`, drawn where it slides (or as it is when not [`Self::wanted`]).
     pub fn row(self: &std::rc::Rc<Self>, key: K, child: AnyElement) -> AnyElement {
         if !self.wanted() {
             return child;
@@ -747,8 +729,7 @@ pub struct Look {
 
 /// The highlight of a list's current item (the open folder, the active tab) moving to the new
 /// one when that changes, instead of jumping. The change itself is instant (the new item is the
-/// current one, the list shows it at once); only the highlight travels, over [`BASE`], eased
-/// out, changing its shape and look on the way (a tile to a row).
+/// current one, the list shows it at once); only the highlight travels, over [`BASE`], eased out, changing its shape and look on the way (a tile to a row).
 ///
 /// The owner keeps one [`Glide`] per list and:
 /// - calls [`Glide::target`] once a frame, before the items are built, with the current item;
@@ -802,8 +783,7 @@ impl<K: PartialEq + Clone + 'static> Glide<K> {
     }
 
     /// In place of [`Glide::target`] in a frame that draws the current item some other way, without
-    /// the layer: the highlight is where the item is. A move under way would never end there, and
-    /// the item would have none (#1588).
+    /// the layer: the highlight is where the item is. A move under way would never end there, and the item would have none (#1588).
     pub fn rest(&self, key: Option<&K>) {
         let mut st = self.state.borrow_mut();
         st.key = key.cloned();
@@ -815,8 +795,7 @@ impl<K: PartialEq + Clone + 'static> Glide<K> {
         self.state.borrow().from.is_some()
     }
 
-    /// Notes where the current item is drawn, highlighted as `look`. Put in the item, which has
-    /// to be `relative`.
+    /// Notes where the current item is drawn, highlighted as `look`. Put in the item, which has to be `relative`.
     pub fn mark(&self, look: Look) -> AnyElement {
         let state = std::rc::Rc::clone(&self.state);
         gpui::canvas(
@@ -830,8 +809,7 @@ impl<K: PartialEq + Clone + 'static> Glide<K> {
         .into_any_element()
     }
 
-    /// Where the moving highlight is painted, `clip` being the visible part of the list (its
-    /// scroll area). Placed before the list, so the items are drawn over it.
+    /// Where the moving highlight is painted, `clip` being the visible part of the list (its scroll area). Placed before the list, so the items are drawn over it.
     pub fn layer(&self, clip: gpui::ScrollHandle) -> AnyElement {
         let state = std::rc::Rc::clone(&self.state);
         gpui::canvas(
@@ -978,8 +956,7 @@ mod tests {
         );
     }
 
-    /// Menus open faster than any other surface, and only fade: no offset, so they appear exactly
-    /// where they are drawn. Reduced motion draws them as they are.
+    /// Menus open faster than any other surface, and only fade: no offset, so they appear exactly where they are drawn. Reduced motion draws them as they are.
     #[test]
     fn menus_fade_in_place_quickly() {
         assert!(MENU < EXIT && MENU <= Duration::from_millis(100));

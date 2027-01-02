@@ -1,8 +1,7 @@
 //! The layout editor and the reset within reach of places that can't be hidden: Settings ›
 //! Appearance › Layout (Edit layout, Reset layout with Undo, and the hidden items each with a Show
 //! button), and "Edit layout…" on the right click of the sidebar's empty space, the tab strip's
-//! empty room and the whole pane bar (`workspace/settings_panel/arrangement.rs`,
-//! `workspace/arrange.rs`).
+//! empty room and the whole pane bar (`workspace/settings_panel/arrangement.rs`, `workspace/arrange.rs`).
 
 use std::sync::Arc;
 
@@ -41,8 +40,7 @@ fn open_appearance(cx: &mut VisualTestContext) {
     settle(cx);
 }
 
-/// A window whose layout was changed everywhere: the navigation group in the pane bar, Cut and
-/// Refresh and the Network section hidden.
+/// A window whose layout was changed everywhere: the navigation group in the pane bar, Cut and Refresh and the Network section hidden.
 fn change_everywhere(cx: &mut VisualTestContext) {
     change(cx, |st| {
         crate::layout::put_nav_at(st, NavPlace::PaneBar);
@@ -75,8 +73,7 @@ fn the_settings_row_opens_the_editor_over_a_folder(cx: &mut TestAppContext) {
     assert!(!drawn(cx, "layout-editor"));
 }
 
-/// "Reset layout" puts the whole arrangement back at once and offers Undo on the page, which
-/// brings it all back; with nothing changed the button does nothing.
+/// "Reset layout" puts the whole arrangement back at once and offers Undo on the page, which brings it all back; with nothing changed the button does nothing.
 #[gpui::test]
 fn reset_layout_resets_everything_and_undo_restores(cx: &mut TestAppContext) {
     let (_ws, cx) = open(cx);
@@ -132,8 +129,7 @@ fn a_hidden_item_listed_in_settings_shows_again(cx: &mut TestAppContext) {
 }
 
 /// Right click on the sidebar's empty space (below the tabs, which is the vertical tab strip's
-/// empty room), on the horizontal strip's own row after its tabs, and on the pane bar's Up button
-/// offers "Edit layout…", which opens the editor.
+/// empty room), on the horizontal strip's own row after its tabs, and on the pane bar's Up button offers "Edit layout…", which opens the editor.
 #[gpui::test]
 fn edit_layout_is_in_the_right_click_of_places_that_cant_be_hidden(cx: &mut TestAppContext) {
     let (_ws, cx) = open(cx);

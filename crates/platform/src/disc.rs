@@ -11,8 +11,7 @@ pub enum DiscMedia {
     NotOptical,
     /// An optical drive with no disc in it.
     NoDisc,
-    /// A disc nothing has been written to: Windows burns to it through its staging area, and
-    /// listing it finds nothing after a long wait.
+    /// A disc nothing has been written to: Windows burns to it through its staging area, and listing it finds nothing after a long wait.
     Blank,
     /// A disc with a file system or tracks on it.
     Readable,
@@ -32,8 +31,7 @@ pub struct DriveFacts {
 }
 
 impl DiscMedia {
-    /// The decision: blank means a disc is in an optical drive and it has neither a file system
-    /// nor any track, so there is nothing to list.
+    /// The decision: blank means a disc is in an optical drive and it has neither a file system nor any track, so there is nothing to list.
     #[must_use]
     pub const fn from_facts(facts: DriveFacts) -> Self {
         if !facts.optical {

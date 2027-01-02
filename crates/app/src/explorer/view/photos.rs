@@ -73,8 +73,7 @@ impl Explorer {
         let first = laid.wall.first_at(self.photo_scroll_top()).unwrap_or(0);
         if let Some(dir) = self.current_path().map(Path::to_path_buf) {
             // The headers of the whole folder are read: a few reads for each picture, which over
-            // the network is the line taken for pictures not on screen (#1606). There the wall
-            // takes the shapes from the thumbnails as they come, as for videos.
+            // the network is the line taken for pictures not on screen (#1606). There the wall takes the shapes from the thumbnails as they come, as for videos.
             let allowed = self.media_is_local(&dir, cx);
             self.photos.headers.want(
                 &dir,
@@ -149,8 +148,7 @@ impl Explorer {
         let top = range.start as f32 * band;
         let bottom = range.end as f32 * band;
         let shown = laid.wall.visible(top, bottom);
-        // The bar names the period at the top of the screen; scrolled into another, it is drawn
-        // again. The header reader goes on from here.
+        // The bar names the period at the top of the screen; scrolled into another, it is drawn again. The header reader goes on from here.
         let first = laid.wall.first_at(self.photo_scroll_top()).unwrap_or(0);
         self.photos.headers.focus(first);
         if let Some(timeline) = &laid.timeline {
@@ -235,8 +233,7 @@ impl Explorer {
             .current_path()
             .map(Path::to_path_buf)
             .is_some_and(|dir| self.network_unread(&dir, cx));
-        // Over the network a picture too big to be read for a thumbnail shows its type's icon, as
-        // with thumbnails off there (#1606), not an empty tile.
+        // Over the network a picture too big to be read for a thumbnail shows its type's icon, as with thumbnails off there (#1606), not an empty tile.
         let on_network = !unread
             && self
                 .current_path()
@@ -278,14 +275,12 @@ impl Explorer {
                 Some((sliding, tile.into_any_element()))
             })
             .collect::<Vec<_>>();
-        // Those sliding are painted first, under the others: one making room slides out from
-        // under the picture that came, rather than over it.
+        // Those sliding are painted first, under the others: one making room slides out from under the picture that came, rather than over it.
         tiles.sort_by_key(|(sliding, _)| !sliding);
         tiles.into_iter().map(|(_, tile)| tile).collect()
     }
 
-    /// Pictures that just went, fading out where they were, placed relative to the band at `top`;
-    /// drawn before the tiles, so those closing up slide over them.
+    /// Pictures that just went, fading out where they were, placed relative to the band at `top`; drawn before the tiles, so those closing up slide over them.
     fn photo_ghosts(
         &mut self,
         laid: &Laid,
@@ -374,8 +369,7 @@ impl Explorer {
             None => icon_body(decor.visual(entry, icon, icon, scale)),
         };
         let arrow = picture.and_then(|_| decor.arrow_on_picture(icon));
-        // A picture's name shows when hovered (or always while it is renamed); anything else's
-        // under its icon.
+        // A picture's name shows when hovered (or always while it is renamed); anything else's under its icon.
         let caption = match rename {
             Some(rename) => Some(
                 div()
@@ -516,8 +510,7 @@ impl Explorer {
             .collect()
     }
 
-    /// The timeline bar: the period at the top of the screen, a button opening the jump list (the
-    /// years come up along the scrollbar, `photo_scrubber.rs`).
+    /// The timeline bar: the period at the top of the screen, a button opening the jump list (the years come up along the scrollbar, `photo_scrubber.rs`).
     fn photo_timeline_bar(
         &self,
         timeline: &Timeline,
@@ -703,16 +696,14 @@ struct TileState {
 
 /// `image` over a whole tile of `size`. In pixels, both ways: GPUI gives an image without a width
 /// or height of its own the thumbnail's, whatever edges it is pinned to, so the tile would show
-/// only the thumbnail's top left corner (#962); sized in percent it takes the picture's shape and
-/// spills over the tiles under it.
+/// only the thumbnail's top left corner (#962); sized in percent it takes the picture's shape and spills over the tiles under it.
 fn tile_picture(image: Arc<RenderImage>, (w, h): (f32, f32)) -> gpui::Img {
     img(image).absolute().top_0().left_0().w(px(w)).h(px(h))
 }
 
 /// Over the picture: the selection's ring and wash, the keyboard's ring, or the hover's wash.
 ///
-/// A ring is kept off the picture by a line of the list's own color inside it, so it reads on any
-/// picture, one in the accent's own colors too.
+/// A ring is kept off the picture by a line of the list's own color inside it, so it reads on any picture, one in the accent's own colors too.
 fn selection_layer(state: TileState, radius: Pixels, group: &SharedString) -> AnyElement {
     let layer = div().absolute().inset_0().rounded(radius);
     let ring = |layer: gpui::Div, color| {
@@ -751,8 +742,7 @@ const fn awaits_picture(is_image: bool, unread: bool) -> bool {
 }
 
 /// Whether `image` is a thumbnail rather than a system icon, which is asked for at the size the
-/// kind icon is drawn at: either side bigger than that. A tall strip's thumbnail can be as narrow
-/// as an icon, but not as short.
+/// kind icon is drawn at: either side bigger than that. A tall strip's thumbnail can be as narrow as an icon, but not as short.
 fn is_picture(image: &RenderImage, icon: Pixels, scale: f32) -> bool {
     let size = image.size(0);
     let icon_px = crate::media::icon_source_px(f32::from(icon), scale);

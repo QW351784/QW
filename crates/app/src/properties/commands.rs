@@ -1,5 +1,4 @@
-//! What the window does when asked: the attribute check boxes, the quick actions, the checksum
-//! and closing. Renaming is in `rename.rs`.
+//! What the window does when asked: the attribute check boxes, the quick actions, the checksum and closing. Renaming is in `rename.rs`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -33,8 +32,7 @@ impl Properties {
         }
     }
 
-    /// A click on a check box: on for all unless it is on for all already. With "apply to items
-    /// inside" on, folders pass it on to everything in them.
+    /// A click on a check box: on for all unless it is on for all already. With "apply to items inside" on, folders pass it on to everything in them.
     pub(super) fn toggle_attribute(&mut self, bit: u32, cx: &mut Context<Self>) {
         let on = self.attribute(bit) != Tri::On;
         let recursive = self.recursive;
@@ -84,8 +82,7 @@ impl Properties {
         cx.notify();
     }
 
-    /// Windows' "Choose another app" dialog (opens the file with the pick); afterwards the name
-    /// is read again.
+    /// Windows' "Choose another app" dialog (opens the file with the pick); afterwards the name is read again.
     pub(super) fn change_app(&mut self, window: &Window) {
         let Some(row) = self.single() else {
             return;
@@ -103,8 +100,7 @@ impl Properties {
         });
     }
 
-    /// "Change...": Windows' chooser for the default app of this file type, which opens nothing;
-    /// afterwards the name is read again.
+    /// "Change...": Windows' chooser for the default app of this file type, which opens nothing; afterwards the name is read again.
     pub(super) fn change_default_app(&mut self, window: &Window) {
         let Some(row) = self.single() else {
             return;
@@ -291,8 +287,7 @@ impl Properties {
     }
 }
 
-/// Brings Arke's window used last to the front on `folder`, with `select` selected; `new_tab`
-/// opens it in a tab of its own.
+/// Brings Arke's window used last to the front on `folder`, with `select` selected; `new_tab` opens it in a tab of its own.
 fn show_in_arke(folder: PathBuf, select: Vec<Arc<str>>, new_tab: bool, cx: &mut App) {
     let last = cx
         .try_global::<crate::workspace::LastActiveWindow>()

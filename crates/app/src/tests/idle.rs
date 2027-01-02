@@ -1,6 +1,5 @@
 //! GPUI tests for idle cost: a window with nothing changing asks for no redraws, the progress ring
-//! redraws on its own ~30 fps timer instead of every display frame, and with no window left Arke
-//! frees its caches (`resident.rs`).
+//! redraws on its own ~30 fps timer instead of every display frame, and with no window left Arke frees its caches (`resident.rs`).
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -61,8 +60,7 @@ fn an_idle_window_asks_for_no_redraws(cx: &mut TestAppContext) {
     wait_until(cx, &view, "load", loaded(r"C:\idle"));
     // Opening a folder starts work on real threads (a check of the drive, then the folder sizes),
     // each answering with a redraw. The test clock runs far faster than they do, so letting it
-    // pass first would end the settling before they answered, and the answers would count as
-    // redraws of an idle window. Wait for them instead.
+    // pass first would end the settling before they answered, and the answers would count as redraws of an idle window. Wait for them instead.
     let media = view.update(cx, |v, _| v.media.clone());
     let deadline = Instant::now() + Duration::from_secs(20);
     loop {
@@ -111,8 +109,7 @@ fn an_idle_window_asks_for_no_redraws(cx: &mut TestAppContext) {
     assert_eq!(redraws.get(), 0, "an idle window kept asking for redraws");
 }
 
-/// While a job runs, the progress ring redraws about 30 times a second (not at the display's
-/// refresh rate), and stops once the job is done.
+/// While a job runs, the progress ring redraws about 30 times a second (not at the display's refresh rate), and stops once the job is done.
 #[gpui::test]
 fn the_progress_ring_redraws_at_about_30_fps_and_stops_when_done(cx: &mut TestAppContext) {
     let _motion = Motion::on();
@@ -146,8 +143,7 @@ fn the_progress_ring_redraws_at_about_30_fps_and_stops_when_done(cx: &mut TestAp
     );
 }
 
-/// With no window left, Arke frees its decoded and in-memory thumbnails and goes to background
-/// priority; a new window brings normal priority back.
+/// With no window left, Arke frees its decoded and in-memory thumbnails and goes to background priority; a new window brings normal priority back.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn closing_the_last_window_frees_thumbnails(cx: &mut TestAppContext) {

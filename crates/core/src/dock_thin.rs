@@ -37,8 +37,7 @@ use crate::dock_magnify::Frame;
 pub const THIN_HEIGHT: f32 = SIDE_HEIGHT;
 /// An icon of the thin dock, dock units. With the running mark below it (the same 7 and 4 as at full size) it fills the 48 units the
 /// glass has: 12 under the icon's foot, 26 of icon, 10 over its head (`the_icon_and_its_mark_fit_the_thin_glass`). It was 30, which
-/// left 6 over the head against 12 under the foot (issue 185: "when the taskbar shrinks the space is less compared to the space
-/// under the icons").
+/// left 6 over the head against 12 under the foot (issue 185: "when the taskbar shrinks the space is less compared to the space under the icons").
 pub const THIN_ICON: f32 = 26.0;
 /// What the application desktop toolbar reserves while the dock is thin: the thin glass and the margin above and below it, as the full
 /// band is the full glass and its margins (`layout::RESERVED_HEIGHT`).
@@ -174,8 +173,7 @@ impl Squeeze {
         self.grow >= 1.0
     }
 
-    /// The height of the magnification's bell: it is nothing while the dock is thin ("no magnification bell at rest") and comes in with
-    /// the growth.
+    /// The height of the magnification's bell: it is nothing while the dock is thin ("no magnification bell at rest") and comes in with the growth.
     pub fn bell(&self, presence: f32) -> f32 {
         presence * self.grow
     }
@@ -200,8 +198,7 @@ pub fn thin_glass(full: Rect, unit: f32) -> Rect {
 
 /// The middle glass a pop-up (a preview, an icon's menu) is placed from. A dock that stays low under the pointer is as low as it is
 /// drawn: measured from the full one's top, the pop-up stood the height difference too high above it. A dock that grows under the
-/// pointer is the full one, whatever it is at this moment: it stands there by the time the pop-up is open. `full` along the dock's
-/// axes (`layout::edge_axes`).
+/// pointer is the full one, whatever it is at this moment: it stands there by the time the pop-up is open. `full` along the dock's axes (`layout::edge_axes`).
 pub fn popup_glass(full: Rect, stays_low: bool, sq: &Squeeze, unit: f32) -> Rect {
     if !stays_low {
         return full;
@@ -251,8 +248,7 @@ impl Zone {
         self.enter.contains(x, y) && !self.left.contains(x, y) && !self.right.contains(x, y)
     }
 
-    /// Whether the pointer counts as near, for a dock that is (`near`) or is not near at the moment: the small area to become near, the
-    /// large one to stay near.
+    /// Whether the pointer counts as near, for a dock that is (`near`) or is not near at the moment: the small area to become near, the large one to stay near.
     pub fn holds(&self, x: i32, y: i32, near: bool) -> bool {
         if near {
             self.contains(x, y)
@@ -288,8 +284,7 @@ pub fn zone(full: Rect, left: Rect, right: Rect, monitor: Rect, unit: f32) -> Zo
 
 // ---------------------------------------------------------------- the pointer that means it
 
-/// How far the pointer may drift (units at 100 %), and for how long it has to keep within that, before it counts as having come
-/// to the thin dock.
+/// How far the pointer may drift (units at 100 %), and for how long it has to keep within that, before it counts as having come to the thin dock.
 ///
 /// WHY. A thin dock grew the moment the pointer was over its glass, so it also grew for a pointer that was only on its way across
 /// the bottom of the screen (to a window's status bar, to the other monitor, to a corner): a flash of the full dock over the
@@ -444,8 +439,7 @@ impl Follower {
 /// dock went thin, the band followed, and the window had to be moved a second time into the room the dock had given up. The user saw
 /// a gap under the window that closed a moment later. No wait is short
 /// enough for that: the first size is the system's and it is there before any event about it. With the thin band in force beforehand
-/// the window arrives where it stays, and nothing is moved afterwards: not that window, not the other maximised ones, not the
-/// desktop's icons.
+/// the window arrives where it stays, and nothing is moved afterwards: not that window, not the other maximised ones, not the desktop's icons.
 ///
 /// THE PRICE: while no window stands on the band, the full dock's glass reaches `MIDDLE_HEIGHT - THIN_HEIGHT` (24) units into the
 /// work area. A maximised window makes the dock thin; a window docked to the band's edge under the glass does too ([`docked_under`]),
@@ -597,8 +591,7 @@ impl Model {
         (self.observe(inside, button, open), waiting)
     }
 
-    /// The setting was switched off: the dock of today, at once, and the full band back. True: the band was the thin one, so it
-    /// must be set again.
+    /// The setting was switched off: the dock of today, at once, and the full band back. True: the band was the thin one, so it must be set again.
     pub fn switch_off(&mut self) -> bool {
         self.inputs = Inputs {
             enabled: false,
@@ -619,15 +612,13 @@ pub struct WinFacts {
     /// Hidden by DWM: on another virtual desktop, a suspended app.
     pub cloaked: bool,
     pub zoomed: bool,
-    /// Not maximised, but docked to the band's edge under the dock ([`docked_under`]): a window snapped to a half or a quarter of
-    /// the screen.
+    /// Not maximised, but docked to the band's edge under the dock ([`docked_under`]): a window snapped to a half or a quarter of the screen.
     pub docked: bool,
     pub has_owner: bool,
     pub ex_style: u32,
     /// A window of the dock's own process (its islands, its panels, the desktop).
     pub own: bool,
-    /// A piece of the shell (the desktop, the taskbar, the Windows Start menu's host): never a window the user maximised
-    /// (`fullscreen::is_shell_class`).
+    /// A piece of the shell (the desktop, the taskbar, the Windows Start menu's host): never a window the user maximised (`fullscreen::is_shell_class`).
     pub shell: bool,
     /// On the monitor the dock is on.
     pub on_dock_monitor: bool,
@@ -660,8 +651,7 @@ pub fn counts_as_open(f: &WinFacts) -> bool {
 /// [`DOCK_ABOVE`] over it) and it lies under the middle island's full glass (`glass`, device px, screen coordinates) somewhere
 /// along its width. That is a window snapped to the left or the right half, to a lower quarter, or pushed against the edge by hand:
 /// the full glass, which reaches into the work area ([`BandRule`]), would lie on its lowest rows. A window snapped to a third beside
-/// the dock, or to an upper quarter, is not under it and changes nothing; one that ends lower than the edge goes under the dock like
-/// under any taskbar.
+/// the dock, or to an upper quarter, is not under it and changes nothing; one that ends lower than the edge goes under the dock like under any taskbar.
 pub fn docked_under(window: Rect, work_bottom: i32, glass: Rect, below: i32) -> bool {
     window.bottom >= work_bottom - DOCK_ABOVE
         && window.bottom <= work_bottom + below.max(0)

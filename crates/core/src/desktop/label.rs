@@ -9,8 +9,7 @@
 //! filled the first line whenever that showed the whole name ("Ultimate Voc" / "al Remover") was taken out again: it read worse.
 //! Repeat the same break until the last allowed line. When what is left does not fit there, its MIDDLE goes: the start and
 //! the end of the line stay and an ellipsis stands between them, because the end of a file name is the part that tells files apart
-//! (the extension, a number, a version). The end kept is the extension and the three characters before it, or the last four
-//! characters of a name without one.
+//! (the extension, a number, a version). The end kept is the extension and the three characters before it, or the last four characters of a name without one.
 //! A last line of three characters or fewer is never left on its own (the user, 2026-12-24: "Bu bilgisaya" / "r" on the desktop):
 //! the break moves back, to an earlier place where a name can be broken if the rest then fits on the next line ("Bu" /
 //! "bilgisayar"), or else far enough that four characters go down.
@@ -118,8 +117,7 @@ fn line_end(text: &str, max_w: f32, measure: &dyn Fn(&str) -> f32) -> usize {
 /// The minimum of characters a last line keeps (see the top of the file).
 const ORPHAN_MAX: usize = 3;
 
-/// `cut` (where the line ends in `rest`), moved back when what would be left after it is a last line of `ORPHAN_MAX` characters or
-/// fewer.
+/// `cut` (where the line ends in `rest`), moved back when what would be left after it is a last line of `ORPHAN_MAX` characters or fewer.
 fn avoid_orphan(rest: &str, cut: usize, max_w: f32, measure: &dyn Fn(&str) -> f32) -> usize {
     let tail = rest[cut..].trim_start();
     let n = tail.chars().count();
@@ -211,8 +209,7 @@ mod tests {
 
     #[test]
     fn a_no_break_space_is_not_a_place_to_break() {
-        // 11 units a line. Windows' own name of the Turkish Recycle Bin has a no-break space after "Geri": the first line is filled,
-        // as on Explorer's desktop
+        // 11 units a line. Windows' own name of the Turkish Recycle Bin has a no-break space after "Geri": the first line is filled, as on Explorer's desktop
         let l = wrap("Geri\u{a0}Dönüşüm Kutusu", 11.0, NORMAL_LINES, &unit);
         assert_eq!(l, ["Geri\u{a0}Dönüşü", "m Kutusu"]);
         // with an ordinary space the words stay whole and the second line loses its middle

@@ -1,9 +1,7 @@
 //! Tests: what changes a zip (#515, #1490), with real archives in a real folder under %TEMP% as in
-//! `archive_out.rs`. The system is a [`FakeShell`]: what it is told to delete tells when the
-//! originals of a move go.
+//! `archive_out.rs`. The system is a [`FakeShell`]: what it is told to delete tells when the originals of a move go.
 //!
-//! Nothing here adds to a protected zip: anti-ransomware tools quarantine a test process that
-//! encrypts files. `arke_core`'s own tests do that in memory.
+//! Nothing here adds to a protected zip: anti-ransomware tools quarantine a test process that encrypts files. `arke_core`'s own tests do that in memory.
 
 use std::collections::BTreeMap;
 
@@ -315,8 +313,7 @@ fn items_go_from_archive_to_archive() {
     assert!(world.shell.ops().is_empty());
 }
 
-/// A clock for the shell. It stands still, which is all the same here: the dates in a zip are then
-/// other ones, but always the same.
+/// A clock for the shell. It stands still, which is all the same here: the dates in a zip are then other ones, but always the same.
 const NOW: [u16; 6] = [2026, 12, 6, 15, 30, 12];
 
 /// A file that has the name already is replaced only when the user chose that for this file, with
@@ -387,8 +384,7 @@ fn replaced_only_as_agreed(clock: Option<[u16; 6]>) {
     assert_eq!(held(&world, ZIP), replaced);
 }
 
-/// Renames, new folders and new files are undone one after the other, the last first, while nobody
-/// else changes the zip.
+/// Renames, new folders and new files are undone one after the other, the last first, while nobody else changes the zip.
 #[test]
 fn changes_are_undone_while_nobody_else_changed_the_zip() {
     let world = World::new();
@@ -527,8 +523,7 @@ impl Fs for LateWatch {
     }
 }
 
-/// A pane's watch opens after the zip was read for its list. A change that comes in between,
-/// which no watch tells of, has the pane list again all the same.
+/// A pane's watch opens after the zip was read for its list. A change that comes in between, which no watch tells of, has the pane list again all the same.
 #[test]
 fn a_change_before_the_watch_is_open_is_listed_too() {
     const WAIT: Duration = Duration::from_secs(20);
@@ -589,8 +584,7 @@ fn focus_list(view: &Entity<Explorer>, cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-/// The keys of any folder: a new folder with its name typed, a rename, undo, and a deletion that
-/// asks first. Both panes follow.
+/// The keys of any folder: a new folder with its name typed, a rename, undo, and a deletion that asks first. Both panes follow.
 #[gpui::test]
 fn the_keys_change_a_zip(cx: &mut TestAppContext) {
     let world = World::new();
@@ -641,8 +635,7 @@ fn the_keys_change_a_zip(cx: &mut TestAppContext) {
     assert!(world.shell.ops().is_empty());
 }
 
-/// Pasting adds to a zip, asks about names as any paste, and takes a text as a new file; what was
-/// cut in it moves out.
+/// Pasting adds to a zip, asks about names as any paste, and takes a text as a new file; what was cut in it moves out.
 #[gpui::test]
 fn a_zip_takes_and_gives_what_is_pasted(cx: &mut TestAppContext) {
     let world = World::new();
@@ -737,8 +730,7 @@ fn a_folder_merges_into_a_zip_as_the_dialog_was_answered(cx: &mut TestAppContext
     assert_eq!(view.update(cx, |v, _| v.error.clone()), None);
 }
 
-/// A zip among the favorites takes what is let go on it, as its icon in the list does. An archive
-/// that can't be changed takes nothing there either.
+/// A zip among the favorites takes what is let go on it, as its icon in the list does. An archive that can't be changed takes nothing there either.
 #[gpui::test]
 fn files_are_dropped_on_a_zip_among_the_favorites(cx: &mut TestAppContext) {
     let world = World::new();
@@ -778,8 +770,7 @@ fn files_are_dropped_on_a_zip_among_the_favorites(cx: &mut TestAppContext) {
     assert!(world.shell.ops().is_empty());
 }
 
-/// A zip's own row takes what is let go on it, into it (#1490); no other archive does, nor a zip
-/// what it is itself.
+/// A zip's own row takes what is let go on it, into it (#1490); no other archive does, nor a zip what it is itself.
 #[gpui::test]
 fn files_are_dropped_on_the_icon_of_a_zip(cx: &mut TestAppContext) {
     let world = World::new();

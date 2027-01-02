@@ -1,5 +1,4 @@
-//! Tooltips: plain text below the pointer, or below a toolbar control, and hidden in a window
-//! while a sidebar menu is open there.
+//! Tooltips: plain text below the pointer, or below a toolbar control, and hidden in a window while a sidebar menu is open there.
 
 use std::rc::Rc;
 
@@ -11,8 +10,7 @@ use crate::theme::{self, UiFont as _};
 pub(crate) struct Tooltip(pub(crate) SharedString);
 
 thread_local! {
-    /// Windows with a sidebar menu open (tab, history): their tooltips stay hidden, so a
-    /// button's tooltip never shows over the menu it opened on a right click.
+    /// Windows with a sidebar menu open (tab, history): their tooltips stay hidden, so a button's tooltip never shows over the menu it opened on a right click.
     static MENU_OPEN: std::cell::RefCell<crate::fast::Set<gpui::WindowId>> =
         std::cell::RefCell::default();
 }
@@ -54,8 +52,7 @@ pub(crate) trait TooltipBelowExt:
     gpui::StatefulInteractiveElement + gpui::ParentElement + Sized
 {
     /// Shows `text` 8 px below this control. Adds an invisible probe child that records the
-    /// control's bounds each frame (the tooltip builder only knows the mouse position); without
-    /// a measurement yet it falls back to gpui's spot under the mouse.
+    /// control's bounds each frame (the tooltip builder only knows the mouse position); without a measurement yet it falls back to gpui's spot under the mouse.
     #[must_use]
     fn tooltip_below(self, text: impl Into<SharedString>) -> Self {
         let text: SharedString = text.into();
@@ -67,8 +64,7 @@ pub(crate) trait TooltipBelowExt:
                 move |bounds, _, _| probe.set(Some(bounds)),
                 |_, (), _, _| {},
             )
-            // Pinned to the corner: without insets an absolute child sits where it would flow
-            // (after the control's content, or inside its padding).
+            // Pinned to the corner: without insets an absolute child sits where it would flow (after the control's content, or inside its padding).
             .absolute()
             .top_0()
             .left_0()
@@ -98,16 +94,14 @@ pub(crate) fn tooltip(
 
 impl Render for Tooltip {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        // gpui puts a tooltip 1 px below the mouse, where the pointer's own arrow covers its
-        // corner (#246). Like File Explorer's, it goes below the pointer instead.
+        // gpui puts a tooltip 1 px below the mouse, where the pointer's own arrow covers its corner (#246). Like File Explorer's, it goes below the pointer instead.
         div().when(!tooltips_hidden(window), |d| {
             d.pt(theme::POINTER_CLEARANCE).child(tooltip_card(&self.0))
         })
     }
 }
 
-/// The tooltip bubble itself. It fades in where it is, as quickly as a context menu (it only
-/// shows after the pointer rested, so nothing waits on it).
+/// The tooltip bubble itself. It fades in where it is, as quickly as a context menu (it only shows after the pointer rested, so nothing waits on it).
 fn tooltip_card(text: &SharedString) -> AnyElement {
     // Tooltips lay out at minimum size (max_w has no effect), so long text gets an explicit width to wrap.
     let long = text.chars().count() > 48;

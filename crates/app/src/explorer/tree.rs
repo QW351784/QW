@@ -66,8 +66,7 @@ struct FlatCache {
     rows: Arc<Vec<TreeRow>>,
 }
 
-/// Folders to expand again once the folder they were expanded in is listed: a saved workspace
-/// opening (#760).
+/// Folders to expand again once the folder they were expanded in is listed: a saved workspace opening (#760).
 struct Restore {
     /// The folder shown they belong to.
     path: PathBuf,
@@ -143,8 +142,7 @@ impl Explorer {
         self.tree_active() && !self.tree.nodes.is_empty()
     }
 
-    /// The flattened list, when the tree is on and something is expanded (else the plain listing
-    /// is the list). Cached until the listing or an expansion changes.
+    /// The flattened list, when the tree is on and something is expanded (else the plain listing is the list). Cached until the listing or an expansion changes.
     pub(super) fn tree_view(&self) -> Option<Arc<Vec<Entry>>> {
         self.tree_flat().map(|(entries, _)| entries)
     }
@@ -197,8 +195,7 @@ impl Explorer {
         }
     }
 
-    /// Row lead in the Name cell: indent, chevron (folders) and the item's icon. Without the tree
-    /// it's just the icon.
+    /// Row lead in the Name cell: indent, chevron (folders) and the item's icon. Without the tree it's just the icon.
     pub(super) fn tree_lead(
         &self,
         ix: usize,
@@ -268,8 +265,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// Screen reader nesting of row `ix` in the Details tree: its level, and whether a folder is
-    /// expanded. Rows of the plain list are left alone.
+    /// Screen reader nesting of row `ix` in the Details tree: its level, and whether a folder is expanded. Rows of the plain list are left alone.
     pub(super) fn tree_a11y<E: gpui::StatefulInteractiveElement>(
         &self,
         ix: usize,
@@ -299,8 +295,7 @@ impl Explorer {
     // ───────────────────────── Expanding and collapsing ─────────────────────────
 
     /// Chevron click: expand or collapse the folder row `name` (by name: its index may have moved
-    /// since the row was drawn). The row stays where it is on screen, and the cursor, which may be
-    /// far away, isn't scrolled to.
+    /// since the row was drawn). The row stays where it is on screen, and the cursor, which may be far away, isn't scrolled to.
     fn toggle_expanded(&mut self, name: &Arc<str>, cx: &mut Context<Self>) {
         let Some(entry) = self
             .view()
@@ -317,8 +312,7 @@ impl Explorer {
         self.restore_scroll_anchor(anchor);
     }
 
-    /// Expands the folder row `name` in place if it isn't already, keeping it where it is on
-    /// screen. `false`: no such folder row in the tree shown.
+    /// Expands the folder row `name` in place if it isn't already, keeping it where it is on screen. `false`: no such folder row in the tree shown.
     pub(super) fn tree_open_row(&mut self, name: &Arc<str>, cx: &mut Context<Self>) -> bool {
         if !self.tree_active() {
             return false;
@@ -408,8 +402,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// → in the Details view: expand the cursor folder, or step into it once expanded. Returns
-    /// whether the key was used.
+    /// → in the Details view: expand the cursor folder, or step into it once expanded. Returns whether the key was used.
     pub(super) fn tree_right(&mut self, cx: &mut Context<Self>) -> bool {
         if !self.tree_active() || self.renaming.is_some() {
             return false;
@@ -431,8 +424,7 @@ impl Explorer {
         true
     }
 
-    /// ← in the Details view: collapse the cursor folder, or move to the folder holding the cursor
-    /// item. Returns whether the key was used.
+    /// ← in the Details view: collapse the cursor folder, or move to the folder holding the cursor item. Returns whether the key was used.
     pub(super) fn tree_left(&mut self, cx: &mut Context<Self>) -> bool {
         if !self.tree_active() || self.renaming.is_some() {
             return false;
@@ -480,8 +472,7 @@ impl Explorer {
     // ───────────────────────── Saved workspaces (#760) ─────────────────────────
 
     /// The folders expanded in the Details list, by row name (`sub\deeper`), parents first: what
-    /// a saved workspace keeps of this pane. Those still waiting to come back count too, so a
-    /// workspace updated right after it opened keeps them.
+    /// a saved workspace keeps of this pane. Those still waiting to come back count too, so a workspace updated right after it opened keeps them.
     pub(crate) fn expanded_folders(&self) -> Vec<String> {
         let mut names: Vec<String> = self.tree.nodes.keys().map(ToString::to_string).collect();
         if let Some(restore) = &self.tree.restore
@@ -498,8 +489,7 @@ impl Explorer {
 
     /// Expands the folders `names` (row names, as [`Self::expanded_folders`] gives them) once
     /// `path` is listed in this pane, each as soon as the folder holding it is: a saved workspace
-    /// opening (#760). Forgotten when the pane goes elsewhere first, when the tree isn't shown
-    /// there, and for a folder that is no longer there.
+    /// opening (#760). Forgotten when the pane goes elsewhere first, when the tree isn't shown there, and for a folder that is no longer there.
     pub(crate) fn restore_expanded(&mut self, path: PathBuf, names: &[String]) {
         let mut names: Vec<Arc<str>> = names
             .iter()
@@ -512,8 +502,7 @@ impl Explorer {
     }
 
     /// Expands what [`Self::restore_expanded`] asked for whose folder is listed by now. Runs
-    /// whenever the listing or an expanded folder's listing changes; only looks at the listing
-    /// while something is still to come back.
+    /// whenever the listing or an expanded folder's listing changes; only looks at the listing while something is still to come back.
     pub(super) fn tree_apply_restore(&mut self, cx: &mut Context<Self>) {
         let Some(restore) = self.tree.restore.take() else {
             return;
@@ -546,8 +535,7 @@ impl Explorer {
             .map(|e| (Arc::clone(&e.name), e.clone()))
             .collect();
         let mut waiting: Vec<Arc<str>> = Vec::new();
-        // Parents come first, so a folder expanded here is a node by the time its own folders
-        // are looked at: they wait for its listing.
+        // Parents come first, so a folder expanded here is a node by the time its own folders are looked at: they wait for its listing.
         for name in &names {
             if self.tree.nodes.contains_key(name) {
                 continue;
@@ -577,8 +565,7 @@ impl Explorer {
     // ───────────────────────── Listings ─────────────────────────
 
     /// How expanded folders and the column view's parent column are listed: the tab's sort and
-    /// hidden-items setting, watched. A folder shortcut shows what it holds: only opening it goes
-    /// to its target.
+    /// hidden-items setting, watched. A folder shortcut shows what it holds: only opening it goes to its target.
     pub(super) const fn tree_list_options(&self) -> ListOptions {
         ListOptions {
             sort: self.sort,
@@ -588,8 +575,7 @@ impl Explorer {
         }
     }
 
-    /// F5 or hidden items toggled: list every expanded folder again (the old contents stay on
-    /// screen until the new ones arrive).
+    /// F5 or hidden items toggled: list every expanded folder again (the old contents stay on screen until the new ones arrive).
     pub(super) fn tree_relist(&mut self) {
         let opts = self.tree_list_options();
         for node in self.tree.nodes.values_mut() {
@@ -722,8 +708,7 @@ impl Explorer {
         })
     }
 
-    /// Scrolls so the anchored item is back where [`Self::scroll_anchor`] saw it. If it's gone,
-    /// the list stays at the same scroll position.
+    /// Scrolls so the anchored item is back where [`Self::scroll_anchor`] saw it. If it's gone, the list stays at the same scroll position.
     pub(super) fn restore_scroll_anchor(&self, anchor: Option<ScrollAnchor>) {
         let Some(anchor) = anchor else { return };
         if !self.tree_active() {
@@ -743,8 +728,7 @@ impl Explorer {
         state.base_handle.set_offset(point(x, -top));
     }
 
-    /// Drops expansions whose folder is gone from its parent's listing (deleted, renamed, now
-    /// hidden), and everything below them.
+    /// Drops expansions whose folder is gone from its parent's listing (deleted, renamed, now hidden), and everything below them.
     pub(super) fn tree_prune(&mut self) {
         let Some(model) = self.model.as_ref().filter(|m| m.complete) else {
             return;

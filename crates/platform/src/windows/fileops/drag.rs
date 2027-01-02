@@ -15,14 +15,11 @@ use crate::windows::long_path;
 
 /// Drags files out to other apps (browser uploads, mail attachments, Explorer, desktop).
 ///
-/// The data object carries CF_HDROP, plus Shell IDList Array for files on local drives (see
-/// [`drag_data_object`]). The drop target picks copy, move or link.
+/// The data object carries CF_HDROP, plus Shell IDList Array for files on local drives (see [`drag_data_object`]). The drop target picks copy, move or link.
 ///
 /// Call on the UI thread (GPUI has called OleInitialize) while the left button is down, with
-/// GPUI told the modal drag loop runs (`gpui_windows::begin_modal_drag`).
-/// Runs Windows' modal drag loop until drop or cancel; the window keeps repainting.
-/// Returns what the target did, or `None` if nothing was dropped. `image` is the
-/// precomputed drag image. `after_lost_press`: see the app's `Shell::drag_out`.
+/// GPUI told the modal drag loop runs (`gpui_windows::begin_modal_drag`). Runs Windows' modal drag loop until drop or cancel; the window keeps repainting.
+/// Returns what the target did, or `None` if nothing was dropped. `image` is the precomputed drag image. `after_lost_press`: see the app's `Shell::drag_out`.
 pub fn drag_out(
     paths: &[PathBuf],
     offers: crate::types::DragOffers,
@@ -69,8 +66,7 @@ impl DragData {
 /// The shell's data object offers that (`IDataObjectAsyncCapability`) only on a thread with a
 /// thread reference, and without one ignores `SetAsyncMode` and still reports success. File
 /// Explorer then copies within its `Drop`, and it and Arke, waiting in the drag loop, both stand
-/// still until the last byte. Set for the drag only, so no other shell call on this thread starts
-/// to work differently.
+/// still until the last byte. Set for the drag only, so no other shell call on this thread starts to work differently.
 struct BackgroundDrop {
     before: Option<windows::core::IUnknown>,
 }
@@ -82,8 +78,7 @@ impl BackgroundDrop {
         use windows::core::IUnknown;
 
         thread_local! {
-            /// This thread's reference, with the count it keeps. Made once and kept: a copy may
-            /// hold on to it after the drag is over.
+            /// This thread's reference, with the count it keeps. Made once and kept: a copy may hold on to it after the drag is over.
             static REFERENCE: OnceCell<Option<IUnknown>> = const { OnceCell::new() };
         }
         // SAFETY: a plain query about this thread; fails when it has no reference.
@@ -92,8 +87,7 @@ impl BackgroundDrop {
             let reference = reference.get_or_init(|| {
                 let count: &'static mut i32 = Box::leak(Box::new(0));
                 let mut made = None;
-                // SAFETY: the count is never freed, so it outlives the reference; made is a valid
-                // out pointer.
+                // SAFETY: the count is never freed, so it outlives the reference; made is a valid out pointer.
                 unsafe { SHCreateThreadRef(count, &raw mut made) }.ok()?;
                 made
             });
@@ -117,8 +111,7 @@ impl Drop for BackgroundDrop {
 /// Reads the shell's own IDs of Recycle Bin `items`, so they can be dragged out to other programs
 /// as the shell's items (see [`drag_out_recycled`]): a program that takes them moves them out of
 /// the bin by the shell's own way, which is what File Explorer's bin does. Walks the bin's
-/// listing, so it runs in the background (COM is set up here), when the drag starts. Fails when
-/// an item isn't found (it was restored or deleted meanwhile).
+/// listing, so it runs in the background (COM is set up here), when the drag starts. Fails when an item isn't found (it was restored or deleted meanwhile).
 pub fn recycle_ids(
     items: &[crate::types::RecycledItem],
 ) -> Result<crate::types::RecycleIds, PlatformError> {
@@ -226,8 +219,7 @@ pub fn recycle_ids(
 
 /// Drags Recycle Bin items out to other programs as the shell's own items (File Explorer's way):
 /// the bin's data object for `ids` ([`recycle_ids`]), offering a move only, since the bin has no
-/// copy. A program that takes them restores them where they were let go. UI thread (see
-/// [`drag_out`]).
+/// copy. A program that takes them restores them where they were let go. UI thread (see [`drag_out`]).
 pub fn drag_out_recycled(
     ids: &crate::types::RecycleIds,
     image: Option<&crate::types::DragImage>,
@@ -249,17 +241,14 @@ pub fn drag_out_recycled(
         .collect();
     // SAFETY: a plain shell call with no arguments.
     let desktop = unsafe { SHGetDesktopFolder() }?;
-    // SAFETY: folder_id is a whole, zero-terminated ID list (ITEMIDLIST is byte-aligned) that
-    // outlives the call.
+    // SAFETY: folder_id is a whole, zero-terminated ID list (ITEMIDLIST is byte-aligned) that outlives the call.
     let folder: IShellFolder = unsafe { desktop.BindToObject(folder_id, None) }?;
-    // SAFETY: the children are whole, zero-terminated ID lists relative to the folder that outlive
-    // the call; the data object keeps its own copies.
+    // SAFETY: the children are whole, zero-terminated ID lists relative to the folder that outlive the call; the data object keeps its own copies.
     let data: IDataObject = unsafe { folder.GetUIObjectOf(HWND::default(), &children, None) }?;
     drag_object_out(&data, image, after_lost_press, DROPEFFECT_MOVE)
 }
 
-/// Runs Windows' drag loop for `data`, offering `effects` to the drop target (see
-/// [`drag_out`]). UI thread, with GPUI told the modal drag loop runs.
+/// Runs Windows' drag loop for `data`, offering `effects` to the drop target (see [`drag_out`]). UI thread, with GPUI told the modal drag loop runs.
 pub fn drag_object_out(
     data: &windows::Win32::System::Com::IDataObject,
     image: Option<&crate::types::DragImage>,
@@ -280,8 +269,7 @@ pub struct Over {
     pub takes: bool,
 }
 
-/// How long a program has to turn a drag down before it is taken at its word: browsers say no as
-/// the pointer enters, and yes once their page has answered.
+/// How long a program has to turn a drag down before it is taken at its word: browsers say no as the pointer enters, and yes once their page has answered.
 const REFUSED_FOR: std::time::Duration = std::time::Duration::from_millis(200);
 
 /// What the program under the pointer of a watched drag answered, window by window.
@@ -336,11 +324,9 @@ impl Answers {
 
 /// Follows a drag whose data may change on the way ([`drag_object_out_watched`]).
 pub struct DragWatch {
-    /// Set once the button was let go over a window: what its program asks for from then on is
-    /// for the drop, not to see what is being dragged.
+    /// Set once the button was let go over a window: what its program asks for from then on is for the drop, not to see what is being dragged.
     pub dropped: Rc<std::cell::Cell<bool>>,
-    /// Asked whenever the pointer is over another window, or its program answers differently.
-    /// `true` ends this drag as [`DragOutcome::Again`].
+    /// Asked whenever the pointer is over another window, or its program answers differently. `true` ends this drag as [`DragOutcome::Again`].
     pub change: Box<dyn Fn(Over) -> bool>,
     /// This drag goes on from one that ended so: the button is down and the pointer off Arke.
     pub goes_on: bool,
@@ -371,8 +357,7 @@ fn run_drag(
     if let Some(image) = image {
         crate::windows::dragimage::attach(data, image);
     }
-    // Custom drop source: cancel when the cursor returns to the Arke window so Arke's
-    // internal drag can take over.
+    // Custom drop source: cancel when the cursor returns to the Arke window so Arke's internal drag can take over.
     let home = drag_home();
     let source = drag_source::ReturnAware::new(home, after_lost_press, watch);
     let returned = Rc::clone(&source.returned);
@@ -399,8 +384,7 @@ fn run_drag(
         // goes on over another program's window on top of Arke (the one it was dragged to over
         // the taskbar) and hands the drag out again there, and sees the release. Without it,
         // the pointer over that window reached nobody, and the drop went nowhere (#1261).
-        // SAFETY: home is a window of this thread; a button is down, so the capture holds over
-        // other programs' windows too.
+        // SAFETY: home is a window of this thread; a button is down, so the capture holds over other programs' windows too.
         unsafe {
             windows::Win32::UI::Input::KeyboardAndMouse::SetCapture(home);
         }
@@ -418,8 +402,7 @@ fn run_drag(
 /// How a drag out ended, as far as the drop source could tell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum End {
-    /// Windows ended it without asking the source to: the drag lost capture, or another program
-    /// took the mouse.
+    /// Windows ended it without asking the source to: the drag lost capture, or another program took the mouse.
     Open,
     /// Esc.
     Escape,
@@ -458,8 +441,7 @@ fn end_line(end: End, target: Option<&str>, effect: u32) -> String {
     }
 }
 
-/// The file name of the program that owns the window `hwnd` ("notepad.exe"), `None` when it can't
-/// be told (a protected process).
+/// The file name of the program that owns the window `hwnd` ("notepad.exe"), `None` when it can't be told (a protected process).
 fn exe_of_window(hwnd: HWND) -> Option<String> {
     use windows::Win32::System::Threading::{
         OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -560,8 +542,7 @@ fn add_hdrop(
         },
         pUnkForRelease: ManuallyDrop::new(None),
     };
-    // SAFETY: the data object takes ownership of the HGLOBAL once SetData succeeds
-    // (fRelease = true); format and medium are valid for the call.
+    // SAFETY: the data object takes ownership of the HGLOBAL once SetData succeeds (fRelease = true); format and medium are valid for the call.
     unsafe {
         data.SetData(
             std::ptr::from_ref(&format),
@@ -596,8 +577,7 @@ fn drag_data_object(
     impl Drop for Pidls {
         fn drop(&mut self) {
             for pidl in &self.0 {
-                // SAFETY: allocated with CoTaskMemAlloc (SHParseDisplayName, GetCurFolder);
-                // freed once each.
+                // SAFETY: allocated with CoTaskMemAlloc (SHParseDisplayName, GetCurFolder); freed once each.
                 unsafe { CoTaskMemFree(Some(pidl.cast_const().cast())) };
             }
         }
@@ -625,22 +605,19 @@ fn drag_data_object(
         };
         pidls.0.push(pidl);
     }
-    // The folder's ID as the folder itself gives it (what Explorer's drags carry), which can be
-    // shorter than the parsed path's.
+    // The folder's ID as the folder itself gives it (what Explorer's drags carry), which can be shorter than the parsed path's.
     let folder = common_parent(paths).and_then(|_| {
         // SAFETY: the first item's PIDL is valid (Pidls owns it).
         let parent = unsafe { SHBindToParent::<IPersistFolder2>(pidls.0[0].cast_const(), None) };
         let pidl = parent
-            // SAFETY: plain call on a valid folder; the folder's copy of its own ID is
-            // CoTaskMemAlloc'ed and freed with the others (Pidls).
+            // SAFETY: plain call on a valid folder; the folder's copy of its own ID is CoTaskMemAlloc'ed and freed with the others (Pidls).
             .and_then(|folder| unsafe { folder.GetCurFolder() })
             .ok()?;
         pidls.0.push(pidl);
         Some(pidl)
     });
     let last_id = |pidl: &*mut ITEMIDLIST| {
-        // SAFETY: pidl is a valid, zero-terminated list from SHParseDisplayName; its last ID
-        // points into it and stays valid while Pidls is alive.
+        // SAFETY: pidl is a valid, zero-terminated list from SHParseDisplayName; its last ID points into it and stays valid while Pidls is alive.
         unsafe { ILFindLastID(pidl.cast_const()) }.cast_const()
     };
     let (folder, list): (*const ITEMIDLIST, Vec<*const ITEMIDLIST>) = match folder {
@@ -648,15 +625,13 @@ fn drag_data_object(
             folder.cast_const(),
             pidls.0[..paths.len()].iter().map(last_id).collect(),
         ),
-        // The desktop (an empty PIDL) as the folder, so full PIDLs are its children and items
-        // from different folders go in one object.
+        // The desktop (an empty PIDL) as the folder, so full PIDLs are its children and items from different folders go in one object.
         None => (
             DESKTOP_PIDL.as_ptr().cast::<ITEMIDLIST>(),
             pidls.0.iter().map(|p| p.cast_const()).collect(),
         ),
     };
-    // SAFETY: the folder and item IDs stay alive (Pidls, or the static empty list) for the call,
-    // and the data object keeps its own copy.
+    // SAFETY: the folder and item IDs stay alive (Pidls, or the static empty list) for the call, and the data object keeps its own copy.
     unsafe { SHCreateDataObject::<_, IDataObject>(Some(folder), Some(&list), None::<&IDataObject>) }
         .or_else(|_| plain())
 }
@@ -776,8 +751,7 @@ pub enum DragOutcome {
 /// Drop source for dragging out. Behaves like the system default (Esc cancels, releasing
 /// the button drops, default cursors), but also cancels once the cursor is back inside the
 /// Arke client area so Arke's own drag takes over. Otherwise GPUI reports every drop as a
-/// copy and drop targets don't highlight. `#[implement]` output trips two pedantic lints,
-/// allowed for this module.
+/// copy and drop targets don't highlight. `#[implement]` output trips two pedantic lints, allowed for this module.
 #[expect(
     clippy::ref_as_ptr,
     clippy::inline_always,
@@ -797,8 +771,7 @@ mod drag_source {
     use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetCursorPos, SetCursorPos};
     use windows::core::{BOOL, HRESULT};
 
-    /// Distance inside the client edge that counts as "back", so a drag just leaving the
-    /// window isn't caught again immediately.
+    /// Distance inside the client edge that counts as "back", so a drag just leaving the window isn't caught again immediately.
     const INSET: i32 = 8;
 
     /// [`ReturnAware::answer`].
@@ -815,8 +788,7 @@ mod drag_source {
     pub(super) struct ReturnAware {
         home: HWND,
         pub(super) returned: Rc<Cell<bool>>,
-        /// Handed over after another program took the mouse (Alt+Tab, #326): see
-        /// the app's `Shell::drag_out`.
+        /// Handed over after another program took the mouse (Alt+Tab, #326): see the app's `Shell::drag_out`.
         after_lost_press: bool,
         /// Windows has reported the button down in this drag.
         seen_down: Cell<bool>,
@@ -879,8 +851,7 @@ mod drag_source {
             if !news.is_some_and(|over| self.changes(over)) {
                 return;
             }
-            // The drag loop only looks again at the next mouse message, and the pointer may rest
-            // from here on.
+            // The drag loop only looks again at the next mouse message, and the pointer may rest from here on.
             let mut cursor = POINT::default();
             // SAFETY: a valid out pointer.
             if unsafe { GetCursorPos(&raw mut cursor) }.is_ok() {
@@ -904,8 +875,7 @@ mod drag_source {
         /// Held over Arke again after being off it: hand back to Arke's own drag (not after a
         /// lost press, which has ended it). Arke hands the drag over as the pointer leaves, and
         /// Windows may ask before the pointer is off the window (on its edge, a maximized window
-        /// above the taskbar): handing it back then would end the drag where Arke no longer sees
-        /// the pointer, and the drop would go nowhere (#1261).
+        /// above the taskbar): handing it back then would end the drag where Arke no longer sees the pointer, and the drop would go nowhere (#1261).
         pub(super) fn answer(&self, button_down: bool, over_home: impl FnOnce() -> bool) -> Answer {
             if !button_down {
                 return if self.after_lost_press && !self.seen_down.get() {
@@ -928,14 +898,12 @@ mod drag_source {
             Answer::Go
         }
 
-        /// Whether the cursor is inside the Arke client area, on Arke itself rather than on
-        /// another program's window on top of it (#128).
+        /// Whether the cursor is inside the Arke client area, on Arke itself rather than on another program's window on top of it (#128).
         fn cursor_home(&self) -> bool {
             if self.home.is_invalid() || super::other_window_at_cursor(self.home) {
                 return false;
             }
-            // Pointers are valid; home is this thread's window and can't close during the drag
-            // loop.
+            // Pointers are valid; home is this thread's window and can't close during the drag loop.
             let mut cursor = POINT::default();
             let mut rect = RECT::default();
             // SAFETY: a valid out pointer.
@@ -969,8 +937,7 @@ mod drag_source {
                     self.changes(over);
                 }
             }
-            // Also when the button was let go: the next drag starts by entering the window here,
-            // and drops on it.
+            // Also when the button was let go: the next drag starts by entering the window here, and drops on it.
             if self.again.get() {
                 self.end.set(super::End::Again);
                 return DRAGDROP_S_CANCEL;
@@ -1068,8 +1035,7 @@ mod drag_tests {
         }
     }
 
-    /// Drops `data` on `target` through the shell's own drop target for it, the way a launcher
-    /// toolbar or Explorer does when files land on a shortcut.
+    /// Drops `data` on `target` through the shell's own drop target for it, the way a launcher toolbar or Explorer does when files land on a shortcut.
     fn drop_on(target: &Path, data: &windows::Win32::System::Com::IDataObject) {
         use windows::Win32::Foundation::{HWND, POINTL};
         use windows::Win32::System::Ole::{DROPEFFECT, IDropTarget};
@@ -1148,8 +1114,7 @@ mod drag_tests {
         assert!(got.contains("dropped.txt"), "{got:?}");
     }
 
-    /// Items in the object's Shell IDList Array (a CIDA: item count, then offsets); `None` when
-    /// it can't be read.
+    /// Items in the object's Shell IDList Array (a CIDA: item count, then offsets); `None` when it can't be read.
     fn id_count(object: &windows::Win32::System::Com::IDataObject, ids: u16) -> Option<u32> {
         // SAFETY: format is valid for the call; the medium is released below.
         let mut medium = unsafe { object.GetData(&format(ids)) }.ok()?;
@@ -1159,8 +1124,7 @@ mod drag_tests {
         let ptr = unsafe { GlobalLock(global) }.cast::<u32>();
         // SAFETY: the block is locked and starts with the item count; read unaligned.
         let count = unsafe { ptr.read_unaligned() };
-        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-        // SAFETY: pairs with the GlobalLock above.
+        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
         let _ = unsafe { GlobalUnlock(global) };
         // SAFETY: releases the medium GetData returned, once.
         unsafe { windows::Win32::System::Ole::ReleaseStgMedium(&raw mut medium) };
@@ -1169,8 +1133,7 @@ mod drag_tests {
 
     /// #109: dragged local files carry their Shell IDList Array, like Explorer's drags. The empty
     /// shell object used before offered that format too, with no items in it, so targets that
-    /// take only it (launcher toolbar shortcuts) got nothing. Network paths aren't parsed (it
-    /// could wait on the network) and keep the plain object.
+    /// take only it (launcher toolbar shortcuts) got nothing. Network paths aren't parsed (it could wait on the network) and keep the plain object.
     #[test]
     fn drags_of_local_files_carry_shell_ids() {
         let tmp_dir = crate::windows::long_tempdir("arke-drag-");
@@ -1185,8 +1148,7 @@ mod drag_tests {
         assert_eq!(id_count(&drag_data_object(&[a, b]).unwrap(), ids), Some(2));
         let network = drag_data_object(&[PathBuf::from(r"\\no-such-server\share\a.txt")]);
         let network = network.unwrap();
-        // Offered, but there is nothing in it: what every drag used to give.
-        // SAFETY: format is valid for the call.
+        // Offered, but there is nothing in it: what every drag used to give. SAFETY: format is valid for the call.
         assert!(unsafe { network.QueryGetData(&format(ids)) }.is_ok());
         assert_eq!(
             id_count(&network, ids).unwrap_or(0),
@@ -1247,24 +1209,21 @@ mod drag_tests {
             // SAFETY: the block is locked and `size` bytes long.
             unsafe { std::slice::from_raw_parts(ptr, size) }.to_vec()
         });
-        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-        // SAFETY: pairs with the GlobalLock above.
+        // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
         let _ = unsafe { GlobalUnlock(global) };
         // SAFETY: releases the medium GetData returned, once.
         unsafe { windows::Win32::System::Ole::ReleaseStgMedium(&raw mut medium) };
         read
     }
 
-    /// The data object Explorer drags for `paths` (all in one folder): the folder's own, from
-    /// `IShellFolder::GetUIObjectOf`.
+    /// The data object Explorer drags for `paths` (all in one folder): the folder's own, from `IShellFolder::GetUIObjectOf`.
     fn explorer_object(paths: &[PathBuf]) -> windows::Win32::System::Com::IDataObject {
         use windows::Win32::UI::Shell::Common::ITEMIDLIST;
         use windows::Win32::UI::Shell::{
             ILFindLastID, IShellFolder, SHBindToParent, SHParseDisplayName,
         };
         let mut pidls: Vec<*mut ITEMIDLIST> = Vec::new();
-        // The PIDLs are freed at the end, after the call that reads the children pointing into
-        // them.
+        // The PIDLs are freed at the end, after the call that reads the children pointing into them.
         for path in paths {
             let name = wide(path.as_os_str());
             let mut pidl = std::ptr::null_mut();
@@ -1289,8 +1248,7 @@ mod drag_tests {
         object
     }
 
-    /// A Shell IDList Array (CIDA) taken apart: the folder's ID list and each item's, as bytes
-    /// with their terminators.
+    /// A Shell IDList Array (CIDA) taken apart: the folder's ID list and each item's, as bytes with their terminators.
     fn cida(bytes: &[u8]) -> (Vec<u8>, Vec<Vec<u8>>) {
         let word = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
         let list = |mut at: usize| {
@@ -1329,8 +1287,7 @@ mod drag_tests {
     /// bytes for the file list and the first file's name, and shell IDs given as the folder plus
     /// one-level items, the items byte for byte. Before, they were full IDs under the desktop, a
     /// shape Explorer never drags. The folder's own ID differs between any two binds (a field
-    /// changes each time, even between two Explorer objects), so it is compared by its path and
-    /// its length.
+    /// changes each time, even between two Explorer objects), so it is compared by its path and its length.
     #[test]
     fn drags_from_one_folder_match_explorers() {
         let tmp_dir = crate::windows::long_tempdir("arke-drag-ex-");

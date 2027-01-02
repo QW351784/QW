@@ -11,8 +11,7 @@
 //! the UAC prompt): the shell would start it as the account signed in (#1036).
 //!
 //! When the shell itself runs as administrator (UAC off, the built-in Administrator account), the
-//! whole session is elevated: that is the normal environment there, and Arke starts as usual,
-//! resident included.
+//! whole session is elevated: that is the normal environment there, and Arke starts as usual, resident included.
 
 use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, HANDLE};
 use windows::Win32::Security::{
@@ -29,8 +28,7 @@ use windows::core::Owned;
 pub(crate) enum Shell {
     /// No desktop shell window (Explorer isn't running, or another shell replaces it).
     Missing,
-    /// The shell runs as administrator too (UAC off, the built-in Administrator account): what it
-    /// starts is elevated as well.
+    /// The shell runs as administrator too (UAC off, the built-in Administrator account): what it starts is elevated as well.
     Elevated,
     /// The shell runs as the user: what it starts isn't elevated.
     Standard,
@@ -43,11 +41,9 @@ pub(crate) enum Shell {
 pub enum Plan {
     /// Not elevated, or the whole session is (the shell too): start as usual, resident included.
     Normal,
-    /// Elevated alone: never become resident; with no resident Arke to hand over to, start again
-    /// through the desktop shell and exit.
+    /// Elevated alone: never become resident; with no resident Arke to hand over to, start again through the desktop shell and exit.
     Relaunch,
-    /// Elevated alone, and a standard copy can't be had: never become resident; open the window
-    /// here.
+    /// Elevated alone, and a standard copy can't be had: never become resident; open the window here.
     Standalone(Why),
 }
 
@@ -117,8 +113,7 @@ pub fn start_unelevated(plan: Plan) -> bool {
 
 /// The desktop shell's state: its window, and whether the process behind it is elevated or runs as
 /// another account. A process lets only its own account (and the system) open it, so one that
-/// refuses this elevated Arke is another account's. A shell whose token can't be read otherwise
-/// counts as standard: the relaunched copy checks again.
+/// refuses this elevated Arke is another account's. A shell whose token can't be read otherwise counts as standard: the relaunched copy checks again.
 fn shell() -> Shell {
     use windows::Win32::UI::WindowsAndMessaging::{GetShellWindow, GetWindowThreadProcessId};
     // SAFETY: no arguments; it only returns a window handle, or null.
@@ -247,8 +242,7 @@ pub(crate) fn sid_text(sid: windows::Win32::Security::PSID) -> Option<String> {
 }
 
 /// The SID (string form) of the account signed in to this session's desktop, when it isn't the
-/// one this process runs as (an administrator's typed into the UAC prompt, #1036); `None`
-/// otherwise or when it can't be told. Read once.
+/// one this process runs as (an administrator's typed into the UAC prompt, #1036); `None` otherwise or when it can't be told. Read once.
 fn other_desktop_user() -> Option<&'static str> {
     use windows::Win32::Security::{LookupAccountNameW, PSID, SID_NAME_USE};
     use windows::Win32::System::RemoteDesktop::{
@@ -393,8 +387,7 @@ mod tests {
         );
     }
 
-    /// UAC off or the built-in Administrator: the shell is elevated too, and that is the normal
-    /// environment there.
+    /// UAC off or the built-in Administrator: the shell is elevated too, and that is the normal environment there.
     #[test]
     fn a_session_elevated_as_a_whole_starts_as_usual() {
         assert_eq!(decide(true, false, Shell::Elevated), Plan::Normal);

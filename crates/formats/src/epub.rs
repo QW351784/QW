@@ -1,11 +1,9 @@
 //! The cover picture an EPUB book carries, for thumbnails (#748). An EPUB is a zip: its
 //! `META-INF/container.xml` names the package (OPF) file, and the package names the cover image,
-//! either by a manifest item with `properties="cover-image"` (EPUB 3) or by
-//! `<meta name="cover" content="id">` (EPUB 2).
+//! either by a manifest item with `properties="cover-image"` (EPUB 3) or by `<meta name="cover" content="id">` (EPUB 2).
 //!
 //! Only the entries needed are read (the zip's directory, two small XML files and the cover), each
-//! against a size cap before anything is allocated, so a damaged or hostile book can't make this
-//! read far or use much memory.
+//! against a size cap before anything is allocated, so a damaged or hostile book can't make this read far or use much memory.
 
 use std::io::{Read, Seek};
 
@@ -15,15 +13,13 @@ use quick_xml::events::Event;
 use crate::design::Embedded;
 use crate::office::{attr, resolve};
 
-/// Largest `container.xml` or package file read. Real ones are a few kilobytes to a few hundred
-/// (a package lists every chapter and picture of the book).
+/// Largest `container.xml` or package file read. Real ones are a few kilobytes to a few hundred (a package lists every chapter and picture of the book).
 const MAX_XML: u64 = 4 * 1024 * 1024;
 /// Largest cover image read.
 pub const MAX_COVER: u64 = 20 * 1024 * 1024;
 
 /// The cover of the EPUB in `r`; `None` when it isn't one, names no cover, or the cover is
-/// missing, over [`MAX_COVER`], or not a picture. The bytes are the image file as it is in the
-/// book (JPEG, PNG, GIF or WebP), for the thumbnail decoder.
+/// missing, over [`MAX_COVER`], or not a picture. The bytes are the image file as it is in the book (JPEG, PNG, GIF or WebP), for the thumbnail decoder.
 pub fn epub_cover(r: impl Read + Seek) -> Option<Embedded> {
     let mut zip = zip::ZipArchive::new(r).ok()?;
     let container = read_entry(&mut zip, "META-INF/container.xml", MAX_XML)?;

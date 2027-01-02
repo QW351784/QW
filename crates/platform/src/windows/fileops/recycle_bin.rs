@@ -1,5 +1,4 @@
-//! Recycle Bin items: telling them apart, deleting them for good, and removing what is left of
-//! them in the bin once they are put back.
+//! Recycle Bin items: telling them apart, deleting them for good, and removing what is left of them in the bin once they are put back.
 
 use std::path::{Path, PathBuf};
 
@@ -72,8 +71,7 @@ pub(super) fn forget_recycled<'a>(places: impl Iterator<Item = &'a str>) {
         if !in_recycle_bin(now) {
             continue;
         }
-        // `\\?\`: a name with a trailing period or space only exists that way, and must not
-        // look gone when it is still there.
+        // `\\?\`: a name with a trailing period or space only exists that way, and must not look gone when it is still there.
         let now = arke_core::path::verbatim(now);
         // Keep the metadata for items still in the bin (move or delete failed).
         if std::fs::symlink_metadata(&now).is_ok() {

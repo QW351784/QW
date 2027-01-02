@@ -23,8 +23,7 @@ pub enum Answer {
     Undone,
 }
 
-/// The countdown, pure: the dialog's buttons and its timer only ask it what to do, so an undo
-/// runs once whoever asks first.
+/// The countdown, pure: the dialog's buttons and its timer only ask it what to do, so an undo runs once whoever asks first.
 #[derive(Debug, Clone, Copy)]
 pub struct Countdown {
     answer: Answer,
@@ -71,8 +70,7 @@ impl Countdown {
         rem.as_secs() + u64::from(rem.subsec_nanos() > 0)
     }
 
-    /// At a tick of the timer: whether the time ran out with no answer, so the change is undone
-    /// now (once).
+    /// At a tick of the timer: whether the time ran out with no answer, so the change is undone now (once).
     pub fn tick(&mut self, now: Instant) -> bool {
         self.answer == Answer::Waiting && self.left(now) == 0 && self.undo()
     }

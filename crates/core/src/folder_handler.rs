@@ -1,5 +1,4 @@
-//! "Open folders in Arke" at the shell level: registers Arke as the folder handler for the current
-//! Windows account, and undoes it exactly.
+//! "Open folders in Arke" at the shell level: registers Arke as the folder handler for the current Windows account, and undoes it exactly.
 //!
 //! The per-user way the Files app uses (`HKCU` only, nothing outside `Software\Classes`):
 //! - `Folder\shell\open\command` and `Folder\shell\explore\command` run `"<arke.exe>" "%1"`, with
@@ -27,8 +26,7 @@
 //! Everything goes through the [`Registry`] trait (the app implements it with the Win32 registry
 //! API; tests use [`MemoryRegistry`]) and the [`BackupStore`] trait (the previous values are saved
 //! to `%APPDATA%\Arke\folder-handler-backup.json` before the first write). Turning it off puts
-//! every value back exactly as it was and deletes only the keys Arke created. All operations are
-//! idempotent and safe to repeat after a partial run.
+//! every value back exactly as it was and deletes only the keys Arke created. All operations are idempotent and safe to repeat after a partial run.
 
 pub mod machine;
 
@@ -51,11 +49,9 @@ const REG_DWORD: u32 = 4;
 const WIN_E_CLSID: &str = "{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
 /// Arke's own folder-open COM class: the folder verbs' `DelegateExecute` when it works (#340).
 /// The shell then calls the running Arke over COM, or COM starts `arke.exe -Embedding`, instead of
-/// the caller starting `arke.exe "%1"` itself, which some programs can't (they block every
-/// program they would start).
+/// the caller starting `arke.exe "%1"` itself, which some programs can't (they block every program they would start).
 pub const ARKE_CLSID: &str = "{8F3B6C21-4E7A-4D2B-9C5E-A1D04F7E3340}";
-/// The verb of File Explorer's "Open in new window" (#1528). The shell tells Arke's COM class
-/// which verb it was made for by this name.
+/// The verb of File Explorer's "Open in new window" (#1528). The shell tells Arke's COM class which verb it was made for by this name.
 pub const NEW_WINDOW_VERB: &str = "opennewwindow";
 /// What follows the exe in the command of a verb that opens a folder.
 const OPEN_ARGS: &str = r#" "%1""#;
@@ -89,8 +85,7 @@ fn home_key(clsid: &str) -> String {
 /// How the folder verbs reach Arke: what their `DelegateExecute` says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VerbMode {
-    /// Arke's class id ([`ARKE_CLSID`]): the shell calls Arke over COM. Only once it was checked
-    /// to work.
+    /// Arke's class id ([`ARKE_CLSID`]): the shell calls Arke over COM. Only once it was checked to work.
     Com,
     /// Empty: the shell runs the command line instead of its stock handler.
     Command,
@@ -175,8 +170,7 @@ mod hex {
     }
 }
 
-/// The per-user registry, keys relative to `HKEY_CURRENT_USER`. The value name `""` is a key's
-/// default value.
+/// The per-user registry, keys relative to `HKEY_CURRENT_USER`. The value name `""` is a key's default value.
 pub trait Registry: Send + Sync {
     /// The value, or `None` when the key or the value does not exist.
     ///
@@ -198,8 +192,7 @@ pub trait Registry: Send + Sync {
     /// # Errors
     /// The registry call failed.
     fn delete_value(&self, key: &str, value: &str) -> Result<(), Error>;
-    /// Deletes the key when it has no values and no subkeys. `Ok(true)` when it is gone
-    /// afterwards, `Ok(false)` when something is still in it.
+    /// Deletes the key when it has no values and no subkeys. `Ok(true)` when it is gone afterwards, `Ok(false)` when something is still in it.
     ///
     /// # Errors
     /// The registry call failed.
@@ -234,8 +227,7 @@ pub enum Pattern {
     /// `"<some arke.exe>"` followed by this suffix.
     Command(String),
     /// A folder verb's `DelegateExecute` as Arke writes it: empty (the shell runs the command) or
-    /// Arke's class id (the shell calls Arke over COM). Both are Arke's, so switching between them
-    /// never takes the other for the value that was there before.
+    /// Arke's class id (the shell calls Arke over COM). Both are Arke's, so switching between them never takes the other for the value that was there before.
     Delegate,
 }
 
@@ -392,8 +384,7 @@ fn com_class_key() -> String {
 /// Sorts backup entries into the order they are put back in, whatever order the backup lists
 /// them in (each build writes it in its own order): every verb's command before its
 /// `DelegateExecute`, so no moment has Arke's command without the `DelegateExecute` that goes
-/// with it, and the COM class last, after every verb that may name it (#540). The sort is stable,
-/// so entries of the same kind keep their order.
+/// with it, and the COM class last, after every verb that may name it (#540). The sort is stable, so entries of the same kind keep their order.
 fn in_put_back_order(entries: &mut [BackupEntry]) {
     let class = com_class_key();
     entries.sort_by_key(|entry| {
@@ -501,12 +492,10 @@ pub struct Restored {
     pub had_backup: bool,
 }
 
-/// Registers Arke (at `exe`) as the folder handler. Safe to call again: only what differs is
-/// written, which also repairs a moved exe.
+/// Registers Arke (at `exe`) as the folder handler. Safe to call again: only what differs is written, which also repairs a moved exe.
 ///
 /// # Errors
-/// A registry or backup call failed. The backup is saved before the first write, so [`restore`]
-/// can always undo a partial run.
+/// A registry or backup call failed. The backup is saved before the first write, so [`restore`] can always undo a partial run.
 pub fn apply(reg: &dyn Registry, store: &dyn BackupStore, exe: &Path) -> Result<Applied, Error> {
     apply_scoped(reg, store, exe, true)
 }
@@ -548,8 +537,7 @@ pub fn apply_mode(
 }
 
 /// Registers only Arke's COM class (for the exe at `exe`), with its backup entry, and leaves the
-/// folder verbs alone: what has to be in place before checking whether COM reaches Arke. Turning
-/// the setting off removes it with the rest.
+/// folder verbs alone: what has to be in place before checking whether COM reaches Arke. Turning the setting off removes it with the rest.
 ///
 /// # Errors
 /// As [`apply`].
@@ -606,8 +594,7 @@ pub fn com_server(
 /// its backup entry. Deleting the key, not only writing the value, is what makes COM read it
 /// again: once COM failed to start an exe that was gone, it keeps answering "Class not
 /// registered" for the class, even after the value names an exe that is there, until the key
-/// is created anew (ARM 12-04, #750, #793). Deleting first also drops a value of another type;
-/// the backup never takes the old value for one to put back.
+/// is created anew (ARM 12-04, #750, #793). Deleting first also drops a value of another type; the backup never takes the old value for one to put back.
 ///
 /// # Errors
 /// As [`apply`].
@@ -623,8 +610,7 @@ pub fn repair_com_class(
     register_com_class(reg, store, exe)
 }
 
-/// Saves what is there before each of `specs` to the backup (before the first write), then writes
-/// whatever differs.
+/// Saves what is there before each of `specs` to the backup (before the first write), then writes whatever differs.
 fn apply_specs(
     reg: &dyn Registry,
     store: &dyn BackupStore,
@@ -755,8 +741,7 @@ fn put_back(reg: &dyn Registry, entry: &BackupEntry) -> Result<PutBack, Error> {
     if !current.as_ref().is_none_or(|v| entry.ours.matches(v)) {
         return Ok(PutBack::LeftAlone);
     }
-    // A backup from an older build may hold another Arke's command as the value before Arke:
-    // that is Arke's too, so it goes away instead of coming back.
+    // A backup from an older build may hold another Arke's command as the value before Arke: that is Arke's too, so it goes away instead of coming back.
     let prior = entry.prior.as_ref().filter(|p| !entry.ours.matches(p));
     match (prior, current) {
         (Some(prior), current) if current.as_ref() != Some(prior) => {
@@ -861,8 +846,7 @@ pub fn uses_com(reg: &dyn Registry) -> bool {
 
 /// The same exe: the same path without case, or the same file through a link. Scoop registers
 /// `apps\arke\current\arke.exe` (a junction) but runs a manifest's uninstall script from the
-/// version folder (`apps\arke\0.8.0\arke.exe`), so "Remove Arke" didn't see the registration as
-/// its own and left folders pointing at the deleted exe.
+/// version folder (`apps\arke\0.8.0\arke.exe`), so "Remove Arke" didn't see the registration as its own and left folders pointing at the deleted exe.
 fn same_exe(a: &Path, b: &Path) -> bool {
     let text = |p: &Path| p.as_os_str().to_string_lossy().to_lowercase();
     text(a) == text(b)
@@ -874,8 +858,7 @@ fn same_exe(a: &Path, b: &Path) -> bool {
 
 /// Who handles each command Arke can register, one line each, for problem reports: Win+E and the
 /// folder verbs, whether the command is this exe's, another Arke's or another program's, and whether
-/// `DelegateExecute` is empty (otherwise the shell's own handler wins over the command). Only reads.
-/// Gives exe file names, never paths.
+/// `DelegateExecute` is empty (otherwise the shell's own handler wins over the command). Only reads. Gives exe file names, never paths.
 pub fn describe(reg: &dyn Registry, exe: &Path) -> Vec<String> {
     let read = |key: &str, value: &str| reg.read(key, value).ok().flatten().and_then(|v| v.as_sz());
     let mut keys: Vec<(String, String)> = FOLDER_VERBS
@@ -964,8 +947,7 @@ fn command_path(text: &str) -> Option<&str> {
 /// them before `Folder`'s, so a program that left one pointing at an exe that is gone makes
 /// "Open" on a folder fail with "application not found" (0x800401F5) whatever `Folder` says (#1646).
 /// One line each: whether it is set, the exe's file name (never the path), whether that file
-/// exists (`exists` gets the path as stored, with `%VARIABLES%`), and `DelegateExecute`; then one
-/// line telling whether that is what makes it fail. Only reads.
+/// exists (`exists` gets the path as stored, with `%VARIABLES%`), and `DelegateExecute`; then one line telling whether that is what makes it fail. Only reads.
 pub fn describe_open_commands(
     user: &dyn Registry,
     machine: &dyn Registry,
@@ -1063,8 +1045,7 @@ impl MemoryRegistry {
         self.read(key, value).ok().flatten().and_then(|v| v.as_sz())
     }
 
-    /// Every key and value as `(key, name, text)`, sorted, for comparing whole states. A key shows
-    /// up as `(key, "<key>", "")`.
+    /// Every key and value as `(key, name, text)`, sorted, for comparing whole states. A key shows up as `(key, "<key>", "")`.
     #[must_use]
     pub fn snapshot(&self) -> Vec<(String, String, String)> {
         let state = self.state.lock();
@@ -1292,8 +1273,7 @@ mod tests {
     }
 
     /// What the COM class starts is told with one read (for the startup log): this exe, another
-    /// copy that is still there, nothing, an exe that is gone, or a value Arke doesn't write
-    /// (#750, #793). Whether a file exists is only asked about another exe.
+    /// copy that is still there, nothing, an exe that is gone, or a value Arke doesn't write (#750, #793). Whether a file exists is only asked about another exe.
     #[test]
     fn tells_what_the_com_registration_starts() {
         let reg = MemoryRegistry::default();
@@ -1428,8 +1408,7 @@ mod tests {
             assert_eq!(reg.text(key, "").unwrap(), cmd(EXE));
             assert_eq!(reg.text(key, "DelegateExecute").as_deref(), Some(""));
         }
-        // "Open in new window" asks for a window of its own (#1528); the places Win+E opens keep
-        // Windows' own, flag and all.
+        // "Open in new window" asks for a window of its own (#1528); the places Win+E opens keep Windows' own, flag and all.
         assert_eq!(
             reg.text(NEW_WINDOW_CMD, "").as_deref(),
             Some(r#""C:\Apps\Arke\arke.exe" --new-window "%1""#)
@@ -1686,8 +1665,7 @@ mod tests {
     }
 
     /// With the setting on since before Arke took "Open in new window" (#1528), it is added at the
-    /// next start, backed up like the rest: another program's values come back when it goes off,
-    /// one that says the same as Arke's included.
+    /// next start, backed up like the rest: another program's values come back when it goes off, one that says the same as Arke's included.
     #[test]
     fn open_in_new_window_joins_a_registration_that_lacks_it() {
         const OTHER: &str = r#""D:\Other\fm.exe" "%1""#;
@@ -1760,8 +1738,7 @@ mod tests {
     }
 
     /// COM mode points the folder verbs at Arke's class; switching modes either way never takes
-    /// Arke's own empty value or class id for what was there before, and turning off removes the
-    /// class with the rest (#340).
+    /// Arke's own empty value or class id for what was there before, and turning off removes the class with the rest (#340).
     #[test]
     fn com_mode_delegates_to_arkes_class_and_restores_cleanly() {
         let reg = MemoryRegistry::default();
@@ -1847,8 +1824,7 @@ mod tests {
         assert!(reg.snapshot().is_empty(), "{:?}", reg.snapshot());
     }
 
-    /// Restore puts the commands back first and the class last, whatever the backup's order
-    /// (#540).
+    /// Restore puts the commands back first and the class last, whatever the backup's order (#540).
     #[test]
     fn values_are_put_back_commands_first_and_the_class_last() {
         let entry = |key: &str, value: &str| BackupEntry {

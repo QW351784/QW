@@ -189,8 +189,7 @@ impl Choices {
 
 /// What Windows said, changed by the app's choices. The organisation's policy is kept as it is, so a `NoDesktop` policy still wins
 /// ([`VirtualSettings::desktop_disabled`] stays true whatever the choice for "show desktop icons" is). With every choice on "follow"
-/// the result is exactly `windows`.
-/// Applies the app's choices on top of what Windows says; the policy stays as it is.
+/// the result is exactly `windows`. Applies the app's choices on top of what Windows says; the policy stays as it is.
 pub fn apply(windows: VirtualSettings, choices: &Choices) -> VirtualSettings {
     let kinds = windows
         .kinds

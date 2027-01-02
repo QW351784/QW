@@ -10,12 +10,10 @@
 //!   (`thumbnail.rs`).
 //!
 //! It links GStreamer and Arke doesn't, so Arke starts on systems without GStreamer: there this
-//! program doesn't (the loader can't find GStreamer's libraries), and Arke goes without.
-//! Elsewhere it is a stub that does nothing.
+//! program doesn't (the loader can't find GStreamer's libraries), and Arke goes without. Elsewhere it is a stub that does nothing.
 //!
 //! It logs on its standard error output: warnings, and with `ARKE_VIDEO_HOST_LOG=debug` (which
-//! Arke sets when its own log takes debug lines, and then logs what the host says) what it
-//! plays with, such as the video decoder.
+//! Arke sets when its own log takes debug lines, and then logs what the host says) what it plays with, such as the video decoder.
 
 #![cfg_attr(
     all(test, target_os = "linux"),

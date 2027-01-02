@@ -1,5 +1,4 @@
-//! Rebuilds: when the index is stale, scheduling and running walks, incremental refreshes, and
-//! folding the overlay in instead of walking.
+//! Rebuilds: when the index is stale, scheduling and running walks, incremental refreshes, and folding the overlay in instead of walking.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -37,8 +36,7 @@ impl Shared {
         }
     }
 
-    /// Starts `reason` at `at` at the earliest (from the periodic check). Of two scheduled
-    /// rebuilds the earlier one stays: one rebuild covers both.
+    /// Starts `reason` at `at` at the earliest (from the periodic check). Of two scheduled rebuilds the earlier one stays: one rebuild covers both.
     pub(super) fn schedule(&self, reason: Rebuild, at: Instant) {
         let mut scheduled = self.scheduled.lock();
         if scheduled.is_none_or(|(_, when)| at < when) {
@@ -97,8 +95,7 @@ impl Shared {
     }
 
     /// Walks all roots, swaps in and saves the result; a root that can't be listed is left out, or
-    /// keeps what the current index has of it ([`RootFailure`]). Deferred while resources are tight
-    /// (the current index keeps serving).
+    /// keeps what the current index has of it ([`RootFailure`]). Deferred while resources are tight (the current index keeps serving).
     ///
     /// [`RootFailure`]: crate::index::RootFailure
     #[expect(clippy::too_many_lines, reason = "the build's steps, in order")]
@@ -158,8 +155,7 @@ impl Shared {
             .expected
             .1
             .store(expected.1, Ordering::Relaxed);
-        // What it may hold at most, from free memory now and the size of the index it replaces
-        // (#1242).
+        // What it may hold at most, from free memory now and the size of the index it replaces (#1242).
         let replaced = self.index.read().as_ref().map_or(0, |old| old.size_bytes());
         self.progress
             .memory_budget
@@ -185,8 +181,7 @@ impl Shared {
         let started = Instant::now();
         let seq = self.overlay.lock().seq();
         let skipped_since = self.skipped.lock().seq;
-        // Record journal positions before walking: changes during the walk are replayed from here
-        // (duplicates are harmless).
+        // Record journal positions before walking: changes during the walk are replayed from here (duplicates are harmless).
         let cursors: Vec<Option<Cursor>> = {
             let journaled = self.journaled.lock().clone();
             self.opts
@@ -202,8 +197,7 @@ impl Shared {
                 .collect()
         };
         let init = Arc::clone(&self.opts.thread_init);
-        // Roots with the background service: have it read the NTFS MFT directly (seconds); walk
-        // otherwise.
+        // Roots with the background service: have it read the NTFS MFT directly (seconds); walk otherwise.
         let journal = self.opts.journal.clone();
         let listable: Vec<PathBuf> = self
             .opts
@@ -221,8 +215,7 @@ impl Shared {
         };
         self.recheck_left_out();
         // Watch again first if the watcher broke or covered only part (folders may have gone,
-        // or the limit grown): changes during the walk are then caught, and the index this walk
-        // makes counts as current only if it was watched all along.
+        // or the limit grown): changes during the walk are then caught, and the index this walk makes counts as current only if it was watched all along.
         let partial = self.watch_partial.load(Ordering::Acquire);
         if !self.opts.passive
             && (!self.watch_alive.load(Ordering::Acquire) || partial)
@@ -325,8 +318,7 @@ impl Shared {
         }
         let (index, replaced) = self.save_and_map(index);
         self.save_left_out();
-        // What the new index has of a root that is away is as old as before: the changes recorded
-        // there since still count.
+        // What the new index has of a root that is away is as old as before: the changes recorded there since still count.
         let away = self.away_roots();
         self.overlay.lock().prune_before_outside(seq, &away);
         self.fresh_epoch.store(watched_from, Ordering::Release);
@@ -340,8 +332,7 @@ impl Shared {
         }
         // After the new index is in: until then the old one's totals still need the marks.
         self.skipped.lock().rebuilt(skipped_since);
-        // Old file: can't be deleted while queries still use it; leave it (overwritten next save,
-        // cleaned at startup).
+        // Old file: can't be deleted while queries still use it; leave it (overwritten next save, cleaned at startup).
         if let Some(old) = replaced {
             let _ = std::fs::remove_file(old);
         }
@@ -353,8 +344,7 @@ impl Shared {
     /// them, and the folders those changes were in (listed again whatever their time says).
     /// `None` for a full walk: not incremental, asked for by the user, nothing to start from,
     /// built with other rules, cut off at the item limit (folders it never got to would look
-    /// empty and unchanged), or no full walk for [`FULL_WALK_EVERY`] (a refresh never sees files
-    /// changed in place in folders it takes over).
+    /// empty and unchanged), or no full walk for [`FULL_WALK_EVERY`] (a refresh never sees files changed in place in folders it takes over).
     ///
     /// [`IndexOptions::incremental`]: super::IndexOptions::incremental
     fn refresh_base(
@@ -387,16 +377,14 @@ impl Shared {
     }
 
     /// Folds the overlay into a new index instead of walking again ([`Index::merged`]); on a
-    /// developer disk this replaces a full rebuild every hour or so. `false` if there is nothing
-    /// to merge into or it was stopped: rebuild then.
+    /// developer disk this replaces a full rebuild every hour or so. `false` if there is nothing to merge into or it was stopped: rebuild then.
     fn merge(self: &Arc<Self>) -> bool {
         let Some(index) = self.index.read().clone() else {
             return false;
         };
         let started = Instant::now();
         // Positions first, then check that every change up to them is applied (like checkpoints).
-        // Not quiet: the merged index keeps the old positions and the journal replays a little
-        // more after a restart.
+        // Not quiet: the merged index keeps the old positions and the journal replays a little more after a restart.
         let cursors = self.latest.lock().clone();
         let quiet = self.pending.lock().is_empty() && !self.draining.load(Ordering::Acquire);
         let (overlay, seq) = {

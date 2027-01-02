@@ -28,8 +28,7 @@ use crate::settings::SettingsStore;
 const EARLY_MENU_FOR: Duration = Duration::from_secs(3);
 
 impl Explorer {
-    /// Right-click on an item: if it isn't selected, select only it (like Explorer), then open the
-    /// menu.
+    /// Right-click on an item: if it isn't selected, select only it (like Explorer), then open the menu.
     pub(crate) fn on_row_right_down(
         &mut self,
         ix: usize,
@@ -77,15 +76,12 @@ impl Explorer {
             self.selection.clear();
         }
         self.open_context_menu(event.position, window, cx);
-        // The list is focusable. Without this GPUI hands focus back to the list afterwards and the
-        // menu
-        // never sees Esc or arrow keys.
+        // The list is focusable. Without this GPUI hands focus back to the list afterwards and the menu never sees Esc or arrow keys.
         window.prevent_default();
     }
 
     /// Shift+F10 or the Menu key: opens the menu from the keyboard, a third of the way down the
-    /// list. Shift+F10's Shift is part of the key, so the menu is the plain one, as in File
-    /// Explorer (M-3).
+    /// list. Shift+F10's Shift is part of the key, so the menu is the plain one, as in File Explorer (M-3).
     pub(in crate::explorer) fn open_context_menu_action(
         &mut self,
         _: &OpenContextMenu,
@@ -121,8 +117,7 @@ impl Explorer {
     }
 
     /// For targets in cloud folders like OneDrive: whether all are "Always keep on this device".
-    /// `None` if any isn't in a cloud folder, for search results, or on a Windows without the
-    /// Cloud Files API (`cldapi.dll`).
+    /// `None` if any isn't in a cloud folder, for search results, or on a Windows without the Cloud Files API (`cldapi.dll`).
     pub(super) fn cloud_state(&self, targets: &[(PathBuf, bool)]) -> Option<bool> {
         if self.search.mode
             || targets.is_empty()
@@ -152,8 +147,7 @@ impl Explorer {
             .collect()
     }
 
-    /// Opens the menu at `position`; with Shift held, the extended one (Windows' Shift-only
-    /// commands under "More options", #272).
+    /// Opens the menu at `position`; with Shift held, the extended one (Windows' Shift-only commands under "More options", #272).
     pub(crate) fn open_context_menu(
         &mut self,
         position: Point<Pixels>,
@@ -216,8 +210,7 @@ impl Explorer {
         }
     }
 
-    /// The right press became a drag, or went away: its early menu isn't shown, and the Windows
-    /// menus read for it are let go.
+    /// The right press became a drag, or went away: its early menu isn't shown, and the Windows menus read for it are let go.
     pub(in crate::explorer) fn cancel_early_menu(&mut self) {
         if let Some(early) = self.context_menu.early.take() {
             self.drop_early_menu(early);
@@ -255,8 +248,7 @@ impl Explorer {
         }
     }
 
-    /// The menu for the selected items (or the folder background), with its Windows menu and
-    /// pinned commands' sources asked for.
+    /// The menu for the selected items (or the folder background), with its Windows menu and pinned commands' sources asked for.
     fn make_context_menu(
         &mut self,
         position: Point<Pixels>,
@@ -281,8 +273,7 @@ impl Explorer {
             .map(|e| t!("menu.redo_op", op = t!(e.verb)).into_owned());
         let apps = open_with_list(&SettingsStore::global(cx).read(cx).settings);
         let cloud = self.cloud_state(&targets);
-        // A single folder can be added to or removed from whole-PC search (network: add, local:
-        // exclude).
+        // A single folder can be added to or removed from whole-PC search (network: add, local: exclude).
         let net_search = match targets.as_slice() {
             [(path, true)] => {
                 let st = &SettingsStore::global(cx).read(cx).settings;
@@ -322,8 +313,7 @@ impl Explorer {
         } else {
             self.without_empty_more_options(entries, &targets)
         };
-        // Opened from the pane row's "⋯" with Sort folded into it (#474): its choices come along.
-        // The background menu has them anyway.
+        // Opened from the pane row's "⋯" with Sort folded into it (#474): its choices come along. The background menu has them anyway.
         // The background menu has "Sort by" anyway, and while searching there is no Sort.
         let from_more = std::mem::take(&mut self.row_fold.menu_from_more);
         let row = self.row_fold.row.filter(|_| from_more);
@@ -333,14 +323,12 @@ impl Explorer {
                 vec![MenuEntry::Separator, self.sort_submenu()],
             );
         }
-        // With synchronized browsing and compare folded into it: they come along, checked while
-        // on, as the buttons show them (#474).
+        // With synchronized browsing and compare folded into it: they come along, checked while on, as the buttons show them (#474).
         if row.is_some_and(|row| row.toggles_folded()) && self.pane.pair_toggles {
             add_rows(&mut entries, self.dual_toggle_items());
         }
         let mut menu = ContextMenu::new(position, entries, cx.focus_handle(), targets, Some(&**cx));
-        // Shift held, as File Explorer: the Windows menu includes commands registered to show
-        // only then (#272).
+        // Shift held, as File Explorer: the Windows menu includes commands registered to show only then (#272).
         menu.extended = extended;
         // A server's "New" and a zip's have Arke's own rows only, and keep them.
         menu.new_list = new_list.filter(|_| !off_disk);
@@ -349,8 +337,7 @@ impl Explorer {
     }
 
     /// Asks for the Windows menu of `menu`'s items, where it has "More options", and for its
-    /// pinned commands' sources: every menu of a folder or a file goes through here, the ones
-    /// outside the file list too (`side.rs`).
+    /// pinned commands' sources: every menu of a folder or a file goes through here, the ones outside the file list too (`side.rs`).
     pub(super) fn add_windows_menu(&self, menu: &mut ContextMenu, cx: &mut Context<Self>) {
         menu.shell_slot = menu
             .entries
@@ -373,8 +360,7 @@ impl Explorer {
         }
         // The items of "More options" in the main menu, asked for as the menu opens whatever the
         // prefetch setting says: there is no submenu to open them from. Empty rows hold their
-        // place until they are read. With Shift held it is always so, as File Explorer shows its
-        // whole menu at once (#885).
+        // place until they are read. With Shift held it is always so, as File Explorer shows its whole menu at once (#885).
         let expand = menu.shell_slot.is_some()
             && (menu.extended || {
                 let settings = &SettingsStore::global(cx).read(cx).settings;
@@ -450,8 +436,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Background menu "View" submenu: the layouts, the current one checked, as in Explorer's and
-    /// Files' menus.
+    /// Background menu "View" submenu: the layouts, the current one checked, as in Explorer's and Files' menus.
     fn view_submenu(&self) -> MenuEntry {
         use MenuCommand as C;
         let mode = self.view_mode;
@@ -502,8 +487,7 @@ impl Explorer {
         }
     }
 
-    /// Split view's synchronized browsing and compare as menu rows, checked while on, after a
-    /// separator. A pinned tab has no synchronized browsing.
+    /// Split view's synchronized browsing and compare as menu rows, checked while on, after a separator. A pinned tab has no synchronized browsing.
     fn dual_toggle_items(&self) -> Vec<MenuEntry> {
         use MenuCommand as C;
         let mut items = vec![MenuEntry::Separator];
@@ -545,8 +529,7 @@ impl Explorer {
         }
     }
 
-    /// Background menu "Sort by": the Sort button's choices (#179), so Icons and Columns, which
-    /// have no headers, can be sorted from here too.
+    /// Background menu "Sort by": the Sort button's choices (#179), so Icons and Columns, which have no headers, can be sorted from here too.
     fn sort_submenu(&self) -> MenuEntry {
         use MenuCommand as C;
         let sort = self.sort;
@@ -595,8 +578,7 @@ impl Explorer {
             children,
             shell: false,
             lazy: None,
-            // No entry of its own in Settings › Context menu: it is shown or hidden with View,
-            // whose switch covers "Sort by" (#1372).
+            // No entry of its own in Settings › Context menu: it is shown or hidden with View, whose switch covers "Sort by" (#1372).
             key: Some("view"),
             pin: None,
         }
@@ -717,8 +699,7 @@ impl Explorer {
                 ),
                 MenuEntry::Separator,
                 item(pin_label(pinned), None, C::TogglePin),
-                // The folder's own, as Alt+Enter with nothing selected; Windows' would open
-                // Explorer's dialog from "Show more options" otherwise.
+                // The folder's own, as Alt+Enter with nothing selected; Windows' would open Explorer's dialog from "Show more options" otherwise.
                 item(
                     lab("props", t!("menu.properties")),
                     Some("Alt+Enter"),
@@ -740,8 +721,7 @@ impl Explorer {
         }
         let single = targets.len() == 1;
         let (path, is_dir) = &targets[0];
-        // Inside this folder, as at the top of VS Code's explorer menu. A server's shares are
-        // only listed, so nothing can be made in `\\server` itself.
+        // Inside this folder, as at the top of VS Code's explorer menu. A server's shares are only listed, so nothing can be made in `\\server` itself.
         let new_in = single && *is_dir && arke_core::net::bare_server(path).is_none();
         // One folder or several, without a file among them: what opens each on its own.
         let all_folders = targets.iter().all(|(_, dir)| *dir);
@@ -783,8 +763,7 @@ impl Explorer {
             ));
             entries.push(MenuEntry::Separator);
             entries.push(item(pin_label(pinned), None, C::TogglePin));
-            // Network folders can be added to whole-PC search on their own, so large shares needn't
-            // be indexed whole.
+            // Network folders can be added to whole-PC search on their own, so large shares needn't be indexed whole.
             if let Some(searched) = net_search {
                 entries.push(item(
                     if searched {
@@ -840,8 +819,7 @@ impl Explorer {
                 C::SetBackground,
             ));
         }
-        // Settings backup. Whether it's really an Arke backup is checked in the background on
-        // import.
+        // Settings backup. Whether it's really an Arke backup is checked in the background on import.
         if single && !*is_dir && name.to_lowercase().ends_with(".json") {
             entries.push(MenuEntry::Separator);
             entries.push(item(
@@ -890,8 +868,7 @@ impl Explorer {
         if new_in && self.can_paste_here() {
             entries.push(item(t!("menu.paste"), None, C::Paste));
         }
-        // Apps the user added, single selection only: a folder's as rows of their own, a file's
-        // in its "Open with" submenu (#821).
+        // Apps the user added, single selection only: a folder's as rows of their own, a file's in its "Open with" submenu (#821).
         if single && *is_dir {
             for (ix, app) in apps.iter().enumerate() {
                 entries.push(item(
@@ -925,8 +902,7 @@ impl Explorer {
                 C::OpenHitLocationInNewTab,
             ));
         }
-        // Single file: "Open with", a submenu as in File Explorer (#821); shortcuts also get
-        // "Open file location".
+        // Single file: "Open with", a submenu as in File Explorer (#821); shortcuts also get "Open file location".
         if single && !*is_dir {
             if !self.search.mode && name.to_lowercase().ends_with(".lnk") {
                 entries.push(item(
@@ -957,8 +933,7 @@ impl Explorer {
                 C::CopyRelativePath,
             ));
         }
-        // A folder's "New folder…" is a button here too, a click away (#190); the keyboard has it
-        // in "New".
+        // A folder's "New folder…" is a button here too, a click away (#190); the keyboard has it in "New".
         let new_folder = new_in.then(|| {
             action(
                 lab("new_folder", t!("menu.new_folder")),
@@ -986,8 +961,7 @@ impl Explorer {
                     .chain([
                         action(lab("cut", t!("menu.cut")), C::Cut, true),
                         action(lab("copy", t!("menu.copy")), C::Copy, true),
-                        // Works on multiple items too: renames all selected to "name (1)",
-                        // "name (2)", ...
+                        // Works on multiple items too: renames all selected to "name (1)", "name (2)", ...
                         action(
                             lab("rename", t!("menu.rename")),
                             C::Rename,
@@ -1001,8 +975,7 @@ impl Explorer {
         entries
     }
 
-    /// Right-click on the path bar: copy address, copy as path, edit address, clear history (like
-    /// Explorer's address bar).
+    /// Right-click on the path bar: copy address, copy as path, edit address, clear history (like Explorer's address bar).
     pub(crate) fn open_path_menu(
         &mut self,
         position: Point<Pixels>,
@@ -1043,8 +1016,7 @@ impl Explorer {
         self.show_menu(menu, window, cx);
     }
 
-    /// Right-click on the preview's text (#273): Copy (while some is selected) and Select all, as
-    /// in a document viewer. Nothing in it edits.
+    /// Right-click on the preview's text (#273): Copy (while some is selected) and Select all, as in a document viewer. Nothing in it edits.
     pub(crate) fn open_preview_text_menu(
         &mut self,
         position: Point<Pixels>,
@@ -1141,8 +1113,7 @@ impl Explorer {
         self.show_menu(menu, window, cx);
     }
 
-    /// Right-click on a group's header: collapse or expand every group at once (#489), and what
-    /// the list is grouped by.
+    /// Right-click on a group's header: collapse or expand every group at once (#489), and what the list is grouped by.
     pub(crate) fn open_group_menu(
         &mut self,
         position: Point<Pixels>,
@@ -1174,8 +1145,7 @@ impl Explorer {
     }
 
     /// The drop menu (Alt, or a right drag): asks at the cursor what to do with `drop`, offering
-    /// what the drop policy said (`offers`), with `default`, what the drop does with no key held,
-    /// first.
+    /// what the drop policy said (`offers`), with `default`, what the drop does with no key held, first.
     pub(crate) fn open_drop_menu(
         &mut self,
         drop: PendingDrop,
@@ -1251,8 +1221,7 @@ impl Explorer {
     }
 }
 
-/// Which "Context menu" setting toggles this entry (`workspace/menuprefs.rs`). Basic entries have
-/// none and can't be hidden.
+/// Which "Context menu" setting toggles this entry (`workspace/menuprefs.rs`). Basic entries have none and can't be hidden.
 fn pref_key(entry: &MenuEntry) -> Option<&'static str> {
     use MenuCommand as C;
     match entry {
@@ -1300,8 +1269,7 @@ fn pref_key(entry: &MenuEntry) -> Option<&'static str> {
     }
 }
 
-/// Where an entry goes in the layout set in Settings › Context menu (`menu_layout.rs`): its key
-/// there, or staying with the entry before it.
+/// Where an entry goes in the layout set in Settings › Context menu (`menu_layout.rs`): its key there, or staying with the entry before it.
 pub(super) fn order_slot(entry: &MenuEntry) -> crate::menu_layout::Slot {
     use crate::menu_layout::Slot;
     match entry {
@@ -1330,8 +1298,7 @@ pub(super) const fn button_entry(command: MenuCommand) -> Option<&'static str> {
 
 /// `entries` with the icon row's buttons that `plan` makes rows (#1431) taken out of it as rows of
 /// their own, which [`crate::menu_layout::arrange`] then puts in their places; the buttons left
-/// in the icon row in the layout's order, the ones it doesn't place (a folder's New folder) first.
-/// An icon row with no button left goes.
+/// in the icon row in the layout's order, the ones it doesn't place (a folder's New folder) first. An icon row with no button left goes.
 pub(super) fn buttons_as_rows(
     entries: Vec<MenuEntry>,
     plan: &crate::menu_layout::Plan,
@@ -1346,8 +1313,7 @@ pub(super) fn buttons_as_rows(
         let mut kept = Vec::with_capacity(items.len());
         for item in items {
             match button_entry(item.command) {
-                // The key it does the same with, as it is now, wherever the button becomes a
-                // row (the menus of places too, which show no other key of the list's).
+                // The key it does the same with, as it is now, wherever the button becomes a row (the menus of places too, which show no other key of the list's).
                 Some(key) if !plan.is_icon(key) => out.push(MenuEntry::Item(MenuItem {
                     shortcut: keys
                         .zip(super::command_id(item.command))
@@ -1453,8 +1419,7 @@ pub(crate) fn phone_menu(entries: Vec<MenuEntry>, allows: Option<Access>) -> Vec
 /// What no archive has.
 const fn not_in_archive(command: &MenuCommand) -> bool {
     use MenuCommand as C;
-    // Properties shows what the archive says, without asking the system; the others are given a
-    // copy on the disk.
+    // Properties shows what the archive says, without asking the system; the others are given a copy on the disk.
     let there = matches!(command, C::Properties | C::Compress | C::ChooseApp);
     (local_only(command) && !there) || matches!(command, C::GoToLinkTarget)
 }
@@ -1479,8 +1444,7 @@ const fn not_in_fixed_archive(command: &MenuCommand) -> bool {
         )
 }
 
-/// The menu for items in an archive, which is `fixed` when it can't be changed: [`remote_menu`]
-/// without what can't be done there.
+/// The menu for items in an archive, which is `fixed` when it can't be changed: [`remote_menu`] without what can't be done there.
 pub(super) fn archive_menu(entries: Vec<MenuEntry>, fixed: bool) -> Vec<MenuEntry> {
     let left_out = if fixed {
         not_in_fixed_archive
@@ -1491,8 +1455,7 @@ pub(super) fn archive_menu(entries: Vec<MenuEntry>, fixed: bool) -> Vec<MenuEntr
 }
 
 /// `entries` for items Windows doesn't have: without the commands `left_out` names, in submenus
-/// and among the icon buttons too, and without the system's own menu. A submenu or a row of
-/// buttons nothing is left of goes as well.
+/// and among the icon buttons too, and without the system's own menu. A submenu or a row of buttons nothing is left of goes as well.
 fn menu_without(entries: Vec<MenuEntry>, left_out: fn(&MenuCommand) -> bool) -> Vec<MenuEntry> {
     let kept = entries
         .into_iter()
@@ -1531,8 +1494,7 @@ fn menu_without(entries: Vec<MenuEntry>, left_out: fn(&MenuCommand) -> bool) -> 
 
 /// `entries` as Settings › Context menu has them: in the layout arranged there, with its lines
 /// (#263, #1431, #823; as built while it is the built-in one), without the rows turned off.
-/// `extended`: Shift asks for the whole menu (#885), as File Explorer shows more with it, so what
-/// the settings turned off comes back, "More options" included.
+/// `extended`: Shift asks for the whole menu (#885), as File Explorer shows more with it, so what the settings turned off comes back, "More options" included.
 pub(super) fn as_set(entries: Vec<MenuEntry>, extended: bool, cx: &mut App) -> Vec<MenuEntry> {
     let store = SettingsStore::global(cx);
     let settings = &store.read(cx).settings;
@@ -1598,8 +1560,7 @@ pub(super) fn add_cloud_items(entries: &mut Vec<MenuEntry>, kept: bool) {
     entries.splice(at..at, [keep, free]);
 }
 
-/// `entries` with a line below the items for cloud folders where the paths' rows follow them, as
-/// the menu is built.
+/// `entries` with a line below the items for cloud folders where the paths' rows follow them, as the menu is built.
 fn part_cloud_items(mut entries: Vec<MenuEntry>) -> Vec<MenuEntry> {
     let has = |entry: &MenuEntry, key: &[&str]| pref_key(entry).is_some_and(|k| key.contains(&k));
     let at = entries.windows(2).position(|pair| {
@@ -1632,10 +1593,8 @@ pub(super) fn more_options() -> MenuEntry {
     }
 }
 
-/// Zip file stem: a folder's name, or a file's name without extension (`report.docx` becomes
-/// `report.zip`).
-/// A file name inside a menu label: a long one keeps its start and end (the extension) around an
-/// ellipsis, so the menu keeps its usual width (#87).
+/// Zip file stem: a folder's name, or a file's name without extension (`report.docx` becomes `report.zip`).
+/// A file name inside a menu label: a long one keeps its start and end (the extension) around an ellipsis, so the menu keeps its usual width (#87).
 fn menu_name(name: &str) -> String {
     use unicode_segmentation::UnicodeSegmentation as _;
     const MAX: usize = 28;
@@ -1659,8 +1618,7 @@ pub(super) fn pin_label(pinned: bool) -> Label {
     }
 }
 
-/// [`pin_label`] for a file (#348): the same words, with letters clear of a file's own rows
-/// (setting a picture as the background, extracting an archive).
+/// [`pin_label`] for a file (#348): the same words, with letters clear of a file's own rows (setting a picture as the background, extracting an archive).
 pub(super) fn file_pin_label(pinned: bool) -> Label {
     if pinned {
         lab("fav_file_remove", t!("sidebar.remove_favorite"))

@@ -1,7 +1,6 @@
 //! "Continue as administrator" on Linux (#586): the helper that runs an operation as root, and
 //! what Arke and it say to each other. The app starts it through `pkexec` (polkit asks for the
-//! password, `crates/app/src/platform/linux/admin.rs`); it is Arke's own program started with
-//! [`HELPER_ARG`], which runs nothing else as root.
+//! password, `crates/app/src/platform/linux/admin.rs`); it is Arke's own program started with [`HELPER_ARG`], which runs nothing else as root.
 //!
 //! # Protocol
 //!
@@ -9,8 +8,7 @@
 //! The helper says `ready` once it runs (polkit said yes); Arke sends one `run` with the
 //! operation, settled with the user before (names taken, permanent delete confirmed); the helper
 //! sends `progress` while it works and `done` with how it ended, and exits. A `cancel`, or its
-//! stdin closing (Arke gone), stops the operation before its next item. Paths go as the hex of
-//! their bytes, so names that aren't UTF-8 arrive as they are.
+//! stdin closing (Arke gone), stops the operation before its next item. Paths go as the hex of their bytes, so names that aren't UTF-8 arrive as they are.
 //!
 //! # As root, every request is hostile
 //!
@@ -266,8 +264,7 @@ pub enum Outcome {
         /// The items that failed before, in order.
         failed: Vec<WireFailure>,
     },
-    /// The helper ran nothing: the request was not one it takes, or the engine failed in a way
-    /// it doesn't report item by item. For the log.
+    /// The helper ran nothing: the request was not one it takes, or the engine failed in a way it doesn't report item by item. For the log.
     Refused {
         /// Why, in plain English.
         why: String,
@@ -398,8 +395,7 @@ fn reason_of(name: &str) -> FailReason {
 }
 
 /// The request for `op`, with the app's words for failures. `None` for what the helper doesn't
-/// take: a delete to the trash (root's trash isn't the user's; the app asks about deleting for
-/// good instead).
+/// take: a delete to the trash (root's trash isn't the user's; the app asks about deleting for good instead).
 pub fn request(op: &SettledOp, into_itself: &str) -> Option<Request> {
     let wire_op = match &op.op {
         FileOp::Copy { sources, dest } => WireOp::Copy {
@@ -480,8 +476,7 @@ pub fn decode<T: for<'de> Deserialize<'de>>(line: &str) -> Option<T> {
     serde_json::from_str(line.trim()).ok()
 }
 
-/// The next line of `input`, without its newline: `None` at the end, an error past `max` bytes or
-/// for text that isn't UTF-8.
+/// The next line of `input`, without its newline: `None` at the end, an error past `max` bytes or for text that isn't UTF-8.
 pub fn read_line(input: &mut impl BufRead, max: usize) -> io::Result<Option<String>> {
     let mut line = Vec::new();
     let limit = u64::try_from(max).unwrap_or(u64::MAX).saturating_add(1);
@@ -611,8 +606,7 @@ pub fn settle(request: Request) -> Result<(SettledOp, Words), String> {
 }
 
 /// Gives the copy or move `settled` the placements of its request, checked: items only of its
-/// sources, or inside them, into its destination or a folder in it; replaced files only there;
-/// folders emptied only by a move, of its sources.
+/// sources, or inside them, into its destination or a folder in it; replaced files only there; folders emptied only by a move, of its sources.
 fn place(
     settled: &mut SettledOp,
     items: Vec<WirePlaced>,
@@ -683,8 +677,7 @@ fn place(
     Ok(())
 }
 
-/// What a lookup of `path` goes through must be safe ([`trusted_folder`]): with `whole`, `path`
-/// itself (a folder written in), else the folder it is in.
+/// What a lookup of `path` goes through must be safe ([`trusted_folder`]): with `whole`, `path` itself (a folder written in), else the folder it is in.
 fn lookups(op: &SettledOp) -> Vec<(&Path, bool)> {
     let mut paths: Vec<(&Path, bool)> = Vec::new();
     match &op.op {
@@ -749,8 +742,7 @@ impl Failures {
 /// The items of a copy or move that belong to someone other than root and the requester. Moved
 /// as root, another user's file would land where root trusts it and stay theirs (a 0666 file of
 /// bob's moved from `/tmp` into `/etc`, still bob's to change); copied, it would be read with
-/// root's rights. The requester's own items go as they are: a move keeps them theirs, as
-/// `sudo mv` does.
+/// root's rights. The requester's own items go as they are: a move keeps them theirs, as `sudo mv` does.
 fn foreign_sources<'a>(
     op: &'a SettledOp,
     trust: &Trust,
@@ -777,8 +769,7 @@ fn foreign_sources<'a>(
     Some(foreign)
 }
 
-/// Adds to `failures` the paths of `op` found through a folder that isn't safe
-/// ([`trusted_folder`]), each folder looked at once. `None` when cancelled.
+/// Adds to `failures` the paths of `op` found through a folder that isn't safe ([`trusted_folder`]), each folder looked at once. `None` when cancelled.
 fn unsafe_lookups(
     op: &SettledOp,
     trust: &Trust,
@@ -816,8 +807,7 @@ fn unsafe_lookups(
 
 /// Whether the program at `program` may be run as root for user `uid`: it is a file of root's or
 /// theirs that nobody else may write to (its mode or its ACL), in folders only root or they can
-/// change ([`trusted_folder`]). Otherwise whoever can change it would run as root the next time
-/// the user says yes. Looks up the user database and the mounts.
+/// change ([`trusted_folder`]). Otherwise whoever can change it would run as root the next time the user says yes. Looks up the user database and the mounts.
 pub fn trusted_program(program: &Path, uid: u32) -> bool {
     let trust = Trust::of(uid);
     let Ok(meta) = std::fs::symlink_metadata(program) else {
@@ -856,13 +846,11 @@ const KERNEL_FILE_SYSTEMS: [&str; 18] = [
     "rpc_pipefs",
 ];
 
-/// Who may change what the helper goes through: root, the user who asked, and the groups only
-/// they are in.
+/// Who may change what the helper goes through: root, the user who asked, and the groups only they are in.
 struct Trust {
     /// The user who asked.
     uid: u32,
-    /// Their own group, where the system gives each user one of their own that nobody else is
-    /// in (folders are then often writable by the group: umask 002).
+    /// Their own group, where the system gives each user one of their own that nobody else is in (folders are then often writable by the group: umask 002).
     private_gid: Option<u32>,
     /// The file systems mounted now, for [`Trust::special`].
     mounts: Vec<Mount>,
@@ -902,8 +890,7 @@ impl Trust {
     }
 
     /// Whether someone else may write to the folder `meta` at `path`: anyone, a group that isn't
-    /// root's or the requester's own, or someone its access control list names
-    /// ([`acl_lets_others_write`]).
+    /// root's or the requester's own, or someone its access control list names ([`acl_lets_others_write`]).
     fn shared(&self, path: &Path, meta: &std::fs::Metadata) -> bool {
         let group_ok = self.trusted_group(meta.gid());
         meta.mode() & 0o002 != 0
@@ -926,8 +913,7 @@ impl Trust {
     }
 
     /// Whether the folder at `path` has an access control list that lets someone else write.
-    /// One that can't be read is taken as letting them (a file system without them says so,
-    /// and has none).
+    /// One that can't be read is taken as letting them (a file system without them says so, and has none).
     fn acl_shared(&self, path: &Path) -> bool {
         match access_acl(path) {
             Ok(None) => false,
@@ -1018,8 +1004,7 @@ fn acl_lets_others_write(
 }
 
 /// Whether some user other than `uid` has `gid` as their primary group, in the users the
-/// system can list (`/etc/passwd`, and the directories set up to list theirs). The listing is
-/// one for the whole process: one at a time.
+/// system can list (`/etc/passwd`, and the directories set up to list theirs). The listing is one for the whole process: one at a time.
 fn others_have_group(uid: u32, gid: u32) -> bool {
     static LISTING: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
     let _listing = LISTING.lock();
@@ -1045,8 +1030,7 @@ fn others_have_group(uid: u32, gid: u32) -> bool {
             continue;
         }
         if status != 0 || found.is_null() {
-            // The end of the list (ENOENT), or a listing that failed: whose group it is then
-            // isn't known, so it isn't the requester's alone.
+            // The end of the list (ENOENT), or a listing that failed: whose group it is then isn't known, so it isn't the requester's alone.
             others |= status != libc::ENOENT && status != 0;
             break;
         }
@@ -1063,15 +1047,13 @@ fn others_have_group(uid: u32, gid: u32) -> bool {
 /// The group of `uid`'s own, as systems that give every user one have it: their primary group,
 /// named after them, with nobody else in it (no members listed but them, and no other user's
 /// primary group). Read from the system's user and group databases. A user a directory service
-/// won't list (LDAP or AD without enumeration) can't be seen: if their primary group were the
-/// requester's, it would still pass.
+/// won't list (LDAP or AD without enumeration) can't be seen: if their primary group were the requester's, it would still pass.
 fn private_group(uid: u32) -> Option<u32> {
     let mut buffer = vec![0u8; 16 * 1024];
     // SAFETY: an all-zero `passwd` is a valid value (null pointers, zero ids) to be filled in.
     let mut user: libc::passwd = unsafe { std::mem::zeroed() };
     let mut found = std::ptr::null_mut();
-    // SAFETY: every pointer is valid for the call, and `buffer` for its whole length; the
-    // strings `user` points to live in `buffer`.
+    // SAFETY: every pointer is valid for the call, and `buffer` for its whole length; the strings `user` points to live in `buffer`.
     let status = unsafe {
         libc::getpwuid_r(
             uid,
@@ -1128,8 +1110,7 @@ fn private_group(uid: u32) -> Option<u32> {
 
 /// Whether the folder at `path` is found through folders that only root or the requester can
 /// change ([`Trust`]): each folder on the way, the links on it resolved, is theirs and no one
-/// else may write to it, unless it is sticky (`/tmp`) and what the lookup takes in it is theirs.
-/// `EPERM` when not, or the error that stopped the lookup.
+/// else may write to it, unless it is sticky (`/tmp`) and what the lookup takes in it is theirs. `EPERM` when not, or the error that stopped the lookup.
 fn trusted_folder(path: &Path, trust: &Trust) -> Result<(), io::Error> {
     let ours = |meta: &std::fs::Metadata| trust.owns(meta);
     let refused = || Err(io::Error::from_raw_os_error(libc::EPERM));
@@ -1164,8 +1145,7 @@ fn trusted_folder(path: &Path, trust: &Trust) -> Result<(), io::Error> {
             return refused();
         }
         let meta = std::fs::symlink_metadata(&next)?;
-        // In a folder others may write to (sticky), only what belongs to root or the requester
-        // stays where it is.
+        // In a folder others may write to (sticky), only what belongs to root or the requester stays where it is.
         if trust.shared(&at, &at_meta) && !ours(&meta) {
             return refused();
         }
@@ -1200,8 +1180,7 @@ fn trusted_folder(path: &Path, trust: &Trust) -> Result<(), io::Error> {
 
 // ───────────────────────── The helper ─────────────────────────
 
-/// Who asked, from the helper's effective user and `pkexec`'s `PKEXEC_UID`: `None` unless it
-/// runs as root, started by `pkexec`.
+/// Who asked, from the helper's effective user and `pkexec`'s `PKEXEC_UID`: `None` unless it runs as root, started by `pkexec`.
 pub fn requester(euid: u32, pkexec_uid: Option<&OsStr>) -> Option<u32> {
     if euid != 0 {
         return None;
@@ -1275,8 +1254,7 @@ fn perform(op: &SettledOp, progress: &Arc<OpProgress>, words: &Words) -> Outcome
 
 /// Serves one request from `input` to `output` as user `requester` asked it: says it is ready,
 /// reads the request, checks it, runs it while sending progress, and says how it ended. A
-/// `cancel` or the end of `input` stops the operation before its next item. Errors only when
-/// `output` can't be written (Arke is gone).
+/// `cancel` or the end of `input` stops the operation before its next item. Errors only when `output` can't be written (Arke is gone).
 pub fn serve(
     input: impl Read + Send + 'static,
     mut output: impl Write,
@@ -1377,8 +1355,7 @@ fn xml(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// The polkit action file the packages install
-/// (`/usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy`): running the helper of
+/// The polkit action file the packages install (`/usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy`): running the helper of
 /// [`PACKAGED_PROGRAM`] needs an administrator's password, which the session keeps for a few
 /// minutes (`auth_admin_keep`), and the prompt says why in the user's language. Without it (a
 /// copy installed in the home folder), `pkexec` asks with its own words, every time.
@@ -1445,8 +1422,7 @@ mod tests {
         settle(*request).map(|(op, _)| op)
     }
 
-    /// Every operation the app makes goes to the helper and comes out the same, names that
-    /// aren't UTF-8 included; a delete to the trash doesn't go.
+    /// Every operation the app makes goes to the helper and comes out the same, names that aren't UTF-8 included; a delete to the trash doesn't go.
     #[test]
     fn requests_round_trip() {
         let odd = PathBuf::from(OsString::from_vec(b"/tmp/caf\xe9 \"x\"\n".to_vec()));
@@ -1511,8 +1487,7 @@ mod tests {
 
     /// What the app never sends is refused before anything runs: relative or unnormalized
     /// paths, NUL, names with a folder in them, the root as an item, items placed from outside
-    /// the sources or outside the destination, a replaced file elsewhere, too many items, and
-    /// lines that aren't a request.
+    /// the sources or outside the destination, a replaced file elsewhere, too many items, and lines that aren't a request.
     #[test]
     #[expect(
         clippy::too_many_lines,
@@ -1836,8 +1811,7 @@ mod tests {
     }
 
     /// The kernel's places, and file systems whose answers can't be relied on (FUSE, shares),
-    /// are refused wherever they are on the way, through links too: `/proc/self/root` looks
-    /// like a folder of root's and leads to `/`.
+    /// are refused wherever they are on the way, through links too: `/proc/self/root` looks like a folder of root's and leads to `/`.
     #[test]
     fn kernel_fuse_and_network_places_are_refused() {
         use std::os::unix::fs::PermissionsExt;
@@ -1900,8 +1874,7 @@ mod tests {
         assert!(with_mounts.special(&fuse), "the mount itself, as an item");
     }
 
-    /// The program `pkexec` runs as root is one only root or the user can change: its folders
-    /// and the file itself.
+    /// The program `pkexec` runs as root is one only root or the user can change: its folders and the file itself.
     #[test]
     fn only_a_program_nobody_else_can_change_is_run_as_root() {
         use std::os::unix::fs::PermissionsExt;
@@ -1995,8 +1968,7 @@ mod tests {
         }
     }
 
-    /// A large request is checked in time proportional to its size: as root, before anything
-    /// runs, many sources and many items must not multiply.
+    /// A large request is checked in time proportional to its size: as root, before anything runs, many sources and many items must not multiply.
     #[test]
     fn large_requests_are_checked_quickly() {
         let n = 100_000;
@@ -2024,8 +1996,7 @@ mod tests {
         assert_eq!(failures.list.len(), n, "each once");
     }
 
-    /// The requester's own group is only theirs when no other user has it as their primary
-    /// group: root's is root's, never anyone else's.
+    /// The requester's own group is only theirs when no other user has it as their primary group: root's is root's, never anyone else's.
     #[test]
     fn a_group_another_user_has_is_not_private() {
         assert!(others_have_group(u32::MAX - 1, 0));

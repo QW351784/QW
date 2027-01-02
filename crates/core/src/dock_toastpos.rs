@@ -25,8 +25,7 @@ const WS_CHILD: u32 = 0x4000_0000;
 const WS_EX_TOPMOST: u32 = 0x0000_0008;
 
 /// How far a banner window at `win` is moved for a work area that ends at `work_bottom` on a screen that ends at `screen_bottom`:
-/// down (more than 0) when it stands a little above the work area's bottom, up (less than 0) when it hangs below it; 0: it is left
-/// alone.
+/// down (more than 0) when it stands a little above the work area's bottom, up (less than 0) when it hangs below it; 0: it is left alone.
 pub fn lift_for(win: WinRect, work_bottom: i32, screen_bottom: i32) -> i32 {
     let (w, h) = (win.right - win.left, win.bottom - win.top);
     if work_bottom >= screen_bottom || w <= 0 || h < MIN_H || w > MAX_W || h > MAX_H {
@@ -45,8 +44,7 @@ pub fn reaches_the_top(win: WinRect, screen_top: i32) -> bool {
     win.top <= screen_top
 }
 
-/// Whether a `ShellExperienceHost` `CoreWindow` has the window styles of a floating toast notification banner rather than an
-/// interactive dialog.
+/// Whether a `ShellExperienceHost` `CoreWindow` has the window styles of a floating toast notification banner rather than an interactive dialog.
 pub fn is_toast_styles(style: u32, ex_style: u32) -> bool {
     (style & WS_CHILD) == 0 && (ex_style & WS_EX_TOPMOST) != 0
 }

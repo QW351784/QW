@@ -1,8 +1,7 @@
 //! Keeps the folder handler registration (`arke_core::folder_handler`) in step with the "Open
 //! folders in Arke" setting, and implements `arke --restore-explorer`.
 //!
-//! The registry and the backup file are reached through traits, so tests drive the whole flow with
-//! in-memory fakes and never touch the real registry.
+//! The registry and the backup file are reached through traits, so tests drive the whole flow with in-memory fakes and never touch the real registry.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -25,15 +24,13 @@ pub(crate) struct Handler {
     /// Decides whether the folder verbs call Arke over COM (#340); without it (an Arke that is not
     /// resident, which doesn't answer COM) the verbs keep the way they are registered.
     com_check: Option<ComCheck>,
-    /// Where the machine-wide class's jobs go when the setting changes (#451, #629); only the
-    /// resident Arke has them.
+    /// Where the machine-wide class's jobs go when the setting changes (#451, #629); only the resident Arke has them.
     machine_jobs: Option<flume::Sender<machine_class::Job>>,
 }
 
 impl Handler {
     /// The real thing: this exe, the current user's registry, `%APPDATA%\Arke`'s backup file.
-    /// `None` when the exe or the settings folder is unknown, or when a test environment asks to
-    /// keep the shell alone.
+    /// `None` when the exe or the settings folder is unknown, or when a test environment asks to keep the shell alone.
     pub(crate) fn real() -> Option<Self> {
         if !shell_allowed() {
             log::info!("folder handler: disabled by the environment");
@@ -68,8 +65,7 @@ impl Handler {
         self
     }
 
-    /// Sends the machine-wide class's jobs to `jobs` as the setting changes
-    /// (`machine_class::job_after`).
+    /// Sends the machine-wide class's jobs to `jobs` as the setting changes (`machine_class::job_after`).
     pub(crate) fn with_machine_jobs(mut self, jobs: flume::Sender<machine_class::Job>) -> Self {
         self.machine_jobs = Some(jobs);
         self
@@ -126,8 +122,7 @@ impl Handler {
     /// until the key is created anew, and no read tells that apart. One read for the log, a
     /// delete and a write, on this thread. Arke's class object is registered by then, so a
     /// request in between still reaches this Arke. Another copy of Arke that registered last
-    /// gives way to the copy that runs, as `sync` always did: the setting is the same for every
-    /// copy of this account (a portable copy never gets here).
+    /// gives way to the copy that runs, as `sync` always did: the setting is the same for every copy of this account (a portable copy never gets here).
     pub(crate) fn repair_com_server(&self) {
         let exists = |path: &Path| path.exists();
         let server = match folder_handler::com_server(&*self.registry, &self.exe, &exists) {
@@ -195,8 +190,7 @@ impl Handler {
 /// How the folder verbs reach Arke when COM is not known to: the check failed (DCOM was seen to
 /// refuse the per-user class on some per-machine installs under Program Files; see
 /// `folder_com.rs`), or this Arke is not resident and cannot check while the verbs aren't using
-/// COM yet. For now they run the command, which takes an empty
-/// `DelegateExecute`: the shape some antivirus programs flag (#540). This is the one place to
+/// COM yet. For now they run the command, which takes an empty `DelegateExecute`: the shape some antivirus programs flag (#540). This is the one place to
 /// change once per-machine installs have been tried on a real machine.
 const fn verbs_without_com() -> VerbMode {
     VerbMode::Command
@@ -224,8 +218,7 @@ fn allowed_here(is_set: impl Fn(&str) -> bool) -> bool {
 
 /// Follows the setting for the rest of the run. The registry work happens on its own thread; only
 /// the latest wish counts. At startup with the setting on, the registration is verified and
-/// repaired (an exe that moved, a COM class that starts no Arke), with it off a leftover
-/// registration is undone.
+/// repaired (an exe that moved, a COM class that starts no Arke), with it off a leftover registration is undone.
 pub(crate) fn follow_setting(store: &Entity<SettingsStore>, handler: Handler, cx: &mut App) {
     let (tx, rx) = flume::unbounded::<(bool, bool)>();
     let handler = Arc::new(handler);
@@ -240,8 +233,7 @@ pub(crate) fn follow_setting(store: &Entity<SettingsStore>, handler: Handler, cx
                 handler.repair_com_server();
             }
             handler.sync(wanted.0, wanted.1);
-            // The per-user registration first; then, on a thread of its own as it may wait for
-            // an approval prompt, the machine-wide class.
+            // The per-user registration first; then, on a thread of its own as it may wait for an approval prompt, the machine-wide class.
             if let Some(job) = machine_class::job_after(last, wanted.0)
                 && let Some(jobs) = &handler.machine_jobs
             {
@@ -280,8 +272,7 @@ pub(crate) fn follow_registration(store: &Entity<SettingsStore>, resident: bool,
     let Some(handler) = Handler::real() else {
         return;
     };
-    // Only the resident Arke asks for approval to register the class machine-wide: one prompt
-    // for one change, whichever window it was made in.
+    // Only the resident Arke asks for approval to register the class machine-wide: one prompt for one change, whichever window it was made in.
     let handler = if resident {
         let machine = Arc::new(machine_class::SystemMachine::new(handler.exe.clone()));
         let jobs = machine_class::start(machine, cx);
@@ -301,8 +292,7 @@ pub(crate) fn describe() -> Vec<String> {
         return Vec::new();
     };
     let mut lines = folder_handler::describe(&super::registry::UserRegistry, &exe);
-    // `Directory` and `Drive` are asked before `Folder`: a command there that names a missing exe
-    // makes "Open" fail with "application not found" (#1646).
+    // `Directory` and `Drive` are asked before `Folder`: a command there that names a missing exe makes "Open" fail with "application not found" (#1646).
     lines.extend(folder_handler::describe_open_commands(
         &super::registry::UserRegistry,
         &super::registry::MachineRegistry,
@@ -338,8 +328,7 @@ pub(crate) fn restore_cli() -> bool {
     )
 }
 
-/// Undoes the registration by the backup in the settings folder `dir`, and turns the setting
-/// there off.
+/// Undoes the registration by the backup in the settings folder `dir`, and turns the setting there off.
 fn restore_from(registry: Arc<dyn Registry>, dir: &Path, exe: PathBuf) -> bool {
     let backup = Arc::new(FileBackup(dir.join(folder_handler::BACKUP_FILE)));
     let restored = Handler::new(registry, backup, exe).restore();
@@ -355,14 +344,12 @@ pub(crate) enum RestoreError {
 }
 
 /// Makes File Explorer open folders again (the uninstaller's step). Blocking; call from a
-/// background thread or the uninstaller's own process. Nothing to undo when the environment keeps
-/// the shell alone or Arke never registered.
+/// background thread or the uninstaller's own process. Nothing to undo when the environment keeps the shell alone or Arke never registered.
 pub(crate) fn restore_folder_handler() -> Result<(), RestoreError> {
     let Some(handler) = Handler::real() else {
         return Ok(());
     };
-    // What Arke registered machine-wide for this exe goes too (#451, #629): one approval prompt
-    // when there is something; declined, it stays, harmless on its own.
+    // What Arke registered machine-wide for this exe goes too (#451, #629): one approval prompt when there is something; declined, it stays, harmless on its own.
     machine_class::remove_for_uninstall(&handler.exe);
     if handler.restore() {
         Ok(())
@@ -486,8 +473,7 @@ mod tests {
         );
     }
 
-    /// The resident Arke's check decides whether the folder verbs call it over COM, both ways;
-    /// without a check the verbs stay as they are (#340).
+    /// The resident Arke's check decides whether the folder verbs call it over COM, both ways; without a check the verbs stay as they are (#340).
     #[test]
     fn the_com_check_decides_how_the_folder_verbs_reach_arke() {
         use std::sync::atomic::{AtomicBool, Ordering};
@@ -523,8 +509,7 @@ mod tests {
         );
     }
 
-    /// A [`MemoryRegistry`] that keeps the whole state after every change, so a test sees each
-    /// state the shell could have read in between.
+    /// A [`MemoryRegistry`] that keeps the whole state after every change, so a test sees each state the shell could have read in between.
     #[derive(Default)]
     struct Recording {
         reg: MemoryRegistry,
@@ -624,8 +609,7 @@ mod tests {
     /// When the check passes, the folder verbs go straight to Arke's class id: turning the setting
     /// on, repairing a moved exe and repairing a half-missing registration never leave an empty
     /// `DelegateExecute` on them, nor a command without Arke's class id next to it; the check runs
-    /// with the class registered and the verbs untouched, and turning off still restores exactly
-    /// (#540).
+    /// with the class registered and the verbs untouched, and turning off still restores exactly (#540).
     #[test]
     fn a_passing_check_never_leaves_an_empty_delegate_on_the_folder_verbs() {
         let rec = Arc::new(Recording::default());
@@ -732,8 +716,7 @@ mod tests {
 
     /// Turning off puts each verb's command back before its `DelegateExecute` and the COM class
     /// last, whatever order the backup lists them in: as 0.10.2 wrote it (each command before its
-    /// `DelegateExecute`, the class after the verbs), as this build writes it (the class first,
-    /// each `DelegateExecute` before its command), or reversed (#540).
+    /// `DelegateExecute`, the class after the verbs), as this build writes it (the class first, each `DelegateExecute` before its command), or reversed (#540).
     #[test]
     fn turning_off_restores_in_a_safe_order_whatever_the_backup_order() {
         for order in ["0.10.2", "this build", "reversed"] {
@@ -866,8 +849,7 @@ mod tests {
     }
 
     /// At startup the COM class is written anew for this exe whatever it held: this exe (COM may
-    /// still remember an exe that was gone), an exe that is gone, a value Arke doesn't write, or
-    /// another copy that is still there (#750, #793).
+    /// still remember an exe that was gone), an exe that is gone, a value Arke doesn't write, or another copy that is still there (#750, #793).
     #[test]
     fn the_com_class_is_written_anew_at_startup() {
         let reg = Arc::new(MemoryRegistry::default());

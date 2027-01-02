@@ -5,13 +5,11 @@
 //! The menu doesn't wait for the apps: they are read when the submenu first opens (after the
 //! hover delay, or at once by a click or the keyboard), on a thread of their own
 //! (`Shell::type_apps`), and take the place of "Loading…" when they come in. A menu closed by
-//! then doesn't take them. Nothing is read for a menu whose submenu is never opened, and nothing
-//! is kept for the next menu.
+//! then doesn't take them. Nothing is read for a menu whose submenu is never opened, and nothing is kept for the next menu.
 //!
 //! Windows lists the apps and opens the file with one in the menu host (`shell_host.rs`), never
 //! in Arke's process, which loads nothing third-party: an app may be started through objects of
-//! its own in the process that asks. A host that fails, hangs or crashes leaves the submenu with
-//! the apps added in Settings and "Choose another app".
+//! its own in the process that asks. A host that fails, hangs or crashes leaves the submenu with the apps added in Settings and "Choose another app".
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -31,12 +29,10 @@ use crate::settings::SettingsStore;
 use crate::shell::{TypeApp, WindowRef};
 use crate::theme;
 
-/// The submenu's key (`MenuEntry::Submenu::key`): its entry in Settings › Context menu, as the
-/// rows it took the place of.
+/// The submenu's key (`MenuEntry::Submenu::key`): its entry in Settings › Context menu, as the rows it took the place of.
 pub(super) const OPEN_WITH: &str = "open_with";
 
-/// A file's "Open with" submenu as it opens: "Loading…" where the type's apps come, the apps
-/// added in Settings (`apps`), and "Choose another app".
+/// A file's "Open with" submenu as it opens: "Loading…" where the type's apps come, the apps added in Settings (`apps`), and "Choose another app".
 pub(super) fn open_with_submenu(apps: &[OpenWithApp]) -> MenuEntry {
     use MenuCommand as C;
     let mut children = vec![placeholder(t!("menu.loading"))];
@@ -69,8 +65,7 @@ pub(super) fn open_with_submenu(apps: &[OpenWithApp]) -> MenuEntry {
     }
 }
 
-/// The row of the `ix`th app Windows offers: its name, with its icon (Arke's "Open with" icon
-/// for a packaged app, whose icon isn't in a file).
+/// The row of the `ix`th app Windows offers: its name, with its icon (Arke's "Open with" icon for a packaged app, whose icon isn't in a file).
 fn type_app_row(ix: usize, app: &TypeApp) -> MenuEntry {
     let icon = app
         .icon
@@ -98,8 +93,7 @@ fn is_open_with(entry: &MenuEntry) -> bool {
     )
 }
 
-/// The apps Windows offers that aren't among the ones added in Settings (`added`, their
-/// programs): one added there shows once, as added.
+/// The apps Windows offers that aren't among the ones added in Settings (`added`, their programs): one added there shows once, as added.
 fn not_added(apps: Vec<TypeApp>, added: &[PathBuf]) -> Vec<TypeApp> {
     apps.into_iter()
         .filter(|app| {
@@ -119,8 +113,7 @@ fn has_added_apps(entries: &[MenuEntry]) -> bool {
     })
 }
 
-/// Gives the rows of the `ix`th added app (`C::OpenWith(ix)`), in submenus too, `icon` in the
-/// place of Arke's generic glyph.
+/// Gives the rows of the `ix`th added app (`C::OpenWith(ix)`), in submenus too, `icon` in the place of Arke's generic glyph.
 fn give_added_app_icon(entries: &mut [MenuEntry], ix: usize, icon: &MenuIcon) {
     for entry in entries {
         match entry {
@@ -205,8 +198,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// Row `ix` at `level` is opening: when it is a file's "Open with", reads the apps Windows
-    /// offers for the file's type, once per menu, off the UI thread.
+    /// Row `ix` at `level` is opening: when it is a file's "Open with", reads the apps Windows offers for the file's type, once per menu, off the UI thread.
     pub(super) fn read_type_apps(&mut self, level: usize, ix: usize) {
         let Some(menu) = self.context_menu.open.as_mut() else {
             return;
@@ -233,8 +225,7 @@ impl Explorer {
     }
 
     /// The apps for a file's "Open with" came in, for the menu `serial`: they take the place of
-    /// "Loading…", the rows below keep the highlight, and the keyboard, if it went in while
-    /// they were read and hasn't moved since, lands on the first of them.
+    /// "Loading…", the rows below keep the highlight, and the keyboard, if it went in while they were read and hasn't moved since, lands on the first of them.
     pub(super) fn handle_type_apps(
         &mut self,
         serial: u64,

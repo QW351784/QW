@@ -132,8 +132,7 @@ pub fn next_enabled(shown: &[usize], choices: &[Choice], from: usize, dir: isize
     None
 }
 
-/// Nearest enabled row to `target`: forward searching down then from the top, backward searching
-/// up then from the bottom.
+/// Nearest enabled row to `target`: forward searching down then from the top, backward searching up then from the bottom.
 #[must_use]
 pub fn nearest_enabled(
     shown: &[usize],
@@ -158,8 +157,7 @@ pub fn nearest_enabled(
     }
 }
 
-/// Whether a dropdown trigger or its parent window moved enough (> 1 logical px) that an anchored
-/// popup would detach. Sub-pixel jitter is ignored.
+/// Whether a dropdown trigger or its parent window moved enough (> 1 logical px) that an anchored popup would detach. Sub-pixel jitter is ignored.
 #[must_use]
 pub fn anchor_moved(
     open_field: RectF,

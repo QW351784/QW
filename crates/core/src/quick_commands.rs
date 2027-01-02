@@ -2,8 +2,7 @@
 //! (`{folder}`, `{selection}`, `%sel%`) and program-path validation.
 //!
 //! Ported from RustyFiles `rf-settings/src/quick_command.rs` and `rf-app/src/quick_commands.rs`
-//! (MIT). GPUI editor/buttons, Win32 lookup of bare program names and the actual process launch
-//! stay in the app.
+//! (MIT). GPUI editor/buttons, Win32 lookup of bare program names and the actual process launch stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -151,8 +150,7 @@ pub fn split_arguments(text: &str) -> Result<Vec<OsString>> {
 }
 
 /// Expands a command's argument template for this run: `{folder}` becomes the open folder,
-/// `{selection}` and `%sel%` expand to each selected path as a separate argument, and everything
-/// else stays literal. Fails when a placeholder has no value.
+/// `{selection}` and `%sel%` expand to each selected path as a separate argument, and everything else stays literal. Fails when a placeholder has no value.
 pub fn program_arguments(
     command: &QuickCommand,
     folder: Option<&Path>,
@@ -175,8 +173,7 @@ pub fn program_arguments(
     Ok(arguments)
 }
 
-/// Whether `program` is a valid command program: non-empty after `%VAR%` expansion and either a
-/// bare name (searched on `PATH`) or an absolute path.
+/// Whether `program` is a valid command program: non-empty after `%VAR%` expansion and either a bare name (searched on `PATH`) or an absolute path.
 #[must_use]
 pub fn valid_program(program: &str) -> bool {
     valid_program_with(program, &|key| std::env::var(key).ok())

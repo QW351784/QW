@@ -1,5 +1,4 @@
-//! Recording changes: the folder watches, and stat'ing changed paths (from a watch or the
-//! journal) into the overlay.
+//! Recording changes: the folder watches, and stat'ing changed paths (from a watch or the journal) into the overlay.
 
 use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io;
@@ -26,8 +25,7 @@ impl Shared {
         self.watch_roots_at(weak, &which);
     }
 
-    /// Watches the roots at `which`, but none there is no permission to list: nothing of it is in
-    /// the index, and it can't be watched either.
+    /// Watches the roots at `which`, but none there is no permission to list: nothing of it is in the index, and it can't be watched either.
     pub(super) fn watch_roots_at(&self, weak: &Weak<Self>, which: &[usize]) {
         let mut all = true;
         for (i, root) in which
@@ -67,8 +65,7 @@ impl Shared {
     /// Whether the index is known to hold what's on disk now: every journaled root is caught
     /// up, and the others were walked in this run while the folder watcher was working, which
     /// it still is. Not so for a saved index of a share loaded at startup (changes made while
-    /// Arke was closed aren't in it), or once the watcher failed or lost events (until a walk
-    /// after watching again).
+    /// Arke was closed aren't in it), or once the watcher failed or lost events (until a walk after watching again).
     pub(super) fn is_current(&self) -> bool {
         let journaled = self.journaled.lock().clone();
         let caught_up = self.caught_up.lock().clone();
@@ -91,14 +88,12 @@ impl Shared {
             return;
         }
         if matches!(event, WatchEvent::Rescan) {
-            // Events lost, or the watch broke (a share went away): the index can't be trusted to
-            // be current until a walk after watching again.
+            // Events lost, or the watch broke (a share went away): the index can't be trusted to be current until a walk after watching again.
             self.watch_alive.store(false, Ordering::Release);
         }
         match event {
             WatchEvent::Changed(paths) => self.enqueue(paths.into_iter().map(|p| (p, false))),
-            // Not a reason to walk now: a walk would only watch as much again. What isn't
-            // watched catches up at the next walk, which tries to watch it again.
+            // Not a reason to walk now: a walk would only watch as much again. What isn't watched catches up at the next walk, which tries to watch it again.
             WatchEvent::Partial => {
                 if !self.watch_partial.swap(true, Ordering::AcqRel) {
                     log::info!("global search: changes are watched in only part of the folders");
@@ -147,8 +142,7 @@ impl Shared {
         None
     }
 
-    /// The folder the index skips that `path` is inside (a build folder, an exclusion), whose
-    /// changes aren't recorded.
+    /// The folder the index skips that `path` is inside (a build folder, an exclusion), whose changes aren't recorded.
     fn skipped_folder_of(&self, path: &Path) -> Option<PathBuf> {
         self.build_dir_of(path)
             .or_else(|| self.rules().excluded_folder_of(path).map(Path::to_path_buf))
@@ -219,8 +213,7 @@ impl Shared {
                 continue;
             }
             paths.sort_unstable();
-            // One record per path; if any was a move-in it counts as one (after sorting, true comes
-            // last).
+            // One record per path; if any was a move-in it counts as one (after sorting, true comes last).
             paths.dedup_by(|later, earlier| {
                 let same = later.0 == earlier.0;
                 if same {
@@ -229,11 +222,9 @@ impl Shared {
                 same
             });
             // Folders that changed: the old contents of a folder replaced at the same path aren't
-            // reported (their records name a parent that's gone), so these are compared with the
-            // index once the batch is in.
+            // reported (their records name a parent that's gone), so these are compared with the index once the batch is in.
             let mut dirs: Vec<PathBuf> = Vec::new();
-            // For the index status: changes per folder, once per batch under one lock. Only
-            // what got here counts, so folders the index skips (exclusions) never do.
+            // For the index status: changes per folder, once per batch under one lock. Only what got here counts, so folders the index skips (exclusions) never do.
             self.count_changes(&paths);
             // What the folders walked just now hold (lowercase names), so they aren't listed again.
             let mut listed: HashMap<PathBuf, HashSet<String>> = HashMap::default();
@@ -282,8 +273,7 @@ impl Shared {
 
     /// The journal positions just before the drain takes the queue, with the
     /// [`Shared::follow_all`] call they belong to. `on_journal` queues a batch before it records
-    /// the batch's position, so every change these cover is in the queue taken next, or in an
-    /// earlier one.
+    /// the batch's position, so every change these cover is in the queue taken next, or in an earlier one.
     fn positions_before_taking(&self) -> (u64, Vec<Option<Cursor>>) {
         let follow = self.applied.lock().0;
         (follow, self.latest.lock().clone())
@@ -301,8 +291,7 @@ impl Shared {
     /// Each temporary file made and deleted since the index was built leaves a removal record that
     /// changes nothing, and they pile up until the next merge (tens of thousands, over 10 MB). Once
     /// [`NEEDLESS_REMOVALS_EVERY`] more are in, drops those whose path the index doesn't have, in
-    /// one pass over the index. Not while a walk or a merge is making a new index: that one may
-    /// still have them.
+    /// one pass over the index. Not while a walk or a merge is making a new index: that one may still have them.
     fn drop_needless_removals(&self) {
         let count = self.overlay.lock().removed_count();
         let looked_at = self.removals_looked_at.load(Ordering::Relaxed);
@@ -369,8 +358,7 @@ impl Shared {
     }
 
     /// Moved-in (or renamed) folder: record its contents in the overlay too (the index has the old
-    /// paths), add the folders inside to `dirs` and what each folder holds to `listed`. Returns
-    /// `false` if there are too many (left to a rebuild).
+    /// paths), add the folders inside to `dirs` and what each folder holds to `listed`. Returns `false` if there are too many (left to a rebuild).
     fn record_tree(
         &self,
         dir: &Path,
@@ -405,8 +393,7 @@ impl Shared {
     }
 
     /// Whether `dir` may be listed again now. If not, it is handed back in as a change when it is
-    /// due (however many changes come meanwhile), so what left it is still found, only later. One
-    /// timer thread hands back all the folders waiting.
+    /// due (however many changes come meanwhile), so what left it is still found, only later. One timer thread hands back all the folders waiting.
     fn relist_due(self: &Arc<Self>, dir: &Path, now: Instant) -> bool {
         let Some(at) = self
             .relist_after
@@ -430,8 +417,7 @@ impl Shared {
         false
     }
 
-    /// The timer of [`Shared::relist_due`]: sleeps until the next folder is due, hands back those
-    /// that are, and ends when none is left.
+    /// The timer of [`Shared::relist_due`]: sleeps until the next folder is due, hands back those that are, and ends when none is left.
     fn hand_back_relists(weak: &Weak<Self>) {
         loop {
             let Some(shared) = weak.upgrade() else {
@@ -473,8 +459,7 @@ impl Shared {
 
     /// For folders that changed: whatever the index or the overlay still has inside one of them
     /// that's no longer there is recorded as removed. A folder deleted and made again (or replaced
-    /// by one moved in) is reported only as the folder itself, so this is where its old contents
-    /// go. Folders that can't be listed are left as they are.
+    /// by one moved in) is reported only as the folder itself, so this is where its old contents go. Folders that can't be listed are left as they are.
     fn forget_what_is_gone(
         self: &Arc<Self>,
         dirs: &[PathBuf],

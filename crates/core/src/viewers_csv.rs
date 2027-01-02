@@ -1,8 +1,6 @@
-//! Pure parts of the CSV/TSV table viewer: separator detection, RFC 4180-style
-//! quoted fields, and the first rows with per-column widths.
+//! Pure parts of the CSV/TSV table viewer: separator detection, RFC 4180-style quoted fields, and the first rows with per-column widths.
 //!
-//! Ported from RustyFiles `rf-app/src/look/viewers/csv.rs` (MIT). File reading
-//! and GPUI rendering stay in the app.
+//! Ported from RustyFiles `rf-app/src/look/viewers/csv.rs` (MIT). File reading and GPUI rendering stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -17,8 +15,7 @@ pub const WIDTH_MAX_CHARS: usize = 40;
 /// Rows sampled for column widths.
 pub const WIDTH_ROWS: usize = 500;
 
-/// The parsed table: rows (first row is the header), column widths in
-/// characters (minimum 3, capped at 40), and rows in the file beyond `max_rows`.
+/// The parsed table: rows (first row is the header), column widths in characters (minimum 3, capped at 40), and rows in the file beyond `max_rows`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CsvTable {
     /// Rows, first row is the header when present.
@@ -31,8 +28,7 @@ pub struct CsvTable {
 
 /// The separator that splits the first lines most consistently.
 ///
-/// Lines with the same count score; more columns win ties. Ragged samples fall
-/// back to the most frequent separator among tab, semicolon and comma.
+/// Lines with the same count score; more columns win ties. Ragged samples fall back to the most frequent separator among tab, semicolon and comma.
 #[must_use]
 pub fn detect(sample: &str) -> char {
     let lines: Vec<&str> = sample

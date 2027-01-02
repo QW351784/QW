@@ -1,5 +1,4 @@
-//! The saved index files: loading the newer usable one, installing an index, and saving to the
-//! file not mapped.
+//! The saved index files: loading the newer usable one, installing an index, and saving to the file not mapped.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -67,8 +66,7 @@ impl Shared {
     }
 
     /// Installs a loaded, built, refreshed or merged index, with the table of each folder's
-    /// children that lets a search visit just a subtree (built here, on the service's thread, so
-    /// no search waits for it).
+    /// children that lets a search visit just a subtree (built here, on the service's thread, so no search waits for it).
     pub(super) fn set_index(&self, mut index: Index) {
         index.index_children();
         *self.index.write() = Some(Arc::new(index));
@@ -81,8 +79,7 @@ impl Shared {
         let mut index = index;
         let mut replaced = None;
         if let Some(path) = &self.opts.cache {
-            // The currently mapped file can't be overwritten: write the other one and map that
-            // instead (the in-memory copy can then be released).
+            // The currently mapped file can't be overwritten: write the other one and map that instead (the in-memory copy can then be released).
             let current = self.cache_file.lock().clone();
             let target = if current.as_deref() == Some(path.as_path()) {
                 alt_path(path)
@@ -114,8 +111,7 @@ pub(super) fn walked_path(cache: &Path) -> PathBuf {
     cache.with_extension("walked")
 }
 
-/// Alternate save name (`index.bin` -> `index.alt.bin`). The mapped file can't be
-/// overwritten, so saves alternate between the two names.
+/// Alternate save name (`index.bin` -> `index.alt.bin`). The mapped file can't be overwritten, so saves alternate between the two names.
 pub(super) fn alt_path(path: &Path) -> PathBuf {
     let stem = path
         .file_stem()

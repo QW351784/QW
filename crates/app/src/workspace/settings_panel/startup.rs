@@ -55,8 +55,7 @@ pub(super) fn tray_icon(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElem
 }
 
 pub(super) fn keep_running(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
-    // Run as administrator or another account alone, this copy never stays in the background
-    // (#1118): said, so the switch doesn't seem to do nothing.
+    // Run as administrator or another account alone, this copy never stays in the background (#1118): said, so the switch doesn't seem to do nothing.
     let alone = cx.has_global::<crate::explorer::AdminAlone>();
     card(
         Icon::Power,
@@ -79,8 +78,7 @@ pub(super) fn keep_running(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> Any
     )
 }
 
-/// Where a new window opens. Home is left out while it is off (`home`): the user folder opens
-/// instead ([`start_shown`]).
+/// Where a new window opens. Home is left out while it is off (`home`): the user folder opens instead ([`start_shown`]).
 pub(super) fn start_options(home: bool) -> Vec<(StartLocation, Cow<'static, str>)> {
     let mut options = vec![
         (StartLocation::Home, t!("settings.start_home")),
@@ -200,8 +198,7 @@ pub(super) fn win_e(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement 
     unless_portable(sub_row_with(
         t!("settings.win_e"),
         Some(t!("settings.win_e_desc")),
-        // Off while Arke doesn't open folders, whatever was chosen before: it does nothing then
-        // (#34). The choice is kept for when folders open in Arke again.
+        // Off while Arke doesn't open folders, whatever was chosen before: it does nothing then (#34). The choice is kept for when folders open in Arke again.
         switch(
             "win-e",
             p.s.win_e_opens_arke && p.s.open_folders_in_arke,

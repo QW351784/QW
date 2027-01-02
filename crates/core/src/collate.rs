@@ -1,19 +1,16 @@
 //! Name order as File Explorer has it (#331): Windows' sort keys for the user's language, with
 //! numbers compared as numbers and case ignored. Arke's own order (`sort::natural_cmp`) compared
 //! everything that isn't ASCII by code point, so names in Japanese, Chinese and other scripts came
-//! out in a different order than in File Explorer, most of all with Japanese as the system
-//! language.
+//! out in a different order than in File Explorer, most of all with Japanese as the system language.
 //!
 //! A sort key is bytes that compare the way the names do (`LCMapStringEx` with `LCMAP_SORTKEY`).
 //! Comparing two names through Windows on every comparison is five times slower than Arke's order;
 //! a key made once per name and compared as bytes makes sorting faster than before. The keys live
 //! only in memory, next to the entry ([`crate::entry::Entry::collation`]); they are never written
 //! to disk, since Windows updates can change them. A folder's listing makes them on its own
-//! thread, spread over the cores for big folders ([`prepare`]); other lists make them when they
-//! are sorted by name.
+//! thread, spread over the cores for big folders ([`prepare`]); other lists make them when they are sorted by name.
 //!
-//! Where Windows can't make keys (other systems, or the call fails) the order is
-//! `sort::natural_cmp`, as before.
+//! Where Windows can't make keys (other systems, or the call fails) the order is `sort::natural_cmp`, as before.
 
 use std::sync::{Arc, OnceLock};
 
@@ -29,8 +26,7 @@ pub fn available() -> bool {
 }
 
 /// The sort key for `name`. A name Windows can't make a key for (which a valid name shouldn't
-/// be) gets one that sorts after every real key, in natural order among themselves, so the order
-/// stays total.
+/// be) gets one that sorts after every real key, in natural order among themselves, so the order stays total.
 pub(crate) fn key(name: &str) -> Arc<[u8]> {
     imp::key(name).unwrap_or_else(|| {
         let mut out = vec![0xFF, 0xFF];
@@ -39,15 +35,13 @@ pub(crate) fn key(name: &str) -> Arc<[u8]> {
     })
 }
 
-/// The sort key for `name` in language `locale` (`zh-CN`), for tests that need one language's
-/// order whatever the machine's is.
+/// The sort key for `name` in language `locale` (`zh-CN`), for tests that need one language's order whatever the machine's is.
 #[cfg(all(test, windows))]
 pub(crate) fn key_for(locale: &str, name: &str) -> Option<Arc<[u8]>> {
     imp::key_for(locale, name)
 }
 
-/// Makes the keys `entries` don't have yet; on several threads for big lists. Does nothing where
-/// names aren't ordered by keys.
+/// Makes the keys `entries` don't have yet; on several threads for big lists. Does nothing where names aren't ordered by keys.
 pub fn prepare(entries: &[Entry]) {
     if !available() {
         return;
@@ -122,8 +116,7 @@ mod imp {
     /// The key of a name whatever its length and its key's: Windows is asked for the size first.
     pub(super) fn key_of_any_length(locale: PCWSTR, name: &str) -> Option<std::sync::Arc<[u8]>> {
         let wide: Vec<u16> = name.encode_utf16().collect();
-        // With LCMAP_SORTKEY the destination is bytes and its size is counted in bytes. A null
-        // locale name is the user's locale (LOCALE_NAME_USER_DEFAULT).
+        // With LCMAP_SORTKEY the destination is bytes and its size is counted in bytes. A null locale name is the user's locale (LOCALE_NAME_USER_DEFAULT).
         // SAFETY: size query only; no buffer.
         let need = unsafe { LCMapStringEx(locale, FLAGS, &wide, None, None, None, LPARAM(0)) };
         let need = usize::try_from(need).ok().filter(|&n| n > 0)?;
@@ -132,8 +125,7 @@ mod imp {
 
     /// The key of `name`, made in `buf`. `None` if it takes more bytes than `buf` has units.
     fn mapped(locale: PCWSTR, name: &[u16], buf: &mut [u16]) -> Option<std::sync::Arc<[u8]>> {
-        // The wrapper passes the slice's length as the size, which the call reads as bytes: `buf`
-        // has twice the room it is told about.
+        // The wrapper passes the slice's length as the size, which the call reads as bytes: `buf` has twice the room it is told about.
         // SAFETY: the call writes at most `buf.len()` bytes into `buf`, which holds twice that.
         let got =
             unsafe { LCMapStringEx(locale, FLAGS, name, Some(&mut *buf), None, None, LPARAM(0)) };
@@ -226,8 +218,7 @@ mod tests {
         assert_eq!(sorted(&names), expected);
     }
 
-    /// A key made on the stack is the one Windows gives when it is asked for the size first, and
-    /// so is the key of a name, or with a key, too long for that.
+    /// A key made on the stack is the one Windows gives when it is asked for the size first, and so is the key of a name, or with a key, too long for that.
     #[cfg(windows)]
     #[test]
     fn keys_are_the_same_however_they_are_made() {

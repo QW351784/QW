@@ -174,15 +174,13 @@ pub(super) fn extract(
         let result = decoder.for_each_entries(&mut |entry, data| {
             // One without content may sit between two files; it has its turn below.
             let more = !entry.has_stream || taking.entry(index, entry, data);
-            // Going on past the last file checks that the block ends there. Past the last one that
-            // is wanted there is nothing to go on for.
+            // Going on past the last file checks that the block ends there. Past the last one that is wanted there is nothing to go on for.
             let more = more && (places.wanted.is_none() || index < last);
             index += 1;
             Ok(more)
         });
         if let Some(e) = taking.failure.take() {
-            // Data that doesn't decode in an encrypted archive is most likely a wrong password
-            // (7-Zip asks the same: "Data error in encrypted file. Wrong password?").
+            // Data that doesn't decode in an encrypted archive is most likely a wrong password (7-Zip asks the same: "Data error in encrypted file. Wrong password?").
             return Err(match e {
                 ArchiveError::Read { .. } if encrypted => ArchiveError::WrongPassword,
                 e => e,
@@ -336,12 +334,10 @@ impl Taking<'_> {
 }
 
 /// How much of the first encrypted file is decoded to check a password: a wrong key turns the
-/// data into noise the decoder rejects within the first bytes, and a file this small is decoded
-/// whole, up to its CRC.
+/// data into noise the decoder rejects within the first bytes, and a file this small is decoded whole, up to its CRC.
 const PASSWORD_PROBE: u64 = 1 << 20;
 
-/// Decodes the start of the first file in the encrypted `block` with `password`, writing nothing: a
-/// wrong password fails here, before any file is extracted.
+/// Decodes the start of the first file in the encrypted `block` with `password`, writing nothing: a wrong password fails here, before any file is extracted.
 fn check_password(
     reader: &mut (impl Read + Seek),
     header: &Archive,

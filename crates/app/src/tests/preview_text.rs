@@ -85,8 +85,7 @@ fn scroll_to_end(cx: &mut VisualTestContext, view: &Entity<Explorer>) {
     cx.run_until_parked();
 }
 
-/// Scrolls past the head, waits for the index, scrolls to the very end and waits for the last
-/// line `last` to be read.
+/// Scrolls past the head, waits for the index, scrolls to the very end and waits for the last line `last` to be read.
 fn reach_the_end(cx: &mut VisualTestContext, view: &Entity<Explorer>, count: usize, last: &str) {
     scroll_to_end(cx, view);
     wait_until_app(cx, view, "the index", |v, cx| {
@@ -110,8 +109,7 @@ fn line_bounds(cx: &mut VisualTestContext, ix: usize) -> Option<gpui::Bounds<gpu
     cx.debug_bounds(selector)
 }
 
-/// Line `ix` is drawn in the text's frame with its end in view: all of it, or for a wrapped line
-/// taller than the frame its last rows, at the bottom.
+/// Line `ix` is drawn in the text's frame with its end in view: all of it, or for a wrapped line taller than the frame its last rows, at the bottom.
 fn assert_drawn_inside(cx: &mut VisualTestContext, ix: usize) -> gpui::Bounds<gpui::Pixels> {
     let frame = cx.debug_bounds("preview-text").expect("the text is drawn");
     let line = line_bounds(cx, ix).unwrap_or_else(|| panic!("line {ix} is drawn"));
@@ -234,8 +232,7 @@ fn a_large_table_reaches_its_last_row_unwrapped(cx: &mut TestAppContext) {
     assert!(max.x > px(0.), "the long row scrolls sideways: {max:?}");
 }
 
-/// Text that isn't a table wraps: a long line takes several rows and nothing scrolls sideways.
-/// Its last line is still reached when the lines wrap.
+/// Text that isn't a table wraps: a long line takes several rows and nothing scrolls sideways. Its last line is still reached when the lines wrap.
 #[gpui::test]
 fn long_lines_wrap_in_a_large_text(cx: &mut TestAppContext) {
     const LINES: usize = 20_000;
@@ -264,8 +261,7 @@ fn long_lines_wrap_in_a_large_text(cx: &mut TestAppContext) {
 
     let last = format!("{} {long}", LINES - 1);
     reach_the_end(cx, &view, LINES, &last);
-    // The heights the model learned while scrolling may move the end a little: scroll there again
-    // once the lines near it have been laid out.
+    // The heights the model learned while scrolling may move the end a little: scroll there again once the lines near it have been laid out.
     scroll_to_end(cx, &view);
     view.update(cx, |_, cx| cx.notify());
     cx.run_until_parked();

@@ -52,8 +52,7 @@ thread_local! {
 
 /// Pages kept at most, in all tabs together.
 pub(super) const PDF_CACHE: usize = 24;
-/// Bytes of pages kept at most (a full-screen page at 200 % is about 30 MB, most are far
-/// smaller). The page just rendered stays even when it alone is bigger.
+/// Bytes of pages kept at most (a full-screen page at 200 % is about 30 MB, most are far smaller). The page just rendered stays even when it alone is bigger.
 pub(super) const PDF_CACHE_BYTES: usize = 96 << 20;
 
 /// Bytes a page holds (BGRA).
@@ -164,8 +163,7 @@ pub(super) fn load_pdf(
                 },
             )
         }
-        // Not the file's fault: Windows lacks its PDF component. Said so, and not logged for
-        // each file (the thumbnails note it once).
+        // Not the file's fault: Windows lacks its PDF component. Said so, and not logged for each file (the thumbnails note it once).
         Err(e) if e.pdf_component_missing() => {
             PreviewData::Unreadable(t!("preview.pdf_missing").into_owned())
         }
@@ -183,8 +181,7 @@ pub(super) fn is_markdown(path: &Path) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"))
 }
 
-/// List a folder: folders first, natural name order, at most [`FOLDER_ITEMS`] entries, without
-/// what its own listing would hide ([`Entry::concealed`]).
+/// List a folder: folders first, natural name order, at most [`FOLDER_ITEMS`] entries, without what its own listing would hide ([`Entry::concealed`]).
 pub(super) fn load_folder(
     fs: &dyn Fs,
     path: &Path,
@@ -214,14 +211,12 @@ pub(super) fn archive_preview(
     }
 }
 
-/// Largest SVG source rendered. Real drawings are far smaller; this keeps a huge or hostile file
-/// from taking long to parse.
+/// Largest SVG source rendered. Real drawings are far smaller; this keeps a huge or hostile file from taking long to parse.
 pub(super) const SVG_MAX_SOURCE: u64 = 8 * 1024 * 1024;
 /// Width the first, small render of an SVG is made at to learn its proportions.
 pub(super) const SVG_PROBE_SIDE: u32 = 512;
 
-/// Most markup tags a previewed SVG may have. Drawings with more take seconds to render and
-/// nothing in a preview is worth that.
+/// Most markup tags a previewed SVG may have. Drawings with more take seconds to render and nothing in a preview is worth that.
 pub(super) const SVG_MAX_TAGS: usize = 150_000;
 
 /// Whether an SVG is fine to hand to the renderer: not absurdly complex, and with no `<image>` or
@@ -414,15 +409,13 @@ pub(super) fn markdown_preview(text: &str) -> PreviewData {
 
 /// Most pictures read for one Markdown preview (a source used twice is read once).
 pub(super) const MD_IMAGES_MAX: usize = 24;
-/// Long side a Markdown picture is decoded at: the preview shows it no larger than the pane, and
-/// Quick Look's page is narrower than this.
+/// Long side a Markdown picture is decoded at: the preview shows it no larger than the pane, and Quick Look's page is narrower than this.
 const MD_IMAGE_SIDE: u32 = 1000;
 
 /// The pictures of a Markdown file in `dir`: each source that [`local_image_path`] accepts, read
 /// and decoded like an image preview (same size limit and decoder, shrunk to [`MD_IMAGE_SIDE`]).
 /// A picture that is missing, too big, damaged, or not really inside `dir` (a link or junction
-/// leading out of it) is left out and shows its description. On a server and in an archive
-/// nothing is read. Background thread.
+/// leading out of it) is left out and shows its description. On a server and in an archive nothing is read. Background thread.
 ///
 /// [`local_image_path`]: arke_core::markdown::local_image_path
 pub(super) fn load_markdown_images(
@@ -440,8 +433,7 @@ pub(super) fn load_markdown_images(
         .filter_map(|src| {
             let path = dir.join(arke_core::markdown::local_image_path(src)?);
             // Resolving links: what a link under the folder points at must be under it too. A
-            // path that doesn't resolve isn't on the disk, and reading it fails (or, for the
-            // test file system, is what the test wants read).
+            // path that doesn't resolve isn't on the disk, and reading it fails (or, for the test file system, is what the test wants read).
             if let (Ok(real), Some(inside)) = (std::fs::canonicalize(&path), inside.as_ref())
                 && !real.starts_with(inside)
             {
@@ -465,8 +457,7 @@ pub(super) fn load_markdown_images(
         .collect()
 }
 
-/// A picture that stands for the file (a video's frame, cover art, a design file's thumbnail),
-/// shown like an image; its size is the picture's.
+/// A picture that stands for the file (a video's frame, cover art, a design file's thumbnail), shown like an image; its size is the picture's.
 pub(super) fn picture_data(picture: arke_core::thumbs::Thumbnail) -> PreviewData {
     let (width, height) = (picture.width, picture.height);
     crate::media::to_render_image(picture).map_or(PreviewData::Nothing, |image| {
@@ -553,8 +544,7 @@ pub(super) fn shows_pixel_size(path: &Path, entry: &Entry) -> bool {
         && arke_core::filetype::design_file(ext).is_none()
 }
 
-/// Media details already read, per file as listed (path, modified, size): moving back to a video
-/// shows them at once. `None` values are files with none.
+/// Media details already read, per file as listed (path, modified, size): moving back to a video shows them at once. `None` values are files with none.
 type MediaDetailsCache = crate::fast::Map<
     (PathBuf, Option<std::time::SystemTime>, u64),
     Option<arke_core::media_info::MediaDetails>,
@@ -566,8 +556,7 @@ pub(super) const MEDIA_DETAILS_MAX: usize = 512;
 
 /// A video's or audio file's details (#574), from the shell (Windows: the property system, in the
 /// thumbnail host), cached like the pictures. `None` for other files, files that aren't here
-/// (cloud placeholders, servers, archives) and files the system knows nothing about. Background
-/// thread.
+/// (cloud placeholders, servers, archives) and files the system knows nothing about. Background thread.
 fn header_duration_ms(path: &Path, entry: &Entry) -> Option<u64> {
     let fast_ext = matches!(
         entry.extension().to_ascii_lowercase().as_str(),
@@ -630,8 +619,7 @@ pub(in crate::explorer) fn media_details_of(
         known.insert(key, Some(details));
         return Some(details);
     }
-    // The host couldn't be asked: nothing is remembered, so the next look asks again, unless
-    // the header reader already knows the duration.
+    // The host couldn't be asked: nothing is remembered, so the next look asks again, unless the header reader already knows the duration.
     let read = shell
         .media_details(path)
         .ok()
@@ -684,8 +672,7 @@ fn load_archive(
     if archive.needs_path() || entry.name.ends_with(".001") {
         // RAR and compressed tars are read by Windows' libarchive, which opens the file (and any
         // further volumes) itself rather than through `Fs`, and a split set (`x.7z.001`) is
-        // several files, so neither can be read from a server or out of another archive.
-        // `list_path` goes by the file's first bytes itself.
+        // several files, so neither can be read from a server or out of another archive. `list_path` goes by the file's first bytes itself.
         if remote {
             return PreviewData::Nothing;
         }
@@ -694,8 +681,7 @@ fn load_archive(
     let Ok(reader) = fs.open(path) else {
         return PreviewData::Nothing;
     };
-    // The bytes say what the archive is, the name only when they say nothing: peeked from the
-    // stream being opened anyway, so no other request is made.
+    // The bytes say what the archive is, the name only when they say nothing: peeked from the stream being opened anyway, so no other request is made.
     let mut reader = std::io::BufReader::with_capacity(8 << 10, reader);
     let head = std::io::BufRead::fill_buf(&mut reader).unwrap_or_default();
     let head = &head[..head.len().min(arke_core::archive::HEAD_LEN)];
@@ -804,8 +790,7 @@ pub(super) fn load(
     if is_csv_preview(path) {
         return load_csv_preview(fs, shell, path);
     }
-    // A design file: the thumbnail it carries (#365), as in the icons view. Not on a server,
-    // where opening the file could fetch all of it.
+    // A design file: the thumbnail it carries (#365), as in the icons view. Not on a server, where opening the file could fetch all of it.
     if let Some(design) = arke_core::filetype::design_file(entry.extension())
         .filter(|_| arke_core::filetype::can_design_thumbnail(entry))
         .filter(|_| !off_disk(path))
@@ -833,8 +818,7 @@ pub(super) fn load(
         }
         FileKind::Pdf => load_pdf(shell, path, 0, pdf_target),
         // A frame, or an audio file's cover art, as in the icons view (made by Windows in the
-        // thumbnail host). The picture's size is not the file's, so no dimensions are shown for
-        // it ([`shows_pixel_size`]).
+        // thumbnail host). The picture's size is not the file's, so no dimensions are shown for it ([`shows_pixel_size`]).
         FileKind::Video | FileKind::Audio if size > 0 && !entry.is_cloud_placeholder() => shell
             .video_thumbnail(path, IMAGE_SIDE)
             .ok()
@@ -844,8 +828,7 @@ pub(super) fn load(
             let Ok(bytes) = fs.read_head(path, TEXT_HEAD) else {
                 return PreviewData::Nothing;
             };
-            // Detect the encoding (legacy code pages like Big5 go to the system decoder); skip
-            // binary-looking files.
+            // Detect the encoding (legacy code pages like Big5 go to the system decoder); skip binary-looking files.
             let decode = |bytes: &[u8]| shell.decode_ansi(bytes);
             let decoded = decode_text(&bytes, &decode);
             note_decoding(
@@ -865,8 +848,7 @@ pub(super) fn load(
                 .and_then(arke_core::highlight::lang_for);
             let marks = lang.map_or_default(|lang| arke_core::highlight::highlight(&text, lang));
             // A local file may go on past its head: the rest is read as it is scrolled to. A
-            // file on a server or a network share is read only this far, as before: indexing
-            // would read all of it over the network.
+            // file on a server or a network share is read only this far, as before: indexing would read all of it over the network.
             let more = bytes.len() as u64 >= TEXT_HEAD
                 && !off_disk(path)
                 && !arke_core::fs::is_network_path(path);
@@ -1009,8 +991,7 @@ fn decoding_note(
     }
 }
 
-/// Logs how a text or Markdown preview was decoded ([`decoding_note`]), once per run for each
-/// case: previews come as fast as the selection moves.
+/// Logs how a text or Markdown preview was decoded ([`decoding_note`]), once per run for each case: previews come as fast as the selection moves.
 fn note_decoding(path: &Path, bytes: &[u8], found: Option<arke_core::text::TextEncoding>) {
     if let Some((case, line)) = decoding_note(path, bytes, found)
         && DECODINGS_LOGGED.first(&case)
@@ -1021,8 +1002,7 @@ fn note_decoding(path: &Path, bytes: &[u8], found: Option<arke_core::text::TextE
 
 impl PreviewPane {
     /// Shows `entry` at `path`, which the pane's cursor or selection is on. Called on every frame
-    /// the preview is on: it reads the item only when it is another one, or the same name saved
-    /// again.
+    /// the preview is on: it reads the item only when it is another one, or the same name saved again.
     pub(in crate::explorer) fn show(
         &mut self,
         path: PathBuf,
@@ -1034,8 +1014,7 @@ impl PreviewPane {
         if let Some(preview) = self.preview.as_mut().filter(|p| p.path == path) {
             // The same name, saved again (in place, or replaced by a temp file or a rename, which
             // leaves a new file under the name): the list's entry has moved on, and the preview
-            // reads the file again. Only the two values compared here, so nothing is polled and
-            // nothing is read per frame (#434).
+            // reads the file again. Only the two values compared here, so nothing is polled and nothing is read per frame (#434).
             let change = saved_since(&preview.entry, &entry);
             if change != Saved::Same {
                 let created = preview.entry.created;
@@ -1055,8 +1034,7 @@ impl PreviewPane {
         self.start_preview(path, entry, pdf_target, cx);
     }
 
-    /// The preview already shows this item and its content stands: a PDF may need its page
-    /// rendered again for a new space; a change of the details alone redraws.
+    /// The preview already shows this item and its content stands: a PDF may need its page rendered again for a new space; a change of the details alone redraws.
     pub(super) fn sync_same_item(
         &mut self,
         pdf_target: (u32, u32),
@@ -1066,8 +1044,7 @@ impl PreviewPane {
         if details {
             cx.notify();
         }
-        // Same PDF, but Quick Look opened or closed or the window was resized: render the page
-        // again for the new space (the current one stays up meanwhile).
+        // Same PDF, but Quick Look opened or closed or the window was resized: render the page again for the new space (the current one stays up meanwhile).
         if let Some(PreviewBody::Pdf(view)) = self.preview.as_ref().map(|p| &p.body)
             && view.pending.is_none()
             && !page_serves(
@@ -1081,8 +1058,7 @@ impl PreviewPane {
         }
     }
 
-    /// Shows `entry` as loading and reads it in the background. A result of an earlier read (an
-    /// older generation) is dropped when it arrives.
+    /// Shows `entry` as loading and reads it in the background. A result of an earlier read (an older generation) is dropped when it arrives.
     #[expect(clippy::too_many_lines, reason = "each kind of preview, in order")]
     pub(super) fn start_preview(
         &mut self,
@@ -1169,8 +1145,7 @@ impl PreviewPane {
                 return;
             }
             spawn_thread("preview", move || {
-                // Search hits come without a creation time; a local stat is cheap, a server
-                // round trip isn't worth it for one row.
+                // Search hits come without a creation time; a local stat is cheap, a server round trip isn't worth it for one row.
                 if target.created.is_none()
                     && !off_disk(&path)
                     && let Some(created) = fs.stat(&path).ok().and_then(|e| e.created)
@@ -1210,8 +1185,7 @@ impl PreviewPane {
                     pdf_target,
                     &svg,
                 );
-                // The pictures a Markdown file shows from its folder (#554) come after its text,
-                // which shows first.
+                // The pictures a Markdown file shows from its folder (#554) come after its text, which shows first.
                 let pictures = match &data {
                     PreviewData::Markdown(doc) => doc.local_images(),
                     _ => Vec::new(),
@@ -1243,8 +1217,7 @@ impl PreviewPane {
         }));
     }
 
-    /// The file on the disk that has the content of `path`: itself, or the copy of a file in an
-    /// archive once its preview unpacked it.
+    /// The file on the disk that has the content of `path`: itself, or the copy of a file in an archive once its preview unpacked it.
     pub(super) fn on_disk<'a>(&'a self, path: &'a Path) -> Option<&'a Path> {
         if !off_disk(path) {
             return Some(path);
@@ -1264,8 +1237,7 @@ impl PreviewPane {
         }
     }
 
-    /// Lets go of the picture kept while the next item loaded (`Previewer::leaving`), from the
-    /// GPU atlas too.
+    /// Lets go of the picture kept while the next item loaded (`Previewer::leaving`), from the GPU atlas too.
     fn release_leaving(&mut self, cx: &mut Context<Self>) {
         if let Some(Preview {
             body: PreviewBody::Image { image, .. },
@@ -1276,8 +1248,7 @@ impl PreviewPane {
         }
     }
 
-    /// Replace the preview and drop the old image from the GPU atlas so memory doesn't grow while
-    /// browsing images.
+    /// Replace the preview and drop the old image from the GPU atlas so memory doesn't grow while browsing images.
     pub(super) fn set_preview(&mut self, preview: Option<Preview>, cx: &mut Context<Self>) {
         self.reset_text_selection();
         // A folder's size being worked out belongs to the item that goes.
@@ -1461,8 +1432,7 @@ impl PreviewPane {
             }) = self.preview.as_mut()
         {
             *shown = Arc::new(images.into_iter().collect());
-            // The pictures cut the text into other pieces: a selection made before would
-            // point into the wrong ones.
+            // The pictures cut the text into other pieces: a selection made before would point into the wrong ones.
             self.reset_text_selection();
             cx.notify();
             return;
@@ -1522,8 +1492,7 @@ impl PreviewPane {
         cx.notify();
     }
 
-    /// The details of the video or audio file previewed, once read; the size of a picture that
-    /// couldn't be shown ([`unseen_size`]).
+    /// The details of the video or audio file previewed, once read; the size of a picture that couldn't be shown ([`unseen_size`]).
     pub(crate) fn media_shown(&self) -> Option<&arke_core::media_info::MediaDetails> {
         self.previewer
             .media
@@ -1547,8 +1516,7 @@ impl PreviewPane {
         }
     }
 
-    /// Box (device pixels) a PDF page is rendered for: Quick Look's page area, or the pane's
-    /// page frame.
+    /// Box (device pixels) a PDF page is rendered for: Quick Look's page area, or the pane's page frame.
     pub(super) fn pdf_target(&self) -> (u32, u32) {
         let scale = self.props.screen.1;
         let area = if self.props.look_open {
@@ -1560,8 +1528,7 @@ impl PreviewPane {
         (device_px(area.width, scale), device_px(area.height, scale))
     }
 
-    /// Shows page `page` of the PDF on screen: from the cache, or rendered in the background
-    /// while the current page stays up.
+    /// Shows page `page` of the PDF on screen: from the cache, or rendered in the background while the current page stays up.
     pub(super) fn request_pdf_page(&mut self, page: u32, cx: &mut Context<Self>) {
         let target = self.pdf_target();
         let generation = self.previewer.generation;
@@ -1595,8 +1562,7 @@ impl PreviewPane {
         cx.notify();
     }
 
-    /// A page rendered for the PDF already on screen (page turn or new size). Returns whether
-    /// `data` was that.
+    /// A page rendered for the PDF already on screen (page turn or new size). Returns whether `data` was that.
     pub(super) fn handle_pdf_page(&mut self, data: &PreviewData, cx: &mut Context<Self>) -> bool {
         let Some(preview) = self.preview.as_mut() else {
             return false;
@@ -1736,8 +1702,7 @@ mod pdf_tests {
         assert!(cache.get(&other).is_none());
     }
 
-    /// All tabs share one cache with a byte limit: big pages push older ones out well before the
-    /// page count does, and the page just rendered always stays.
+    /// All tabs share one cache with a byte limit: big pages push older ones out well before the page count does, and the page just rendered always stays.
     #[test]
     fn cache_holds_at_most_its_bytes() {
         let page = |side: u32| PdfPage {

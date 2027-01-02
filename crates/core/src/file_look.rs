@@ -152,8 +152,7 @@ impl Look {
     }
 
     /// The look of a file of `kind` with the lowercase extension `ext` (empty: none, or not
-    /// known). `kind` is what the file was found to be, which the extension alone may not say (a
-    /// `.ts` recording, a file without an extension).
+    /// known). `kind` is what the file was found to be, which the extension alone may not say (a `.ts` recording, a file without an extension).
     #[must_use]
     pub fn of(kind: FileKind, ext: &str) -> Self {
         if kind == FileKind::Video && ext == "ts" {

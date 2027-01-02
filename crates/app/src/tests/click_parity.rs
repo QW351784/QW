@@ -138,8 +138,7 @@ fn nested_fs() -> Arc<FakeFs> {
     fs
 }
 
-/// "Open items with a single click": every click of a quick run opens, so three clicks at one spot
-/// go down three levels, as in File Explorer (#425).
+/// "Open items with a single click": every click of a quick run opens, so three clicks at one spot go down three levels, as in File Explorer (#425).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn single_click_mode_opens_on_every_click_of_a_run(cx: &mut TestAppContext) {
@@ -185,8 +184,7 @@ fn double_click_mode_opens_on_even_counts_in_nested_folders(cx: &mut TestAppCont
     wait_until(cx, &view, "4: b", loaded(r"C:\t\a\b"));
 }
 
-/// Single-click mode: the 2nd click of a run lands on the file the 1st one launched, which stays
-/// under the cursor. It must not launch it again.
+/// Single-click mode: the 2nd click of a run lands on the file the 1st one launched, which stays under the cursor. It must not launch it again.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn single_click_mode_launches_a_file_once_per_run(cx: &mut TestAppContext) {
@@ -216,8 +214,7 @@ fn single_click_mode_launches_a_file_once_per_run(cx: &mut TestAppContext) {
     single_click(false, cx);
 }
 
-/// Middle click on a folder opens it in a background tab; with Ctrl it opens and switches to it
-/// (#591).
+/// Middle click on a folder opens it in a background tab; with Ctrl it opens and switches to it (#591).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_middle_click_opens_a_folder_tab_in_front(cx: &mut TestAppContext) {

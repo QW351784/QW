@@ -24,8 +24,7 @@ pub fn find_mark_for(animated: bool) -> Duration {
     })
 }
 
-/// Accent-wash strength at `t` (0..1) of the whole run: [`FIND_PULSES`] `sin²` waves, smooth at
-/// both ends, zero before the start and from the end on.
+/// Accent-wash strength at `t` (0..1) of the whole run: [`FIND_PULSES`] `sin²` waves, smooth at both ends, zero before the start and from the end on.
 pub fn pulse_opacity(t: f32) -> f32 {
     if !(0.0..1.0).contains(&t) {
         return 0.0;

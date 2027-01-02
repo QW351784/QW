@@ -1,7 +1,6 @@
 //! GPUI tests for the integration API (`api.rs`, `docs/integration.md`): the state a window
 //! publishes, and `open` and `run` as the UI thread applies them. The `WM_COPYDATA` and Z-order
-//! parts need real windows and are left thin (`third_party/gpui-pre-windows`,
-//! `platform::sys::windows_front_to_back`).
+//! parts need real windows and are left thin (`third_party/gpui-pre-windows`, `platform::sys::windows_front_to_back`).
 
 use serde_json::{Value, json};
 
@@ -200,8 +199,7 @@ fn the_published_state_follows_the_window(cx: &mut TestAppContext) {
 }
 
 /// A frame where nothing changed builds nothing: the last key is compared with the panes in
-/// place. Any change to the selection, even one that keeps how many are selected, or another
-/// folder builds the state again.
+/// place. Any change to the selection, even one that keeps how many are selected, or another folder builds the state again.
 #[gpui::test]
 fn an_unchanged_window_is_not_published_again(cx: &mut TestAppContext) {
     let (ws, cx) = start(cx);

@@ -1,12 +1,10 @@
 //! Back and forward across tabs (`core::timeline`). Each pane keeps its own folder history; the
 //! timeline records the order of navigations (in any pane) and switches between tabs,
 //! so back first undoes what happened in the current tab and, past its first folder, returns to
-//! the tab you came from. "Within the current tab" in settings turns it off: back and forward
-//! then only ever move the pane they act on.
+//! the tab you came from. "Within the current tab" in settings turns it off: back and forward then only ever move the pane they act on.
 //!
 //! Alt+Left/Right, the mouse buttons and the panes' toolbar buttons all come through here when
-//! the timeline is on (caught before the panes see them). So does a two-finger swipe on a
-//! touchpad (#70).
+//! the timeline is on (caught before the panes see them). So does a two-finger swipe on a touchpad (#70).
 
 use std::time::{Duration, Instant};
 
@@ -43,14 +41,12 @@ const HEARD_LOGGED: u8 = 1;
 
 /// A two-finger swipe across the touchpad, as Windows reports it: through Direct Manipulation, as
 /// a precision touchpad does, pixels with a start and an end (#1635); else horizontal wheel
-/// messages in fractions of a notch, with no start or end, where messages closer than
-/// [`SWIPE_GAP`] are one swipe. Inertia included, one swipe moves one step.
+/// messages in fractions of a notch, with no start or end, where messages closer than [`SWIPE_GAP`] are one swipe. Inertia included, one swipe moves one step.
 #[derive(Default)]
 struct Swipe {
     /// Lines moved sideways so far, positive toward back.
     lines: f32,
-    /// Lines moved up or down meanwhile (pixels only): a scroll mostly down the list that drifts
-    /// sideways is no swipe.
+    /// Lines moved up or down meanwhile (pixels only): a scroll mostly down the list that drifts sideways is no swipe.
     down: f32,
     last: Option<Instant>,
     done: bool,
@@ -114,8 +110,7 @@ impl Workspace {
         }
     }
 
-    /// Back (or forward) one step on the timeline. Steps of closed panes, and navigations the
-    /// pane can no longer undo, are skipped.
+    /// Back (or forward) one step on the timeline. Steps of closed panes, and navigations the pane can no longer undo, are skipped.
     pub(super) fn step_timeline(
         &mut self,
         back: bool,
@@ -178,8 +173,7 @@ impl Workspace {
             }
             _ => {}
         }
-        // Sideways and down, in lines; `pixels`: a precision touchpad's, which says where its
-        // gesture starts.
+        // Sideways and down, in lines; `pixels`: a precision touchpad's, which says where its gesture starts.
         let (x, y, pixels) = match event.delta {
             ScrollDelta::Lines(d) => (d.x, d.y, false),
             ScrollDelta::Pixels(d) => (
@@ -247,8 +241,7 @@ impl Workspace {
     }
 
     /// Writes the first messages of a burst of sideways scrolling to the log ([`Heard`]):
-    /// how far each went (`x`, and `y` if it went down too), in `unit`, a whole notch or not,
-    /// with Shift or not. Logged whether or not it becomes a swipe.
+    /// how far each went (`x`, and `y` if it went down too), in `unit`, a whole notch or not, with Shift or not. Logged whether or not it becomes a swipe.
     fn note_sideways(&mut self, x: f32, y: f32, unit: &str, event: &ScrollEvent) {
         let now = Instant::now();
         let heard = &mut self.nav.heard;
@@ -277,8 +270,7 @@ impl Workspace {
         log::info!("swipe: sideways {x:+.2} {unit}{whole}{down}{shift}");
     }
 
-    /// Back or forward from outside a pane (mouse buttons, swipes): follows the timeline or moves
-    /// the active pane.
+    /// Back or forward from outside a pane (mouse buttons, swipes): follows the timeline or moves the active pane.
     pub(crate) fn go_in_history(
         &mut self,
         back: bool,
@@ -301,8 +293,7 @@ impl Workspace {
 
     /// The menu of a back or forward button: the folders of `view`'s history, nearest first.
     /// With back and forward across tabs, when the button would first go to another tab, that
-    /// comes first, so the top row is always what the button does. The rows that move the
-    /// navigation group end it (R-6).
+    /// comes first, so the top row is always what the button does. The rows that move the navigation group end it (R-6).
     pub(super) fn open_history_menu(
         &mut self,
         view: &gpui::Entity<crate::explorer::Explorer>,
@@ -329,16 +320,14 @@ impl Workspace {
                     )
                 }),
         );
-        // Under the folders, where else the navigation group can go (R-6, #707): the menu opens
-        // for that even with nothing to list.
+        // Under the folders, where else the navigation group can go (R-6, #707): the menu opens for that even with nothing to list.
         let item = if back {
             crate::layout::Item::Back
         } else {
             crate::layout::Item::Forward
         };
         items.extend(super::arrange::nav_rows(item, cx));
-        // And hiding the button (#948), which the layout editor or the group's "Show hidden
-        // items" brings back.
+        // And hiding the button (#948), which the layout editor or the group's "Show hidden items" brings back.
         items.extend(super::arrange::item_rows(item, &[]));
         if items.is_empty() {
             self.menu = None;
@@ -349,8 +338,7 @@ impl Workspace {
     }
 
     /// Tooltip of the back (or forward) button of the active pane: names the folder it goes to
-    /// ("Back to src (Alt+←)"). A button that is off, or whose folder isn't known, keeps the
-    /// plain one.
+    /// ("Back to src (Alt+←)"). A button that is off, or whose folder isn't known, keeps the plain one.
     pub(super) fn nav_tip(&self, back: bool, cx: &mut App) -> String {
         use rust_i18n::t;
         let id = if back { "go_back" } else { "go_forward" };
@@ -386,8 +374,7 @@ impl Workspace {
         })
     }
 
-    /// The step back (or forward) across tabs takes first, when it isn't one in `pane`'s own
-    /// history: a menu row for the folder it goes to.
+    /// The step back (or forward) across tabs takes first, when it isn't one in `pane`'s own history: a menu row for the folder it goes to.
     fn timeline_entry(
         &self,
         pane: EntityId,
@@ -437,8 +424,7 @@ impl Workspace {
         }
     }
 
-    /// The top row of a history menu that goes to another tab: steps back (or forward) once,
-    /// if that still goes to the pane the row named.
+    /// The top row of a history menu that goes to another tab: steps back (or forward) once, if that still goes to the pane the row named.
     pub(super) fn timeline_step_to(
         &mut self,
         back: bool,
@@ -459,8 +445,7 @@ impl Workspace {
     /// Chose a folder in a history menu: goes there in one step. The history may have changed
     /// since the menu opened (a folder finished loading, Back with the keyboard): the folder is
     /// looked up again, and nothing happens if it is no longer on that side. The timeline's steps
-    /// for the folders passed over are used up once the folder opens ([`Self::history_landed`]),
-    /// so Back and Forward stay in line.
+    /// for the folders passed over are used up once the folder opens ([`Self::history_landed`]), so Back and Forward stay in line.
     pub(super) fn jump_in_history(
         &mut self,
         pane: EntityId,
@@ -526,8 +511,7 @@ impl Workspace {
         self.next_step(back, cx).is_some()
     }
 
-    /// The panes' back and forward buttons show what the timeline can do when it is on, and the
-    /// pane's own history when it is off.
+    /// The panes' back and forward buttons show what the timeline can do when it is on, and the pane's own history when it is off.
     pub(super) fn sync_nav_buttons(&self, cx: &mut Context<Self>) {
         let global =
             Self::across_tabs(cx).then(|| (self.can_step(true, cx), self.can_step(false, cx)));

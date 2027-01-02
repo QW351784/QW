@@ -1,5 +1,4 @@
-//! GPUI tests for Paste with no files on the clipboard (#675): a picture becomes a `.png` and
-//! text a UTF-8 `.txt` in the folder shown.
+//! GPUI tests for Paste with no files on the clipboard (#675): a picture becomes a `.png` and text a UTF-8 `.txt` in the folder shown.
 
 use super::*;
 use crate::shell::{ClipboardData, NewFill};
@@ -7,16 +6,14 @@ use crate::shell::{ClipboardData, NewFill};
 /// The local time every test in this file pastes at: 2026-12-06 15:30:12.
 const NOW: [u16; 6] = [2026, 12, 6, 15, 30, 12];
 
-/// A folder `C:\p` holding `have`, shown, with the clock set and file operations reaching the
-/// fake file system.
+/// A folder `C:\p` holding `have`, shown, with the clock set and file operations reaching the fake file system.
 fn open_folder(
     cx: &mut TestAppContext,
     have: Vec<Entry>,
 ) -> (Arc<FakeShell>, Entity<Explorer>, &mut VisualTestContext) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\p", have);
-    // A file the clipboard lists: there, so pasting it copies it (one not there takes the
-    // clipboard's data object, #678).
+    // A file the clipboard lists: there, so pasting it copies it (one not there takes the clipboard's data object, #678).
     fs.insert_dir(
         r"C:\other",
         vec![Entry::new("x.txt", EntryKind::File, 1, None, 0)],
@@ -167,8 +164,7 @@ fn files_on_the_clipboard_still_paste_files(cx: &mut TestAppContext) {
     assert!(filled(&shell).is_empty(), "no pasted file was made");
 }
 
-/// Pasted from a folder's own menu, the file is made in that folder, under a name free there, and
-/// its content goes into that same file.
+/// Pasted from a folder's own menu, the file is made in that folder, under a name free there, and its content goes into that same file.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_folders_menu_pastes_data_into_that_folder(cx: &mut TestAppContext) {

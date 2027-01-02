@@ -1,8 +1,6 @@
-//! Pure network speed calculation from adapter byte counters: bytes received
-//! and sent per second between two readings.
+//! Pure network speed calculation from adapter byte counters: bytes received and sent per second between two readings.
 //!
-//! Ported from RustyFiles `rf-win/src/sysstatus/netspeed.rs` (MIT). Reading
-//! `GetIfTable2` and filtering hardware adapters stay in the app.
+//! Ported from RustyFiles `rf-win/src/sysstatus/netspeed.rs` (MIT). Reading `GetIfTable2` and filtering hardware adapters stay in the app.
 
 #![forbid(unsafe_code)]
 
@@ -39,8 +37,7 @@ pub struct Rate {
 
 /// The speed between two readings.
 ///
-/// An adapter present in only one reading (it came up or went away) and one
-/// whose counters restarted count for nothing. `None` when no time went by.
+/// An adapter present in only one reading (it came up or went away) and one whose counters restarted count for nothing. `None` when no time went by.
 #[must_use]
 pub fn rate(before: &Counters, now: &Counters) -> Option<Rate> {
     let secs = now.at.saturating_duration_since(before.at).as_secs_f64();

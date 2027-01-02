@@ -1,5 +1,4 @@
-//! "Show in folder" while Arke is the folder handler: a stand-in for the Explorer window the caller
-//! is waiting for.
+//! "Show in folder" while Arke is the folder handler: a stand-in for the Explorer window the caller is waiting for.
 //!
 //! `SHOpenFolderAndSelectItems` (browsers' "Show in folder", VS Code's reveal, ...) starts the
 //! folder's `open` verb and then looks the new window up in the shell's window list
@@ -455,8 +454,7 @@ mod com {
             if item.is_null() || flags & wanted == 0 {
                 return Ok(());
             }
-            // SAFETY: the folder's list is owned by self and item is a valid child item id list
-            // for the call; the combined list is freed below.
+            // SAFETY: the folder's list is owned by self and item is a valid child item id list for the call; the combined list is freed below.
             let full = unsafe { ILCombine(Some(self.folder.0.cast_const()), Some(item)) };
             if full.is_null() {
                 return Err(windows::Win32::Foundation::E_OUTOFMEMORY.into());
@@ -497,8 +495,7 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM
 pub struct Linger(JoinHandle<()>);
 
 impl Linger {
-    /// Waits until the window's lifetime is over (a forwarding process must stay alive that long to
-    /// pass on a late selection).
+    /// Waits until the window's lifetime is over (a forwarding process must stay alive that long to pass on a late selection).
     pub fn wait(self) {
         let _ = self.0.join();
     }
@@ -548,8 +545,7 @@ fn run(folder: &std::path::Path) -> Vec<PathBuf> {
 /// desktop folder's `ParseDisplayName` (what Chromium and Electron use for "Show in folder") give
 /// different lists for anything under the user profile (Downloads, projects), and the shell's
 /// window list only finds a window registered with the very list the caller has: with just one
-/// of them the caller waits 20 s, gives up and nothing is selected (#6). Both are registered when
-/// they differ.
+/// of them the caller waits 20 s, gives up and nothing is selected (#6). Both are registered when they differ.
 fn folder_locations(name: PCWSTR) -> windows::core::Result<Vec<Pidl>> {
     let mut raw = std::ptr::null_mut();
     // SAFETY: name is NUL-terminated; raw receives an allocated item id list.
@@ -558,8 +554,7 @@ fn folder_locations(name: PCWSTR) -> windows::core::Result<Vec<Pidl>> {
     // SAFETY: plain shell call.
     if let Ok(desktop) = unsafe { SHGetDesktopFolder() } {
         let mut raw = std::ptr::null_mut();
-        // SAFETY: name is NUL-terminated; raw receives an allocated item id list, owned by the
-        // Pidl that wraps it below.
+        // SAFETY: name is NUL-terminated; raw receives an allocated item id list, owned by the Pidl that wraps it below.
         let parsed = unsafe {
             desktop.ParseDisplayName(
                 HWND::default(),
@@ -583,8 +578,7 @@ fn folder_locations(name: PCWSTR) -> windows::core::Result<Vec<Pidl>> {
 
 /// One registration in the shell's window list: a hidden window and the object answering for it.
 /// Revokes what was registered and destroys the window on drop, also when `register` stops
-/// part way, so the shell's window list never points at a dead window. Dropped on the thread
-/// that created the window.
+/// part way, so the shell's window list never points at a dead window. Dropped on the thread that created the window.
 struct Registration {
     windows: IShellWindows,
     hwnd: HWND,
@@ -596,8 +590,7 @@ struct Registration {
 
 impl Drop for Registration {
     fn drop(&mut self) {
-        // A registration left behind would point the shell's window list at a dead window, so a
-        // failure is logged; revoking a cookie twice is harmless.
+        // A registration left behind would point the shell's window list at a dead window, so a failure is logged; revoking a cookie twice is harmless.
         if let Some(cookie) = self.cookie {
             // SAFETY: valid interface; the cookie came from Register.
             if let Err(err) = unsafe { self.windows.Revoke(cookie) } {
@@ -635,8 +628,7 @@ fn register(
         ..Default::default()
     };
     // Registering twice (a second window or folder in this process) fails harmlessly.
-    // SAFETY: registers a window class of this module; the window procedure is defined above and
-    // the class name is a static string.
+    // SAFETY: registers a window class of this module; the window procedure is defined above and the class name is a static string.
     unsafe { RegisterClassW(&raw const wc) };
     // SAFETY: the class was registered above (now or by an earlier window); the strings are static.
     let hwnd = unsafe {
@@ -680,8 +672,7 @@ fn register(
     let stand_in: IWebBrowserApp = StandIn {
         hwnd,
         folder: Pidl({
-            // The object keeps its own copy of the folder's item id list.
-            // SAFETY: duplicates a valid list with the COM allocator.
+            // The object keeps its own copy of the folder's item id list. SAFETY: duplicates a valid list with the COM allocator.
             unsafe { ILCombine(Some(location.0.cast_const()), None) }
         }),
         shared: Arc::clone(shared),
@@ -759,14 +750,12 @@ fn register_and_wait(folder: &std::path::Path) -> windows::core::Result<Vec<Path
                 break;
             }
         }
-        // The result only says whether a character message was posted; nothing to do either way.
-        // SAFETY: msg came from GetMessageW.
+        // The result only says whether a character message was posted; nothing to do either way. SAFETY: msg came from GetMessageW.
         let _ = unsafe { TranslateMessage(&raw const msg) };
         // SAFETY: msg came from GetMessageW.
         unsafe { DispatchMessageW(&raw const msg) };
     }
-    // Best-effort cleanup: the thread ends right after, which takes its timers with it.
-    // SAFETY: a thread timer set above.
+    // Best-effort cleanup: the thread ends right after, which takes its timers with it. SAFETY: a thread timer set above.
     let _ = unsafe { KillTimer(None, lifetime) };
     // SAFETY: a thread timer set above.
     let _ = unsafe { KillTimer(None, tick) };

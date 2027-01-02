@@ -29,8 +29,7 @@ const PASTE_FLAGS: u32 = FOF_SILENT.0 | FOF_NOCONFIRMMKDIR.0 | FOF_RENAMEONCOLLI
 /// A data object as [`super::bring_over_clipboard`] hands it to the shell: every call goes to
 /// `inner` until an answer to `CF_HDROP` lists files that are there, the ones the virtual
 /// machine's tools have just brought over. They are kept in `brought`, and that answer and every
-/// call after it are refused, so the shell gives up its copy without a word (checked in a VM: no
-/// window, nothing written) and Arke copies them itself.
+/// call after it are refused, so the shell gives up its copy without a word (checked in a VM: no window, nothing written) and Arke copies them itself.
 ///
 /// Only `IDataObject`: without `IDataObjectAsyncCapability` the shell copies within its `Drop`.
 /// Not agile: `inner`, the clipboard's, belongs to the thread that got it.
@@ -58,8 +57,7 @@ fn flags_medium() -> windows::core::Result<STGMEDIUM> {
     }
     // SAFETY: the block is locked and holds four bytes.
     unsafe { at.write_unaligned(PASTE_FLAGS) };
-    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check.
-    // SAFETY: pairs with the GlobalLock above.
+    // The last unlock reports itself as a failure (zero with NO_ERROR): nothing to check. SAFETY: pairs with the GlobalLock above.
     let _ = unsafe { GlobalUnlock(global) };
     Ok(STGMEDIUM {
         tymed: TYMED_HGLOBAL.0 as u32,
@@ -106,8 +104,7 @@ impl IDataObject_Impl for PasteData_Impl {
             );
             *self.brought.lock() = Some(paths);
             // Not even this answer goes to the shell: VMware brings the files over within the
-            // shell's copy, which goes on with the list it is given (checked in a VM, #678).
-            // SAFETY: the medium came from GetData above and isn't used after this.
+            // shell's copy, which goes on with the list it is given (checked in a VM, #678). SAFETY: the medium came from GetData above and isn't used after this.
             unsafe { ReleaseStgMedium(&raw mut medium) };
             return Err(DV_E_FORMATETC.into());
         }

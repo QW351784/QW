@@ -1,5 +1,4 @@
-//! GPUI tests for icon sizes (`explorer/icons.rs`) and the Details view tree
-//! (`explorer/tree.rs`).
+//! GPUI tests for icon sizes (`explorer/icons.rs`) and the Details view tree (`explorer/tree.rs`).
 
 use gpui::{Modifiers, ScrollDelta, ScrollEvent, point, px};
 use std::sync::Arc;
@@ -49,8 +48,7 @@ fn shift_left_and_right_extend_the_selection_in_icons(cx: &mut TestAppContext) {
     assert_eq!(names(cx), ["a.txt", "b.txt"]);
 }
 
-/// Ctrl+Shift+1..4 pick Explorer's four sizes, Ctrl+wheel steps through them and on into Details
-/// (and back), and the size is remembered for the folder.
+/// Ctrl+Shift+1..4 pick Explorer's four sizes, Ctrl+wheel steps through them and on into Details (and back), and the size is remembered for the folder.
 #[gpui::test]
 fn icon_sizes_by_keys_and_ctrl_wheel(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -115,8 +113,7 @@ fn icon_sizes_by_keys_and_ctrl_wheel(cx: &mut TestAppContext) {
     let between = IconSize::LADDER[1];
     assert_eq!(icons_of(&view, cx), (ViewMode::Icons, between));
 
-    // Remembered for this folder, sizes between Explorer's too: another folder opens with the
-    // defaults, coming back restores.
+    // Remembered for this folder, sizes between Explorer's too: another folder opens with the defaults, coming back restores.
     let remembered = cx.update(|_, cx| {
         FolderViewStore::global(cx)
             .read(cx)
@@ -147,8 +144,7 @@ fn pinch(cx: &mut VisualTestContext, view: &Entity<Explorer>, phase: gpui::Touch
 }
 
 /// A touchpad pinch (Direct Manipulation's `PinchEvent`, no Ctrl key) sizes the icons: small
-/// changes add up to a step, spreading the fingers grows them, pinching in shrinks them, and the
-/// list doesn't scroll (#825).
+/// changes add up to a step, spreading the fingers grows them, pinching in shrinks them, and the list doesn't scroll (#825).
 #[gpui::test]
 fn touchpad_pinch_sizes_the_icons(cx: &mut TestAppContext) {
     use gpui::TouchPhase::{Ended, Moved, Started};
@@ -360,8 +356,7 @@ fn tree_expands_and_collapses_with_arrows(cx: &mut TestAppContext) {
 }
 
 /// #1193: folders inside an expanded folder show their own size, not a blank or the size of the
-/// folder shown's subfolder of the same name. Deeper than the walk of the folder above keeps,
-/// they are walked once they are on screen.
+/// folder shown's subfolder of the same name. Deeper than the walk of the folder above keeps, they are walked once they are on screen.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn folders_in_expanded_folders_show_their_sizes(cx: &mut TestAppContext) {
@@ -428,8 +423,7 @@ fn folders_in_expanded_folders_show_their_sizes(cx: &mut TestAppContext) {
 }
 
 /// #260: a file inside an expanded folder passes drops to that folder (where it sits), not to the
-/// folder shown; only folders draw themselves as the target. A file of the folder shown takes no
-/// drop of its own (the list's folder does).
+/// folder shown; only folders draw themselves as the target. A file of the folder shown takes no drop of its own (the list's folder does).
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn files_in_an_expanded_folder_drop_into_it(cx: &mut TestAppContext) {
@@ -444,8 +438,7 @@ fn files_in_an_expanded_folder_drop_into_it(cx: &mut TestAppContext) {
     assert_eq!(drop(4), None);
 }
 
-/// Expanded folders follow the sort and stay current through their own watcher; a folder that
-/// disappears takes its expansion with it.
+/// Expanded folders follow the sort and stay current through their own watcher; a folder that disappears takes its expansion with it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tree_follows_sort_and_watcher(cx: &mut TestAppContext) {
@@ -471,8 +464,7 @@ fn tree_follows_sort_and_watcher(cx: &mut TestAppContext) {
         ]
     );
 
-    // Name descending, folders always first (#499): children reverse too, and folders lead the
-    // files at every level.
+    // Name descending, folders always first (#499): children reverse too, and folders lead the files at every level.
     view.update(cx, |v, cx| {
         v.set_sort(
             SortSpec::by(SortColumn::Name, false, false).with_always_first(true),
@@ -515,8 +507,7 @@ fn tree_follows_sort_and_watcher(cx: &mut TestAppContext) {
         ]
     );
 
-    // The expanded folder is deleted: its rows and its expansion go away (still descending, so
-    // the folder left trails the file).
+    // The expanded folder is deleted: its rows and its expansion go away (still descending, so the folder left trails the file).
     wait_watcher(&fs, Path::new(r"C:\t"));
     fs.remove(Path::new(r"C:\t"), "alpha");
     fs.emit_changed(Path::new(r"C:\t"), &["alpha"]);
@@ -525,8 +516,7 @@ fn tree_follows_sort_and_watcher(cx: &mut TestAppContext) {
     });
 }
 
-/// Rename, selection and the context menu work on nested rows; turning the setting off brings
-/// back the flat list.
+/// Rename, selection and the context menu work on nested rows; turning the setting off brings back the flat list.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tree_rows_rename_and_setting_off(cx: &mut TestAppContext) {
@@ -651,8 +641,7 @@ fn tree_rows_feed_the_shelf_drags_and_redo(cx: &mut TestAppContext) {
 }
 
 /// Long tree with the cursor far below: clicking a chevron keeps its row where it was on screen
-/// instead of jumping to the cursor, and rows added above the screen by the watcher don't push
-/// the view down. Only keyboard moves scroll to the cursor.
+/// instead of jumping to the cursor, and rows added above the screen by the watcher don't push the view down. Only keyboard moves scroll to the cursor.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tree_keeps_rows_in_place_while_expanding_and_collapsing(cx: &mut TestAppContext) {
@@ -756,8 +745,7 @@ fn tr(key: &str) -> String {
 
 /// "New folder…" / "New file…" on a folder row of the tree create inside that folder: a folder
 /// that isn't expanded opens in place (listed first, so the name is free there) and the new row is
-/// renamed where it appears. "New file…" selects the whole name, so a typed extension needs no
-/// confirmation. Both are undoable like the background menu's.
+/// renamed where it appears. "New file…" selects the whole name, so a typed extension needs no confirmation. Both are undoable like the background menu's.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tree_folder_menu_creates_inside_nested_folders(cx: &mut TestAppContext) {
@@ -776,8 +764,7 @@ fn tree_folder_menu_creates_inside_nested_folders(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("home right");
     wait_until(cx, &view, "alpha listed", |v| view_names(v).len() == 5);
 
-    // alpha\inner, collapsed: the group sits right under Open, as at the top of VS Code's menu,
-    // with "New file…" and "New folder…" in "New" (#190).
+    // alpha\inner, collapsed: the group sits right under Open, as at the top of VS Code's menu, with "New file…" and "New folder…" in "New" (#190).
     right_click(&view, cx, Some(1));
     let labels = menu_labels(&view, cx).unwrap();
     assert_eq!(
@@ -841,8 +828,7 @@ fn tree_folder_menu_creates_inside_nested_folders(cx: &mut TestAppContext) {
 }
 
 /// "Copy relative path" is offered in the tree and copies each item's path below the folder
-/// shown, unquoted, one per line; the plain list doesn't offer it. The context menu setting
-/// hides it.
+/// shown, unquoted, one per line; the plain list doesn't offer it. The context menu setting hides it.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tree_copy_relative_path(cx: &mut TestAppContext) {
@@ -922,8 +908,7 @@ fn tree_copy_relative_path(cx: &mut TestAppContext) {
 }
 
 /// "Search in this folder" starts a subfolder search rooted at that folder with the cursor in the
-/// box, and the folder shown stays. "Subfolders" again widens it to the whole folder shown; leaving
-/// search forgets the folder.
+/// box, and the folder shown stays. "Subfolders" again widens it to the whole folder shown; leaving search forgets the folder.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn search_in_this_folder_from_the_menu(cx: &mut TestAppContext) {
@@ -969,8 +954,7 @@ fn search_in_this_folder_from_the_menu(cx: &mut TestAppContext) {
     });
 }
 
-/// In the plain list, "New folder…" on a folder opens it and renames the new folder there, like
-/// Explorer's new items; Back returns to where it was.
+/// In the plain list, "New folder…" on a folder opens it and renames the new folder there, like Explorer's new items; Back returns to where it was.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn folder_menu_new_folder_in_the_plain_list_opens_the_folder(cx: &mut TestAppContext) {
@@ -996,8 +980,7 @@ fn folder_menu_new_folder_in_the_plain_list_opens_the_folder(cx: &mut TestAppCon
 }
 
 /// The rename box shows the name in every view: as wide as the name column in Details, on one
-/// line, and as wide as the tile at every icon size (it once shrank to its border there, #38),
-/// the name wrapped onto the lines it takes (#982).
+/// line, and as wide as the tile at every icon size (it once shrank to its border there, #38), the name wrapped onto the lines it takes (#982).
 #[gpui::test]
 fn rename_box_shows_the_name_in_every_view(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1264,8 +1247,7 @@ fn group_with_folders_first(cx: &mut gpui::VisualTestContext) {
     cx.run_until_parked();
 }
 
-/// Collapsing a group (#287): the header stays with its count, the items lose their rows, and the
-/// keyboard, Ctrl+A and Shift ranges skip them.
+/// Collapsing a group (#287): the header stays with its count, the items lose their rows, and the keyboard, Ctrl+A and Shift ranges skip them.
 #[gpui::test]
 fn collapsed_groups_hide_their_items(cx: &mut TestAppContext) {
     use crate::explorer::groups::Row;
@@ -1469,8 +1451,7 @@ fn the_group_chevron_collapses_without_selecting(cx: &mut TestAppContext) {
         |cx: &mut gpui::VisualTestContext| view.update(cx, |v, _| v.groups().map(|g| g.rows.len()));
     assert_eq!(rows(cx), Some(6), "3 items plus 3 headers");
     let (bounds, row) = view.update(cx, |v, _| (v.list_bounds_for_test(), v.row_height()));
-    // Rows: Folders header, docs, "A" header. The chevron sits after the list's and the header's
-    // padding.
+    // Rows: Folders header, docs, "A" header. The chevron sits after the list's and the header's padding.
     let chevron = point(
         bounds.left() + crate::theme::list_inset() + crate::theme::s_12() + px(8.),
         bounds.top() + row * 2.5,
@@ -1755,8 +1736,7 @@ fn chinese_names_group_by_pinyin_initial(cx: &mut TestAppContext) {
 }
 
 /// The grid sits centered in the list: the space left of the first column of icons equals the
-/// space right of the last, at several pane widths and icon sizes, and a click on a tile selects
-/// that tile (#854).
+/// space right of the last, at several pane widths and icon sizes, and a click on a tile selects that tile (#854).
 #[gpui::test]
 fn the_icon_grid_has_equal_margins_and_clicks_still_hit_tiles(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -1793,8 +1773,7 @@ fn the_icon_grid_has_equal_margins_and_clicks_still_hit_tiles(cx: &mut TestAppCo
                 (f32::from(left) - f32::from(right)).abs() <= 1.,
                 "{width} px, {keys}: {cols} columns, left margin {left:?}, right margin {right:?}"
             );
-            // Room for the scrollbar on the right, and no more than what the columns can't
-            // share between them: the margins stay near File Explorer's, whatever the width.
+            // Room for the scrollbar on the right, and no more than what the columns can't share between them: the margins stay near File Explorer's, whatever the width.
             let (tile_w, gap) = view.update(cx, |v, _| (v.tile().w, v.measured.grid_gap));
             assert!(
                 right >= px(12.),
@@ -1847,8 +1826,7 @@ fn the_icon_grid_spreads_its_spare_room_between_columns() {
         grid_columns(px(24. + 3. * 100.), px(100.)),
         (3, px(12.), px(0.))
     );
-    // Two columns nearly a third wide over: the inset, a quarter tile between them, the rest to
-    // the sides.
+    // Two columns nearly a third wide over: the inset, a quarter tile between them, the rest to the sides.
     assert_eq!(
         grid_columns(px(24. + 298.), px(100.)),
         (2, px(16. + 32.), px(25.))

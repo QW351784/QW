@@ -1,6 +1,5 @@
 //! Horizontal slider: a thin track, filled in the accent color up to a round knob. Press anywhere on
-//! it to jump there, drag to adjust; the value follows while dragging. Used by the background
-//! opacity setting and the icon size in the view options flyout.
+//! it to jump there, drag to adjust; the value follows while dragging. Used by the background opacity setting and the icon size in the view options flyout.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -18,8 +17,7 @@ const KNOB: f32 = 18.;
 /// Called with the new position, 0 (left) to 1 (right), on press and while dragging.
 pub type OnSlide = Rc<dyn Fn(f32, &mut Window, &mut App)>;
 
-/// Slider at `fraction` (0 to 1). `dragging` lives with the owner so a drag survives redraws.
-/// Height is fixed; the caller sets the width.
+/// Slider at `fraction` (0 to 1). `dragging` lives with the owner so a drag survives redraws. Height is fixed; the caller sets the width.
 pub fn slider(
     fraction: f32,
     dragging: Rc<Cell<bool>>,

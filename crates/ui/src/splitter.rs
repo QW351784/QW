@@ -1,10 +1,8 @@
 //! The dividers that are dragged to size things: the sidebar's edge, the line between its places
-//! and its tabs, the split view's gutter, the Details column dividers, the column view's divider,
-//! and the preview pane's edge and the boundary inside it.
+//! and its tabs, the split view's gutter, the Details column dividers, the column view's divider, and the preview pane's edge and the boundary inside it.
 //!
 //! Each owner keeps what its drag means: where it starts from, the size it sets, the limits, what
-//! a double-click resets and what is saved when it ends. [`Splitter`] does what they share, the
-//! same way for all of them:
+//! a double-click resets and what is saved when it ends. [`Splitter`] does what they share, the same way for all of them:
 //! - the whole hit area lights the line up under the pointer, not only the thin line itself. The
 //!   hover is the hit area's own (the same element and hitbox that take the press): it sets a
 //!   text color under the pointer, which the line reads while it is painted, and GPUI draws the
@@ -20,8 +18,7 @@
 //! The window-wide drag listeners exist only while a drag is under way, painted by the dragged
 //! handle. At rest a divider has its own mouse and hover listeners and nothing else.
 //!
-//! `RUST_LOG=arke::splitter=debug` logs each press, each end (and which path ended it) and each
-//! frame drawn while a drag is under way.
+//! `RUST_LOG=arke::splitter=debug` logs each press, each end (and which path ended it) and each frame drawn while a drag is under way.
 
 use std::rc::Rc;
 
@@ -46,16 +43,14 @@ pub enum Look {
     /// In the accent: faint under the pointer, full while dragged.
     #[default]
     Accent,
-    /// Darker gray under the pointer and as it is while dragged (the Details column dividers,
-    /// small marks between the column titles).
+    /// Darker gray under the pointer and as it is while dragged (the Details column dividers, small marks between the column titles).
     Subtle,
 }
 
 type Handler<E> = Rc<dyn Fn(&E, &mut Window, &mut App)>;
 
 /// A divider that is dragged: see the module docs. Built with the owner's callbacks
-/// (`cx.listener(..)`), then [`Splitter::render`]ed from the hit area and the line the owner
-/// lays out.
+/// (`cx.listener(..)`), then [`Splitter::render`]ed from the hit area and the line the owner lays out.
 pub struct Splitter {
     id: ElementId,
     cursor: CursorStyle,
@@ -69,8 +64,7 @@ pub struct Splitter {
 }
 
 impl Splitter {
-    /// A divider with this element id, showing `cursor` (column or row resize) over its hit area
-    /// and all over the window while dragged.
+    /// A divider with this element id, showing `cursor` (column or row resize) over its hit area and all over the window while dragged.
     pub fn new(id: impl Into<ElementId>, cursor: CursorStyle) -> Self {
         Self {
             id: id.into(),
@@ -92,8 +86,7 @@ impl Splitter {
         self
     }
 
-    /// Whether the hover and drag colors have round ends, like a line drawn with
-    /// `rounded(R_FULL)`.
+    /// Whether the hover and drag colors have round ends, like a line drawn with `rounded(R_FULL)`.
     #[must_use]
     pub const fn round(mut self, round: bool) -> Self {
         self.round = round;
@@ -108,8 +101,7 @@ impl Splitter {
         self
     }
 
-    /// A press that starts a drag (not the second press of a double-click). The owner notes where
-    /// it starts and that it is dragging.
+    /// A press that starts a drag (not the second press of a double-click). The owner notes where it starts and that it is dragging.
     #[must_use]
     pub fn on_start(
         mut self,
@@ -119,8 +111,7 @@ impl Splitter {
         self
     }
 
-    /// The second press of a double-click (2nd, 4th... as Windows counts them): reset or fit. It
-    /// starts no drag.
+    /// The second press of a double-click (2nd, 4th... as Windows counts them): reset or fit. It starts no drag.
     #[must_use]
     pub fn on_double_click(
         mut self,
@@ -139,8 +130,7 @@ impl Splitter {
 
     /// The button was released, anywhere (or found up on a move). It can come more than once for
     /// one drag, and for a release over the handle with no drag under way (one that came before
-    /// the handle could listen to the window): the owner ends its drag if it has one and ignores
-    /// it otherwise.
+    /// the handle could listen to the window): the owner ends its drag if it has one and ignores it otherwise.
     #[must_use]
     pub fn on_end(mut self, f: impl Fn(&DragEnd, &mut Window, &mut App) + 'static) -> Self {
         self.on_end = Some(Rc::new(f));
@@ -148,8 +138,7 @@ impl Splitter {
     }
 
     /// The divider: `hit`, the area that takes the pointer (laid out by the owner), around
-    /// `line`, what is drawn (with its color at rest, if it has one). The line takes the hover and
-    /// drag colors of the [`Look`], painted over it.
+    /// `line`, what is drawn (with its color at rest, if it has one). The line takes the hover and drag colors of the [`Look`], painted over it.
     pub fn render(self, hit: Div, line: Div) -> Stateful<Div> {
         let Self {
             id,
@@ -186,8 +175,7 @@ impl Splitter {
             .text_color(gpui::transparent_black())
             .when(!dragging, |d| d.hover(|s| s.text_color(HOVERED)))
             // Heard in the capture phase, before any element under the pointer: a list laid out
-            // after the divider (the split view's right pane, reaching into its hit area) is
-            // painted over it and would hear the press first, and start a marquee (#567).
+            // after the divider (the split view's right pane, reaching into its hit area) is painted over it and would hear the press first, and start a marquee (#567).
             .capture_any_mouse_down(move |e, window, cx| {
                 if e.button != MouseButton::Left {
                     return;
@@ -243,8 +231,7 @@ struct LineColor {
 }
 
 /// Paints the line's hover or drag color over the whole line (none at rest). Under the pointer
-/// the hit area's text color is [`HOVERED`] instead of transparent; GPUI works that out from the
-/// hit area's own hitbox, the one its press listener checks too.
+/// the hit area's text color is [`HOVERED`] instead of transparent; GPUI works that out from the hit area's own hitbox, the one its press listener checks too.
 fn line_color(look: LineColor) -> impl IntoElement {
     canvas(
         |_, _, _| (),
@@ -338,8 +325,7 @@ thread_local! {
         std::cell::RefCell::default();
 }
 
-/// Tests: the color the divider with element id `id` last painted over its line: `Some(None)`
-/// for none (its color at rest), `None` if it hasn't been painted.
+/// Tests: the color the divider with element id `id` last painted over its line: `Some(None)` for none (its color at rest), `None` if it hasn't been painted.
 #[cfg(any(test, feature = "test-support"))]
 pub fn painted_for_test(id: &str) -> Option<Option<Rgba>> {
     PAINTED.with_borrow(|painted| painted.get(id).copied())

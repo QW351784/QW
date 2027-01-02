@@ -1,5 +1,4 @@
-//! The one WinHTTP layer in Arke: Windows' certificate store and proxy settings apply, and no TLS
-//! stack is bundled. Blocking; background threads only.
+//! The one WinHTTP layer in Arke: Windows' certificate store and proxy settings apply, and no TLS stack is bundled. Blocking; background threads only.
 //!
 //! [`Session`], [`Exchange`], [`split_url`] and [`error_text`] are what both users build on:
 //! WebDAV's [`WinHttp`] transport here, and the update check and download in the app.
@@ -22,8 +21,7 @@ use crate::dav::{Body, Progress, Request, Transport};
 use crate::error::{RemoteError, RemoteResult};
 use crate::redirect::Hop;
 
-/// WinHTTP handle, closed on drop. Not an `Owned`: an `HINTERNET` is a bare pointer with no
-/// `Free` impl.
+/// WinHTTP handle, closed on drop. Not an `Owned`: an `HINTERNET` is a bare pointer with no `Free` impl.
 struct Handle(*mut core::ffi::c_void);
 
 impl Handle {
@@ -35,8 +33,7 @@ impl Handle {
 
 impl Drop for Handle {
     fn drop(&mut self) {
-        // Ignored: nothing to do if closing fails.
-        // SAFETY: returned by WinHttpOpen/Connect/OpenRequest and not yet closed.
+        // Ignored: nothing to do if closing fails. SAFETY: returned by WinHttpOpen/Connect/OpenRequest and not yet closed.
         let _ = unsafe { WinHttpCloseHandle(self.0) };
     }
 }
@@ -59,12 +56,10 @@ pub fn error_text(error: &windows::core::Error) -> String {
             FORMAT_MESSAGE_FROM_HMODULE, FORMAT_MESSAGE_IGNORE_INSERTS, FormatMessageW,
         };
         use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-        // SAFETY: the name is a NUL-terminated literal; winhttp.dll is loaded (the failed call
-        // came from it).
+        // SAFETY: the name is a NUL-terminated literal; winhttp.dll is loaded (the failed call came from it).
         if let Ok(module) = unsafe { GetModuleHandleW(w!("winhttp.dll")) } {
             let mut buf = [0u16; 512];
-            // SAFETY: module is winhttp.dll, loaded; the buffer outlives the call and its length
-            // is passed.
+            // SAFETY: module is winhttp.dll, loaded; the buffer outlives the call and its length is passed.
             let n = unsafe {
                 FormatMessageW(
                     FORMAT_MESSAGE_FROM_HMODULE | FORMAT_MESSAGE_IGNORE_INSERTS,
@@ -107,16 +102,14 @@ fn describe(err: &windows::core::Error, host: &str) -> RemoteError {
 /// A WinHTTP session: the proxy setting and the timeouts every request on it gets.
 pub struct Session(Handle);
 
-// SAFETY: a WinHTTP session handle may be used from any thread (each request gets its own
-// connect and request handles).
+// SAFETY: a WinHTTP session handle may be used from any thread (each request gets its own connect and request handles).
 unsafe impl Send for Session {}
 // SAFETY: as above; the session handle is only read after creation.
 unsafe impl Sync for Session {}
 
 impl Session {
     /// Opens a session (no network access yet): through the HTTP proxy `proxy` (`host:port`) when
-    /// given, else the way Windows is set up to connect (its proxy settings included). Resolve
-    /// 10 s, `connect_ms` to connect, send and receive 30 s each.
+    /// given, else the way Windows is set up to connect (its proxy settings included). Resolve 10 s, `connect_ms` to connect, send and receive 30 s each.
     pub fn open(agent: &str, proxy: Option<&str>, connect_ms: i32) -> windows::core::Result<Self> {
         let agent = wide(agent);
         let proxy = proxy.map(wide);
@@ -143,8 +136,7 @@ impl Session {
             },
         };
         let session = Handle::new(raw).ok_or_else(windows::core::Error::from_thread)?;
-        // Logged, not returned: the session still works, with WinHTTP's default timeouts.
-        // SAFETY: session is a valid handle.
+        // Logged, not returned: the session still works, with WinHTTP's default timeouts. SAFETY: session is a valid handle.
         let timeouts = unsafe { WinHttpSetTimeouts(session.0, 10_000, connect_ms, 30_000, 30_000) };
         if let Err(err) = timeouts {
             log::debug!("WinHTTP timeouts not set: {err}");
@@ -157,10 +149,8 @@ impl Session {
         let host = wide(url.host);
         let path = wide(&*url.path);
         let method = wide(method);
-        // The handles are owned by Handle and closed in reverse creation order (Exchange drops
-        // the request first).
-        // SAFETY: the session handle is valid; the host string is NUL-terminated and outlives
-        // the call.
+        // The handles are owned by Handle and closed in reverse creation order (Exchange drops the request first).
+        // SAFETY: the session handle is valid; the host string is NUL-terminated and outlives the call.
         let connect = unsafe { WinHttpConnect(self.0.0, PCWSTR(host.as_ptr()), url.port, 0) };
         let connect = Handle::new(connect).ok_or_else(windows::core::Error::from_thread)?;
         let flags = if url.secure {
@@ -168,8 +158,7 @@ impl Session {
         } else {
             WINHTTP_OPEN_REQUEST_FLAGS(0)
         };
-        // SAFETY: connect is a valid connection handle; the strings are NUL-terminated and
-        // outlive the call.
+        // SAFETY: connect is a valid connection handle; the strings are NUL-terminated and outlive the call.
         let request = unsafe {
             WinHttpOpenRequest(
                 connect.0,
@@ -281,8 +270,7 @@ impl Exchange {
         ))
     }
 
-    /// Waits for the response headers (redirects are followed by WinHTTP itself, unless
-    /// [`Self::no_redirects`] said not to).
+    /// Waits for the response headers (redirects are followed by WinHTTP itself, unless [`Self::no_redirects`] said not to).
     pub fn receive(&self) -> windows::core::Result<()> {
         // SAFETY: valid request handle; the request was sent.
         unsafe { WinHttpReceiveResponse(self.request.0, std::ptr::null_mut()) }
@@ -574,8 +562,7 @@ mod tests {
         assert_eq!(parts("https://[::1"), None);
     }
 
-    /// The host ends at the path, the query or the fragment, whichever comes first, and a user
-    /// part before it is left out; before, both stayed in the host name.
+    /// The host ends at the path, the query or the fragment, whichever comes first, and a user part before it is left out; before, both stayed in the host name.
     #[test]
     fn user_query_and_fragment_stay_out_of_the_host() {
         assert_eq!(
@@ -616,9 +603,7 @@ mod tests {
         let error =
             windows::core::Error::from(windows::core::HRESULT(0x8007_2EE7_u32.cast_signed()));
         // A real failure comes after a WinHTTP call, so winhttp.dll is loaded; same here.
-        // Ignored: only called to load winhttp.dll; whether the platform is supported doesn't
-        // matter here.
-        // SAFETY: takes no arguments.
+        // Ignored: only called to load winhttp.dll; whether the platform is supported doesn't matter here. SAFETY: takes no arguments.
         let _ = unsafe { windows::Win32::Networking::WinHttp::WinHttpCheckPlatform() };
         let text = error_text(&error);
         assert!(text.contains("12007"), "{text}");

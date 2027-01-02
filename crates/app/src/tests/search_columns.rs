@@ -115,8 +115,7 @@ fn the_location_column_can_be_resized(cx: &mut TestAppContext) {
 }
 
 /// A path longer than the column stays inside it and loses its middle, as in Explorer: the
-/// start (the drive and the first folders) and the folder the hit is in remain readable, and
-/// the column is the width it was given however long the path is.
+/// start (the drive and the first folders) and the folder the hit is in remain readable, and the column is the width it was given however long the path is.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_long_location_keeps_its_start_and_its_last_folder(cx: &mut TestAppContext) {

@@ -3,8 +3,7 @@
 //! Windows talks to them through Windows Portable Devices (WPD), its own MTP driver stack and
 //! API (`wpd.rs`); nothing third-party. A device has no file paths: every object has an id the
 //! device hands out, and folders have to be listed to learn their children's ids. The backend
-//! keeps the ids it has seen by path, so a path resolves without listing every folder above it
-//! each time.
+//! keeps the ids it has seen by path, so a path resolves without listing every folder above it each time.
 //!
 //! Writing (#737) goes as far as the device says it may, never further: each storage says whether
 //! it is read-only, and the device which commands it has ([`Access`]). What it can't do isn't
@@ -13,12 +12,10 @@
 //!
 //! A copy between a device's folders goes by way of the PC, though MTP has a command for it: the
 //! phone makes the copy, but Windows' driver doesn't add it to a folder it has listed, so it
-//! stayed out of sight until the phone was plugged in again (seen on a Pixel 8 Pro). A move, a new
-//! file and a new folder do show up.
+//! stayed out of sight until the phone was plugged in again (seen on a Pixel 8 Pro). A move, a new file and a new folder do show up.
 //!
 //! MTP does one thing at a time and is slow; a phone with its screen locked refuses access
-//! ([`RemoteError::Locked`]), and an Android phone shares its files only in "File transfer" mode.
-//! An iPhone shows its photos (DCIM) only, read-only.
+//! ([`RemoteError::Locked`]), and an Android phone shares its files only in "File transfer" mode. An iPhone shows its photos (DCIM) only, read-only.
 
 use crate::fast::Map as HashMap;
 use std::io::{Read, Write};
@@ -186,8 +183,7 @@ impl WriteFailure {
 
 /// What Arke needs from the devices: the WPD backend, or a fake one in tests.
 ///
-/// The changes come with defaults that refuse ([`RemoteError::ReadOnly`]), for devices reached in
-/// ways that can only read.
+/// The changes come with defaults that refuse ([`RemoteError::ReadOnly`]), for devices reached in ways that can only read.
 pub trait Portable: Send + Sync {
     /// The devices connected now.
     fn devices(&self) -> RemoteResult<Vec<Device>>;
@@ -195,14 +191,12 @@ pub trait Portable: Send + Sync {
     fn list(&self, device: &str, path: &str) -> RemoteResult<Vec<Object>>;
     /// One item.
     fn stat(&self, device: &str, path: &str) -> RemoteResult<Object>;
-    /// The small picture the device has of a photo or video (a JPEG, as a rule); `None` when it
-    /// has none.
+    /// The small picture the device has of a photo or video (a JPEG, as a rule); `None` when it has none.
     fn thumbnail(&self, device: &str, path: &str) -> RemoteResult<Option<Vec<u8>>> {
         let _ = (device, path);
         Ok(None)
     }
-    /// Copies the file at `path` into `out`, at most `max` bytes, reporting to `sink`; returns
-    /// the bytes copied.
+    /// Copies the file at `path` into `out`, at most `max` bytes, reporting to `sink`; returns the bytes copied.
     fn read(
         &self,
         device: &str,
@@ -212,8 +206,7 @@ pub trait Portable: Send + Sync {
         sink: &dyn TransferSink,
     ) -> RemoteResult<u64>;
 
-    /// What can be done in the storage `path` is in; nothing at the device's top, which holds
-    /// only its storages. Asks the device each time (free space changes).
+    /// What can be done in the storage `path` is in; nothing at the device's top, which holds only its storages. Asks the device each time (free space changes).
     fn access(&self, device: &str, path: &str) -> RemoteResult<Access> {
         let _ = (device, path);
         Ok(Access::default())
@@ -227,8 +220,7 @@ pub trait Portable: Send + Sync {
 
     /// Writes the `len` bytes of `reader` as the new file `path`, reporting to `sink`; returns
     /// the size the device has for it afterwards. [`RemoteError::Exists`] when the name is taken,
-    /// before anything is written. A failure after the file was begun may leave part of it on
-    /// the device ([`WriteFailure::begun`]): the caller removes it.
+    /// before anything is written. A failure after the file was begun may leave part of it on the device ([`WriteFailure::begun`]): the caller removes it.
     fn write(
         &self,
         device: &str,
@@ -253,8 +245,7 @@ pub trait Portable: Send + Sync {
         Err(RemoteError::ReadOnly)
     }
 
-    /// Moves `path` into the folder `folder`, under its name, on the device itself;
-    /// [`RemoteError::Unsupported`] when the device can't.
+    /// Moves `path` into the folder `folder`, under its name, on the device itself; [`RemoteError::Unsupported`] when the device can't.
     fn move_into(&self, device: &str, path: &str, folder: &str) -> RemoteResult<()> {
         let _ = (device, path, folder);
         Err(RemoteError::ReadOnly)
@@ -320,8 +311,7 @@ pub struct DeviceInfo {
 /// volume that has a drive letter (USB sticks, external disks, card-reader media, even floppy
 /// slots) to WPD, through its bus enumerator (`SWD#WPDBUSENUM...`, the WPD mass-storage
 /// driver); those are drives and already listed as such, which is how File Explorer treats them.
-/// Phones and cameras (MTP/PTP) come from the USB stack instead (`USB#VID_...`). So the device
-/// itself decides: no names, and nothing is opened.
+/// Phones and cameras (MTP/PTP) come from the USB stack instead (`USB#VID_...`). So the device itself decides: no names, and nothing is opened.
 pub fn is_portable(info: &DeviceInfo) -> bool {
     let id = info.pnp_id.to_ascii_lowercase();
     let id = id.trim_start_matches(['\\', '?']);

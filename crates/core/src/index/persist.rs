@@ -1,5 +1,4 @@
-//! The saved index file: writing it, mapping it back without copying (validated on open), and
-//! reading just its header.
+//! The saved index file: writing it, mapping it back without copying (validated on open), and reading just its header.
 
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -13,15 +12,12 @@ use crate::journal::Cursor;
 
 /// File format magic (a version mismatch fails to load and we just rebuild). 7 (0.10): 8-byte
 /// nodes with the flags in the parent's top bits, each distinct name once with its char mask and
-/// length, 4-byte sizes with the few of 4 GiB - 1 and more in a table of their own (see
-/// [`Index::write_to`]).
+/// length, 4-byte sizes with the few of 4 GiB - 1 and more in a table of their own (see [`Index::write_to`]).
 /// 8 (0.11): the pruned bit on a file marks a cloud placeholder ([`FLAG_CLOUD`]); an index of 7
 /// doesn't know them, so it is rebuilt. Names with Han characters carry their pinyin spellings
-/// in the pool (#217, [`SPELLED`]), and the folders the rules skip have their totals when the
-/// index was built from a listing (`skipped_ids`).
+/// in the pool (#217, [`SPELLED`]), and the folders the rules skip have their totals when the index was built from a listing (`skipped_ids`).
 ///
-/// [`FLAG_CLOUD`]: super::FLAG_CLOUD
-/// [`SPELLED`]: super::storage::SPELLED
+/// [`FLAG_CLOUD`]: super::FLAG_CLOUD [`SPELLED`]: super::storage::SPELLED
 pub(super) const MAGIC: &[u8; 8] = b"ARKEIDX8";
 
 impl Index {
@@ -31,8 +27,7 @@ impl Index {
     /// distinct name once, with its char mask and length, see [`pool_entry`]), nodes (8 bytes,
     /// same as in-memory `Node`), sizes (4 bytes), mtimes, the ids and 8-byte sizes of the items
     /// of 4 GiB - 1 and more, the name marks, the attribute bytes, and the ids and totals of the
-    /// skipped folders ([`SKIPPED_WORDS`] 8-byte words each). That lets [`Index::open`] map the
-    /// file without copying.
+    /// skipped folders ([`SKIPPED_WORDS`] 8-byte words each). That lets [`Index::open`] map the file without copying.
     ///
     /// [`pool_entry`]: super::storage::pool_entry
     pub fn write_to(&self, w: &mut impl Write) -> io::Result<()> {
@@ -222,8 +217,7 @@ impl Index {
         let map = Arc::new(unsafe { memmap2::Mmap::map(&file)? });
         let layout = Layout::parse(&map)?;
         ahead(Readahead(Arc::clone(&map)));
-        // The mapping starts on a page boundary and columns are 8-aligned, so typed slices are
-        // aligned.
+        // The mapping starts on a page boundary and columns are 8-aligned, so typed slices are aligned.
         let names = Names::Mapped {
             map: Arc::clone(&map),
             offset: layout.names,
@@ -308,12 +302,10 @@ impl Index {
 
     /// Reads just the header of the saved file at `path` (its first page or so, whatever the
     /// file's size): enough to tell whether it fits the current settings and which of two files is
-    /// newer. Checks the columns it announces fit in the file, but not their contents: that is
-    /// [`Index::open`]'s job, for the one file actually used.
+    /// newer. Checks the columns it announces fit in the file, but not their contents: that is [`Index::open`]'s job, for the one file actually used.
     pub fn read_header(path: &Path) -> io::Result<IndexHeader> {
         let file = std::fs::File::open(path)?;
-        // SAFETY: Read-only mapping, as in `open`; only the header is read, and the mapping is gone
-        // before this returns.
+        // SAFETY: Read-only mapping, as in `open`; only the header is read, and the mapping is gone before this returns.
         let map = unsafe { memmap2::Mmap::map(&file)? };
         let layout = Layout::parse(&map)?;
         Ok(IndexHeader {
@@ -340,8 +332,7 @@ pub struct IndexHeader {
     pub excluded_hash: u32,
 }
 
-/// A mapped index file that can be read into memory ahead of use ([`Index::open_with`]). Keeps
-/// the mapping alive while it exists.
+/// A mapped index file that can be read into memory ahead of use ([`Index::open_with`]). Keeps the mapping alive while it exists.
 pub struct Readahead(Arc<memmap2::Mmap>);
 
 impl Readahead {
@@ -349,15 +340,13 @@ impl Readahead {
     /// (`PrefetchVirtualMemory`; the pages go to the file cache, not the working set), so the first
     /// search doesn't wait on the disk one page at a time. Skipped when the file would take more
     /// than a quarter of the free physical memory, where it would push out other programs' pages.
-    /// Returns whether it was done. Can take as long as reading the file: call it on a background
-    /// thread.
+    /// Returns whether it was done. Can take as long as reading the file: call it on a background thread.
     pub fn run(&self) -> bool {
         read_ahead(&self.0)
     }
 }
 
-/// Whether reading `len` bytes ahead is worth it with `available` bytes of physical memory free:
-/// only when that takes at most a quarter of it.
+/// Whether reading `len` bytes ahead is worth it with `available` bytes of physical memory free: only when that takes at most a quarter of it.
 #[cfg_attr(
     all(not(windows), not(test)),
     expect(dead_code, reason = "read_ahead prefetches on Windows only")
@@ -390,8 +379,7 @@ fn read_ahead(bytes: &[u8]) -> bool {
     };
     // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
     let process = unsafe { GetCurrentProcess() };
-    // SAFETY: The range is exactly the live, read-only mapping `bytes` borrows; prefetching only
-    // reads its pages in and never writes them.
+    // SAFETY: The range is exactly the live, read-only mapping `bytes` borrows; prefetching only reads its pages in and never writes them.
     unsafe { PrefetchVirtualMemory(process, &[range], 0) }.is_ok()
 }
 
@@ -406,8 +394,7 @@ pub(super) fn bad_format() -> io::Error {
 
 /// Checks the name pool is a run of well-formed UTF-8 entries (`name_count` of them, `marks` at
 /// every [`NAME_CHUNK`]-th) and every node's parent and name are in bounds, so a corrupt file
-/// can't make queries go out of range or misread names. A big index is checked by a few threads
-/// at once (the work splits at the marks and into runs of nodes).
+/// can't make queries go out of range or misread names. A big index is checked by a few threads at once (the work splits at the marks and into runs of nodes).
 pub(super) fn validate(
     nodes: &[Node],
     pool: &[u8],

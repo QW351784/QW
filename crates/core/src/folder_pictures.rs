@@ -1,6 +1,5 @@
 //! The pictures a folder shows on its icon in the icons view (#324): which of its files are
-//! picked (images, and videos by a frame, #1001), and the two prints laid out over a transparent
-//! square that the folder's front flap is drawn over.
+//! picked (images, and videos by a frame, #1001), and the two prints laid out over a transparent square that the folder's front flap is drawn over.
 //!
 //! Picking reads one directory listing and nothing else; the files are only named here. The
 //! caller makes (or finds cached) their thumbnails and hands them to [`compose`].
@@ -20,15 +19,12 @@ use crate::thumbs::Thumbnail;
 
 /// Pictures on a folder icon.
 pub const MAX_PICTURES: usize = 2;
-/// Candidates returned by [`pick`]: a few more than [`MAX_PICTURES`], so a damaged file doesn't
-/// leave the icon with fewer pictures than the folder has.
+/// Candidates returned by [`pick`]: a few more than [`MAX_PICTURES`], so a damaged file doesn't leave the icon with fewer pictures than the folder has.
 pub const MAX_CANDIDATES: usize = 4;
-/// Entries of a listing looked at. A folder with more is judged by its first ones, so a huge
-/// folder costs about what a small one does.
+/// Entries of a listing looked at. A folder with more is judged by its first ones, so a huge folder costs about what a small one does.
 pub const SCAN_LIMIT: usize = 1000;
 
-/// File names (without the extension) that name a folder's own picture: albums and photo
-/// collections keep their cover as `folder.jpg` or `cover.jpg`.
+/// File names (without the extension) that name a folder's own picture: albums and photo collections keep their cover as `folder.jpg` or `cover.jpg`.
 const COVER_STEMS: [&str; 2] = ["folder", "cover"];
 
 fn is_cover(entry: &Entry) -> bool {
@@ -42,8 +38,7 @@ fn is_cover(entry: &Entry) -> bool {
 /// online-only cloud file: reading it would download it). A `folder.*` or `cover.*` picture comes
 /// first, even a hidden one (media players hide theirs); then the images in File Explorer's name
 /// order, then the videos, skipping hidden ones: a picture costs less than a video's frame, so a
-/// folder of both shows its pictures. Looks at the first [`SCAN_LIMIT`] entries of `listing`.
-/// [`is_video`] tells the two apart.
+/// folder of both shows its pictures. Looks at the first [`SCAN_LIMIT`] entries of `listing`. [`is_video`] tells the two apart.
 pub fn pick(listing: impl IntoIterator<Item = io::Result<Entry>>) -> Vec<Entry> {
     let mut found: Vec<(bool, bool, Entry)> = listing
         .into_iter()
@@ -66,8 +61,7 @@ pub fn pick(listing: impl IntoIterator<Item = io::Result<Entry>>) -> Vec<Entry> 
         .collect()
 }
 
-/// Whether a file [`pick`] chose is a video, whose picture is a frame Windows makes rather than an
-/// image Arke decodes.
+/// Whether a file [`pick`] chose is a video, whose picture is a frame Windows makes rather than an image Arke decodes.
 pub fn is_video(entry: &Entry) -> bool {
     can_video_thumbnail(entry)
 }
@@ -90,8 +84,7 @@ const CORNER: f32 = 0.7;
 const PAPER: [f32; 3] = [250., 250., 250.];
 
 /// The folder's pictures as two prints (one if there is one picture) on a transparent square of
-/// `side` pixels, to be drawn between a folder icon's back and its front. `None` for no pictures.
-/// The first picture is the one in front.
+/// `side` pixels, to be drawn between a folder icon's back and its front. `None` for no pictures. The first picture is the one in front.
 pub fn compose(photos: &[Thumbnail], side: u32) -> Option<Thumbnail> {
     let photos = &photos[..photos.len().min(MAX_PICTURES)];
     if photos.is_empty() || side < 16 {
@@ -213,8 +206,7 @@ fn over(below: &mut [f32], paint: [f32; 3], alpha: f32) {
     below[3] = out * 255.;
 }
 
-/// The mean color of the part of `photo` that starts at `from` and is `size` wide and high, on
-/// white (a see-through picture is printed on paper).
+/// The mean color of the part of `photo` that starts at `from` and is `size` wide and high, on white (a see-through picture is printed on paper).
 fn average(photo: &Thumbnail, from: (f32, f32), size: (f32, f32)) -> [f32; 3] {
     let (width, height) = (photo.width as usize, photo.height as usize);
     let clamp = |v: f32, max: usize| (v.max(0.) as usize).min(max - 1);

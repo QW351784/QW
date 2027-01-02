@@ -19,8 +19,7 @@
 //! - `{sid}` (both): the current user's SID as text, for programs that name things after it.
 //! - `{{` and `}}`: a literal `{` or `}`.
 //!
-//! A template without any path placeholder gets them at the end: `{file}` for preview,
-//! `{sources} {dest}` for copy. Any other text is passed as written.
+//! A template without any path placeholder gets them at the end: `{file}` for preview, `{sources} {dest}` for copy. Any other text is passed as written.
 //!
 //! Every path is quoted so that any Windows command-line parser reads it back the same: in double
 //! quotes, except a drive root (`D:\`), which goes bare because `\"` reads as an escaped quote to
@@ -231,8 +230,7 @@ impl Command {
             .flatten()
     }
 
-    /// The arguments for a copy or move (`list`: the list file, when the template has `{list}`).
-    /// `None` for anything [`Self::takes`] refuses.
+    /// The arguments for a copy or move (`list`: the list file, when the template has `{list}`). `None` for anything [`Self::takes`] refuses.
     fn copy_args(
         &self,
         op: &FileOp,
@@ -280,8 +278,7 @@ impl Command {
     }
 
     /// Starts the program for a copy or move: writes the list file first if the template has
-    /// `{list}`. Returns once it has started, not when it finishes; an error means it could not
-    /// start, and the caller runs the job itself. Background thread.
+    /// `{list}`. Returns once it has started, not when it finishes; an error means it could not start, and the caller runs the job itself. Background thread.
     pub(crate) fn hand_off(&self, shell: &dyn Shell, op: &FileOp) -> Result<(), ShellError> {
         let list = match op {
             FileOp::Copy { sources, .. } | FileOp::Move { sources, .. }
@@ -474,8 +471,7 @@ fn is_miss(err: &ShellError) -> bool {
         if matches!(err.kind(), io::ErrorKind::NotFound | io::ErrorKind::InvalidInput))
 }
 
-/// The external preview program setting: a command line, or the pipe form with an optional
-/// fallback command line (see the module notes).
+/// The external preview program setting: a command line, or the pipe form with an optional fallback command line (see the module notes).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Preview {
     pipe: Option<PipeLine>,
@@ -509,8 +505,7 @@ impl Preview {
 
     /// Previews `item`: writes to the pipe if there is one, and starts the program if there is no
     /// pipe to write to (and a fallback command). Returns once the line is written or the program
-    /// has started; an error means neither happened, and the caller shows its own Quick Look.
-    /// Background thread.
+    /// has started; an error means neither happened, and the caller shows its own Quick Look. Background thread.
     pub(crate) fn open(&self, shell: &dyn Shell, item: &Path) -> Result<(), ShellError> {
         if let Some(pipe) = &self.pipe {
             match pipe.write(shell, item) {
@@ -529,8 +524,7 @@ impl Preview {
 
     /// Tells the running preview that the selection moved to `item`: writes `message` (a line
     /// with `{file}` and `{sid}`, as in the pipe form) to the setting's pipe. Never starts
-    /// anything; a setting without a pipe, or a pipe that isn't there, is an error. Background
-    /// thread.
+    /// anything; a setting without a pipe, or a pipe that isn't there, is an error. Background thread.
     pub(crate) fn switch(
         &self,
         shell: &dyn Shell,
@@ -720,8 +714,7 @@ fn is_list_name(name: &OsStr) -> bool {
             .is_some_and(|e| e.eq_ignore_ascii_case("txt"))
 }
 
-/// Removes Arke's own list files that are a day old (only `arke-list-*.txt` and the older
-/// `arke-teracopy-*.txt`).
+/// Removes Arke's own list files that are a day old (only `arke-list-*.txt` and the older `arke-teracopy-*.txt`).
 fn remove_old_lists(dir: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;

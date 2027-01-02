@@ -1,5 +1,4 @@
-//! Dual pane extras and saved workspaces, the parts of `Workspace` that look at more than one
-//! pane or tab at a time:
+//! Dual pane extras and saved workspaces, the parts of `Workspace` that look at more than one pane or tab at a time:
 //!
 //! - **Synchronized browsing** (Ctrl+Shift+S): going into a subfolder or up in the active pane
 //!   repeats the same relative move in the other pane, when that folder exists there.
@@ -45,8 +44,7 @@ pub(super) struct Saved {
 }
 
 impl Saved {
-    /// No panel open and no saved workspace shown. The window follows the saved workspaces itself
-    /// (`redraw::Stores::WORKSPACES`).
+    /// No panel open and no saved workspace shown. The window follows the saved workspaces itself (`redraw::Stores::WORKSPACES`).
     pub(super) const fn new() -> Self {
         Self {
             panel: None,
@@ -137,8 +135,7 @@ impl arke_core::treecompare::TreeSource for FsTree {
 
 /// A running folder comparison in a split tab.
 pub(super) struct CompareState {
-    /// Listing (generation, version) of each pane the current marks belong to; when either
-    /// changes (a refresh, a file copied over) the comparison runs again.
+    /// Listing (generation, version) of each pane the current marks belong to; when either changes (a refresh, a file copied over) the comparison runs again.
     seen: Option<[(u64, u64); 2]>,
     _task: Option<Task<()>>,
 }
@@ -146,8 +143,7 @@ pub(super) struct CompareState {
 impl Workspace {
     // --- Synchronized browsing ---
 
-    /// Turns synchronized browsing on or off. Not in a pinned tab: its panes keep their folders,
-    /// so there would be nothing to repeat.
+    /// Turns synchronized browsing on or off. Not in a pinned tab: its panes keep their folders, so there would be nothing to repeat.
     pub(super) fn toggle_sync(&mut self, tab_ix: usize, cx: &mut Context<Self>) {
         if let Some(tab) = self
             .tabs
@@ -164,8 +160,7 @@ impl Workspace {
     }
 
     /// A pane finished opening `path`. Ends a comparison, and with synchronized browsing repeats
-    /// the move in the other pane (only for moves the user made in the active pane, so the
-    /// repeated move doesn't bounce back).
+    /// the move in the other pane (only for moves the user made in the active pane, so the repeated move doesn't bounce back).
     pub(super) fn pane_navigated(
         &mut self,
         tab_ix: usize,
@@ -208,8 +203,7 @@ impl Workspace {
         let Some(base) = other.read(cx).current_path().map(Path::to_path_buf) else {
             return;
         };
-        // A parent always exists; a subfolder of the same name may not, which is looked up off
-        // the UI thread (it may be a slow network folder).
+        // A parent always exists; a subfolder of the same name may not, which is looked up off the UI thread (it may be a slow network folder).
         let fs = Arc::clone(&self.services.fs);
         let (tx, rx) = flume::bounded(1);
         let from = base.clone();
@@ -285,8 +279,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Before paint: (re)runs the active tab's comparison once both listings are complete and
-    /// whenever either changes. The work happens on a background thread.
+    /// Before paint: (re)runs the active tab's comparison once both listings are complete and whenever either changes. The work happens on a background thread.
     pub(super) fn refresh_compare(&mut self, cx: &mut Context<Self>) {
         let Some(tab) = self.tabs.get(self.active) else {
             return;
@@ -415,8 +408,7 @@ impl Workspace {
 
     // --- Saved workspaces ---
 
-    /// Opens the Workspaces panel: save the open tabs (under a name made from them), open, update,
-    /// rename or delete saved ones.
+    /// Opens the Workspaces panel: save the open tabs (under a name made from them), open, update, rename or delete saved ones.
     pub(crate) fn open_workspaces(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.saved.panel.is_some() {
             return;
@@ -473,8 +465,7 @@ impl Workspace {
     }
 
     /// A saved workspace was deleted in the panel, which closed so the toast is in reach: the
-    /// toast says so and offers Undo for a while, as for a favorite taken off the sidebar. Undo
-    /// puts it back in its place.
+    /// toast says so and offers Undo for a while, as for a favorite taken off the sidebar. Undo puts it back in its place.
     fn offer_workspace_undo(&self, ix: usize, saved: SavedWorkspace, cx: &mut Context<Self>) {
         let text = t!("workspaces.deleted", name = saved.name.as_str()).into_owned();
         self.active_view().update(cx, |view, cx| {
@@ -513,8 +504,7 @@ impl Workspace {
 
     /// The name a new workspace is offered under (#829): the title of the first tab that isn't
     /// pinned (pinned tabs stay in every workspace, so they don't tell one apart), and how many
-    /// tabs come with it, as in "Downloads + 2". `count` is the number of tabs saved. "Workspace"
-    /// when no tab has a title.
+    /// tabs come with it, as in "Downloads + 2". `count` is the number of tabs saved. "Workspace" when no tab has a title.
     fn name_from_tabs(&self, count: usize, cx: &App) -> String {
         let tab = self
             .tabs
@@ -542,8 +532,7 @@ impl Workspace {
     }
 
     /// Opens the saved workspace `name`: its tabs replace the open ones, except pinned tabs,
-    /// which stay (a pinned tab the workspace also has isn't opened twice). One Ctrl+Shift+T
-    /// brings the replaced tabs back.
+    /// which stay (a pinned tab the workspace also has isn't opened twice). One Ctrl+Shift+T brings the replaced tabs back.
     pub(crate) fn open_saved_workspace(
         &mut self,
         name: &str,
@@ -682,8 +671,7 @@ fn tab_paths(tab: &Tab, cx: &App) -> Vec<PathBuf> {
 /// The saved workspace a window shows (#269): opened from it, or saved as it last.
 pub(super) struct ShownWorkspace {
     name: String,
-    /// The tabs that came from it (or were saved in it): once they are all closed, the window
-    /// no longer shows it.
+    /// The tabs that came from it (or were saved in it): once they are all closed, the window no longer shows it.
     tabs: Vec<u64>,
 }
 
@@ -704,8 +692,7 @@ impl ShownWorkspace {
 }
 
 impl Workspace {
-    /// The name of the saved workspace this window shows, while one of its tabs is open and it
-    /// is still saved.
+    /// The name of the saved workspace this window shows, while one of its tabs is open and it is still saved.
     pub(super) fn shown_workspace_name(&self, cx: &mut App) -> Option<String> {
         let shown = self.saved.shown.as_ref()?;
         if !self.tabs.iter().any(|t| shown.tabs.contains(&t.id)) {
@@ -719,8 +706,7 @@ impl Workspace {
             .map(|w| w.name.clone())
     }
 
-    /// The workspace's name, small and muted, after the Tabs heading or before the Workspaces
-    /// button of the tab strip.
+    /// The workspace's name, small and muted, after the Tabs heading or before the Workspaces button of the tab strip.
     pub(super) fn workspace_label(&self, cx: &mut App) -> Option<gpui::Div> {
         workspace_label_of(self.shown_workspace_name(cx))
     }
@@ -747,8 +733,7 @@ impl Workspace {
     }
 }
 
-/// The name of the saved workspace a window shows (`name`), small and muted, after the Tabs
-/// heading or before the Workspaces button of the tab strip.
+/// The name of the saved workspace a window shows (`name`), small and muted, after the Tabs heading or before the Workspaces button of the tab strip.
 pub(super) fn workspace_label_of(name: Option<String>) -> Option<gpui::Div> {
     let name = name?;
     Some(
@@ -777,16 +762,14 @@ pub(crate) enum PanelEvent {
     Open(String),
     /// The open tabs were saved under this name (the panel closes).
     Saved(String),
-    /// A saved workspace now holds the open tabs instead of these (the panel closes): the window
-    /// offers to undo it (#445).
+    /// A saved workspace now holds the open tabs instead of these (the panel closes): the window offers to undo it (#445).
     Updated(SavedWorkspace),
     /// A saved workspace was renamed (the panel stays open).
     Renamed {
         from: String,
         to: String,
     },
-    /// The workspace that was at `ix` in the list was deleted (the panel closes): the window
-    /// offers to undo it.
+    /// The workspace that was at `ix` in the list was deleted (the panel closes): the window offers to undo it.
     Deleted {
         ix: usize,
         saved: SavedWorkspace,
@@ -796,8 +779,7 @@ pub(crate) enum PanelEvent {
 
 /// The Workspaces panel: a name field to save the open tabs, then the saved workspaces, each
 /// opened with a click and updated with the open tabs, renamed or deleted from its row. It saves
-/// and edits the list itself; only opening one, and Undo after updating or deleting one, go back
-/// to the window.
+/// and edits the list itself; only opening one, and Undo after updating or deleting one, go back to the window.
 pub(crate) struct WorkspacesPanel {
     /// The open tabs when the panel opened (it is modal, so they can't change meanwhile).
     tabs: Vec<SessionTab>,
@@ -861,8 +843,7 @@ impl WorkspacesPanel {
         }
     }
 
-    /// Saves the open tabs under the typed name (replacing a workspace of that name).
-    /// Closes the panel without a choice (Esc, a press outside): it fades out.
+    /// Saves the open tabs under the typed name (replacing a workspace of that name). Closes the panel without a choice (Esc, a press outside): it fades out.
     fn close(&mut self, cx: &mut Context<Self>) {
         if !std::mem::replace(&mut self.leaving, true) {
             cx.emit(PanelEvent::Closed);
@@ -933,8 +914,7 @@ impl WorkspacesPanel {
     }
 
     /// Puts the open tabs in the workspace `name` in place of the tabs it had, keeping its name
-    /// and its place in the list (#445). Only when asked: a workspace is a starting point that
-    /// stays as saved. Undo is offered on the toast, as for deleting.
+    /// and its place in the list (#445). Only when asked: a workspace is a starting point that stays as saved. Undo is offered on the toast, as for deleting.
     fn update_with_tabs(&mut self, name: &str, cx: &mut Context<Self>) {
         let (tabs, active) = (self.tabs.clone(), self.active);
         let before = WorkspaceStore::global(cx).update(cx, |store, cx| {
@@ -949,8 +929,7 @@ impl WorkspacesPanel {
         }
     }
 
-    /// Deletes the workspace `name`. Undo is offered on the toast, not asked first: it can be
-    /// put back as it was.
+    /// Deletes the workspace `name`. Undo is offered on the toast, not asked first: it can be put back as it was.
     fn delete(name: &str, cx: &mut Context<Self>) {
         let taken =
             WorkspaceStore::global(cx).update(cx, |store, cx| store.update(|w| w.take(name), cx));

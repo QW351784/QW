@@ -1,7 +1,6 @@
 //! Direct 16-bit RGB composite conversion for simple ICC matrix/shaper profiles.
 //!
-//! Ported from RustyFiles `rf-win/src/psd_thumb/matrix.rs` (MIT). Delegate tables,
-//! parametric curves and unfamiliar profiles are left to the platform codec.
+//! Ported from RustyFiles `rf-win/src/psd_thumb/matrix.rs` (MIT). Delegate tables, parametric curves and unfamiliar profiles are left to the platform codec.
 
 #![forbid(unsafe_code)]
 

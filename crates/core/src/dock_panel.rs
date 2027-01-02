@@ -67,8 +67,7 @@ pub fn place(glass: Rect, size: (f32, f32), scale: f32, side: Side, work: Rect) 
     Rect::from_xywh(left, top, w, h)
 }
 
-/// Places a panel inward from the active dock edge, keeping the panel upright.
-/// In a side dock the first and last islands align the panel to their top
+/// Places a panel inward from the active dock edge, keeping the panel upright. In a side dock the first and last islands align the panel to their top
 /// and bottom respectively, just as they align left and right on the bottom dock; on the top edge the panel hangs below its island,
 /// aligned left and right as on the bottom.
 pub fn place_on_edge(

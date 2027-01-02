@@ -1,5 +1,4 @@
-//! Service log: written to the install folder (admin-only, so it can't be swapped for a link);
-//! console mode logs to stderr.
+//! Service log: written to the install folder (admin-only, so it can't be swapped for a link); console mode logs to stderr.
 
 use parking_lot::Mutex;
 use std::io::Write;

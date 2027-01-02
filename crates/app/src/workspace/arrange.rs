@@ -8,8 +8,7 @@
 //! listing them, and "Reset …" while the region isn't as built, which resets at
 //! once and offers Undo on the notice (R-12). The pane bar's menus end with "Edit layout…", as
 //! the navigation group's pen does ([`crate::layout::EditLayout`]): the layout editor
-//! (`edit_layout.rs`). Back's and Forward's history menus end with where else the navigation
-//! group can go (R-6).
+//! (`edit_layout.rs`). Back's and Forward's history menus end with where else the navigation group can go (R-6).
 
 use std::rc::Rc;
 
@@ -25,8 +24,7 @@ use crate::settings::{NavPlace, SettingsStore};
 /// What a row of a region's menu does.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum LayoutAction {
-    /// Moves `item` one place `to` among `shown`, the items of its region drawn when the menu
-    /// opened.
+    /// Moves `item` one place `to` among `shown`, the items of its region drawn when the menu opened.
     Move {
         item: Item,
         to: KeyMove,
@@ -35,13 +33,11 @@ pub(super) enum LayoutAction {
     Hide(Item),
     /// A row of "Show hidden items": puts it back.
     Show(Item),
-    /// A row of the sidebar's "Show hidden items" for a place taken off it on its own (a drive,
-    /// a folder of This PC, #670): puts it back.
+    /// A row of the sidebar's "Show hidden items" for a place taken off it on its own (a drive, a folder of This PC, #670): puts it back.
     ShowPlace(std::path::PathBuf),
     /// "Show hidden items ›": a submenu of the area's hidden items.
     Hidden(Area),
-    /// "Add back default folders ›" in the Favorites heading's menu (#1081): a submenu of the
-    /// default folders that aren't favorites now; picking one adds it back.
+    /// "Add back default folders ›" in the Favorites heading's menu (#1081): a submenu of the default folders that aren't favorites now; picking one adds it back.
     DefaultFolders,
     /// "Reset …": the area as built, with Undo on the notice.
     Reset(Area),
@@ -149,8 +145,7 @@ pub(super) fn item_rows(item: Item, shown: &[Item]) -> Vec<SidebarRow> {
     }
 }
 
-/// The rows every menu of `area` has: "Show hidden items ›" while something is hidden there, and
-/// "Reset …" while it isn't as built.
+/// The rows every menu of `area` has: "Show hidden items ›" while something is hidden there, and "Reset …" while it isn't as built.
 pub(super) fn area_rows(area: Area, cx: &App) -> Vec<SidebarRow> {
     let Some(store) = SettingsStore::try_global(cx) else {
         return Vec::new();
@@ -168,8 +163,7 @@ pub(super) fn area_rows(area: Area, cx: &App) -> Vec<SidebarRow> {
     rows
 }
 
-/// "Move to pane bar" or "Move to sidebar" for `item` of the navigation group: the place it
-/// isn't in.
+/// "Move to pane bar" or "Move to sidebar" for `item` of the navigation group: the place it isn't in.
 pub(super) fn nav_rows(item: Item, cx: &App) -> Vec<SidebarRow> {
     let now = nav_place_of(item, cx);
     [
@@ -202,8 +196,7 @@ pub(super) fn edit_row() -> SidebarRow {
     row(t!("layout.edit_menu"), LayoutAction::Edit)
 }
 
-/// The menu of the pane bar (`item`: of one of its buttons, among `shown`; `None`: of the bar
-/// itself, its fixed buttons and the room between them).
+/// The menu of the pane bar (`item`: of one of its buttons, among `shown`; `None`: of the bar itself, its fixed buttons and the room between them).
 pub(super) fn pane_bar_menu(item: Option<Item>, shown: &[Item], cx: &App) -> Vec<SidebarRow> {
     match item {
         // Refresh and the pen, in the pane bar: the navigation group's menu.
@@ -217,8 +210,7 @@ pub(super) fn pane_bar_menu(item: Option<Item>, shown: &[Item], cx: &App) -> Vec
     }
 }
 
-/// The menu of Refresh or the pen, wherever it is: where else it can go, moving it among the
-/// buttons beside it, Hide, and the group's own rows.
+/// The menu of Refresh or the pen, wherever it is: where else it can go, moving it among the buttons beside it, Hide, and the group's own rows.
 pub(super) fn nav_item_menu(item: Item, cx: &App) -> Vec<SidebarRow> {
     let mut rows = nav_rows(item, cx);
     rows.extend(item_rows(item, &nav_shown(item, cx)));
@@ -227,8 +219,7 @@ pub(super) fn nav_item_menu(item: Item, cx: &App) -> Vec<SidebarRow> {
     rows
 }
 
-/// The sidebar's sections drawn now, in their order: those shown, and the tabs while they are in
-/// the sidebar.
+/// The sidebar's sections drawn now, in their order: those shown, and the tabs while they are in the sidebar.
 pub(super) fn sidebar_shown(cx: &App) -> Vec<Item> {
     let Some(store) = SettingsStore::try_global(cx) else {
         return Vec::new();
@@ -242,8 +233,7 @@ pub(super) fn sidebar_shown(cx: &App) -> Vec<Item> {
 }
 
 impl Workspace {
-    /// The pen, "Edit layout…" or the command palette's entry: the layout editor opens
-    /// (`edit_layout.rs`).
+    /// The pen, "Edit layout…" or the command palette's entry: the layout editor opens (`edit_layout.rs`).
     pub(super) fn edit_layout(
         &mut self,
         _: &EditLayout,
@@ -276,8 +266,7 @@ impl Workspace {
                     s.update(|st| layout::set_hidden(st, item, hide), cx);
                 });
                 self.tell(item, layout::hidden_text(item, hide), cx);
-                // Off the sidebar the Recycle Bin is still a click away, on Home among the
-                // drives (#31).
+                // Off the sidebar the Recycle Bin is still a click away, on Home among the drives (#31).
                 if hide && item == Item::RecycleBin {
                     self.active_view().update(cx, |e, cx| {
                         e.notice.text = Some(t!("sidebar.recycle_on_home").into_owned());
@@ -303,8 +292,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Resets `area` at once; the notice says so and offers Undo, which puts it back as it was
-    /// (R-12), as for a favorite dragged off the sidebar.
+    /// Resets `area` at once; the notice says so and offers Undo, which puts it back as it was (R-12), as for a favorite dragged off the sidebar.
     fn reset_area(&mut self, area: Area, cx: &mut Context<Self>) {
         let mut saved = None;
         SettingsStore::global(cx).update(cx, |s, cx| {
@@ -335,8 +323,7 @@ impl Workspace {
         self.tell(item, text, cx);
     }
 
-    /// Tells screen readers `text` about `item`, from the region it is in: the sidebar's sections
-    /// from the sidebar, the rest from the active pane's bar.
+    /// Tells screen readers `text` about `item`, from the region it is in: the sidebar's sections from the sidebar, the rest from the active pane's bar.
     pub(super) fn tell(&self, item: Item, text: String, cx: &mut Context<Self>) {
         if item.region() == Region::Sidebar {
             self.sidebar.update(cx, |sidebar, cx| {

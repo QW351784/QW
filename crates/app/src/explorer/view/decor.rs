@@ -4,11 +4,9 @@
 //! what the view looked up for the items on screen ([`Marks`], once a frame): the name as shown
 //! and the words a search found in it, the icon, the shortcut arrow and the default app's badge,
 //! the cloud state, whether the item is dimmed as hidden or faded as cut, and the tooltip of a
-//! name cut off. A view places these parts and decides none of them, so a mark can't be in one
-//! view and missing in another.
+//! name cut off. A view places these parts and decides none of them, so a mark can't be in one view and missing in another.
 //!
-//! One is made for every item drawn, in every frame: it only puts together what is known, and
-//! reads and asks nothing.
+//! One is made for every item drawn, in every frame: it only puts together what is known, and reads and asks nothing.
 
 use std::ops::Range;
 use std::path::Path;
@@ -48,8 +46,7 @@ pub(in crate::explorer) struct Marks {
     pub(in crate::explorer) shares: bool,
     /// Their thumbnails and own icons, once loaded.
     pub(in crate::explorer) images: Vec<Option<Arc<RenderImage>>>,
-    /// The icons of the apps that open them ([`Explorer::badges_for`]); none where the icons are
-    /// too small to carry one.
+    /// The icons of the apps that open them ([`Explorer::badges_for`]); none where the icons are too small to carry one.
     pub(in crate::explorer) apps: Vec<Option<Arc<RenderImage>>>,
     /// What the symbolic links to files among them lead to ([`Explorer::link_targets`]).
     pub(in crate::explorer) targets: Vec<Option<Entry>>,
@@ -58,8 +55,7 @@ pub(in crate::explorer) struct Marks {
     /// Which of them are cut and not pasted yet.
     pub(in crate::explorer) cut: Vec<bool>,
     /// Which names the view cuts off. Only measured where the columns have a width of their own
-    /// (the column view and the List view): Details' Name column is the user's to widen, and a
-    /// tile shows two lines of the name.
+    /// (the column view and the List view): Details' Name column is the user's to widen, and a tile shows two lines of the name.
     pub(in crate::explorer) cut_off: Vec<bool>,
     pub(in crate::explorer) cloud: CloudMarks,
     /// Which of them need a password to be taken out of their archive (empty outside of one).
@@ -71,15 +67,13 @@ pub(in crate::explorer) struct Marks {
 /// Where the items' cloud states come from.
 #[derive(Default)]
 pub(in crate::explorer) enum CloudMarks {
-    /// Nowhere: the column view's levels above, whose folder isn't scanned and whose names have
-    /// no room for a badge.
+    /// Nowhere: the column view's levels above, whose folder isn't scanned and whose names have no room for a badge.
     #[default]
     Unread,
     /// The folder shown: whether it is in a sync root, and what its scan found.
     Listed(bool, States),
     /// The same, for search hits. Only those right in the folder shown were scanned: one from
-    /// another folder shows what its attributes alone tell, that it is online-only, and not a
-    /// check it may not deserve.
+    /// another folder shows what its attributes alone tell, that it is online-only, and not a check it may not deserve.
     Found(bool, States),
 }
 
@@ -107,8 +101,7 @@ enum ItemIcon {
     Pictures(Arc<RenderImage>),
     /// One of the user's own folders (Desktop, Downloads...), with Arke's icon for it (#915).
     Known(KnownFolder),
-    /// A thumbnail, or an icon of its own: a program's, the one Windows has for its type, the one
-    /// the user gave the folder.
+    /// A thumbnail, or an icon of its own: a program's, the one Windows has for its type, the one the user gave the folder.
     Own(Arc<RenderImage>),
     /// Arke's icon for the type of what a symbolic link leads to (#1854).
     Target(Entry),
@@ -173,8 +166,7 @@ impl Explorer {
         }
     }
 
-    /// The words typed in the search box, as they are looked for in names: in the folder's own
-    /// filtered list and in search results alike.
+    /// The words typed in the search box, as they are looked for in names: in the folder's own filtered list and in search results alike.
     fn searched_words(&self) -> Option<NameWords> {
         if !self.search.mode && !self.is_filtering() {
             return None;
@@ -190,8 +182,7 @@ impl Explorer {
         hits: &[Entry],
         cx: &mut Context<Self>,
     ) -> Marks {
-        // "Search in this folder" looks in another folder than the one shown, and a search of the
-        // whole PC has no root: no hit of theirs was scanned.
+        // "Search in this folder" looks in another folder than the one shown, and a search of the whole PC has no root: no hit of theirs was scanned.
         let here = self.current_path() == Some(root);
         Marks {
             images: self.hit_icons(root, hits, cx),
@@ -221,8 +212,7 @@ impl Explorer {
             .iter()
             .map(|hit| {
                 let path = root.join(&*hit.name);
-                // The index may be behind on which files are only in the cloud, and reading one
-                // for its icon would download it: there only the folder shown is sure.
+                // The index may be behind on which files are only in the cloud, and reading one for its icon would download it: there only the folder shown is sure.
                 let sure = !is_nested(hit) || !self.in_cloud(&path);
                 let read = sure && allowed.unwrap_or_else(|| self.media_ok(&path, cx));
                 let key = if read {
@@ -269,8 +259,7 @@ impl Explorer {
         let image = marks.images.get(k).cloned().flatten();
         let icon = match (image, marks.known.get(k).copied().flatten()) {
             _ if marks.shares => ItemIcon::Share,
-            // A plain folder only gets an image for its pictures: a custom icon makes it another
-            // kind of folder, and a known folder shows its own icon.
+            // A plain folder only gets an image for its pictures: a custom icon makes it another kind of folder, and a known folder shows its own icon.
             (Some(pictures), None) if MediaKey::shows_pictures(entry) => {
                 ItemIcon::Pictures(pictures)
             }
@@ -333,8 +322,7 @@ impl Decoration {
         drawn::mark(&self.item, mark);
     }
 
-    /// With a tooltip if `cut_off` says the view cuts off the name shown, for a view that measures
-    /// it here rather than in [`Marks::cut_off`].
+    /// With a tooltip if `cut_off` says the view cuts off the name shown, for a view that measures it here rather than in [`Marks::cut_off`].
     pub(in crate::explorer) fn tipped(
         mut self,
         entry: &Entry,
@@ -346,8 +334,7 @@ impl Decoration {
         self
     }
 
-    /// The name as shown: a folder's localized one (#370), without the extension while they are
-    /// hidden, and never a shortcut's (#889).
+    /// The name as shown: a folder's localized one (#370), without the extension while they are hidden, and never a shortcut's (#889).
     pub(in crate::explorer) fn name(&self) -> SharedString {
         #[cfg(test)]
         self.drew(format!("name: {}", self.name));
@@ -382,8 +369,7 @@ impl Decoration {
         self.tip.clone()
     }
 
-    /// `el`, the item's row or tile, in a hidden item's color if it is one, and translucent while
-    /// it is cut.
+    /// `el`, the item's row or tile, in a hidden item's color if it is one, and translucent while it is cut.
     pub(in crate::explorer) fn dress<E: Styled>(&self, el: E) -> E {
         #[cfg(test)]
         {
@@ -403,8 +389,7 @@ impl Decoration {
     }
 
     /// `picture`, which fills the item's tile on the photo wall, faded for a hidden item: the name
-    /// only shows under the pointer there, so its color says nothing. One that is cut too is faded
-    /// with its whole tile already.
+    /// only shows under the pointer there, so its color says nothing. One that is cut too is faded with its whole tile already.
     pub(super) fn fade_hidden<E: Styled>(&self, picture: E) -> E {
         if !self.hidden || self.cut {
             return picture;
@@ -414,8 +399,7 @@ impl Decoration {
         picture.opacity(FADED)
     }
 
-    /// A link's shortcut arrow over a picture that fills its tile, as big as on an icon `icon`
-    /// wide.
+    /// A link's shortcut arrow over a picture that fills its tile, as big as on an icon `icon` wide.
     pub(super) fn arrow_on_picture(&self, icon: Pixels) -> Option<Div> {
         // Only asked for an item whose picture fills its tile: a shortcut's is its target's.
         (self.link || self.shortcut).then(|| {
@@ -439,8 +423,7 @@ impl Decoration {
     }
 
     /// The item's icon, `icon` wide, or its thumbnail, `image` wide, on a display scaled by
-    /// `scale`: with the shortcut arrow of a symlink or junction, and the icon of the app that
-    /// opens it on one of Arke's own type icons (#280).
+    /// `scale`: with the shortcut arrow of a symlink or junction, and the icon of the app that opens it on one of Arke's own type icons (#280).
     pub(in crate::explorer) fn visual(
         &self,
         entry: &Entry,
@@ -469,8 +452,7 @@ impl Decoration {
 
     /// Whether the item is a shortcut that shows its target's thumbnail (#1660) rather than its own
     /// icon: a picture bigger than a system icon of `icon`'s size on a display scaled by `scale`
-    /// ([`is_system_icon_image`]). The shortcut's icon has the arrow in it; the thumbnail gets it
-    /// drawn over it.
+    /// ([`is_system_icon_image`]). The shortcut's icon has the arrow in it; the thumbnail gets it drawn over it.
     fn shows_target(&self, icon: Pixels, scale: f32) -> bool {
         self.shortcut
             && matches!(&self.icon, ItemIcon::Own(own) if {
@@ -499,8 +481,7 @@ impl Decoration {
 
     /// The cloud state after the name, like Explorer: a cloud for online-only; inside sync roots a
     /// check for local files, a filled one for "Always keep on this device", arrows while syncing
-    /// and a warning for files that aren't synced. In an archive, which is in no cloud, a lock for
-    /// what needs the password. Hover names the state.
+    /// and a warning for files that aren't synced. In an archive, which is in no cloud, a lock for what needs the password. Hover names the state.
     pub(super) fn state_badge(&self, ix: usize) -> Option<Stateful<Div>> {
         use CloudStatus as S;
         let (icon, color, tip) = if self.locked {
@@ -533,8 +514,7 @@ impl Decoration {
         )
     }
 
-    /// [`Self::state_badge`] for a tile, where a picture may lie under it: on a small round
-    /// surface of its own, as the play mark is, so it reads on any photo.
+    /// [`Self::state_badge`] for a tile, where a picture may lie under it: on a small round surface of its own, as the play mark is, so it reads on any photo.
     pub(super) fn state_on_tile(&self, ix: usize) -> Option<Stateful<Div>> {
         Some(
             self.state_badge(ix)?

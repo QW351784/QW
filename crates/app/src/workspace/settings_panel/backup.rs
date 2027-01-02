@@ -1,5 +1,4 @@
-//! Settings > General > Settings data > Backup: export settings to `.json` for another machine, or
-//! import a backup.
+//! Settings > General > Settings data > Backup: export settings to `.json` for another machine, or import a backup.
 //!
 //! - Exports go to Downloads under a unique name and can be revealed in Arke afterwards.
 //! - Import with Browse (the Windows "Open" dialog, run in its own process so its shell

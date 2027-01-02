@@ -1,5 +1,4 @@
-//! Access keys: the letter that picks a row of a menu, how a row and an icon button show it,
-//! and what a typed letter comes to.
+//! Access keys: the letter that picks a row of a menu, how a row and an icon button show it, and what a typed letter comes to.
 
 use gpui::SharedString;
 use rust_i18n::t;
@@ -33,8 +32,7 @@ fn derive_access(letter: char, label: &str, skip: Option<&str>, after: bool) -> 
     }
 }
 
-/// The access key of row `name` with `label`, under `locale`'s `access.*` letter; `None` where it
-/// has none.
+/// The access key of row `name` with `label`, under `locale`'s `access.*` letter; `None` where it has none.
 fn access_in(locale: &str, name: &str, label: &str, skip: Option<&str>) -> Option<Access> {
     let key = access_key(name);
     let letter = t!(key.as_str(), locale = locale).chars().next()?;
@@ -61,8 +59,7 @@ fn access_key(name: &str) -> String {
 
 /// The access keys of the rows of a menu built outside the file list's (the sidebar's, the tab
 /// strip's, Home's): each row is its `access.*` name, if it takes a key, and its label. As in the
-/// file list's menu a key belongs to one row: the first to have it, so a row never lights up
-/// together with another.
+/// file list's menu a key belongs to one row: the first to have it, so a row never lights up together with another.
 pub(crate) fn assign_access(rows: &[(Option<&'static str>, &str)]) -> Vec<Option<Access>> {
     let mut taken: Vec<char> = Vec::new();
     rows.iter()
@@ -79,8 +76,7 @@ pub(crate) fn assign_access(rows: &[(Option<&'static str>, &str)]) -> Vec<Option
 }
 
 /// Whether access keys are drawn underlined, by the Windows rule: not in a menu opened with the
-/// mouse, until a key is pressed in it; from the start in one opened from the keyboard, or when
-/// Windows is set to always underline them.
+/// mouse, until a key is pressed in it; from the start in one opened from the keyboard, or when Windows is set to always underline them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Cues(bool);
 
@@ -114,8 +110,7 @@ pub(crate) enum AccessHit {
 }
 
 /// Looks `typed` up among the access keys of `entries` (a menu level), whose row `highlighted` is
-/// highlighted. Disabled rows are skipped. Icon buttons count too, but only a lone match runs
-/// them: the highlight can't rest on a button.
+/// highlighted. Disabled rows are skipped. Icon buttons count too, but only a lone match runs them: the highlight can't rest on a button.
 pub(crate) fn access_hit(
     entries: &[MenuEntry],
     highlighted: Option<usize>,
@@ -157,8 +152,7 @@ pub(crate) fn access_hit(
     }
 }
 
-/// `hit` with Shift held: Delete's key then deletes permanently, as Shift+Delete does. Every other
-/// key is the same with or without it.
+/// `hit` with Shift held: Delete's key then deletes permanently, as Shift+Delete does. Every other key is the same with or without it.
 pub(super) const fn shift_hit(hit: AccessHit, shift: bool) -> AccessHit {
     match hit {
         AccessHit::Run(MenuCommand::Delete) if shift => AccessHit::Run(MenuCommand::DeleteForever),
@@ -197,8 +191,7 @@ pub(super) const fn click_command(command: MenuCommand, shift: bool) -> MenuComm
     }
 }
 
-/// The text a row with `access` draws, and where the key is in it: the label, with the key
-/// after it as `(O)` in the CJK form.
+/// The text a row with `access` draws, and where the key is in it: the label, with the key after it as `(O)` in the CJK form.
 pub(super) fn drawn_text(label: SharedString, access: Access) -> (SharedString, usize) {
     if let Some(at) = access.at {
         (label, at)
@@ -209,8 +202,7 @@ pub(super) fn drawn_text(label: SharedString, access: Access) -> (SharedString, 
 }
 
 /// The key an icon button underlines in its label: only one that is a letter of it. The CJK form,
-/// `(N)` after the text, would crowd the small buttons, so [`button_key`] shows that one instead
-/// (#422).
+/// `(N)` after the text, would crowd the small buttons, so [`button_key`] shows that one instead (#422).
 pub(super) const fn button_text_access(access: Option<Access>) -> Option<Access> {
     match access {
         Some(Access { at: Some(_), .. }) => access,
@@ -218,8 +210,7 @@ pub(super) const fn button_text_access(access: Option<Access>) -> Option<Access>
     }
 }
 
-/// The key an icon button shows beside its icon: one that isn't a letter of its label, and only
-/// while the underlines are shown.
+/// The key an icon button shows beside its icon: one that isn't a letter of its label, and only while the underlines are shown.
 pub(super) const fn button_key(access: Option<Access>, cues: Cues) -> Option<char> {
     match access {
         Some(Access { key, at: None }) if cues.shown() => Some(key),
@@ -233,8 +224,7 @@ mod access_tests {
     use super::super::{MenuItem, action, decorate, item};
     use super::*;
 
-    /// No key for these: every letter of their words was taken by something they share a menu
-    /// with.
+    /// No key for these: every letter of their words was taken by something they share a menu with.
     const NO_KEY: [(&str, &str); 7] = [
         ("fr", "fav_file_remove"),
         ("es", "copy_rel"),
@@ -314,8 +304,7 @@ mod access_tests {
         ),
         // A file's "Open with" (#821): the apps come with their own names, without a key.
         ("open_with_sub", "choose_other"),
-        // The folder's "New": Folder, Shortcut and the text document (the other file types
-        // Windows registers come with their own names, without a key).
+        // The folder's "New": Folder, Shortcut and the text document (the other file types Windows registers come with their own names, without a key).
         ("new_bg", "new_sub_folder new_shortcut new_text"),
         ("new_in", "new_file_in new_folder_in"),
         ("sort_sub", "asc desc"),
@@ -335,8 +324,7 @@ mod access_tests {
             "new paste redo_op view sort_by refresh copy_path open_explorer terminal fav_remove \
          props more undo_op",
         ),
-        // The sidebar's, Home's and the tab strip's menus (#795). A drive or network place has its
-        // own rows; a folder in it has "Copy" instead (D#774).
+        // The sidebar's, Home's and the tab strip's menus (#795). A drive or network place has its own rows; a folder in it has "Copy" instead (D#774).
         (
             "side_folder",
             "open_tab fav_add move_list move_tiles rename disconnect eject format cleanup \
@@ -434,8 +422,7 @@ mod access_tests {
          win_restore=window.restore win_close=window.close settings=settings.menu \
          restore=recycle.restore open_from=recycle.open_from purge=recycle.purge";
 
-    /// The pane row's "⋯" adds to a menu (#474): "Sort by" to the selection's, and in a split
-    /// tab synchronized browsing and compare to it or to the folder's.
+    /// The pane row's "⋯" adds to a menu (#474): "Sort by" to the selection's, and in a split tab synchronized browsing and compare to it or to the folder's.
     fn more_menus() -> Vec<(String, String)> {
         const SELECTION: [&str; 7] = [
             "folder",
@@ -452,8 +439,7 @@ mod access_tests {
                 let added = if menu.starts_with("background") {
                     "sync compare"
                 } else if SELECTION.contains(menu) {
-                    // "Sort by" comes too, but keeps its key only where no row has it
-                    // (`add_rows`): beside Open, every language's is taken.
+                    // "Sort by" comes too, but keeps its key only where no row has it (`add_rows`): beside Open, every language's is taken.
                     "sync compare"
                 } else {
                     return None;
@@ -470,8 +456,7 @@ mod access_tests {
         text.chars().next().filter(|c| c.is_alphanumeric())
     }
 
-    /// Row `name`'s label key from [`LABELS`] (`label_key`), or on Linux the file manager rows'
-    /// own words ([`access_key`]).
+    /// Row `name`'s label key from [`LABELS`] (`label_key`), or on Linux the file manager rows' own words ([`access_key`]).
     fn label_of(name: &str, label_key: &'static str) -> &'static str {
         match name {
             "reveal" if cfg!(target_os = "linux") => "menu.reveal_in_file_manager",
@@ -509,8 +494,7 @@ mod access_tests {
                     };
                     // Unicode lower case: a Russian letter is Cyrillic, not ASCII.
                     let letter = letter.to_lowercase().next().unwrap_or(letter);
-                    // A row may share its letter with a top-row button: the letter only
-                    // highlights the row (`access_hit`). Two rows or two buttons may not.
+                    // A row may share its letter with a top-row button: the letter only highlights the row (`access_hit`). Two rows or two buttons may not.
                     let is_button = |n: &str| BUTTONS.contains(&n);
                     let button = is_button(name);
                     if let Some((_, other)) = seen
@@ -570,8 +554,7 @@ mod access_tests {
 
     /// The letters File Explorer's menu has for the same commands (#702, M-1): Open with H, Copy
     /// path A, Pin to Quick access Q, New › Folder F and Shortcut S; Arke's own ones made way
-    /// (the shelf L), File Explorer itself is X everywhere, and More options keeps I. Chinese uses
-    /// the same letters, written as `(H)` after the text.
+    /// (the shelf L), File Explorer itself is X everywhere, and More options keeps I. Chinese uses the same letters, written as `(H)` after the text.
     #[test]
     fn the_letters_follow_file_explorer() {
         let want = [
@@ -587,12 +570,10 @@ mod access_tests {
             ("new_shortcut", 'S'),
             ("more", 'I'),
         ];
-        // Not every language: these are the ones compared with File Explorer's menu; the letters
-        // of the others were chosen by hand to fit their words.
+        // Not every language: these are the ones compared with File Explorer's menu; the letters of the others were chosen by hand to fit their words.
         for locale in ["en", "zh-TW", "zh-CN"] {
             for (name, letter_wanted) in want {
-                // On Linux the row naming the desktop's file manager takes a letter of that
-                // (`access_key`).
+                // On Linux the row naming the desktop's file manager takes a letter of that (`access_key`).
                 if cfg!(target_os = "linux") && locale == "en" && name == "open_explorer" {
                     continue;
                 }
@@ -723,8 +704,7 @@ mod access_tests {
         assert_eq!(access_hit(&entries, None, 'o'), AccessHit::Run(C::Open));
     }
 
-    /// A key belongs to the first row to have it: the menus built outside the file list's never
-    /// light two rows with one letter (#795).
+    /// A key belongs to the first row to have it: the menus built outside the file list's never light two rows with one letter (#795).
     #[test]
     fn a_menu_gives_a_key_to_one_row_only() {
         let keys = assign_access(&[

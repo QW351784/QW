@@ -1,5 +1,4 @@
-//! What of an island's window is the island's: the geometry that decides where the pointer is let through, and the one Win32 call that
-//! carries it out.
+//! What of an island's window is the island's: the geometry that decides where the pointer is let through, and the one Win32 call that carries it out.
 //!
 //! WHY A WINDOW REGION. An island's window is bigger than its glass (a transparent margin for the shadow, headroom for icons that grow,
 //! room for the glass to widen), and the window is a DirectComposition one (no redirection bitmap) whose pixels the system does not

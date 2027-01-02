@@ -1,6 +1,5 @@
 //! Live filter for the current folder, keeping the sort order: the names that have the text as
-//! typed, and those that only have its letters in order (nucleo's fuzzy match) when asked for or
-//! when there are no others ([`filter_by_query`]).
+//! typed, and those that only have its letters in order (nucleo's fuzzy match) when asked for or when there are no others ([`filter_by_query`]).
 //!
 //! Same syntax as fzf / Helix: space-separated terms (all must match), `'exact`, `^prefix`,
 //! `suffix$`, `!exclude`. Case is ignored, whatever the term has: "Heronite" finds `heronite#2.0.0.zip`. Chinese names
@@ -32,16 +31,14 @@ pub fn filter_entries(entries: &[Entry], query: &str) -> Option<Vec<Entry>> {
     )
 }
 
-/// Whether `pattern` matches a listed name, as typed or by its pinyin (#217; only names with Han
-/// characters that don't match as typed are spelled).
+/// Whether `pattern` matches a listed name, as typed or by its pinyin (#217; only names with Han characters that don't match as typed are spelled).
 fn name_matches(pattern: &Pattern, name: &str, matcher: &mut Matcher, buf: &mut Vec<char>) -> bool {
     crate::pinyin::name_score(pattern, name, matcher, buf).is_some()
 }
 
 /// Whether `name` has the letters of every term of `pattern` in order, as typed or by its pinyin:
 /// what [`name_matches`] says, sooner. nucleo's greedy walk finds them in one pass over the name
-/// and leaves out the search for the best score, which a list that keeps its own order has no use
-/// for.
+/// and leaves out the search for the best score, which a list that keeps its own order has no use for.
 fn has_letters(pattern: &Pattern, name: &str, matcher: &mut Matcher, buf: &mut Vec<char>) -> bool {
     let mut has = |text: &str| {
         let text = Utf32Str::new(text, buf);
@@ -59,8 +56,7 @@ fn has_letters(pattern: &Pattern, name: &str, matcher: &mut Matcher, buf: &mut V
     has(name) || crate::pinyin::spellings(name).iter().any(|text| has(text))
 }
 
-/// The entries [`filter_by_query`] found: those with the text as typed, then the similar ones,
-/// both in input order.
+/// The entries [`filter_by_query`] found: those with the text as typed, then the similar ones, both in input order.
 #[derive(Clone, Debug, Default)]
 pub struct NameHits {
     /// All of them.
@@ -73,8 +69,7 @@ pub struct NameHits {
 /// `dm:`, `type:`...) narrow the list first, then the names that have the name text as typed are
 /// found ([`exact_text`]), as a search of the subfolders finds them. The names that only have its
 /// letters in order follow when `similar` asks for them, or when no name has it as typed. Content
-/// search is not done here (it reads files; see [`crate::content`]), but folders drop out when it
-/// is on. `None` when the query is empty, meaning "no filter".
+/// search is not done here (it reads files; see [`crate::content`]), but folders drop out when it is on. `None` when the query is empty, meaning "no filter".
 pub fn filter_by_query(entries: &[Entry], query: &Query, similar: bool) -> Option<NameHits> {
     if query.is_empty() && query.content.is_none() {
         return None;
@@ -96,8 +91,7 @@ pub fn filter_by_query(entries: &[Entry], query: &Query, similar: bool) -> Optio
     for entry in accepted {
         let name = entry.shown_name();
         // Similar names only matter while none was found as typed, unless they are asked for. A
-        // name that has the text as typed has its letters in order too, so one that hasn't is out
-        // after a single look, whichever of the two is wanted.
+        // name that has the text as typed has its letters in order too, so one that hasn't is out after a single look, whichever of the two is wanted.
         let letters = fuzzy.as_ref().filter(|_| similar || found.is_empty());
         if letters.is_some_and(|fuzzy| !has_letters(fuzzy, name, &mut matcher, &mut buf)) {
             continue;
@@ -138,8 +132,7 @@ pub fn entry_accepted(query: &Query, entry: &Entry) -> bool {
 pub enum FieldMatch {
     /// Fuzzily, with the same syntax as [`filter_entries`]: for names.
     Fuzzy,
-    /// Every word of the query somewhere in the field, case ignored: for paths, where a fuzzy
-    /// match would find nearly anything.
+    /// Every word of the query somewhere in the field, case ignored: for paths, where a fuzzy match would find nearly anything.
     Words,
 }
 
@@ -193,8 +186,7 @@ pub struct PathMatch {
 }
 
 /// For Ctrl+T: fuzzy-matches a short list of paths (recent, frequent, tabs) in path mode,
-/// sorted by score with ties kept in input order (more recent first). A few hundred items
-/// take microseconds, so the UI thread is fine.
+/// sorted by score with ties kept in input order (more recent first). A few hundred items take microseconds, so the UI thread is fine.
 pub fn rank_paths(candidates: &[String], query: &str) -> Vec<PathMatch> {
     if query.trim().is_empty() {
         return (0..candidates.len())
@@ -587,8 +579,7 @@ mod tests {
     }
 
     /// What a key typed in the box costs in a folder of 100,000 items, query by query (`cargo
-    /// nextest run --release --workspace -E "test(folder_filter_speed)" --run-ignored all
-    /// --no-capture`).
+    /// nextest run --release --workspace -E "test(folder_filter_speed)" --run-ignored all --no-capture`).
     #[test]
     #[ignore = "benchmark; run manually"]
     #[expect(

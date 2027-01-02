@@ -63,8 +63,7 @@ impl SwitchWatch {
         Self::default()
     }
 
-    /// A reading at `now_ms`, with `layouts` layouts installed (`None`: no window in front for the moment). The layout to show when the
-    /// reading is a switch.
+    /// A reading at `now_ms`, with `layouts` layouts installed (`None`: no window in front for the moment). The layout to show when the reading is a switch.
     pub fn see(&mut self, now_ms: u64, layouts: usize, reading: Option<Reading>) -> Option<isize> {
         let reading = reading.filter(|r| !r.passing && r.window != 0 && r.layout != 0);
         if layouts != self.layouts {
@@ -100,8 +99,7 @@ impl SwitchWatch {
     }
 }
 
-/// How opaque the sign is `ms` after it was shown; `None` once it is gone. With animations off it stays fully visible and then goes
-/// at once.
+/// How opaque the sign is `ms` after it was shown; `None` once it is gone. With animations off it stays fully visible and then goes at once.
 pub fn opacity_at(ms: u64, animate: bool) -> Option<f32> {
     if ms < HOLD_MS {
         return Some(1.0);

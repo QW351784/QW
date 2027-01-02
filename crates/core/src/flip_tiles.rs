@@ -1,8 +1,6 @@
-//! Video tiles that follow the pointer: mapping the pointer's horizontal position over a tile to
-//! a frame step from the first to the last of [`STEPS`] places.
+//! Video tiles that follow the pointer: mapping the pointer's horizontal position over a tile to a frame step from the first to the last of [`STEPS`] places.
 //!
-//! Ported from RustyFiles `rf-app/src/flip_tiles.rs` (MIT). GPUI hover entities, thumbnail worker
-//! requests and image release stay in the app.
+//! Ported from RustyFiles `rf-app/src/flip_tiles.rs` (MIT). GPUI hover entities, thumbnail worker requests and image release stay in the app.
 
 #![forbid(unsafe_code)]
 #![expect(

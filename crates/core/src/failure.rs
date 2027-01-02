@@ -2,8 +2,7 @@
 //!
 //! Windows reports failures as Win32 error codes (`std::io::Error::raw_os_error`) or as HRESULTs
 //! from the shell's copy engine (`COPYENGINE_E_*`, or a Win32 code wrapped as `0x8007xxxx`). Both
-//! map to the same few reasons, so a locked file reads the same whether it was recycled or
-//! deleted permanently.
+//! map to the same few reasons, so a locked file reads the same whether it was recycled or deleted permanently.
 
 use std::path::PathBuf;
 
@@ -22,8 +21,7 @@ pub enum FailReason {
     PathTooLong,
     /// The item can't go to the Recycle Bin (none on that drive, or too big for it).
     NoRecycleBin,
-    /// The item is bigger than its drive's Recycle Bin may hold, so Windows would delete it
-    /// permanently. Arke keeps it and asks.
+    /// The item is bigger than its drive's Recycle Bin may hold, so Windows would delete it permanently. Arke keeps it and asks.
     TooBigForBin,
     /// The item's name (trailing dot or space, a device name like `con`) is one the shell can't
     /// handle, so it can't go to the Recycle Bin. Deleting it permanently works.
@@ -38,11 +36,9 @@ pub enum FailReason {
     Offline,
     /// The item no longer exists. Deleting it counts as done.
     Gone,
-    /// The drive the item was on is no longer connected (a USB drive pulled out), so nothing of
-    /// it could be found to delete.
+    /// The drive the item was on is no longer connected (a USB drive pulled out), so nothing of it could be found to delete.
     DriveGone,
-    /// Something with the item's name appeared where it was going after Arke checked the names
-    /// there, so it was left alone rather than replaced.
+    /// Something with the item's name appeared where it was going after Arke checked the names there, so it was left alone rather than replaced.
     NameTaken,
     /// The destination can't keep some of the item's properties (alternate data streams, extended
     /// attributes), as on a FAT or exFAT drive, so the copy engine left it out. File Explorer asks
@@ -50,8 +46,7 @@ pub enum FailReason {
     PropertiesLost,
     /// A Recycle Bin item still refused after waiting a moment (access denied): the shell, the
     /// indexer or an antivirus scan usually holds a file for a while right after it was recycled,
-    /// so this reads "try again in a moment" rather than "no permission" ([`in_recycle_bin`]).
-    /// Also a folder to rename that Arke itself is still copying into.
+    /// so this reads "try again in a moment" rather than "no permission" ([`in_recycle_bin`]). Also a folder to rename that Arke itself is still copying into.
     StillBusy,
     /// Anything else; the system message explains it.
     Other,
@@ -145,8 +140,7 @@ pub const fn from_hresult(hr: i32) -> FailReason {
         0x8027_0036 | 0x8027_0037 | 0x8027_003A => FailReason::NoRecycleBin,
         // COPYENGINE_E_DISK_FULL, _DISK_FULL_CLEAN, _REMOVABLE_FULL
         0x8027_0032 | 0x8027_0033 | 0x8027_000E => FailReason::DiskFull,
-        // COPYENGINE_E_FILE_TOO_LARGE. Not Win32's ERROR_FILE_TOO_LARGE, which is WebDAV's own
-        // limit on downloads.
+        // COPYENGINE_E_FILE_TOO_LARGE. Not Win32's ERROR_FILE_TOO_LARGE, which is WebDAV's own limit on downloads.
         0x8027_000D => FailReason::TooBigForDrive,
         // COPYENGINE_E_NET_DISCONNECT_SRC / _DEST
         0x8027_0025 | 0x8027_0026 => FailReason::Offline,
@@ -183,8 +177,7 @@ pub fn from_io(e: &std::io::Error) -> FailReason {
 
 /// The selected items to try again after some failed: each one that is, or contains, a failed
 /// path, in selection order. A failed path inside a selected folder retries that folder (its other
-/// contents may already be gone, which is fine). Failed paths outside the selection are retried as
-/// themselves.
+/// contents may already be gone, which is fine). Failed paths outside the selection are retried as themselves.
 #[must_use]
 pub fn retry_targets(selected: &[PathBuf], failed: &[PathBuf]) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = selected
@@ -267,8 +260,7 @@ mod tests {
         assert_eq!(hr(0x8027_0023), FailReason::Gone);
         assert_eq!(hr(0x8027_000D), FailReason::TooBigForDrive);
         assert_eq!(hr(0x8007_00DF), FailReason::Other);
-        // What the destination can't keep (an exFAT drive): streams, extended attributes,
-        // properties.
+        // What the destination can't keep (an exFAT drive): streams, extended attributes, properties.
         assert_eq!(hr(0x8027_002D), FailReason::PropertiesLost);
         assert_eq!(hr(0x8027_002E), FailReason::PropertiesLost);
         assert_eq!(hr(0x8027_002F), FailReason::PropertiesLost);

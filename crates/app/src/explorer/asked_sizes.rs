@@ -4,8 +4,7 @@
 //! location), the selection's total in the status row counts files only. The row then says how
 //! many selected folders it leaves out, with "Calculate" after it. A click walks just those
 //! folders, one after the other (the list's own walk and cache, `sizes.rs`); their sizes show in
-//! the Size column and join the total as they come. Nothing else is walked, and nothing is
-//! asked for again until the user clicks.
+//! the Size column and join the total as they come. Nothing else is walked, and nothing is asked for again until the user clicks.
 //!
 //! - A size the preview pane was asked for (`preview/folder_total.rs`) joins them, and the pane
 //!   takes over the ones worked out here.
@@ -78,8 +77,7 @@ impl Explorer {
         !self.search.mode && !self.folder_sizes.of(here) && !asked
     }
 
-    /// "Calculate" in the status row: works out the sizes of the selected folders that have
-    /// none, one after the other.
+    /// "Calculate" in the status row: works out the sizes of the selected folders that have none, one after the other.
     pub(super) fn calculate_selected_sizes(&mut self, cx: &mut Context<Self>) {
         let Some(model) = self.model.as_ref() else {
             return;
@@ -183,8 +181,7 @@ impl Explorer {
         cx.notify();
     }
 
-    /// F5: the asked sizes go, also from the cache, so neither the list nor the preview pane
-    /// takes them up again without a new walk.
+    /// F5: the asked sizes go, also from the cache, so neither the list nor the preview pane takes them up again without a new walk.
     pub(super) fn refresh_asked_sizes(&mut self, cx: &mut Context<Self>) {
         if let Some(dir) = self.asked_sizes.dir.take() {
             let folders = self.asked_sizes.sizes.keys().map(|name| dir.join(&**name));

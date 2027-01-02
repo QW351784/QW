@@ -17,20 +17,17 @@
 //! otherwise wait ([`Load::Sized`]), so a job that can start at once never spends time counting.
 //! Jobs on servers (SFTP, WebDAV) take turns per server as before.
 //!
-//! A job waits behind an earlier waiting job it would have to wait for if that one ran, so the
-//! order stays fair and a job on two drives can't be starved.
+//! A job waits behind an earlier waiting job it would have to wait for if that one ran, so the order stays fair and a job on two drives can't be starved.
 //!
 //! A job's background thread calls [`enter`] before starting and holds the returned [`Turn`] until
-//! it is done. While it waits, its progress says `queued` (the progress center shows "Queued"),
-//! and Cancel takes it out of the line without doing anything.
+//! it is done. While it waits, its progress says `queued` (the progress center shows "Queued"), and Cancel takes it out of the line without doing anything.
 //!
 //! Pausing the queue holds jobs that haven't started yet. A running job is paused on its own card
 //! ([`pause_job`], the progress's `pause`): it then holds its items, but not its drives,
 //! so the large transfer behind it on the same drive may start; resumed, it goes on beside that
 //! one. A paused job isn't stuck: only a cancelled one that doesn't stop is let go ([`let_go`]).
 //!
-//! A rename doesn't enter the queue: it is done at once, or refused when it is of a folder a
-//! running copy or move is still filling ([`is_being_filled`]).
+//! A rename doesn't enter the queue: it is done at once, or refused when it is of a folder a running copy or move is still filling ([`is_being_filled`]).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -43,8 +40,7 @@ use crate::shell::{FileOp, Landing, OpProgress, SettledOp, Shell, Undo};
 
 /// How often a waiting job checks for Cancel even without a wake-up.
 const POLL: Duration = Duration::from_millis(200);
-/// A copy (or a move to another volume) up to this size is light: at most a second or two even on
-/// a slow disk, less than waiting for a large one would take.
+/// A copy (or a move to another volume) up to this size is light: at most a second or two even on a slow disk, less than waiting for a large one would take.
 pub(crate) const SMALL_TRANSFER: u64 = 64 << 20;
 /// The most files and folders counted to tell whether a transfer is small; past it, it isn't.
 /// Counting stops there, so measuring a big folder costs at most a few listings.
@@ -53,13 +49,11 @@ const SMALL_TRANSFER_ITEMS: usize = 2_000;
 /// How much a job loads the drives it touches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Load {
-    /// Little I/O (deletes, the Recycle Bin, renames, a move within one volume, a small copy):
-    /// never waits for a drive.
+    /// Little I/O (deletes, the Recycle Bin, renames, a move within one volume, a small copy): never waits for a drive.
     Light,
     /// A large transfer: waits for the other large transfers on its drives.
     Heavy,
-    /// A copy or a move to another volume of a size not known yet: heavy until it is measured,
-    /// which happens only when it would otherwise wait.
+    /// A copy or a move to another volume of a size not known yet: heavy until it is measured, which happens only when it would otherwise wait.
     Sized,
 }
 
@@ -164,8 +158,7 @@ impl Claim {
     }
 
     /// Whether this job must wait for `other` (running, or waiting ahead of it): they share an
-    /// item, or both are large transfers sharing a drive while `serialize` (the setting) is on and
-    /// `other` holds its drives (a paused job doesn't).
+    /// item, or both are large transfers sharing a drive while `serialize` (the setting) is on and `other` holds its drives (a paused job doesn't).
     fn waits_for(&self, other: &Self, other_holds_drives: bool, serialize: bool) -> bool {
         let overlap = |a: &String, b: &String| {
             arke_core::path::key_within(a, b) || arke_core::path::key_within(b, a)
@@ -181,8 +174,7 @@ impl Claim {
     }
 }
 
-/// Where a copy or move of `sources` into `dest` reads and writes: the sources, and the items of
-/// the same names in `dest`.
+/// Where a copy or move of `sources` into `dest` reads and writes: the sources, and the items of the same names in `dest`.
 fn landing(sources: &[PathBuf], dest: &Path) -> Vec<PathBuf> {
     sources
         .iter()
@@ -248,30 +240,26 @@ pub(crate) fn transfer_is_small(fs: &dyn arke_core::Fs, sources: &[PathBuf]) -> 
     false
 }
 
-/// How much earlier than the job a folder may say it was made and still be the job's: a server's
-/// clock isn't this PC's.
+/// How much earlier than the job a folder may say it was made and still be the job's: a server's clock isn't this PC's.
 const CLOCKS_APART: Duration = Duration::from_secs(300);
 
 /// Where an item of a running copy or move lands ([`Turn::makes`]).
 enum Lands {
     /// At this path ([`arke_core::path::key`]).
     At(String),
-    /// Beside its source, under a name only the system knows ("a - Copy"): the source's key, and
-    /// since when the copy may have been made.
+    /// Beside its source, under a name only the system knows ("a - Copy"): the source's key, and since when the copy may have been made.
     Beside(String, SystemTime),
 }
 
 impl Lands {
-    /// Whether the folder `key`, made at `created`, is where this item lands, holds it or is
-    /// inside it.
+    /// Whether the folder `key`, made at `created`, is where this item lands, holds it or is inside it.
     fn touches(&self, key: &str, created: Option<SystemTime>) -> bool {
         use arke_core::path::key_within;
         match self {
             Self::At(target) => key_within(target, key) || key_within(key, target),
             Self::Beside(source, since) => {
                 let holds_both = key != source && key_within(source, key);
-                // The name of the copy starts with the source's; an older folder that happens to
-                // be called so isn't it.
+                // The name of the copy starts with the source's; an older folder that happens to be called so isn't it.
                 let copy = key
                     .strip_prefix(source.as_str())
                     .is_some_and(|rest| !rest.is_empty() && !rest.starts_with(['\\', '/']));
@@ -292,8 +280,7 @@ struct Waiter {
 struct Runner {
     ticket: u64,
     claim: Claim,
-    /// The address of the job's progress, which tells it apart when it is let go
-    /// ([`Queue::let_go`]) or paused ([`Queue::set_job_paused`]).
+    /// The address of the job's progress, which tells it apart when it is let go ([`Queue::let_go`]) or paused ([`Queue::set_job_paused`]).
     at: usize,
     /// Paused on its card: it holds its items, not its drives.
     paused: bool,
@@ -405,8 +392,7 @@ fn address(progress: &OpProgress) -> usize {
 impl Queue {
     /// Waits until this job may start (see [`State::may_start`]). `small` tells whether a
     /// [`Load::Sized`] claim is small after all; it is asked at most once, only when the job
-    /// would otherwise wait, without the queue's lock. `None` if it was cancelled while waiting.
-    /// Background thread.
+    /// would otherwise wait, without the queue's lock. `None` if it was cancelled while waiting. Background thread.
     #[expect(
         clippy::significant_drop_tightening,
         reason = "the lock is held across the wait loop; every exit drops it before notifying"
@@ -455,8 +441,7 @@ impl Queue {
                     ticket,
                 });
             }
-            // It would wait: a transfer of unknown size is measured now, once. Small, it is light
-            // and looks again at once; large, it waits as it would have.
+            // It would wait: a transfer of unknown size is measured now, once. Small, it is light and looks again at once; large, it waits as it would have.
             let sized = state
                 .waiter_mut(ticket)
                 .is_some_and(|w| w.claim.load == Load::Sized);
@@ -536,8 +521,7 @@ impl Queue {
     }
 
     /// Whether a transfer is running that reads or writes items at `place`, a server or a drive
-    /// (`\\nas`, `z:`): a copy, or a move to another volume, that isn't paused on its card. Deletes
-    /// and renames are light and don't count.
+    /// (`\\nas`, `z:`): a copy, or a move to another volume, that isn't paused on its card. Deletes and renames are light and don't count.
     fn transfers_at(&self, place: &Path) -> bool {
         let place = arke_core::path::key(place);
         self.state
@@ -554,8 +538,7 @@ impl Queue {
     }
 
     /// Whether the folder at `path`, made at `created` (`None`: not known, taken as just now), is
-    /// one a running copy or move puts items into: what it makes, a folder around that, or a
-    /// folder inside it.
+    /// one a running copy or move puts items into: what it makes, a folder around that, or a folder inside it.
     fn fills(&self, path: &Path, created: Option<SystemTime>) -> bool {
         let key = arke_core::path::key(path);
         self.state
@@ -585,8 +568,7 @@ pub(crate) fn enter(
 /// Whether `path` is a folder a copy or move running in any window is still putting items into.
 /// Renamed now, the system would make the rest under its old name, which leaves two folders with
 /// part of the items each. A file never is: the system keeps one it is writing from being
-/// renamed, and one it is done with may be. Background thread: looks at the item, though only
-/// when some job is at work there.
+/// renamed, and one it is done with may be. Background thread: looks at the item, though only when some job is at work there.
 pub(crate) fn is_being_filled(fs: &dyn arke_core::Fs, path: &Path) -> bool {
     queue().fills(path, None)
         && fs
@@ -595,8 +577,7 @@ pub(crate) fn is_being_filled(fs: &dyn arke_core::Fs, path: &Path) -> bool {
 }
 
 /// Whether a copy or a move to another volume (in any window) is reading or writing at `place`, a
-/// server or a drive, as far as its paths tell. The thumbnails there wait for it (#1606): they
-/// would be read over the same line.
+/// server or a drive, as far as its paths tell. The thumbnails there wait for it (#1606): they would be read over the same line.
 pub(crate) fn transfers_at(place: &Path) -> bool {
     queue().transfers_at(place)
 }
@@ -612,8 +593,7 @@ pub(crate) fn paused() -> bool {
 
 /// Pauses or resumes the running job with `progress` (its card's Pause): its threads wait where
 /// they look at its cancel, and the queue lets large transfers on its drives start meanwhile
-/// ([`Queue::set_job_paused`]). Extractions keep their place in their tab's line: the next one
-/// there still waits.
+/// ([`Queue::set_job_paused`]). Extractions keep their place in their tab's line: the next one there still waits.
 pub(crate) fn pause_job(progress: &OpProgress, paused: bool) {
     progress.pause.set(paused);
     queue().set_job_paused(progress, paused);
@@ -638,8 +618,7 @@ fn archive_queue() -> &'static Queue {
     &QUEUE
 }
 
-/// [`Queue::enter`] on the archive queue, behind the earlier jobs of the same tab (`tab`: its
-/// `archives.line`). Background thread.
+/// [`Queue::enter`] on the archive queue, behind the earlier jobs of the same tab (`tab`: its `archives.line`). Background thread.
 pub(crate) fn enter_archive(tab: u64, progress: &OpProgress) -> Option<Turn<'static>> {
     let line = Claim {
         drives: vec![format!("archive:{tab}")],
@@ -658,8 +637,7 @@ pub(crate) fn drive_keys<'a>(
     let mut volumes: Vec<String> = Vec::new();
     let mut keys: Vec<String> = Vec::new();
     for path in paths {
-        // Server paths have no volume: their connection stands in for it. A place in an archive
-        // has its archive file's.
+        // Server paths have no volume: their connection stands in for it. A place in an archive has its archive file's.
         let volume = arke_core::watches::volume_key(path)
             .or_else(|| arke_core::remote::RemoteUrl::from_path(path).map(|url| url.origin()))
             .unwrap_or_default();
@@ -724,8 +702,7 @@ mod tests {
     }
 
     /// The folders a running copy fills, and the ones around and inside them, are told from those
-    /// it has nothing to do with: also one kept beside an item of its name, and a copy beside its
-    /// source, which the system names.
+    /// it has nothing to do with: also one kept beside an item of its name, and a copy beside its source, which the system names.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_running_copy_fills_the_folders_it_makes() {
@@ -833,8 +810,7 @@ mod tests {
     }
 
     /// #1218: a delete in one folder doesn't wait for a large copy into another folder on the
-    /// same disk, nor for another delete; a small copy doesn't wait either. Two large copies on
-    /// one disk still take turns.
+    /// same disk, nor for another delete; a small copy doesn't wait either. Two large copies on one disk still take turns.
     #[test]
     fn light_jobs_on_a_busy_drive_dont_wait() {
         let copy = claim(
@@ -970,8 +946,7 @@ mod tests {
         assert_eq!(Claim::of_undo(&back, drives()).load, Load::Sized);
     }
 
-    /// A transfer is small by its size, counted through its folders, and large past the size,
-    /// past the count, or when something can't be read.
+    /// A transfer is small by its size, counted through its folders, and large past the size, past the count, or when something can't be read.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
     fn a_transfer_is_small_by_what_it_holds() {
@@ -1002,8 +977,7 @@ mod tests {
         assert!(!small(&[r"C:\s\missing.txt"]), "unreadable");
     }
 
-    /// A copy that would wait is measured, once: small, it starts beside the large one; large, it
-    /// waits. One that can start at once is never measured.
+    /// A copy that would wait is measured, once: small, it starts beside the large one; large, it waits. One that can start at once is never measured.
     #[test]
     fn a_copy_is_measured_only_when_it_would_wait() {
         use std::sync::atomic::AtomicUsize;

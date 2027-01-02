@@ -1,5 +1,4 @@
-//! "Get access permanently" for a folder the user has no permission to open (#1069, #1085), as
-//! File Explorer's Continue does.
+//! "Get access permanently" for a folder the user has no permission to open (#1069, #1085), as File Explorer's Continue does.
 //!
 //! What File Explorer does, per Microsoft's "Continue dialog box for folder access in Windows
 //! Explorer when user only has access with elevated token" (KB 950934,
@@ -8,15 +7,13 @@
 //! "You don't currently have permission to access this folder. Click Continue to permanently get
 //! access to this folder." Continue asks for administrator approval, and a background process then
 //! changes the permissions of the folder and of all its subfolders and files to grant the user's
-//! account access: Read and Execute on Windows Vista and Server 2008, Full Control on every later
-//! version.
+//! account access: Read and Execute on Windows Vista and Server 2008, Full Control on every later version.
 //!
 //! [`grant`] does the same: one explicit allow entry for the user's SID with `FILE_ALL_ACCESS`
 //! (Full control), inherited by subfolders and files (`CONTAINER_INHERIT_ACE | OBJECT_INHERIT_ACE`),
 //! merged into the folder's own entries. `SetNamedSecurityInfoW` passes it on to everything inside
 //! that inherits from the folder; an item below that doesn't inherit keeps its own permissions, as
-//! it does after File Explorer's Continue. It runs in an elevated copy of Arke (the app's
-//! `folder_continue.rs`), never in Arke itself.
+//! it does after File Explorer's Continue. It runs in an elevated copy of Arke (the app's `folder_continue.rs`), never in Arke itself.
 //!
 //! Some folders are Windows' own, and Arke offers nothing there ([`protection`]):
 //!
@@ -57,21 +54,17 @@ use windows::Win32::Storage::FileSystem::{
 };
 use windows::core::{PCWSTR, PWSTR};
 
-/// `NT SERVICE\TrustedInstaller`, the account Windows' servicing (Windows Modules Installer)
-/// owns its files as.
+/// `NT SERVICE\TrustedInstaller`, the account Windows' servicing (Windows Modules Installer) owns its files as.
 const TRUSTED_INSTALLER: &str = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
 
 /// How a local folder that couldn't be listed stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
-    /// Its permissions don't refuse listing it (it failed for another reason, it is gone, or it
-    /// lists now): nothing to offer.
+    /// Its permissions don't refuse listing it (it failed for another reason, it is gone, or it lists now): nothing to offer.
     NotDenied,
-    /// Its permissions refuse the user, and it isn't one of Windows' own: an administrator can add
-    /// the user to them, as File Explorer's Continue does.
+    /// Its permissions refuse the user, and it isn't one of Windows' own: an administrator can add the user to them, as File Explorer's Continue does.
     Grantable,
-    /// Its permissions refuse the user, and it is Windows' own: File Explorer can't open it
-    /// either.
+    /// Its permissions refuse the user, and it is Windows' own: File Explorer can't open it either.
     Protected(Why),
 }
 
@@ -82,8 +75,7 @@ pub enum Why {
     HiddenSystem,
     /// TrustedInstaller owns it.
     TrustedInstaller,
-    /// A place Windows keeps for itself at a drive's root (`System Volume Information`,
-    /// `$Recycle.Bin`, `WindowsApps`).
+    /// A place Windows keeps for itself at a drive's root (`System Volume Information`, `$Recycle.Bin`, `WindowsApps`).
     SystemPlace,
 }
 
@@ -112,8 +104,7 @@ impl Facts {
 }
 
 /// How `path`, a local folder that failed to list, stands: whether its permissions refuse listing
-/// it and, if so, whether it is Windows' own. Opens it once to list it, and only when that is
-/// refused reads its attributes and owner. Background thread.
+/// it and, if so, whether it is Windows' own. Opens it once to list it, and only when that is refused reads its attributes and owner. Background thread.
 pub fn check(path: &Path) -> Access {
     let long = arke_core::path::verbatim(path);
     if !super::purge::access::refused(&long, (FILE_LIST_DIRECTORY | SYNCHRONIZE).0) {
@@ -124,8 +115,7 @@ pub fn check(path: &Path) -> Access {
 
 /// Why `path` is Windows' own folder, which Arke never changes the permissions of; `None` for any
 /// other. Reads its attributes and owner (an owner that can't be read counts as not
-/// TrustedInstaller; the path still decides). The elevated run asks this again before it changes
-/// anything.
+/// TrustedInstaller; the path still decides). The elevated run asks this again before it changes anything.
 pub fn protection(path: &Path) -> Option<Why> {
     let long = arke_core::path::verbatim(path);
     Facts {
@@ -158,8 +148,7 @@ impl Drop for Local {
     }
 }
 
-/// Whether TrustedInstaller owns `path`; `false` when its owner can't be read (no permission to
-/// read its permissions).
+/// Whether TrustedInstaller owns `path`; `false` when its owner can't be read (no permission to read its permissions).
 fn owned_by_trusted_installer(path: &Path) -> bool {
     let name = wide(path.as_os_str());
     let mut owner = PSID::default();
@@ -187,8 +176,7 @@ fn owned_by_trusted_installer(path: &Path) -> bool {
 }
 
 /// Whether `path` is at a place Windows keeps for itself at a drive's root: `System Volume
-/// Information`, `$Recycle.Bin`, `WindowsApps` (also under `Program Files` and `Program Files
-/// (x86)`). Names only; letter case aside.
+/// Information`, `$Recycle.Bin`, `WindowsApps` (also under `Program Files` and `Program Files (x86)`). Names only; letter case aside.
 fn system_place(path: &Path) -> Option<Why> {
     fn is(name: &OsStr, text: &str) -> bool {
         name.eq_ignore_ascii_case(text)
@@ -221,8 +209,7 @@ fn system_place(path: &Path) -> Option<Why> {
 /// Explorer's Continue does (see the module's notes): Full control, inherited by its subfolders
 /// and files. Merged with what is there (an entry for the account already there gains the
 /// rights); whether the folder inherits from the one above stays as it was. Needs permission to
-/// change the folder's permissions: the elevated run's, or the owner's. Returns the Win32 error
-/// code of what failed.
+/// change the folder's permissions: the elevated run's, or the owner's. Returns the Win32 error code of what failed.
 pub fn grant(path: &Path, sid: &str) -> Result<(), u32> {
     let long = arke_core::path::verbatim(path);
     let name = wide(long.as_os_str());
@@ -271,8 +258,7 @@ pub fn grant(path: &Path, sid: &str) -> Result<(), u32> {
         },
     };
     let mut merged: *mut ACL = std::ptr::null_mut();
-    // SAFETY: one entry whose SID lives until the end of this function; the old list (or null)
-    // is the descriptor's; `merged` is a valid out pointer.
+    // SAFETY: one entry whose SID lives until the end of this function; the old list (or null) is the descriptor's; `merged` is a valid out pointer.
     let built = unsafe {
         SetEntriesInAclW(
             Some(std::slice::from_ref(&entry)),
@@ -324,8 +310,7 @@ mod tests {
     use std::path::PathBuf;
     use windows::Win32::Security::{ACL_REVISION, InitializeAcl};
 
-    /// On this Windows: its component store is TrustedInstaller's, the folder for temporary files
-    /// isn't.
+    /// On this Windows: its component store is TrustedInstaller's, the folder for temporary files isn't.
     #[test]
     fn trusted_installer_is_known_as_the_owner() {
         let windows = std::env::var_os("SystemRoot")
