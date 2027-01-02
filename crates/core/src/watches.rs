@@ -219,9 +219,15 @@ impl Registry {
             return;
         }
         let mut held = self.held.lock();
-        for key in keys {
-            if let Some(ix) = held.iter().position(|k| k == key) {
-                held.swap_remove(ix);
+        if keys.len() > 4 {
+            // Bulk rename/delete: one linear pass instead of one scan and swap per key.
+            let ending: std::collections::HashSet<&str> = keys.iter().map(String::as_str).collect();
+            held.retain(|k| !ending.contains(k.as_str()));
+        } else {
+            for key in keys {
+                if let Some(ix) = held.iter().position(|k| k == key) {
+                    held.swap_remove(ix);
+                }
             }
         }
         drop(held);

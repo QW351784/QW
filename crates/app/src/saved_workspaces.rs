@@ -335,13 +335,7 @@ impl WorkspaceStore {
     }
 
     fn schedule_save(&mut self, cx: &mut Context<Self>) {
-        crate::save_scheduler::schedule(
-            self.path.is_some(),
-            &mut self.save_task,
-            SAVE_DELAY,
-            cx,
-            Self::send_to_writer,
-        );
+        crate::save_scheduler::debounce_store!(self, cx, SAVE_DELAY);
     }
 
     fn send_to_writer(&mut self) {

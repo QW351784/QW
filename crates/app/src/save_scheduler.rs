@@ -23,6 +23,20 @@ pub(crate) fn schedule<T: 'static>(
     }));
 }
 
+/// One wrapper per persisted store: debounce when it has a path and write through its writer.
+macro_rules! debounce_store {
+    ($store:ident, $cx:ident, $delay:expr) => {
+        crate::save_scheduler::schedule(
+            $store.path.is_some(),
+            &mut $store.save_task,
+            $delay,
+            $cx,
+            Self::send_to_writer,
+        )
+    };
+}
+pub(crate) use debounce_store;
+
 /// Runs `save` on a background thread after `delay`, unless one is already waiting; clears the
 /// flag before `save` runs, and also when the thread cannot start.
 pub(crate) fn save_soon(

@@ -490,7 +490,7 @@ fn is_root_key(key: &str) -> bool {
 /// Whether `a` and `b` name the same item ([`key`]).
 #[must_use]
 pub fn same(a: &Path, b: &Path) -> bool {
-    key(a) == key(b)
+    a == b || key(a) == key(b)
 }
 
 /// Whether `inner` is `outer` or inside it ([`key`]), on whole names only: `c:\ab` is not
@@ -507,6 +507,9 @@ pub fn is_within(inner: &Path, outer: &Path) -> bool {
 pub fn key_within(inner: &str, outer: &str) -> bool {
     if outer.is_empty() {
         return false;
+    }
+    if inner == outer {
+        return true;
     }
     let sep = if off_disk(Path::new(outer)) { '/' } else { SEP };
     let within = inner

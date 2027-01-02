@@ -302,19 +302,31 @@ impl Workspace {
             return;
         };
         let active = self.tabs.get(self.active).map(|t| t.id);
-        let mut left = std::mem::take(&mut self.tabs);
-        let mut tabs = Vec::with_capacity(left.len());
+        let left = std::mem::take(&mut self.tabs);
+        // Index by stable id once instead of a linear scan and Vec::remove per restored tab.
+        let mut slots: Vec<Option<super::Tab>> = left.into_iter().map(Some).collect();
+        let index: std::collections::HashMap<u64, usize> = slots
+            .iter()
+            .enumerate()
+            .filter_map(|(ix, slot)| slot.as_ref().map(|t| (t.id, ix)))
+            .collect();
+        let mut tabs = Vec::with_capacity(slots.len());
+        let mut active_ix = None;
         for (id, pinned) in order {
-            if let Some(ix) = left.iter().position(|t| t.id == id) {
-                let mut tab = left.remove(ix);
-                tab.pinned = pinned;
-                tabs.push(tab);
+            let Some(&ix) = index.get(&id) else { continue };
+            let Some(mut tab) = slots[ix].take() else {
+                continue;
+            };
+            tab.pinned = pinned;
+            if active == Some(id) {
+                active_ix = Some(tabs.len());
             }
+            tabs.push(tab);
         }
         // Opened while it was dragged (none can be, but none is lost either).
-        tabs.extend(left);
+        tabs.extend(slots.into_iter().flatten());
         self.tabs = tabs;
-        if let Some(ix) = active.and_then(|id| self.tabs.iter().position(|t| t.id == id)) {
+        if let Some(ix) = active_ix {
             self.active = ix;
         }
         // They slide back from where they are drawn.

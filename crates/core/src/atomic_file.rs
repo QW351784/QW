@@ -2,7 +2,7 @@
 //! file, sync when durable, rename over the old file, cleanup on failure.
 
 use std::ffi::OsString;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -15,11 +15,39 @@ pub fn write_atomic(path: &Path, bytes: impl AsRef<[u8]>) -> io::Result<()> {
 /// [`write_atomic`], returning `false` without writing when `path` already holds `bytes`.
 pub fn write_atomic_if_changed(path: &Path, bytes: impl AsRef<[u8]>) -> io::Result<bool> {
     let bytes = bytes.as_ref();
-    if std::fs::read(path).is_ok_and(|old| old == bytes) {
+    if same_contents(path, bytes) {
         return Ok(false);
     }
     write_atomic(path, bytes)?;
     Ok(true)
+}
+
+/// Compares an existing file against `bytes` without allocating a second full-size buffer.
+fn same_contents(path: &Path, bytes: &[u8]) -> bool {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return false;
+    };
+    if meta.len() != bytes.len() as u64 {
+        return false;
+    }
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut buf = [0u8; 16 * 1024];
+    let mut at = 0;
+    loop {
+        match file.read(&mut buf) {
+            Ok(0) => return at == bytes.len(),
+            Ok(n) => {
+                if bytes.get(at..at + n) != Some(&buf[..n]) {
+                    return false;
+                }
+                at += n;
+            }
+            Err(err) if err.kind() == io::ErrorKind::Interrupted => {}
+            Err(_) => return false,
+        }
+    }
 }
 
 /// Atomic replacement without `sync_all`, for rebuildable caches (checkpoints, thumbnails).
@@ -61,15 +89,17 @@ fn write_impl_with(
     let permissions = std::fs::metadata(path).ok().map(|meta| meta.permissions());
     let (tmp, mut file) = create_sibling(path, name)?;
     let result = (|| {
+        // Tighten the temporary's mode before any bytes are written, so existing private files
+        // are never exposed through a wider default umask while the write is in progress.
+        #[cfg(unix)]
+        if let Some(permissions) = permissions {
+            std::fs::set_permissions(&tmp, permissions)?;
+        }
         write(&mut file)?;
         if sync {
             file.sync_all()?;
         }
         drop(file);
-        #[cfg(unix)]
-        if let Some(permissions) = permissions {
-            std::fs::set_permissions(&tmp, permissions)?;
-        }
         std::fs::rename(&tmp, path)?;
         // Best effort: some file systems refuse directory fsync.
         #[cfg(unix)]
