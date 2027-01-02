@@ -7,7 +7,7 @@
 //!   created the same name first.
 //! - Every step has a timeout: a stuck service only disables live updates, it never hangs Arke.
 
-use std::io::{self, Read, Write};
+use std::io;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

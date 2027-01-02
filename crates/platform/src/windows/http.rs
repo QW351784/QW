@@ -24,6 +24,44 @@ fn https_url(url: &str) -> Result<Url<'_>, HttpError> {
     }
 }
 
+/// GETs `url` into `body`, through the HTTP proxy `proxy` (`host:port`) when given, else the way
+/// Windows is set up to connect (its proxy settings included). `agent` is the User-Agent.
+pub(crate) fn fetch(
+    agent: &str,
+    url: &str,
+    headers: &[&str],
+    body: &mut dyn crate::http::Body,
+    proxy: Option<&str>,
+) -> Result<(), HttpError> {
+    let parts = https_url(url)?;
+    // A stripped Windows can lack winhttp.dll; a delayed load of it would end the process.
+    if !crate::windows::dll::system_dll("winhttp.dll") {
+        return Err(windows::core::Error::from(
+            windows::Win32::Foundation::ERROR_MOD_NOT_FOUND.to_hresult(),
+        )
+        .into());
+    }
+    // Resolve 10 s, connect 15 s, send and receive 30 s each.
+    let session = Session::open(agent, proxy, 15_000)?;
+    let exchange = session.exchange(&parts, "GET")?;
+    for header in headers {
+        exchange.add_header(header)?;
+    }
+    exchange.send_empty()?;
+    exchange.receive()?;
+    let status = exchange.status()?;
+    body.start(status, exchange.content_length())?;
+    let mut buf = vec![0u8; 64 * 1024];
+    loop {
+        let read = exchange.read(&mut buf)?;
+        if read == 0 {
+            break;
+        }
+        body.write(&buf[..read])?;
+    }
+    Ok(())
+}
+
 pub use crate::http::{get_resumed_via, get_text, get_text_via};
 
 #[cfg(test)]

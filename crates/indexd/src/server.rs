@@ -9,7 +9,7 @@
 
 use parking_lot::Mutex;
 use std::fmt::Write as _;
-use std::io::{self, Read, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
