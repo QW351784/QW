@@ -11,7 +11,7 @@
 //!   only from such a folder; elsewhere (`/opt`, labeled `usr_t`) it is copied as well.
 //! - The unit runs it with only the rights it uses ([`unit`]).
 
-use std::io::{self, Write as _};
+use std::io;
 use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -222,14 +222,10 @@ fn add_user(file: &Path, uid: u32) -> io::Result<()> {
     write(file, text.as_bytes(), 0o644)
 }
 
-/// Writes a whole file through one beside it, renamed into place.
+/// Writes a whole file atomically, then gives it `mode`.
 fn write(path: &Path, bytes: &[u8], mode: u32) -> io::Result<()> {
-    let partial = path.with_extension("partial");
-    let mut file = std::fs::File::create(&partial)?;
-    file.write_all(bytes)?;
-    file.set_permissions(std::fs::Permissions::from_mode(mode))?;
-    file.sync_all()?;
-    std::fs::rename(&partial, path)
+    arke_core::atomic_file::write_atomic(path, bytes)?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
 }
 
 fn systemctl(args: &[&str]) -> io::Result<()> {

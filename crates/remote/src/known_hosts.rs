@@ -118,13 +118,8 @@ impl KnownHosts {
         // Held while writing: two trusts at once must not lose one of the keys.
         let _writing = self.memory.lock();
         let text = with_trusted(&std::fs::read_to_string(path).unwrap_or_default(), host);
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        // Write a sibling and rename, so a crash never leaves half a file.
-        let tmp = path.with_extension("tmp");
-        std::fs::write(&tmp, text)?;
-        std::fs::rename(&tmp, path)
+        // Atomic replacement, so a crash never leaves half a file.
+        arke_core::atomic_file::write_atomic(path, text)
     }
 }
 

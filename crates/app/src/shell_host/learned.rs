@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Once;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use parking_lot::Mutex;
@@ -341,12 +341,7 @@ fn follow_the_setting() {
 
 /// Writes the file a moment later, on a thread of its own.
 fn save_soon() {
-    if cfg!(test) || SAVING.swap(true, Ordering::AcqRel) {
-        return;
-    }
-    crate::platform::spawn_thread("menu-learned-save", || {
-        std::thread::sleep(SAVE_AFTER);
-        SAVING.store(false, Ordering::Release);
+    crate::save_scheduler::save_soon(&SAVING, "menu-learned-save", SAVE_AFTER, || {
         let mut kept = LEARNED.lock();
         let keep = kept.keep_kinds == Some(true);
         kept.unsaved = false;
@@ -356,12 +351,8 @@ fn save_soon() {
         let (Some(path), Ok(text)) = (crate::paths::menu_learned_file(), text) else {
             return;
         };
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
         // Written whole, then put in place: a crash midway leaves the old file.
-        let tmp = path.with_extension("json.tmp");
-        if let Err(e) = arke_core::fs::replace_file(&path, &tmp, text) {
+        if let Err(e) = arke_core::atomic_file::write_atomic(&path, text) {
             log::warn!("menu host: what was learned is not saved: {e}");
         }
     });

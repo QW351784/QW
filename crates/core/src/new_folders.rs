@@ -23,14 +23,14 @@ pub enum ListError {
 /// The first line that is not a valid name stops the whole list.
 pub fn names_from_text(text: &str) -> Result<Vec<String>, ListError> {
     let mut names: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     for line in text.lines() {
         let name = line.trim();
         if name.is_empty() {
             continue;
         }
         validate(name).map_err(|e| ListError::Bad(name.to_string(), e))?;
-        let key = name.to_lowercase();
-        if !names.iter().any(|n| n.to_lowercase() == key) {
+        if seen.insert(name.to_lowercase()) {
             names.push(name.to_string());
         }
     }

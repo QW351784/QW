@@ -247,6 +247,23 @@ enum Column {
     Size,
 }
 
+/// Primary sort value cached once per item, lowercased for names, so re-sorting a large bin as
+/// batches arrive allocates per item instead of on every comparison.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum RecycleSortKey {
+    Name(String),
+    From(PathBuf),
+    Deleted(Option<std::time::SystemTime>),
+    Size(u64),
+}
+
+/// Ascending or descending primary, then the exact name as an ascending tiebreaker.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum RecycleDirection {
+    Asc(RecycleSortKey),
+    Desc(std::cmp::Reverse<RecycleSortKey>),
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Job {
     Restore,
@@ -965,16 +982,19 @@ impl RecycleBin {
 
     fn sort_items(&mut self) {
         let (column, ascending) = self.sort;
-        self.items.sort_by(|a, b| {
-            let order = match column {
-                Column::Name => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
-                Column::From => a.from.cmp(&b.from),
-                Column::Deleted => a.deleted.cmp(&b.deleted),
-                Column::Size => a.size.cmp(&b.size),
+        self.items.sort_by_cached_key(|item| {
+            let value = match column {
+                Column::Name => RecycleSortKey::Name(item.name.to_lowercase()),
+                Column::From => RecycleSortKey::From(item.from.clone()),
+                Column::Deleted => RecycleSortKey::Deleted(item.deleted),
+                Column::Size => RecycleSortKey::Size(item.size),
             };
-            let order = if ascending { order } else { order.reverse() };
-            // Ties by name so the order is stable.
-            order.then_with(|| a.name.cmp(&b.name))
+            let primary = if ascending {
+                RecycleDirection::Asc(value)
+            } else {
+                RecycleDirection::Desc(std::cmp::Reverse(value))
+            };
+            (primary, item.name.clone())
         });
     }
 

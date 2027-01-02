@@ -246,16 +246,12 @@ fn save(path: &Path, items: Vec<ShelfItem>) -> Result<(), ShelfError> {
         path: path.to_path_buf(),
         source,
     };
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(write_err)?;
-    }
     let file = StoredFile {
         version: FILE_VERSION,
         items,
     };
     let json = serde_json::to_vec_pretty(&file).map_err(ShelfError::Encode)?;
-    let tmp = path.with_extension("json.tmp");
-    arke_core::fs::replace_file(path, &tmp, json).map_err(write_err)
+    arke_core::atomic_file::write_atomic(path, json).map_err(write_err)
 }
 
 /// `%APPDATA%\Arke\shelf.json`, next to the settings.
@@ -448,7 +444,7 @@ impl ShelfStore {
             &mut self.save_task,
             SAVE_DELAY,
             cx,
-            |store| store.send_to_writer(),
+            Self::send_to_writer,
         );
     }
 
@@ -458,18 +454,11 @@ impl ShelfStore {
         };
         let items = self.shelf.items.clone();
         let writer = self.writer.get_or_insert_with(|| {
-            let (tx, rx) = flume::unbounded::<Vec<ShelfItem>>();
-            crate::explorer::spawn_thread("shelf-save", move || {
-                while let Ok(mut items) = rx.recv() {
-                    while let Ok(newer) = rx.try_recv() {
-                        items = newer;
-                    }
-                    if let Err(err) = save(&path, items) {
-                        log::warn!("{err}");
-                    }
+            crate::save_scheduler::spawn_writer("shelf-save", move |items| {
+                if let Err(err) = save(&path, items) {
+                    log::warn!("{err}");
                 }
-            });
-            tx
+            })
         });
         if writer.send(items).is_err() {
             self.writer = None;

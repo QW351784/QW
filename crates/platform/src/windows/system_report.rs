@@ -87,6 +87,7 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
         .ok()
         .and_then(|exe| exe.file_name().map(|n| n.to_string_lossy().to_lowercase()));
     let mut found: Vec<LoadedModule> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     for module in handles {
         let mut buffer = [0u16; 1024];
         // SAFETY: buffer is writable and its length is passed.
@@ -97,9 +98,7 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
             continue;
         };
         let lower = name.to_lowercase();
-        if own.as_deref() == Some(lower.as_str())
-            || found.iter().any(|m| m.name.to_lowercase() == lower)
-        {
+        if own.as_deref() == Some(lower.as_str()) || seen.contains(&lower) {
             continue;
         }
         let publisher = company_name(path);
@@ -110,9 +109,10 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
         ) {
             continue;
         }
+        seen.insert(lower);
         found.push(LoadedModule { name, publisher });
     }
-    found.sort_by_key(|m| m.name.to_lowercase());
+    found.sort_by_cached_key(|m| m.name.to_lowercase());
     found
 }
 

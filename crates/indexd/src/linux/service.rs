@@ -421,10 +421,7 @@ impl Service {
         keys.sort();
         let mut text = keys.join("\n");
         text.push('\n');
-        let partial = self.config.volumes().with_extension("partial");
-        if let Err(err) = std::fs::write(&partial, text)
-            .and_then(|()| std::fs::rename(&partial, self.config.volumes()))
-        {
+        if let Err(err) = arke_core::atomic_file::write_atomic(&self.config.volumes(), text) {
             log::warn!("can't save the disks followed: {err}");
         }
     }

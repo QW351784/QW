@@ -220,7 +220,7 @@ impl FileDiffDialog {
             Side::Left => (&self.right_path, updated),
             Side::Right => (&self.left_path, updated),
         };
-        if let Err(error) = std::fs::write(path, &text) {
+        if let Err(error) = arke_core::atomic_file::write_atomic(path, &text) {
             self.problem =
                 Some(t!("file_diff.save_failed", error = error.to_string()).into_owned());
             cx.notify();

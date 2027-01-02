@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
@@ -124,25 +124,14 @@ pub(crate) fn load(pinned: &[String]) {
 }
 
 fn save_soon() {
-    if cfg!(test) || SAVING.swap(true, Ordering::AcqRel) {
-        return;
-    }
-    let _ = std::thread::Builder::new()
-        .name("menu-icons-save".into())
-        .spawn(|| {
-            std::thread::sleep(SAVE_AFTER);
-            SAVING.store(false, Ordering::Release);
-            let bytes = encode(&LOOKS.lock());
-            let Some(path) = file() else { return };
-            if let Some(dir) = path.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            // Written whole, then put in place: a crash midway leaves the old file.
-            let tmp = path.with_extension("tmp");
-            if let Err(e) = arke_core::fs::replace_file(&path, &tmp, bytes) {
-                log::warn!("menu icons not saved: {e}");
-            }
-        });
+    crate::save_scheduler::save_soon(&SAVING, "menu-icons-save", SAVE_AFTER, || {
+        let bytes = encode(&LOOKS.lock());
+        let Some(path) = file() else { return };
+        // Written whole, then put in place: a crash midway leaves the old file.
+        if let Err(e) = arke_core::atomic_file::write_atomic(&path, bytes) {
+            log::warn!("menu icons not saved: {e}");
+        }
+    });
 }
 
 /// `MAGIC`, then per row: key length (u16 LE), key (UTF-8), flags (1: submenu, 2: icon), and with

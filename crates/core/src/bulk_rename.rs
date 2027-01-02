@@ -322,12 +322,8 @@ pub fn validate(name: &str) -> Result<(), RenameError> {
 /// there is only one. `taken` says whether a name is used by another item of the folder
 /// (compared without case); such a number is skipped, as Explorer skips it.
 pub fn number_same_names(names: &[String], taken: impl Fn(&str) -> bool) -> Option<Vec<String>> {
-    if names.len() < 2
-        || names[0].is_empty()
-        || names
-            .iter()
-            .any(|n| n.to_lowercase() != names[0].to_lowercase())
-    {
+    let first = names.first()?.to_lowercase();
+    if names.len() < 2 || names[0].is_empty() || names.iter().any(|n| n.to_lowercase() != first) {
         return None;
     }
     let (stem, ext) = match names[0].rfind('.') {
@@ -521,8 +517,10 @@ pub fn plan(pairs: &[(String, String)], tmp: impl Fn(usize) -> String) -> Vec<St
     let olds: HashSet<String> = changed.iter().map(|(_, (a, _))| a.to_lowercase()).collect();
     let (mut out, mut direct, mut back) = (Vec::new(), Vec::new(), Vec::new());
     for (i, (old, new)) in changed {
-        let case_only = old.to_lowercase() == new.to_lowercase();
-        if !case_only && olds.contains(&new.to_lowercase()) {
+        let old_lower = old.to_lowercase();
+        let new_lower = new.to_lowercase();
+        let case_only = old_lower == new_lower;
+        if !case_only && olds.contains(&new_lower) {
             let t = tmp(i);
             out.push(Step {
                 from: old.clone(),

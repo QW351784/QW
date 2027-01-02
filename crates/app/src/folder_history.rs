@@ -6,7 +6,6 @@
 //! on its own writer thread.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use arke_core::folder_history::{FolderHistory, Visit};
@@ -14,7 +13,6 @@ use gpui::{App, AppContext, Context, Entity, Global, Task};
 use serde::{Deserialize, Serialize};
 
 const SAVE_DELAY: Duration = Duration::from_millis(300);
-static SAVE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) fn default_path() -> Option<PathBuf> {
     crate::paths::roaming_file("folder_history.json")
@@ -79,16 +77,7 @@ fn save_visits(path: &Path, visits: &[Visit]) -> std::io::Result<()> {
         visits: visits.iter().map(PersistedVisit::from).collect(),
     };
     let text = serde_json::to_string_pretty(&persisted).map_err(std::io::Error::other)?;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let n = SAVE_COUNTER.fetch_add(1, Ordering::Relaxed);
-    let tmp = path.with_extension(format!("json.{}.{}.tmp", std::process::id(), n));
-    let written = std::fs::write(&tmp, text).and_then(|()| std::fs::rename(&tmp, path));
-    if written.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
-    written
+    arke_core::atomic_file::write_atomic(path, text)
 }
 
 /// The app-wide folder history, read once and written when a visit changes it.
@@ -177,7 +166,7 @@ impl FolderHistoryStore {
             &mut self.save_task,
             SAVE_DELAY,
             cx,
-            |store| store.send_to_writer(),
+            Self::send_to_writer,
         );
     }
 
@@ -187,18 +176,11 @@ impl FolderHistoryStore {
         };
         let visits = self.history.visits().to_vec();
         let writer = self.writer.get_or_insert_with(|| {
-            let (tx, rx) = flume::unbounded::<Vec<Visit>>();
-            crate::explorer::spawn_thread("folder-history-save", move || {
-                while let Ok(mut visits) = rx.recv() {
-                    while let Ok(newer) = rx.try_recv() {
-                        visits = newer;
-                    }
-                    if let Err(err) = save_visits(&path, &visits) {
-                        log::warn!("folder history: {err}");
-                    }
+            crate::save_scheduler::spawn_writer("folder-history-save", move |visits: Vec<Visit>| {
+                if let Err(err) = save_visits(&path, &visits) {
+                    log::warn!("folder history: {err}");
                 }
-            });
-            tx
+            })
         });
         if writer.send(visits).is_err() {
             self.writer = None;

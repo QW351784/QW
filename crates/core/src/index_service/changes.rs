@@ -545,7 +545,7 @@ impl Shared {
             let mut overlay = self.overlay.lock();
             for name in names {
                 if !here.contains(&name.to_lowercase()) {
-                    overlay.record(dir.join(name), None);
+                    overlay.record(dir.join(&name), None);
                 }
             }
         }

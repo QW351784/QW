@@ -17,7 +17,7 @@
 
 use std::collections::HashSet;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use gpui::RenderImage;
@@ -364,12 +364,7 @@ pub(crate) fn load() {
 
 /// Writes the file a moment later, or takes it away.
 fn save_soon() {
-    if cfg!(test) || SAVING.swap(true, Ordering::AcqRel) {
-        return;
-    }
-    crate::platform::spawn_thread("menu-rows-save", || {
-        std::thread::sleep(SAVE_AFTER);
-        SAVING.store(false, Ordering::Release);
+    crate::save_scheduler::save_soon(&SAVING, "menu-rows-save", SAVE_AFTER, || {
         let Some(path) = crate::paths::menu_rows_file() else {
             return;
         };
@@ -388,12 +383,8 @@ fn save_soon() {
             return;
         }
         let Ok(text) = to_text(&kinds) else { return };
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
         // Written whole, then put in place: a crash midway leaves the old file.
-        let tmp = path.with_extension("json.tmp");
-        if let Err(e) = arke_core::fs::replace_file(&path, &tmp, text) {
+        if let Err(e) = arke_core::atomic_file::write_atomic(&path, text) {
             log::warn!("what the menus had is not saved: {e}");
         }
     });

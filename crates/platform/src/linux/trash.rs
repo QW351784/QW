@@ -931,14 +931,8 @@ fn write_sizes(bin: &Bin, sizes: &HashMap<OsString, (u64, i64)>) {
     for (name, (size, stamp)) in lines {
         let _ = writeln!(text, "{size} {stamp} {}", encode(name.as_bytes()));
     }
-    let temp = bin
-        .root
-        .join(format!("directorysizes.{}", std::process::id()));
-    let written =
-        std::fs::write(&temp, text).and_then(|()| std::fs::rename(&temp, bin.sizes_file()));
-    if let Err(e) = written {
+    if let Err(e) = arke_core::atomic_file::write_atomic(&bin.sizes_file(), text) {
         log::debug!("trash: cannot write {}: {e}", bin.sizes_file().display());
-        let _ = std::fs::remove_file(&temp);
     }
 }
 

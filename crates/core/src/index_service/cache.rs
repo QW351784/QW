@@ -157,17 +157,12 @@ pub(super) fn usable_caches(
     (usable.into_iter().map(|(_, path)| path).collect(), missing)
 }
 
-/// Not flushed to disk like settings (`fs::replace_file`): the index is large and rebuilt when a
+/// Not flushed to disk like settings (`atomic_file::write_atomic`): the index is large and rebuilt when a
 /// power loss leaves it unreadable (its magic check fails on load).
 pub(super) fn save(path: &Path, index: &Index) -> io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let tmp = path.with_extension("tmp");
-    {
-        let mut w = io::BufWriter::new(std::fs::File::create(&tmp)?);
+    crate::atomic_file::write_atomic_lazy_with(path, |file| {
+        let mut w = io::BufWriter::new(file);
         index.write_to(&mut w)?;
-        io::Write::flush(&mut w)?;
-    }
-    std::fs::rename(&tmp, path)
+        io::Write::flush(&mut w)
+    })
 }

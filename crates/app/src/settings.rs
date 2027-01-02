@@ -2418,14 +2418,10 @@ fn decode(bytes: &[u8]) -> serde_json::Result<Settings> {
 }
 
 fn save(path: &Path, settings: &Settings) -> std::io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
     let mut value = serde_json::to_value(settings).map_err(std::io::Error::other)?;
     downgrade_material(&mut value);
     let json = serde_json::to_vec_pretty(&value).map_err(std::io::Error::other)?;
-    let tmp = path.with_extension("json.tmp");
-    arke_core::fs::replace_file(path, &tmp, json)
+    arke_core::atomic_file::write_atomic(path, json)
 }
 
 /// "Open folders from other apps in a tab" before 0.7 (see [`Settings::migrate_single_window`]).

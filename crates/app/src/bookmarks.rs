@@ -255,7 +255,7 @@ impl BookmarkStore {
             &mut self.save_task,
             SAVE_DELAY,
             cx,
-            |store| store.send_to_writer(),
+            Self::send_to_writer,
         );
     }
 
@@ -265,19 +265,11 @@ impl BookmarkStore {
         };
         let store = self.bookmarks.clone();
         let writer = self.writer.get_or_insert_with(|| {
-            let (tx, rx) = flume::unbounded::<Bookmarks>();
-            // One thread writes in order, so an older list can never land after a newer one.
-            crate::explorer::spawn_thread("bookmarks-save", move || {
-                while let Ok(mut store) = rx.recv() {
-                    while let Ok(newer) = rx.try_recv() {
-                        store = newer;
-                    }
-                    if let Err(err) = arke_core::bookmarks::save(&path, &store) {
-                        log::warn!("bookmarks: {err}");
-                    }
+            crate::save_scheduler::spawn_writer("bookmarks-save", move |store| {
+                if let Err(err) = arke_core::bookmarks::save(&path, &store) {
+                    log::warn!("bookmarks: {err}");
                 }
-            });
-            tx
+            })
         });
         if writer.send(store).is_err() {
             self.writer = None;

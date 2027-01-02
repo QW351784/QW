@@ -123,7 +123,7 @@ fn antivirus_filters() -> Vec<FilterDriver> {
             Some(FilterDriver { name, disabled })
         })
         .collect();
-    filters.sort_by_key(|f| f.name.to_lowercase());
+    filters.sort_by_cached_key(|f| f.name.to_lowercase());
     filters
 }
 

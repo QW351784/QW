@@ -234,16 +234,12 @@ fn save(path: &Path, list: &[SavedWorkspace]) -> Result<(), WorkspacesError> {
         path: path.to_path_buf(),
         source,
     };
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(write_err)?;
-    }
     let json = serde_json::to_vec_pretty(&StoredFile {
         version: FILE_VERSION,
         workspaces: list,
     })
     .map_err(WorkspacesError::Encode)?;
-    let tmp = path.with_extension("json.tmp");
-    arke_core::fs::replace_file(path, &tmp, json).map_err(write_err)
+    arke_core::atomic_file::write_atomic(path, json).map_err(write_err)
 }
 
 /// `%APPDATA%\Arke\workspaces.json`, next to the settings (string work only).
@@ -344,7 +340,7 @@ impl WorkspaceStore {
             &mut self.save_task,
             SAVE_DELAY,
             cx,
-            |store| store.send_to_writer(),
+            Self::send_to_writer,
         );
     }
 
@@ -354,19 +350,14 @@ impl WorkspaceStore {
         };
         let list = self.workspaces.list.clone();
         let writer = self.writer.get_or_insert_with(|| {
-            let (tx, rx) = flume::unbounded::<Vec<SavedWorkspace>>();
-            // One thread writes in order, so an older list can never land after a newer one.
-            crate::explorer::spawn_thread("workspaces-save", move || {
-                while let Ok(mut list) = rx.recv() {
-                    while let Ok(newer) = rx.try_recv() {
-                        list = newer;
-                    }
+            crate::save_scheduler::spawn_writer(
+                "workspaces-save",
+                move |list: Vec<SavedWorkspace>| {
                     if let Err(err) = save(&path, &list) {
                         log::warn!("{err}");
                     }
-                }
-            });
-            tx
+                },
+            )
         });
         if writer.send(list).is_err() {
             self.writer = None;

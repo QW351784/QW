@@ -1093,9 +1093,8 @@ impl Render for WorkspacesPanel {
             .list()
             .to_vec();
         let typed = clean_name(self.name.read(cx).text());
-        let replaces = list
-            .iter()
-            .any(|w| w.name.to_lowercase() == typed.to_lowercase());
+        let typed_lower = typed.to_lowercase();
+        let replaces = list.iter().any(|w| w.name.to_lowercase() == typed_lower);
         let rows: Vec<gpui::AnyElement> = list
             .iter()
             .enumerate()

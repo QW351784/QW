@@ -746,11 +746,8 @@ impl Disk {
     fn save_index(&self, bytes: &[u8]) {
         let _one = self.saving.lock();
         let path = self.dir.join(INDEX_NAME);
-        let tmp = path.with_extension("index.tmp");
-        let saved = fs::write(&tmp, bytes).and_then(|()| fs::rename(&tmp, &path));
-        if let Err(err) = saved {
+        if let Err(err) = crate::atomic_file::write_atomic_lazy(&path, bytes) {
             log::debug!("thumbnail cache index: {err}");
-            let _ = fs::remove_file(&tmp);
         }
     }
 

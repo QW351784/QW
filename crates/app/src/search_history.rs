@@ -147,12 +147,8 @@ fn save(path: &Path, file: &StoredFile) -> Result<(), HistoryError> {
         path: path.to_path_buf(),
         source,
     };
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(write_err)?;
-    }
     let json = serde_json::to_vec_pretty(file).map_err(HistoryError::Encode)?;
-    let tmp = path.with_extension("json.tmp");
-    arke_core::fs::replace_file(path, &tmp, json).map_err(write_err)
+    arke_core::atomic_file::write_atomic(path, json).map_err(write_err)
 }
 
 /// `%APPDATA%\Arke\search_history.json`, next to the settings (string work only).
@@ -312,14 +308,13 @@ impl SearchHistory {
     }
 
     fn schedule_save(&mut self, cx: &mut Context<Self>) {
-        if self.path.is_none() {
-            return;
-        }
-        // A newer change replaces the save that hasn't happened yet.
-        self.save_task = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(SAVE_DELAY).await;
-            let _ = this.update(cx, |store, _| store.send_to_writer());
-        }));
+        crate::save_scheduler::schedule(
+            self.path.is_some(),
+            &mut self.save_task,
+            SAVE_DELAY,
+            cx,
+            Self::send_to_writer,
+        );
     }
 
     fn send_to_writer(&mut self) {
@@ -332,19 +327,11 @@ impl SearchHistory {
         }
         let file = to_file(&self.frecency);
         let writer = self.writer.get_or_insert_with(|| {
-            let (tx, rx) = flume::unbounded::<StoredFile>();
-            // One thread writes in order, so an older snapshot never lands after a newer one.
-            crate::explorer::spawn_thread("search-history-save", move || {
-                while let Ok(mut file) = rx.recv() {
-                    while let Ok(newer) = rx.try_recv() {
-                        file = newer;
-                    }
-                    if let Err(err) = save(&path, &file) {
-                        log::warn!("{err}");
-                    }
+            crate::save_scheduler::spawn_writer("search-history-save", move |file| {
+                if let Err(err) = save(&path, &file) {
+                    log::warn!("{err}");
                 }
-            });
-            tx
+            })
         });
         if writer.send(file).is_err() {
             self.writer = None;

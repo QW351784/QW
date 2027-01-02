@@ -11,7 +11,7 @@
 //! `mimeapps.list`.
 
 use std::ffi::OsStr;
-use std::io::{self, Write as _};
+use std::io;
 use std::os::unix::ffi::OsStrExt as _;
 use std::path::{Path, PathBuf};
 
@@ -403,34 +403,10 @@ fn save(path: &Path, backup: &Backup) -> io::Result<()> {
     write_atomically(path, &text)
 }
 
-/// Writes `text` to `path` through a file beside it renamed over it, so a reader never sees half
-/// of it; with the old file's permissions. A file linked from elsewhere (a dotfiles folder) is
-/// written where it is, so the link stays.
+/// Writes `text` to `path` atomically, keeping the old file's permissions and a symlink's target
+/// (see [`arke_core::atomic_file::write_atomic`]).
 fn write_atomically(path: &Path, text: &str) -> io::Result<()> {
-    let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let dir = path
-        .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no folder to write in"))?;
-    std::fs::create_dir_all(dir)?;
-    let mut temp = path.clone().into_os_string();
-    temp.push(".arke-new");
-    let temp = PathBuf::from(temp);
-    let written = write_over(&temp, &path, text);
-    if written.is_err() {
-        let _ = std::fs::remove_file(&temp);
-    }
-    written
-}
-
-/// Writes `text` to `temp`, then renames it over `path`.
-fn write_over(temp: &Path, path: &Path, text: &str) -> io::Result<()> {
-    let mut file = std::fs::File::create(temp)?;
-    file.write_all(text.as_bytes())?;
-    file.sync_all()?;
-    if let Ok(meta) = std::fs::metadata(path) {
-        std::fs::set_permissions(temp, meta.permissions())?;
-    }
-    std::fs::rename(temp, path)
+    arke_core::atomic_file::write_atomic(path, text.as_bytes())
 }
 
 #[cfg(test)]

@@ -1182,13 +1182,8 @@ impl BackupStore for FileBackup {
     }
 
     fn save(&self, backup: &Backup) -> Result<(), Error> {
-        let io = |e: std::io::Error| Error::Backup(e.to_string());
-        if let Some(dir) = self.0.parent() {
-            std::fs::create_dir_all(dir).map_err(io)?;
-        }
         let json = serde_json::to_vec_pretty(backup).map_err(|e| Error::Backup(e.to_string()))?;
-        let tmp = self.0.with_extension("json.tmp");
-        crate::fs::replace_file(&self.0, &tmp, json).map_err(io)
+        crate::atomic_file::write_atomic(&self.0, json).map_err(|e| Error::Backup(e.to_string()))
     }
 
     fn remove(&self) -> Result<(), Error> {

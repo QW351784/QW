@@ -711,16 +711,9 @@ impl SyncJournal {
         Ok(journal)
     }
 
-    /// Writes the journal atomically (`<name>.tmp` then rename).
+    /// Writes the journal atomically through [`crate::atomic_file::write_atomic`].
     pub fn save(&self, path: &Path) -> Result<(), SyncJournalError> {
-        if let Some(parent) = path.parent()
-            && !parent.as_os_str().is_empty()
-        {
-            fs::create_dir_all(parent)?;
-        }
-        let tmp = append_suffix(path, ".tmp");
-        fs::write(&tmp, serde_json::to_vec(self)?)?;
-        fs::rename(&tmp, path)?;
+        crate::atomic_file::write_atomic(path, serde_json::to_vec(self)?)?;
         Ok(())
     }
 

@@ -671,18 +671,43 @@ fn list_bytes(sources: &[PathBuf]) -> Vec<u8> {
 }
 
 /// Writes the list file in the temp folder, removing Arke's list files from earlier hand-offs.
+/// Created exclusively and readable only by the user: the list names the files being copied,
+/// and a predictable name opened with `File::create` could follow another user's symlink.
 fn write_list(sources: &[PathBuf]) -> io::Result<PathBuf> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let dir = std::env::temp_dir();
     remove_old_lists(&dir);
-    let n = NEXT.fetch_add(1, Ordering::Relaxed);
-    let path = dir.join(format!(
-        "{}{}-{n}.txt",
-        LIST_PREFIXES[0],
-        std::process::id()
-    ));
-    let mut file = std::fs::File::create(&path)?;
-    file.write_all(&list_bytes(sources))?;
+    let (path, mut file) = 'create: {
+        for _ in 0..64 {
+            let n = NEXT.fetch_add(1, Ordering::Relaxed);
+            let path = dir.join(format!(
+                "{}{}-{n}.txt",
+                LIST_PREFIXES[0],
+                std::process::id()
+            ));
+            let mut options = std::fs::OpenOptions::new();
+            options.write(true).create_new(true);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::OpenOptionsExt as _;
+                options.mode(0o600);
+            }
+            match options.open(&path) {
+                Ok(file) => break 'create (path, file),
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+                Err(error) => return Err(error),
+            }
+        }
+        return Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            "could not create a unique list file",
+        ));
+    };
+    if let Err(error) = file.write_all(&list_bytes(sources)) {
+        drop(file);
+        let _ = std::fs::remove_file(&path);
+        return Err(error);
+    }
     Ok(path)
 }
 

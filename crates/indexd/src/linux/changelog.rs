@@ -9,7 +9,7 @@
 
 use std::collections::VecDeque;
 use std::ffi::OsString;
-use std::io::{self, Read, Write};
+use std::io::{self, Read};
 use std::os::unix::ffi::{OsStrExt as _, OsStringExt as _};
 use std::path::{Path, PathBuf};
 
@@ -108,11 +108,7 @@ impl Changelog {
             out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
             out.extend_from_slice(bytes);
         }
-        let partial = path.with_extension("partial");
-        let mut file = std::fs::File::create(&partial)?;
-        file.write_all(&out)?;
-        file.sync_all()?;
-        std::fs::rename(&partial, path)
+        arke_core::atomic_file::write_atomic(path, &out)
     }
 
     /// Reads the journal saved at `path` and deletes the file, so that a crash after this leaves

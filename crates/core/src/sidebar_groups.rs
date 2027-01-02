@@ -39,9 +39,10 @@ pub fn checked_name(
     if name.is_empty() {
         return Err(NameProblem::Empty);
     }
+    let lowered = name.to_lowercase();
     let taken = groups
         .iter()
-        .any(|g| except != Some(g.name.as_str()) && g.name.to_lowercase() == name.to_lowercase());
+        .any(|g| except != Some(g.name.as_str()) && g.name.to_lowercase() == lowered);
     if taken {
         return Err(NameProblem::Taken);
     }

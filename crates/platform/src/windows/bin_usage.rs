@@ -680,12 +680,8 @@ impl Bin {
             let state = self.state.lock();
             encode_cache(&self.path, &state.records)
         };
-        if let Some(dir) = file.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
         // Written whole and flushed, then put in place: a crash or power cut leaves the old file.
-        let tmp = file.with_extension("tmp");
-        if let Err(e) = arke_core::fs::replace_file(file, &tmp, bytes) {
+        if let Err(e) = arke_core::atomic_file::write_atomic(file, bytes) {
             log::warn!("recycle bin cache not saved: {e}");
         }
     }

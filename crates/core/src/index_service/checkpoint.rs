@@ -104,10 +104,9 @@ impl Shared {
             }
         }
         let path = checkpoint_path(cache);
-        // Not flushed to disk (`fs::replace_file`): checkpoints are frequent, and one cut short by a
-        // power loss fails its magic check on load and is rebuilt.
-        let tmp = path.with_extension("checkpoint.tmp");
-        let written = std::fs::write(&tmp, &bytes).and_then(|()| std::fs::rename(&tmp, &path));
+        // Not flushed to disk: checkpoints are frequent, and one cut short by a power loss fails
+        // its magic check on load and is rebuilt; the unique temporary still cannot mix writers.
+        let written = crate::atomic_file::write_atomic_lazy(&path, &bytes);
         match written {
             Ok(()) => {
                 *self.checkpointed.lock() = cursors;

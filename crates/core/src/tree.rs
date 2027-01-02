@@ -84,6 +84,7 @@ pub fn nested(parent: &Entry, child: &Entry) -> Entry {
         collation: std::sync::OnceLock::new(),
         // A nested row sorts by its path; only the folder shown is named from desktop.ini.
         shown: None,
+        shown_sort_key: None,
         ..child.clone()
     }
 }

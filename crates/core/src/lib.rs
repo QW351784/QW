@@ -105,7 +105,7 @@ pub mod archive_choice;
 pub mod archive_fs;
 pub mod archive_path;
 pub mod archive_service;
-pub(crate) mod atomic_file;
+pub mod atomic_file;
 pub mod auto_cols;
 pub mod batch_attr;
 pub mod bookmarks;

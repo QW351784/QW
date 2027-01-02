@@ -3,7 +3,6 @@
 //! the times it was added, modified and visited.
 
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -278,26 +277,9 @@ pub(super) fn format_time(time: SystemTime) -> String {
     )
 }
 
-/// Writes `text` as the list at `list`: whole to a file beside it, then moved over it, so a
-/// program reading it never sees half of it. A list that was there keeps who may read and write
-/// it.
+/// Writes `text` as the list at `list` atomically, keeping an existing file's permissions.
 fn write_list(list: &Path, text: &str) -> std::io::Result<()> {
-    let temp = list.with_extension(format!("xbel.arke-{}", std::process::id()));
-    let result = (|| {
-        let mut out = std::fs::File::create(&temp)?;
-        out.write_all(text.as_bytes())?;
-        out.sync_all()?;
-        match std::fs::metadata(list) {
-            Ok(old) => out.set_permissions(old.permissions())?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e),
-        }
-        std::fs::rename(&temp, list)
-    })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(&temp);
-    }
-    result
+    arke_core::atomic_file::write_atomic(list, text)
 }
 
 /// `xml` without the `<bookmark>`s of `path`, or `None` when it has none.

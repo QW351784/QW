@@ -820,9 +820,10 @@ pub fn flatten_single_folder(dest: &Path) -> io::Result<bool> {
     // A child named like its folder (`a\a`) would be in the way of moving it up; the folder
     // steps aside first. Otherwise the folder itself is never renamed, which a scanner holding
     // a file inside could refuse.
+    let inner_lower = inner_name.to_string_lossy().to_lowercase();
     let clash = children
         .iter()
-        .any(|c| c.to_string_lossy().to_lowercase() == inner_name.to_string_lossy().to_lowercase());
+        .any(|c| c.to_string_lossy().to_lowercase() == inner_lower);
     if clash {
         let aside = dest.join(format!("{}.arke-flatten", inner_name.to_string_lossy()));
         fs::rename(&inner, &aside)?;

@@ -418,17 +418,7 @@ impl Store {
             return Err(SaveError::Blocked(b.clone()));
         }
         let text = serde_json::to_string_pretty(self)?;
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        let mut tmp = path.as_os_str().to_owned();
-        tmp.push(format!(".tmp-{}", std::process::id()));
-        let tmp = PathBuf::from(tmp);
-        let r = std::fs::write(&tmp, text).and_then(|()| std::fs::rename(&tmp, path));
-        if r.is_err() {
-            let _ = std::fs::remove_file(&tmp);
-        }
-        r?;
+        crate::atomic_file::write_atomic(path, text)?;
         self.dirty = false;
         Ok(())
     }

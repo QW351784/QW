@@ -77,12 +77,9 @@ pub fn check(old: &str, typed: &str, hidden_ext: Option<&str>, siblings: &[&str]
         });
     }
     // a name ending in a dot is refused by `validate` too, but a name that only differs in case from the old one is the user's right
-    let case_only = new_name.to_lowercase() == old.to_lowercase();
-    if !case_only
-        && siblings
-            .iter()
-            .any(|s| s.to_lowercase() == new_name.to_lowercase())
-    {
+    let new_lower = new_name.to_lowercase();
+    let case_only = new_lower == old.to_lowercase();
+    if !case_only && siblings.iter().any(|s| s.to_lowercase() == new_lower) {
         return Check::Refuse(Problem::Taken);
     }
     Check::Rename(new_name)

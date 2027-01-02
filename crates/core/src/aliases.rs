@@ -38,7 +38,7 @@ impl AliasBook {
     /// Replaces every alias and sorts them by lower-cased name, as the settings copy does.
     pub fn set(&mut self, list: impl IntoIterator<Item = (String, PathBuf)>) {
         let mut v: Vec<(String, PathBuf)> = list.into_iter().collect();
-        v.sort_by_key(|(n, _)| n.to_lowercase());
+        v.sort_by_cached_key(|(n, _)| n.to_lowercase());
         self.list = v;
     }
 
@@ -130,10 +130,11 @@ impl AliasBook {
         if !Self::is_valid_name(&name) {
             return Err(AliasError::InvalidName);
         }
+        let name_lower = name.to_lowercase();
         let taken = self
             .list
             .iter()
-            .any(|(n, p)| n.to_lowercase() == name.to_lowercase() && p != dir);
+            .any(|(n, p)| n.to_lowercase() == name_lower && p != dir);
         if taken {
             return Err(AliasError::Taken);
         }
@@ -147,7 +148,7 @@ impl AliasBook {
             self.list.retain(|(n, _)| n != &old);
         }
         self.list.push((name, dir.to_path_buf()));
-        self.list.sort_by_key(|(n, _)| n.to_lowercase());
+        self.list.sort_by_cached_key(|(n, _)| n.to_lowercase());
         Ok(())
     }
 

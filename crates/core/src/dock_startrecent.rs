@@ -93,11 +93,7 @@ pub fn choose(
     exists: impl Fn(&Candidate) -> bool,
 ) -> Vec<Pick> {
     // newest first; the same moment is told apart by the name so that the order does not change from one reading to the next
-    candidates.sort_by(|a, b| {
-        b.at_ms
-            .cmp(&a.at_ms)
-            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
-    });
+    candidates.sort_by_cached_key(|c| (std::cmp::Reverse(c.at_ms), c.name.to_lowercase()));
     let today = day_of(now_ms);
     let mut out: Vec<Pick> = Vec::new();
     for c in candidates {

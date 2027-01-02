@@ -4607,7 +4607,7 @@ fn read_network_shortcuts(
             },
         });
     }
-    found.sort_by_key(|p| p.label.to_lowercase());
+    found.sort_by_cached_key(|p| p.label.to_lowercase());
     found
 }
 

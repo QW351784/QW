@@ -29,7 +29,11 @@ pub struct Entry {
     pub(crate) collation: OnceLock<Arc<[u8]>>,
     /// The name File Explorer shows for a folder whose `desktop.ini` names it (#370), such as
     /// "文件" for Documents; it sorts, filters and jumps by that name. Paths use [`Self::name`].
+    /// Change through [`Self::with_shown`] so the cached lowercase key follows it.
     pub shown: Option<Arc<str>>,
+    /// Lowercase [`Self::shown`], computed once when it is set; sorting and type-ahead compare it
+    /// on every comparison without allocating a new lowercase string each time.
+    pub(crate) shown_sort_key: Option<Arc<str>>,
 }
 
 /// What an [`Entry`] is.
@@ -153,6 +157,7 @@ impl Entry {
             mode: 0,
             collation: OnceLock::new(),
             shown: None,
+            shown_sort_key: None,
         }
     }
 
@@ -169,18 +174,17 @@ impl Entry {
     }
 
     /// [`Self::shown_name`] in lowercase, as [`Self::sort_key`] is for the file name.
-    pub fn shown_key(&self) -> std::borrow::Cow<'_, str> {
-        match &self.shown {
-            Some(shown) => std::borrow::Cow::Owned(shown.to_lowercase()),
-            None => std::borrow::Cow::Borrowed(&self.sort_key),
-        }
+    pub fn shown_key(&self) -> &str {
+        self.shown_sort_key.as_deref().unwrap_or(&self.sort_key)
     }
 
     /// The same item shown as `shown` (`None`: by its file name); it sorts by that name.
     #[must_use]
     pub fn with_shown(&self, shown: Option<Arc<str>>) -> Self {
+        let shown_sort_key = shown.as_ref().map(lowercase);
         Self {
             shown,
+            shown_sort_key,
             collation: OnceLock::new(),
             ..self.clone()
         }

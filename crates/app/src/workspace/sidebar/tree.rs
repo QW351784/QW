@@ -1115,19 +1115,20 @@ fn list_subfolders(
             fs.read_dir(dir)
                 .map_or_default(|iter| iter.filter_map(Result::ok).collect())
         };
-    let mut dirs: Vec<PathBuf> = entries
+    let dirs: Vec<PathBuf> = entries
         .into_iter()
         .filter(|e| e.is_dir_like() && !hiding.conceals(e))
         .map(|e| arke_core::site::canonical(dir.join(&*e.name)))
         .take(TREE_MAX_CHILDREN)
         .collect();
-    // Same case-insensitive natural order as the file list.
-    dirs.sort_by(|a, b| {
-        arke_core::sort::natural_cmp(
-            &display_name(a).to_lowercase(),
-            &display_name(b).to_lowercase(),
-        )
-    });
+    // Same case-insensitive natural order as the file list; lowercase each name once, not on
+    // every comparison.
+    let mut keyed: Vec<(String, PathBuf)> = dirs
+        .into_iter()
+        .map(|path| (display_name(&path).to_lowercase(), path))
+        .collect();
+    keyed.sort_by(|a, b| arke_core::sort::natural_cmp(&a.0, &b.0));
+    let dirs: Vec<PathBuf> = keyed.into_iter().map(|(_, path)| path).collect();
     // Subfolders without nested folders get no chevron.
     let leaves = if local {
         dirs.iter()

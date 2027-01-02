@@ -79,7 +79,7 @@ impl Explorer {
         if self.search.mode {
             return self.search_drag_items(ix);
         }
-        let (Some(model), Some(view)) = (self.model.as_ref(), self.view()) else {
+        let Some(view) = self.view() else {
             return Vec::new();
         };
         if !view
@@ -88,10 +88,7 @@ impl Explorer {
         {
             return self.path_at(ix).into_iter().collect();
         }
-        view.iter()
-            .filter(|e| self.selection.contains(&e.name))
-            .map(|e| (model.path.join(&*e.name), e.is_dir_like()))
-            .collect()
+        self.menu_targets()
     }
 
     /// After a file operation: items on the shelf may have moved or been deleted.

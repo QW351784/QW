@@ -4,7 +4,7 @@
 //! files in the user's home, nothing system wide.
 
 use std::fs;
-use std::io::{self, Write as _};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use super::xdg;
@@ -230,28 +230,9 @@ pub fn autostart_entry(exe: &Path, words: &[Words]) -> io::Result<String> {
     Ok(entry_text(&lines))
 }
 
-/// Writes `bytes` to `path` through a temporary file next to it, so a reader sees the old file
-/// or the new one, never half of it. Nothing is written when the file is already these bytes.
+/// Writes `bytes` to `path` atomically; nothing is written when the file already has them.
 fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    if fs::read(path).is_ok_and(|old| old == bytes) {
-        return Ok(());
-    }
-    let dir = path
-        .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no folder"))?;
-    fs::create_dir_all(dir)?;
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let temp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
-    let result = (|| {
-        let mut file = fs::File::create(&temp)?;
-        file.write_all(bytes)?;
-        file.sync_all()?;
-        fs::rename(&temp, path)
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&temp);
-    }
-    result
+    arke_core::atomic_file::write_atomic_if_changed(path, bytes).map(|_| ())
 }
 
 /// Deletes `path`; a file that isn't there is fine.

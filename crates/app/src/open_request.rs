@@ -177,7 +177,7 @@ pub(crate) fn hand_back(target: &str) -> Repeat {
         .map_or_else(|_| Repeats::default(), |text| Repeats::from_text(&text));
     let verdict = repeats.note(target, unix_ms_now());
     // Ignored: without the file each process counts alone, and nothing else changes.
-    let _ = std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&file, repeats.to_text()));
+    let _ = arke_core::atomic_file::write_atomic(&file, repeats.to_text());
     verdict
 }
 
