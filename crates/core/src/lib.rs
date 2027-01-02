@@ -111,6 +111,7 @@ pub mod batch_attr;
 pub mod bookmarks;
 pub mod bulk_rename;
 pub mod calc;
+mod checked_file;
 pub mod cliphist;
 pub mod collate;
 pub mod compare;
@@ -306,6 +307,8 @@ pub mod typeahead;
 pub mod undo;
 pub mod url_shortcut;
 pub mod verify;
+#[cfg(windows)]
+pub mod version_resource;
 pub mod viewer_zoom;
 pub mod watches;
 pub mod weather;

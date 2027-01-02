@@ -699,7 +699,6 @@ impl Job {
         }
         let enumerate = start.elapsed();
         let sort_start = Instant::now();
-        crate::collate::prepare(&entries[keyed..]);
         opts.sort.sort(&mut entries);
         let sort = sort_start.elapsed();
         log::info!(

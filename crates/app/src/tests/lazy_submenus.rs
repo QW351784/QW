@@ -3,19 +3,6 @@
 use super::*;
 use crate::shell::ShellMenuEntry;
 
-fn item(id: u32, label: &str) -> ShellMenuEntry {
-    ShellMenuEntry::Item {
-        access: None,
-        id,
-        verb: None,
-        label: label.into(),
-        enabled: true,
-        checked: false,
-        default: false,
-        icon: None,
-    }
-}
-
 /// Labels at `level` of the open menu, and how many submenus are open.
 fn level(view: &Entity<Explorer>, cx: &mut VisualTestContext, at: usize) -> (usize, Vec<String>) {
     view.update(cx, |v, _| {
@@ -191,15 +178,6 @@ fn nested_shell() -> Arc<FakeShell> {
         ("Inner".into(), vec![item(41, "Deep command")]),
     ];
     shell
-}
-
-fn pin(cx: &mut VisualTestContext, keys: &[&str]) {
-    let keys: Vec<String> = keys.iter().map(ToString::to_string).collect();
-    cx.update(|_, cx| {
-        crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
-            s.update(|st| st.menu_pinned = keys, cx);
-        });
-    });
 }
 
 fn rows_above_more_options(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<String> {

@@ -5,41 +5,14 @@
 //! while the places are scrolled. Home, Favorites and This PC hide and come back from the
 //! sidebar's menus, and the vertical tabs get a scrollbar once they don't fit (#323).
 
-use gpui::{Bounds, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, point, px};
+use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, point, px};
 
 use super::*;
-use crate::settings::{Settings, SettingsStore, SidebarSection};
+use crate::settings::SidebarSection;
 use crate::theme::Density;
 
 fn p(name: &str) -> PathBuf {
     PathBuf::from(r"C:\w").join(name)
-}
-
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
-fn current(cx: &mut VisualTestContext) -> Settings {
-    cx.update(|_, cx| SettingsStore::global(cx).read(cx).settings.clone())
-}
-
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
-fn drawn(cx: &mut VisualTestContext, selector: &str) -> bool {
-    let id: &'static str = Box::leak(selector.to_owned().into_boxed_str());
-    cx.debug_bounds(id).is_some()
-}
-
-fn bounds(cx: &mut VisualTestContext, selector: &str) -> Bounds<Pixels> {
-    let id: &'static str = Box::leak(selector.to_owned().into_boxed_str());
-    cx.debug_bounds(id)
-        .unwrap_or_else(|| panic!("{selector} is drawn"))
 }
 
 fn click(cx: &mut VisualTestContext, at: gpui::Point<Pixels>) {

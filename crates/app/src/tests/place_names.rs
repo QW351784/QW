@@ -85,13 +85,6 @@ fn window_on(
     (ws, cx)
 }
 
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 /// The sidebar draws a row with this label.
 fn sidebar_shows(cx: &mut VisualTestContext, label: &str) -> bool {
     refresh(cx);

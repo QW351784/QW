@@ -17,22 +17,6 @@ fn sorted(mut names: Vec<String>) -> Vec<String> {
     names
 }
 
-fn p(path: &str) -> PathBuf {
-    PathBuf::from(path)
-}
-
-/// Opens tabs on `paths` after the first one and waits for each to list.
-fn open_tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext, paths: &[&str]) {
-    for path in paths {
-        ws.update_in(cx, |ws, window, cx| {
-            let at = ws.tab_views().count();
-            ws.open_tab(p(path), at, true, window, cx);
-        });
-        let view = ws.update(cx, |ws, _| ws.active_view().clone());
-        wait_until(cx, &view, path, loaded(path));
-    }
-}
-
 /// Splits the active tab and sends the right pane to `right`; returns both panes.
 pub(super) fn split_to(
     ws: &Entity<Workspace>,
@@ -3285,14 +3269,6 @@ fn at(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Option<PathBuf> {
 fn go(view: &Entity<Explorer>, cx: &mut VisualTestContext, path: &str) {
     view.update(cx, |e, cx| e.navigate(p(path), NavKind::New, cx));
     wait_until(cx, view, path, loaded(path));
-}
-
-fn folders(paths: &[&str]) -> Arc<FakeFs> {
-    let fs = FakeFs::new();
-    for path in paths {
-        fs.insert_many(*path, 1);
-    }
-    fs
 }
 
 /// A row chosen after the pane's history moved under the open menu (a slow folder finished

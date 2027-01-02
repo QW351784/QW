@@ -217,19 +217,6 @@ fn subfolder_search_lists_similar_names_after_exact_ones(cx: &mut TestAppContext
     });
 }
 
-/// A key pressed and let go (some actions wait for the release, see `tests/a11y_tree.rs`).
-fn press(cx: &mut VisualTestContext, key: &'static str) {
-    cx.simulate_keystrokes(key);
-    let keystroke = gpui::Keystroke::parse(key).unwrap();
-    cx.update(|window, cx| {
-        window.dispatch_event(
-            gpui::PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }),
-            cx,
-        );
-    });
-    cx.run_until_parked();
-}
-
 /// "Similar results" is a stop for the cursor keys like a row: Down from the last exact hit
 /// lands on it (and stays there while it is closed), Enter and Space open and close it with the
 /// cursor kept on it, so Down goes on to the first similar hit and Up comes back. On it, no hit

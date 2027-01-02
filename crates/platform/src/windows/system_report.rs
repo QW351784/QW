@@ -11,14 +11,10 @@
 
 use std::path::Path;
 
-use arke_core::wide;
 use windows::Win32::Foundation::{HMODULE, HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Gdi::{
     DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplayMonitors, EnumDisplaySettingsW, GetMonitorInfoW,
     HDC, HMONITOR, MONITORINFO, MONITORINFOEXW,
-};
-use windows::Win32::Storage::FileSystem::{
-    GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
 };
 use windows::Win32::System::ProcessStatus::{K32EnumProcessModules, K32GetModuleFileNameExW};
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
@@ -119,64 +115,9 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
 /// `CompanyName` from a file's version resource, in the first language it declares, else US
 /// English; `None` when it has none.
 fn company_name(path: &Path) -> Option<String> {
-    let name: Vec<u16> = wide(path);
-    // SAFETY: name is NUL-terminated and valid for the call.
-    let size = unsafe { GetFileVersionInfoSizeW(PCWSTR(name.as_ptr()), None) };
-    if size == 0 {
-        return None;
-    }
-    let mut data = vec![0u8; size as usize];
-    // SAFETY: name is NUL-terminated; the buffer is as large as the system asked for.
-    unsafe { GetFileVersionInfoW(PCWSTR(name.as_ptr()), None, size, data.as_mut_ptr().cast()) }
-        .ok()?;
-    // A value as UTF-16 units (copied, the buffer has no alignment guarantee); `len` counts
-    // characters for strings and bytes for the translation table, so both read `len` units at
-    // most and stop at the buffer's end.
-    let query = |key: &str| -> Option<Vec<u16>> {
-        let key = wide(key);
-        let mut value: *mut std::ffi::c_void = std::ptr::null_mut();
-        let mut len = 0u32;
-        // SAFETY: data holds the version resource read above; key is NUL-terminated; the out
-        // pointers are valid for the call.
-        let found = unsafe {
-            VerQueryValueW(
-                data.as_ptr().cast(),
-                PCWSTR(key.as_ptr()),
-                &raw mut value,
-                &raw mut len,
-            )
-        }
-        .as_bool();
-        if !found || value.is_null() || len == 0 {
-            return None;
-        }
-        let start = value.cast_const().cast::<u8>();
-        let base = data.as_ptr();
-        // SAFETY: the value VerQueryValueW points to lives inside `data`, so both pointers are in
-        // the same allocation.
-        let offset = unsafe { start.offset_from(base) };
-        let available = data.len().saturating_sub(offset.max(0).cast_unsigned());
-        let units = (len as usize).min(available / 2);
-        Some(
-            (0..units)
-                .map(|i| {
-                    // SAFETY: `units` stops at the end of `data`, so both bytes are inside it,
-                    // read before it's dropped.
-                    unsafe { start.wrapping_add(i * 2).cast::<u16>().read_unaligned() }
-                })
-                .collect(),
-        )
-    };
-    // Pairs of (language, code page), each a u16.
-    let block = query(r"\VarFileInfo\Translation")
-        .filter(|pair| pair.len() >= 2)
-        .map_or_else(
-            || "040904B0".to_owned(),
-            |pair| format!("{:04X}{:04X}", pair[0], pair[1]),
-        );
-    let chars = query(&format!(r"\StringFileInfo\{block}\CompanyName"))?;
-    let text = String::from_utf16_lossy(&chars);
-    Some(text.trim_end_matches('\0').trim().to_owned()).filter(|t| !t.is_empty())
+    arke_core::version_resource::string(path, "CompanyName")
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty())
 }
 
 /// The monitors with their resolution and scale, how this process and `window` handle scaling,

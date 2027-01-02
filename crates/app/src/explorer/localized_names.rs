@@ -103,7 +103,7 @@ impl Explorer {
             .iter()
             .filter_map(|e| {
                 let want = self.localized.names.get(&e.name).cloned();
-                (e.shown != want).then(|| e.with_shown(want))
+                (e.shown_override() != want.as_deref()).then(|| e.with_shown(want))
             })
             .collect();
         if upserts.is_empty() {
@@ -130,7 +130,7 @@ impl Explorer {
         }
         for entry in &mut delta.upserts {
             let want = self.localized.names.get(&entry.name).cloned();
-            if entry.shown != want {
+            if entry.shown_override() != want.as_deref() {
                 *entry = entry.with_shown(want);
             }
         }
@@ -173,8 +173,8 @@ impl Explorer {
     /// The name an item is shown by: a folder's localized name (#370), otherwise its own
     /// (without the extension unless extensions are shown).
     pub(crate) fn shown_name_of(&self, entry: &Entry) -> SharedString {
-        match &entry.shown {
-            Some(shown) => SharedString::from(shown.to_string()),
+        match entry.shown_override() {
+            Some(shown) => SharedString::from(shown.to_owned()),
             None => super::view::cells::shown_name(entry, self.display.show_extensions),
         }
     }

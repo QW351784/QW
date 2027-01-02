@@ -29,11 +29,23 @@ pub struct Entry {
     pub(crate) collation: OnceLock<Arc<[u8]>>,
     /// The name File Explorer shows for a folder whose `desktop.ini` names it (#370), such as
     /// "文件" for Documents; it sorts, filters and jumps by that name. Paths use [`Self::name`].
-    /// Change through [`Self::with_shown`] so the cached lowercase key follows it.
-    pub shown: Option<Arc<str>>,
-    /// Lowercase [`Self::shown`], computed once when it is set; sorting and type-ahead compare it
-    /// on every comparison without allocating a new lowercase string each time.
-    pub(crate) shown_sort_key: Option<Arc<str>>,
+    /// The name and its lowercase key share one `Arc`, so entries without an override pay a
+    /// single word rather than two `Arc` fat pointers; change through [`Self::with_shown`].
+    pub(crate) shown: Option<Arc<ShownName>>,
+}
+
+/// A folder's localized display name and its lowercase sort/type-ahead key.
+#[derive(Debug)]
+pub(crate) struct ShownName {
+    text: Arc<str>,
+    key: Arc<str>,
+}
+
+impl ShownName {
+    fn new(text: Arc<str>) -> Self {
+        let key = lowercase(&text);
+        Self { text, key }
+    }
 }
 
 /// What an [`Entry`] is.
@@ -157,7 +169,6 @@ impl Entry {
             mode: 0,
             collation: OnceLock::new(),
             shown: None,
-            shown_sort_key: None,
         }
     }
 
@@ -170,21 +181,32 @@ impl Entry {
 
     /// The name shown: the one `desktop.ini` gives (#370), else the file name.
     pub fn shown_name(&self) -> &str {
-        self.shown.as_deref().unwrap_or(&self.name)
+        self.shown_override().unwrap_or(&self.name)
+    }
+
+    /// The `desktop.ini` display name when one is set, without falling back to the file name.
+    pub fn shown_override(&self) -> Option<&str> {
+        self.shown.as_deref().map(|shown| &*shown.text)
+    }
+
+    /// A shared handle to [`Self::shown_override`], for callers that keep the name past a borrow.
+    pub fn shown_override_arc(&self) -> Option<Arc<str>> {
+        self.shown.as_deref().map(|shown| Arc::clone(&shown.text))
     }
 
     /// [`Self::shown_name`] in lowercase, as [`Self::sort_key`] is for the file name.
     pub fn shown_key(&self) -> &str {
-        self.shown_sort_key.as_deref().unwrap_or(&self.sort_key)
+        match &self.shown {
+            Some(shown) => &shown.key,
+            None => &self.sort_key,
+        }
     }
 
     /// The same item shown as `shown` (`None`: by its file name); it sorts by that name.
     #[must_use]
     pub fn with_shown(&self, shown: Option<Arc<str>>) -> Self {
-        let shown_sort_key = shown.as_ref().map(lowercase);
         Self {
-            shown,
-            shown_sort_key,
+            shown: shown.map(|text| Arc::new(ShownName::new(text))),
             collation: OnceLock::new(),
             ..self.clone()
         }

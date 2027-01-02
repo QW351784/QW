@@ -7,7 +7,6 @@ use std::sync::Arc;
 use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent};
 
 use super::*;
-use crate::shell::{Place, PlaceKind};
 
 /// `C:\` with `music` and `work`, and `D:\` with `games`.
 fn fs() -> Arc<FakeFs> {
@@ -19,17 +18,6 @@ fn fs() -> Arc<FakeFs> {
     fs.insert_dir(r"D:\", vec![dir("games")]);
     fs.insert_dir(r"D:\games", Vec::new());
     fs
-}
-
-fn drive(letter: char) -> Place {
-    Place {
-        label: format!("Local Disk ({letter}:)"),
-        path: PathBuf::from(format!(r"{letter}:\")),
-        kind: PlaceKind::Drive {
-            remote: false,
-            space: None,
-        },
-    }
 }
 
 /// A window on `C:\work`, with drives `C:` and `D:` under This PC.
@@ -65,13 +53,6 @@ fn window_following(
         cx.debug_bounds(row).is_some()
     });
     (ws, cx)
-}
-
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
 }
 
 fn settle(

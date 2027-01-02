@@ -200,7 +200,12 @@ pub fn keep_group_order<S: BuildHasher>(
             stayed.push((key_of(&g), g));
         }
     }
-    stayed.sort_by_key(|(k, _)| prev_keys.iter().position(|p| p == k).unwrap_or(usize::MAX));
+    let mut prev_rank: std::collections::HashMap<&str, usize> =
+        std::collections::HashMap::with_capacity(prev_keys.len());
+    for (ix, key) in prev_keys.iter().enumerate() {
+        prev_rank.entry(key.as_str()).or_insert(ix);
+    }
+    stayed.sort_by_key(|(k, _)| prev_rank.get(k.as_str()).copied().unwrap_or(usize::MAX));
     arrived.extend(stayed.into_iter().map(|(_, g)| g));
     arrived
 }

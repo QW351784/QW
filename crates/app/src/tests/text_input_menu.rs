@@ -1,6 +1,6 @@
 //! GPUI tests for the right-click edit menu of text boxes (rename box, address bar editor).
 
-use gpui::{Focusable as _, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, point, px};
+use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, point, px};
 
 use super::*;
 use crate::text_input::{EditCommand, TextInput};

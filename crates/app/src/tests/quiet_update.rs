@@ -158,10 +158,6 @@ fn download_ready(host: &FakeHost, cx: &mut VisualTestContext, version: &str) ->
     file
 }
 
-fn drawn(cx: &mut VisualTestContext, id: &'static str) -> bool {
-    cx.debug_bounds(id).is_some()
-}
-
 fn quit_as(cx: &mut VisualTestContext, reason: Option<QuitReason>) {
     if let Some(reason) = reason {
         update_quiet::note_quit(reason);

@@ -3,7 +3,6 @@
 //! hold their place while they are read, and the strip about pins, shown once.
 
 use super::*;
-use crate::shell::ShellMenuEntry;
 
 /// Turns the switch on, with `rows` as what the items had last time for a kind of target, and
 /// whether the strip about pins has been shown.
@@ -309,20 +308,6 @@ fn shift_right_click_shows_the_rows_turned_off(cx: &mut TestAppContext) {
     whole_in(&view, cx);
     let labels = menu_labels(&view, cx).unwrap_or_default();
     assert!(labels.contains(&properties), "{labels:?}");
-}
-
-/// A command other programs add to the Windows menu.
-fn item(id: u32, label: &str) -> ShellMenuEntry {
-    ShellMenuEntry::Item {
-        access: None,
-        id,
-        verb: None,
-        label: label.into(),
-        enabled: true,
-        checked: false,
-        default: false,
-        icon: None,
-    }
 }
 
 /// Holds back the reading of the Windows menu; [`let_go`] ends it.

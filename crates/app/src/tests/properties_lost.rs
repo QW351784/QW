@@ -13,10 +13,6 @@ fn tagged() -> PathBuf {
     PathBuf::from(r"C:\src\tagged.txt")
 }
 
-fn settled(shell: &FakeShell) -> Vec<SettledOp> {
-    shell.settled.lock().clone()
-}
-
 /// Lists `C:\src` (`plain.txt`, `tagged.txt`) and copies or moves both to `C:\usb`, which can't
 /// keep `tagged.txt`'s properties. Returns once the operation is over and Arke asks.
 fn transfer_both<'a>(

@@ -6,16 +6,12 @@
 use super::*;
 use crate::explorer::Choice;
 use crate::op_center::OpCenter;
-use crate::shell::{Landing, Placed, Seen, SettledOp};
+use crate::shell::{Landing, Seen};
 
 /// A file modified at `at` (seconds into 1970), as a real listing has it.
 fn dated(name: &str, size: u64, at: u64) -> Entry {
     let modified = SystemTime::UNIX_EPOCH + Duration::from_secs(at);
     Entry::new(name, EntryKind::File, size, Some(modified), 0)
-}
-
-fn settled(shell: &FakeShell) -> Vec<SettledOp> {
-    shell.settled.lock().clone()
 }
 
 fn rows(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<(String, bool, Choice)> {
@@ -25,14 +21,6 @@ fn rows(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<(String, boo
 
 fn asking(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> bool {
     view.update(cx, |v, _| v.conflict_rows().is_some())
-}
-
-fn placed(source: &str, folder: &str, landing: Landing) -> Placed {
-    Placed {
-        source: PathBuf::from(source),
-        folder: PathBuf::from(folder),
-        landing,
-    }
 }
 
 /// `C:\src` with a file that is free in `C:\dst`, one that meets a file, a folder that merges (a

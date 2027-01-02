@@ -12,21 +12,194 @@ use arke_core::failure::FailReason;
 use arke_core::fake::FakeFs;
 use arke_core::path::NameError;
 use arke_core::{Entry, EntryKind, NavKind, SortColumn, SortSpec};
-use gpui::{App, Entity, TestAppContext, VisualTestContext};
+use gpui::{App, Bounds, Entity, Focusable as _, Pixels, TestAppContext, VisualTestContext};
 use parking_lot::Mutex;
 use rust_i18n::t;
 
-use crate::explorer::MenuCommand;
 use crate::explorer::{
     DeleteFiles, Explorer, ExplorerEvent, FocusFilter, FocusPathBar, FocusSearch, OpenInNewTab,
     Services, StartClock,
 };
+use crate::explorer::{MenuCommand, PreviewBody};
 use crate::media::{MediaKey, MediaKind};
+use crate::settings::{Settings, SettingsStore};
 use crate::shell::WindowRef;
 use crate::shell::{
-    ClipboardFiles, CloudThumb, FileOp, KnownFolder, OpOutcome, Place, PlaceKind, Shell, ShellError,
+    ClipboardFiles, CloudThumb, FileOp, KnownFolder, Landing, OpOutcome, Place, PlaceKind, Placed,
+    SettledOp, Shell, ShellError, ShellMenuEntry,
 };
 use crate::workspace::{CloseTab, NewTab, Workspace};
+
+// Shared fixtures used by several integration-test modules.
+
+fn refresh(cx: &mut VisualTestContext) {
+    for _ in 0..3 {
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+    }
+}
+
+fn settle(cx: &mut VisualTestContext) {
+    for _ in 0..4 {
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+    }
+}
+
+/// Opens a tab on each of `paths` after the others and waits for it to list.
+fn open_tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext, paths: &[&str]) {
+    for path in paths {
+        ws.update_in(cx, |ws, window, cx| {
+            let at = ws.tab_views().count();
+            ws.open_tab(p(path), at, true, window, cx);
+        });
+        let view = ws.update(cx, |ws, _| ws.active_view().clone());
+        wait_until(cx, &view, path, loaded(path));
+    }
+}
+
+fn p(path: &str) -> PathBuf {
+    PathBuf::from(path)
+}
+
+fn folders(paths: &[&str]) -> Arc<FakeFs> {
+    let fs = FakeFs::new();
+    for path in paths {
+        fs.insert_many(*path, 1);
+    }
+    fs
+}
+
+fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
+    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
+    cx.run_until_parked();
+}
+
+fn current(cx: &mut VisualTestContext) -> Settings {
+    cx.update(|_, cx| SettingsStore::global(cx).read(cx).settings.clone())
+}
+
+fn bounds(cx: &mut VisualTestContext, selector: &str) -> Bounds<Pixels> {
+    let id: &'static str = selector.to_owned().leak();
+    cx.debug_bounds(id)
+        .unwrap_or_else(|| panic!("{selector} is drawn"))
+}
+
+/// A command other programs add to the Windows menu.
+fn item(id: u32, label: &str) -> ShellMenuEntry {
+    ShellMenuEntry::Item {
+        access: None,
+        id,
+        verb: None,
+        label: label.into(),
+        enabled: true,
+        checked: false,
+        default: false,
+        icon: None,
+    }
+}
+
+fn previewed(v: &Explorer, cx: &App) -> bool {
+    v.preview
+        .read(cx)
+        .shown()
+        .is_some_and(|p| !matches!(p.body, PreviewBody::Loading(_)))
+}
+
+/// Presses and releases `key`, as a person does: GPUI presses the focused control on the release
+/// of Space or Enter, which `simulate_keystrokes` doesn't send.
+fn press(cx: &mut VisualTestContext, key: &'static str) {
+    cx.simulate_keystrokes(key);
+    let keystroke = gpui::Keystroke::parse(key).unwrap();
+    cx.update(|window, cx| {
+        window.dispatch_event(
+            gpui::PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }),
+            cx,
+        );
+    });
+    cx.run_until_parked();
+}
+
+fn single_click(on: bool, cx: &TestAppContext) {
+    cx.update(|cx| {
+        crate::prefs::apply(
+            &Settings {
+                single_click: on,
+                ..Settings::default()
+            },
+            cx,
+        );
+    });
+}
+
+fn drive(letter: char) -> Place {
+    Place {
+        label: format!("Local Disk ({letter}:)"),
+        path: PathBuf::from(format!(r"{letter}:\")),
+        kind: PlaceKind::Drive {
+            remote: false,
+            space: None,
+        },
+    }
+}
+
+/// Whether a screen reader reads the pane row's button `id` as focused: the one the keyboard is
+/// on.
+fn keyboard_on(cx: &mut VisualTestContext, id: &str) -> bool {
+    screen::connect(cx);
+    let element = format!("\"{id}\"");
+    screen::Screen::read(cx).focused().is_some_and(|n| {
+        n.json()["element_id"]
+            .as_str()
+            .is_some_and(|e| e.contains(&element))
+    })
+}
+
+/// Whether `view`'s search box has the keyboard.
+fn searching(cx: &mut VisualTestContext, view: &Entity<Explorer>) -> bool {
+    cx.update(|window, cx| {
+        view.read(cx)
+            .filter_input_for_test()
+            .read(cx)
+            .focus_handle(cx)
+            .is_focused(window)
+    })
+}
+
+fn drawn(cx: &mut VisualTestContext, selector: &str) -> bool {
+    let id: &'static str = selector.to_owned().leak();
+    cx.debug_bounds(id).is_some()
+}
+
+fn pin(cx: &mut VisualTestContext, keys: &[&str]) {
+    let keys: Vec<String> = keys.iter().map(ToString::to_string).collect();
+    cx.update(|_, cx| {
+        crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
+            s.update(|st| st.menu_pinned = keys, cx);
+        });
+    });
+}
+
+/// Whether a screen reader was told `text` (a status line read as it changes).
+fn told(cx: &mut VisualTestContext, text: &str) -> bool {
+    screen::connect(cx);
+    settle(cx);
+    screen::Screen::read(cx)
+        .with_role("Status")
+        .any(|n| n.label() == text)
+}
+
+fn placed(source: &str, folder: &str, landing: Landing) -> Placed {
+    Placed {
+        source: PathBuf::from(source),
+        folder: PathBuf::from(folder),
+        landing,
+    }
+}
+
+fn settled(shell: &FakeShell) -> Vec<SettledOp> {
+    shell.settled.lock().clone()
+}
 
 mod a11y_tree;
 mod archive_in;

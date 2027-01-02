@@ -899,16 +899,29 @@ pub fn keep_order(
     seen: &mut Vec<String>,
     groups: Vec<(String, Vec<Task>)>,
 ) -> Vec<(String, Vec<Task>)> {
-    seen.retain(|k| groups.iter().any(|(g, t)| g == k && !t.is_empty()));
+    let present: std::collections::HashSet<&str> = groups
+        .iter()
+        .filter(|(_, t)| !t.is_empty())
+        .map(|(g, _)| g.as_str())
+        .collect();
+    seen.retain(|k| present.contains(k.as_str()));
+    let mut positioned: std::collections::HashMap<String, usize> =
+        seen.iter()
+            .enumerate()
+            .fold(std::collections::HashMap::new(), |mut map, (ix, k)| {
+                map.entry(k.clone()).or_insert(ix);
+                map
+            });
     for (k, t) in &groups {
-        if !t.is_empty() && !seen.contains(k) {
+        if !t.is_empty() && !positioned.contains_key(k) {
+            let at = seen.len();
             seen.push(k.clone());
+            positioned.insert(k.clone(), at);
         }
     }
-    let place = |k: &str| seen.iter().position(|s| s == k).unwrap_or(usize::MAX);
     let mut groups = groups;
     // (stable: groups with no window keep their place among themselves at the end; `merge` drops them)
-    groups.sort_by_key(|(k, _)| place(k));
+    groups.sort_by_key(|(k, _)| positioned.get(k).copied().unwrap_or(usize::MAX));
     groups
 }
 

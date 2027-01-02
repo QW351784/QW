@@ -915,20 +915,6 @@ fn settings_now(cx: &mut VisualTestContext) -> crate::settings::Settings {
     })
 }
 
-/// Presses and releases `key`, as a person does: GPUI presses the focused control on the release
-/// of Space or Enter, which `simulate_keystrokes` doesn't send.
-fn press(cx: &mut VisualTestContext, key: &'static str) {
-    cx.simulate_keystrokes(key);
-    let keystroke = gpui::Keystroke::parse(key).unwrap();
-    cx.update(|window, cx| {
-        window.dispatch_event(
-            gpui::PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }),
-            cx,
-        );
-    });
-    cx.run_until_parked();
-}
-
 /// Opens Settings on the category `down` steps below the first, with the focus on the categories.
 fn settings_at(cx: &mut VisualTestContext, down: usize) {
     cx.dispatch_action(crate::workspace::OpenSettings);

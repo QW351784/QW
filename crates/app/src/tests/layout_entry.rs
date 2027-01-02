@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use gpui::{Bounds, Modifiers, Pixels, px, size};
+use gpui::{Modifiers, px, size};
 
 use super::*;
 use crate::layout::{self, Snapshot};
@@ -16,31 +16,9 @@ use crate::settings::{
 
 const HERE: &str = r"C:\w\sub";
 
-fn settle(cx: &mut VisualTestContext) {
-    for _ in 0..4 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
     cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
     settle(cx);
-}
-
-fn current(cx: &mut VisualTestContext) -> Settings {
-    cx.update(|_, cx| SettingsStore::global(cx).read(cx).settings.clone())
-}
-
-fn bounds(cx: &mut VisualTestContext, selector: &str) -> Bounds<Pixels> {
-    let id: &'static str = selector.to_owned().leak();
-    cx.debug_bounds(id)
-        .unwrap_or_else(|| panic!("{selector} is drawn"))
-}
-
-fn drawn(cx: &mut VisualTestContext, selector: &str) -> bool {
-    let id: &'static str = selector.to_owned().leak();
-    cx.debug_bounds(id).is_some()
 }
 
 fn click(cx: &mut VisualTestContext, selector: &str) {

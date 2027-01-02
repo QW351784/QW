@@ -655,21 +655,11 @@ pub enum Loaded {
 /// scanner, a backup) is tried again a few times before the file is called unreadable: an unreadable file makes the island show the
 /// taskbar's pins, and a pin or unpin made then sets the user's own list aside.
 pub fn load_checked(path: &Path) -> Loaded {
-    let mut last = Loaded::Unreadable;
-    for attempt in 0..4 {
-        if attempt > 0 {
-            std::thread::sleep(std::time::Duration::from_millis(40));
-        }
-        last = match std::fs::read_to_string(path) {
-            Ok(text) => PinFile::parse(&text).map_or(Loaded::Unreadable, Loaded::Found),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Loaded::Absent,
-            Err(_) => Loaded::Unreadable,
-        };
-        if last != Loaded::Unreadable {
-            return last;
-        }
+    match crate::checked_file::load(path, PinFile::parse) {
+        crate::checked_file::Checked::Absent => Loaded::Absent,
+        crate::checked_file::Checked::Unreadable => Loaded::Unreadable,
+        crate::checked_file::Checked::Found(file) => Loaded::Found(file),
     }
-    last
 }
 
 /// Which list the island shows.
@@ -695,19 +685,7 @@ pub fn effective(path: &Path, exists: impl Fn(&Path) -> bool) -> Effective {
 
 /// Moves an unreadable pin file out of the way (`dock-pins.json.broken`, then `.broken2` ... never over an earlier one).
 pub fn set_aside(path: &Path) -> std::io::Result<PathBuf> {
-    for n in 1..100 {
-        let name = if n == 1 {
-            "broken".to_string()
-        } else {
-            format!("broken{n}")
-        };
-        let to = path.with_extension(format!("json.{name}"));
-        if !to.exists() {
-            std::fs::rename(path, &to)?;
-            return Ok(to);
-        }
-    }
-    Err(std::io::Error::other("too many set-aside dock pin files"))
+    crate::checked_file::set_aside(path, "dock pin files")
 }
 
 /// Writes the file whole to a temporary file next to it and renames it over the old one, so a crash in the middle leaves the old list.

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use gpui::{Bounds, Modifiers, MouseButton, Pixels, Point, px, size};
+use gpui::{Modifiers, MouseButton, Pixels, Point, px, size};
 
 use super::*;
 use crate::theme;
@@ -12,24 +12,12 @@ use crate::theme;
 /// Every tab shows this folder name, the title measured in #533.
 const NAME: &str = "Quarterly Reports 2026";
 
-fn settle(cx: &mut VisualTestContext) {
-    for _ in 0..4 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 fn folder_named(name: &str, ix: usize) -> String {
     format!(r"C:\q{ix}\{name}")
 }
 
 fn folder(ix: usize) -> String {
     folder_named(NAME, ix)
-}
-
-fn bounds(cx: &mut VisualTestContext, selector: &'static str) -> Bounds<Pixels> {
-    cx.debug_bounds(selector)
-        .unwrap_or_else(|| panic!("{selector} drawn"))
 }
 
 /// `debug_bounds` takes static names.

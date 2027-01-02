@@ -2618,8 +2618,7 @@ impl Explorer {
         // Nested tree rows are named by their relative path; only the file name is edited. A
         // folder named by its desktop.ini is renamed by that name, as in File Explorer (#370).
         let leaf = entry
-            .shown
-            .as_deref()
+            .shown_override()
             .unwrap_or_else(|| arke_core::tree::leaf(&name));
         // With extensions hidden, the box holds only the stem, as in File Explorer, so the
         // extension can't be edited by mistake; it is put back on commit. A shortcut's never
@@ -2627,13 +2626,13 @@ impl Explorer {
         let hide = (!self.display.show_extensions
             || arke_core::filetype::never_shows_extension(&entry))
             && !entry.is_dir_like()
-            && entry.shown.is_none();
+            && entry.shown_override().is_none();
         let (stem, hidden_ext) = if hide {
             arke_core::path::split_hidden_extension(leaf)
         } else {
             (leaf, "")
         };
-        let range = if fresh || entry.shown.is_some() || hide {
+        let range = if fresh || entry.shown_override().is_some() || hide {
             0..stem.len()
         } else {
             arke_core::path::rename_selection(leaf, entry.is_dir_like())
@@ -2818,7 +2817,7 @@ impl Explorer {
             && let Some(shown) = self.view().and_then(|v| {
                 v.iter()
                     .find(|e| e.name == renaming.name)
-                    .and_then(|e| e.shown.clone())
+                    .and_then(|e| e.shown_override_arc())
             })
         {
             focus_list(window, cx);

@@ -6,20 +6,13 @@
 
 use std::sync::Arc;
 
-use gpui::{Bounds, Focusable as _, Modifiers, MouseButton, Pixels, Point, point, px, size};
+use gpui::{Modifiers, MouseButton, Pixels, Point, point, px, size};
 
 use super::*;
 use crate::theme;
 
 const DEEP: &str = r"C:\top1\projects\clients\acme\reports";
 const OTHER: &str = r"C:\other";
-
-fn settle(cx: &mut VisualTestContext) {
-    for _ in 0..4 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
 
 /// The title row has Windows' shield only while Arke runs as administrator on its own (#955).
 #[gpui::test]
@@ -34,18 +27,6 @@ fn the_title_row_marks_an_administrators_arke(cx: &mut TestAppContext) {
     let mark = cx.debug_bounds("admin-mark").expect("the shield");
     let row = cx.debug_bounds("title-row").expect("the title row");
     assert!(mark.left() > row.center().x && mark.right() <= row.right());
-}
-
-/// Whether a screen reader reads the pane row's button `id` as focused: the one the keyboard is
-/// on. The two "⋯" buttons have one name, so the element tells them apart.
-fn keyboard_on(cx: &mut VisualTestContext, id: &str) -> bool {
-    screen::connect(cx);
-    let element = format!("\"{id}\"");
-    screen::Screen::read(cx).focused().is_some_and(|n| {
-        n.json()["element_id"]
-            .as_str()
-            .is_some_and(|e| e.contains(&element))
-    })
 }
 
 /// Presses "⋯" in the pane row where it is drawn, and lets the menu it opens settle.
@@ -141,24 +122,8 @@ fn split(
     right
 }
 
-fn bounds(cx: &mut VisualTestContext, selector: &'static str) -> Bounds<Pixels> {
-    cx.debug_bounds(selector)
-        .unwrap_or_else(|| panic!("{selector} drawn"))
-}
-
 fn near(a: Pixels, b: Pixels, within: f32) -> bool {
     (a - b).abs() <= px(within)
-}
-
-/// Whether `view`'s search box has keyboard focus.
-fn searching(cx: &mut VisualTestContext, view: &Entity<Explorer>) -> bool {
-    cx.update(|window, cx| {
-        view.read(cx)
-            .filter_input_for_test()
-            .read(cx)
-            .focus_handle(cx)
-            .is_focused(window)
-    })
 }
 
 fn press(cx: &mut VisualTestContext, at: Point<Pixels>) {

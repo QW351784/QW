@@ -66,13 +66,6 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext
     window_at(cx, fs(), r"C:\work")
 }
 
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 /// Draws frames until `done`: the tree follows the folder after a frame and lists folders in the
 /// background.
 fn settle(

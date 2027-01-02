@@ -8,10 +8,6 @@ use crate::folder_views::{FolderView, FolderViewStore, Picked};
 use crate::instance::OpenRequest;
 use crate::settings::{Settings, SettingsStore};
 
-fn p(path: &str) -> PathBuf {
-    PathBuf::from(path)
-}
-
 /// The app with no window yet, its settings read; each request opens a window of its own.
 fn app(cx: &mut TestAppContext, fs: &Arc<FakeFs>, f: impl FnOnce(&mut Settings)) -> Services {
     arke_core::fs::mark_ui_thread();

@@ -45,15 +45,6 @@ fn shell_with_extensions() -> Arc<FakeShell> {
     shell
 }
 
-fn pin(cx: &mut VisualTestContext, keys: &[&str]) {
-    let keys: Vec<String> = keys.iter().map(ToString::to_string).collect();
-    cx.update(|_, cx| {
-        crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
-            s.update(|st| st.menu_pinned = keys, cx);
-        });
-    });
-}
-
 fn set_owner(cx: &mut VisualTestContext, key: &str, owner: &str) {
     let (key, owner) = (key.to_owned(), owner.to_owned());
     cx.update(|_, cx| {

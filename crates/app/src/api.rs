@@ -1139,8 +1139,15 @@ pub(crate) fn snapshot(order: Option<&[isize]>) -> Snapshot {
         .map(|p| Arc::clone(&p.state))
         .collect();
     if let Some(order) = order {
-        windows.retain(|w| order.contains(&w.hwnd));
-        windows.sort_by_key(|w| order.iter().position(|h| *h == w.hwnd));
+        let rank: std::collections::HashMap<isize, usize> = order.iter().enumerate().fold(
+            std::collections::HashMap::new(),
+            |mut map, (ix, &hwnd)| {
+                map.entry(hwnd).or_insert(ix);
+                map
+            },
+        );
+        windows.retain(|w| rank.contains_key(&w.hwnd));
+        windows.sort_by_key(|w| rank.get(&w.hwnd).copied().unwrap_or(usize::MAX));
     }
     Snapshot { windows }
 }

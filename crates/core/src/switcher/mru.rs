@@ -4,6 +4,8 @@
 //! just left. The dock's system thread hears every activation (`EVENT_SYSTEM_FOREGROUND`, `dock::system`) and tells [`used`]; the
 //! listing is sorted by that record, newest first, with the windows not activated since the host started after them in z-order.
 
+use std::collections::HashMap;
+
 use parking_lot::Mutex;
 
 use super::rules::WindowFacts;
@@ -29,9 +31,19 @@ pub fn last_used_first(windows: &[isize]) -> Vec<isize> {
 }
 
 fn by_use(windows: &[isize], recent: &[isize]) -> Vec<isize> {
+    let rank = ranks(recent);
     let mut out = windows.to_vec();
-    out.sort_by_key(|w| recent.iter().position(|r| r == w).unwrap_or(usize::MAX));
+    out.sort_by_key(|w| rank.get(w).copied().unwrap_or(usize::MAX));
     out
+}
+
+/// Each handle's first position in `recent`; lookup is O(1) instead of a scan per comparison.
+fn ranks(recent: &[isize]) -> HashMap<isize, usize> {
+    let mut map = HashMap::with_capacity(recent.len());
+    for (ix, &hwnd) in recent.iter().enumerate() {
+        map.entry(hwnd).or_insert(ix);
+    }
+    map
 }
 
 fn record(r: &mut Vec<isize>, hwnd: isize) {
@@ -47,29 +59,32 @@ pub fn order(facts: Vec<WindowFacts>) -> Vec<WindowFacts> {
     sorted(facts, &r)
 }
 
-fn sorted(mut facts: Vec<WindowFacts>, recent: &[isize]) -> Vec<WindowFacts> {
+fn sorted(facts: Vec<WindowFacts>, recent: &[isize]) -> Vec<WindowFacts> {
     if recent.is_empty() {
         return facts;
     }
-    let rank = |f: &WindowFacts| {
-        let own = recent
-            .iter()
-            .position(|&h| h == f.hwnd || (f.last_popup != 0 && h == f.last_popup));
-        let root = if f.root_owner != 0 && f.root_owner != f.hwnd {
-            recent.iter().position(|&h| h == f.root_owner)
-        } else {
-            None
-        };
-        match (own, root) {
-            (Some(a), Some(b)) => a.min(b),
-            (a, b) => a.or(b).unwrap_or(usize::MAX),
-        }
-    };
-    for f in &mut facts {
-        f.last_used = rank(f) != usize::MAX;
-    }
-    facts.sort_by_key(|f| rank(f));
-    facts
+    let positions = ranks(recent);
+    let get = |h: isize| positions.get(&h).copied();
+    let mut ranked: Vec<(usize, WindowFacts)> = facts
+        .into_iter()
+        .map(|mut f| {
+            let own =
+                get(f.hwnd).or_else(|| (f.last_popup != 0).then(|| get(f.last_popup)).flatten());
+            let root = if f.root_owner != 0 && f.root_owner != f.hwnd {
+                get(f.root_owner)
+            } else {
+                None
+            };
+            let at = match (own, root) {
+                (Some(a), Some(b)) => a.min(b),
+                (a, b) => a.or(b).unwrap_or(usize::MAX),
+            };
+            f.last_used = at != usize::MAX;
+            (at, f)
+        })
+        .collect();
+    ranked.sort_by_key(|(at, _)| *at);
+    ranked.into_iter().map(|(_, f)| f).collect()
 }
 
 #[cfg(test)]

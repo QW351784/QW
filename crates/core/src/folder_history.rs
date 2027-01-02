@@ -180,13 +180,17 @@ pub fn latest(visits: &[Visit], n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
 /// of a removed one goes last.
 #[must_use]
 pub fn in_place(shown: &[PathBuf], mut latest: Vec<PathBuf>) -> Vec<PathBuf> {
-    let mut rest = latest.split_off(
-        latest
-            .iter()
-            .position(|p| shown.contains(p))
-            .unwrap_or(latest.len()),
-    );
-    rest.sort_by_key(|p| shown.iter().position(|s| s == p).unwrap_or(usize::MAX));
+    let mut rank: std::collections::HashMap<&Path, usize> =
+        std::collections::HashMap::with_capacity(shown.len());
+    for (ix, path) in shown.iter().enumerate() {
+        rank.entry(path.as_path()).or_insert(ix);
+    }
+    let split = latest
+        .iter()
+        .position(|p| rank.contains_key(p.as_path()))
+        .unwrap_or(latest.len());
+    let mut rest = latest.split_off(split);
+    rest.sort_by_key(|p| rank.get(p.as_path()).copied().unwrap_or(usize::MAX));
     latest.append(&mut rest);
     latest
 }

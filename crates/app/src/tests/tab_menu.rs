@@ -7,18 +7,6 @@ use gpui::{Modifiers, MouseButton, point, px, size};
 use super::*;
 use crate::settings::{Session, SessionTab, SettingsStore, TabLayout};
 
-fn p(path: &str) -> PathBuf {
-    PathBuf::from(path)
-}
-
-fn folders(paths: &[&str]) -> Arc<FakeFs> {
-    let fs = FakeFs::new();
-    for path in paths {
-        fs.insert_many(*path, 1);
-    }
-    fs
-}
-
 /// A window on `dirs[0]` with a tab on each of the other folders after it, the last one shown.
 /// Folders may be spelled differently from each other (`C:\Work`, `c:\work`): each is its own
 /// folder in the fake file system.

@@ -7,13 +7,6 @@ use super::*;
 use crate::explorer::PreviewBody;
 use crate::settings::SettingsStore;
 
-fn previewed(v: &Explorer, cx: &App) -> bool {
-    v.preview
-        .read(cx)
-        .shown()
-        .is_some_and(|p| !matches!(p.body, PreviewBody::Loading(_)))
-}
-
 /// Shows the side preview pane at a fixed width in a window of the given size.
 fn open_pane(view: &Entity<Explorer>, cx: &mut VisualTestContext, window: (f32, f32)) {
     cx.simulate_resize(gpui::size(px(window.0), px(window.1)));

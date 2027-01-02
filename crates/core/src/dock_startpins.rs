@@ -225,10 +225,10 @@ pub enum Loaded {
 }
 
 pub fn load_checked(path: &Path) -> Loaded {
-    match std::fs::read_to_string(path) {
-        Ok(text) => PinFile::parse(&text).map_or(Loaded::Unreadable, Loaded::Found),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Loaded::Absent,
-        Err(_) => Loaded::Unreadable,
+    match crate::checked_file::load(path, PinFile::parse) {
+        crate::checked_file::Checked::Absent => Loaded::Absent,
+        crate::checked_file::Checked::Unreadable => Loaded::Unreadable,
+        crate::checked_file::Checked::Found(file) => Loaded::Found(file),
     }
 }
 
@@ -281,19 +281,7 @@ pub fn seeded_file(
 
 /// Moves an unreadable pin file out of the way (`start-pins.json.broken`, then `.broken2` ... never over an earlier one).
 pub fn set_aside(path: &Path) -> std::io::Result<std::path::PathBuf> {
-    for n in 1..100 {
-        let name = if n == 1 {
-            "broken".to_string()
-        } else {
-            format!("broken{n}")
-        };
-        let to = path.with_extension(format!("json.{name}"));
-        if !to.exists() {
-            std::fs::rename(path, &to)?;
-            return Ok(to);
-        }
-    }
-    Err(std::io::Error::other("too many set-aside pin files"))
+    crate::checked_file::set_aside(path, "pin files")
 }
 
 /// Writes snapshots of the pin list in the order they were taken, whatever order the writing threads run in: a snapshot older than

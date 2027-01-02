@@ -55,13 +55,6 @@ fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Setti
     cx.run_until_parked();
 }
 
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 fn settle(
     cx: &mut VisualTestContext,
     what: &str,

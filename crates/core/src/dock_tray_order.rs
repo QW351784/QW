@@ -378,28 +378,16 @@ pub enum Loaded {
 
 /// Read and validate the order file at `path`.
 pub fn load_checked(path: &Path) -> Loaded {
-    match std::fs::read_to_string(path) {
-        Ok(text) => TrayOrder::parse(&text).map_or(Loaded::Unreadable, Loaded::Found),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Loaded::Absent,
-        Err(_) => Loaded::Unreadable,
+    match crate::checked_file::load(path, TrayOrder::parse) {
+        crate::checked_file::Checked::Absent => Loaded::Absent,
+        crate::checked_file::Checked::Unreadable => Loaded::Unreadable,
+        crate::checked_file::Checked::Found(order) => Loaded::Found(order),
     }
 }
 
 /// Moves an unreadable file out of the way (`tray-order.json.broken`, then `.broken2` ... never over an earlier one).
 pub fn set_aside(path: &Path) -> std::io::Result<PathBuf> {
-    for n in 1..100 {
-        let name = if n == 1 {
-            "broken".to_string()
-        } else {
-            format!("broken{n}")
-        };
-        let to = path.with_extension(format!("json.{name}"));
-        if !to.exists() {
-            std::fs::rename(path, &to)?;
-            return Ok(to);
-        }
-    }
-    Err(std::io::Error::other("too many set-aside tray order files"))
+    crate::checked_file::set_aside(path, "tray order files")
 }
 
 /// Writes the file whole to a temporary file next to it and renames it over the old one, so a crash in the middle leaves the old list.

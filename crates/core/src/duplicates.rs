@@ -253,7 +253,7 @@ fn split_by<T, K: std::hash::Hash + Eq>(group: Vec<T>, key: impl Fn(&T) -> K) ->
 }
 
 /// Who a file is on its volume: the same pair is the same file under another name (a hard link).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct FileId {
     volume: u64,
     index: u64,
@@ -294,13 +294,18 @@ struct Read1 {
 /// Hard links of one file made one entry: the first name met stays, the others become its
 /// `links`.
 fn merge_links(group: Vec<Read1>) -> Vec<(Read1, Vec<PathBuf>)> {
-    let mut out: Vec<(Read1, Vec<PathBuf>)> = Vec::new();
+    let mut out: Vec<(Read1, Vec<PathBuf>)> = Vec::with_capacity(group.len());
+    let mut by_id: HashMap<FileId, usize> = HashMap::with_capacity(group.len());
     for r in group {
-        let same =
-            r.id.and_then(|id| out.iter().position(|(o, _)| o.id == Some(id)));
-        match same {
-            Some(i) => out[i].1.push(r.path),
-            None => out.push((r, Vec::new())),
+        if let Some(id) = r.id {
+            if let Some(&i) = by_id.get(&id) {
+                out[i].1.push(r.path);
+            } else {
+                by_id.insert(id, out.len());
+                out.push((r, Vec::new()));
+            }
+        } else {
+            out.push((r, Vec::new()));
         }
     }
     out

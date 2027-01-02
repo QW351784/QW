@@ -4,7 +4,7 @@
 //! (`HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`) unless the caller gives one. Call from a background
 //! thread.
 
-use std::io::{self, Read, Write};
+use std::io::{self, Read};
 use std::time::Duration;
 
 use arke_remote::RemoteError;
@@ -213,21 +213,13 @@ fn split_header(line: &str) -> Option<(&str, &str)> {
     (!name.is_empty()).then_some((name, value.trim()))
 }
 
-/// Where a response goes: told the status and length first, then given the body chunk by chunk.
-trait Body {
-    /// The status and `Content-Length` are in; an error stops before the body is read.
-    fn start(&mut self, status: u32, length: Option<u64>) -> Result<(), HttpError>;
-    /// The next part of the body.
-    fn write(&mut self, chunk: &[u8]) -> Result<(), HttpError>;
-}
-
 /// GETs `url` into `body`, through the HTTP proxy `proxy` (`host:port`) when given, else the
 /// one the environment names. `agent` is the User-Agent.
 fn fetch(
     agent: &str,
     url: &str,
     headers: &[&str],
-    body: &mut dyn Body,
+    body: &mut dyn crate::http::Body,
     proxy: Option<&str>,
 ) -> Result<(), HttpError> {
     check_https(url)?;
@@ -270,52 +262,6 @@ fn fetch(
     Ok(())
 }
 
-/// GETs `url` into `out`, calling `progress(read, total)` after each chunk. Any status
-/// other than 200 is an error.
-/// Through the HTTP proxy `proxy` (`host:port`) when given; `agent` is the User-Agent.
-fn get_via(
-    agent: &str,
-    url: &str,
-    headers: &[&str],
-    out: &mut dyn Write,
-    progress: &mut dyn FnMut(u64, Option<u64>),
-    proxy: Option<&str>,
-) -> Result<(), HttpError> {
-    struct Plain<'a> {
-        out: &'a mut dyn Write,
-        progress: &'a mut dyn FnMut(u64, Option<u64>),
-        done: u64,
-        total: Option<u64>,
-    }
-    impl Body for Plain<'_> {
-        fn start(&mut self, status: u32, length: Option<u64>) -> Result<(), HttpError> {
-            if status != 200 {
-                return Err(HttpError::Status(status));
-            }
-            self.total = length;
-            Ok(())
-        }
-        fn write(&mut self, chunk: &[u8]) -> Result<(), HttpError> {
-            self.out.write_all(chunk).map_err(HttpError::Write)?;
-            self.done += chunk.len() as u64;
-            (self.progress)(self.done, self.total);
-            Ok(())
-        }
-    }
-    fetch(
-        agent,
-        url,
-        headers,
-        &mut Plain {
-            out,
-            progress,
-            done: 0,
-            total: None,
-        },
-        proxy,
-    )
-}
-
 /// GETs `url` into `file`, continuing after what the file already holds (a download stopped
 /// earlier): asks for the rest and appends it when the server sends only that (206), starts the
 /// file over when it sends everything (200). `progress(done, total)` counts the whole file and
@@ -332,69 +278,7 @@ pub fn get_resumed_via(
     progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
     proxy: Option<&str>,
 ) -> Result<(), HttpError> {
-    struct Resumed<'a> {
-        file: &'a mut std::fs::File,
-        progress: &'a mut dyn FnMut(u64, Option<u64>) -> bool,
-        done: u64,
-        total: Option<u64>,
-        /// The server had nothing more to send (416): its error text isn't part of the file.
-        complete: bool,
-    }
-    impl Body for Resumed<'_> {
-        fn start(&mut self, status: u32, length: Option<u64>) -> Result<(), HttpError> {
-            use std::io::{Seek, SeekFrom};
-            match status {
-                206 => {
-                    self.total = length.map(|rest| rest + self.done);
-                    self.file.seek(SeekFrom::End(0)).map_err(HttpError::Write)?;
-                }
-                200 => {
-                    self.done = 0;
-                    self.total = length;
-                    self.file.set_len(0).map_err(HttpError::Write)?;
-                    self.file
-                        .seek(SeekFrom::Start(0))
-                        .map_err(HttpError::Write)?;
-                }
-                // Nothing after what the file holds: it was complete already (the check of it
-                // didn't run last time). The checksum tells whether it is right.
-                416 if self.done > 0 => {
-                    self.total = Some(self.done);
-                    self.complete = true;
-                }
-                status => return Err(HttpError::Status(status)),
-            }
-            Ok(())
-        }
-        fn write(&mut self, chunk: &[u8]) -> Result<(), HttpError> {
-            if self.complete {
-                return Ok(());
-            }
-            self.file.write_all(chunk).map_err(HttpError::Write)?;
-            self.done += chunk.len() as u64;
-            if (self.progress)(self.done, self.total) {
-                Ok(())
-            } else {
-                Err(HttpError::Stopped)
-            }
-        }
-    }
-    let have = file.metadata().map_err(HttpError::Write)?.len();
-    let range = format!("Range: bytes={have}-");
-    let headers: &[&str] = if have > 0 { &[&range] } else { &[] };
-    fetch(
-        agent,
-        url,
-        headers,
-        &mut Resumed {
-            file,
-            progress,
-            done: have,
-            total: None,
-            complete: false,
-        },
-        proxy,
-    )
+    crate::http::get_resumed_via_with(fetch, agent, url, file, progress, proxy)
 }
 
 /// GETs `url` and returns the body as text; `agent` is the User-Agent.
@@ -417,9 +301,7 @@ pub fn get_text_via(
     headers: &[&str],
     proxy: Option<&str>,
 ) -> Result<String, HttpError> {
-    let mut body = Vec::new();
-    get_via(agent, url, headers, &mut body, &mut |_, _| {}, proxy)?;
-    Ok(String::from_utf8(body)?)
+    crate::http::get_text_with(fetch, agent, url, headers, proxy)
 }
 
 #[cfg(test)]

@@ -8,10 +8,6 @@ use crate::settings::{
     Session, SessionTab, SessionWindow, SettingsStore, StartLocation, WindowPlace,
 };
 
-fn p(path: &str) -> PathBuf {
-    PathBuf::from(path)
-}
-
 fn services(fs: &Arc<FakeFs>) -> Services {
     Services {
         fs: Arc::clone(fs) as Arc<dyn arke_core::fs::Fs>,

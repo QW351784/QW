@@ -568,6 +568,9 @@ impl SortSpec {
 
     /// Sorts `entries` in place by [`Self::compare`].
     pub fn sort(&self, entries: &mut [Entry]) {
+        if self.sort_by_name_fast(entries) {
+            return;
+        }
         // Unstable sort is faster, and the comparator is a total order, so the result is
         // deterministic.
         let types = TypeKeys::for_entries(self, &*entries);
@@ -631,6 +634,43 @@ impl SortSpec {
             return;
         }
         entries.sort_unstable_by(|a, b| self.compare_with(a, b, &types));
+    }
+
+    /// The common listing order (a single name key, no grouping): hoists the collation check out
+    /// of every comparison and skips the generic key/group/tiebreaker branches. Returns false when
+    /// the spec needs the general path.
+    fn sort_by_name_fast(&self, entries: &mut [Entry]) -> bool {
+        if self.column != SortColumn::Name
+            || self.group.is_some()
+            || self.sections.is_some()
+            || self.then.iter().any(Option::is_some)
+        {
+            return false;
+        }
+        let collated = crate::collate::available();
+        if collated {
+            crate::collate::prepare(entries);
+        }
+        let folders_apart = !self.mixed;
+        let lead = self.ascending || self.always_first;
+        let ascending = self.ascending;
+        entries.sort_unstable_by(|a, b| {
+            if folders_apart && a.is_dir_like() != b.is_dir_like() {
+                return if lead == a.is_dir_like() {
+                    Ordering::Less
+                } else {
+                    Ordering::Greater
+                };
+            }
+            let ord = if collated {
+                a.collation().cmp(b.collation())
+            } else {
+                natural_cmp(a.shown_key(), b.shown_key())
+            };
+            let ord = ord.then_with(|| a.name.cmp(&b.name));
+            if ascending { ord } else { ord.reverse() }
+        });
+        true
     }
 
     /// Returns a sorted copy. When sorting by size, folders use separately computed sizes
@@ -896,27 +936,7 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
     let (mut i, mut j) = (0, 0);
     while i < ab.len() && j < bb.len() {
         let (ca, cb) = (ab[i], bb[j]);
-        if ca.is_ascii_digit() && cb.is_ascii_digit() {
-            let si = i;
-            while i < ab.len() && ab[i].is_ascii_digit() {
-                i += 1;
-            }
-            let sj = j;
-            while j < bb.len() && bb[j].is_ascii_digit() {
-                j += 1;
-            }
-            let na = trim_zeros(&ab[si..i]);
-            let nb = trim_zeros(&bb[sj..j]);
-            let ord = na.len().cmp(&nb.len()).then_with(|| na.cmp(nb));
-            if ord != Ordering::Equal {
-                return ord;
-            }
-            // Equal values: fewer leading zeros first.
-            let ord = (i - si).cmp(&(j - sj));
-            if ord != Ordering::Equal {
-                return ord;
-            }
-        } else {
+        if !(ca.is_ascii_digit() && cb.is_ascii_digit()) {
             // UTF-8 byte order matches code point order, so compare bytes directly. Don't slice the
             // &str here: two multibyte chars can share a lead byte, and the index would land inside
             // a char. Digits are ASCII and never occur inside a multibyte char.
@@ -925,6 +945,30 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
             }
             i += 1;
             j += 1;
+            continue;
+        }
+        let si = i;
+        while i < ab.len() && ab[i].is_ascii_digit() {
+            i += 1;
+        }
+        let sj = j;
+        while j < bb.len() && bb[j].is_ascii_digit() {
+            j += 1;
+        }
+        let (run_a, run_b) = (&ab[si..i], &bb[sj..j]);
+        if run_a == run_b {
+            continue;
+        }
+        let na = trim_zeros(run_a);
+        let nb = trim_zeros(run_b);
+        let ord = na.len().cmp(&nb.len()).then_with(|| na.cmp(nb));
+        if ord != Ordering::Equal {
+            return ord;
+        }
+        // Equal values: fewer leading zeros first.
+        let ord = run_a.len().cmp(&run_b.len());
+        if ord != Ordering::Equal {
+            return ord;
         }
     }
     (ab.len() - i).cmp(&(bb.len() - j))

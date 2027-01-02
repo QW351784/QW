@@ -449,15 +449,18 @@ pub fn key(path: &Path) -> String {
 #[cfg(windows)]
 fn local_key(text: &str) -> String {
     // Lowercase before taking the prefix off, so `\\?\unc\` (in keys saved by older versions, and
-    // accepted by Windows) goes too.
-    let lower = text.replace('/', "\\").to_lowercase();
-    let mut key = if let Some(rest) = lower.strip_prefix(r"\\?\unc\") {
-        format!(r"\\{rest}")
-    } else if let Some(rest) = lower.strip_prefix(r"\\?\") {
-        rest.to_owned()
+    // accepted by Windows) goes too. Plain backslash paths skip the slash-replace allocation.
+    let replaced: std::borrow::Cow<'_, str> = if text.contains('/') {
+        text.replace('/', "\\").into()
     } else {
-        lower
+        std::borrow::Cow::Borrowed(text)
     };
+    let mut key = replaced.to_lowercase();
+    if key.starts_with(r"\\?\unc\") {
+        key.replace_range(..8, r"\\");
+    } else if key.starts_with(r"\\?\") {
+        key.drain(..4);
+    }
     while key.ends_with(SEP) && !is_root_key(&key) {
         key.pop();
     }

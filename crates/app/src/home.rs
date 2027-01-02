@@ -695,8 +695,16 @@ impl HomePage {
             return;
         };
         self.cards.moving();
+        let origin_rank: std::collections::HashMap<_, usize> =
+            origin
+                .iter()
+                .enumerate()
+                .fold(std::collections::HashMap::new(), |mut map, (ix, p)| {
+                    map.entry(p).or_insert(ix);
+                    map
+                });
         self.favorites
-            .sort_by_key(|(p, ..)| origin.iter().position(|o| o == p).unwrap_or(usize::MAX));
+            .sort_by_key(|(p, ..)| origin_rank.get(p).copied().unwrap_or(usize::MAX));
         for (to, path) in origin.into_iter().enumerate() {
             cx.emit(HomeEvent::MoveFavorite { path, to });
         }

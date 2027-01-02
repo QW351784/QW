@@ -10,18 +10,6 @@ use crate::saved_workspaces::{SavedWorkspace, WorkspaceStore};
 use crate::settings::SettingsStore;
 use crate::workspace::OpenWorkspaces;
 
-fn p(path: &str) -> PathBuf {
-    PathBuf::from(path)
-}
-
-fn folders(paths: &[&str]) -> Arc<FakeFs> {
-    let fs = FakeFs::new();
-    for path in paths {
-        fs.insert_many(*path, 1);
-    }
-    fs
-}
-
 /// A window on `start`, listed.
 fn window<'a>(
     cx: &'a mut TestAppContext,
@@ -32,18 +20,6 @@ fn window<'a>(
     let first = ws.update(cx, |ws, _| ws.active_view().clone());
     wait_until(cx, &first, start, loaded(start));
     (ws, cx)
-}
-
-/// Opens a tab on each of `paths` after the others and waits for each to list.
-fn open_tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext, paths: &[&str]) {
-    for path in paths {
-        ws.update_in(cx, |ws, window, cx| {
-            let at = ws.tab_views().count();
-            ws.open_tab(p(path), at, true, window, cx);
-        });
-        let view = ws.update(cx, |ws, _| ws.active_view().clone());
-        wait_until(cx, &view, path, loaded(path));
-    }
 }
 
 /// The saved workspace `name`, as the store has it.

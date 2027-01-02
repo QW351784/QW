@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::explorer::Choice;
-use crate::shell::{Landing, Placed, SettledOp};
+use crate::shell::Landing;
 
 fn dated(name: &str, size: u64, at: u64) -> Entry {
     let modified = SystemTime::UNIX_EPOCH + Duration::from_secs(at);
@@ -13,18 +13,6 @@ fn dated(name: &str, size: u64, at: u64) -> Entry {
 
 fn folder(name: &str) -> Entry {
     Entry::new(name, EntryKind::Dir, 0, None, 0)
-}
-
-fn placed(source: &str, folder: &str, landing: Landing) -> Placed {
-    Placed {
-        source: PathBuf::from(source),
-        folder: PathBuf::from(folder),
-        landing,
-    }
-}
-
-fn settled(shell: &FakeShell) -> Vec<SettledOp> {
-    shell.settled.lock().clone()
 }
 
 fn rows(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<(String, bool, Choice)> {

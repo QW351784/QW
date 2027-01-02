@@ -120,22 +120,9 @@ impl DirModel {
         let spec = self.sorted_by;
         self.version += 1;
         let entries = Arc::make_mut(&mut self.entries);
-        // One text per type for the whole delta (they can change meanwhile).
-        let types = TypeKeys::for_entries(&spec, entries.iter().chain(&delta.upserts));
-        for name in &delta.removed {
-            if let Some(ix) = entries.iter().position(|e| *e.name == **name) {
-                entries.remove(ix);
-            }
-        }
-        for entry in delta.upserts {
-            if let Some(ix) = entries.iter().position(|e| e.name == entry.name) {
-                entries.remove(ix);
-            }
-            let ix = entries
-                .binary_search_by(|probe| spec.compare_with(probe, &entry, &types))
-                .unwrap_or_else(|ix| ix);
-            entries.insert(ix, entry);
-        }
+        // One pass instead of a linear search and shift per changed name: O(n + k log k).
+        let next = merged(entries, &delta, spec);
+        *entries = next;
         DeltaOutcome::Applied
     }
 

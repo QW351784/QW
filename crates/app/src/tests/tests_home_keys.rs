@@ -7,25 +7,6 @@ use std::sync::Arc;
 use super::*;
 use crate::home::RecentFile;
 use crate::settings::SettingsStore;
-use crate::shell::{Place, PlaceKind};
-
-fn drive(letter: char) -> Place {
-    Place {
-        label: format!("Local Disk ({letter}:)"),
-        path: PathBuf::from(format!(r"{letter}:\")),
-        kind: PlaceKind::Drive {
-            remote: false,
-            space: None,
-        },
-    }
-}
-
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
 
 fn settle(
     cx: &mut VisualTestContext,
@@ -69,12 +50,6 @@ fn recent_rows(cx: &mut VisualTestContext) -> Vec<String> {
         .filter(|n| n.role() == "Button" && n.element().contains("\"home-recent\""))
         .map(|n| n.label().split(", ").next().unwrap_or_default().to_owned())
         .collect()
-}
-
-fn bounds(cx: &mut VisualTestContext, selector: &str) -> gpui::Bounds<gpui::Pixels> {
-    let id: &'static str = Box::leak(selector.to_owned().into_boxed_str());
-    cx.debug_bounds(id)
-        .unwrap_or_else(|| panic!("{selector} is drawn"))
 }
 
 /// The ring is drawn around the card whose text is drawn at `selector`.

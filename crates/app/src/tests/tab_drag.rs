@@ -8,10 +8,6 @@ use gpui::{ExternalPaths, FileDropEvent, Modifiers, MouseButton, Point, point, p
 use super::*;
 use crate::settings::{SettingsStore, TabLayout};
 
-fn p(path: &str) -> PathBuf {
-    PathBuf::from(path)
-}
-
 /// `name` in `C:\f`, as the list there joins it.
 fn in_f(name: &str) -> PathBuf {
     Path::new(r"C:\f").join(name)
@@ -41,18 +37,6 @@ fn with_settings(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings
         });
     });
     cx.run_until_parked();
-}
-
-/// Opens a tab on each of `paths` after the others and waits for it to list.
-fn open_tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext, paths: &[&str]) {
-    for path in paths {
-        ws.update_in(cx, |ws, window, cx| {
-            let at = ws.tab_views().count();
-            ws.open_tab(p(path), at, true, window, cx);
-        });
-        let view = ws.update(cx, |ws, _| ws.active_view().clone());
-        wait_until(cx, &view, path, loaded(path));
-    }
 }
 
 /// Presses at `at` and moves a little, so a drag starts.

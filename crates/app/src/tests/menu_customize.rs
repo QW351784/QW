@@ -5,20 +5,8 @@
 use gpui::{Bounds, Modifiers, MouseButton, Pixels, point, px, size};
 
 use super::*;
-use crate::settings::{Settings, SettingsStore};
+use crate::settings::Settings;
 use crate::shell::ShellMenuEntry;
-
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
-fn refresh(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
 
 /// Where the element with debug selector `selector` was drawn.
 fn drawn(cx: &mut VisualTestContext, selector: &str) -> Bounds<Pixels> {
