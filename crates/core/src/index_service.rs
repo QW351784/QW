@@ -34,8 +34,8 @@
 //!
 //! Dropping the service stops it: walks end early and watches are removed.
 
+use crate::fast::Map as HashMap;
 use parking_lot::{Mutex, RwLock};
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -381,15 +381,15 @@ struct Shared {
     /// Removal records left after [`Shared::drop_needless_removals`] last looked them over.
     removals_looked_at: AtomicUsize,
     /// When each folder listed to find what left it may be listed again ([`RELIST_COST_FACTOR`]).
-    relist_after: Mutex<std::collections::HashMap<PathBuf, Instant>>,
+    relist_after: Mutex<crate::fast::Map<PathBuf, Instant>>,
     /// Folders waiting for that, with when they are due.
-    relist_waiting: Mutex<std::collections::HashMap<PathBuf, Instant>>,
+    relist_waiting: Mutex<crate::fast::Map<PathBuf, Instant>>,
     /// A thread hands the waiting folders back in when due (one for all of them).
     relist_timer: AtomicBool,
     /// Rebuilds (walks or MFT listings) started so far.
     rebuilds: std::sync::atomic::AtomicU64,
     /// Cache of which folders are Rust projects (their `target` is build output).
-    cargo_targets: Mutex<std::collections::HashMap<PathBuf, bool>>,
+    cargo_targets: Mutex<crate::fast::Map<PathBuf, bool>>,
     /// Changed paths waiting for stat (`true`: moved-in folder, list its contents too).
     pending: Mutex<Vec<(PathBuf, bool)>>,
     draining: AtomicBool,
@@ -527,11 +527,11 @@ impl IndexService {
             merging: AtomicBool::new(false),
             merges: std::sync::atomic::AtomicU64::new(0),
             removals_looked_at: AtomicUsize::new(0),
-            relist_after: Mutex::new(std::collections::HashMap::new()),
-            relist_waiting: Mutex::new(std::collections::HashMap::new()),
+            relist_after: Mutex::new(crate::fast::Map::default()),
+            relist_waiting: Mutex::new(crate::fast::Map::default()),
             relist_timer: AtomicBool::new(false),
             rebuilds: std::sync::atomic::AtomicU64::new(0),
-            cargo_targets: Mutex::new(std::collections::HashMap::new()),
+            cargo_targets: Mutex::new(crate::fast::Map::default()),
             pending: Mutex::new(Vec::new()),
             draining: AtomicBool::new(false),
             watchers: Mutex::new(Vec::new()),

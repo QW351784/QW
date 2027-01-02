@@ -6,7 +6,7 @@
 //!
 //! Index arguments are positions in the list the caller currently shows (possibly filtered).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 

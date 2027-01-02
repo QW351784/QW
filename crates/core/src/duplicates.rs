@@ -16,7 +16,7 @@
 //! on `std` + `sha2` for `arke-core`: no Win32 calls. Hard links are recognised by device/inode
 //! where the platform exposes them (Unix) and every path counts as its own file elsewhere.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::fs::{File, Metadata};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -229,7 +229,7 @@ pub fn size_groups(
 
 /// Items grouped by size, sizes that only one item has dropped.
 fn group_sizes(items: impl Iterator<Item = (PathBuf, u64)>) -> Vec<Vec<(PathBuf, u64)>> {
-    let mut by: HashMap<u64, Vec<(PathBuf, u64)>> = HashMap::new();
+    let mut by: HashMap<u64, Vec<(PathBuf, u64)>> = HashMap::default();
     for (p, s) in items {
         by.entry(s).or_default().push((p, s));
     }
@@ -239,7 +239,7 @@ fn group_sizes(items: impl Iterator<Item = (PathBuf, u64)>) -> Vec<Vec<(PathBuf,
 /// `group` split by `key`; keys that only one item has are dropped. Items keep their order
 /// within a key.
 fn split_by<T, K: std::hash::Hash + Eq>(group: Vec<T>, key: impl Fn(&T) -> K) -> Vec<Vec<T>> {
-    let mut at: HashMap<K, usize> = HashMap::new();
+    let mut at: HashMap<K, usize> = HashMap::default();
     let mut out: Vec<Vec<T>> = Vec::new();
     for t in group {
         let i = *at.entry(key(&t)).or_insert_with(|| {
@@ -295,7 +295,8 @@ struct Read1 {
 /// `links`.
 fn merge_links(group: Vec<Read1>) -> Vec<(Read1, Vec<PathBuf>)> {
     let mut out: Vec<(Read1, Vec<PathBuf>)> = Vec::with_capacity(group.len());
-    let mut by_id: HashMap<FileId, usize> = HashMap::with_capacity(group.len());
+    let mut by_id: HashMap<FileId, usize> =
+        HashMap::with_capacity_and_hasher(group.len(), Default::default());
     for r in group {
         if let Some(id) = r.id {
             if let Some(&i) = by_id.get(&id) {

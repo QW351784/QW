@@ -21,8 +21,8 @@
 //!   a header takes one slot, a row of tiles takes [`TILE_SLOTS`] (drawn in its first slot and
 //!   overflowing down; when scrolled mid-row, the top slot draws the row upward).
 
+use crate::fast::Set as HashSet;
 use std::cell::RefCell;
-use std::collections::HashSet;
 use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
@@ -138,7 +138,7 @@ impl Sections {
     pub(super) fn new() -> Self {
         Self {
             cache: GroupCache::default(),
-            collapsed: HashSet::new(),
+            collapsed: HashSet::default(),
         }
     }
 
@@ -175,7 +175,7 @@ impl Sections {
     }
 
     /// Replaces the collapsed labels with what a folder left folded (empty: all open).
-    fn set_collapsed(&mut self, folded: std::collections::HashSet<SharedString>) {
+    fn set_collapsed(&mut self, folded: crate::fast::Set<SharedString>) {
         if self.collapsed != folded {
             self.collapsed = folded;
             self.cache.clear();
@@ -1235,7 +1235,7 @@ mod tests {
             SortColumn::Name,
             true,
             today,
-            &HashSet::new(),
+            &HashSet::default(),
         );
         let grid = GridGroups::new(
             ListOf(std::sync::Weak::new()),
@@ -1308,7 +1308,7 @@ mod tests {
             SortColumn::Name,
             true,
             today,
-            &HashSet::new(),
+            &HashSet::default(),
         );
         let headers: Vec<(String, usize)> = rows
             .iter()
@@ -1357,7 +1357,7 @@ mod tests {
                 SortColumn::Modified,
                 apart,
                 today,
-                &HashSet::new(),
+                &HashSet::default(),
             )
             .0
             .iter()
@@ -1413,7 +1413,7 @@ mod tests {
                     spec.date_sections().is_none() && spec.folders_apart(),
                 ),
             };
-            let rows = build(&list, |_| 0, column, apart, today, &HashSet::new()).0;
+            let rows = build(&list, |_| 0, column, apart, today, &HashSet::default()).0;
             let order: Vec<Arc<str>> = list.iter().map(|e| Arc::clone(&e.name)).collect();
             (order, rows)
         };

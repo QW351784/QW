@@ -89,11 +89,11 @@ pub fn catch_all_line(written: bool) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
 
     #[test]
     fn every_way_out_has_its_own_reason() {
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         for e in Exit::ALL {
             assert!(!e.describe().is_empty());
             assert!(seen.insert(e.describe()), "{e:?} repeats a reason");

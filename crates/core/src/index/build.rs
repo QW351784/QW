@@ -1,7 +1,7 @@
 //! Building an index: walking the roots or adding a whole-volume listing, and refreshing an old
 //! index by listing again only the folders that may have changed.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -300,7 +300,7 @@ impl<'a> Reuse<'a> {
             old,
             offsets,
             kids,
-            old_of: HashMap::new(),
+            old_of: HashMap::default(),
             trusted_before: u32::try_from(old.built_at.saturating_sub(CLOCK_MARGIN))
                 .unwrap_or(u32::MAX),
             relist: relist.iter().map(|p| path_key(p)).collect(),
@@ -1002,7 +1002,7 @@ impl Index {
         // yet. Those still empty at the end are marked pruned, so what needs their contents walks
         // them as before: an older service doesn't list inside them, and a folder the cloud
         // hasn't filled in yet has nothing in the MFT.
-        let mut childless: HashSet<u32> = HashSet::new();
+        let mut childless: HashSet<u32> = HashSet::default();
         let flush = |index: &mut Self,
                      group: &mut Vec<Listed>,
                      ids: &mut Vec<u32>,

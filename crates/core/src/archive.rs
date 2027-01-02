@@ -1303,7 +1303,7 @@ impl ArchiveListing {
     /// itself, or no folder records at all), so folders that only appear in paths are added too.
     #[must_use]
     pub fn into_tree_order(mut self) -> Self {
-        let mut known: std::collections::HashSet<String> = self
+        let mut known: crate::fast::Set<String> = self
             .items
             .iter()
             .filter(|i| i.is_dir)
@@ -1709,7 +1709,7 @@ struct Places<'a> {
     wanted: Option<&'a Wanted<'a>>,
     /// What the destination held at the start, ASCII lowercase: an entry under any other name
     /// needs no look at the disk.
-    there: std::collections::HashSet<String>,
+    there: crate::fast::Set<String>,
     /// The last folder found to be no link, so its other entries only look at themselves.
     plain: std::cell::RefCell<Option<PathBuf>>,
     /// The folders made, with the dates they are to get.
@@ -1725,7 +1725,7 @@ impl<'a> Places<'a> {
                     .map(|item| item.file_name().to_string_lossy().to_ascii_lowercase())
                     .collect()
             }),
-            Dest::Placed(_) | Dest::Memory(_) | Dest::Stream(_) => std::collections::HashSet::new(),
+            Dest::Placed(_) | Dest::Memory(_) | Dest::Stream(_) => crate::fast::Set::default(),
         };
         Self {
             dest,

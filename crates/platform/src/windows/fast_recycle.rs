@@ -46,7 +46,7 @@
 //!
 //! Item names are `$I` / `$R`, six random letters or digits, then the original extension.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::fs;
 use std::io::Write as _;
 use std::os::windows::fs::MetadataExt;
@@ -128,7 +128,7 @@ fn kept_back(attributes: u32, in_sync_root: impl FnOnce() -> bool) -> Option<Kep
 /// and counted in `cloud` when a sync client's. `sync_roots` remembers per folder whether it is
 /// in a sync root.
 fn keeps_back(
-    sync_roots: &mut std::collections::HashMap<PathBuf, bool>,
+    sync_roots: &mut crate::fast::Map<PathBuf, bool>,
     cloud: &mut usize,
     path: &Path,
     attributes: u32,
@@ -154,7 +154,7 @@ fn keeps_back(
 /// was read before, else read now. `None` (logged) when it stays with the engine ([`keeps_back`]),
 /// is gone or can't be measured ([`item_size`]).
 fn measure(
-    sync_roots: &mut std::collections::HashMap<PathBuf, bool>,
+    sync_roots: &mut crate::fast::Map<PathBuf, bool>,
     cloud: &mut usize,
     path: &Path,
     read: Option<&Read>,
@@ -250,14 +250,14 @@ pub(crate) struct Batch {
     /// This user's SID, if Group Policy leaves the bin to Arke; looked up when first needed.
     user: std::cell::OnceCell<Option<String>>,
     /// Per drive root; `None` for a drive whose bin stays with the engine.
-    drives: std::collections::HashMap<PathBuf, Option<Drive>>,
+    drives: crate::fast::Map<PathBuf, Option<Drive>>,
     /// Items moved, and whether each was a folder, for Explorer's change notifications.
     moved: Vec<(PathBuf, bool)>,
     /// The progress of the delete, whose Cancel ends a wait for a bin to be counted.
     progress: Option<std::sync::Arc<crate::types::OpProgress>>,
     /// Per folder items are deleted from, whether it is in a sync root ([`kept_back`]); looked
     /// up once per folder per delete, when first needed.
-    sync_roots: std::collections::HashMap<PathBuf, bool>,
+    sync_roots: crate::fast::Map<PathBuf, bool>,
     /// Items left to the engine as the sync client's, logged once at the end.
     cloud: usize,
 }
@@ -483,7 +483,7 @@ impl Drive {
             max_mb,
             used,
             unconfirmed,
-            mine: HashSet::new(),
+            mine: HashSet::default(),
             mine_bytes: 0,
             engine_bytes: 0,
             evictor: None,
@@ -926,7 +926,7 @@ impl Layout {
 }
 
 /// Verdicts per bin folder for this run of Arke.
-static LAYOUTS: LazyLock<parking_lot::Mutex<std::collections::HashMap<PathBuf, bool>>> =
+static LAYOUTS: LazyLock<parking_lot::Mutex<crate::fast::Map<PathBuf, bool>>> =
     LazyLock::new(Default::default);
 
 /// The `$I` records already there are all the version written here (or there are none yet).
@@ -938,7 +938,7 @@ fn layout_is_known(bin: &Path) -> bool {
 
 /// [`Layout::allows`] for `bin`, asking `probe` only when `cache` has no verdict for it.
 fn layout_allowed(
-    cache: &parking_lot::Mutex<std::collections::HashMap<PathBuf, bool>>,
+    cache: &parking_lot::Mutex<crate::fast::Map<PathBuf, bool>>,
     bin: &Path,
     probe: impl FnOnce() -> Layout,
 ) -> bool {
@@ -1132,7 +1132,7 @@ pub(crate) struct Limits {
     /// "Maximum allowed Recycle Bin size" policy (percent of the drive), looked up when needed.
     policy: std::cell::OnceCell<Option<u32>>,
     /// Per drive root.
-    drives: std::collections::HashMap<PathBuf, Taken>,
+    drives: crate::fast::Map<PathBuf, Taken>,
 }
 
 /// What [`Limits`] has let through for one drive.
@@ -1167,7 +1167,7 @@ impl Limits {
     ) -> Option<Sorted> {
         let stop = || progress.cancel.load(Ordering::Relaxed);
         let mut over = Vec::new();
-        let mut unsure = HashSet::new();
+        let mut unsure = HashSet::default();
         let mut rest = Vec::with_capacity(paths.len());
         for path in paths {
             progress.wait_if_paused();
@@ -2403,7 +2403,7 @@ mod tests {
 
     #[test]
     fn a_settled_verdict_is_remembered_and_others_are_asked_again() {
-        let cache = parking_lot::Mutex::new(std::collections::HashMap::new());
+        let cache = parking_lot::Mutex::new(crate::fast::Map::default());
         let asked = std::cell::Cell::new(0);
         let ask = |bin: &str, layout: Layout| {
             layout_allowed(&cache, Path::new(bin), || {

@@ -2,7 +2,7 @@
 //! each root holds and when it last changed. Counted as changes are recorded, read without
 //! touching the disk.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -57,7 +57,7 @@ impl HotFolders {
         Self {
             start,
             slice: (window / HOT_BUCKETS as u32).max(Duration::from_millis(1)),
-            folders: HashMap::new(),
+            folders: HashMap::default(),
         }
     }
 

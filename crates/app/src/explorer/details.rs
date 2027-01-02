@@ -13,9 +13,9 @@
 //! - Link target is read in the background (`Fs::read_link`, never on the UI thread) and cached
 //!   per listing.
 
+use crate::fast::Map as HashMap;
 use rust_i18n::t;
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;

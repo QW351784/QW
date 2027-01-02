@@ -9,7 +9,7 @@
 //! in the cases the specification names, `directorysizes` (the sizes of folders, so they are
 //! not summed again for every listing).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::{CString, OsStr, OsString};
 use std::fmt::Write as _;
 use std::io::{self, Write as _};
@@ -907,7 +907,7 @@ fn local_to_system(civil: Civil) -> Option<SystemTime> {
 
 fn read_sizes(bin: &Bin) -> HashMap<OsString, (u64, i64)> {
     let Ok(bytes) = std::fs::read(bin.sizes_file()) else {
-        return HashMap::new();
+        return HashMap::default();
     };
     bytes
         .split(|&b| b == b'\n')

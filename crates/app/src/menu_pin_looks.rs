@@ -4,7 +4,7 @@
 //!
 //! Only a change is written, a moment later, on a thread of its own.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, LazyLock};
@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn looks_round_trip_through_the_file() {
-        let mut looks = HashMap::new();
+        let mut looks = HashMap::default();
         looks.insert(
             "7-Zip › Add to archive".to_string(),
             Look {
@@ -233,7 +233,7 @@ mod tests {
 
     #[test]
     fn a_damaged_file_reads_as_nothing() {
-        let mut looks = HashMap::new();
+        let mut looks = HashMap::default();
         looks.insert(
             "x".to_string(),
             Look {

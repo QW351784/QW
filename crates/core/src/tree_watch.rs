@@ -21,7 +21,8 @@
 //! - A disk mounted at the root, or unmounted from it, asks for a walk: the root has other
 //!   contents now, and inotify, watching the folder underneath, says nothing.
 
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use crate::fast::Map as HashMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::ffi::CString;
 use std::io;
 use std::os::fd::{AsRawFd as _, FromRawFd as _, OwnedFd};
@@ -130,7 +131,7 @@ fn arm_with(
         fd,
         boundary: Boundary::of(&[root.to_path_buf()]),
         budget,
-        by_wd: HashMap::new(),
+        by_wd: HashMap::default(),
         by_path: BTreeMap::new(),
         partial: false,
         root: root.to_path_buf(),
@@ -523,8 +524,8 @@ impl Tree {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::Set as HashSet;
     use parking_lot::Mutex;
-    use std::collections::HashSet;
     use std::time::Instant;
 
     /// What a watch said, gathered for the test to look at.

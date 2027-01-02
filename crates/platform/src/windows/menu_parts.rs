@@ -584,7 +584,8 @@ mod timing {
 #[cfg(test)]
 #[expect(clippy::print_stdout, reason = "a report printed for a run by hand")]
 mod leftovers {
-    use std::collections::{BTreeMap, HashSet};
+    use crate::fast::Set as HashSet;
+    use std::collections::BTreeMap;
     use std::ffi::c_void;
 
     use windows::Win32::Foundation::{HANDLE, HMODULE};
@@ -613,7 +614,7 @@ mod leftovers {
 
     fn threads() -> HashSet<u32> {
         let me = std::process::id();
-        let mut out = HashSet::new();
+        let mut out = HashSet::default();
         // SAFETY: snapshot of all threads; no pointers.
         let Ok(snap) = (unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0) }) else {
             return out;

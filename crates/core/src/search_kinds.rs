@@ -175,8 +175,8 @@ mod tests {
 
     #[test]
     fn every_known_extension_has_a_real_kind_and_no_duplicates() {
-        use std::collections::HashSet;
-        let mut seen = HashSet::new();
+        use crate::fast::Set as HashSet;
+        let mut seen = HashSet::default();
         for e in KNOWN_EXTS {
             assert_ne!(kind_for_extension(e), FileKind::Other, "{e} has no kind");
             assert!(seen.insert(*e), "{e} is listed twice");

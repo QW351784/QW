@@ -555,7 +555,7 @@ pub(super) fn shows_pixel_size(path: &Path, entry: &Entry) -> bool {
 
 /// Media details already read, per file as listed (path, modified, size): moving back to a video
 /// shows them at once. `None` values are files with none.
-type MediaDetailsCache = std::collections::HashMap<
+type MediaDetailsCache = crate::fast::Map<
     (PathBuf, Option<std::time::SystemTime>, u64),
     Option<arke_core::media_info::MediaDetails>,
 >;

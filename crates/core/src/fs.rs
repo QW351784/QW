@@ -633,8 +633,8 @@ fn arm_watcher(
 #[cfg(all(test, windows))]
 mod tests {
     use super::*;
+    use crate::fast::Set as HashSet;
     use parking_lot::Mutex;
-    use std::collections::HashSet;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::time::{Duration, Instant};
 

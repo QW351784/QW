@@ -11,8 +11,9 @@
 //! - Workers start when there is work and end after [`IDLE_EXIT`] without any, so a loader with
 //!   nothing to do (no window open, a folder without pictures) holds no threads (#658).
 
+use crate::fast::Set as HashSet;
 use parking_lot::{Condvar, Mutex};
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::hash::Hash;
 use std::sync::Arc;
 use std::time::Duration;
@@ -70,10 +71,10 @@ where
         let shared = Arc::new(Shared {
             state: Mutex::new(State {
                 queue: VecDeque::new(),
-                wanted: HashSet::new(),
-                in_flight: HashSet::new(),
-                delivered: HashSet::new(),
-                taken_early: HashSet::new(),
+                wanted: HashSet::default(),
+                in_flight: HashSet::default(),
+                delivered: HashSet::default(),
+                taken_early: HashSet::default(),
                 workers: 0,
                 idle: 0,
                 shutdown: false,

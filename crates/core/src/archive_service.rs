@@ -29,7 +29,8 @@
 //! Changes to one zip are made one after the other ([`Archives::change`]), each worked out on what
 //! is in it once its turn has come.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use crate::fast::{Map as HashMap, Set as HashSet};
+use std::collections::VecDeque;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -1179,7 +1180,7 @@ impl Archives {
                 folder: inner.to_owned(),
                 stale,
                 seen: None,
-                sent: HashSet::new(),
+                sent: HashSet::default(),
                 ready: VecDeque::new(),
                 done: false,
             }),

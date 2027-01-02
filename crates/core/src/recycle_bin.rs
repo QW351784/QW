@@ -4,7 +4,7 @@
 //! delete confirmation) with its validation. The shell and the registry sit behind the two
 //! traits [`BinBackend`] and [`BinSettingsStore`]; the tests here use fakes.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::hash::BuildHasher;
 
 /// How an item of the bin is told apart from the others: its path inside the bin's storage, lower-cased
@@ -15,7 +15,10 @@ pub fn key_of(parsing_path: &str) -> String {
 
 /// The rows a command (restore, delete for good) applies to: the selected ones that are shown, in the order they are shown.
 /// A selected row the search filter hides is never acted on.
-pub fn command_targets(shown: &[usize], selected: &HashSet<usize, impl BuildHasher>) -> Vec<usize> {
+pub fn command_targets(
+    shown: &[usize],
+    selected: &std::collections::HashSet<usize, impl BuildHasher>,
+) -> Vec<usize> {
     shown
         .iter()
         .copied()
@@ -32,7 +35,7 @@ pub fn command_targets(shown: &[usize], selected: &HashSet<usize, impl BuildHash
 /// Ctrl+click and nothing else, so a run of files could only be picked one Ctrl+click at a time.
 pub fn click_selection(
     shown: &[usize],
-    selected: &HashSet<usize, impl BuildHasher>,
+    selected: &std::collections::HashSet<usize, impl BuildHasher>,
     anchor: Option<usize>,
     clicked: usize,
     ctrl: bool,
@@ -43,7 +46,7 @@ pub fn click_selection(
         let mut out: HashSet<usize> = if ctrl {
             selected.iter().copied().collect()
         } else {
-            HashSet::new()
+            HashSet::default()
         };
         out.extend(shown[from.min(to)..=from.max(to)].iter().copied());
         return (out, anchor);
@@ -55,7 +58,7 @@ pub fn click_selection(
         }
         return (out, Some(clicked));
     }
-    (HashSet::from([clicked]), Some(clicked))
+    (HashSet::from_iter([clicked]), Some(clicked))
 }
 
 /// A drag over the rows (issue 200, "Can't click and drag to select files inside the recycle bin"): every shown row from the one the
@@ -65,7 +68,7 @@ pub fn sweep_selection(shown: &[usize], from: usize, to: usize) -> HashSet<usize
     let (a, b) = (from.min(to).min(last), from.max(to).min(last));
     shown
         .get(a..=b)
-        .map_or_else(HashSet::new, |r| r.iter().copied().collect())
+        .map_or_else(HashSet::default, |r| r.iter().copied().collect())
 }
 
 /// A selection box drawn from the empty space of the list (issue 200): the shown rows whose band of height `row_h` meets the box's
@@ -73,7 +76,7 @@ pub fn sweep_selection(shown: &[usize], from: usize, to: usize) -> HashSet<usize
 /// before, when Ctrl or Shift was held). The rows fill the list's width, so only the vertical span decides.
 pub fn band_selection(
     shown: &[usize],
-    base: &HashSet<usize, impl BuildHasher>,
+    base: &std::collections::HashSet<usize, impl BuildHasher>,
     top: f32,
     bottom: f32,
     row_h: f32,
@@ -98,7 +101,10 @@ pub fn band_selection(
 }
 
 /// Every shown row that is not selected, for "invert selection".
-pub fn inverted(shown: &[usize], selected: &HashSet<usize, impl BuildHasher>) -> HashSet<usize> {
+pub fn inverted(
+    shown: &[usize],
+    selected: &std::collections::HashSet<usize, impl BuildHasher>,
+) -> HashSet<usize> {
     shown
         .iter()
         .copied()
@@ -108,14 +114,14 @@ pub fn inverted(shown: &[usize], selected: &HashSet<usize, impl BuildHasher>) ->
 
 #[cfg(test)]
 mod selection_tests {
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
 
     use super::{band_selection, click_selection, inverted, sweep_selection};
 
     #[test]
     fn a_box_from_the_empty_space_selects_the_rows_it_meets() {
         let shown = [7, 3, 9, 4];
-        let none = HashSet::new();
+        let none = HashSet::default();
         // from under the last row (y 130) up into the second row (y 40): rows 1 to 3, rows 32 high
         assert_eq!(
             band_selection(&shown, &none, 130.0, 40.0, 32.0),
@@ -636,7 +642,7 @@ mod tests {
         let selected: HashSet<usize> = [1, 4, 9].into_iter().collect();
         // 9 is selected but filtered away
         assert_eq!(command_targets(&shown, &selected), vec![4, 1]);
-        assert!(command_targets(&shown, &HashSet::new()).is_empty());
+        assert!(command_targets(&shown, &HashSet::default()).is_empty());
         assert!(command_targets(&[], &selected).is_empty());
     }
 

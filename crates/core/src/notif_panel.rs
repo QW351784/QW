@@ -8,7 +8,6 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
 use std::hash::BuildHasher;
 
 /// Panel width, logical px.
@@ -178,7 +177,7 @@ pub fn is_hidden_leaving(since_ms: i64) -> bool {
 #[must_use]
 pub fn keep_group_order<S: BuildHasher>(
     prev_keys: &[String],
-    prev_ids: &HashSet<u32, S>,
+    prev_ids: &std::collections::HashSet<u32, S>,
     toasts: &[Toast],
     new_groups: Vec<Group>,
 ) -> Vec<Group> {
@@ -200,8 +199,8 @@ pub fn keep_group_order<S: BuildHasher>(
             stayed.push((key_of(&g), g));
         }
     }
-    let mut prev_rank: std::collections::HashMap<&str, usize> =
-        std::collections::HashMap::with_capacity(prev_keys.len());
+    let mut prev_rank: crate::fast::Map<&str, usize> =
+        crate::fast::Map::with_capacity_and_hasher(prev_keys.len(), Default::default());
     for (ix, key) in prev_keys.iter().enumerate() {
         prev_rank.entry(key.as_str()).or_insert(ix);
     }
@@ -340,6 +339,7 @@ pub fn child_index(groups: &[Group], toasts: &[Toast], id: u32) -> Option<usize>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::Set as HashSet;
 
     fn toast(id: u32, app_id: &str, created: i64) -> Toast {
         Toast {

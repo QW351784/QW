@@ -6,7 +6,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 
 use parking_lot::Mutex;
 
@@ -72,7 +72,7 @@ pub fn real(
         .find(|s| !s.trim().is_empty() && !is_reference(s));
     {
         let mut guard = ANSWERS.lock();
-        let map = guard.get_or_insert_with(HashMap::new);
+        let map = guard.get_or_insert_with(HashMap::default);
         if map.len() >= KEEP {
             map.clear();
         }

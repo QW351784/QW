@@ -10,7 +10,7 @@
 //! length, and files that can't be read, show an empty cell and come last in a sort, whichever way
 //! it runs.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 
 use arke_core::Entry;

@@ -6,7 +6,6 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
 use std::hash::BuildHasher;
 use std::time::{Duration, Instant};
 
@@ -43,7 +42,7 @@ pub fn flash_counts(ignored: bool, windows: Option<u32>) -> bool {
 /// A window already in front is already seen. A flash after a pause of [`RAISE_FOR`]
 /// starts a new request; one inside it only extends the previous request.
 pub fn apply<S: BuildHasher>(
-    set: &mut HashMap<isize, Asked, S>,
+    set: &mut std::collections::HashMap<isize, Asked, S>,
     code: usize,
     hwnd: isize,
     foreground: isize,
@@ -79,6 +78,7 @@ pub fn raises_dock(visible: bool, cloaked: bool, asked_for: Duration) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::Map as HashMap;
 
     #[test]
     fn a_flash_counts_unless_windows_or_the_user_turned_flashing_off() {
@@ -104,7 +104,7 @@ mod tests {
         ));
         assert!(!raises_dock(true, false, RAISE_FOR));
         let t = Instant::now();
-        let mut s = HashMap::new();
+        let mut s = HashMap::default();
         for sec in 0..30 {
             apply(&mut s, HSHELL_FLASH, 10, 99, t + Duration::from_secs(sec));
         }
@@ -117,7 +117,7 @@ mod tests {
     #[test]
     fn a_window_wants_attention_from_its_flash_until_it_comes_to_the_front_or_goes() {
         let t = Instant::now();
-        let mut s = HashMap::new();
+        let mut s = HashMap::default();
         assert!(apply(&mut s, HSHELL_FLASH, 10, 99, t));
         assert!(!apply(&mut s, HSHELL_FLASH, 10, 99, t));
         assert!(!apply(&mut s, HSHELL_FLASH, 20, 20, t));

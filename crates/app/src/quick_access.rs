@@ -5,7 +5,7 @@
 //! a favorite removed in Arke stays removed while the folder is still pinned in Windows (that is
 //! what `Settings::quick_access_seen` remembers).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

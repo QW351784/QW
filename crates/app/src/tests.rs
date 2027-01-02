@@ -543,9 +543,9 @@ struct FakeShell {
     detail_reads: Mutex<Vec<PathBuf>>,
     /// Lengths in milliseconds by file name, for the files a test gives one (every other file is
     /// 3:07).
-    media_lengths: Mutex<std::collections::HashMap<String, u64>>,
+    media_lengths: Mutex<crate::fast::Map<String, u64>>,
     /// Picture sizes by file name, for the files a test gives one (every other file is 1920 × 1080).
-    media_sizes: Mutex<std::collections::HashMap<String, (u32, u32)>>,
+    media_sizes: Mutex<crate::fast::Map<String, (u32, u32)>>,
     /// Videos played in Quick Look (`Shell::open_video`), by the fake host below.
     videos: FakeVideoHost,
     /// Icon files asked for an icon (file, index, size); only `.ico` files have one.

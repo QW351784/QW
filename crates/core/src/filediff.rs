@@ -4,7 +4,7 @@
 //!
 //! Ported from RustyFiles `rf-core/filediff.rs` (MIT).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::ops::Range;
 
@@ -98,7 +98,7 @@ fn diff_lines_capped<S: AsRef<str>>(
     cancelled: &dyn Fn() -> bool,
 ) -> Option<LineDiff> {
     // every distinct line gets a number: the search compares numbers, not strings
-    let mut ids: HashMap<&str, u32> = HashMap::new();
+    let mut ids: HashMap<&str, u32> = HashMap::default();
     let a_ids = number(&mut ids, a.iter().map(AsRef::as_ref));
     let b_ids = number(&mut ids, b.iter().map(AsRef::as_ref));
     let (edits, coarse) = edit_script(&a_ids, &b_ids, max_edits, cancelled)?;

@@ -745,7 +745,7 @@ pub fn usage_from_listing(
     // `dir` itself is a folder the listing doesn't go into.
     let mut target_unlisted = false;
     // Below `dir`: each folder's parent and name, for the paths of the folders to walk.
-    let mut dirs: std::collections::HashMap<u32, (u32, String)> = std::collections::HashMap::new();
+    let mut dirs: crate::fast::Map<u32, (u32, String)> = crate::fast::Map::default();
     let mut target_ix = LISTED_ROOT;
     // Folders below `dir` the listing doesn't go into: (listing index, slot).
     let mut unlisted: Vec<(u32, u32)> = Vec::new();
@@ -860,7 +860,7 @@ pub fn usage_from_listing(
 fn listed_path(
     dir: &Path,
     dir_ix: u32,
-    dirs: &std::collections::HashMap<u32, (u32, String)>,
+    dirs: &crate::fast::Map<u32, (u32, String)>,
     ix: u32,
 ) -> PathBuf {
     let mut names = Vec::new();

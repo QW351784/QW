@@ -13,7 +13,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;

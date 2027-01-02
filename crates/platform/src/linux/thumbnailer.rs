@@ -13,7 +13,7 @@
 //!
 //! The processes run here (`run`) also serve poppler's and ffprobe's (`pdf.rs`, `ffprobe.rs`).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::ffi::{OsStr, OsString};
 use std::io::{Read as _, Write as _};
 use std::os::unix::ffi::{OsStrExt as _, OsStringExt as _};
@@ -506,7 +506,7 @@ impl Thumbnailers {
     /// same name in the others, so a user can replace one of the system's (or switch it off
     /// with a file that describes none).
     pub fn read(dirs: &[PathBuf], installed: impl Fn(&str) -> bool) -> Self {
-        let mut seen: HashSet<OsString> = HashSet::new();
+        let mut seen: HashSet<OsString> = HashSet::default();
         let mut found = Vec::new();
         for dir in dirs {
             let Ok(listing) = std::fs::read_dir(dir.join("thumbnailers")) else {

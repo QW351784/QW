@@ -12,7 +12,7 @@
     clippy::implicit_hasher,
     reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
 )]
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 
 use crate::dock_layout::Rect;
@@ -201,7 +201,7 @@ mod tests {
             "its window was there before"
         );
         assert_eq!(
-            new_window_of(&tasks, &HashSet::new(), Path::new(r"C:\Apps\None.exe")),
+            new_window_of(&tasks, &HashSet::default(), Path::new(r"C:\Apps\None.exe")),
             None
         );
         // what is started: a program, or a shortcut's program; never a packaged app

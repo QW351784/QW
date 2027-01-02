@@ -18,8 +18,8 @@
 //! sidebar costs nothing more otherwise. Their order is where they were drawn last frame (top to
 //! bottom, then left to right), which also walks the grid of favorite tiles.
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{

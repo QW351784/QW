@@ -11,8 +11,8 @@
 //! A worker then asks the window again, at most once a second however often a title changes, and only a window that now has another icon
 //! is news. A window that did not answer is asked again every few seconds, for a while. Nothing runs when no window waits.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use parking_lot::Mutex;
-use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
@@ -36,7 +36,7 @@ static SEEN: Mutex<Option<HashMap<isize, Seen>>> = Mutex::new(None);
 static WAKE: OnceLock<Sender<isize>> = OnceLock::new();
 
 fn with<R>(f: impl FnOnce(&mut HashMap<isize, Seen>) -> R) -> R {
-    f(SEEN.lock().get_or_insert_with(HashMap::new))
+    f(SEEN.lock().get_or_insert_with(HashMap::default))
 }
 
 /// A window was asked for its icon and the picture drawn is made from this answer (`None`: no answer in time).
@@ -96,7 +96,7 @@ fn run(
     ask: &impl Fn(isize) -> Option<isize>,
     alive: &impl Fn(isize) -> bool,
 ) {
-    let mut silent: HashSet<isize> = HashSet::new();
+    let mut silent: HashSet<isize> = HashSet::default();
     let mut asked = Instant::now();
     loop {
         let first = if silent.is_empty() {
@@ -187,7 +187,7 @@ mod tests {
     use super::*;
 
     fn seen(icon: Option<isize>) -> HashMap<isize, Seen> {
-        HashMap::from([(
+        HashMap::from_iter([(
             7,
             Seen {
                 icon,

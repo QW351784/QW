@@ -4,7 +4,7 @@
 //! tar.exe can write a damaged file and only warn about it (#1423, see [`super::bsdtar`]), and
 //! archiveint.dll returns a file whose CRC-32 is wrong as if nothing were the matter.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::fs::File;
 use std::io::{self, BufReader, Read, Seek, SeekFrom};
 use std::path::Path;

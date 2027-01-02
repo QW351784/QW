@@ -14,16 +14,9 @@ use gpui::{Bounds, Modifiers, MouseButton, Pixels, point, px, size};
 
 use super::*;
 use crate::layout::{EditLayout, Item};
-use crate::settings::{
-    NavPlace, Settings, SettingsStore, SidebarSection, TabLayout, TabStripPlace,
-};
+use crate::settings::{NavPlace, SidebarSection, TabLayout, TabStripPlace};
 
 const HERE: &str = r"C:\w";
-
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    settle(cx);
-}
 
 /// Whether the editor's handle `piece` sits over the window's own `real` control.
 fn over(cx: &mut VisualTestContext, piece: &str, real: &str) -> bool {

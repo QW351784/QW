@@ -150,8 +150,8 @@ fn shell_item(path: &Path) -> Result<IShellItem, PlatformError> {
 /// items done than were selected. Only these count, each once.
 struct TopItems {
     /// [`recycled_key`] of each item, plus its short (8.3) form, which the engine may report.
-    keys: std::collections::HashSet<(String, String)>,
-    counted: std::cell::RefCell<std::collections::HashSet<(String, String)>>,
+    keys: crate::fast::Set<(String, String)>,
+    counted: std::cell::RefCell<crate::fast::Set<(String, String)>>,
 }
 
 impl TopItems {
@@ -278,11 +278,11 @@ struct Guard {
     /// The files the user chose to replace, as they saw them, by
     /// [`arke_core::path::key`]: looked up once per item, so thousands of them cost no
     /// more per item than one (#642).
-    replaced: std::collections::HashMap<String, Seen>,
+    replaced: crate::fast::Map<String, Seen>,
     /// Targets found free so far ([`arke_core::path::key`]). The operation makes them,
     /// so nothing but what it puts there can be inside one yet: items going into one need no
     /// look (one per file in a folder tree copied whole, a network round trip on a share).
-    made: std::cell::RefCell<std::collections::HashSet<String>>,
+    made: std::cell::RefCell<crate::fast::Set<String>>,
 }
 
 impl Guard {

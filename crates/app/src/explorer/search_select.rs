@@ -11,7 +11,7 @@
 //! Nothing here runs per frame: rows only look their hit up in the selection. The hits as
 //! entries `Selection` takes are made once per set of hits, when a gesture first needs them.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -394,7 +394,7 @@ impl Explorer {
     /// grouped as fast as it is read.
     pub(crate) fn selected_hit_folders(&self) -> Vec<(PathBuf, Vec<Arc<str>>)> {
         let mut folders: Vec<(PathBuf, Vec<Arc<str>>)> = Vec::new();
-        let mut at: HashMap<PathBuf, usize> = HashMap::new();
+        let mut at: HashMap<PathBuf, usize> = HashMap::default();
         for (path, hit) in self.selected_hits() {
             let Some(parent) = path.parent() else {
                 continue;

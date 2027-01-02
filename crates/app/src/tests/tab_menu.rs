@@ -313,13 +313,6 @@ fn tab_width(cx: &mut VisualTestContext, ix: usize) -> gpui::Pixels {
         .width
 }
 
-fn settle(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 /// Closing tabs in a row with the mouse on the horizontal strip: the tabs left keep their widths
 /// (so the next tab's close button is under the pointer), until the pointer leaves the strip
 /// (#488). The vertical list is not affected.

@@ -9,8 +9,8 @@
 //! * [`plan`]: which rows to read next for the part of the list that is on screen.
 //! * [`chooser_rows`]: the order and filter of the property chooser.
 
+use crate::fast::Map as HashMap;
 use std::cmp::Ordering;
-use std::collections::HashMap;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -533,7 +533,7 @@ impl PropCache {
     /// A cache that keeps at most `cap` files (tests use a small one).
     pub fn with_cap(cap: usize) -> Self {
         Self {
-            files: HashMap::new(),
+            files: HashMap::default(),
             cap: cap.max(1),
         }
     }
@@ -805,7 +805,7 @@ pub fn chooser_rows(all: &[(String, String)], query: &str) -> Vec<ChooserRow> {
     let find = |name: &str| all.iter().position(|(c, _)| c == name);
     if q.is_empty() {
         let mut rows = Vec::new();
-        let mut common_seen = std::collections::HashSet::new();
+        let mut common_seen = crate::fast::Set::default();
         for (cat, names) in COMMON {
             let items: Vec<usize> = names.iter().filter_map(|n| find(n)).collect();
             if items.is_empty() {
@@ -827,7 +827,7 @@ pub fn chooser_rows(all: &[(String, String)], query: &str) -> Vec<ChooserRow> {
     }
     let matches = |i: usize| lower(&all[i].1).contains(&q) || lower(&all[i].0).contains(&q);
     let mut rows = Vec::new();
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = crate::fast::Set::default();
     for (_, names) in COMMON {
         for n in *names {
             if let Some(i) = find(n)
@@ -1164,7 +1164,7 @@ mod tests {
             .map(|v| cell(&format!("{v} s"), PropValue::Int(*v)))
             .collect();
         let g = group_keys(&cells, PropKind::Number, &|m| m.to_string());
-        let of_20: std::collections::HashSet<&(u32, String)> = vals
+        let of_20: crate::fast::Set<&(u32, String)> = vals
             .iter()
             .zip(&g)
             .filter(|(v, _)| **v == 20)

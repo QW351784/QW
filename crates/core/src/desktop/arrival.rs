@@ -8,7 +8,7 @@
 //!
 //! With auto arrange on nothing is moved: the arrangement decides where everything goes, new items included.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 
 use super::grid::{Cell, Grid};
 use super::items::ItemId;

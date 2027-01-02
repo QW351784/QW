@@ -197,8 +197,7 @@ pub fn merge(
 ) -> Vec<IndexHit> {
     let mut out = hits;
     if !extra.is_empty() {
-        let known: std::collections::HashSet<String> =
-            out.iter().map(|h| path_key(&h.path)).collect();
+        let known: crate::fast::Set<String> = out.iter().map(|h| path_key(&h.path)).collect();
         out.extend(
             extra
                 .into_iter()

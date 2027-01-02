@@ -25,7 +25,7 @@ pub fn guess(names: &[&[u8]]) -> Option<Decoder> {
     if ![GBK, BIG5, SHIFT_JIS, EUC_KR].contains(&enc) {
         return None;
     }
-    let mut chars = std::collections::HashSet::new();
+    let mut chars = crate::fast::Set::default();
     for n in names {
         chars.extend(
             decode(enc, n)?

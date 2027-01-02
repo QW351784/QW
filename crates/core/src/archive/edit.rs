@@ -33,10 +33,11 @@ use super::{
     archive_kind, byte_split, collect, disk_full, has_room, room_for, safe_relative_path,
     total_size, zip_error, zip_method,
 };
+use crate::fast::Map as HashMap;
 use crate::path::validate_file_name;
 #[cfg(test)]
 use std::cell::Cell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::ops::ControlFlow;
@@ -375,7 +376,7 @@ fn owners(
         reason: Unchangeable::Unknown,
     };
     let mut owners = vec![None; directory.records.len()];
-    let mut by_name = HashMap::new();
+    let mut by_name = HashMap::default();
     for index in 0..entries.len() {
         let entry = entries
             .entry(index)

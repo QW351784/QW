@@ -13,7 +13,7 @@
     reason = "ported upstream pure dock helpers"
 )]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 
 use crate::dock_model::{is_web_app, looks_packaged};
 use crate::taskbar_groups::Task;
@@ -37,7 +37,7 @@ pub fn with_implicit_ids(
     shortcut_ids: impl Fn(&std::path::Path) -> Vec<String>,
     in_use: impl Fn(&std::path::Path, &[String]) -> Option<String>,
 ) -> Vec<Task> {
-    let mut decided: HashMap<String, Option<String>> = HashMap::new();
+    let mut decided: HashMap<String, Option<String>> = HashMap::default();
     tasks
         .into_iter()
         .map(|mut t| {
@@ -91,7 +91,7 @@ pub fn with_process_ids(
     tasks: Vec<Task>,
     mut lookup: impl FnMut(u32) -> Option<String>,
 ) -> Vec<Task> {
-    let mut seen: HashMap<u32, Option<String>> = HashMap::new();
+    let mut seen: HashMap<u32, Option<String>> = HashMap::default();
     tasks
         .into_iter()
         .map(|mut t| {

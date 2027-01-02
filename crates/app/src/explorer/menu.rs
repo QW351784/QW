@@ -28,9 +28,9 @@
 //! - `side.rs`: the menus of folders and files outside the file list (the sidebar, Home, the path
 //!   bar), made as the list's are, and the submenus of the window's own menus.
 
+use crate::fast::Map as HashMap;
 use rust_i18n::t;
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};

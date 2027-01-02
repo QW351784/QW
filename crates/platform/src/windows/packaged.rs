@@ -11,7 +11,7 @@
 //! verb in the Windows menu, so for those every packaged command is listed instead ([`commands`]:
 //! the manifests of the packages that registered COM classes) and read until one holds it (#283).
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 
 use quick_xml::events::{BytesStart, Event};
@@ -70,7 +70,7 @@ fn package_manifest(package: &str) -> Option<String> {
 /// Every packaged app's context menu command (`{...}`) with the item types it is for, from the
 /// manifests of the packages that registered COM classes (a few dozen on a typical PC).
 pub fn commands() -> Vec<(String, Vec<String>)> {
-    let mut seen_packages: HashSet<String> = HashSet::new();
+    let mut seen_packages: HashSet<String> = HashSet::default();
     let mut packages: Vec<String> = Vec::new();
     for class in crate::windows::reg_subkeys(HKEY_CLASSES_ROOT, r"PackagedCom\ClassIndex") {
         let index = format!(r"PackagedCom\ClassIndex\{class}");
@@ -80,7 +80,7 @@ pub fn commands() -> Vec<(String, Vec<String>)> {
             }
         }
     }
-    let mut seen: HashSet<String> = HashSet::new();
+    let mut seen: HashSet<String> = HashSet::default();
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     for xml in packages.iter().filter_map(|p| package_manifest(p)) {
         for (clsid, types) in manifest_commands(&xml) {
@@ -235,7 +235,7 @@ pub(crate) fn manifest_commands(xml: &str) -> Vec<(String, Vec<String>)> {
     let mut current: Option<String> = None;
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     // Place in `out` by bare class id.
-    let mut at: HashMap<String, usize> = HashMap::new();
+    let mut at: HashMap<String, usize> = HashMap::default();
     loop {
         match reader.read_event() {
             Ok(Event::Start(e)) if e.local_name().as_ref() == "ItemType" => {

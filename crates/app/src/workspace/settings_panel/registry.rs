@@ -1659,7 +1659,7 @@ mod tests {
     #[test]
     fn rows_are_declared_in_the_order_drawn() {
         let group_at = |id: GroupId| GROUPS.iter().position(|g| g.id == id).unwrap_or(usize::MAX);
-        let mut keys = std::collections::HashSet::new();
+        let mut keys = crate::fast::Set::default();
         let mut last: Option<(usize, usize, u16)> = None;
         for row in ROWS {
             assert!(keys.insert(row.key), "{} is used twice", row.key);

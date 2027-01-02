@@ -1733,14 +1733,6 @@ fn toolbar_back_and_forward_step_through_home(cx: &mut TestAppContext) {
     assert_eq!(page(cx), None);
 }
 
-/// A few frames, so the workspace has noticed a page that closed.
-fn settle(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 /// #490: closing Home (its button, Esc, Settings) over the folder it was opened from is a step
 /// back: Forward opens it again, and Back from there is the folder.
 #[gpui::test]

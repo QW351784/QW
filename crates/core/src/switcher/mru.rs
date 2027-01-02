@@ -4,7 +4,7 @@
 //! just left. The dock's system thread hears every activation (`EVENT_SYSTEM_FOREGROUND`, `dock::system`) and tells [`used`]; the
 //! listing is sorted by that record, newest first, with the windows not activated since the host started after them in z-order.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 
 use parking_lot::Mutex;
 
@@ -39,7 +39,7 @@ fn by_use(windows: &[isize], recent: &[isize]) -> Vec<isize> {
 
 /// Each handle's first position in `recent`; lookup is O(1) instead of a scan per comparison.
 fn ranks(recent: &[isize]) -> HashMap<isize, usize> {
-    let mut map = HashMap::with_capacity(recent.len());
+    let mut map = HashMap::with_capacity_and_hasher(recent.len(), Default::default());
     for (ix, &hwnd) in recent.iter().enumerate() {
         map.entry(hwnd).or_insert(ix);
     }

@@ -3,7 +3,7 @@
 //! if it dropped) and the idle control connections of FTP servers (`ftp.rs`), the passwords typed
 //! this session, and a download cache for previews and opened files.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};

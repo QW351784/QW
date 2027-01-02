@@ -73,7 +73,7 @@ pub struct TextFile {
     /// Read at positions (no shared cursor): the indexer's big reads never hold up a line.
     file: File,
     /// Lines read lately (a list asks for the same rows every frame while it scrolls).
-    cache: Mutex<std::collections::HashMap<usize, String>>,
+    cache: Mutex<crate::fast::Map<usize, String>>,
     enc: &'static Encoding,
     start: u64,
     len: u64,
@@ -94,7 +94,7 @@ impl TextFile {
         Ok(Self {
             path: path.to_path_buf(),
             file,
-            cache: Mutex::new(std::collections::HashMap::new()),
+            cache: Mutex::new(crate::fast::Map::default()),
             enc,
             start: bom as u64,
             len,

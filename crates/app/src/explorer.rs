@@ -480,7 +480,7 @@ pub(crate) enum AppEvent {
         cut: bool,
         count: usize,
         parent: PathBuf,
-        names: std::collections::HashSet<Arc<str>>,
+        names: crate::fast::Set<Arc<str>>,
         /// Full paths put on the clipboard, for the core cut-mark model.
         paths: Vec<PathBuf>,
     },
@@ -1206,8 +1206,7 @@ pub(crate) struct Explorer {
     pub(crate) pane: PaneInfo,
     /// Dual pane folder compare: how this pane's items differ from the other side's, by name.
     /// Dropped on navigation.
-    pub(crate) compare:
-        Option<Arc<std::collections::HashMap<Arc<str>, arke_core::panecompare::Mark>>>,
+    pub(crate) compare: Option<Arc<crate::fast::Map<Arc<str>, arke_core::panecompare::Mark>>>,
     /// What the last presses and clicks on items left for the next one: a selection to narrow
     /// on release, a slow second click's rename, point to select's timer.
     press: Press,

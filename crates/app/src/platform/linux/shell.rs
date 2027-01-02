@@ -2,7 +2,7 @@
 //! file managers' actions), the desktop's clipboard, and Arke's own file operations. What isn't
 //! ported keeps the trait's defaults.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -536,7 +536,7 @@ impl Shell for SystemShell {
         _sort: Option<arke_core::SortSpec>,
     ) -> Vec<(PathBuf, ShellError)> {
         let db = MimeDb::system();
-        let mut by_type: HashMap<String, Option<DesktopEntry>> = HashMap::new();
+        let mut by_type: HashMap<String, Option<DesktopEntry>> = HashMap::default();
         let mut entry_of = |path: &Path| {
             let mime = db.type_of(path);
             by_type

@@ -15,7 +15,7 @@
 //! still is (an operation that failed or was cancelled) and its owner rescans; a folder that went
 //! elsewhere is followed by its owner, which watches it at its new place.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::io;
 use std::path::{Component, Path, Prefix};
 use std::sync::{Arc, LazyLock, Weak};
@@ -221,7 +221,7 @@ impl Registry {
         let mut held = self.held.lock();
         if keys.len() > 4 {
             // Bulk rename/delete: one linear pass instead of one scan and swap per key.
-            let ending: std::collections::HashSet<&str> = keys.iter().map(String::as_str).collect();
+            let ending: crate::fast::Set<&str> = keys.iter().map(String::as_str).collect();
             held.retain(|k| !ending.contains(k.as_str()));
         } else {
             for key in keys {

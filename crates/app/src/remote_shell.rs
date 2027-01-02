@@ -26,7 +26,7 @@ pub(crate) use archive_ops::barred;
 pub(crate) use phone::{device_allows, phone_access};
 pub(crate) use unpack::{Staged, start as start_archives};
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -572,7 +572,7 @@ impl Listing {
 /// thread.
 pub(crate) fn list_virtual(sites: Sites<'_>, sources: &[PathBuf]) -> Result<Listing, RemoteError> {
     let mut listing = Listing::default();
-    let mut taken = HashSet::new();
+    let mut taken = HashSet::default();
     for source in sources {
         let url = Origin::of(source).ok_or(RemoteError::NotFound)?;
         #[cfg(windows)]
@@ -624,7 +624,7 @@ fn list_tree(
     match entry.kind {
         EntryKind::Dir => {
             let mut whole = true;
-            let mut taken = HashSet::new();
+            let mut taken = HashSet::default();
             out.push(VirtualItem {
                 rel: rel.clone(),
                 url: None,
@@ -973,7 +973,7 @@ pub(crate) fn stage_local_copies(
     let progress = OpProgress::default();
     let sink = Sink(&progress);
     let mut staged = StageGuard(None);
-    let mut taken = HashSet::new();
+    let mut taken = HashSet::default();
     let mut out = Vec::with_capacity(paths.len());
     for path in paths {
         let Some(url) = remote(path) else {
@@ -1503,7 +1503,7 @@ impl RemoteShell {
         let mut failed: Vec<ItemFailure> = Vec::new();
         let mut moved_local = Vec::new();
         // Names in the folders copies beside themselves go into, read once.
-        let mut names: HashMap<String, HashSet<String>> = HashMap::new();
+        let mut names: HashMap<String, HashSet<String>> = HashMap::default();
         for item in &items {
             if sink.cancelled() {
                 return Err(RemoteError::Cancelled.into());

@@ -70,8 +70,8 @@
 //! reported (`perform.rs`): security software on managed PCs can refuse `CopyFile2` and let the
 //! engine through (#993). Undo removes the top-level copies, like the engine's undo.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cell::Cell;
-use std::collections::{HashMap, HashSet};
 use std::ffi::{OsString, c_void};
 use std::os::windows::ffi::OsStringExt;
 use std::path::{Component, Path, PathBuf, Prefix};
@@ -272,8 +272,8 @@ fn copy_watched(
     let mut admit = Admit {
         volumes,
         local,
-        parents: HashMap::new(),
-        names: HashSet::new(),
+        parents: HashMap::default(),
+        names: HashSet::default(),
     };
     let mut plan = Plan {
         compress: wants_compression(dest, sources),
@@ -454,7 +454,7 @@ impl Volumes {
     fn new(ssd_only: bool) -> Self {
         Self {
             ssd_only,
-            known: HashMap::new(),
+            known: HashMap::default(),
         }
     }
 
@@ -1118,7 +1118,7 @@ impl Plan {
             .collect();
         big.sort_by_key(|&at| std::cmp::Reverse(self.files[at].size));
         let mut groups: Vec<Vec<usize>> = Vec::new();
-        let mut group_of: HashMap<Option<usize>, usize> = HashMap::new();
+        let mut group_of: HashMap<Option<usize>, usize> = HashMap::default();
         for (at, file) in self.files.iter().enumerate() {
             if file.size >= BIG_FILE {
                 continue;

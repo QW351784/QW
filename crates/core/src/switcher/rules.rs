@@ -32,7 +32,7 @@
 //!   it. Only a record of activations can fix that (a foreground event hook in the shell host: the plan's "ordering by last
 //!   activation"); nothing here keeps state, so nothing here can.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 
 use parking_lot::Mutex;
 
@@ -72,7 +72,7 @@ const SEEN_REAL_MAX: usize = 4096;
 /// helper such as Raycast's is a speck from the start. Called where the windows are read; the rules themselves stay pure.
 pub fn seen_at_real_size(hwnd: isize, width: i32, height: i32) -> bool {
     let mut seen = SEEN_REAL.lock();
-    let set = seen.get_or_insert_with(HashSet::new);
+    let set = seen.get_or_insert_with(HashSet::default);
     if width > SPECK && height > SPECK {
         if set.len() >= SEEN_REAL_MAX && !set.contains(&hwnd) {
             set.clear();
@@ -476,7 +476,7 @@ mod tests {
     }
 
     fn list(facts: &[WindowFacts]) -> Vec<isize> {
-        list_with(facts, &HashMap::new(), Options::default())
+        list_with(facts, &HashMap::default(), Options::default())
     }
 
     fn list_with(
@@ -672,7 +672,7 @@ mod tests {
     fn a_window_cloaked_by_its_own_app_is_not_listed_and_counted() {
         let mut w = win(1, "helper");
         w.cloak = CLOAKED_APP;
-        let (chosen, counts) = select(&[w], &HashMap::new(), Options::default());
+        let (chosen, counts) = select(&[w], &HashMap::default(), Options::default());
         assert!(chosen.is_empty());
         assert_eq!(counts.cloaked_by_app, 1);
     }
@@ -685,7 +685,7 @@ mod tests {
         w.class = "ApplicationFrameWindow".into();
         let facts = [w];
         assert_eq!(needing_desktop(&facts), vec![1]);
-        let desktops = HashMap::from([(1, Desktop::Current)]);
+        let desktops = HashMap::from_iter([(1, Desktop::Current)]);
         let (chosen, counts) = select(&facts, &desktops, Options::default());
         assert_eq!(
             chosen,
@@ -708,7 +708,7 @@ mod tests {
         w.cloak = CLOAKED_SHELL;
         w.class = "ApplicationFrameWindow".into();
         let facts = [w, win(2, "here")];
-        let desktops = HashMap::from([(1, Desktop::Current)]);
+        let desktops = HashMap::from_iter([(1, Desktop::Current)]);
         let (chosen, counts) = select(&facts, &desktops, Options::default());
         assert_eq!(
             chosen
@@ -746,7 +746,7 @@ mod tests {
         w.immersive_fullscreen = true;
         let facts = [w, win(2, "here")];
         assert_eq!(needing_desktop(&facts), vec![1]);
-        let desktops = HashMap::from([(1, Desktop::Current)]);
+        let desktops = HashMap::from_iter([(1, Desktop::Current)]);
         let (chosen, counts) = select(&facts, &desktops, Options::default());
         let hwnds: Vec<isize> = chosen.iter().map(|c| facts[c.index].hwnd).collect();
         assert_eq!(hwnds, vec![2, 1]);
@@ -759,7 +759,7 @@ mod tests {
             (0, 0, 2)
         );
         // Still left out by default when on another virtual desktop
-        let other = HashMap::from([(1, Desktop::Other)]);
+        let other = HashMap::from_iter([(1, Desktop::Other)]);
         let (chosen, counts) = select(&facts, &other, Options::default());
         assert_eq!(chosen.len(), 1);
         assert_eq!(counts.on_other_desktop, 1);
@@ -770,7 +770,7 @@ mod tests {
         let mut w = win(1, "Document");
         w.cloak = CLOAKED_SHELL;
         let facts = [w, win(2, "here")];
-        let desktops = HashMap::from([(1, Desktop::Other)]);
+        let desktops = HashMap::from_iter([(1, Desktop::Other)]);
         let (chosen, counts) = select(&facts, &desktops, Options::default());
         assert_eq!(chosen.len(), 1);
         assert_eq!(counts.on_other_desktop, 1);
@@ -790,7 +790,7 @@ mod tests {
     fn when_the_desktop_cannot_be_told_a_cloaked_window_is_left_out() {
         let mut w = win(1, "Mystery");
         w.cloak = CLOAKED_SHELL;
-        let (chosen, counts) = select(&[w], &HashMap::new(), Options::default());
+        let (chosen, counts) = select(&[w], &HashMap::default(), Options::default());
         assert!(chosen.is_empty());
         assert_eq!(counts.desktop_unknown, 1);
     }
@@ -832,7 +832,7 @@ mod tests {
     fn minimized_windows_are_listed_and_counted() {
         let mut m = win(1, "min");
         m.minimized = true;
-        let (chosen, counts) = select(&[m, win(2, "up")], &HashMap::new(), Options::default());
+        let (chosen, counts) = select(&[m, win(2, "up")], &HashMap::default(), Options::default());
         assert_eq!(chosen.len(), 2);
         assert_eq!(
             (counts.minimized, counts.listed, counts.windows_seen),
@@ -849,14 +849,14 @@ mod tests {
             win(7, "current"),
             win(8, "older"),
         ];
-        let (mut chosen, _) = select(&facts, &HashMap::new(), Options::default());
+        let (mut chosen, _) = select(&facts, &HashMap::default(), Options::default());
         assert!(promote_foreground(&mut chosen, &facts, 7));
         let order: Vec<isize> = chosen.iter().map(|c| facts[c.index].hwnd).collect();
         assert_eq!(order, vec![7, 5, 6, 8], "the others keep their order");
     }
 
     fn order_of(facts: &[WindowFacts], foreground: isize) -> Vec<isize> {
-        let (mut chosen, _) = select(facts, &HashMap::new(), Options::default());
+        let (mut chosen, _) = select(facts, &HashMap::default(), Options::default());
         promote_foreground(&mut chosen, facts, foreground);
         chosen.iter().map(|c| facts[c.index].hwnd).collect()
     }
@@ -900,7 +900,7 @@ mod tests {
             topmost(win(3, "t2")),
             win(4, "b"),
         ];
-        let (chosen, _) = select(&facts, &HashMap::new(), Options::default());
+        let (chosen, _) = select(&facts, &HashMap::default(), Options::default());
         assert_eq!(
             chosen
                 .iter()
@@ -929,7 +929,7 @@ mod tests {
         dialog.root_owner = 10;
         dialog.last_popup = 11;
         let facts = [win(1, "top"), dialog, owner];
-        let (mut chosen, _) = select(&facts, &HashMap::new(), Options::default());
+        let (mut chosen, _) = select(&facts, &HashMap::default(), Options::default());
         promote_foreground(&mut chosen, &facts, 10);
         assert_eq!(facts[chosen[0].index].hwnd, 11);
     }
@@ -937,7 +937,7 @@ mod tests {
     #[test]
     fn no_foreground_or_an_unlisted_one_changes_nothing() {
         let facts = [win(1, "a"), win(2, "b")];
-        let (mut chosen, _) = select(&facts, &HashMap::new(), Options::default());
+        let (mut chosen, _) = select(&facts, &HashMap::default(), Options::default());
         let before = chosen.clone();
         assert!(
             !promote_foreground(&mut chosen, &facts, 0),

@@ -19,8 +19,8 @@ pub(crate) mod dates;
 pub(crate) mod layout;
 mod meta;
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
@@ -555,7 +555,7 @@ impl Explorer {
         }
         // Elsewhere: by size and time among the pictures gone.
         let mut by_stamp: HashMap<(u64, Option<std::time::SystemTime>), Vec<usize>> =
-            HashMap::new();
+            HashMap::default();
         for (r, _) in taken.iter().enumerate().filter(|(_, t)| !**t) {
             by_stamp
                 .entry((old.list[r].size, old.list[r].modified))
@@ -630,8 +630,8 @@ impl Explorer {
             moves.begun.1 += moves.appear.len();
         }
         // Gone (not renamed): it fades out where it was while the others close up.
-        let staying: std::collections::HashSet<&str> = laid.list.iter().map(|e| &*e.name).collect();
-        let sources: std::collections::HashSet<&str> = renamed.values().map(|e| &*e.name).collect();
+        let staying: crate::fast::Set<&str> = laid.list.iter().map(|e| &*e.name).collect();
+        let sources: crate::fast::Set<&str> = renamed.values().map(|e| &*e.name).collect();
         for (entry, cell) in old.list.iter().zip(&old.wall.cells) {
             if !staying.contains(&*entry.name) && !sources.contains(&*entry.name) {
                 moves.leaving.push((entry.clone(), *cell, now));
@@ -687,7 +687,7 @@ impl Explorer {
         let aspect = width / height;
         let mut shapes = self.photos.thumb_shapes.borrow_mut();
         if shapes.0.as_deref() != Some(dir) {
-            *shapes = (Some(dir.to_path_buf()), HashMap::new());
+            *shapes = (Some(dir.to_path_buf()), HashMap::default());
         }
         let known = shapes.1.get(&entry.name).copied();
         if known.is_some_and(|k| (k - aspect).abs() <= k * 0.01) {

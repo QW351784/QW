@@ -23,7 +23,7 @@
 //!
 //! Virtual files (#206, `platform/src/windows/virtual_drop.rs`) are written to such a folder too, then moved.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -567,7 +567,7 @@ mod tests {
         std::fs::write(dest.join("big.iso"), b"short").unwrap();
         let checked = |size: u64| {
             let settled = Settled {
-                sizes: HashMap::from([(from.clone(), size)]),
+                sizes: HashMap::from_iter([(from.clone(), size)]),
                 spare: Some(Spare(Some(spare.clone()))),
             };
             settled.checked(

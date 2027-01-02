@@ -6,7 +6,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 
 /// How many folders are remembered; the oldest goes first.
@@ -62,7 +62,7 @@ impl<K: Copy + PartialEq> FoldMemory<K> {
 #[cfg(test)]
 mod tests {
     use super::{FoldMemory, KEPT};
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
     use std::path::{Path, PathBuf};
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,7 +99,7 @@ mod tests {
         let mut m = FoldMemory::default();
         let dir = Path::new(r"C:\a");
         m.keep(dir, GroupBy::Modified, &folded(&["Today"]));
-        m.keep(dir, GroupBy::Modified, &HashSet::new());
+        m.keep(dir, GroupBy::Modified, &HashSet::default());
         assert_eq!(m.of(dir), None);
         assert!(m.is_empty());
     }

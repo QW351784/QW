@@ -8,7 +8,7 @@
 //! - Kept across restarts in `%APPDATA%\Arke\shelf.json`, read and written on background threads
 //!   only (like the folder views; see `folder_views.rs` for why it isn't in `settings.json`).
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -287,7 +287,7 @@ impl ShelfStore {
             path: path.clone(),
             loaded: path.is_none(),
             edited: false,
-            moving: HashSet::new(),
+            moving: HashSet::default(),
             writer: None,
             save_task: None,
             check_task: None,
@@ -526,7 +526,7 @@ mod tests {
             (p(r"C:\moved"), false),
             (p(r"C:\now_dir"), false),
         ]);
-        let moved: HashSet<String> = [folder_key(Path::new(r"C:\moved"))].into();
+        let moved: HashSet<String> = [folder_key(Path::new(r"C:\moved"))].into_iter().collect();
         let changed = shelf.apply_check(
             &[
                 checked(r"C:\kept", Some(false)),
@@ -552,7 +552,7 @@ mod tests {
         );
         assert_eq!(shelf.present(), [p(r"C:\kept"), p(r"C:\now_dir")]);
         // Back again: no longer missing.
-        shelf.apply_check(&[checked(r"C:\gone", Some(false))], &HashSet::new());
+        shelf.apply_check(&[checked(r"C:\gone", Some(false))], &HashSet::default());
         assert!(!shelf.items()[1].missing);
     }
 
@@ -568,7 +568,7 @@ mod tests {
             .map(|n| checked(&format!(r"C:\f{n}"), Some(n % 2 == 0)))
             .collect();
         crate::folder_views::KEY_CALLS.with(|calls| calls.set(0));
-        shelf.apply_check(&found, &HashSet::new());
+        shelf.apply_check(&found, &HashSet::default());
         let made = crate::folder_views::KEY_CALLS.with(std::cell::Cell::get);
         assert!(made <= 4 * COUNT, "{made} keys for {COUNT} items");
         assert!(shelf.items()[0].is_dir && !shelf.items()[1].is_dir);

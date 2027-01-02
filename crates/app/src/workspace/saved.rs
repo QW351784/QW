@@ -330,7 +330,7 @@ impl Workspace {
             use arke_core::panecompare::{self, ContentChecks, Item, Mark};
             let left_items: Vec<Item> = left.iter().map(Item::of).collect();
             let right_items: Vec<Item> = right.iter().map(Item::of).collect();
-            let mut checks = ContentChecks::new();
+            let mut checks = ContentChecks::default();
             if let (Some(left_dir), Some(right_dir)) = (&left_dir, &right_dir) {
                 for pair in panecompare::content_pairs(&left_items, &right_items, &checks) {
                     let a = left_dir.join(&pair.left_name);
@@ -342,7 +342,7 @@ impl Workspace {
                     }
                 }
             }
-            let mut inside = std::collections::HashSet::new();
+            let mut inside = crate::fast::Set::default();
             let mut found_entries: Vec<crate::compare_list::CompareEntry> = Vec::new();
             if subfolders && let (Some(left_dir), Some(right_dir)) = (&left_dir, &right_dir) {
                 let mut source = FsTree {
@@ -380,7 +380,7 @@ impl Workspace {
                             .get(&entry.name)
                             .map(|mark| (Arc::clone(&entry.name), mark))
                     })
-                    .collect::<std::collections::HashMap<Arc<str>, Mark>>()
+                    .collect::<crate::fast::Map<Arc<str>, Mark>>()
             };
             (
                 side(&left, &comparison.left),

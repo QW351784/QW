@@ -5,7 +5,7 @@
 //! under way, then at every tenth of its work (short ones not at each), and when it is done. The
 //! line is drawn, invisibly, beside the operation center's button (`explorer/op_view.rs`).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::time::{Duration, Instant};
 
 use rust_i18n::t;

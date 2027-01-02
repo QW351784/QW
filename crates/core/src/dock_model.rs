@@ -899,16 +899,16 @@ pub fn keep_order(
     seen: &mut Vec<String>,
     groups: Vec<(String, Vec<Task>)>,
 ) -> Vec<(String, Vec<Task>)> {
-    let present: std::collections::HashSet<&str> = groups
+    let present: crate::fast::Set<&str> = groups
         .iter()
         .filter(|(_, t)| !t.is_empty())
         .map(|(g, _)| g.as_str())
         .collect();
     seen.retain(|k| present.contains(k.as_str()));
-    let mut positioned: std::collections::HashMap<String, usize> =
+    let mut positioned: crate::fast::Map<String, usize> =
         seen.iter()
             .enumerate()
-            .fold(std::collections::HashMap::new(), |mut map, (ix, k)| {
+            .fold(crate::fast::Map::default(), |mut map, (ix, k)| {
                 map.entry(k.clone()).or_insert(ix);
                 map
             });

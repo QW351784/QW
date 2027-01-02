@@ -5,9 +5,9 @@
 //!
 //! Any call on the UI thread (see [`crate::fs::mark_ui_thread`]) panics.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use parking_lot::{Condvar, Mutex};
 use rust_i18n::t;
-use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};

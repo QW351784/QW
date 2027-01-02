@@ -10,7 +10,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 
 /// Prefix of the entry that takes a command's shortcut away. Any entry for a command drops its
 /// built-in keys; this one binds no key.
@@ -241,7 +241,7 @@ pub fn conflicts_on(
             None => Some(typed_form(&canon(built_in), shifted)),
         })
         .collect();
-    let mut out = HashMap::new();
+    let mut out = HashMap::default();
     for (i, k) in keys.iter().enumerate() {
         let Some(k) = k else { continue };
         // only shortcuts the user set are reported: the built-in list may share a key between

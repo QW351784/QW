@@ -87,7 +87,7 @@ pub fn label_paths(path: &Path) -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::{Duration, Instant};
 
@@ -103,8 +103,8 @@ mod tests {
             Self {
                 delay: Duration::from_millis(delay_ms),
                 asked: AtomicUsize::new(0),
-                dirs: HashSet::new(),
-                files: HashSet::new(),
+                dirs: HashSet::default(),
+                files: HashSet::default(),
             }
         }
 

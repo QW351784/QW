@@ -1,6 +1,6 @@
 //! Tests of queries: matching, ranking, the first pass, narrowing and cancelling.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::sync::atomic::Ordering;
 
 use super::*;

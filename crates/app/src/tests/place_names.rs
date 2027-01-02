@@ -14,11 +14,6 @@ const SHARE: &str = r"\\nas\docs";
 const DRIVE_ROW: &str = r"docs (\\nas) (Z:)";
 const SHARE_ROW: &str = "docs (nas)";
 
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
 fn names(cx: &mut VisualTestContext) -> Vec<(String, String)> {
     cx.update(|_, cx| {
         SettingsStore::global(cx)

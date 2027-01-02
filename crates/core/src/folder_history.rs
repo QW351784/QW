@@ -180,8 +180,8 @@ pub fn latest(visits: &[Visit], n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
 /// of a removed one goes last.
 #[must_use]
 pub fn in_place(shown: &[PathBuf], mut latest: Vec<PathBuf>) -> Vec<PathBuf> {
-    let mut rank: std::collections::HashMap<&Path, usize> =
-        std::collections::HashMap::with_capacity(shown.len());
+    let mut rank: crate::fast::Map<&Path, usize> =
+        crate::fast::Map::with_capacity_and_hasher(shown.len(), Default::default());
     for (ix, path) in shown.iter().enumerate() {
         rank.entry(path.as_path()).or_insert(ix);
     }

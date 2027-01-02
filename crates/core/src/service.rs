@@ -25,9 +25,10 @@ mod watch_hub;
 
 pub use ahead::ListAhead;
 
+use crate::fast::Map as HashMap;
 use parking_lot::Mutex;
 use rust_i18n::t;
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
@@ -853,7 +854,8 @@ impl Job {
             let Ok(iter) = self.fs.read_dir(dir) else {
                 continue;
             };
-            let mut now: HashMap<Arc<str>, Fingerprint> = HashMap::with_capacity(last.len());
+            let mut now: HashMap<Arc<str>, Fingerprint> =
+                HashMap::with_capacity_and_hasher(last.len(), Default::default());
             let mut upserts = Vec::new();
             for entry in iter.filter_map(Result::ok) {
                 if self.is_stale() {

@@ -12,8 +12,8 @@
 //! level is that one ([`SideMenu::parent`], drawn there) with one row, open: the level beside it
 //! is drawn, and its hover and keys work, as under any other row.
 
+use crate::fast::Set as HashSet;
 use std::cell::Cell;
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -260,7 +260,7 @@ impl Explorer {
             return;
         };
         let parent = parent.to_path_buf();
-        let names = HashSet::from([Arc::from(name.to_string_lossy().as_ref())]);
+        let names = HashSet::from_iter([Arc::from(name.to_string_lossy().as_ref())]);
         let files = ClipboardFiles {
             paths: vec![path],
             cut: true,

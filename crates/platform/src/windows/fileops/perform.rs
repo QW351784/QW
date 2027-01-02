@@ -446,7 +446,7 @@ fn move_tracked(
             remove_emptied(&op.emptied);
             return (Ok(OpOutcome::Cancelled), undo);
         }
-        let rest: std::collections::HashSet<String> = renamed
+        let rest: crate::fast::Set<String> = renamed
             .rest
             .iter()
             .map(|p| arke_core::path::key(p))
@@ -793,7 +793,7 @@ mod tests {
         let Err(PlatformError::Items { failed }) = result else {
             panic!("{result:?}");
         };
-        let paths: std::collections::HashSet<&PathBuf> = failed.iter().map(|f| &f.path).collect();
+        let paths: crate::fast::Set<&PathBuf> = failed.iter().map(|f| &f.path).collect();
         assert_eq!((failed.len(), paths.len()), (TRY_FIRST + 9, TRY_FIRST + 9));
         assert!(failed.iter().all(|f| f.reason == FailReason::AccessDenied));
         assert_eq!(undo, Some(Undo::Remove(vec![at.dst("fine.txt")])));

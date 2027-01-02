@@ -1,7 +1,7 @@
 //! Sorting of directory listings (natural name order, folders first like File Explorer).
 
+use crate::fast::Map as HashMap;
 use std::cmp::Ordering;
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::entry::{Entry, EntryKind};
@@ -868,7 +868,7 @@ impl TypeKeys {
     /// The texts of `entries` as they are now, when `spec` sorts or groups by type (otherwise
     /// none are needed). Takes one text per distinct extension.
     pub fn for_entries<'a>(spec: &SortSpec, entries: impl IntoIterator<Item = &'a Entry>) -> Self {
-        let mut keys = HashMap::new();
+        let mut keys = HashMap::default();
         let grouped_by_type = spec.group.is_some_and(|g| {
             matches!(
                 g.column,
@@ -1585,7 +1585,7 @@ mod tests {
             let mut compared = entries.clone();
             compared.sort_by(|a, b| spec.compare(a, b));
             assert_eq!(names(&sorted), names(&compared), "{spec:?}");
-            let with_sizes = spec.sorted_with_dir_sizes(&entries, &HashMap::new());
+            let with_sizes = spec.sorted_with_dir_sizes(&entries, &HashMap::default());
             assert_eq!(names(&with_sizes), names(&compared), "{spec:?}");
         }
     }
@@ -1689,7 +1689,7 @@ mod tests {
                 ],
                 ..spec
             };
-            let sized = sized.sorted_with_dir_sizes(&entries, &HashMap::new());
+            let sized = sized.sorted_with_dir_sizes(&entries, &HashMap::default());
             assert_eq!(names(&sized), want, "{what}, with folder sizes");
         }
     }

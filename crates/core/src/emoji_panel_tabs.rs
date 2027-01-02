@@ -204,7 +204,7 @@ pub fn text_items(faces: bool) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
 
     use super::{NavKey, PanelMode, Tab, View, text_groups, text_items};
 

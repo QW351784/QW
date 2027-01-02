@@ -45,9 +45,9 @@
 //!   goes back to the sidebar or the pane row if it was there, else to the tab. The tip shows
 //!   the first time only (`Settings::layout_tip_seen`).
 
+use crate::fast::Map as HashMap;
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{

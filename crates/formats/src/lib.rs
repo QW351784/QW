@@ -27,3 +27,7 @@ pub mod photo_header;
 pub mod raw;
 pub mod text;
 pub mod text_lines;
+
+pub(crate) mod fast {
+    pub(crate) type Map<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
+}

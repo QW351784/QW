@@ -1,11 +1,11 @@
 //! Home page. Opened from the top of the sidebar and replaces the panes, like the Recycle Bin page.
 //! The page itself is in `home.rs`; this handles open/close, the top bar, and yielding on navigation.
 
+use crate::fast::Map as HashMap;
 use gpui::{
     AnyElement, App, ClickEvent, Context, Entity, Subscription, Window, div, prelude::*, px,
 };
 use rust_i18n::t;
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -625,7 +625,7 @@ impl Workspace {
         if favorites.is_empty()
             || super::sidebar::section_hidden(crate::settings::SidebarSection::Favorites, cx)
         {
-            return HashMap::new();
+            return HashMap::default();
         }
         let media = self.active_view().read(cx).media.clone();
         let px = crate::media::icon_source_px(f32::from(crate::home::card_icon()), scale);

@@ -47,3 +47,8 @@ pub mod wpd;
 pub use error::{HostKey, RemoteError, RemoteResult};
 pub use hub::{NoProgress, Remotes, RemotesConfig, TransferSink};
 pub use routing::RoutingFs;
+
+pub(crate) mod fast {
+    pub(crate) type Map<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
+    pub(crate) type Set<K> = std::collections::HashSet<K, foldhash::fast::RandomState>;
+}

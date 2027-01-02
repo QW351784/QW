@@ -19,8 +19,9 @@
 //! heard "press Continue" each time with nothing starting. Enter held down counts once, so it
 //! doesn't choose and start in one press.
 
+use crate::fast::Map as HashMap;
 use std::cell::RefCell;
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 use std::ops::Range;
 use std::rc::Rc;
 

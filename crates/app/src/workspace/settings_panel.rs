@@ -17,8 +17,8 @@
 //! is one table (`registry.rs`); the modules (`appearance.rs`, `files.rs`, ...) draw the rows
 //! with `rows.rs`, and `reset.rs` marks and resets the ones that differ from their defaults.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -906,9 +906,9 @@ impl SettingsPanel {
             // Everything starts collapsed to keep the page short, but a color of the user's own
             // shows its hue strip and code.
             expanded: if appearance::custom_accent(settings.accent) {
-                HashSet::from([appearance::CUSTOM])
+                HashSet::from_iter([appearance::CUSTOM])
             } else {
-                HashSet::new()
+                HashSet::default()
             },
             image_input,
             fonts: Rc::default(),

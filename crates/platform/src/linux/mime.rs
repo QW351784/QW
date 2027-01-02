@@ -7,7 +7,7 @@
 //! language (`<type>.xml`). Which types the installed thumbnailers make pictures of comes from
 //! their `*.thumbnailer` files.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -309,7 +309,7 @@ impl MimeDb {
     pub fn has_thumbnailer(&self, mime: &str) -> bool {
         static TYPES: OnceLock<HashSet<String>> = OnceLock::new();
         let types = TYPES.get_or_init(|| {
-            let mut types = HashSet::new();
+            let mut types = HashSet::default();
             let installed = |program: &str| super::apps::find_program(program).is_some();
             for dir in super::xdg::data_dirs() {
                 let Ok(listing) = std::fs::read_dir(dir.join("thumbnailers")) else {

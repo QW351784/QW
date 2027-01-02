@@ -922,7 +922,7 @@ impl RecycleBin {
         let cursor = self
             .cursor
             .and_then(|ix| self.items.get(ix).map(|item| item.now.clone()));
-        let shown: Option<std::collections::HashSet<String>> = self.shown.as_ref().map(|rows| {
+        let shown: Option<crate::fast::Set<String>> = self.shown.as_ref().map(|rows| {
             rows.iter()
                 .filter_map(|&ix| self.items.get(ix).map(|item| item.now.clone()))
                 .collect()
@@ -1017,7 +1017,7 @@ impl RecycleBin {
         // one away, Shift extends over shown rows from the anchor. Hidden rows between the two
         // stay out because only the shown items are passed in.
         let shown: Vec<usize> = self.shown_items().collect();
-        let selected: std::collections::HashSet<usize> = self.selected.iter().copied().collect();
+        let selected: crate::fast::Set<usize> = self.selected.iter().copied().collect();
         let (next, anchor) =
             click_selection(&shown, &selected, self.cursor, ix, m.control, m.shift);
         self.selected = next.into_iter().collect();
@@ -1268,7 +1268,7 @@ impl RecycleBin {
 
     fn chosen(&self) -> Vec<RecycledItem> {
         let shown: Vec<usize> = self.shown_items().collect();
-        let selected: std::collections::HashSet<usize> = self.selected.iter().copied().collect();
+        let selected: crate::fast::Set<usize> = self.selected.iter().copied().collect();
         command_targets(&shown, &selected)
             .into_iter()
             .filter_map(|ix| self.items.get(ix).cloned())
@@ -1386,7 +1386,7 @@ impl RecycleBin {
             // Details rows fill the width: the core band rule selects every shown row the
             // rectangle's vertical span meets, keeping what Ctrl held.
             let shown: Vec<usize> = self.shown_items().collect();
-            let base: std::collections::HashSet<usize> = marquee.base.iter().copied().collect();
+            let base: crate::fast::Set<usize> = marquee.base.iter().copied().collect();
             let selected = band_selection(
                 &shown,
                 &base,
@@ -1499,7 +1499,7 @@ impl RecycleBin {
     /// Ctrl+A: every item shown.
     fn select_all(&mut self, cx: &mut Context<Self>) {
         let shown: Vec<usize> = self.shown_items().collect();
-        let none = std::collections::HashSet::new();
+        let none = crate::fast::Set::default();
         self.selected = inverted(&shown, &none).into_iter().collect();
         cx.notify();
     }
@@ -1507,7 +1507,7 @@ impl RecycleBin {
     /// Ctrl+I: every shown item that isn't selected, and none of those that are.
     fn invert_selection(&mut self, cx: &mut Context<Self>) {
         let shown: Vec<usize> = self.shown_items().collect();
-        let selected: std::collections::HashSet<usize> = self.selected.iter().copied().collect();
+        let selected: crate::fast::Set<usize> = self.selected.iter().copied().collect();
         self.selected = inverted(&shown, &selected).into_iter().collect();
         self.notice = None;
         cx.notify();
@@ -2698,7 +2698,7 @@ impl RecycleBin {
         let full_dates = crate::prefs::full_dates();
         let images = self.row_images(&range, theme::icon(), theme::icon(), cx);
         let cut_items = self.cut_items(cx);
-        let cut: std::collections::HashSet<&str> =
+        let cut: crate::fast::Set<&str> =
             cut_items.as_deref().map_or_else(Default::default, |items| {
                 items.iter().map(|item| item.now.as_str()).collect()
             });
@@ -2790,7 +2790,7 @@ impl RecycleBin {
         let tile = self.icons.tile();
         let images = self.row_images(&(start..end), tile.image, tile.icon, cx);
         let cut_items = self.cut_items(cx);
-        let cut: std::collections::HashSet<&str> =
+        let cut: crate::fast::Set<&str> =
             cut_items.as_deref().map_or_else(Default::default, |items| {
                 items.iter().map(|item| item.now.as_str()).collect()
             });

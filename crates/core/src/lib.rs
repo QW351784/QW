@@ -374,3 +374,8 @@ pub mod sysstatus_radio;
 pub mod toasts_restext;
 pub mod viewers_csv;
 pub mod viewers_hex;
+
+pub(crate) mod fast {
+    pub(crate) type Map<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
+    pub(crate) type Set<K> = std::collections::HashSet<K, foldhash::fast::RandomState>;
+}

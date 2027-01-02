@@ -5,7 +5,7 @@
 //! into the folder's path by opening it ([`Resolver`]), which needs `CAP_DAC_READ_SEARCH`. A
 //! folder gone by then has no path: its deletion comes as an event of its own, from its parent.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::{CString, OsStr, OsString};
 use std::io;
 use std::os::fd::{AsRawFd as _, FromRawFd as _, OwnedFd};
@@ -183,7 +183,7 @@ impl Resolver {
         let mut resolver = Self {
             point: CString::new(point.as_os_str().as_bytes())?,
             mount: None,
-            cache: HashMap::new(),
+            cache: HashMap::default(),
         };
         resolver.mount()?;
         resolver.release();

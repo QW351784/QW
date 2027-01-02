@@ -16,7 +16,7 @@
 //! until the sum is done. A long scan keeps what it has read every so often, so the next start
 //! goes on from there.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
@@ -254,8 +254,8 @@ impl Tracker {
     pub(crate) fn reconcile(&self, bin: &Path) -> Option<u64> {
         let tracked = self.get(bin)?;
         let listed: HashSet<String> = match self.fs.read_dir(&tracked.path).and_then(|it| {
-            let mut records = HashSet::new();
-            let mut items = HashSet::new();
+            let mut records = HashSet::default();
+            let mut items = HashSet::default();
             for entry in it {
                 let entry = entry?;
                 if let Some(rest) = entry.name.strip_prefix("$R") {
@@ -1050,7 +1050,7 @@ mod tests {
 
     #[test]
     fn the_cache_reads_back_as_written() {
-        let mut records = HashMap::new();
+        let mut records = HashMap::default();
         let rec = |size, created| Rec {
             head: Head {
                 version: VERSION,

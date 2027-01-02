@@ -580,8 +580,7 @@ fn snapshot(nucleo: &Nucleo<Arc<SearchHit>>, a: &Active, searching: bool) -> Sea
             // A hit can match through its own item and its spellings' (`push_hit`): the best
             // one stays, in the same order. A window twice as wide leaves room for those.
             let take = matched.min(2 * MAX_HITS as u32);
-            let mut seen: std::collections::HashSet<*const SearchHit> =
-                std::collections::HashSet::new();
+            let mut seen: crate::fast::Set<*const SearchHit> = crate::fast::Set::default();
             let mut hits = Vec::new();
             for item in snap.matched_items(0..take) {
                 if seen.insert(Arc::as_ptr(item.data)) && hits.len() < MAX_HITS {

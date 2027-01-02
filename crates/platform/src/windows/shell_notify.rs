@@ -21,7 +21,7 @@
 //! the item notices about that one folder (`folder_visit.rs`), where a burst of them makes one
 //! relist, as an operation through the engine already did.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 
 use arke_core::path::{key, unverbatim, verbatim};
@@ -187,7 +187,7 @@ fn same_folder(a: &Path, b: &Path) -> bool {
 
 /// `SHCNE_UPDATEDIR` for each of `folders` once, in the order first seen.
 fn folder_notices<'a>(folders: impl IntoIterator<Item = &'a Path>) -> Vec<Notice> {
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     folders
         .into_iter()
         .filter(|folder| seen.insert(key(folder)))

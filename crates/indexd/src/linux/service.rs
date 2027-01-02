@@ -10,7 +10,7 @@
 //!   connections' threads have taken on their users' identity ([`super::privacy`]), and starting
 //!   to follow a disk needs root's.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::ffi::CString;
 use std::io::{self, Read as _, Seek as _};
 use std::os::unix::ffi::OsStrExt as _;
@@ -123,7 +123,7 @@ impl Service {
         let service = Arc::new(Self {
             config,
             mounts: RwLock::new(Arc::new(Mounts::read()?)),
-            volumes: Mutex::new(HashMap::new()),
+            volumes: Mutex::new(HashMap::default()),
             asks,
             next_top: AtomicUsize::new(0),
         });

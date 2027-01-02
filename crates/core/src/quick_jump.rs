@@ -7,7 +7,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 
 use crate::bookmarks::Bookmark;
@@ -326,7 +326,7 @@ pub fn merge_rows(
     let current_key = current_dir.map(path_key);
 
     if words.is_empty() {
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         let mut out = Vec::new();
         for e in locals {
             if mode.folders_only() && !e.is_dir {
@@ -346,7 +346,7 @@ pub fn merge_rows(
         return (typed, out);
     }
 
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     let mut scored: Vec<(i32, Origin, usize, Entry)> = Vec::new();
     for (idx, e) in locals.iter().chain(indexed.iter()).enumerate() {
         if mode.folders_only() && !e.is_dir {

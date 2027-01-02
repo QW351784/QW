@@ -30,7 +30,7 @@ struct PendingToast {
 /// Progress toasts of running jobs, per view and kind. A job that ends before the delay never
 /// shows one: short operations are only in the operation center.
 #[derive(Default)]
-pub(crate) struct ToastDelays(std::collections::HashMap<(EntityId, &'static str), PendingToast>);
+pub(crate) struct ToastDelays(crate::fast::Map<(EntityId, &'static str), PendingToast>);
 
 impl Global for ToastDelays {}
 

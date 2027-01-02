@@ -5,7 +5,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::hash::BuildHasher;
 
 use super::EmojiEntry;
@@ -33,7 +33,10 @@ fn cutoff(samples: impl Iterator<Item = (u8, bool)>) -> u8 {
 /// Marks each entry supported when no newer font gap and no missing component blocks it.
 /// Flags are always left out: Segoe UI Emoji has the regional indicator letters but no flag
 /// ligatures, so a flag would otherwise show as two letters.
-pub fn filter<S: BuildHasher>(entries: &mut [EmojiEntry], mapped: &HashSet<char, S>) {
+pub fn filter<S: BuildHasher>(
+    entries: &mut [EmojiEntry],
+    mapped: &std::collections::HashSet<char, S>,
+) {
     let limit = cutoff(entries.iter().filter_map(|entry| {
         let mut chars = characters(&entry.sequence);
         let first = chars.next()?;
@@ -94,7 +97,7 @@ mod tests {
             ("🇹🇷", 6),
         ]
         .map(|(sequence, version)| entry(sequence, version));
-        let mut mapped: std::collections::HashSet<char> = "❤🔥👋😀🇹".chars().collect();
+        let mut mapped: crate::fast::Set<char> = "❤🔥👋😀🇹".chars().collect();
         filter(&mut entries, &mapped);
         assert_eq!(
             entries.each_ref().map(|e| e.supported),

@@ -20,7 +20,7 @@
 //! ([`RemoteError::Locked`]), and an Android phone shares its files only in "File transfer" mode.
 //! An iPhone shows its photos (DCIM) only, read-only.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io::{Read, Write};
 use std::time::SystemTime;
 

@@ -11,7 +11,7 @@
 //! isn't shown again until Arke restarts. The secret travels to and from the keyring in the API's
 //! `plain` session over the user's session bus, as most clients send it.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -85,7 +85,7 @@ impl SecretStore for SecretService {
 
 /// The attributes Arke's item for `host` and `user` has.
 fn attributes<'a>(host: &'a str, user: &'a str) -> HashMap<&'static str, &'a str> {
-    HashMap::from([("xdg:schema", SCHEMA), ("server", host), ("user", user)])
+    HashMap::from_iter([("xdg:schema", SCHEMA), ("server", host), ("user", user)])
 }
 
 /// The item's label, as the keyring's manager lists it.
@@ -240,7 +240,7 @@ fn load(host: &str, user: &str) -> zbus::Result<Option<String>> {
 /// before.
 fn save(host: &str, user: &str, secret: &str) -> zbus::Result<()> {
     let session = Session::open()?;
-    let properties: HashMap<&str, Value<'_>> = HashMap::from([
+    let properties: HashMap<&str, Value<'_>> = HashMap::from_iter([
         (
             "org.freedesktop.Secret.Item.Label",
             Value::from(label(host)),

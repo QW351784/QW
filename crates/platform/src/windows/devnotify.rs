@@ -28,8 +28,8 @@
 //! what Arke starts gets the new values (#1568).
 
 use crate::DriveEvent;
+use crate::fast::Map as HashMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -583,7 +583,7 @@ fn run(events: flume::Sender<DriveEvent>) -> windows::core::Result<()> {
     }?;
     let mut watcher = Watcher {
         hwnd,
-        volumes: HashMap::new(),
+        volumes: HashMap::default(),
         events,
         environment: crate::windows::env_sync::start(),
     };

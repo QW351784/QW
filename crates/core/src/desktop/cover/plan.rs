@@ -45,9 +45,10 @@ pub enum Op {
 /// What to do so that there is exactly one window per monitor, each at its monitor. Removals first (a window of a monitor that left
 /// must not be in the way of one that arrives in its place), then creations in the order of `want`.
 pub fn reconcile(have: &[Have], want: &[Want]) -> Vec<Op> {
-    use std::collections::{HashMap, HashSet};
+    use crate::fast::{Map as HashMap, Set as HashSet};
     let wanted: HashSet<&str> = want.iter().map(|w| w.key.as_str()).collect();
-    let mut by_key: HashMap<&str, &Have> = HashMap::with_capacity(have.len());
+    let mut by_key: HashMap<&str, &Have> =
+        HashMap::with_capacity_and_hasher(have.len(), Default::default());
     for h in have {
         by_key.insert(h.key.as_str(), h);
     }

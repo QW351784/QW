@@ -16,7 +16,7 @@
 //! there (saved right away), and the others slide over from their old slots. Dropped, the tile
 //! glides from under the pointer into its slot.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 
 use gpui::{
@@ -305,7 +305,7 @@ impl Workspace {
         let left = std::mem::take(&mut self.tabs);
         // Index by stable id once instead of a linear scan and Vec::remove per restored tab.
         let mut slots: Vec<Option<super::Tab>> = left.into_iter().map(Some).collect();
-        let index: std::collections::HashMap<u64, usize> = slots
+        let index: crate::fast::Map<u64, usize> = slots
             .iter()
             .enumerate()
             .filter_map(|(ix, slot)| slot.as_ref().map(|t| (t.id, ix)))

@@ -18,8 +18,8 @@
 //!   columns, as in Explorer.
 //! - **Marquee:** the box selects the items whose cells it reaches into ([`Flow::hits`]).
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;

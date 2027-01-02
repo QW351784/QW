@@ -2,7 +2,7 @@
 //! and its empty space, the sidebar's rows and tiles, and Home's cards and recent files. What
 //! Settings › Context menu, Shift and the pins do is the same in all of them.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 
 use gpui::{Modifiers, MouseButton};
@@ -10,7 +10,6 @@ use gpui::{Modifiers, MouseButton};
 use super::*;
 use crate::explorer::ContextMenuForTest;
 use crate::home::RecentFile;
-use crate::settings::SettingsStore;
 use crate::shell::{Place, PlaceKind, ShellMenuEntry};
 
 /// A command of another program in the Windows menu every [`FakeShell`] item has.
@@ -49,11 +48,6 @@ const ON_HOME: [(&str, Spot); 3] = [
 
 /// A place Arke has no Windows menu for.
 const SHARE: (&str, Spot) = ("a network share", Spot::Drawn("sidebar docs (nas)"));
-
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
 
 fn settle(
     cx: &mut VisualTestContext,
@@ -298,8 +292,8 @@ fn a_row_looks_the_same_everywhere(cx: &mut TestAppContext) {
     let mut beside = BESIDE.to_vec();
     beside.push(SHARE);
     let bare = [t!("menu.more_options"), t!("menu.view")].map(std::borrow::Cow::into_owned);
-    let mut icons = HashMap::new();
-    let mut keys = HashMap::new();
+    let mut icons = HashMap::default();
+    let mut keys = HashMap::default();
     everywhere(&view, cx, &beside, false, |cx, what| {
         let in_list = what.contains("list");
         let rows = view.update(cx, |v, _| {

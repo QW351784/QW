@@ -630,7 +630,7 @@ impl Workspace {
             })
             .collect();
         let stays = |ix: usize, tab: &Tab| tab.pinned || ix == self.active;
-        let mut held: std::collections::HashSet<&str> = std::collections::HashSet::new();
+        let mut held: crate::fast::Set<&str> = crate::fast::Set::default();
         for (ix, tab) in self.tabs.iter().enumerate() {
             if let Some(key) = &keys[ix]
                 && stays(ix, tab)

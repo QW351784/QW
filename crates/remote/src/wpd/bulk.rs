@@ -16,7 +16,7 @@
     reason = "in the code #[implement] generates"
 )]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::mem::ManuallyDrop;
 use std::time::Duration;
 
@@ -138,7 +138,7 @@ pub(super) fn children(
     unsafe { bulk.Start(&raw const context) }
         .inspect_err(|e| log::info!("portable device: bulk properties didn't start: {e}"))
         .ok()?;
-    let mut found = HashMap::new();
+    let mut found = HashMap::default();
     loop {
         match rx.recv_timeout(SILENCE) {
             Ok(Sent::Objects(objects)) => {

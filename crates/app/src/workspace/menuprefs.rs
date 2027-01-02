@@ -4,8 +4,8 @@
 //! The rows of the "Open with" programs are Tab stops (#836): Delete removes the row the keyboard
 //! is on, as its Remove button does, and the keyboard goes on to the next row.
 
+use crate::fast::Map as HashMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{

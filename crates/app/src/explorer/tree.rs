@@ -16,8 +16,8 @@
 //!   visible row in place ([`ScrollAnchor`]). Only keyboard moves scroll to the cursor.
 
 use crate::a11y::A11yExt as _;
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -93,7 +93,7 @@ impl Tree {
     pub(super) fn new(enabled: bool) -> Self {
         Self {
             enabled,
-            nodes: HashMap::new(),
+            nodes: HashMap::default(),
             next_id: 0,
             revision: 0,
             flat: RefCell::new(None),
@@ -754,7 +754,7 @@ impl Explorer {
         }
         let mut keys: Vec<Arc<str>> = self.tree.nodes.keys().cloned().collect();
         keys.sort_by_key(|k| core_tree::depth_of(k));
-        let mut gone: HashSet<Arc<str>> = HashSet::new();
+        let mut gone: HashSet<Arc<str>> = HashSet::default();
         for key in keys {
             let parent = core_tree::parent(&key);
             let listing: Option<&[Entry]> = match parent {

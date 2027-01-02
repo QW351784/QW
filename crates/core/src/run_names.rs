@@ -7,7 +7,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::PathBuf;
 
 /// How long an answer is remembered (found or not).

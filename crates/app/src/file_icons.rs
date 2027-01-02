@@ -6,7 +6,7 @@
 //! a fraction of a millisecond and a screen of files needs only a few, so it is done when first
 //! shown, as GPUI does for every other icon.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 
 use arke_core::file_look::Look;
@@ -56,7 +56,7 @@ fn drawn(key: Key, window: &mut Window, cx: &mut App) -> Option<Arc<RenderImage>
     let old = if kept.len() >= KEPT {
         std::mem::take(kept)
     } else {
-        HashMap::new()
+        HashMap::default()
     };
     kept.insert(key, Arc::clone(&image));
     for (_, image) in old {

@@ -23,7 +23,7 @@
 //!   mounted in a folder, isn't the folder's to delete, unlike `rm -r`. It is reported, and the
 //!   rest goes. A copy run as root stays on its items' file systems too ([`Rules`]).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::ffi::{CStr, CString, OsStr, OsString};
 use std::fs::{self, File, FileTimes, Metadata};
 use std::io::{self, Read, Write};
@@ -498,7 +498,7 @@ impl<'a> Run<'a> {
         target: &Path,
         replace: bool,
     ) -> Result<bool, Fault> {
-        self.copied = Some(HashSet::new());
+        self.copied = Some(HashSet::default());
         let result = self.copy_top(Src::top(source), meta, target, replace);
         let copied = self.copied.take().unwrap_or_default();
         let whole = result?;
@@ -2232,7 +2232,7 @@ mod tests {
         let progress = progress();
         let words = words();
         let mut run = Run::new(&progress, &words, Rules::USER);
-        let mut copied = HashSet::new();
+        let mut copied = HashSet::default();
         for path in [
             dir.clone(),
             dir.join("a.txt"),

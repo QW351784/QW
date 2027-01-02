@@ -11,7 +11,7 @@ use std::io::Read as _;
 use std::sync::OnceLock;
 
 /// Looked up for every text drawn, with keys of Arke's own: a fast hash will do.
-type HashMap<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
+type HashMap<K, V> = crate::fast::Map<K, V>;
 
 /// `(language, its texts packed)`, in the order of [`TABLES`].
 const LANGUAGES: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/languages.rs"));

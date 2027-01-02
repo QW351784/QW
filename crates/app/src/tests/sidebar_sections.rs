@@ -11,10 +11,6 @@ use super::*;
 use crate::settings::SidebarSection;
 use crate::theme::Density;
 
-fn p(name: &str) -> PathBuf {
-    PathBuf::from(r"C:\w").join(name)
-}
-
 fn click(cx: &mut VisualTestContext, at: gpui::Point<Pixels>) {
     cx.simulate_event(MouseDownEvent {
         button: MouseButton::Left,

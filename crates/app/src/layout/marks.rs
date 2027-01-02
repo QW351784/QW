@@ -7,8 +7,8 @@
 //! While the editor is closed [`mark`] adds nothing to the element; the one check it makes is a
 //! look at a thread-local `Option`.
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{AnyWindowHandle, App, Bounds, ParentElement, Pixels, Styled, Window, canvas};

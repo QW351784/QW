@@ -21,8 +21,8 @@ use super::{
     ArchiveError, ArchiveKind, CountingReader, ExtractProgress, Unchangeable, Watch, dates,
     safe_relative_path, scan_tar, sevenz, system, zip_method,
 };
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cell::Cell;
-use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{self, BufReader};
 use std::ops::ControlFlow;
@@ -411,7 +411,7 @@ impl Builder {
         Self {
             nodes: vec![Node::new(ROOT, (0, 0), FOLDER)],
             names: String::new(),
-            folders: HashMap::new(),
+            folders: HashMap::default(),
             last: (PathBuf::new(), ROOT),
             left_out: LeftOut::default(),
         }
@@ -589,7 +589,7 @@ fn tell_apart(nodes: &mut [Node], names: &mut String, items: &mut [u32]) -> u64 
         return 0;
     }
     let mut taken: HashSet<String> = items.iter().map(|id| name(nodes, names, *id)).collect();
-    let mut next: HashMap<String, u32> = HashMap::new();
+    let mut next: HashMap<String, u32> = HashMap::default();
     for id in &twins {
         let base = name(nodes, names, *id);
         let folder = nodes[*id as usize].flags & FOLDER != 0;

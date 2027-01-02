@@ -11,10 +11,6 @@ use super::*;
 /// Too long for a tile.
 const LONG: &str = "Quarterly reports for the board";
 
-fn p(name: &str) -> PathBuf {
-    PathBuf::from(r"C:\w").join(name)
-}
-
 /// A window on `C:\w`, whose folders `a` to `d` and [`LONG`] can be favorites, and the shell that
 /// would run any file operation.
 fn window_and_shell(

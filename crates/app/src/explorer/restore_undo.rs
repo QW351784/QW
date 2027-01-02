@@ -3,7 +3,7 @@
 //! can't be told from it any more, and then Ctrl+Z says so and undoes nothing older either
 //! ([`UndoHistory::push_blocked`]).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -47,7 +47,7 @@ impl Restoring {
                 (PathBuf::from(&item.now), folder.join(&item.name))
             })
             .collect();
-        let mut places = HashSet::new();
+        let mut places = HashSet::default();
         let free = items.iter().all(|(_, place)| {
             places.insert(arke_core::path::key(place))
                 && is_gone(place)

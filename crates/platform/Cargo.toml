@@ -11,6 +11,7 @@ publish.workspace = true
 doctest = false
 
 [dependencies]
+foldhash.workspace = true
 arke-core.workspace = true
 arke-lang.workspace = true
 arke-remote.workspace = true

@@ -5,7 +5,7 @@
 //! later, as that object's `Response` signal. The signal is listened for before the call, so a
 //! quick answer isn't missed.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -85,7 +85,7 @@ fn options(
     request: &Request<'_>,
     token: &str,
 ) -> zbus::Result<HashMap<&'static str, Value<'static>>> {
-    let mut options: HashMap<&'static str, Value<'static>> = HashMap::new();
+    let mut options: HashMap<&'static str, Value<'static>> = HashMap::default();
     options.insert("handle_token", Value::from(token.to_owned()));
     options.insert("multiple", Value::from(false));
     options.insert("modal", Value::from(true));

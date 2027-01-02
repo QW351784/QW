@@ -475,7 +475,7 @@ mod tests {
             ("plain", &plain[..]),
             ("only", &only[..]),
         ] {
-            let forms: std::collections::HashSet<bool> = (16..=512)
+            let forms: crate::fast::Set<bool> = (16..=512)
                 .map(|need| v[choose_asset(v, need).unwrap()].unplated)
                 .collect();
             assert_eq!(

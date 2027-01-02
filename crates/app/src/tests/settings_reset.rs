@@ -52,12 +52,6 @@ fn focused(cx: &mut VisualTestContext) -> (String, String) {
     (node.role().to_owned(), node.label().to_owned())
 }
 
-/// Presses and releases `key`: a control is pressed on the release of Space or Enter.
-fn press(cx: &mut VisualTestContext, key: &'static str) {
-    cx.simulate_keystrokes(key);
-    super::dialog_keys::release(cx, key);
-}
-
 /// The open confirmation's title, if one is shown.
 fn asked(cx: &mut VisualTestContext) -> Option<String> {
     screen::connect(cx);

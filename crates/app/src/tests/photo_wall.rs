@@ -66,7 +66,7 @@ fn add_picture(fs: &FakeFs, shape: usize, day: usize, name: &str) {
 fn cells_by_name(
     view: &Entity<Explorer>,
     cx: &mut VisualTestContext,
-) -> std::collections::HashMap<String, crate::explorer::photos::layout::Cell> {
+) -> crate::fast::Map<String, crate::explorer::photos::layout::Cell> {
     let names: Vec<String> = view.update(cx, |v, _| {
         v.view()
             .map_or_default(|list| list.iter().map(|e| e.name.to_string()).collect())
@@ -274,16 +274,15 @@ fn only_the_column_that_changed_moves(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(r"C:\wall");
     let start = cells_by_name(&view, cx);
     let full = SHAPES.len() + 1;
-    let stays =
-        |before: &std::collections::HashMap<String, crate::explorer::photos::layout::Cell>,
-         after: &std::collections::HashMap<String, crate::explorer::photos::layout::Cell>,
-         what: &str| {
-            for (name, now) in after {
-                if let Some(was) = before.get(name) {
-                    assert_eq!(was, now, "{what}: {name} stays");
-                }
+    let stays = |before: &crate::fast::Map<String, crate::explorer::photos::layout::Cell>,
+                 after: &crate::fast::Map<String, crate::explorer::photos::layout::Cell>,
+                 what: &str| {
+        for (name, now) in after {
+            if let Some(was) = before.get(name) {
+                assert_eq!(was, now, "{what}: {name} stays");
             }
-        };
+        }
+    };
 
     // Deleted.
     let gone = start["2026-12-05.png"];

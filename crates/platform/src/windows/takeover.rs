@@ -52,8 +52,8 @@
 //! through it). `ARKE_TAKEOVER_TEST_ROOT` restricts the takeover to folders inside that directory,
 //! so live checks never touch the tester's own Explorer windows.
 
+use crate::fast::Set as HashSet;
 use std::cell::RefCell;
-use std::collections::HashSet;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -347,7 +347,7 @@ fn run(tx: &flume::Sender<OpenRequest>, thread_id: &AtomicU32, stopped: &AtomicB
     };
     let mut watch = Watch {
         windows: windows.clone(),
-        seen: HashSet::new(),
+        seen: HashSet::default(),
         tabs: 0,
         candidates: Vec::new(),
         tx: tx.clone(),

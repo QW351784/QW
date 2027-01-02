@@ -14,8 +14,8 @@ use super::contents::{ArchiveNode, ArchiveStamp, ArchiveTree, NodeId, numbered};
 use super::{
     ArchiveError, Dest, ExtractOptions, ExtractSummary, Mark, Places, Written, cancelled, take_out,
 };
+use crate::fast::{Map as HashMap, Set as HashSet};
 use parking_lot::Mutex;
-use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -56,13 +56,13 @@ impl<'a> Wanted<'a> {
     /// it is to go to several places, it comes out to the first of them, and the others are
     /// returned, each with that one.
     fn placed(tree: &'a ArchiveTree, items: &[(NodeId, PathBuf)]) -> (Self, Vec<Twin>) {
-        let mut first: HashMap<usize, PathBuf> = HashMap::new();
+        let mut first: HashMap<usize, PathBuf> = HashMap::default();
         let mut entries = Vec::new();
         let mut twins = Vec::new();
         for (item, to) in items {
             let mut pending = vec![(*item, to.clone())];
             while let Some((id, to)) = pending.pop() {
-                let mut taken = HashSet::new();
+                let mut taken = HashSet::default();
                 for child in tree.children(id) {
                     let name = own_name(&tree.node(child), &mut taken);
                     pending.push((child, to.join(name)));
@@ -116,7 +116,7 @@ impl<'a> Wanted<'a> {
 
     /// Where each goes by its path in the archive, for what has no numbers left.
     #[cfg(windows)]
-    pub(super) fn by_path(&self) -> std::collections::HashMap<PathBuf, &Path> {
+    pub(super) fn by_path(&self) -> crate::fast::Map<PathBuf, &Path> {
         self.entries
             .iter()
             .map(|(_, id, to)| (PathBuf::from(self.tree.path(*id)), to.as_path()))

@@ -15,7 +15,7 @@
 //! known, so rows don't jump under the pointer as values come in. Until then the folder is in
 //! name order. Online-only cloud files, servers and phones are never read.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

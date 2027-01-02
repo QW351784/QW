@@ -11,8 +11,8 @@
 //! Ctrl+F (the "focus filter" key) puts the cursor in the box, Up and Down move through the hits,
 //! Enter goes to one, Esc clears the box.
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{
@@ -293,7 +293,7 @@ fn matches(rows: &[Row], query: &str, english: &dyn Fn(&str) -> Vec<String>) -> 
         }
         out
     };
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = crate::fast::Set::default();
     let mut found: Vec<(bool, Row)> = Vec::new();
     for row in rows {
         if !seen.insert((row.page, row.title.clone())) {
@@ -339,7 +339,7 @@ fn english(text: &str) -> Vec<String> {
         if cache.as_ref().is_none_or(|(l, _)| *l != *locale) {
             // Once per language: a few thousand strings, well under a millisecond.
             let backend = crate::_rust_i18n_backend();
-            let mut map = EnglishOf::new();
+            let mut map = EnglishOf::default();
             for (key, shown) in backend.messages_for_locale(&locale).unwrap_or_default() {
                 let Some(en) = backend.translate("en", &key) else {
                     continue;

@@ -1,7 +1,7 @@
 //! A folder was renamed: tabs and panes showing it, or something under it, follow it to the new
 //! path (#690), as File Explorer's do. Renamed in Arke, the favorites follow it too.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 
 use arke_core::archive_path::ArchivePath;

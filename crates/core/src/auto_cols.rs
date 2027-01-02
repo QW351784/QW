@@ -6,7 +6,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::sync::Arc;
 
 /// The stock width of the seven fixed columns (modified, created, type, size, tags, git, sync),
@@ -84,7 +84,7 @@ pub struct Kinds {
 /// Scans `(is_dir, extension)` pairs into the extension set the Type column measures.
 pub fn kinds<'a>(entries: impl Iterator<Item = (bool, &'a Arc<str>)>) -> Kinds {
     let mut k = Kinds::default();
-    let mut seen: HashSet<&str> = HashSet::new();
+    let mut seen: HashSet<&str> = HashSet::default();
     for (dir, ext) in entries {
         if dir {
             k.dir = true;

@@ -14,7 +14,7 @@
 //! (#536) would otherwise have it relisted over and over, as fast as it answers. A relist asked
 //! for too soon is only delayed, never dropped, and deltas aren't held up.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -96,7 +96,7 @@ impl Watched {
             dir,
             show_hidden,
             guard: None,
-            pending: HashMap::new(),
+            pending: HashMap::default(),
             first_pending: None,
             last_event: Instant::now(),
             rescan: false,
@@ -254,7 +254,7 @@ impl Relists {
 
 /// The hub's thread: sleeps until a message comes or a batch is due, forever.
 fn run(rx: &flume::Receiver<Msg>, back: &flume::Sender<Msg>) {
-    let mut folders: HashMap<WatchId, Watched> = HashMap::new();
+    let mut folders: HashMap<WatchId, Watched> = HashMap::default();
     let mut relists = Relists::default();
     loop {
         let due = folders.values().filter_map(Watched::due).min();

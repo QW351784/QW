@@ -15,7 +15,8 @@
 //! the computer index the app published (`global_search::search_published`) on a helper thread,
 //! and is answered with its hits when they arrive, or `unavailable` after [`SEARCH_TIMEOUT`].
 
-use std::collections::{BTreeMap, HashSet};
+use crate::fast::Set as HashSet;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -1139,13 +1140,14 @@ pub(crate) fn snapshot(order: Option<&[isize]>) -> Snapshot {
         .map(|p| Arc::clone(&p.state))
         .collect();
     if let Some(order) = order {
-        let rank: std::collections::HashMap<isize, usize> = order.iter().enumerate().fold(
-            std::collections::HashMap::new(),
-            |mut map, (ix, &hwnd)| {
-                map.entry(hwnd).or_insert(ix);
-                map
-            },
-        );
+        let rank: crate::fast::Map<isize, usize> =
+            order
+                .iter()
+                .enumerate()
+                .fold(crate::fast::Map::default(), |mut map, (ix, &hwnd)| {
+                    map.entry(hwnd).or_insert(ix);
+                    map
+                });
         windows.retain(|w| rank.contains_key(&w.hwnd));
         windows.sort_by_key(|w| rank.get(&w.hwnd).copied().unwrap_or(usize::MAX));
     }

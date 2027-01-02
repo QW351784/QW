@@ -1,7 +1,7 @@
 //! What the index holds below a folder: the children table, finding a folder's node, and the
 //! items under it with the changes since the build applied.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -144,8 +144,8 @@ enum Visited {
 
 impl Below {
     fn new(dir: &Path, overlay: &Overlay, show_hidden: bool) -> Self {
-        let mut added: HashMap<String, (String, Seen)> = HashMap::new();
-        let mut removed: HashSet<String> = HashSet::new();
+        let mut added: HashMap<String, (String, Seen)> = HashMap::default();
+        let mut removed: HashSet<String> = HashSet::default();
         for (path, (seen, _)) in &overlay.added {
             if let Some(rel) = rel_components(path, dir).filter(|r| !r.is_empty()) {
                 let rel = rel.join("\\");
@@ -161,7 +161,7 @@ impl Below {
         Self {
             added,
             removed,
-            hidden_folders: HashSet::new(),
+            hidden_folders: HashSet::default(),
             show_hidden,
             track_hidden,
             tree: IndexedTree::default(),
@@ -372,7 +372,7 @@ impl Index {
         } else {
             // Folders inside `dir` that are gone into, with their relative path, and a bit per
             // node id for the cheap "not one of them" (almost every node when `dir` is small).
-            let mut folders: HashMap<u32, String> = HashMap::from([(top, String::new())]);
+            let mut folders: HashMap<u32, String> = HashMap::from_iter([(top, String::new())]);
             let mut entered = vec![0u64; self.nodes.len().div_ceil(64)];
             let enter = |entered: &mut [u64], id: u32| {
                 let id = id as usize;

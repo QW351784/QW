@@ -23,7 +23,7 @@ pub enum ListError {
 /// The first line that is not a valid name stops the whole list.
 pub fn names_from_text(text: &str) -> Result<Vec<String>, ListError> {
     let mut names: Vec<String> = Vec::new();
-    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut seen: crate::fast::Set<String> = crate::fast::Set::default();
     for line in text.lines() {
         let name = line.trim();
         if name.is_empty() {

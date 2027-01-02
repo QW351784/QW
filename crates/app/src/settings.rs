@@ -1632,7 +1632,7 @@ impl Settings {
     /// case or with a trailing separator), keeping the newest, and the ones the user removed.
     fn dedupe_net_places(&mut self) {
         let removed = &self.net_places_removed;
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         self.net_places.retain(|p| {
             let key = arke_core::path::key(p);
             !removed.iter().any(|r| arke_core::path::key(r) == key) && seen.insert(key)
@@ -2050,7 +2050,7 @@ impl Settings {
         }
         // Put back once all are read: one may take the name another gave up.
         self.favorite_names.extend(names);
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         if let Some(tiles) = &mut self.favorites {
             tiles.retain(|path| seen.insert(key(path)));
         }
@@ -2433,7 +2433,7 @@ const OLD_THIS_PC_COLLAPSED: &str = "this_pc_collapsed";
 /// [`crate::place_names::key`] saves (see [`Settings::migrate_to_2`]).
 fn rekey_paths<V>(names: &mut std::collections::BTreeMap<String, V>) {
     // New keys whose entry came from an old key without `\\?\`.
-    let mut plain = std::collections::HashSet::new();
+    let mut plain = crate::fast::Set::default();
     for (old, value) in std::mem::take(names) {
         // An old drive root `z:` stays `z:`, which is also the saved form.
         let new = crate::place_names::key(Path::new(&old));

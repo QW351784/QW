@@ -331,7 +331,7 @@ pub fn parse_current(json: &str) -> anyhow::Result<Observation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
 
     #[test]
     fn every_group_has_its_own_words_in_both_languages() {

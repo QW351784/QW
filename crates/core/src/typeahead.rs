@@ -1,6 +1,6 @@
 //! Type-to-select in the file list.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 

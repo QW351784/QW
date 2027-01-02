@@ -28,9 +28,9 @@ const INLINE_SORT_MAX: usize = 1_000;
 /// counts (by name) for a Dimensions sort and lengths in milliseconds (by name) for a Length sort.
 #[derive(Default)]
 struct SortExtras {
-    dir_sizes: Option<Arc<std::collections::HashMap<Arc<str>, u64>>>,
-    pixels: Option<std::collections::HashMap<Arc<str>, u64>>,
-    lengths: Option<std::collections::HashMap<Arc<str>, u64>>,
+    dir_sizes: Option<Arc<crate::fast::Map<Arc<str>, u64>>>,
+    pixels: Option<crate::fast::Map<Arc<str>, u64>>,
+    lengths: Option<crate::fast::Map<Arc<str>, u64>>,
 }
 
 /// The versions of what a sort used: folder sizes, system type names, picture sizes, lengths

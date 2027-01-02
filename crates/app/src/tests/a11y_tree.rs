@@ -180,7 +180,7 @@ fn every_control_is_named(cx: &mut TestAppContext) {
     for page in &pages {
         let t = tree(cx);
         cx.simulate_a11y_action(node_id(&t, page), gpui::AccessibleAction::Click);
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         for _ in 0..30 {
             let settings = tree(cx);
             assert_eq!(
@@ -859,7 +859,7 @@ fn tab_reaches_every_settings_control(cx: &mut TestAppContext) {
     for page in &pages {
         let t = tree(cx);
         cx.simulate_a11y_action(node_id(&t, page), gpui::AccessibleAction::Click);
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         loop {
             let t = tree(cx);
             let next = nodes(&t).find(|n| {

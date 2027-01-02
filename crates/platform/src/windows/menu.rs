@@ -1204,7 +1204,7 @@ impl<'a> Reader<'a> {
         // SAFETY: hmenu is a valid menu.
         let count = unsafe { GetMenuItemCount(Some(hmenu)) };
         let mut out = Vec::new();
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         for pos in 0..u32::try_from(count).unwrap_or(0) {
             if self.budget == 0 {
                 self.partial = true;

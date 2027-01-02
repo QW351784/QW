@@ -249,7 +249,7 @@ mod tests {
             ] {
                 let a = actions(kind, f);
                 assert_eq!(a[0], Act::Open, "{kind:?}");
-                let unique: std::collections::HashSet<Act> = a.iter().copied().collect();
+                let unique: crate::fast::Set<Act> = a.iter().copied().collect();
                 assert_eq!(unique.len(), a.len(), "{kind:?}: no action twice");
             }
         }

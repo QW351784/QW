@@ -6,7 +6,7 @@
 //! Each theme's folders are listed once, on first use. PNG and SVG files; SVG drawn with resvg,
 //! the copy GPUI draws its own SVGs with.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -95,7 +95,7 @@ fn fit_rank(dir: &Dir, px: u32) -> (u8, u32) {
 
 /// The groups of an INI-style file (`[Group]`, `Key=Value`); of a repeated key the first counts.
 fn groups(text: &str) -> HashMap<&str, HashMap<&str, &str>> {
-    let mut out: HashMap<&str, HashMap<&str, &str>> = HashMap::new();
+    let mut out: HashMap<&str, HashMap<&str, &str>> = HashMap::default();
     let mut current: Option<&str> = None;
     for line in text.lines().map(str::trim) {
         if line.is_empty() || line.starts_with('#') {
@@ -205,7 +205,7 @@ impl Theme {
             .iter()
             .find_map(|b| std::fs::read_to_string(b.join(name).join("index.theme")).ok())?;
         let index = parse_index(&text);
-        let mut files: HashMap<String, Vec<Place>> = HashMap::new();
+        let mut files: HashMap<String, Vec<Place>> = HashMap::default();
         for (b, base) in bases.iter().enumerate() {
             let root = base.join(name);
             if !root.is_dir() {
@@ -275,7 +275,7 @@ impl Icons {
     /// `hicolor` last, from the base folders `bases` (most important first).
     pub fn load(name: &str, bases: Vec<PathBuf>) -> Self {
         let mut themes = Vec::new();
-        let mut seen: HashSet<String> = HashSet::new();
+        let mut seen: HashSet<String> = HashSet::default();
         let mut pending = vec![name.to_owned()];
         while let Some(next) = pending.pop() {
             if next == HICOLOR || !seen.insert(next.clone()) {
@@ -358,7 +358,7 @@ pub fn base_dirs() -> Vec<PathBuf> {
     }
     out.extend(super::xdg::data_dirs().into_iter().map(|d| d.join("icons")));
     out.push(PathBuf::from("/usr/share/pixmaps"));
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     out.retain(|p| seen.insert(p.clone()));
     out
 }

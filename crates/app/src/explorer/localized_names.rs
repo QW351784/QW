@@ -3,7 +3,7 @@
 //! so most folders cost nothing and the list never waits. The names go onto the listing's
 //! entries ([`Entry::shown`]), which then sort, filter and jump by them as File Explorer does.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 

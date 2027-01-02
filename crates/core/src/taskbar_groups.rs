@@ -112,7 +112,7 @@ pub fn with_process_ids(
     tasks: Vec<Task>,
     mut lookup: impl FnMut(u32) -> Option<String>,
 ) -> Vec<Task> {
-    let mut seen: std::collections::HashMap<u32, Option<String>> = std::collections::HashMap::new();
+    let mut seen: crate::fast::Map<u32, Option<String>> = crate::fast::Map::default();
     tasks
         .into_iter()
         .map(|mut t| {

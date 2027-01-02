@@ -4,7 +4,7 @@
 //! next to nothing. A folder's date changes with everything put into it, so folders get theirs once
 //! the whole archive is out, and only those the extraction made: one that was there is the user's.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -116,7 +116,7 @@ impl<'a> Clock<'a> {
     pub(super) fn new(local_time: LocalTime<'a>) -> Self {
         Self {
             local_time,
-            hours: HashMap::new(),
+            hours: HashMap::default(),
         }
     }
 

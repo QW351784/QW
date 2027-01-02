@@ -41,14 +41,6 @@ fn typed(cx: &mut VisualTestContext) -> String {
     search_box(cx).1
 }
 
-/// Draws a few frames (the lit row scrolls into view on the frame after it is first drawn).
-fn settle(cx: &mut VisualTestContext) {
-    for _ in 0..3 {
-        cx.update(|window, _| window.refresh());
-        cx.run_until_parked();
-    }
-}
-
 /// Ctrl+F, then `query` typed into the box.
 fn search(cx: &mut VisualTestContext, query: &str) -> Vec<(usize, String)> {
     cx.simulate_keystrokes("ctrl-f");

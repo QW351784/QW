@@ -15,7 +15,7 @@
 //! Undo on a toast.
 //! The context menu is the sidebar's own small menu (open in new tab, pin, favorites, ...).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -501,7 +501,7 @@ pub(crate) struct Sidebar {
     pub(super) tab_rename: Option<super::tab_rename::TabRename>,
     /// Folders the tree expanded by itself to show the current folder (#241). They collapse again
     /// once the current folder moves elsewhere; folders the user expands are never in here.
-    pub(super) tree_auto: std::collections::HashSet<PathBuf>,
+    pub(super) tree_auto: crate::fast::Set<PathBuf>,
     /// The folder the tree last followed, and how many places This PC had then.
     pub(super) followed: Option<(PathBuf, usize)>,
     /// A follow is already scheduled for after this frame (the sidebar draws from `&self`).
@@ -590,7 +590,7 @@ impl Sidebar {
             place_rename: None,
             favorite_rename: None,
             tab_rename: None,
-            tree_auto: HashSet::new(),
+            tree_auto: HashSet::default(),
             followed: None,
             follow_pending: std::cell::Cell::new(false),
             follow_cancel: None,

@@ -55,12 +55,6 @@ fn click(cx: &mut VisualTestContext, id: &'static str) {
     cx.run_until_parked();
 }
 
-/// Presses and releases `key`: GPUI presses a focused control on the release of Enter.
-fn press(cx: &mut VisualTestContext, key: &'static str) {
-    cx.simulate_keystrokes(key);
-    super::dialog_keys::release(cx, key);
-}
-
 /// The settings without what the window itself records as it goes (its tabs, place and
 /// recent folders), which nothing on the page sets.
 fn chosen(cx: &mut VisualTestContext) -> Settings {

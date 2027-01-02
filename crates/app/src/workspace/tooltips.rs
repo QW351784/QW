@@ -13,7 +13,7 @@ pub(crate) struct Tooltip(pub(crate) SharedString);
 thread_local! {
     /// Windows with a sidebar menu open (tab, history): their tooltips stay hidden, so a
     /// button's tooltip never shows over the menu it opened on a right click.
-    static MENU_OPEN: std::cell::RefCell<std::collections::HashSet<gpui::WindowId>> =
+    static MENU_OPEN: std::cell::RefCell<crate::fast::Set<gpui::WindowId>> =
         std::cell::RefCell::default();
 }
 

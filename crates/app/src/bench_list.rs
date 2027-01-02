@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     fn names_are_mixed_and_distinct_enough() {
-        let names: std::collections::HashSet<_> = (0..1000).map(item_name).collect();
+        let names: crate::fast::Set<_> = (0..1000).map(item_name).collect();
         assert!(names.len() > 900);
         let has = |ext: &str| {
             names

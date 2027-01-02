@@ -61,8 +61,8 @@
 //! Nothing is downloaded: the folder is only named, never opened or read. Its parent is opened
 //! only to be watched (like any folder Arke shows), never listed.
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::ffi::c_void;
 use std::mem::ManuallyDrop;
 use std::path::{Path, PathBuf};

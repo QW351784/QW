@@ -345,7 +345,7 @@ impl Explorer {
 
     /// Names in `folder` (lowercase) that a new folder or zip can't take: the items listed, and
     /// what this tab's queued and running jobs will make there before it shows up.
-    fn taken_names(&self, folder: &Path) -> std::collections::HashSet<String> {
+    fn taken_names(&self, folder: &Path) -> crate::fast::Set<String> {
         let listed = self
             .model
             .as_ref()

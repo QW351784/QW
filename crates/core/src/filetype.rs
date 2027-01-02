@@ -6,7 +6,7 @@
 //! (extension only); only `.exe`, `.lnk` and `.ico`, whose icon is their content, ask the system
 //! about the file, and types the theme doesn't know ask it about the type ([`wants_type_icon`]).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::SystemTime;

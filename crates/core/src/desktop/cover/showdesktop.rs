@@ -163,7 +163,7 @@ impl State {
         let Some(r) = self.current.take() else {
             return Action::Nothing;
         };
-        let active: std::collections::HashSet<Hwnd> = now
+        let active: crate::fast::Set<Hwnd> = now
             .iter()
             .filter(|n| n.exists && n.minimized)
             .map(|n| n.hwnd)
@@ -186,7 +186,7 @@ impl State {
     pub fn toggle_show_desktop(&mut self, z: &[Win], now: &[Now]) -> Action {
         match &self.current {
             Some(r) if r.kind == Kind::ShowDesktop => {
-                let active: std::collections::HashSet<Hwnd> = now
+                let active: crate::fast::Set<Hwnd> = now
                     .iter()
                     .filter(|n| n.exists && n.minimized)
                     .map(|n| n.hwnd)

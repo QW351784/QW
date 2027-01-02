@@ -5,7 +5,7 @@
 //! Names match case-insensitively, as Windows does. Folders on both sides count as equal (their
 //! contents are not walked); a folder on one side and a file of the same name on the other differ.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
@@ -80,7 +80,7 @@ fn marks(a: &Entry, b: &Entry) -> Option<(Mark, Mark)> {
 pub fn compare(left: &[Entry], right: &[Entry]) -> Comparison {
     let by_key: HashMap<&str, &Entry> = right.iter().map(|e| (&*e.sort_key, e)).collect();
     let mut out = Comparison::default();
-    let mut matched: std::collections::HashSet<&str> = std::collections::HashSet::new();
+    let mut matched: crate::fast::Set<&str> = crate::fast::Set::default();
     for a in left {
         match by_key.get(&*a.sort_key) {
             None => {

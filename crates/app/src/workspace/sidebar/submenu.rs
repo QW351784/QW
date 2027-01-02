@@ -9,8 +9,8 @@
 //! click, so every submenu in Arke behaves alike. This keeps the two in step: which row's submenu
 //! is open, and who closes whom.
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 

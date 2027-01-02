@@ -9,8 +9,9 @@
 //!   without it (its tab switched away or closed, another page shown) stops pinning. Views of
 //!   windows that did not draw keep their pins: a window sitting still keeps its pictures.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::BTreeMap;
 use std::hash::Hash;
 
 /// Bytes counted for each entry on top of its pixels: the key's path and the map slots. Failed
@@ -39,7 +40,7 @@ impl<K: Clone + Eq + Hash, V> Decoded<K, V> {
     /// An empty cache that keeps about `budget` bytes.
     pub(crate) fn new(budget: usize) -> Self {
         Self {
-            slots: HashMap::new(),
+            slots: HashMap::default(),
             recency: BTreeMap::new(),
             tick: 0,
             bytes: 0,
@@ -224,10 +225,10 @@ pub(crate) struct Pins<K, C, W> {
 impl<K, C, W> Default for Pins<K, C, W> {
     fn default() -> Self {
         Self {
-            views: HashMap::new(),
+            views: HashMap::default(),
             order: Vec::new(),
             frame: None,
-            pinned: HashSet::new(),
+            pinned: HashSet::default(),
         }
     }
 }
@@ -343,7 +344,8 @@ impl<K: Clone + Eq + Hash, C: Copy + Eq + Hash, W: Copy + Eq> Pins<K, C, W> {
             .iter()
             .filter_map(|c| self.views.get(c))
             .collect();
-        let mut seen: HashSet<&K> = HashSet::with_capacity(self.pinned.len());
+        let mut seen: HashSet<&K> =
+            HashSet::with_capacity_and_hasher(self.pinned.len(), Default::default());
         let mut out = Vec::with_capacity(self.pinned.len());
         for side in [false, true] {
             for wishes in &views {

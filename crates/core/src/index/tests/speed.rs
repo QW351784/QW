@@ -1,6 +1,6 @@
 //! Benchmarks, run by hand (`--ignored`).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::io::Write;
 use std::sync::atomic::Ordering;
 
@@ -111,8 +111,9 @@ fn index_from_paths(text: &str) -> (Index, HashSet<&str>) {
     let mut index = Index::default();
     index.reserve(lines.len(), text.len() / 4);
     // Every path added so far (slices of `text`) -> its id.
-    let mut ids: HashMap<&str, u32> = HashMap::with_capacity(lines.len());
-    let mut unique: HashSet<&str> = HashSet::new();
+    let mut ids: HashMap<&str, u32> =
+        HashMap::with_capacity_and_hasher(lines.len(), Default::default());
+    let mut unique: HashSet<&str> = HashSet::default();
     for line in lines {
         let folder_line = line.ends_with('\\');
         let path = line.trim_end_matches('\\');

@@ -15,7 +15,7 @@
 //! A file that can't be read, or of another format, is ignored. Only a change is written, a moment
 //! later, on a thread of its own; nothing here waits for the disk.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
@@ -316,7 +316,7 @@ impl Memory {
     }
 
     fn bytes(&self) -> usize {
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         self.icons()
             .filter(|icon| seen.insert(Arc::as_ptr(icon)))
             .map(|icon| icon.as_bytes(0).map_or(0, <[u8]>::len))

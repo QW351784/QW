@@ -8,7 +8,7 @@
 //! (`FOLDERID_RecycleBinFolder`) is the fallback when the user's bin folders can't be named. Read
 //! only; restore and purge live in `windows/fileops.rs`.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -150,7 +150,7 @@ pub(crate) fn list_bin(dir: &Path, found: &mut dyn FnMut(Vec<RecycledItem>) -> b
     // `$R` items by the part of the name they share with their `$I` record, and whether each is
     // a folder: the listing has the kind, so nothing is looked up per item. A deleted link is not
     // a folder, as before.
-    let mut data: HashMap<String, bool> = HashMap::new();
+    let mut data: HashMap<String, bool> = HashMap::default();
     let mut records: Vec<String> = Vec::new();
     for entry in entries.flatten() {
         let (Ok(name), Ok(kind)) = (entry.file_name().into_string(), entry.file_type()) else {

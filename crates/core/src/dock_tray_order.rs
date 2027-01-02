@@ -28,7 +28,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -183,7 +183,8 @@ impl TrayOrder {
     /// them, which differs from one start to the next, and a panel whose unplaced icons jumped about at every start would be a panel
     /// nobody can find anything in. (The same identity twice keeps the host's order.)
     pub fn arrange(&self, present: &[StableId]) -> Arrangement {
-        let mut rank: HashMap<&StableId, usize> = HashMap::with_capacity(self.order.len());
+        let mut rank: HashMap<&StableId, usize> =
+            HashMap::with_capacity_and_hasher(self.order.len(), Default::default());
         for (i, id) in self.order.iter().enumerate() {
             rank.entry(id).or_insert(i);
         }
@@ -227,7 +228,7 @@ impl TrayOrder {
         let present_set: HashSet<&StableId> = present.iter().collect();
         let mut next = fresh.iter();
         let mut order: Vec<StableId> = Vec::with_capacity(self.order.len().max(fresh.len()));
-        let mut seen: HashSet<StableId> = HashSet::new();
+        let mut seen: HashSet<StableId> = HashSet::default();
         for id in &self.order {
             if present_set.contains(id) {
                 // a present icon's place is taken by the next one of the new order
@@ -304,14 +305,14 @@ impl TrayOrder {
         if file.version > VERSION {
             return None;
         }
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         let mut order: Vec<StableId> = file
             .order
             .iter()
             .filter_map(|s| StableId::from_stored(s))
             .filter(|i| seen.insert(i.clone()))
             .collect();
-        let mut seen_h = HashSet::new();
+        let mut seen_h = HashSet::default();
         let hidden: Vec<StableId> = file
             .hidden
             .iter()
@@ -325,7 +326,7 @@ impl TrayOrder {
         }
         order.truncate(MAX_REMEMBERED);
         // `shown`: as written, or for a file from before the key existed: everything that was on the strip then (in `order`, not hidden)
-        let mut seen_s = HashSet::new();
+        let mut seen_s = HashSet::default();
         let shown: Vec<StableId> = match &file.shown {
             Some(list) => list
                 .iter()

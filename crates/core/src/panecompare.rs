@@ -9,7 +9,7 @@
 //!
 //! Ported from RustyFiles `rf-core/panecompare.rs` (MIT).
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io::Read;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -175,7 +175,7 @@ pub fn compare_with_inside(
     let right_by_key: HashMap<String, &Item> =
         right.iter().map(|i| (name_key(i.name), i)).collect();
     let mut out = Comparison::default();
-    let mut matched: HashSet<&str> = HashSet::new();
+    let mut matched: HashSet<&str> = HashSet::default();
     for l in left {
         let key = name_key(l.name);
         let Some(r) = right_by_key.get(&key) else {
@@ -413,7 +413,7 @@ mod tests {
     fn what_one_side_lacks_is_unique_on_the_other() {
         let left = [file("a.txt", 1, T), dir("photos")];
         let right = [file("b.txt", 1, T)];
-        let c = compare(&left, &right, &ContentChecks::new());
+        let c = compare(&left, &right, &ContentChecks::default());
         assert_eq!(c.left.get("a.txt"), Some(Mark::Unique));
         assert_eq!(c.left.get("photos"), Some(Mark::Unique));
         assert_eq!(c.right.get("b.txt"), Some(Mark::Unique));
@@ -438,7 +438,7 @@ mod tests {
         let c = compare(
             &[file("a.txt", 1, T + 60_000)],
             &[file("a.txt", 1, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("a.txt"), Some(Mark::Newer));
         assert_eq!(c.right.get("a.txt"), Some(Mark::Older));
@@ -452,14 +452,14 @@ mod tests {
         let c = compare(
             &[file("a.txt", 5, T + 1_999)],
             &[file("a.txt", 5, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.summary.total(), 0);
         assert_eq!(c.right.summary.total(), 0);
         let c = compare(
             &[file("a.txt", 5, T)],
             &[file("a.txt", 5, T + 2_001)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("a.txt"), Some(Mark::Older));
     }
@@ -469,7 +469,7 @@ mod tests {
         let c = compare(
             &[file("a.txt", 5, T)],
             &[file("a.txt", 6, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("a.txt"), Some(Mark::Differs));
         assert_eq!(c.right.get("a.txt"), Some(Mark::Differs));
@@ -480,7 +480,7 @@ mod tests {
         let c = compare(
             &[file("x", 5, T), dir("d")],
             &[dir("x"), dir("d")],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("x"), Some(Mark::KindDiffers));
         assert_eq!(c.right.get("x"), Some(Mark::KindDiffers));
@@ -496,7 +496,7 @@ mod tests {
     fn a_folder_known_to_differ_inside_is_marked_on_both_sides() {
         let left = [dir("same"), dir("Changed"), file("x", 1, T)];
         let right = [dir("same"), dir("changed"), dir("x")];
-        let c = compare_with_inside(&left, &right, &ContentChecks::new(), &|k| {
+        let c = compare_with_inside(&left, &right, &ContentChecks::default(), &|k| {
             k == "changed" || k == "x"
         });
         assert_eq!(c.left.get("Changed"), Some(Mark::DiffersInside));
@@ -513,13 +513,13 @@ mod tests {
         let c = compare(
             &[file("a.txt", 5, 0)],
             &[file("a.txt", 5, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.summary.total(), 0);
         let c = compare(
             &[file("a.txt", 5, 0)],
             &[file("a.txt", 7, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("a.txt"), Some(Mark::Differs));
     }
@@ -529,7 +529,7 @@ mod tests {
         let c = compare(
             &[file("Résumé.PDF", 5, T)],
             &[file("rÉsumÉ.pdf", 5, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.summary.total(), 0, "{:?}", c.left);
         assert_eq!(c.right.summary.total(), 0, "{:?}", c.right);
@@ -542,7 +542,7 @@ mod tests {
         let c = compare(
             &[file("résumé.pdf", 5, T)],
             &[file("re\u{301}sume\u{301}.pdf", 5, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("résumé.pdf"), Some(Mark::Unique));
         assert_eq!(c.right.get("re\u{301}sume\u{301}.pdf"), Some(Mark::Unique));
@@ -553,7 +553,7 @@ mod tests {
         let c = compare(
             &[file("kır.txt", 5, T)],
             &[file("kir.txt", 5, T)],
-            &ContentChecks::new(),
+            &ContentChecks::default(),
         );
         assert_eq!(c.left.get("kır.txt"), Some(Mark::Unique));
         assert_eq!(c.right.get("kir.txt"), Some(Mark::Unique));
@@ -563,9 +563,9 @@ mod tests {
     fn a_contents_check_marks_files_that_differ_until_one_changes() {
         let left = [file("a.bin", 5, T), file("b.bin", 5, T)];
         let right = [file("a.bin", 5, T), file("b.bin", 5, T)];
-        let pairs = content_pairs(&left, &right, &ContentChecks::new());
+        let pairs = content_pairs(&left, &right, &ContentChecks::default());
         assert_eq!(pairs.len(), 2);
-        let mut checks = ContentChecks::new();
+        let mut checks = ContentChecks::default();
         checks.insert(pairs[0].key.clone(), pairs[0].checked(false));
         checks.insert(pairs[1].key.clone(), pairs[1].checked(true));
         let c = compare(&left, &right, &checks);
@@ -599,7 +599,7 @@ mod tests {
             dir("d"),
             file("same", 9, T),
         ];
-        let pairs = content_pairs(&left, &right, &ContentChecks::new());
+        let pairs = content_pairs(&left, &right, &ContentChecks::default());
         assert_eq!(
             pairs
                 .iter()

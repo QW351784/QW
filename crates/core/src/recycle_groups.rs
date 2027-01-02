@@ -6,7 +6,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 
 /// How the Recycle Bin can be grouped. Its date is the deletion date, which stands where a
 /// folder has the modified date.
@@ -147,7 +147,7 @@ impl Groups {
     /// the selection.
     pub fn band(&self, top: f32, bottom: f32, row_h: f32) -> Vec<usize> {
         let all: Vec<usize> = (0..self.lines.len()).collect();
-        let met = crate::recycle_bin::band_selection(&all, &HashSet::new(), top, bottom, row_h);
+        let met = crate::recycle_bin::band_selection(&all, &HashSet::default(), top, bottom, row_h);
         let mut out: Vec<usize> = met
             .into_iter()
             .filter_map(|l| match self.lines.get(l) {

@@ -6,7 +6,6 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
 use std::hash::BuildHasher;
 
 /// Programs currently using each capability, by short name, in listed order.
@@ -73,7 +72,10 @@ pub fn key_file_name(key: &str) -> String {
 /// count only when their process file name is in `running` (guarding against
 /// stale records left by crashed or killed programs). Duplicate names are
 /// dropped while preserving order.
-pub fn collect<S: BuildHasher>(entries: &[UseEntry], running: &HashSet<String, S>) -> Vec<String> {
+pub fn collect<S: BuildHasher>(
+    entries: &[UseEntry],
+    running: &std::collections::HashSet<String, S>,
+) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for e in entries {
         if !is_in_use(e.start, e.stop) {
@@ -96,6 +98,7 @@ pub fn collect<S: BuildHasher>(entries: &[UseEntry], running: &HashSet<String, S
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::Set as HashSet;
 
     #[test]
     fn a_program_is_named_by_its_file_or_its_package() {

@@ -43,7 +43,7 @@
 //! - Each view says per frame what it wants: [`MediaStore::drawing`] when it renders, then
 //!   [`MediaStore::want`] per list. The loaders are told when the frame ends, if that changed.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
@@ -1748,23 +1748,23 @@ impl MediaStore {
             folder_pictures,
             devices,
             shortcut_loader,
-            shortcuts: HashMap::new(),
+            shortcuts: HashMap::default(),
             shortcut_asks: Vec::new(),
-            shortcut_asked: HashSet::new(),
+            shortcut_asked: HashSet::default(),
             shortcuts_wanted: false,
             net_waits: false,
             net_soon: false,
             net_poll: false,
             decoded_in_frame: false,
             resend: false,
-            local_disk: HashMap::new(),
-            local_pending: HashSet::new(),
+            local_disk: HashMap::default(),
+            local_pending: HashSet::default(),
             turns,
             #[cfg(not(windows))]
             mount_points: None,
             #[cfg(not(windows))]
             mounts_pending: false,
-            known: HashMap::new(),
+            known: HashMap::default(),
             tx,
             _task: task,
             _window_closed: window_closed,
@@ -2785,8 +2785,8 @@ mod folder_picture_tests {
 #[cfg(all(test, windows))]
 mod network_location_tests {
     use super::drive_root;
+    use crate::fast::Map as HashMap;
     use arke_core::path::is_unc;
-    use std::collections::HashMap;
     use std::path::{Path, PathBuf};
 
     /// [`super::is_network_location`] with the volume a Windows path is on.
@@ -2817,7 +2817,7 @@ mod network_location_tests {
 
     #[test]
     fn a_mapped_drive_is_a_network_location_once_probed() {
-        let mut probed: HashMap<PathBuf, bool> = HashMap::new();
+        let mut probed: HashMap<PathBuf, bool> = HashMap::default();
         let mapped = Path::new(r"Z:\photos\a.jpg");
         // Not probed yet: not known to be one (the probe's answer redraws the view).
         assert!(!is_network_location(mapped, &probed));
@@ -2830,11 +2830,11 @@ mod network_location_tests {
         assert!(!is_network_location(Path::new(r"C:\pics"), &probed));
         assert!(is_network_location(
             Path::new(r"\\nas\photos"),
-            &HashMap::new()
+            &HashMap::default()
         ));
         assert!(is_network_location(
             Path::new(r"\\?\UNC\nas\photos"),
-            &HashMap::new()
+            &HashMap::default()
         ));
     }
 }

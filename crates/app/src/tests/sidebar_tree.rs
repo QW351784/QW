@@ -356,11 +356,6 @@ fn deep_window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestCo
     (ws, cx)
 }
 
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
 /// #424 (it was #307: stay on the favorite): working in a folder inside a favorite, the tree
 /// opens under This PC and the sidebar scrolls to the folder's row there, as File Explorer does.
 #[gpui::test]

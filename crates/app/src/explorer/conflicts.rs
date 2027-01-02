@@ -18,7 +18,7 @@
 //!   chose to replace, as they were listed ([`crate::shell::Seen`]): what appears or changes after
 //!   the scan is reported, never written over.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -147,7 +147,7 @@ impl Listing {
     fn empty(fs: &dyn Fs, folder: &Path) -> Self {
         Self {
             folds: fs.folds_case(folder),
-            entries: HashMap::new(),
+            entries: HashMap::default(),
         }
     }
 
@@ -332,7 +332,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
             nodes: Vec::new(),
             conflicts: Vec::new(),
             merges: false,
-            taken: HashMap::new(),
+            taken: HashMap::default(),
         });
     };
     let is_copy = matches!(op, FileOp::Copy { .. });
@@ -343,10 +343,10 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
         cancel,
         conflicts: Vec::new(),
         merges: false,
-        taken: HashMap::from([(home.clone(), there.lowered().collect())]),
+        taken: HashMap::from_iter([(home.clone(), there.lowered().collect())]),
     };
     // What earlier items of this operation put into the destination, by name as it matches them.
-    let mut given: HashMap<String, Side> = HashMap::new();
+    let mut given: HashMap<String, Side> = HashMap::default();
     let mut nodes = Vec::new();
     for source in sources {
         if scanner.cancelled() {
@@ -433,7 +433,7 @@ pub(crate) fn settle(scan: &Scan, choices: &[Choice]) -> Option<SettledOp> {
         emptied: Vec::new(),
     };
     // The top-level items that go anywhere, for the operation's own list of sources.
-    let mut kept: HashSet<String> = HashSet::new();
+    let mut kept: HashSet<String> = HashSet::default();
     for node in &scan.nodes {
         if let Some(source) = settling.place(node) {
             kept.insert(path_key(source));

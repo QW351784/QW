@@ -24,8 +24,8 @@
 mod by_handle;
 pub mod check;
 
+use crate::fast::Map as HashMap;
 use crate::wide;
-use std::collections::HashMap;
 use std::ffi::OsString;
 use std::io;
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
@@ -168,8 +168,8 @@ impl Records {
 /// Volumes (as [`volume_of`] gives them) whose extended records turned out unusable after the
 /// file system took the request (#536): their later watches read plain records from the start.
 /// Every relist opens a new watch, so without this each one would find out again, with a relist.
-fn plain_only() -> &'static Mutex<std::collections::HashSet<String>> {
-    static VOLUMES: OnceLock<Mutex<std::collections::HashSet<String>>> = OnceLock::new();
+fn plain_only() -> &'static Mutex<crate::fast::Set<String>> {
+    static VOLUMES: OnceLock<Mutex<crate::fast::Set<String>>> = OnceLock::new();
     VOLUMES.get_or_init(Default::default)
 }
 
@@ -997,8 +997,8 @@ const fn win32_code(err: &windows::core::Error) -> u32 {
 
 /// Volumes (`x:` or `\\server\share`, lowercase) whose listings go through std: they rejected
 /// a large fetch.
-fn no_large_fetch() -> &'static parking_lot::Mutex<std::collections::HashSet<String>> {
-    static VOLUMES: std::sync::OnceLock<parking_lot::Mutex<std::collections::HashSet<String>>> =
+fn no_large_fetch() -> &'static parking_lot::Mutex<crate::fast::Set<String>> {
+    static VOLUMES: std::sync::OnceLock<parking_lot::Mutex<crate::fast::Set<String>>> =
         std::sync::OnceLock::new();
     VOLUMES.get_or_init(Default::default)
 }
@@ -1497,8 +1497,7 @@ mod tests {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().join("going");
         fill(&dir, ITEMS);
-        let before: std::collections::HashSet<String> =
-            rows(&dir).into_iter().map(|row| row.0).collect();
+        let before: crate::fast::Set<String> = rows(&dir).into_iter().map(|row| row.0).collect();
         assert_eq!(before.len(), ITEMS);
 
         let mut listing = read_dir(&dir).unwrap().unwrap();

@@ -4,10 +4,6 @@
 use super::*;
 use crate::settings::{Settings, SettingsStore};
 
-fn p(name: &str) -> PathBuf {
-    PathBuf::from(r"C:\w").join(name)
-}
-
 /// The favorite cards Home shows, in order, as `(folder, name)`: the name a screen reader reads,
 /// the folder from the card's id (`home-quick-<path>`).
 fn listed(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<(PathBuf, String)> {

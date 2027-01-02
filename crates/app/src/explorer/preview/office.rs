@@ -10,7 +10,7 @@
 //! The old binary formats (`.doc`, `.xls`, `.ppt`) are deliberately not parsed: OLE binary
 //! formats are large to support for little gain, so they keep the kind icon like other files.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -599,7 +599,7 @@ pub(super) type SheetBars = (
 
 /// The cells (row, column) of rows `first..last` inside a merged range, each with its range.
 fn merges_in_view(sheet: &Sheet, first: usize, last: usize) -> HashMap<(usize, usize), Merge> {
-    let mut covered = HashMap::new();
+    let mut covered = HashMap::default();
     for m in &sheet.merges {
         let end = m.row as usize + m.rows as usize;
         for r in (m.row as usize).max(first)..end.min(last) {
@@ -1540,7 +1540,7 @@ mod tests {
         let side = merge(1, 2, 2, 1);
         assert_eq!(
             merges_in_view(&book.sheet, 1, 3),
-            HashMap::from([((1, 2), side), ((2, 2), side)])
+            HashMap::from_iter([((1, 2), side), ((2, 2), side)])
         );
         // Rows 1 to 3: both.
         assert_eq!(merges_in_view(&book.sheet, 0, 3).len(), 5);

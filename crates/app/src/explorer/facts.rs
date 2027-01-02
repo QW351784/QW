@@ -6,7 +6,7 @@
 //! on a background thread once a folder is listed and again when its listing changes. Drawing
 //! looks a row up by name. Outside archives nothing is asked or kept.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 

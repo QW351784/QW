@@ -1,6 +1,6 @@
 //! Folder sizes summed from the index instead of walking the disk, with the overlay applied.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -84,7 +84,7 @@ impl Index {
         // Per node after `target`: which child of `target` it is under (NONE: not under one).
         let mut slots = vec![NONE; self.nodes.len().saturating_sub(first)];
         // Nodes matching an overlay path, by id (`target` itself is the trie root).
-        let mut matched: HashMap<u32, usize> = HashMap::new();
+        let mut matched: HashMap<u32, usize> = HashMap::default();
         let mut out: Vec<IndexedDirSize> = Vec::new();
         for (i, node) in self.nodes.iter().enumerate().skip(first) {
             if i % (64 * 1024) == 0 && cancel.load(Ordering::Relaxed) {

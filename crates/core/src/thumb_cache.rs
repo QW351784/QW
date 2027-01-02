@@ -21,7 +21,7 @@
 //! - Windows' own thumbnail cache isn't used: a hit there costs about as much as decoding a small
 //!   original, it goes through third-party thumbnail providers, and Disk Cleanup empties it.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::fs::{self, File};
 use std::io::{self, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -182,7 +182,7 @@ impl Memory {
 
     /// Like [`Self::clear`], and also gives the table's memory back.
     fn release(&mut self) {
-        self.map = HashMap::new();
+        self.map = HashMap::default();
         self.bytes = 0;
     }
 }
@@ -321,7 +321,7 @@ fn parse_index(bytes: &[u8]) -> Option<SavedIndex> {
         Some(u64::from_le_bytes(b.get(at..at + 8)?.try_into().ok()?))
     };
     let segments = usize::try_from(u64_at(take(8)?, 0)?).ok()?;
-    let mut covered = HashMap::new();
+    let mut covered = HashMap::default();
     for _ in 0..segments {
         let s = take(20)?;
         covered.insert(u32_at(s, 0)?, (u64_at(s, 4)?, u64_at(s, 12)?));
@@ -538,7 +538,7 @@ impl Disk {
             .max(seqs.last().copied());
         let mut pack = Pack {
             segments: Vec::with_capacity(seqs.len() + 1),
-            slots: HashMap::new(),
+            slots: HashMap::default(),
             next_seq: highest.map_or(1, |s| s.saturating_add(1)),
             unsaved: 0,
             _lock: lock,
@@ -952,7 +952,7 @@ impl ThumbCache {
     pub fn new(memory_budget: usize, disk: Option<(PathBuf, u64)>) -> Self {
         Self {
             memory: Mutex::new(Memory {
-                map: HashMap::new(),
+                map: HashMap::default(),
                 bytes: 0,
                 budget: memory_budget,
                 tick: 0,

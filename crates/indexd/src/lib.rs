@@ -54,3 +54,8 @@ pub use usn::journal_size;
 pub mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::{cli, client};
+
+pub(crate) mod fast {
+    pub(crate) type Map<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
+    pub(crate) type Set<K> = std::collections::HashSet<K, foldhash::fast::RandomState>;
+}

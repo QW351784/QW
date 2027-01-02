@@ -21,7 +21,7 @@
 //! Like the settings, the file is read and written on background threads only (never the UI
 //! thread): reads at startup, writes after a short pause that merges a burst of changes.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -345,7 +345,7 @@ impl FolderViews {
     /// An empty memory that keeps at most `cap` folders.
     pub(crate) fn with_cap(cap: usize) -> Self {
         Self {
-            slots: HashMap::new(),
+            slots: HashMap::default(),
             clock: 0,
             cap: cap.max(1),
         }

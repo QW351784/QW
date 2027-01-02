@@ -1,8 +1,8 @@
 //! The overlay: changes recorded since the build, saved with journal checkpoints and merged into
 //! query results.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cmp::Reverse;
-use std::collections::{HashMap, HashSet};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, UNIX_EPOCH};
@@ -47,7 +47,7 @@ impl Overlay {
     /// lists these again whatever their times say (the times came from separate looks at the
     /// server and may not match a listing's).
     pub fn folders_touched(&self) -> Vec<PathBuf> {
-        let mut out: HashSet<&Path> = HashSet::new();
+        let mut out: HashSet<&Path> = HashSet::default();
         for (path, (seen, _)) in &self.added {
             out.extend(path.parent());
             if seen.is_dir {
@@ -65,7 +65,7 @@ impl Overlay {
     #[must_use]
     pub fn added_names_in<'a>(&self, dirs: &'a [PathBuf]) -> HashMap<&'a Path, Vec<String>> {
         let wanted: HashSet<&'a Path> = dirs.iter().map(PathBuf::as_path).collect();
-        let mut out: HashMap<&'a Path, Vec<String>> = HashMap::new();
+        let mut out: HashMap<&'a Path, Vec<String>> = HashMap::default();
         for path in self.added.keys() {
             let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
                 continue;
@@ -102,7 +102,7 @@ impl Overlay {
     /// of folders that hold an added path (a folder made after the index and removed again
     /// still hides what was recorded inside it).
     pub fn removed_hiding_nothing_added(&self) -> Vec<PathBuf> {
-        let mut holding: HashSet<String> = HashSet::new();
+        let mut holding: HashSet<String> = HashSet::default();
         for path in self.added.keys() {
             let mut up = path.parent();
             while let Some(dir) = up {
@@ -269,7 +269,7 @@ impl Overlay {
         limit: usize,
         show_hidden: bool,
     ) -> Vec<IndexHit> {
-        let mut seen: HashSet<PathBuf> = HashSet::new();
+        let mut seen: HashSet<PathBuf> = HashSet::default();
         let mut out: Vec<IndexHit> = hits
             .into_iter()
             .filter(|h| {

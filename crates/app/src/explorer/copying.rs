@@ -5,7 +5,7 @@
 //! copied before it, so a paste in Arke meanwhile waits for the copy instead of taking that. Of
 //! two copies the later one always ends up on the clipboard.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};

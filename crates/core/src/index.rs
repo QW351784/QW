@@ -32,7 +32,7 @@
 //!
 //! Background threads only.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -704,7 +704,7 @@ impl Index {
     pub fn count_per_root(&self) -> Vec<usize> {
         // A parent always comes before its children, so each node's top folder is its parent's.
         let mut top: Vec<u32> = Vec::with_capacity(self.nodes.len());
-        let mut tops: std::collections::HashMap<u32, usize> = std::collections::HashMap::new();
+        let mut tops: crate::fast::Map<u32, usize> = crate::fast::Map::default();
         for (id, node) in self.nodes.iter().enumerate() {
             let id = u32::try_from(id).unwrap_or(u32::MAX);
             let parent = node.parent();

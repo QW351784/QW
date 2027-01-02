@@ -5,7 +5,7 @@
 //! scroll), sends what it found in batches, and stops when the folder or the view changes. A
 //! listing that changes only reads what is new.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

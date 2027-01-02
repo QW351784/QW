@@ -487,7 +487,7 @@ enum ProgramState {
 }
 
 type Programs = std::sync::Arc<
-    parking_lot::Mutex<std::collections::HashMap<String, (std::time::Instant, ProgramState)>>,
+    parking_lot::Mutex<crate::fast::Map<String, (std::time::Instant, ProgramState)>>,
 >;
 
 fn cached_program(app: &App) -> Option<String> {

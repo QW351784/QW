@@ -18,8 +18,8 @@
 //! over it, so that is the scope its box names. What is typed there goes on in the tab's own box,
 //! with Home giving way to the results (`page_filter.rs`).
 
+use crate::fast::Map as HashMap;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -662,7 +662,7 @@ impl HomePage {
             show_recent: true,
             places,
             favorites,
-            favorite_images: HashMap::new(),
+            favorite_images: HashMap::default(),
             shares,
             names: crate::place_names::Names::new(),
             rename: None,
@@ -695,11 +695,11 @@ impl HomePage {
             return;
         };
         self.cards.moving();
-        let origin_rank: std::collections::HashMap<_, usize> =
+        let origin_rank: crate::fast::Map<_, usize> =
             origin
                 .iter()
                 .enumerate()
-                .fold(std::collections::HashMap::new(), |mut map, (ix, p)| {
+                .fold(crate::fast::Map::default(), |mut map, (ix, p)| {
                     map.entry(p).or_insert(ix);
                     map
                 });

@@ -5,7 +5,7 @@
 //! on. That is recorded too ([`UndoHistory::push_blocked`]): Ctrl+Z then says the extraction can't
 //! be undone, and doesn't undo the operation before it in its place.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::io;
@@ -49,7 +49,7 @@ impl Made {
 /// The items in `folder` and the folders in it, each as one number (see [`Made`]). Links aren't
 /// followed. A folder's own modified time says nothing: it changes with what is in it.
 fn items_in(folder: &Path) -> io::Result<HashSet<u64>> {
-    let mut found = HashSet::new();
+    let mut found = HashSet::default();
     let mut folders = vec![folder.to_path_buf()];
     while let Some(dir) = folders.pop() {
         for entry in std::fs::read_dir(&dir)? {

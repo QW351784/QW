@@ -9,7 +9,7 @@
 //! Pure data and arithmetic; the app records visits, saves the file and passes a
 //! [`FrecencySnapshot`] to the ranking (`crate::rank`).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::path::key as path_key;
@@ -72,7 +72,7 @@ impl Frecency {
     #[must_use]
     pub fn with_cap(cap: usize) -> Self {
         Self {
-            items: HashMap::new(),
+            items: HashMap::default(),
             cap: cap.max(1),
         }
     }

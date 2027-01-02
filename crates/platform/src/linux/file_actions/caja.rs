@@ -7,7 +7,7 @@
 //! Nemo's `.nemo_action` files are another format and Nemo reads no `file-manager/actions`:
 //! nothing of Nemo's support covers these.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::ffi::{CString, OsString};
 use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::fs::MetadataExt as _;
@@ -373,7 +373,7 @@ impl Context {
         if self.folders.is_empty() || self.folders == ["/"] {
             return true;
         }
-        let mut seen: HashSet<PathBuf> = HashSet::new();
+        let mut seen: HashSet<PathBuf> = HashSet::default();
         subject.items.iter().all(|item| {
             let dir = item
                 .path

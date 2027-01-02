@@ -1,6 +1,6 @@
 //! Folding the overlay into a new index ([`Index::merged`]) without walking again.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -64,14 +64,14 @@ impl Index {
         // Old id -> new id (NO_PARENT: dropped).
         let mut new_id = vec![NO_PARENT; self.nodes.len()];
         // Old ids on an overlay path -> (root, trie node).
-        let mut on_trie: HashMap<u32, (usize, usize)> = HashMap::new();
+        let mut on_trie: HashMap<u32, (usize, usize)> = HashMap::default();
         // Per root and trie node: the new id it got.
         let mut placed: Vec<Vec<u32>> = tries
             .iter()
             .map(|t| vec![NO_PARENT; t.nodes.len()])
             .collect();
         // Kept items whose contents go (a folder replaced by a file).
-        let mut barren: HashSet<u32> = HashSet::new();
+        let mut barren: HashSet<u32> = HashSet::default();
         for (i, node) in self.nodes.iter().enumerate() {
             if i % (64 * 1024) == 0 && cancel.load(Ordering::Relaxed) {
                 return None;

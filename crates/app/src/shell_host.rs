@@ -50,7 +50,7 @@
 //! Transport is one JSON message per line over stdin/stdout. Arke reads and writes on
 //! dedicated threads; the UI thread never waits on the host.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -1307,7 +1307,7 @@ fn spawn_host(standby: bool) -> Result<Host, SpawnError> {
         return Err(SpawnError::Stdio);
     };
     let (tx, rx) = flume::unbounded::<String>();
-    let pending: Pending = Arc::new(Mutex::new(Some(HashMap::new())));
+    let pending: Pending = Arc::new(Mutex::new(Some(HashMap::default())));
     let whole = Arc::new(Mutex::new(WholeReads::default()));
     let warm = Arc::new(AtomicBool::new(false));
     let begun = Arc::new(AtomicBool::new(false));

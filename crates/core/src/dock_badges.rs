@@ -7,7 +7,6 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
 use std::hash::BuildHasher;
 use std::sync::Arc;
 
@@ -71,7 +70,7 @@ pub fn taskband(wanted: bool, ours: isize, explorers: isize) -> isize {
 /// Windows reported dead by `alive` lose their badges first. `hwnd == 0` does
 /// nothing besides that cleanup; `picture == None` removes the window's badge.
 pub fn apply<S: BuildHasher>(
-    badges: &mut HashMap<isize, Badge, S>,
+    badges: &mut std::collections::HashMap<isize, Badge, S>,
     hwnd: isize,
     picture: Option<IconBitmap>,
     generation: u64,
@@ -100,7 +99,10 @@ pub fn apply<S: BuildHasher>(
 }
 
 /// The badge of the first of `windows` that has one.
-pub fn of<S: BuildHasher>(badges: &HashMap<isize, Badge, S>, windows: &[isize]) -> Option<Badge> {
+pub fn of<S: BuildHasher>(
+    badges: &std::collections::HashMap<isize, Badge, S>,
+    windows: &[isize],
+) -> Option<Badge> {
     windows.iter().find_map(|h| badges.get(h).cloned())
 }
 
@@ -171,6 +173,7 @@ pub fn enlarged(p: &IconBitmap, k: u32) -> Option<IconBitmap> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::Map as HashMap;
 
     fn pic() -> IconBitmap {
         IconBitmap::new(1, 1, vec![0, 0, 255, 255]).unwrap()
@@ -187,7 +190,7 @@ mod tests {
 
     #[test]
     fn a_badge_comes_changes_and_goes_with_its_window() {
-        let mut b = HashMap::new();
+        let mut b = HashMap::default();
         let all = |_: isize| true;
         assert!(apply(&mut b, 10, Some(pic()), 1, all));
         assert!(apply(&mut b, 10, Some(pic()), 2, all));
@@ -279,7 +282,7 @@ mod tests {
 
     #[test]
     fn a_closed_windows_badge_goes_with_the_next_message() {
-        let mut b = HashMap::new();
+        let mut b = HashMap::default();
         apply(&mut b, 10, Some(pic()), 1, |_| true);
         assert!(apply(&mut b, 20, None, 2, |h| h != 10));
         assert!(b.is_empty());

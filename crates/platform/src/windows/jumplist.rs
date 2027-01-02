@@ -4,7 +4,7 @@
 //! writes. Each entry is a shortcut to arke.exe with the folder as argument. Entries the user
 //! removed from the list are never added back.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 
 use arke_core::wide;
@@ -103,7 +103,7 @@ unsafe fn link(
 /// # Safety
 /// COM must be initialized on this thread.
 unsafe fn removed_args(removed: &IObjectArray) -> HashSet<String> {
-    let mut out = HashSet::new();
+    let mut out = HashSet::default();
     // SAFETY: COM is initialized per the contract; `removed` is a valid interface.
     let count = unsafe { removed.GetCount() }.unwrap_or(0);
     for i in 0..count {

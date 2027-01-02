@@ -16,7 +16,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::hash::BuildHasher;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -151,12 +151,14 @@ impl Merge {
 /// The old items keep their places; the gone ones leave; new ones come after them, in the order
 /// the shell gave. An item found twice (a shell that repeats one) is taken once. Pure.
 pub fn merge_shell_listing(old: &[ShellChild], found: Vec<ShellChild>) -> Merge {
-    let mut fresh: HashMap<&str, usize> = HashMap::with_capacity(found.len());
+    let mut fresh: HashMap<&str, usize> =
+        HashMap::with_capacity_and_hasher(found.len(), Default::default());
     for (i, c) in found.iter().enumerate() {
         fresh.entry(c.parsing.as_str()).or_insert(i);
     }
     let mut m = Merge::default();
-    let mut taken: HashSet<usize> = HashSet::with_capacity(found.len());
+    let mut taken: HashSet<usize> =
+        HashSet::with_capacity_and_hasher(found.len(), Default::default());
     for (oi, o) in old.iter().enumerate() {
         match fresh.get(o.parsing.as_str()) {
             Some(&ni) if taken.insert(ni) => {
@@ -190,7 +192,7 @@ pub fn merge_shell_listing(old: &[ShellChild], found: Vec<ShellChild>) -> Merge 
 /// nothing matched, the list does not know what it shows and the caller should read again).
 pub fn without_shell_items<S: BuildHasher>(
     items: &[ShellChild],
-    parsings: &HashSet<String, S>,
+    parsings: &std::collections::HashSet<String, S>,
 ) -> (Vec<usize>, bool) {
     let keep: Vec<usize> = items
         .iter()
@@ -210,7 +212,7 @@ pub fn without_shell_items<S: BuildHasher>(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
 
     use super::ShellChild;
     use super::{KEPT_FOLDERS, ListingCache, entry_of, merge_shell_listing, without_shell_items};
@@ -326,12 +328,12 @@ mod tests {
             item(2, "b.jpg", 20, 2),
             item(3, "c.jpg", 30, 3),
         ];
-        let mut gone = HashSet::new();
+        let mut gone = HashSet::default();
         gone.insert(items[1].parsing.clone());
         let (keep, removed) = without_shell_items(&items, &gone);
         assert!(removed);
         assert_eq!(keep, vec![0, 2]);
-        let none: HashSet<String> = HashSet::new();
+        let none: HashSet<String> = HashSet::default();
         let (keep, removed) = without_shell_items(&items, &none);
         assert!(!removed);
         assert_eq!(keep.len(), 3);

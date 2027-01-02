@@ -19,8 +19,8 @@
 //!
 //! Ported from RustyFiles `rf-core/sortkeys.rs` (MIT).
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cmp::Ordering;
-use std::collections::{HashMap, HashSet};
 
 use crate::entry::Entry;
 use crate::sort::{SortColumn, natural_cmp};
@@ -100,7 +100,7 @@ pub fn rank_paths<'a>(folders: impl IntoIterator<Item = &'a str>) -> Vec<u32> {
     // between two spellings and split the hits of one folder into two runs.)
     let keys: Vec<String> = folders.into_iter().map(folder_key).collect();
     let mut distinct: Vec<&str> = {
-        let mut seen: HashSet<&str> = HashSet::new();
+        let mut seen: HashSet<&str> = HashSet::default();
         keys.iter()
             .map(String::as_str)
             .filter(|k| seen.insert(*k))
@@ -108,7 +108,8 @@ pub fn rank_paths<'a>(folders: impl IntoIterator<Item = &'a str>) -> Vec<u32> {
     };
     distinct.sort_by(|x, y| path_cmp(x, y));
     // (two keys that still compare equal, such as "01" and "1", share a rank)
-    let mut rank_of: HashMap<&str, u32> = HashMap::with_capacity(distinct.len());
+    let mut rank_of: HashMap<&str, u32> =
+        HashMap::with_capacity_and_hasher(distinct.len(), Default::default());
     let mut next = 0u32;
     for (i, f) in distinct.iter().enumerate() {
         if i > 0 && path_cmp(distinct[i - 1], f) != Ordering::Equal {

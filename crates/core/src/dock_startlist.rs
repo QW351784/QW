@@ -548,7 +548,7 @@ mod tests {
         let mut a = apps(&names.iter().map(String::as_str).collect::<Vec<_>>());
         sort_apps(&mut a, true);
         let r = rows(&a, true);
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         for row in &r {
             if let Row::Header(h) = row {
                 assert!(seen.insert(h.clone()), "header {h} twice");

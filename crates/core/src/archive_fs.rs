@@ -2,7 +2,7 @@
 //! ([`ArchivePath`]) are listed and read through [`ArchiveFs`]. `RoutingFs` in arke-remote sends
 //! them here, as it sends servers' to the connections.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io;
 use std::sync::Arc;
 use std::time::SystemTime;
@@ -208,7 +208,7 @@ impl ArchiveFs for NoArchives {
 /// Archives in memory, for tests.
 #[cfg(any(test, feature = "test-support"))]
 pub mod fake {
-    use std::collections::HashMap;
+    use crate::fast::Map as HashMap;
     use std::path::PathBuf;
     use std::sync::Arc;
 
@@ -237,7 +237,7 @@ pub mod fake {
                 left_out: LeftOut::default(),
                 fixed: (kind != ArchiveKind::Zip).then_some(Unchangeable::Format),
                 folder: ItemFacts::default(),
-                items: HashMap::new(),
+                items: HashMap::default(),
             }
         }
 

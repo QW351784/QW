@@ -10,7 +10,7 @@
 //! the volume, so it knows before the first thumbnail is asked for whether photos' EXIF previews
 //! should stand in for their thumbnails there (`media::MediaKind::Preview`).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};

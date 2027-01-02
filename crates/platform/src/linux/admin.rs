@@ -38,7 +38,7 @@
 //!   into `/etc` must not become a root file anyone may change. A move on one file system keeps
 //!   its owner and permissions, as with `sudo mv`.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
 use std::io::{self, BufRead, BufReader, Read, Write};
@@ -759,7 +759,7 @@ fn foreign_sources<'a>(
     let (FileOp::Copy { sources, .. } | FileOp::Move { sources, .. }) = &op.op else {
         return Some(Vec::new());
     };
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     let mut foreign = Vec::new();
     for path in sources
         .iter()
@@ -785,7 +785,7 @@ fn unsafe_lookups(
     cancel: &AtomicBool,
     failures: &mut Failures,
 ) -> Option<()> {
-    let mut known: HashMap<PathBuf, Result<(), io::Error>> = HashMap::new();
+    let mut known: HashMap<PathBuf, Result<(), io::Error>> = HashMap::default();
     for (path, whole) in lookups(op) {
         let folder = if whole {
             path

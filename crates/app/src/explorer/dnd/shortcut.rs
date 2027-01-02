@@ -5,7 +5,7 @@
 //! kept until the drag is over ([`find`], [`known`], [`forget`]). A drop that comes before the
 //! answer reads it for itself ([`read`]): the drag's own answers end with the drag.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};

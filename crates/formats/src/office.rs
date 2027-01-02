@@ -7,8 +7,9 @@
 //! `.xls`, `.ppt`) aren't read at all. A password-protected OOXML file is an OLE compound file
 //! wrapping the encrypted package, reported as [`OfficeError::Protected`].
 
+use crate::fast::Map as HashMap;
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::io::{self, Read, Seek, SeekFrom};
 
@@ -391,7 +392,7 @@ fn heading_from_name(name: &str) -> Option<u8> {
 
 /// Paragraph styles from `styles.xml` by style id.
 fn parse_styles(part: &Part) -> Result<HashMap<String, ParaStyle>, OfficeError> {
-    let mut styles = HashMap::new();
+    let mut styles = HashMap::default();
     let mut current: Option<(String, ParaStyle)> = None;
     let mut in_numpr = false;
     let mut xml = Xml::new(part);
@@ -2279,7 +2280,7 @@ fn parse_shared_strings(
     part: &Part,
     wanted: &BTreeSet<usize>,
 ) -> Result<HashMap<usize, String>, OfficeError> {
-    let mut found = HashMap::new();
+    let mut found = HashMap::default();
     let Some(&last) = wanted.last() else {
         return Ok(found);
     };
@@ -2421,7 +2422,7 @@ pub fn read_workbook(reader: impl Read + Seek, index: usize) -> Result<Workbook,
             _ => None,
         })
         .collect();
-    let mut shared = HashMap::new();
+    let mut shared = HashMap::default();
     if !wanted.is_empty()
         && let Some(sst) = rel_of(&rels, "/sharedStrings")
         && let Some(part) = pkg.read(&sst, MAX_PART)?
@@ -2431,7 +2432,7 @@ pub fn read_workbook(reader: impl Read + Seek, index: usize) -> Result<Workbook,
     }
     // Each style the cells use is worked out once, and its look kept once (0: the plain look).
     let mut looks = vec![CellLook::default()];
-    let mut worked_out: HashMap<usize, (Format, u16)> = HashMap::new();
+    let mut worked_out: HashMap<usize, (Format, u16)> = HashMap::default();
     // Dense grid up to the last used row and column.
     let mut grid: BTreeMap<u32, BTreeMap<u32, Cell>> = BTreeMap::new();
     for cell in cells {
@@ -3280,7 +3281,7 @@ mod tests {
             truncated: false,
         };
         assert!(matches!(
-            parse_document(&part, &HashMap::new()),
+            parse_document(&part, &HashMap::default()),
             Err(OfficeError::Malformed)
         ));
     }
@@ -3294,7 +3295,7 @@ mod tests {
             bytes: xml.as_bytes()[..cut].to_vec(),
             truncated: true,
         };
-        let doc = parse_document(&part, &HashMap::new()).unwrap();
+        let doc = parse_document(&part, &HashMap::default()).unwrap();
         assert_eq!(doc.blocks.len(), 1);
         assert!(matches!(&doc.blocks[0], Block::Paragraph(spans) if text(spans) == "first"));
     }

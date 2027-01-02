@@ -8,7 +8,6 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
 use std::hash::BuildHasher;
 use std::sync::Arc;
 use std::time::Duration;
@@ -107,7 +106,7 @@ fn mix64(mut x: u64) -> u64 {
 pub fn selection_key<S: BuildHasher>(
     generation: u64,
     entries_gen: u64,
-    selected: &HashSet<u32, S>,
+    selected: &std::collections::HashSet<u32, S>,
     marquee: bool,
 ) -> SelectionKey {
     let mut xor_hash = 0u64;
@@ -149,7 +148,7 @@ mod tests {
         MAX_FAST_WORKERS, SelectionKey, fast_worker_count, has_fast_header_ext, hms_text,
         is_media_ext, selection_key, ticks_of,
     };
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
     use std::path::Path;
 
     #[test]
@@ -178,7 +177,7 @@ mod tests {
         assert_eq!(k, selection_key(2, 5, &b, false));
         assert_ne!(k, selection_key(3, 5, &a, false));
         assert_ne!(k, selection_key(2, 6, &a, false));
-        assert_ne!(k, selection_key(2, 5, &HashSet::from([1, 3]), false));
+        assert_ne!(k, selection_key(2, 5, &HashSet::from_iter([1, 3]), false));
         assert_ne!(k, selection_key(2, 5, &a, true));
         assert_eq!(
             k,

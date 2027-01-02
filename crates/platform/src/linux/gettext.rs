@@ -3,7 +3,7 @@
 //! `X-Ubuntu-Gettext-Domain=eog`, and the Chinese is in
 //! `/usr/share/locale-langpack/zh_TW/LC_MESSAGES/eog.mo`.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -52,7 +52,7 @@ impl Catalog {
             let start = word(at.checked_add(4)?)?;
             data.get(start..start.checked_add(len)?)
         };
-        let mut messages = HashMap::new();
+        let mut messages = HashMap::default();
         for index in 0..count {
             let (Some(original), Some(translation)) =
                 (string(originals, index), string(translations, index))

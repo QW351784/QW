@@ -87,7 +87,7 @@ pub(in crate::workspace) struct Ui {
     pub(super) panel: Rc<std::cell::RefCell<Option<PanelBuilder>>>,
     /// Every dropdown records where its button is.
     pub(super) buttons:
-        Rc<std::cell::RefCell<std::collections::HashMap<&'static str, gpui::Bounds<gpui::Pixels>>>>,
+        Rc<std::cell::RefCell<crate::fast::Map<&'static str, gpui::Bounds<gpui::Pixels>>>>,
 }
 
 /// Opens (`Some`) or closes the dropdown.

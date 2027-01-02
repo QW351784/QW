@@ -10,16 +10,9 @@ use gpui::{Modifiers, px, size};
 
 use super::*;
 use crate::layout::{self, Snapshot};
-use crate::settings::{
-    NavPlace, Settings, SettingsStore, SidebarSection, TabLayout, TabStripPlace,
-};
+use crate::settings::{NavPlace, SidebarSection, TabLayout, TabStripPlace};
 
 const HERE: &str = r"C:\w\sub";
-
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    settle(cx);
-}
 
 fn click(cx: &mut VisualTestContext, selector: &str) {
     let at = bounds(cx, selector).center();

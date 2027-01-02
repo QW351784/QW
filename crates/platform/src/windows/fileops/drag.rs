@@ -122,7 +122,7 @@ impl Drop for BackgroundDrop {
 pub fn recycle_ids(
     items: &[crate::types::RecycledItem],
 ) -> Result<crate::types::RecycleIds, PlatformError> {
-    use std::collections::HashMap;
+    use crate::fast::Map as HashMap;
     use windows::Win32::System::Com::CoTaskMemFree;
     use windows::Win32::UI::Shell::Common::{ITEMIDLIST, STRRET};
     use windows::Win32::UI::Shell::{

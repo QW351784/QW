@@ -145,7 +145,7 @@ pub(crate) fn drawing(id: gpui::EntityId) {
 #[cfg(test)]
 thread_local! {
     /// How many times each view drew, in this test's thread.
-    static RENDERS: std::cell::RefCell<std::collections::HashMap<gpui::EntityId, usize>> =
+    static RENDERS: std::cell::RefCell<crate::fast::Map<gpui::EntityId, usize>> =
         std::cell::RefCell::default();
 }
 

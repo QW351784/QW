@@ -22,7 +22,8 @@
 //!    anywhere keeps its cell too.
 //! 7. Auto arrange ignores all of it and lays the items out in the order given; the store is not changed.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::geom::{Rect, Size};
 use super::grid::{Cell, Grid, IconSize, metrics_spaced};
@@ -314,8 +315,8 @@ impl Store {
         let mut board = Board {
             grids,
             order: order.clone(),
-            taken: vec![HashSet::new(); n],
-            exact: vec![HashSet::new(); n],
+            taken: vec![HashSet::default(); n],
+            exact: vec![HashSet::default(); n],
             align,
             placed: &mut placed,
         };
@@ -348,7 +349,7 @@ impl Store {
         }
 
         // 2. claims, one per item: the most recent placement among the connected monitors
-        let mut best: HashMap<&str, Claim> = HashMap::new();
+        let mut best: HashMap<&str, Claim> = HashMap::default();
         for &mi in &order {
             let Some((layout, _)) = &sources[mi] else {
                 continue;
@@ -432,7 +433,7 @@ impl Store {
             }
         }
         restored.sort_by(|a, b| (a.2.at, a.0).cmp(&(b.2.at, b.0)));
-        let mut restored_ids: HashSet<ItemId> = HashSet::new();
+        let mut restored_ids: HashSet<ItemId> = HashSet::default();
         for (id, mi, r) in restored {
             let cell = Cell::new(r.col, r.row);
             if board.grids[mi].contains(cell) && board.free_for_claim(mi, cell, r.dx, r.dy) {

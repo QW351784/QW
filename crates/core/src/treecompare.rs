@@ -29,7 +29,7 @@
 //!
 //! Ported from RustyFiles `rf-core/treecompare.rs` (MIT).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 
 use crate::panecompare::{self, ContentChecks, ContentPair, Item, Mark, name_key};
 
@@ -349,9 +349,9 @@ fn level(
         l.iter().map(as_item).collect(),
         r.iter().map(as_item).collect(),
     );
-    let mut checks = ContentChecks::new();
+    let mut checks = ContentChecks::default();
     if opts.contents {
-        for pair in panecompare::content_pairs(&li, &ri, &ContentChecks::new()) {
+        for pair in panecompare::content_pairs(&li, &ri, &ContentChecks::default()) {
             if cancelled() {
                 out.cancelled = true;
                 break;
@@ -429,8 +429,8 @@ fn level(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::Set as HashSet;
     use std::cell::Cell;
-    use std::collections::HashSet;
 
     const T: i64 = 1_700_000_000_000;
     const DIR: u64 = u64::MAX;
@@ -439,7 +439,7 @@ mod tests {
     /// A tree in memory: listings by path. `("a\\b\\c.txt", 5, T)` is a file (its folders are
     /// made), `("a\\", DIR, _)` a folder, `("a\\", LINK, _)` a link to a folder.
     fn tree(items: &[(&str, u64, i64)]) -> HashMap<String, Vec<TreeItem>> {
-        let mut map: HashMap<String, Vec<TreeItem>> = HashMap::new();
+        let mut map: HashMap<String, Vec<TreeItem>> = HashMap::default();
         map.insert(String::new(), Vec::new());
         for &(path, size, time) in items {
             let path = path.trim_end_matches('\\');
@@ -881,7 +881,7 @@ mod tests {
     #[test]
     fn a_hundred_thousand_files_are_walked_once_with_little_held() {
         let mut src = Big {
-            listed: HashMap::new(),
+            listed: HashMap::default(),
         };
         let (rows, out) = run(&mut src, &Options::default(), NEVER);
         assert_eq!(

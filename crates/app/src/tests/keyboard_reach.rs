@@ -59,12 +59,6 @@ const COMPOSITE: &[&str] = &[
     "Tree",
 ];
 
-/// Presses and releases `key`: GPUI presses a focused control on the release of Space or Enter.
-fn press(cx: &mut VisualTestContext, key: &'static str) {
-    cx.simulate_keystrokes(key);
-    super::dialog_keys::release(cx, key);
-}
-
 fn disabled(node: &Node<'_>) -> bool {
     node.json()["aria"]["disabled"].as_bool() == Some(true)
 }

@@ -3,7 +3,7 @@
 //! is never replaced by an empty list: it is renamed aside and the caller is told.
 //! Ported from RustyFiles `rf-core/organize/store.rs` (MIT).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
@@ -121,7 +121,7 @@ impl RulesFile {
             Ok(mut f) => {
                 f.version = VERSION;
                 // ids must be unique and below next_id, whatever the file says
-                let mut seen = HashSet::new();
+                let mut seen = HashSet::default();
                 let mut next = f.next_id.max(1);
                 for r in &mut f.rules {
                     if r.id == 0 || !seen.insert(r.id) {

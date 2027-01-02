@@ -466,7 +466,7 @@ impl Explorer {
             let wanted = shown.iter().chain(ahead).map(|&ix| (ix, px_of(ix)));
             self.shortcut_keys(&dir, entries, wanted, cx)
         } else {
-            std::collections::HashMap::new()
+            crate::fast::Map::default()
         };
         let key_of = |entry: &Entry, ix: usize| -> Option<MediaKey> {
             let cell = laid.wall.cells.get(ix)?;

@@ -5,8 +5,8 @@
 //! The list updates through the directory watcher, and selection is tracked by name, so new
 //! items get selected as they appear.
 
+use crate::fast::Set as HashSet;
 use rust_i18n::t;
-use std::collections::HashSet;
 use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
@@ -747,7 +747,7 @@ fn landed(settled: &SettledOp, created: &[PathBuf]) -> Vec<Arc<str>> {
         return Vec::new();
     };
     let home = path_key(dest);
-    let tops: std::collections::HashMap<String, &Landing> = settled
+    let tops: crate::fast::Map<String, &Landing> = settled
         .items
         .iter()
         .filter(|item| path_key(&item.folder) == home)
@@ -757,14 +757,14 @@ fn landed(settled: &SettledOp, created: &[PathBuf]) -> Vec<Arc<str>> {
         path.file_name()
             .map(|n| Arc::<str>::from(n.to_string_lossy().as_ref()))
     };
-    let beside: std::collections::HashMap<String, Arc<str>> =
+    let beside: crate::fast::Map<String, Arc<str>> =
         if tops.values().any(|l| **l == Landing::Duplicate) {
             settled_copies(settled, created)
                 .into_iter()
                 .filter_map(|(source, copy)| Some((path_key(&source), name_of(&copy?)?)))
                 .collect()
         } else {
-            std::collections::HashMap::new()
+            crate::fast::Map::default()
         };
     sources
         .iter()
@@ -1371,7 +1371,7 @@ pub(crate) fn lossy_rerun(
     let is_move = settled.is_move();
     let mut items: Vec<Placed> = Vec::new();
     let mut emptied: Vec<PathBuf> = Vec::new();
-    let mut placed_keys = HashSet::new();
+    let mut placed_keys = HashSet::default();
     for path in &lost {
         let key = path_key(path);
         // Reported twice, or inside another item that runs again (which brings it along).
@@ -1436,7 +1436,7 @@ pub(crate) fn lossy_rerun(
     }
     // Deepest first, each once.
     emptied.sort_by_key(|dir| std::cmp::Reverse(dir.components().count()));
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     emptied.retain(|dir| seen.insert(path_key(dir)));
     let sources: Vec<PathBuf> = items.iter().map(|item| item.source.clone()).collect();
     let dest = dest.clone();
@@ -4232,12 +4232,12 @@ fn undo_subject(undo: &Undo) -> Option<(String, usize)> {
 /// one are together, as their names would clash.
 fn batch_names(stem: &str, exts: &[&str]) -> Vec<String> {
     let keys: Vec<String> = exts.iter().map(|ext| ext.to_lowercase()).collect();
-    let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    let mut counts: crate::fast::Map<&str, usize> = crate::fast::Map::default();
     for key in &keys {
         *counts.entry(key).or_default() += 1;
     }
     let numbered = counts.values().any(|&n| n > 1);
-    let mut taken: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    let mut taken: crate::fast::Map<&str, usize> = crate::fast::Map::default();
     exts.iter()
         .zip(&keys)
         .map(|(ext, key)| {

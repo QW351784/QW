@@ -10,8 +10,8 @@
 //! - Each window keeps where its tabs were drawn ([`TabLayoutCache`]), so a tab dropped on it from
 //!   another window can go between the tabs under the cursor.
 
+use crate::fast::Map as HashMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;

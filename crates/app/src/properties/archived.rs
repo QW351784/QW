@@ -2,7 +2,7 @@
 //! There is nothing here to change, and nothing is unpacked: no picture, no checksum of the
 //! content, no attributes. The archive as a file has the usual window, from the folder it is in.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::collections::hash_map::Entry as MapEntry;
 use std::path::{Path, PathBuf};
 
@@ -48,7 +48,7 @@ fn facts_of(
 pub(super) fn read_archived(services: &Services, targets: &[(PathBuf, bool)]) -> (Loaded, Space) {
     let mut loaded = Loaded::default();
     let mut space = Space::default();
-    let mut folders = HashMap::new();
+    let mut folders = HashMap::default();
     let mut sum = ItemFacts {
         packed: Some(0),
         ..ItemFacts::default()

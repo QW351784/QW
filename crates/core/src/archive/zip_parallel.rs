@@ -18,8 +18,8 @@ use super::{
     ArchiveError, Dest, ExtractOptions, ExtractProgress, ExtractSummary, Written, ZipEntryInfo,
     ZipOutcome, cancelled, extract_zip_entry,
 };
+use crate::fast::Set as HashSet;
 use parking_lot::Mutex;
-use std::collections::HashSet;
 use std::io::{BufReader, Read, Seek};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -48,9 +48,9 @@ pub(super) fn workers(entries: &[ZipEntryInfo], allowed: usize) -> usize {
 /// Folders named twice are fine: making one again changes nothing.
 fn clashes(entries: &[ZipEntryInfo]) -> bool {
     let key = |p: &Path| p.to_string_lossy().to_uppercase();
-    let mut files = HashSet::new();
+    let mut files = HashSet::default();
     // Every folder some entry is or needs; a folder in it means its parents are too.
-    let mut folders = HashSet::new();
+    let mut folders = HashSet::default();
     for entry in entries {
         let Some(rel) = &entry.rel else {
             continue;

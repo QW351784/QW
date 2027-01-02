@@ -150,7 +150,7 @@ pub fn first_child_row(rows: &[TreeRow], ix: usize) -> Option<usize> {
 mod tests {
     use super::*;
     use crate::entry::EntryKind;
-    use std::collections::HashMap;
+    use crate::fast::Map as HashMap;
 
     fn dir(name: &str) -> Entry {
         Entry::new(name, EntryKind::Dir, 0, None, 0)
@@ -181,7 +181,7 @@ mod tests {
     #[test]
     fn nothing_expanded_is_the_listing_itself() {
         let top = vec![dir("a"), dir("b"), file("c.txt")];
-        let flat = flat_of(&top, &Children::new());
+        let flat = flat_of(&top, &Children::default());
         assert_eq!(names(&flat), ["a", "b", "c.txt"]);
         assert!(flat.rows.iter().all(|r| *r == TreeRow::default()));
     }
@@ -189,7 +189,7 @@ mod tests {
     #[test]
     fn expanded_folders_list_children_below_with_relative_names() {
         let top = vec![dir("a"), dir("b"), file("c.txt")];
-        let mut children = Children::new();
+        let mut children = Children::default();
         children.insert("a".into(), Some(vec![dir("inner"), file("x.rs")]));
         children.insert(rel(&["a", "inner"]), Some(vec![file("deep.md")]));
         let flat = flat_of(&top, &children);
@@ -215,7 +215,7 @@ mod tests {
     #[test]
     fn loading_folders_have_no_children_yet() {
         let top = vec![dir("a"), file("b")];
-        let mut children = Children::new();
+        let mut children = Children::default();
         children.insert("a".into(), None);
         let flat = flat_of(&top, &children);
         assert_eq!(names(&flat), ["a", "b"]);
@@ -226,7 +226,7 @@ mod tests {
     fn expansion_under_a_collapsed_folder_stays_hidden() {
         // "a\inner" is remembered as expanded but "a" isn't: nothing below "a" shows.
         let top = vec![dir("a")];
-        let mut children = Children::new();
+        let mut children = Children::default();
         children.insert(rel(&["a", "inner"]), Some(vec![file("deep.md")]));
         let flat = flat_of(&top, &children);
         assert_eq!(names(&flat), ["a"]);
@@ -262,7 +262,7 @@ mod tests {
     #[test]
     fn arrow_targets() {
         let top = vec![dir("a"), dir("b")];
-        let mut children = Children::new();
+        let mut children = Children::default();
         children.insert("a".into(), Some(vec![dir("inner"), file("x")]));
         children.insert("b".into(), Some(Vec::new()));
         let flat = flat_of(&top, &children);

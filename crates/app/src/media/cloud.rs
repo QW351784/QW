@@ -10,7 +10,7 @@
 //! One that gets none is set aside for [`ASIDE`], not for good: the client may have been offline,
 //! or Windows' thumbnail cache gets one as File Explorer shows the file.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};

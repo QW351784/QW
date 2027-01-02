@@ -8,7 +8,7 @@
 //! Ported from RustyFiles `rf-core/touched.rs` (MIT). The `norm` key function lives here (it is
 //! `rf-core/navtree.rs`'s `norm`, which the nav tree port can reuse).
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 
 /// The key a path is compared by: lower case, backslashes, no verbatim prefix, no trailing

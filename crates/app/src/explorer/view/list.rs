@@ -664,7 +664,7 @@ impl Explorer {
         let shortcuts = if allowed {
             self.shortcut_keys(&dir, entries, wanted_span.map(|ix| (ix, thumb_px)), cx)
         } else {
-            std::collections::HashMap::new()
+            crate::fast::Map::default()
         };
         let key = |ix: usize| {
             entries.get(ix).and_then(|e| {
@@ -713,8 +713,8 @@ impl Explorer {
         entries: &[Entry],
         wanted: impl Iterator<Item = (usize, Option<u32>)>,
         cx: &mut Context<Self>,
-    ) -> std::collections::HashMap<usize, Option<MediaKey>> {
-        let mut keys = std::collections::HashMap::new();
+    ) -> crate::fast::Map<usize, Option<MediaKey>> {
+        let mut keys = crate::fast::Map::default();
         for (ix, px) in wanted {
             let Some(entry) = entries.get(ix) else {
                 continue;

@@ -3,7 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 
 /// The windows last seen with the maximised bit set, and the monitor each was on.
 #[derive(Debug, Default)]

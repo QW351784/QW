@@ -1,8 +1,9 @@
 //! Queries: the first pass over the distinct names, the scan over the items on the scan threads,
 //! and ranking and highlighting the winners.
 
+use crate::fast::Map as HashMap;
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+use std::collections::BinaryHeap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
@@ -457,8 +458,8 @@ impl Index {
         let mut indices = Vec::new();
         let mut hits = Vec::new();
         // Check each folder once (candidates often cluster in one folder).
-        let mut dir_ok: HashMap<u32, bool> = HashMap::new();
-        let mut dir_exact: HashMap<u32, bool> = HashMap::new();
+        let mut dir_ok: HashMap<u32, bool> = HashMap::default();
+        let mut dir_exact: HashMap<u32, bool> = HashMap::default();
         for rank in candidates {
             let (score, id) = (rank.0, rank.id());
             if hits.len() >= limit {

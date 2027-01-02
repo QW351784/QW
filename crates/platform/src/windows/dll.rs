@@ -5,7 +5,7 @@
 //! is an exception that kills the process. Every entry point of such a DLL asks [`system_dll`]
 //! first and turns its feature off when the answer is no.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;

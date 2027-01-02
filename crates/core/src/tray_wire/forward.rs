@@ -251,11 +251,7 @@ pub fn method_for(msg: u32, taskbar_created: u32) -> Method {
     clippy::implicit_hasher,
     reason = "callers use the standard HashSet keyed by u32 message ids"
 )]
-pub fn should_log_local(
-    msg: u32,
-    taskbar_created: u32,
-    seen: &mut std::collections::HashSet<u32>,
-) -> bool {
+pub fn should_log_local(msg: u32, taskbar_created: u32, seen: &mut crate::fast::Set<u32>) -> bool {
     if !is_registered_message(msg)
         || (msg == taskbar_created && taskbar_created != 0)
         || seen.len() >= LOCAL_LOG_LIMIT
@@ -513,7 +509,7 @@ mod tests {
                 && !is_registered_message(u32::MAX)
         );
         // every distinct one is written to the log the first time it arrives (the probe must show what was not relayed), not again
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = crate::fast::Set::default();
         assert!(should_log_local(0xC123, TC, &mut seen));
         assert!(!should_log_local(0xC123, TC, &mut seen));
         assert!(should_log_local(0xC124, TC, &mut seen));

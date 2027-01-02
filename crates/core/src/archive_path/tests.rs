@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 
 use super::*;
 use crate::fake::FakeFs;
@@ -78,7 +78,7 @@ fn every_name_survives_being_written_and_read() {
         "\u{1f389}/\u{1f389}.png",
         long.as_str(),
     ];
-    let mut texts = HashSet::new();
+    let mut texts = HashSet::default();
     for file in files {
         // A colon names no folder on Windows, where it can't be in the way either.
         if cfg!(windows) && file.contains(':') {

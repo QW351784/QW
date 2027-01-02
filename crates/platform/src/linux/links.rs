@@ -127,7 +127,7 @@ pub(super) fn link_url(text: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
+    use crate::fast::Set as HashSet;
     use std::path::{Path, PathBuf};
 
     use super::{create_links, link_path, link_url, shortcut_target};

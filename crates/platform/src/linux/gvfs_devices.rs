@@ -12,7 +12,7 @@
 //! The device's name is the display name gvfs gives the mount (its `MountTracker` on the session
 //! bus, "Pixel 7"); without the bus it is the folder's name decoded.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io::{Read as _, Write};
 use std::path::{Component, Path, PathBuf};
 
@@ -74,7 +74,7 @@ impl Gvfs {
         let names = if self.ask_bus {
             display_names()
         } else {
-            HashMap::new()
+            HashMap::default()
         };
         let mut out: Vec<(PathBuf, String)> = read
             .flatten()
@@ -171,7 +171,7 @@ struct MountEntry {
 /// The display names gvfs gives its phones and cameras, by their folder.
 fn display_names() -> HashMap<PathBuf, String> {
     use std::os::unix::ffi::OsStringExt as _;
-    let mut out = HashMap::new();
+    let mut out = HashMap::default();
     let Ok(bus) = zbus::blocking::connection::Builder::session()
         .and_then(|b| b.method_timeout(std::time::Duration::from_secs(2)).build())
     else {

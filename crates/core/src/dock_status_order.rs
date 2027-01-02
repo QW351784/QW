@@ -603,7 +603,7 @@ mod tests {
             assert_eq!(Status::from_key(s.key()), Some(s));
         }
         assert_eq!(Status::from_key("clock"), None);
-        let unique: std::collections::HashSet<&str> = Status::ALL.iter().map(|s| s.key()).collect();
+        let unique: crate::fast::Set<&str> = Status::ALL.iter().map(|s| s.key()).collect();
         assert_eq!(unique.len(), Status::ALL.len());
     }
 

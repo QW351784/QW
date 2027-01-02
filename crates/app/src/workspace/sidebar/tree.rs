@@ -2,8 +2,8 @@
 //! subfolders listed on a background thread, and the tree following the current folder
 //! (#241).
 
+use crate::fast::Set as HashSet;
 use std::borrow::Cow;
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -120,7 +120,7 @@ pub(crate) struct Tree {
     cue: (Option<PathBuf>, crate::motion::Cue),
     /// `cue` is a row under the favorites list, not the same folder under This PC.
     cue_fav: bool,
-    children: std::collections::HashMap<PathBuf, TreeChildren>,
+    children: crate::fast::Map<PathBuf, TreeChildren>,
     /// Folders a background check found to have no subfolders (no chevron in the tree).
     leaf: HashSet<PathBuf>,
     /// The hiding rules the lists above were made under.

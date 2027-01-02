@@ -1,6 +1,6 @@
 //! UI-side directory state ([`DirModel`]) and incremental updates ([`Delta`]).
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -185,7 +185,8 @@ pub fn free_aside(list: Arc<Vec<Entry>>) {
 /// background thread for large folders.
 pub fn merged(entries: &[Entry], delta: &Delta, spec: SortSpec) -> Vec<Entry> {
     // The last upsert of a name wins, as when applying them one after another.
-    let mut upserts: HashMap<&str, &Entry> = HashMap::with_capacity(delta.upserts.len());
+    let mut upserts: HashMap<&str, &Entry> =
+        HashMap::with_capacity_and_hasher(delta.upserts.len(), Default::default());
     for entry in &delta.upserts {
         upserts.insert(&entry.name, entry);
     }

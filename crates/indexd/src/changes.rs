@@ -4,7 +4,7 @@
 //! Also filters out other people's data: changes inside other users' profiles
 //! (`C:\Users\<other>`) are not sent.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 
 use arke_core::journal::Change;
@@ -38,7 +38,7 @@ impl<F: FnMut(u128) -> Option<PathBuf>> Cached<F> {
     pub(crate) fn new(lookup: F) -> Self {
         Self {
             lookup,
-            cache: HashMap::new(),
+            cache: HashMap::default(),
         }
     }
 }
@@ -134,7 +134,7 @@ pub(crate) fn to_changes(
     privacy: &Privacy,
 ) -> Vec<Change> {
     let mut out: Vec<Change> = Vec::new();
-    let mut index: HashMap<PathBuf, usize> = HashMap::new();
+    let mut index: HashMap<PathBuf, usize> = HashMap::default();
     for rec in records {
         if rec.reason & INTERESTING == 0 {
             continue;

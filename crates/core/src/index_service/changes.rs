@@ -1,7 +1,7 @@
 //! Recording changes: the folder watches, and stat'ing changed paths (from a watch or the
 //! journal) into the overlay.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -236,7 +236,7 @@ impl Shared {
             // what got here counts, so folders the index skips (exclusions) never do.
             self.count_changes(&paths);
             // What the folders walked just now hold (lowercase names), so they aren't listed again.
-            let mut listed: HashMap<PathBuf, HashSet<String>> = HashMap::new();
+            let mut listed: HashMap<PathBuf, HashSet<String>> = HashMap::default();
             for (path, moved_in) in paths {
                 if self.stopped.load(Ordering::Relaxed) {
                     return;
@@ -487,7 +487,8 @@ impl Shared {
             return;
         };
         // The same folder can come in many times (once per change inside it).
-        let mut seen: HashSet<&Path> = HashSet::with_capacity(dirs.len());
+        let mut seen: HashSet<&Path> =
+            HashSet::with_capacity_and_hasher(dirs.len(), Default::default());
         let dirs: Vec<PathBuf> = dirs
             .iter()
             .map(PathBuf::as_path)
@@ -505,7 +506,7 @@ impl Shared {
             return;
         }
         let indexed = index.children_of(&dirs, &self.stopped);
-        let mut known: HashMap<&Path, Vec<String>> = HashMap::new();
+        let mut known: HashMap<&Path, Vec<String>> = HashMap::default();
         for (dir, children) in &indexed {
             known
                 .entry(dir.as_path())

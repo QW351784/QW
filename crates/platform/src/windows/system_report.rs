@@ -83,7 +83,7 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
         .ok()
         .and_then(|exe| exe.file_name().map(|n| n.to_string_lossy().to_lowercase()));
     let mut found: Vec<LoadedModule> = Vec::new();
-    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut seen: crate::fast::Set<String> = crate::fast::Set::default();
     for module in handles {
         let mut buffer = [0u16; 1024];
         // SAFETY: buffer is writable and its length is passed.

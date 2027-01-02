@@ -8,7 +8,7 @@
 //! folder whose items are all known ([`Open::listed`]) isn't listed again to learn that a name is
 //! free: copying a thousand photos into one folder doesn't list it a thousand times.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::io::Read;
 use std::mem::ManuallyDrop;
 

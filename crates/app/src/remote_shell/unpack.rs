@@ -11,8 +11,8 @@
 //!   reads them; any other archive is decoded once for all of them, in the background
 //!   (`unpacking`).
 
+use crate::fast::Set as HashSet;
 use std::borrow::Cow;
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -235,7 +235,7 @@ impl RemoteShell {
         }
         let folder = stage_dir(&self.remotes)?;
         let guard = StageGuard(Some(folder.clone()));
-        let mut taken = HashSet::new();
+        let mut taken = HashSet::default();
         let mut wanted = Vec::new();
         let mut out = Vec::with_capacity(paths.len());
         for path in paths {

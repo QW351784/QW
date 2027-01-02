@@ -8,7 +8,7 @@
 //! [`tidy_name`] repairs a typed name the way a person would; [`Edit`] / [`apply_edit`] replay an
 //! in-place edit made in one name onto every other selected name.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 
 use regex::RegexBuilder;
 
@@ -479,7 +479,8 @@ pub fn compute(items: &[RenameItem], spec: &RenameSpec) -> Vec<Result<String, Re
         .iter()
         .map(|r| r.as_ref().ok().map(|n| n.to_lowercase()))
         .collect();
-    let mut count: HashMap<&str, usize> = HashMap::with_capacity(keys.len());
+    let mut count: HashMap<&str, usize> =
+        HashMap::with_capacity_and_hasher(keys.len(), Default::default());
     for key in keys.iter().flatten() {
         *count.entry(key.as_str()).or_default() += 1;
     }

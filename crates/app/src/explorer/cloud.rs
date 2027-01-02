@@ -18,7 +18,8 @@
 //!   again on a background thread, one listing at a time ([`Recheck`]), and reloads only when
 //!   items came or went: placeholders may arrive without a watcher event.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use crate::fast::{Map as HashMap, Set as HashSet};
+use std::collections::VecDeque;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

@@ -9,7 +9,7 @@
 //! Pictures and videos count by pixels (width times height) in a sort, together; everything else
 //! counts as 0.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 
 use arke_core::Entry;

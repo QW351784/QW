@@ -5,7 +5,7 @@
     reason = "test support: a failure should stop the test"
 )]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::io::{BufRead as _, Read as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -66,7 +66,7 @@ fn connection(
             return Ok(());
         };
         let (method, target) = (method.to_owned(), target.to_owned());
-        let mut headers = HashMap::new();
+        let mut headers = HashMap::default();
         loop {
             let mut h = String::new();
             reader.read_line(&mut h)?;

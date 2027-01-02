@@ -42,7 +42,7 @@ impl Preferences {
     pub fn decode(bytes: &[u8], entries: &[EmojiEntry]) -> Self {
         let file: File = serde_json::from_slice(bytes).unwrap_or_default();
         let mut recent = Vec::new();
-        let mut families = std::collections::HashSet::new();
+        let mut families = crate::fast::Set::default();
         for sequence in file.recent {
             if let Some(id) = entries
                 .iter()

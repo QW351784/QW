@@ -18,8 +18,8 @@
 //!   Screen readers are told what happened.
 //! - Every change is saved at once, as every setting is; Esc goes back to the Context menu page.
 
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use gpui::{

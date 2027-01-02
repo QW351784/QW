@@ -12,7 +12,7 @@
 //!   others. It only does while the zips are as the operation left them ([`Done`]): there is no
 //!   Recycle Bin to find an item in that was changed since.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -657,7 +657,7 @@ impl<'a> Work<'a> {
                 kept.clear();
                 let left_out = tree.left_out();
                 let links = copied && left_out.links + left_out.unsafe_names > 0;
-                let mut gone: HashSet<String> = HashSet::new();
+                let mut gone: HashSet<String> = HashSet::default();
                 let mut changes = Vec::new();
                 for (path, place) in &these {
                     let Some(item) = tree.find(place.inner()) else {
@@ -915,9 +915,9 @@ impl Plan {
                 Source::Disk(_) => None,
             })
             .collect();
-        let mut given: HashSet<String> = HashSet::new();
+        let mut given: HashSet<String> = HashSet::default();
         // The names in the folders that get a copy of something in them.
-        let mut names: HashMap<String, HashSet<String>> = HashMap::new();
+        let mut names: HashMap<String, HashSet<String>> = HashMap::default();
         let mut adds = Vec::new();
         let mut moves: Vec<(String, String, Clash)> = Vec::new();
         for (n, coming) in incoming.iter().enumerate() {

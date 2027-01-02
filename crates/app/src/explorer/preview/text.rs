@@ -13,8 +13,8 @@
 //!   the scroll range follow from it. When a line above the first one turns out taller or shorter
 //!   than estimated, the next frame scrolls by the difference, so what is on screen stays put.
 
+use crate::fast::Map as HashMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::io::{Read, Seek, SeekFrom};
 use std::ops::Range;
@@ -289,7 +289,7 @@ impl TextDoc {
                 FileState::Indexed(Indexed {
                     index,
                     requests,
-                    blocks: HashMap::new(),
+                    blocks: HashMap::default(),
                     colored: self.source.as_ref().is_none_or(|s| s.lang.is_none()),
                     tick: 0,
                 })

@@ -8,7 +8,7 @@
 //!
 //! The expanded set lives in the model only, so it is kept for the session and lost with the process.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::sort::natural_cmp;
@@ -515,7 +515,7 @@ impl NavTree {
     /// whatever was open below it.
     pub fn set_roots(&mut self, specs: Vec<RootSpec>, now_ms: u64) -> Vec<LoadRequest> {
         let mut next: Vec<NodeId> = Vec::new();
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         for spec in specs {
             let key = norm(&spec.path);
             if !seen.insert(key.clone()) {
@@ -1007,7 +1007,7 @@ impl NavTree {
             .map(|&c| (self.nodes[c as usize].name.to_lowercase(), c))
             .collect();
         let mut kids = Vec::with_capacity(items.len());
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         for it in &items {
             let lk = it.name.to_lowercase();
             if !seen.insert(lk.clone()) {
@@ -1192,7 +1192,7 @@ impl NavTree {
             );
         }
         found.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1)));
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         let mut out = Vec::new();
         for (_, _, id) in found {
             let n = &self.nodes[id as usize];
@@ -1627,7 +1627,7 @@ mod tests {
     }
 
     fn disk() -> HashMap<String, Vec<DirItem>> {
-        let mut d = HashMap::new();
+        let mut d = HashMap::default();
         d.insert(
             norm(Path::new(r"C:\")),
             items(&["Users", "Windows", "Program Files"]),

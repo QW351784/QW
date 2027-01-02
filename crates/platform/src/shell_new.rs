@@ -366,7 +366,7 @@ pub fn file_stem(kind: &NewType, default: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
+    use crate::fast::Map as HashMap;
     use std::path::Path;
 
     use super::*;

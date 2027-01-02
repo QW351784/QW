@@ -4,7 +4,7 @@
 //! The comparison itself is `arke_core::panecompare`, run by `Workspace` (it sees both panes); a pane
 //! only shows the marks it was handed and drops them when it moves to another folder.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::sync::Arc;
 
 use arke_core::panecompare::Mark;

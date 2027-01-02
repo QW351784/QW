@@ -251,7 +251,7 @@ pub(crate) struct MdImage {
 }
 
 /// The pictures of a Markdown preview by source; one that isn't here shows its description.
-pub(crate) type MdImages = Arc<std::collections::HashMap<String, MdImage>>;
+pub(crate) type MdImages = Arc<crate::fast::Map<String, MdImage>>;
 
 /// What a plain `.gz` file holds.
 #[derive(Clone, Debug)]

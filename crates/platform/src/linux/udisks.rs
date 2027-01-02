@@ -5,7 +5,7 @@
 //! [`is_optical`] are the exceptions, which only read `/sys` and the mount table to be quick
 //! enough for a menu.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::OsString;
 use std::os::unix::ffi::{OsStrExt as _, OsStringExt as _};
 use std::path::{Path, PathBuf};
@@ -306,7 +306,7 @@ fn objects(bus: &Connection) -> zbus::Result<Objects> {
 
 /// Calls `method` of `interface` on the object `path`, with no options.
 fn call(bus: &Connection, path: &str, interface: &str, method: &str) -> zbus::Result<()> {
-    let options: HashMap<&str, Value<'_>> = HashMap::new();
+    let options: HashMap<&str, Value<'_>> = HashMap::default();
     bus.call_method(Some(NAME), path, Some(interface), method, &(options,))?;
     Ok(())
 }
@@ -412,7 +412,7 @@ pub fn disc_media(root: &Path) -> DiscMedia {
 /// each device. A bus call: background thread.
 pub fn drive_key(path: &Path) -> Option<String> {
     static KNOWN: LazyLock<Mutex<HashMap<String, String>>> =
-        LazyLock::new(|| Mutex::new(HashMap::new()));
+        LazyLock::new(|| Mutex::new(HashMap::default()));
     let all = mounts::mounts();
     let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mount = mounts::mount_of(&all, &real)?;

@@ -18,7 +18,8 @@
 //! a real disk and is tested with fake data; only [`read_volume`] opens the volume. ReFS has no
 //! MFT: `FSCTL_GET_NTFS_VOLUME_DATA` fails and Arke walks folders as usual.
 
-use std::collections::{HashMap, VecDeque};
+use crate::fast::Map as HashMap;
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -720,7 +721,7 @@ fn fill_table(
         });
         // Leaving early drops both channels, which ends the reader (blocked on a buffer, or
         // failing to hand one over).
-        let mut waiting: HashMap<usize, AlignedBuf> = HashMap::new();
+        let mut waiting: HashMap<usize, AlignedBuf> = HashMap::default();
         for i in 0..records.div_ceil(per_chunk) {
             if cancel() {
                 return None;

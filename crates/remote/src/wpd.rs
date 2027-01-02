@@ -8,7 +8,7 @@
 //! chunks, each with its own timeout ([`CHUNK_TIMEOUT`]), so a big video isn't cut short and a
 //! stuck device doesn't hang the caller. A file written goes the other way, chunk by chunk.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::io::{Read, Write};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -513,8 +513,8 @@ impl Open {
             keys,
             plain_keys,
             bulk: true,
-            ids: HashMap::from([("/".to_owned(), root)]),
-            listed: HashSet::new(),
+            ids: HashMap::from_iter([("/".to_owned(), root)]),
+            listed: HashSet::default(),
             commands: None,
         })
     }
@@ -571,14 +571,14 @@ impl Open {
             bulk::children(&self.properties, &self.keys, &ids).unwrap_or_else(|| {
                 // Not asked again on this device.
                 self.bulk = false;
-                HashMap::new()
+                HashMap::default()
             })
         } else {
-            HashMap::new()
+            HashMap::default()
         };
         let (count, at_once) = (ids.len(), bulk.len());
         let mut out = Vec::with_capacity(count);
-        let mut seen = HashSet::new();
+        let mut seen = HashSet::default();
         for id in ids {
             let child = match bulk.remove(&id) {
                 Some(child) => child,

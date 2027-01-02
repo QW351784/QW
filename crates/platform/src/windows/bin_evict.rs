@@ -9,7 +9,7 @@
 //! Only a log line says what was deleted: names in the bin, never where the items came from (logs
 //! end up in issue reports).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::Path;
 
 use crate::windows::bin_usage::Candidate;
@@ -217,7 +217,7 @@ mod tests {
             item("$IMID-B", 10, 200),
             item("$IMID-A", 10, 200),
         ]);
-        let none = HashSet::new();
+        let none = HashSet::default();
         let first = evictor.evict(15, &none, |_| true);
         assert_eq!(names(&first), ["$IOLD", "$IMID-A"], "by time, then name");
         assert_eq!(first.bytes, 20);
@@ -265,7 +265,7 @@ mod tests {
             item("$IB", 10, 2),
             item("$IC", 10, 3),
         ]);
-        let evicted = evictor.evict(10, &HashSet::new(), |c| c.name != "$IA");
+        let evicted = evictor.evict(10, &HashSet::default(), |c| c.name != "$IA");
         assert_eq!(names(&evicted), ["$IB"]);
         assert_eq!((evicted.bytes, evicted.failed), (10, 1));
     }
@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn room_is_known_before_anything_moves() {
         let evictor = Evictor::new(vec![item("$IA", 10, 1), item("$IB", 5, 2)]);
-        let none = HashSet::new();
+        let none = HashSet::default();
         assert!(evictor.can_free(0, &none));
         assert!(evictor.can_free(15, &none));
         assert!(!evictor.can_free(16, &none));

@@ -755,7 +755,7 @@ mod tests {
             aspects.insert(3, 1.);
         }
         let new = rearranged(&old, &places, &aspects, &f).expect("same columns");
-        let columns: std::collections::HashSet<u32> = (3..12).map(|n| new.column_of[n]).collect();
+        let columns: crate::fast::Set<u32> = (3..12).map(|n| new.column_of[n]).collect();
         assert_eq!(columns.len(), 3, "in every column");
         // The first three stay where they were.
         for n in 0..3 {

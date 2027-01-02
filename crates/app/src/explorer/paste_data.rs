@@ -2,7 +2,7 @@
 //! `.txt` in the folder shown, named after the date and time. What is made here is only the
 //! name and the bytes; the file is created like any new file (`ops.rs`).
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::io::Cursor;
 use std::time::{SystemTime, UNIX_EPOCH};
 

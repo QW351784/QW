@@ -23,7 +23,7 @@
 //! involved once.
 //! Same-volume renames move no bytes, so none are counted, as with the engine.
 
-use std::collections::{HashMap, HashSet};
+use crate::fast::{Map as HashMap, Set as HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
@@ -141,8 +141,8 @@ pub(crate) fn rename(sources: &[PathBuf], dest: &Path, progress: &OpProgress) ->
         out.rest = sources.to_vec();
         return out;
     };
-    let mut parents: HashMap<PathBuf, Option<(PathBuf, String)>> = HashMap::new();
-    let mut names = HashSet::new();
+    let mut parents: HashMap<PathBuf, Option<(PathBuf, String)>> = HashMap::default();
+    let mut names = HashSet::default();
     let mut renamed = Vec::new();
     for source in sources {
         progress.wait_if_paused();

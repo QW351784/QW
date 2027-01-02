@@ -10,7 +10,7 @@
 //! * a rule whose result would be matched by a rule of the same folder again (a loop) makes no
 //!   steps at all and is reported in [`Plan::loops`].
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Component, Path, PathBuf};
 
 use super::rule::{
@@ -445,7 +445,7 @@ fn find_loops(
     usable: &[Usable],
     cands: &[Cand],
 ) -> HashSet<usize> {
-    let mut looping: HashSet<usize> = HashSet::new();
+    let mut looping: HashSet<usize> = HashSet::default();
     for c in cands {
         let (rule, f) = (&rules[c.rule], &facts[c.fact]);
         let Ok(Dest::Move(dest)) = &c.dest else {
@@ -485,7 +485,7 @@ fn assign_steps(
     looping: &HashSet<usize>,
     out: &mut Plan,
 ) {
-    let mut taken: HashSet<String> = HashSet::new();
+    let mut taken: HashSet<String> = HashSet::default();
     for c in cands {
         if looping.contains(&c.rule) {
             continue;
@@ -783,7 +783,7 @@ mod tests {
             ]
         );
         // translated kind names come from the context
-        let existing: HashSet<String> = HashSet::new();
+        let existing: HashSet<String> = HashSet::default();
         let exists = move |p: &Path| existing.contains(&norm(p));
         let protected = prot();
         let mut ctx = PlanContext::new(0, classify, &exists, &protected);
@@ -1074,7 +1074,7 @@ mod tests {
                 template: format!("{PICS}/{{year}}/{{kind}}"),
             },
         );
-        let existing: HashSet<String> = HashSet::new();
+        let existing: HashSet<String> = HashSet::default();
         let exists = move |p: &Path| existing.contains(&norm(p));
         let protected = prot();
         let ctx = PlanContext::new(0, classify, &exists, &protected);

@@ -1,7 +1,7 @@
 //! Virtual files of archives that can't be read one by one in little time (see
 //! [`super::RemoteItems`]): a solid 7z would be decoded from its start for each of them.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -73,7 +73,7 @@ impl Unpacking {
         let guard = Arc::new(StageGuard(Some(folder.clone())));
         let shared = Arc::new(Shared {
             now: Mutex::new(Now {
-                ready: HashSet::new(),
+                ready: HashSet::default(),
                 end: None,
                 readers: 0,
                 left: Instant::now(),

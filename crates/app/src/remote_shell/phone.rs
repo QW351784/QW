@@ -4,7 +4,7 @@
 //! written ([`refused`]), and so is what doesn't fit ([`check_space`]). The menus and the drop
 //! policy go by the same answers, kept as the devices gave them, without asking again.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -103,7 +103,7 @@ fn check(remotes: &Remotes, op: &FileOp) -> Result<(), RemoteError> {
 /// (`going`: the folder and the bytes), added up, against what it has free now. Devices that
 /// don't say, and servers, take what comes; a device that fills up anyway says so then.
 pub(super) fn check_space(remotes: &Remotes, going: &[(PathBuf, u64)]) -> Result<(), RemoteError> {
-    let mut by_storage: HashMap<(String, String), (RemoteUrl, u64)> = HashMap::new();
+    let mut by_storage: HashMap<(String, String), (RemoteUrl, u64)> = HashMap::default();
     for (folder, size) in going {
         let Some(url) = on_device(folder) else {
             continue;

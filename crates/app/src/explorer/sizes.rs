@@ -35,7 +35,8 @@
 //! - Sorting by size uses these values for folders (`Explorer::ensure_sorted`); any change bumps
 //!   `rev` so the list re-sorts.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use crate::fast::{Map as HashMap, Set as HashSet};
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -634,8 +635,8 @@ impl Explorer {
         let shared = shared(cx);
         // Read before the sizes are, so one marked meanwhile is seen at the next look.
         self.folder_sizes.outdated_seen = shared.outdated_rev.load(Ordering::Relaxed);
-        let mut sizes = HashMap::new();
-        let mut waiting = HashMap::new();
+        let mut sizes = HashMap::default();
+        let mut waiting = HashMap::default();
         for (name, modified) in &dirs {
             let known = shared.get(&path.join(&**name));
             if let Some(known) = known {
@@ -683,7 +684,7 @@ impl Explorer {
             });
             // Anything waiting that the listing no longer has goes last. Not the rows of expanded
             // folders: the sort doesn't use them, so they are computed once on screen.
-            let listed: std::collections::HashSet<&Arc<str>> = in_list.iter().collect();
+            let listed: crate::fast::Set<&Arc<str>> = in_list.iter().collect();
             let rest: Vec<Arc<str>> = self
                 .folder_sizes
                 .waiting

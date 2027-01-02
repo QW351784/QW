@@ -17,7 +17,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::hash::BuildHasher;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -60,7 +60,7 @@ impl Folders {
 /// The tag store as the sort needs it: the normalised path of every tagged item → its tag rank
 /// (the position of its first tag in the user's list). Items without a tag are left out.
 pub fn tag_table(store: &TagStore) -> HashMap<String, u32> {
-    let mut table: HashMap<String, u32> = HashMap::new();
+    let mut table: HashMap<String, u32> = HashMap::default();
     for (position, tag) in store.tags().iter().enumerate() {
         let rank = u32::try_from(position).unwrap_or(NO_RANK);
         for path in store.files_with_tag(&tag.name) {
@@ -78,7 +78,7 @@ pub fn tag_table(store: &TagStore) -> HashMap<String, u32> {
 /// is accepted and a drive root works the same.
 pub fn tag_table_in(store: &TagStore, folder: &Path) -> HashMap<String, u32> {
     let want = norm(folder);
-    let mut table: HashMap<String, u32> = HashMap::new();
+    let mut table: HashMap<String, u32> = HashMap::default();
     for (position, tag) in store.tags().iter().enumerate() {
         let rank = u32::try_from(position).unwrap_or(NO_RANK);
         for path in store.files_with_tag(&tag.name) {
@@ -138,7 +138,7 @@ pub fn make_ranks<S: BuildHasher>(
     column: ExtraColumn,
     entries: &[Entry],
     folders: &Folders,
-    tags: &HashMap<String, u32, S>,
+    tags: &std::collections::HashMap<String, u32, S>,
 ) -> Vec<u32> {
     match column {
         ExtraColumn::Tag => {
@@ -171,7 +171,7 @@ pub fn make_ranks<S: BuildHasher>(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
+    use crate::fast::Map as HashMap;
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
 
@@ -344,7 +344,7 @@ mod tests {
             ExtraColumn::Tag,
             &es,
             &Folders::Same(PathBuf::from("/x")),
-            &HashMap::new(),
+            &HashMap::default(),
         );
         assert_eq!(r, vec![NO_RANK, NO_RANK]);
     }
@@ -358,7 +358,7 @@ mod tests {
             Path::new("/z").into(),
         ]);
         assert_eq!(
-            make_ranks(ExtraColumn::Path, &es, &each, &HashMap::new()),
+            make_ranks(ExtraColumn::Path, &es, &each, &HashMap::default()),
             vec![1, 0, 1]
         );
         // a plain listing has one folder: one rank
@@ -367,7 +367,7 @@ mod tests {
                 ExtraColumn::Path,
                 &es,
                 &Folders::Same(PathBuf::from("/q")),
-                &HashMap::new()
+                &HashMap::default()
             ),
             vec![0, 0, 0]
         );
@@ -377,7 +377,7 @@ mod tests {
                 ExtraColumn::Sync,
                 &es,
                 &Folders::Same(PathBuf::from("/q")),
-                &HashMap::new()
+                &HashMap::default()
             )
             .is_empty()
         );
@@ -408,7 +408,7 @@ mod tests {
     fn a_folders_rank_list_shorter_than_the_entries_gives_the_rest_no_rank() {
         let es = vec![file("a"), file("b"), file("c")];
         let each = Folders::Each(vec![Arc::from(Path::new("/z")), Arc::from(Path::new("/a"))]);
-        let r = make_ranks(ExtraColumn::Path, &es, &each, &HashMap::new());
+        let r = make_ranks(ExtraColumn::Path, &es, &each, &HashMap::default());
         assert_eq!(r.len(), 3);
         assert_eq!(r[0], 1);
         assert_eq!(r[1], 0);

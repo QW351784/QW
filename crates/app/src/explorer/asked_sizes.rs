@@ -12,7 +12,7 @@
 //! - Leaving the folder, searching or F5 forgets them and stops the walk.
 //! - A folder that couldn't be read isn't offered again in that folder.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 

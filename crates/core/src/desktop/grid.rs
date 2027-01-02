@@ -13,7 +13,7 @@
 //! kept for the other icon sizes (Small = 32 and Large = 96, sizes reported from memory: UNVERIFIED, like their spacing). At other
 //! scales every length is the 100 % one times the scale, rounded half up.
 
-use std::collections::HashSet;
+use crate::fast::Set as HashSet;
 
 use serde::{Deserialize, Serialize};
 
@@ -471,7 +471,9 @@ mod tests {
         // nothing fits: an empty grid, not a panic
         let g = Grid::new(Rect::new(0, 0, 50, 50), metrics(IconSize::Medium, 100));
         assert!(
-            g.is_empty() && g.first_free(&HashSet::new()).is_none() && g.snap(0, 0, true).is_none()
+            g.is_empty()
+                && g.first_free(&HashSet::default()).is_none()
+                && g.snap(0, 0, true).is_none()
         );
         assert!(Grid::new(Rect::default(), metrics(IconSize::Medium, 100)).is_empty());
     }
@@ -484,7 +486,7 @@ mod tests {
     #[test]
     fn the_order_is_down_the_column_then_to_the_right() {
         let g = grid();
-        let mut occ = HashSet::new();
+        let mut occ = HashSet::default();
         let mut got = Vec::new();
         while let Some(c) = g.first_free(&occ) {
             got.push((c.col, c.row));

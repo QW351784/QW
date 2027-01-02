@@ -266,7 +266,7 @@ fn thousands_of_conflicts_draw_only_what_is_in_view(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     wait_until(cx, &view, "runs", |v| v.running.count() == 0);
     let [op] = settled(&shell).try_into().unwrap();
-    let kept: std::collections::HashSet<String> = op
+    let kept: crate::fast::Set<String> = op
         .items
         .iter()
         .filter_map(|p| p.new_name().map(str::to_lowercase))

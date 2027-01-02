@@ -6,7 +6,7 @@
 //! would change every thread of the service. The kernel then checks each folder as it would
 //! for that user, ACLs and all, and that thread loses root's right to read everything.
 
-use std::collections::HashMap;
+use crate::fast::Map as HashMap;
 use std::ffi::CString;
 use std::io;
 use std::os::fd::AsRawFd as _;
