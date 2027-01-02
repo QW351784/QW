@@ -163,12 +163,17 @@ impl State {
         let Some(r) = self.current.take() else {
             return Action::Nothing;
         };
+        let active: std::collections::HashSet<Hwnd> = now
+            .iter()
+            .filter(|n| n.exists && n.minimized)
+            .map(|n| n.hwnd)
+            .collect();
         let windows: Vec<Hwnd> = r
             .windows
             .iter()
             .rev()
             .copied()
-            .filter(|h| now.iter().any(|n| n.hwnd == *h && n.exists && n.minimized))
+            .filter(|h| active.contains(h))
             .collect();
         Action::Restore {
             windows,
@@ -181,10 +186,12 @@ impl State {
     pub fn toggle_show_desktop(&mut self, z: &[Win], now: &[Now]) -> Action {
         match &self.current {
             Some(r) if r.kind == Kind::ShowDesktop => {
-                let any_minimized = r
-                    .windows
+                let active: std::collections::HashSet<Hwnd> = now
                     .iter()
-                    .any(|h| now.iter().any(|n| n.hwnd == *h && n.exists && n.minimized));
+                    .filter(|n| n.exists && n.minimized)
+                    .map(|n| n.hwnd)
+                    .collect();
+                let any_minimized = r.windows.iter().any(|h| active.contains(h));
                 if any_minimized || r.windows.is_empty() {
                     return self.undo(now);
                 }

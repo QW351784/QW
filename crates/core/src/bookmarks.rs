@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 // A name of its own per write, so two processes never share the temporary file.
-static SAVE_COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// One bookmark: a link to a path or web address, or a folder of child bookmarks.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -132,16 +131,7 @@ pub fn save(path: &Path, store: &Bookmarks) -> std::io::Result<()> {
         ));
     }
     let text = serde_json::to_string_pretty(store).map_err(std::io::Error::other)?;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let n = SAVE_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let tmp = path.with_extension(format!("json.{}.{}.tmp", std::process::id(), n));
-    let written = std::fs::write(&tmp, text).and_then(|()| std::fs::rename(&tmp, path));
-    if written.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
-    written
+    crate::atomic_file::write_atomic(path, text.as_bytes())
 }
 
 fn read_config_text(path: &Path) -> std::io::Result<String> {

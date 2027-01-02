@@ -84,15 +84,7 @@ impl Preferences {
             tone: self.tone,
             recent,
         })?;
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
-        let result = std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, path));
-        if result.is_err() {
-            let _ = std::fs::remove_file(tmp);
-        }
-        result
+        crate::atomic_file::write_atomic(path, &bytes)
     }
 
     /// Records a pick: it moves to the front, replacing any older pick of the same family, and

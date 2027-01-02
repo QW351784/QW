@@ -17,7 +17,6 @@
     clippy::similar_names,
     reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
 )]
-use std::io::Write;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -337,18 +336,7 @@ impl Default for OrderedWriter {
 
 /// Writes the file whole to a temporary file next to it and renames it over the old one, so a crash in the middle leaves the old list.
 pub fn save(path: &Path, file: &PinFile) -> std::io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let tmp = path.with_extension(format!("json.{}.tmp", std::process::id()));
-    {
-        let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(file.to_json().as_bytes())?;
-        f.sync_all()?;
-    }
-    std::fs::rename(&tmp, path).inspect_err(|_| {
-        let _ = std::fs::remove_file(&tmp);
-    })
+    crate::atomic_file::write_atomic(path, file.to_json().as_bytes())
 }
 
 /// The "All apps" entry of an app on the dock, by position in `apps`: the entry whose id is the app's AppUserModelID or program,

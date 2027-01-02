@@ -13,7 +13,6 @@
     clippy::unnecessary_sort_by,
     reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
 )]
-use std::io::Write;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -234,22 +233,11 @@ pub fn load(path: &Path, exists: impl Fn(&Path) -> bool) -> Vec<Recent> {
 /// Writes the list whole to a temporary file next to `path` and renames it over the old one, so a crash in the middle leaves the
 /// old list.
 pub fn save(path: &Path, list: &[Recent]) -> std::io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
     let text = serde_json::to_string_pretty(&RecentFile {
         apps: list.to_vec(),
     })
     .map_err(std::io::Error::other)?;
-    let tmp = path.with_extension(format!("json.{}.tmp", std::process::id()));
-    {
-        let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(text.as_bytes())?;
-        f.sync_all()?;
-    }
-    std::fs::rename(&tmp, path).inspect_err(|_| {
-        let _ = std::fs::remove_file(&tmp);
-    })
+    crate::atomic_file::write_atomic(path, text.as_bytes())
 }
 
 #[cfg(test)]
