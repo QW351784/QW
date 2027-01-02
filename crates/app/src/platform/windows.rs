@@ -4188,7 +4188,7 @@ fn bin_volume_key(guid: &str) -> String {
     format!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\{guid}")
 }
 
-fn set_reg_dword(key: &str, value: &str, data: u32) -> Result<(), String> {
+fn set_reg_dword(key: &str, value: &str, data: u32) -> anyhow::Result<()> {
     use windows::Win32::System::Registry::{
         HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_DWORD, REG_OPEN_CREATE_OPTIONS, RegCloseKey,
         RegCreateKeyExW, RegSetValueExW,
@@ -4210,7 +4210,7 @@ fn set_reg_dword(key: &str, value: &str, data: u32) -> Result<(), String> {
         )
     };
     if code != windows::Win32::Foundation::ERROR_SUCCESS {
-        return Err(format!("cannot open {key}: {}", code.0));
+        return Err(anyhow::anyhow!("cannot open {key}: {}", code.0));
     }
     let bytes = data.to_ne_bytes();
     // SAFETY: value_w is NUL-terminated and bytes holds a 4-byte REG_DWORD.
@@ -4230,7 +4230,7 @@ fn set_reg_dword(key: &str, value: &str, data: u32) -> Result<(), String> {
     if set == windows::Win32::Foundation::ERROR_SUCCESS {
         Ok(())
     } else {
-        Err(format!("cannot write {key}\\{value}: {}", set.0))
+        Err(anyhow::anyhow!("cannot write {key}\\{value}: {}", set.0))
     }
 }
 
@@ -4247,13 +4247,9 @@ impl arke_core::recycle_bin::BinSettingsStore for WinBinStore {
             let mut name = vec![0u16; 64];
             // SAFETY: root_w is NUL-terminated; name is a writable buffer.
             let ok = unsafe {
-                GetVolumeNameForVolumeMountPointW(
-                    PCWSTR(root_w.as_ptr()),
-                    windows::Win32::core::PWSTR(name.as_mut_ptr()),
-                    name.len() as u32,
-                )
+                GetVolumeNameForVolumeMountPointW(PCWSTR(root_w.as_ptr()), &mut name)
             };
-            if !ok.as_bool() {
+            if ok.is_err() {
                 continue;
             }
             let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
