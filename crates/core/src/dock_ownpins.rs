@@ -634,26 +634,13 @@ pub fn localize_links(
         .collect()
 }
 
-/// What the pin file turned out to be.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Loaded {
-    /// There is none: the island follows the taskbar.
-    Absent,
-    /// There is one and it could not be read (locked for a moment, half written, damaged): it may hold the user's own list, so it is never
-    /// written over without being set aside first, and the island follows the taskbar meanwhile.
-    Unreadable,
-    Found(PinFile),
-}
+pub type Loaded = crate::checked_file::Loaded<PinFile>;
 
 /// Reads the file. A read that fails for another reason than "there is none" (another program holding the file for a moment: a virus
 /// scanner, a backup) is tried again a few times before the file is called unreadable: an unreadable file makes the island show the
 /// taskbar's pins, and a pin or unpin made then sets the user's own list aside.
 pub fn load_checked(path: &Path) -> Loaded {
-    match crate::checked_file::load(path, PinFile::parse) {
-        crate::checked_file::Checked::Absent => Loaded::Absent,
-        crate::checked_file::Checked::Unreadable => Loaded::Unreadable,
-        crate::checked_file::Checked::Found(file) => Loaded::Found(file),
-    }
+    crate::checked_file::load_checked(path, PinFile::parse)
 }
 
 /// Which list the island shows.

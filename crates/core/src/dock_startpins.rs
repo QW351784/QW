@@ -213,23 +213,10 @@ pub fn load(path: &Path) -> Option<PinFile> {
     }
 }
 
-/// What the pin file turned out to be.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Loaded {
-    /// There is no file: a first run.
-    Absent,
-    /// There is one and it could not be read (locked for a moment, half written, damaged): it may hold the user's own pins, so it is
-    /// never written over without being set aside first.
-    Unreadable,
-    Found(PinFile),
-}
+pub type Loaded = crate::checked_file::Loaded<PinFile>;
 
 pub fn load_checked(path: &Path) -> Loaded {
-    match crate::checked_file::load(path, PinFile::parse) {
-        crate::checked_file::Checked::Absent => Loaded::Absent,
-        crate::checked_file::Checked::Unreadable => Loaded::Unreadable,
-        crate::checked_file::Checked::Found(file) => Loaded::Found(file),
-    }
+    crate::checked_file::load_checked(path, PinFile::parse)
 }
 
 /// What to do with a loaded file at the start of the Start panel.

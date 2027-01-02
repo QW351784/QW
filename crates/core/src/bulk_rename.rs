@@ -472,8 +472,7 @@ pub fn compute(items: &[RenameItem], spec: &RenameSpec) -> Vec<Result<String, Re
         .iter()
         .map(|r| r.as_ref().ok().map(|n| n.to_lowercase()))
         .collect();
-    let mut count: HashMap<&str, usize> =
-        HashMap::with_capacity_and_hasher(keys.len(), Default::default());
+    let mut count: HashMap<&str, usize> = crate::fast::map_with_capacity(keys.len());
     for key in keys.iter().flatten() {
         *count.entry(key.as_str()).or_default() += 1;
     }

@@ -337,8 +337,7 @@ impl<K: Clone + Eq + Hash, C: Copy + Eq + Hash, W: Copy + Eq> Pins<K, C, W> {
             .iter()
             .filter_map(|c| self.views.get(c))
             .collect();
-        let mut seen: HashSet<&K> =
-            HashSet::with_capacity_and_hasher(self.pinned.len(), Default::default());
+        let mut seen: HashSet<&K> = crate::fast::set_with_capacity(self.pinned.len());
         let mut out = Vec::with_capacity(self.pinned.len());
         for side in [false, true] {
             for wishes in &views {

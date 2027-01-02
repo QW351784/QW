@@ -82,6 +82,11 @@ impl Explorer {
     }
 
     pub(crate) fn select_index(&mut self, ix: usize, cx: &mut Context<Self>) {
+        self.set_cursor_index(ix, true, cx);
+    }
+
+    /// Puts the cursor on item `ix`: selects it when `select`, else leaves the selection as it is.
+    fn set_cursor_index(&mut self, ix: usize, select: bool, cx: &mut Context<Self>) {
         // While renaming, arrow keys belong to the input.
         if self.renaming.is_some() {
             return;
@@ -92,7 +97,11 @@ impl Explorer {
         }
         let ix = ix.min(len - 1);
         if self.search.mode {
-            self.search_select_only(ix);
+            if select {
+                self.search_select_only(ix);
+            } else {
+                self.search_move_cursor(ix);
+            }
             let row = self.search_row_of(ix);
             self.search
                 .scroll
@@ -101,7 +110,11 @@ impl Explorer {
             // Arrow keys never land in a collapsed section; type to select and the like open it.
             self.reveal_item(ix);
             self.similar.unfocus();
-            self.selection.select_only(&view, ix);
+            if select {
+                self.selection.select_only(&view, ix);
+            } else {
+                self.selection.move_cursor(&view, ix);
+            }
             self.cursor = Some(ix);
             self.scroll_to_cursor = None;
             self.follow_current();
@@ -482,31 +495,7 @@ impl Explorer {
 
     /// Puts the cursor on item `ix` without touching the selection.
     pub(super) fn move_cursor_to(&mut self, ix: usize, cx: &mut Context<Self>) {
-        // While renaming, arrow keys belong to the input.
-        if self.renaming.is_some() {
-            return;
-        }
-        let len = self.list_len();
-        if len == 0 {
-            return;
-        }
-        let ix = ix.min(len - 1);
-        if self.search.mode {
-            self.search_move_cursor(ix);
-            let row = self.search_row_of(ix);
-            self.search
-                .scroll
-                .scroll_to_item(row, ScrollStrategy::Nearest);
-        } else if let Some(view) = self.view() {
-            self.reveal_item(ix);
-            self.similar.unfocus();
-            self.selection.move_cursor(&view, ix);
-            self.cursor = Some(ix);
-            self.scroll_to_cursor = None;
-            self.follow_current();
-            self.scroll_to_index(ix, ScrollStrategy::Nearest);
-        }
-        cx.notify();
+        self.set_cursor_index(ix, false, cx);
     }
 
     pub(super) fn cursor_prev(&mut self, _: &CursorPrev, w: &mut Window, cx: &mut Context<Self>) {

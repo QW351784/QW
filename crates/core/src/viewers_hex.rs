@@ -20,29 +20,31 @@ pub const INFO_CARD: &[&str] = &[
 pub fn row_text(bytes: &[u8], row: usize) -> (String, String, String) {
     let start = row.saturating_mul(ROW);
     let chunk = &bytes[start.min(bytes.len())..(start + ROW).min(bytes.len())];
-    let mut hex = String::with_capacity(ROW * 3 + 1);
+    let mut hex = String::with_capacity(ROW * 3);
     for i in 0..ROW {
-        if i == 8 {
+        if i > 0 {
             hex.push(' ');
+            if i == 8 {
+                hex.push(' ');
+            }
         }
         match chunk.get(i) {
             Some(b) => {
-                let _ = write!(hex, "{b:02X} ");
+                let _ = write!(hex, "{b:02X}");
             }
-            None => hex.push_str("   "),
+            None => hex.push_str("  "),
         }
     }
-    let ascii: String = chunk
-        .iter()
-        .map(|&b| {
-            if (0x20..0x7f).contains(&b) {
-                b as char
-            } else {
-                '·'
-            }
-        })
-        .collect();
-    (format!("{start:08X}"), hex.trim_end().to_string(), ascii)
+    hex.truncate(hex.trim_end().len());
+    let mut ascii = String::with_capacity(chunk.len());
+    ascii.extend(chunk.iter().map(|&b| {
+        if (0x20..0x7f).contains(&b) {
+            b as char
+        } else {
+            '·'
+        }
+    }));
+    (format!("{start:08X}"), hex, ascii)
 }
 
 /// Whether `head` looks like text rather than binary data.

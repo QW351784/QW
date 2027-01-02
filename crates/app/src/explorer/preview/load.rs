@@ -2,6 +2,7 @@
 //! pages kept, and the preview's side of it (`PreviewPane::show` starts a read, the
 //! `handle_preview*` methods take the results, which are dropped when a newer read started).
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -617,6 +618,7 @@ pub(in crate::explorer) fn media_details_of(
             known.clear();
         }
         known.insert(key, Some(details));
+        drop(known);
         return Some(details);
     }
     // The host couldn't be asked: nothing is remembered, so the next look asks again, unless the header reader already knows the duration.
@@ -631,16 +633,14 @@ pub(in crate::explorer) fn media_details_of(
             details
         })
         .or_else(|| fast_ms.map(duration_only));
-    if read.is_none() {
-        return None;
-    }
+    let read = read?;
     let mut known = MEDIA_DETAILS.lock();
     if known.len() >= MEDIA_DETAILS_MAX {
         known.clear();
     }
-    known.insert(key, read);
+    known.insert(key, Some(read));
     drop(known);
-    read
+    Some(read)
 }
 
 /// The listing of the archive at `path`, for [`load`].
@@ -878,18 +878,17 @@ fn is_csv_preview(path: &Path) -> bool {
 
 /// Formats a parsed CSV table as aligned monospace text for the existing virtualized text preview.
 fn csv_lines(table: &arke_core::viewers_csv::CsvTable) -> String {
-    let cols = table.widths.len();
     let mut out = String::new();
     for (ri, row) in table.rows.iter().enumerate() {
         let mut line = String::new();
-        for ci in 0..cols {
+        for (ci, &column_width) in table.widths.iter().enumerate() {
             if ci > 0 {
                 line.push_str("  ");
             }
             let cell = row.get(ci).map_or("", String::as_str);
             line.push_str(cell);
             let used = cell.chars().count();
-            let width = table.widths[ci].max(used);
+            let width = column_width.max(used);
             for _ in used..width {
                 line.push(' ');
             }
@@ -903,7 +902,7 @@ fn csv_lines(table: &arke_core::viewers_csv::CsvTable) -> String {
         }
     }
     if table.more > 0 {
-        out.push_str(&format!("… (+{})\n", table.more));
+        let _ = writeln!(out, "… (+{})", table.more);
     }
     out
 }
@@ -944,14 +943,15 @@ fn load_hex_preview(fs: &dyn Fs, path: &Path, entry: &Entry) -> PreviewData {
     let mut out = String::with_capacity(rows * 80);
     for row in 0..rows {
         let (offset, hex, ascii) = arke_core::viewers_hex::row_text(&bytes, row);
-        out.push_str(&format!("{offset}  {hex:<47}  {ascii}\n"));
+        let _ = writeln!(out, "{offset}  {hex:<47}  {ascii}");
     }
     if entry.size as usize > bytes.len() {
-        out.push_str(&format!(
-            "… (+{} / {} bytes)\n",
+        let _ = writeln!(
+            out,
+            "… (+{} / {} bytes)",
             entry.size as usize - bytes.len(),
             entry.size
-        ));
+        );
     }
     PreviewData::Text(TextHead {
         lines: split_lines(&out, &[]),

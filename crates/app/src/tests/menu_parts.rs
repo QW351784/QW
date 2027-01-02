@@ -82,13 +82,6 @@ fn more_options_rows(cx: &mut VisualTestContext) -> Vec<String> {
     rows
 }
 
-fn rows_above_more_options(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<String> {
-    let more_options = format!("{} ›", t!("menu.more_options"));
-    let labels = menu_labels(view, cx).unwrap_or_default();
-    let more = labels.iter().position(|l| *l == more_options).unwrap_or(0);
-    labels[..more].to_vec()
-}
-
 /// The first menu with a pinned command learns, in the background, which extension it comes
 /// from (and that a command Windows registers itself comes from none). From then on the pinned
 /// command shows while the whole Windows menu is still being read, and runs in its extension's own menu.

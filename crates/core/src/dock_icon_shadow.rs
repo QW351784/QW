@@ -7,16 +7,7 @@
 //! WHY THE ROOM (a user on Discord, 2026-12-21): the layer used to be exactly as big as the icon, so an icon that fills its square (a
 //! browser's round logo) had the part of its shadow that falls past its edges cut off, a straight line under it.
 
-/// A straight-alpha BGRA bitmap, four bytes per pixel, top row first.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Bgra {
-    /// Width in pixels.
-    pub width: u32,
-    /// Height in pixels.
-    pub height: u32,
-    /// `width * height * 4` bytes in B, G, R, A order.
-    pub data: Vec<u8>,
-}
+pub use crate::bgra::Bgra;
 
 /// The shadow's darkest alpha, as a share of full.
 pub const STRENGTH: f32 = 0.35;

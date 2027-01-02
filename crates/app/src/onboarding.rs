@@ -311,7 +311,7 @@ fn column(name: Cow<'static, str>) -> Cow<'static, str> {
     Cow::Owned(t!("onboarding.column", name = name).into_owned())
 }
 
-fn on_off(on: bool) -> Cow<'static, str> {
+pub(crate) fn on_off(on: bool) -> Cow<'static, str> {
     if on {
         t!("onboarding.on")
     } else {

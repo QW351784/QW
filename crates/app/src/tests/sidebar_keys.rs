@@ -47,28 +47,10 @@ fn window_following(
     } else {
         "sidebar Local Disk (C:)"
     };
-    settle(cx, "the tree shows its rows", |cx| {
+    wait_for_draw(cx, "the tree shows its rows", |cx| {
         cx.debug_bounds(row).is_some()
     });
     (ws, cx)
-}
-
-fn settle(
-    cx: &mut VisualTestContext,
-    what: &str,
-    mut done: impl FnMut(&mut VisualTestContext) -> bool,
-) {
-    let deadline = Instant::now() + Duration::from_secs(20);
-    while !done(cx) {
-        assert!(Instant::now() < deadline, "timed out waiting for: {what}");
-        refresh(cx);
-        std::thread::sleep(Duration::from_millis(5));
-    }
-}
-
-fn key(cx: &mut VisualTestContext, keys: &str) {
-    cx.simulate_keystrokes(keys);
-    refresh(cx);
 }
 
 fn region(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> &'static str {
@@ -145,26 +127,26 @@ fn cursor(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Option<String> 
 fn f6_goes_round_the_window(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
     assert_eq!(region(&ws, cx), "list");
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "sidebar");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-1-C:\work"));
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "path");
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "toolbar");
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "search");
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "list");
-    key(cx, "shift-f6");
+    send_keys(cx, "shift-f6");
     assert_eq!(region(&ws, cx), "search");
-    key(cx, "shift-f6");
+    send_keys(cx, "shift-f6");
     assert_eq!(region(&ws, cx), "toolbar");
-    key(cx, "shift-f6");
+    send_keys(cx, "shift-f6");
     assert_eq!(region(&ws, cx), "path");
-    key(cx, "shift-f6");
+    send_keys(cx, "shift-f6");
     assert_eq!(region(&ws, cx), "sidebar");
-    key(cx, "escape");
+    send_keys(cx, "escape");
     assert_eq!(region(&ws, cx), "list", "Escape goes back to the list");
 }
 
@@ -180,7 +162,7 @@ fn f6_lands_on_the_current_folder_when_the_tree_does_not_follow(cx: &mut TestApp
             .update(cx, |s, cx| s.update(|st| st.sidebar_follow = false, cx));
     });
     assert_eq!(cursor(&ws, cx), None);
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "sidebar");
     assert_eq!(
         cursor(&ws, cx).as_deref(),
@@ -198,7 +180,7 @@ fn f6_lands_on_the_nearest_folder_above_when_the_current_one_is_hidden(cx: &mut 
         cx.debug_bounds("sidebar work").is_none(),
         "the drive is closed"
     );
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(region(&ws, cx), "sidebar");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-0-C:\"));
     assert!(
@@ -213,8 +195,8 @@ fn f6_lands_on_the_nearest_folder_above_when_the_current_one_is_hidden(cx: &mut 
 
 /// Every row the cursor reaches walking down from the first one (F6, Home, then Down).
 fn walk_down(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<String> {
-    key(cx, "f6");
-    key(cx, "home");
+    send_keys(cx, "f6");
+    send_keys(cx, "home");
     let mut seen = Vec::new();
     for _ in 0..40 {
         let Some(at) = cursor(ws, cx) else { break };
@@ -222,9 +204,9 @@ fn walk_down(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<String> 
             break;
         }
         seen.push(at);
-        key(cx, "down");
+        send_keys(cx, "down");
     }
-    key(cx, "escape");
+    send_keys(cx, "escape");
     seen
 }
 
@@ -339,15 +321,15 @@ fn the_keyboard_walk_meets_the_favorites_heading_before_its_tiles(cx: &mut TestA
 fn the_arrow_keys_switch_drives(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-1-C:\work"));
-    key(cx, "left");
+    send_keys(cx, "left");
     assert_eq!(
         cursor(&ws, cx).as_deref(),
         Some(r"tree-0-C:\"),
         "up to the drive"
     );
-    key(cx, "left");
+    send_keys(cx, "left");
     assert!(
         !ws.update(cx, |ws, cx| ws
             .sidebar()
@@ -356,34 +338,34 @@ fn the_arrow_keys_switch_drives(cx: &mut TestAppContext) {
             .is_open(Path::new(r"C:\"), false)),
         "the drive collapses"
     );
-    key(cx, "down");
+    send_keys(cx, "down");
     assert_eq!(
         cursor(&ws, cx).as_deref(),
         Some(r"tree-0-D:\"),
         "the next drive"
     );
-    key(cx, "right");
-    settle(cx, "D: lists its folders", |cx| {
+    send_keys(cx, "right");
+    wait_for_draw(cx, "D: lists its folders", |cx| {
         cx.debug_bounds("sidebar games").is_some()
     });
-    key(cx, "right");
+    send_keys(cx, "right");
     assert_eq!(
         cursor(&ws, cx).as_deref(),
         Some(r"tree-1-D:\games"),
         "into D:"
     );
-    key(cx, "up");
+    send_keys(cx, "up");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-0-D:\"));
-    key(cx, "enter");
+    send_keys(cx, "enter");
     wait_until(cx, &view, "D: open", loaded(r"D:\"));
     refresh(cx);
     assert_eq!(region(&ws, cx), "list");
     // Back in the sidebar, the cursor is where it was.
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-0-D:\"));
-    key(cx, "home");
+    send_keys(cx, "home");
     let first = cursor(&ws, cx);
-    key(cx, "end");
+    send_keys(cx, "end");
     assert_ne!(cursor(&ws, cx), first, "Home and End reach both ends");
 }
 
@@ -441,7 +423,7 @@ fn the_path_bar_folders_have_the_sidebar_menu(cx: &mut TestAppContext) {
         menu.contains(&t!("menu.properties").into_owned()),
         "{menu:?}"
     );
-    key(cx, "escape");
+    send_keys(cx, "escape");
 
     let folder = cx
         .debug_bounds("crumb-1")
@@ -481,7 +463,7 @@ fn round_to(
 ) -> Vec<String> {
     let mut went = Vec::new();
     for _ in 0..80 {
-        key(cx, keys);
+        send_keys(cx, keys);
         let at = stop(ws, cx);
         if at == end {
             return went;
@@ -564,35 +546,35 @@ fn tab_walks_every_stop_and_shift_tab_walks_back(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_goes_on_from_the_search_box_the_path_bar_and_the_tree(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
-    key(cx, "ctrl-f");
+    send_keys(cx, "ctrl-f");
     assert_eq!(stop(&ws, cx), "search");
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     let last = stop(&ws, cx);
     assert!(last.starts_with("toolbar:"), "{last}");
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(stop(&ws, cx), "search", "and forward again");
     // Past the search panel straight to the list, as in File Explorer (#795): Alt+Down is the way into the panel.
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(stop(&ws, cx), "list0", "the box, then the list");
 
-    key(cx, "ctrl-l");
+    send_keys(cx, "ctrl-l");
     assert_eq!(stop(&ws, cx), "path");
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert!(stop(&ws, cx).starts_with("toolbar:"));
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "path");
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "sidebar");
 
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "list0");
-    key(cx, "f6");
+    send_keys(cx, "f6");
     assert_eq!(stop(&ws, cx), "sidebar");
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(stop(&ws, cx), "path");
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "sidebar");
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "list0");
 }
 
@@ -602,9 +584,9 @@ fn tab_goes_on_from_the_search_box_the_path_bar_and_the_tree(cx: &mut TestAppCon
 fn tab_in_the_list_does_not_move_between_items(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
-    key(cx, "home");
+    send_keys(cx, "home");
     let before = view.update(cx, |v, _| v.cursor);
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(stop(&ws, cx), "sidebar");
     assert_eq!(view.update(cx, |v, _| v.cursor), before);
 }
@@ -625,19 +607,19 @@ fn tab_reaches_the_other_pane_and_shift_tab_comes_back(cx: &mut TestAppContext) 
     assert_eq!(stop(&ws, cx), "list1", "the new side has the keyboard");
     assert_eq!(ws.update(cx, |ws, _| ws.active_pane()), 1);
 
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "list0");
     assert_eq!(ws.update(cx, |ws, _| ws.active_pane()), 0);
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(
         stop(&ws, cx),
         "list1",
         "Tab from the left list reaches the right one"
     );
     assert_eq!(ws.update(cx, |ws, _| ws.active_pane()), 1);
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(stop(&ws, cx), "sidebar", "and on from the right one");
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "list1");
 
     // The whole round: back to the right list through the left one.
@@ -658,7 +640,7 @@ fn until_sidebar(
 ) -> (Vec<String>, bool) {
     let mut went = Vec::new();
     for _ in 0..max {
-        key(cx, keys);
+        send_keys(cx, keys);
         let at = stop(ws, cx);
         if at == "sidebar" {
             return (went, true);
@@ -679,7 +661,7 @@ fn tab_walks_the_stops_from_the_home_page(cx: &mut TestAppContext) {
         if stop(&ws, cx) == "list0" {
             break;
         }
-        key(cx, "f6");
+        send_keys(cx, "f6");
     }
     assert_eq!(stop(&ws, cx), "list0", "the page has the keyboard");
     // The pane row and the search box aren't drawn under a page: the page and the sidebar are the only stops, and Tab never lands on a control that isn't there.
@@ -688,7 +670,7 @@ fn tab_walks_the_stops_from_the_home_page(cx: &mut TestAppContext) {
         assert!(got, "{keys}: never reached the sidebar, went {went:?}");
         assert!(went.iter().all(|s| s == "list0"), "{keys}: {went:?}");
         // And on from the sidebar: back on the page.
-        key(cx, keys);
+        send_keys(cx, keys);
         assert_eq!(stop(&ws, cx), "list0", "{keys} from the sidebar");
     }
 }
@@ -705,13 +687,13 @@ fn tab_walks_the_stops_from_the_recycle_bin(cx: &mut TestAppContext) {
         if stop(&ws, cx) == "list0" {
             break;
         }
-        key(cx, "f6");
+        send_keys(cx, "f6");
     }
     assert_eq!(stop(&ws, cx), "list0", "the page has the keyboard");
     for keys in ["tab", "shift-tab"] {
-        key(cx, keys);
+        send_keys(cx, keys);
         assert_eq!(stop(&ws, cx), "sidebar", "{keys}");
-        key(cx, keys);
+        send_keys(cx, keys);
         assert_eq!(stop(&ws, cx), "list0", "{keys} back");
     }
 }
@@ -722,32 +704,32 @@ fn tab_walks_the_stops_from_the_recycle_bin(cx: &mut TestAppContext) {
 fn tab_stays_put_in_a_menu_and_in_a_rename_box(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
-    key(cx, "home");
-    key(cx, "shift-f10");
-    settle(cx, "the menu opens", |cx| {
+    send_keys(cx, "home");
+    send_keys(cx, "shift-f10");
+    wait_for_draw(cx, "the menu opens", |cx| {
         view.update(cx, |v, _| v.context_menu.open.is_some())
     });
     for keys in ["tab", "shift-tab"] {
-        key(cx, keys);
+        send_keys(cx, keys);
         assert_eq!(stop(&ws, cx), "none", "{keys} in the menu");
         assert!(
             view.update(cx, |v, _| v.context_menu.open.is_some()),
             "{keys}"
         );
     }
-    key(cx, "escape");
-    settle(cx, "the menu closes", |cx| {
+    send_keys(cx, "escape");
+    wait_for_draw(cx, "the menu closes", |cx| {
         view.update(cx, |v, _| v.context_menu.open.is_none())
     });
 
-    key(cx, "home");
-    key(cx, "f2");
+    send_keys(cx, "home");
+    send_keys(cx, "f2");
     assert!(view.update(cx, |v, _| v.renaming.is_some()));
     // Tab in the rename box commits and goes on to the next item: still renaming, no stop.
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert!(view.update(cx, |v, _| v.renaming.is_some()));
     assert_eq!(stop(&ws, cx), "none");
-    key(cx, "escape");
+    send_keys(cx, "escape");
 }
 
 /// Tab in the path bar completes only what was typed, and moves on once there is nothing more to complete: it never traps the keyboard.
@@ -757,23 +739,23 @@ fn tab_in_the_path_bar_completes_typed_text_then_moves_on(cx: &mut TestAppContex
     let (ws, cx) = window(cx);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
     // Untouched text: Tab moves on at once.
-    key(cx, "ctrl-l");
+    send_keys(cx, "ctrl-l");
     assert_eq!(stop(&ws, cx), "path");
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert!(stop(&ws, cx).starts_with("toolbar:"), "{}", stop(&ws, cx));
 
-    key(cx, "ctrl-l");
+    send_keys(cx, "ctrl-l");
     cx.simulate_input(r"C:\work\re");
-    settle(cx, "suggestions", |cx| {
+    wait_for_draw(cx, "suggestions", |cx| {
         view.update(cx, |v, _| v.suggestion_names() == ["reports"])
     });
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(
         view.update(cx, |v, cx| v.path_text(cx)),
         r"C:\work\reports\"
     );
     assert_eq!(stop(&ws, cx), "path", "Tab completed it");
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert!(stop(&ws, cx).starts_with("toolbar:"), "{}", stop(&ws, cx));
 }
 
@@ -807,20 +789,20 @@ fn shift_alt_arrows_move_a_favorite_in_the_sidebar(cx: &mut TestAppContext) {
     refresh(cx);
     let tiles = |cx: &mut VisualTestContext| settings(cx).favorites.unwrap_or_default();
     let walk_to = |cx: &mut VisualTestContext, row: &str| {
-        key(cx, "home");
+        send_keys(cx, "home");
         for _ in 0..40 {
             if cursor(&ws, cx).as_deref() == Some(row) {
                 return;
             }
-            key(cx, "down");
+            send_keys(cx, "down");
         }
         panic!("{row} isn't walked to: on {:?}", cursor(&ws, cx));
     };
-    key(cx, "f6");
+    send_keys(cx, "f6");
     let music = r"tile-C:\music";
     walk_to(cx, music);
 
-    key(cx, "alt-shift-down");
+    send_keys(cx, "alt-shift-down");
     assert_eq!(tiles(cx), [p(r"C:\work"), p(r"C:\music"), p(r"D:\games")]);
     assert_eq!(
         cursor(&ws, cx).as_deref(),
@@ -828,16 +810,16 @@ fn shift_alt_arrows_move_a_favorite_in_the_sidebar(cx: &mut TestAppContext) {
         "the cursor stays on it"
     );
     assert!(told(cx, &t!("a11y.position", position = "2", count = "3")));
-    key(cx, "alt-shift-end");
+    send_keys(cx, "alt-shift-end");
     assert_eq!(tiles(cx), [p(r"C:\work"), p(r"D:\games"), p(r"C:\music")]);
     assert!(told(cx, &t!("a11y.position", position = "3", count = "3")));
-    key(cx, "alt-shift-down");
+    send_keys(cx, "alt-shift-down");
     assert_eq!(
         tiles(cx),
         [p(r"C:\work"), p(r"D:\games"), p(r"C:\music")],
         "already last"
     );
-    key(cx, "alt-shift-home");
+    send_keys(cx, "alt-shift-home");
     assert_eq!(tiles(cx), [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")]);
     assert_eq!(cursor(&ws, cx).as_deref(), Some(music));
     assert!(told(cx, &t!("a11y.position", position = "1", count = "3")));
@@ -845,16 +827,16 @@ fn shift_alt_arrows_move_a_favorite_in_the_sidebar(cx: &mut TestAppContext) {
     // A folder of the list moves in the list.
     let reports = r"ftree-0-C:\work\reports";
     walk_to(cx, reports);
-    key(cx, "alt-shift-down");
+    send_keys(cx, "alt-shift-down");
     assert_eq!(settings(cx).pinned, [p(r"D:\"), p(r"C:\work\reports")]);
     assert_eq!(cursor(&ws, cx).as_deref(), Some(reports));
     assert!(told(cx, &t!("a11y.position", position = "2", count = "2")));
-    key(cx, "alt-shift-up");
+    send_keys(cx, "alt-shift-up");
     assert_eq!(settings(cx).pinned, [p(r"C:\work\reports"), p(r"D:\")]);
 
     // A folder under This PC isn't a favorite: nothing moves.
     walk_to(cx, r"tree-1-C:\work");
-    key(cx, "alt-shift-up");
+    send_keys(cx, "alt-shift-up");
     assert_eq!(tiles(cx), [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")]);
     assert_eq!(settings(cx).pinned, [p(r"C:\work\reports"), p(r"D:\")]);
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-1-C:\work"));
@@ -912,19 +894,19 @@ fn f2_renames_a_favorite_in_the_sidebar(cx: &mut TestAppContext) {
         });
     });
     refresh(cx);
-    key(cx, "f6");
-    key(cx, "home");
+    send_keys(cx, "f6");
+    send_keys(cx, "home");
     let music = r"tile-C:\music";
     for _ in 0..40 {
         if cursor(&ws, cx).as_deref() == Some(music) {
             break;
         }
-        key(cx, "down");
+        send_keys(cx, "down");
     }
     assert_eq!(cursor(&ws, cx).as_deref(), Some(music));
-    key(cx, "f2");
+    send_keys(cx, "f2");
     cx.simulate_input("Tunes");
-    key(cx, "enter");
+    send_keys(cx, "enter");
     assert_eq!(
         settings(cx).favorite_name(&p(r"C:\music")),
         Some("Tunes"),

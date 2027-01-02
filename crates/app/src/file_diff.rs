@@ -64,7 +64,7 @@ fn read_text(path: &Path) -> Result<String, String> {
     if bytes.contains(&0) {
         return Err(t!("file_diff.binary").into_owned());
     }
-    String::from_utf8(bytes).map_err(|_| t!("file_diff.not_utf8").into_owned())
+    String::from_utf8(bytes).map_err(|_error| t!("file_diff.not_utf8").into_owned())
 }
 
 fn name_of(path: &Path) -> String {
@@ -122,7 +122,7 @@ impl FileDiffDialog {
         dialog
     }
 
-    fn close(&mut self, cx: &mut Context<Self>) {
+    fn close(cx: &mut Context<Self>) {
         cx.emit(FileDiffEvent::Closed);
     }
 
@@ -233,7 +233,7 @@ impl FileDiffDialog {
         cx.notify();
     }
 
-    fn line<'a>(lines: &'a [String], number: Option<u32>) -> &'a str {
+    fn line(lines: &[String], number: Option<u32>) -> &str {
         number
             .and_then(|n| lines.get(n as usize))
             .map_or("", String::as_str)
@@ -287,8 +287,8 @@ impl Render for FileDiffDialog {
                 };
                 let row_id = format!(
                     "diff-{}-{}",
-                    row.left.map_or("-".to_owned(), |n| n.to_string()),
-                    row.right.map_or("-".to_owned(), |n| n.to_string())
+                    row.left.map_or_else(|| "-".to_owned(), |n| n.to_string()),
+                    row.right.map_or_else(|| "-".to_owned(), |n| n.to_string())
                 );
                 div()
                     .id(row_id)
@@ -344,7 +344,7 @@ impl Render for FileDiffDialog {
         Dialog::new("file-diff", title)
             .key_context(CONTEXT)
             .focus_scope(&self.focus)
-            .on_action(cx.listener(|this, _: &FileDiffClose, _, cx| this.close(cx)))
+            .on_action(cx.listener(|_, _: &FileDiffClose, _, cx| Self::close(cx)))
             .child(
                 div()
                     .flex()
@@ -443,7 +443,7 @@ impl Render for FileDiffDialog {
             .child(
                 div().flex().justify_end().child(
                     Button::new("file-diff-ok", t!("confirm.ok").into_owned())
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
+                        .on_click(cx.listener(|_, _: &ClickEvent, _, cx| Self::close(cx))),
                 ),
             )
     }

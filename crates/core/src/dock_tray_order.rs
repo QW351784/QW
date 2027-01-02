@@ -181,8 +181,7 @@ impl TrayOrder {
     /// them, which differs from one start to the next, and a panel whose unplaced icons jumped about at every start would be a panel
     /// nobody can find anything in. (The same identity twice keeps the host's order.)
     pub fn arrange(&self, present: &[StableId]) -> Arrangement {
-        let mut rank: HashMap<&StableId, usize> =
-            HashMap::with_capacity_and_hasher(self.order.len(), Default::default());
+        let mut rank: HashMap<&StableId, usize> = crate::fast::map_with_capacity(self.order.len());
         for (i, id) in self.order.iter().enumerate() {
             rank.entry(id).or_insert(i);
         }
@@ -363,24 +362,12 @@ struct FileForm {
     shown: Option<Vec<String>>,
 }
 
-/// What the order file turned out to be.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Loaded {
-    /// There is none: the host's order stands.
-    Absent,
-    /// There is one and it could not be read (locked for a moment, damaged, a newer version): it is set aside before anything is written.
-    Unreadable,
-    /// A readable order was found.
-    Found(TrayOrder),
-}
+/// Result of reading the saved tray order: missing, unreadable, or loaded.
+pub type Loaded = crate::checked_file::Loaded<TrayOrder>;
 
 /// Read and validate the order file at `path`.
 pub fn load_checked(path: &Path) -> Loaded {
-    match crate::checked_file::load(path, TrayOrder::parse) {
-        crate::checked_file::Checked::Absent => Loaded::Absent,
-        crate::checked_file::Checked::Unreadable => Loaded::Unreadable,
-        crate::checked_file::Checked::Found(order) => Loaded::Found(order),
-    }
+    crate::checked_file::load_checked(path, TrayOrder::parse)
 }
 
 /// Moves an unreadable file out of the way (`tray-order.json.broken`, then `.broken2` ... never over an earlier one).

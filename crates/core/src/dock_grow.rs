@@ -661,6 +661,7 @@ mod tests {
     use super::*;
     use crate::dock_hit as hit;
     use crate::dock_size::DockSize;
+    use crate::dock_startpage as startpage;
     use panel::GAP;
     mod panel {
         use super::*;
@@ -683,54 +684,6 @@ mod tests {
             };
             let left = wanted.clamp(work.left, (work.right - w).max(work.left));
             Rect::from_xywh(left, top, w, h)
-        }
-    }
-    mod startpage {
-
-        pub(super) const PANEL_W: f32 = 642.0;
-        pub(super) const PANEL_MAX_H: f32 = 720.0;
-        pub(super) const SIDE_PAD: f32 = 28.0;
-        pub(super) const TILE_H: f32 = 94.0;
-        pub(super) const COLS: usize = 6;
-        pub(super) const CELL_W: f32 = (PANEL_W - 2.0 * SIDE_PAD) / COLS as f32;
-        pub(super) const SIZE_CHOICES: [u8; 6] = [70, 85, 100, 115, 130, 145];
-        #[derive(Clone, Copy)]
-        #[expect(dead_code, reason = "shim mirrors the full Start panel Dims shape")]
-        pub(super) struct Dims {
-            pub cols: usize,
-            pub cell: f32,
-            pub w: f32,
-            pub max_h: f32,
-            pub extra_rows: usize,
-        }
-        pub(super) fn dims(percent: u8) -> Dims {
-            let (lo, hi) = (SIZE_CHOICES[0], SIZE_CHOICES[SIZE_CHOICES.len() - 1]);
-            let p = f32::from(percent.clamp(lo, hi)) / 100.0;
-            let cols = ((COLS as f32 * p).round() as usize).max(4);
-            let max_h = (PANEL_MAX_H * p).round();
-            let extra_rows = ((max_h - PANEL_MAX_H) / TILE_H).floor().max(0.0) as usize;
-            Dims {
-                cols,
-                cell: CELL_W,
-                w: cols as f32 * CELL_W + 2.0 * SIDE_PAD,
-                max_h,
-                extra_rows,
-            }
-        }
-        pub(super) fn narrowed(d: Dims, room: f32) -> Dims {
-            if room.is_nan() || d.w <= room {
-                return d;
-            }
-            let cell = ((room - 2.0 * SIDE_PAD) / d.cols as f32).floor();
-            if cell < 86.0 {
-                d
-            } else {
-                Dims {
-                    cell,
-                    w: d.cols as f32 * cell + 2.0 * SIDE_PAD,
-                    ..d
-                }
-            }
         }
     }
 

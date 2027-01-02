@@ -207,7 +207,7 @@ fn split_header(line: &str) -> Option<(&str, &str)> {
 }
 
 /// GETs `url` into `body`, through the HTTP proxy `proxy` (`host:port`) when given, else the one the environment names. `agent` is the User-Agent.
-fn fetch(
+pub(crate) fn fetch(
     agent: &str,
     url: &str,
     headers: &[&str],
@@ -254,46 +254,7 @@ fn fetch(
     Ok(())
 }
 
-/// GETs `url` into `file`, continuing after what the file already holds (a download stopped
-/// earlier): asks for the rest and appends it when the server sends only that (206), starts the
-/// file over when it sends everything (200). `progress(done, total)` counts the whole file and returns `false` to stop ([`HttpError::Stopped`]).
-/// Through the HTTP proxy `proxy` (`host:port`) when given; `agent` is the User-Agent.
-///
-/// # Errors
-///
-/// The request failed, the server answered with an error status, or the file can't be written.
-pub fn get_resumed_via(
-    agent: &str,
-    url: &str,
-    file: &mut std::fs::File,
-    progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
-    proxy: Option<&str>,
-) -> Result<(), HttpError> {
-    crate::http::get_resumed_via_with(fetch, agent, url, file, progress, proxy)
-}
-
-/// GETs `url` and returns the body as text; `agent` is the User-Agent.
-///
-/// # Errors
-///
-/// The request failed, the server answered with a status other than 200, or the body isn't text.
-pub fn get_text(agent: &str, url: &str, headers: &[&str]) -> Result<String, HttpError> {
-    get_text_via(agent, url, headers, None)
-}
-
-/// [`get_text`] through the HTTP proxy `proxy` (`host:port`) when given.
-///
-/// # Errors
-///
-/// As [`get_text`].
-pub fn get_text_via(
-    agent: &str,
-    url: &str,
-    headers: &[&str],
-    proxy: Option<&str>,
-) -> Result<String, HttpError> {
-    crate::http::get_text_with(fetch, agent, url, headers, proxy)
-}
+pub use crate::http::{get_resumed_via, get_text, get_text_via};
 
 #[cfg(test)]
 mod tests {

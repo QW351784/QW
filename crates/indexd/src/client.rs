@@ -19,8 +19,8 @@ use windows::Win32::Foundation::{
     ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY, ERROR_SERVICE_ALREADY_RUNNING, GENERIC_READ,
 };
 use windows::Win32::Storage::FileSystem::{
-    CreateFileW, FILE_SHARE_MODE, FILE_WRITE_DATA, OPEN_EXISTING, ReadFile,
-    SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT, WriteFile,
+    CreateFileW, FILE_SHARE_MODE, FILE_WRITE_DATA, OPEN_EXISTING, SECURITY_IDENTIFICATION,
+    SECURITY_SQOS_PRESENT,
 };
 use windows::Win32::System::IO::CancelIoEx;
 use windows::Win32::System::Pipes::{GetNamedPipeServerProcessId, WaitNamedPipeW};
@@ -32,7 +32,7 @@ use windows::Win32::System::Services::{
 use windows::core::{Owned, PCWSTR};
 
 use crate::proto::{self, Reply, Request, VERSION};
-use crate::sec::OwnedHandle;
+use crate::sec::{OwnedHandle, PipeIo};
 
 /// Timeout for connecting, including asking the system to start the service.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
@@ -196,33 +196,6 @@ fn connect(custom: Option<&str>) -> Result<OwnedHandle, ConnectError> {
         }
     }
     Ok(pipe)
-}
-
-/// Pipe reader and writer.
-struct PipeIo<'a>(&'a OwnedHandle);
-
-impl Read for PipeIo<'_> {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        let mut read = 0u32;
-        // SAFETY: buf is valid and writable for the call; read is a valid out pointer; sync handle.
-        unsafe { ReadFile(self.0.0, Some(buf), Some(&raw mut read), None) }
-            .map_err(io::Error::other)?;
-        Ok(read as usize)
-    }
-}
-
-impl Write for PipeIo<'_> {
-    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        let mut written = 0u32;
-        // SAFETY: buf is valid for the call; written is a valid out pointer; sync handle.
-        unsafe { WriteFile(self.0.0, Some(buf), Some(&raw mut written), None) }
-            .map_err(io::Error::other)?;
-        Ok(written as usize)
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
 }
 
 fn send(pipe: &OwnedHandle, req: &Request) -> io::Result<()> {

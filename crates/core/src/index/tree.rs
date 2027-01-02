@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use super::{
     ATTR_HIDDEN, ATTR_RECALL_ON_DATA_ACCESS, FLAG_DIR, FLAG_HIDDEN, FLAG_LINK, FLAG_PRUNED, Index,
     IndexedTree, ItemSink, NO_PARENT, Node, Overlay, Seen, attrs_of, eq_ignore_case, is_cloud_file,
-    is_skipped_dir, rel_components, to_system_time,
+    rel_components, to_system_time,
 };
 use crate::entry::{Entry, EntryKind};
 
@@ -243,7 +243,7 @@ impl Below {
         if kind == EntryKind::Dir {
             if node.flags() & (FLAG_DIR | FLAG_LINK | FLAG_PRUNED) == FLAG_DIR {
                 folder = true;
-            } else if node.flags() & FLAG_PRUNED != 0 && !is_skipped_dir(&name.to_lowercase()) {
+            } else if node.flags() & FLAG_PRUNED != 0 && !super::is_skipped_dir_name(name) {
                 // Not entered by the index (build folders, exclusions, hidden system folders), but a walk would find what's inside.
                 self.tree.unindexed.push(rel.clone());
             }

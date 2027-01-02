@@ -170,21 +170,28 @@ pub fn compare_with_inside(
     let mut out = Comparison::default();
     let mut matched: HashSet<&str> = HashSet::default();
     for l in left {
-        let key = name_key(l.name);
-        let Some(r) = right_by_key.get(&key) else {
-            out.left.add(key, Mark::Unique);
+        // Names already lower-case ASCII need no folded copy; most folders on Windows/Linux are.
+        let folded;
+        let key = if l.name.is_ascii() && !l.name.bytes().any(|b| b.is_ascii_uppercase()) {
+            l.name
+        } else {
+            folded = name_key(l.name);
+            &folded
+        };
+        let Some(r) = right_by_key.get(key) else {
+            out.left.add(key.to_owned(), Mark::Unique);
             continue;
         };
         matched.insert(r.name);
-        let marks = match pair_marks(l, r, checks.get(&key)) {
-            None if l.dir && r.dir && inside(&key) => {
+        let marks = match pair_marks(l, r, checks.get(key)) {
+            None if l.dir && r.dir && inside(key) => {
                 Some((Mark::DiffersInside, Mark::DiffersInside))
             }
             m => m,
         };
         if let Some((lm, rm)) = marks {
-            out.left.add(key.clone(), lm);
-            out.right.add(key, rm);
+            out.left.add(key.to_owned(), lm);
+            out.right.add(key.to_owned(), rm);
         }
     }
     for r in right {

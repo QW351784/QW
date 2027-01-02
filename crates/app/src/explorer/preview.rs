@@ -1009,7 +1009,7 @@ impl Explorer {
                 let height = this
                     .measured
                     .bottom_preview_h
-                    .unwrap_or(theme::scaled_px(arke_core::previewpane::BOTTOM_DEFAULT_H));
+                    .unwrap_or_else(|| theme::scaled_px(arke_core::previewpane::BOTTOM_DEFAULT_H));
                 this.preview_edge.bottom_start = Some((e.position.y, height));
             }))
             .on_double_click(cx.listener(|this, _: &MouseDownEvent, window, cx| {
@@ -1043,9 +1043,7 @@ impl Explorer {
             f32::from(area_w),
             false,
         )
-        .unwrap_or(f32::from(theme::scaled_px(
-            arke_core::previewpane::BOTTOM_MIN_H,
-        )));
+        .unwrap_or_else(|| f32::from(theme::scaled_px(arke_core::previewpane::BOTTOM_MIN_H)));
         crate::prefs::set_preview_bottom_height(Some(px(clamped)), cx);
         self.preview_edge.bottom_resized = true;
         cx.notify();

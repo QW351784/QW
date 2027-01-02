@@ -303,7 +303,7 @@ impl Command {
 /// Refuses file names that the chosen shell could read as commands instead of arguments.
 fn guard_names(program: &Path, args: &OsStr, names: &[&Path]) -> Result<(), TemplateError> {
     let words = arke_core::quick_commands::split_arguments(&args.to_string_lossy())
-        .map_err(|_| TemplateError::UnsafeName)?;
+        .map_err(|_error| TemplateError::UnsafeName)?;
     let files: Vec<String> = names
         .iter()
         .map(|p| p.to_string_lossy().into_owned())

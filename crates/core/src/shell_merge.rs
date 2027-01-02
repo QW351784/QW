@@ -146,14 +146,12 @@ impl Merge {
 /// The old items keep their places; the gone ones leave; new ones come after them, in the order
 /// the shell gave. An item found twice (a shell that repeats one) is taken once. Pure.
 pub fn merge_shell_listing(old: &[ShellChild], found: Vec<ShellChild>) -> Merge {
-    let mut fresh: HashMap<&str, usize> =
-        HashMap::with_capacity_and_hasher(found.len(), Default::default());
+    let mut fresh: HashMap<&str, usize> = crate::fast::map_with_capacity(found.len());
     for (i, c) in found.iter().enumerate() {
         fresh.entry(c.parsing.as_str()).or_insert(i);
     }
     let mut m = Merge::default();
-    let mut taken: HashSet<usize> =
-        HashSet::with_capacity_and_hasher(found.len(), Default::default());
+    let mut taken: HashSet<usize> = crate::fast::set_with_capacity(found.len());
     for (oi, o) in old.iter().enumerate() {
         match fresh.get(o.parsing.as_str()) {
             Some(&ni) if taken.insert(ni) => {

@@ -45,6 +45,61 @@ fn settle(cx: &mut VisualTestContext) {
     }
 }
 
+/// Draws frames until the UI does `done`, for a test that checks what is drawn rather than the model.
+fn wait_for_draw(
+    cx: &mut VisualTestContext,
+    what: &str,
+    mut done: impl FnMut(&mut VisualTestContext) -> bool,
+) {
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !done(cx) {
+        assert!(Instant::now() < deadline, "timed out waiting for: {what}");
+        refresh(cx);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn send_keys(cx: &mut VisualTestContext, keys: &str) {
+    cx.simulate_keystrokes(keys);
+    refresh(cx);
+}
+
+fn four_folders() -> Arc<FakeFs> {
+    folders(&[r"C:\a", r"C:\b", r"C:\c", r"C:\d"])
+}
+
+fn rows_above_more_options(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<String> {
+    let more_options = format!("{} ›", t!("menu.more_options"));
+    let labels = menu_labels(view, cx).unwrap_or_default();
+    let more = labels.iter().position(|l| *l == more_options).unwrap_or(0);
+    labels[..more].to_vec()
+}
+
+/// A folder of `a.txt` and `b.txt`, the cursor on `a.txt`.
+fn folder_window(
+    cx: &mut TestAppContext,
+) -> (Entity<Explorer>, Arc<FakeShell>, &mut VisualTestContext) {
+    let fs = FakeFs::new();
+    let dir_path = Path::new(r"C:\d");
+    fs.insert_dir(dir_path, vec![file("a.txt", 1), file("b.txt", 1)]);
+    let shell = Arc::new(FakeShell::default());
+    apply_to_fake_fs(&fs, &shell);
+    let (view, cx) = setup(cx, Arc::clone(&fs), Arc::clone(&shell), r"C:\d");
+    wait_until(cx, &view, "load", loaded(r"C:\d"));
+    wait_watcher(&fs, dir_path);
+    (view, shell, cx)
+}
+
+fn saved_column_width(cx: &mut VisualTestContext, col: crate::prefs::Col) -> Option<u16> {
+    cx.update(|_, cx| {
+        SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .column_widths
+            .get(col)
+    })
+}
+
 /// Opens a tab on each of `paths` after the others and waits for it to list.
 fn open_tabs(ws: &Entity<Workspace>, cx: &mut VisualTestContext, paths: &[&str]) {
     for path in paths {
@@ -69,7 +124,7 @@ fn folders(paths: &[&str]) -> Arc<FakeFs> {
     fs
 }
 
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings) + 'static) {
+fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings)) {
     cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
     cx.run_until_parked();
 }

@@ -472,8 +472,7 @@ impl Shared {
             return;
         };
         // The same folder can come in many times (once per change inside it).
-        let mut seen: HashSet<&Path> =
-            HashSet::with_capacity_and_hasher(dirs.len(), Default::default());
+        let mut seen: HashSet<&Path> = crate::fast::set_with_capacity(dirs.len());
         let dirs: Vec<PathBuf> = dirs
             .iter()
             .map(PathBuf::as_path)

@@ -112,9 +112,11 @@ impl Workspace {
                 })
                 .children(items.iter().enumerate().map(|(ix, item)| {
                     let name = item.name().to_owned();
-                    let renaming_here = renaming
+                    let renaming_edit = renaming
                         .as_ref()
-                        .is_some_and(|(target, _)| *target == BookmarkTarget::Top(ix));
+                        .filter(|(target, _)| *target == BookmarkTarget::Top(ix))
+                        .map(|(_, edit)| edit.clone());
+                    let renaming_here = renaming_edit.is_some();
                     let (icon, is_folder) = match item {
                         Item::Link { .. } => (Icon::Link, false),
                         Item::Folder { .. } => (Icon::Folder, true),
@@ -137,8 +139,8 @@ impl Workspace {
                                 .size(theme::icon_sm())
                                 .text_color(theme::text_muted()),
                         )
-                        .child(if renaming_here {
-                            crate::place_names::rename_box(renaming.as_ref().unwrap().1.clone())
+                        .child(if let Some(edit) = renaming_edit {
+                            crate::place_names::rename_box(edit)
                         } else {
                             div()
                                 .min_w_0()
@@ -187,13 +189,13 @@ impl Workspace {
                                 this.open_bookmark(&target, window, cx);
                             }));
                     }
-                    let drag_name: SharedString = name.clone().into();
+                    let drag_name: SharedString = name.into();
                     chip = chip
                         .on_drag(
                             DraggedBookmark {
                                 from: ix,
                                 folder: None,
-                                name: drag_name.clone(),
+                                name: drag_name,
                             },
                             move |dragged, _, _, cx| cx.new(|_| dragged.clone()),
                         )
@@ -388,7 +390,11 @@ impl Workspace {
                         let target = target.clone();
                         let name = name.clone();
                         let target_id = BookmarkTarget::Child(ix, child_ix);
-                        let renaming_here = renaming.as_ref().is_some_and(|(t, _)| *t == target_id);
+                        let renaming_edit = renaming
+                            .as_ref()
+                            .filter(|(t, _)| *t == target_id)
+                            .map(|(_, edit)| edit.clone());
+                        let renaming_here = renaming_edit.is_some();
                         div()
                             .id(("bookmark-child", child_ix))
                             .on_mouse_down(
@@ -449,8 +455,8 @@ impl Workspace {
                                     .size(theme::icon_sm())
                                     .text_color(theme::text_muted()),
                             )
-                            .child(if renaming_here {
-                                crate::place_names::rename_box(renaming.as_ref().unwrap().1.clone())
+                            .child(if let Some(edit) = renaming_edit {
+                                crate::place_names::rename_box(edit)
                             } else {
                                 div()
                                     .min_w_0()
@@ -530,7 +536,7 @@ impl Workspace {
     }
 
     /// Reads the shown name of `target` from the bookmark store.
-    fn bookmark_name(&self, target: BookmarkTarget, cx: &mut Context<Self>) -> String {
+    fn bookmark_name(target: BookmarkTarget, cx: &mut Context<Self>) -> String {
         let store = BookmarkStore::global(cx);
         let store = store.read(cx);
         let name = match target {
@@ -550,7 +556,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let current = self.bookmark_name(target, cx);
+        let current = Self::bookmark_name(target, cx);
         let input = cx.new(|cx| {
             let mut input = TextInput::new("", cx);
             input.set_text(current, cx);
@@ -648,7 +654,7 @@ impl Workspace {
         let html = arke_core::bookmarks::to_html(&items);
         let (tx, rx) = flume::bounded::<Result<PathBuf, String>>(1);
         crate::explorer::spawn_thread("bookmarks-export", move || {
-            let result = (|| {
+            let result = {
                 let stem = match shell.local_parts(std::time::SystemTime::now()) {
                     Some([y, m, d, ..]) => format!("bookmarks-{y}-{m:02}-{d:02}"),
                     None => "bookmarks".to_string(),
@@ -659,7 +665,7 @@ impl Workspace {
                 std::fs::write(&path, html)
                     .map(|()| path)
                     .map_err(|e| e.to_string())
-            })();
+            };
             let _ = tx.send(result);
         });
         cx.spawn(async move |this, cx| {

@@ -81,9 +81,10 @@ impl Claim {
         load: Load,
     ) -> Self {
         let mut keys: Vec<String> = Vec::new();
+        let mut seen = crate::fast::Set::default();
         for path in paths {
             let key = arke_core::path::key(path);
-            if !keys.contains(&key) {
+            if seen.insert(key.clone()) {
                 keys.push(key);
             }
         }

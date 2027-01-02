@@ -287,8 +287,7 @@ struct Read1 {
 /// Hard links of one file made one entry: the first name met stays, the others become its `links`.
 fn merge_links(group: Vec<Read1>) -> Vec<(Read1, Vec<PathBuf>)> {
     let mut out: Vec<(Read1, Vec<PathBuf>)> = Vec::with_capacity(group.len());
-    let mut by_id: HashMap<FileId, usize> =
-        HashMap::with_capacity_and_hasher(group.len(), Default::default());
+    let mut by_id: HashMap<FileId, usize> = crate::fast::map_with_capacity(group.len());
     for r in group {
         if let Some(id) = r.id {
             if let Some(&i) = by_id.get(&id) {

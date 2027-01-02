@@ -8,7 +8,6 @@ use gpui::{Modifiers, px, size};
 
 use super::*;
 use crate::explorer::{ViewMode, drawn};
-use crate::settings::{Settings, SettingsStore};
 
 const DIR: &str = r"C:\deco";
 
@@ -139,11 +138,6 @@ fn expected(room: Room) -> drawn::Drawn {
         .collect()
 }
 
-fn change_settings(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings)) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
 /// The table's folder in Details, with everything hidden shown, extensions hidden, its cloud states read and one item cut.
 fn open(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext) {
     let fs = FakeFs::new();
@@ -172,7 +166,7 @@ fn open(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext) {
     let (view, cx) = setup(cx, fs, Arc::clone(&shell), DIR);
     cx.simulate_resize(size(px(1600.), px(1000.)));
     wait_until(cx, &view, "load", loaded(DIR));
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.show_hidden = true;
         s.hide_dotfiles = true;
         s.show_protected = true;
@@ -382,7 +376,7 @@ fn search_results_have_check_boxes(cx: &mut TestAppContext) {
     );
     let (view, cx) = setup(cx, fs, Arc::new(FakeShell::default()), r"C:\checked");
     wait_until(cx, &view, "load", loaded(r"C:\checked"));
-    change_settings(cx, |s| s.show_checkboxes = true);
+    change(cx, |s| s.show_checkboxes = true);
     cx.dispatch_action(FocusSearch);
     cx.simulate_input("zq");
     wait_until(cx, &view, "the hits", |v| final_hits(v).len() == 3);
@@ -472,7 +466,7 @@ fn a_photo_on_the_wall_shows_its_cloud_state_and_that_it_is_hidden(cx: &mut Test
     };
     let (view, cx) = setup(cx, fs, shell, WALL);
     wait_until(cx, &view, "load", loaded(WALL));
-    change_settings(cx, |s| s.show_hidden = true);
+    change(cx, |s| s.show_hidden = true);
     wait_until(cx, &view, "both", |v| view_names(v).len() == 2);
     wait_until(cx, &view, "the sync root", |v| v.in_cloud(Path::new(WALL)));
     show(&view, cx, ViewMode::Photos);
@@ -512,7 +506,7 @@ fn a_dot_name_is_dimmed_while_it_counts_as_hidden(cx: &mut TestAppContext) {
     fs.insert_dir(r"C:\dots\sub", vec![file(".env", 1)]);
     let (view, cx) = setup(cx, fs, Arc::new(FakeShell::default()), r"C:\dots");
     wait_until(cx, &view, "load", loaded(r"C:\dots"));
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.show_hidden = true;
         s.hide_dotfiles = true;
         s.details_tree = true;
@@ -524,7 +518,7 @@ fn a_dot_name_is_dimmed_while_it_counts_as_hidden(cx: &mut TestAppContext) {
     wait_until(cx, &view, "sub expanded", |v| view_names(v).len() == 5);
     assert_eq!(with_mark(frame(cx), "dimmed"), [".config", ".env"]);
 
-    change_settings(cx, |s| s.hide_dotfiles = false);
+    change(cx, |s| s.hide_dotfiles = false);
     wait_until(cx, &view, "listed again", loaded(r"C:\dots"));
     assert!(with_mark(frame(cx), "dimmed").is_empty());
 }
@@ -612,7 +606,7 @@ fn only_what_is_shown_of_the_words_is_marked(cx: &mut TestAppContext) {
     );
     let (view, cx) = setup(cx, fs, Arc::new(FakeShell::default()), r"C:\shown");
     wait_until(cx, &view, "load", loaded(r"C:\shown"));
-    change_settings(cx, |s| s.show_extensions = false);
+    change(cx, |s| s.show_extensions = false);
     for (query, want) in [
         ("report.txt", pairs(&[("annual report.txt", "report")])),
         ("docx", Vec::new()),

@@ -59,7 +59,7 @@ impl BinSettingsDialog {
         }
     }
 
-    fn close(&mut self, cx: &mut Context<Self>) {
+    fn close(cx: &mut Context<Self>) {
         cx.emit(BinSettingsEvent::Closed);
     }
 
@@ -159,7 +159,7 @@ impl Render for BinSettingsDialog {
         Dialog::new("bin-settings", t!("recycle.bin_settings").into_owned())
             .key_context(CONTEXT)
             .focus_scope(&self.focus)
-            .on_action(cx.listener(|this, _: &BinSettingsClose, _, cx| this.close(cx)))
+            .on_action(cx.listener(|_, _: &BinSettingsClose, _, cx| Self::close(cx)))
             .child(
                 div()
                     .flex()
@@ -177,7 +177,6 @@ impl Render for BinSettingsDialog {
                             },
                         )
                         .on_toggle({
-                            let handle = handle.clone();
                             move |checked, _, cx| {
                                 handle.update(cx, |this: &mut Self, cx| {
                                     if !this.now.confirm_locked {
@@ -208,7 +207,7 @@ impl Render for BinSettingsDialog {
                     .gap(theme::s_8())
                     .child(
                         Button::new("bin-settings-cancel", t!("confirm.cancel").into_owned())
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
+                            .on_click(cx.listener(|_, _: &ClickEvent, _, cx| Self::close(cx))),
                     )
                     .child(
                         Button::new("bin-settings-save", t!("confirm.ok").into_owned())

@@ -79,14 +79,6 @@ pub(super) fn ready(cx: &mut VisualTestContext, view: &Entity<Properties>) {
     );
 }
 
-pub(super) fn click(cx: &mut VisualTestContext, id: &'static str) {
-    let bounds = cx
-        .debug_bounds(id)
-        .unwrap_or_else(|| panic!("{id} should be drawn"));
-    cx.simulate_click(bounds.center(), Modifiers::none());
-    cx.run_until_parked();
-}
-
 /// The window as a screen reader reads it.
 pub(super) fn read(cx: &mut VisualTestContext) -> Screen {
     screen::connect(cx);
@@ -305,7 +297,7 @@ fn several_items_share_attributes(cx: &mut TestAppContext) {
         Tri::Off
     );
 
-    click(cx, "props-hidden");
+    click_drawn(cx, "props-hidden");
     wait_for(cx, &view, "the change", |v| {
         // The change runs on its own thread: wait for it to reach the shell too.
         v.attribute(AttrFlag::Hidden.bit()) == Tri::On && !shell.attribute_calls.lock().is_empty()
@@ -324,7 +316,7 @@ fn several_items_share_attributes(cx: &mut TestAppContext) {
         "only the attribute that was clicked, on every item"
     );
 
-    click(cx, "props-hidden");
+    click_drawn(cx, "props-hidden");
     wait_for(cx, &view, "the change back", |v| {
         v.attribute(AttrFlag::Hidden.bit()) == Tri::Off && shell.attribute_calls.lock().len() == 2
     });
@@ -332,7 +324,7 @@ fn several_items_share_attributes(cx: &mut TestAppContext) {
         shell.attribute_calls.lock().last().map(|c| (c.1, c.2)),
         Some((0, AttrFlag::Hidden.bit()))
     );
-    click(cx, "props-readonly");
+    click_drawn(cx, "props-readonly");
     assert_eq!(
         view.update(cx, |v, _| v.attribute(AttrFlag::ReadOnly.bit())),
         Tri::On
@@ -356,7 +348,7 @@ fn a_refused_attribute_shows_the_error(cx: &mut TestAppContext) {
     let (view, cx) = props(cx, &fs, &shell, &[(r"C:\p\a.txt", false)]);
     ready(cx, &view);
 
-    click(cx, "props-readonly");
+    click_drawn(cx, "props-readonly");
     wait_screen(cx, "the error", |cx| !errors(cx).is_empty());
     assert_eq!(
         view.update(cx, |v, _| v.attribute(AttrFlag::ReadOnly.bit())),
@@ -421,7 +413,7 @@ fn counting_can_be_stopped(cx: &mut TestAppContext) {
         Some("1000 bytes …"),
         "what is counted so far shows while the rest is walked"
     );
-    click(cx, "props-stop");
+    click_drawn(cx, "props-stop");
     assert!(view.update(cx, |v, _| v.is_stopped_for_test()));
     let stopped = counted(cx).unwrap();
     assert!(stopped.starts_with("1000 bytes"), "{stopped}");
@@ -448,7 +440,7 @@ fn a_hung_disk_never_freezes_the_window(cx: &mut TestAppContext) {
     assert!(view.update(cx, |v, _| v.is_counting_for_test()));
     assert!(cx.debug_bounds("props-hero").is_some(), "drawn");
     cx.run_until_parked();
-    click(cx, "props-stop");
+    click_drawn(cx, "props-stop");
     assert!(view.update(cx, |v, _| v.is_stopped_for_test()));
     assert!(cx.debug_bounds("props-stop").is_none());
 
@@ -668,7 +660,7 @@ fn windows_own_dialogs_are_one_button_away(cx: &mut TestAppContext) {
         &[(r"C:\p\a.txt", false), (r"C:\p\c.txt", false)],
     );
     ready(cx, &view);
-    click(cx, "props-native");
+    click_drawn(cx, "props-native");
     wait_for(cx, &view, "the call", |_| {
         !shell.native_properties.lock().is_empty()
     });
@@ -689,7 +681,7 @@ fn the_program_can_be_changed(cx: &mut TestAppContext) {
     let (view, cx) = props(cx, &fs, &shell, &[(r"C:\p\a.txt", false)]);
     ready(cx, &view);
     assert_eq!(info(cx, "Opens with").as_deref(), Some("Notepad"));
-    click(cx, "props-change-app");
+    click_drawn(cx, "props-change-app");
     wait_screen(cx, "the new program", |cx| {
         info(cx, "Opens with").as_deref() == Some("Paint")
     });

@@ -5,7 +5,7 @@
 use super::*;
 use crate::settings::{Density, SettingsStore};
 use crate::theme;
-use gpui::{Bounds, Modifiers, MouseButton, Pixels, point, px};
+use gpui::{Modifiers, MouseButton, Pixels, point, px};
 
 /// Each density with the rows' left inset from the paper's edge and the highlight's inset at the top and bottom of its row.
 const DENSITIES: [(Density, f32, f32); 3] = [
@@ -19,11 +19,6 @@ fn set_density(cx: &mut VisualTestContext, density: Density) {
         SettingsStore::global(cx).update(cx, |s, cx| s.update(|st| st.density = density, cx));
     });
     cx.run_until_parked();
-}
-
-fn drawn(cx: &mut VisualTestContext, selector: &'static str) -> Bounds<Pixels> {
-    cx.debug_bounds(selector)
-        .unwrap_or_else(|| panic!("{selector} not drawn"))
 }
 
 fn near(a: Pixels, b: f32) -> bool {
@@ -53,9 +48,9 @@ fn row_highlights_are_inset_and_rows_start_in_from_the_sidebar(cx: &mut TestAppC
         assert_eq!(theme::list_inset(), px(inset), "{density:?}");
         assert_eq!(theme::row_wash_inset(), px(wash), "{density:?}");
         let pitch = f32::from(view.update(cx, |v, _| v.row_height()));
-        let paper = drawn(cx, "paper");
-        let (row0, row1) = (drawn(cx, "row-0"), drawn(cx, "row-1"));
-        let (wash0, wash1) = (drawn(cx, "row-wash-0"), drawn(cx, "row-wash-1"));
+        let paper = bounds(cx, "paper");
+        let (row0, row1) = (bounds(cx, "row-0"), bounds(cx, "row-1"));
+        let (wash0, wash1) = (bounds(cx, "row-wash-0"), bounds(cx, "row-wash-1"));
         assert!(near(row0.size.height, pitch), "{density:?}: {row0:?}");
         assert!(near(row1.top() - row0.top(), pitch), "{density:?}");
         assert!(
@@ -86,8 +81,8 @@ fn the_header_lines_up_with_the_inset_rows(cx: &mut TestAppContext) {
     let (_view, cx) = open_list(cx);
     for (density, _, _) in DENSITIES {
         set_density(cx, density);
-        let header = drawn(cx, "details-header-type");
-        let cell = drawn(cx, "cell-type");
+        let header = bounds(cx, "details-header-type");
+        let cell = bounds(cx, "cell-type");
         assert!(
             near(header.left() - cell.left(), 0.),
             "{density:?}: Type header at {:?}, its cells at {:?}",
@@ -106,7 +101,7 @@ fn the_left_inset_is_empty_space(cx: &mut TestAppContext) {
     for (density, inset, wash) in DENSITIES {
         set_density(cx, density);
         let list = view.update(cx, |v, _| v.list_bounds_for_test());
-        let row0 = drawn(cx, "row-0");
+        let row0 = bounds(cx, "row-0");
         let row = row0.size.height;
         let beside = |r: f32| point(row0.left() - px(inset / 2.), row0.top() + row * (r + 0.5));
         assert!(

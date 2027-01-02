@@ -941,6 +941,31 @@ pub fn descends_into(entry: &Entry) -> bool {
     lists_into(entry) && !entry.is_cloud_placeholder()
 }
 
+/// [`descends_into`] for a raw listing item, without building an [`Entry`] (an `Arc<str>`
+/// name and lowercase sort key) for every folder of a whole-volume listing.
+pub fn listed_descends(item: &crate::journal::Listed) -> bool {
+    const HIDDEN: u32 = 0x2;
+    const SYSTEM: u32 = 0x4;
+    const NOT_LOCAL: u32 = 0x1000 | 0x4_0000 | 0x40_0000;
+    item.attributes & 0x10 != 0
+        && !item.link
+        && !is_skipped_dir_name(&item.name)
+        && item.attributes & (HIDDEN | SYSTEM) != (HIDDEN | SYSTEM)
+        && item.attributes & NOT_LOCAL == 0
+}
+
+/// Whether a folder name, in any letter case, is never entered ([`is_skipped_dir`] without
+/// lowercasing the whole name first).
+pub fn is_skipped_dir_name(name: &str) -> bool {
+    SKIP_DIRS.iter().any(|skip| name.eq_ignore_ascii_case(skip))
+        || (name
+            .strip_prefix('@')
+            .unwrap_or(name)
+            .get(..3)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("gmt"))
+            && is_snapshot_name(&name.to_ascii_lowercase()))
+}
+
 /// Whether a whole-volume listing (the index service reads the NTFS MFT) keeps what is inside
 /// this folder: the same folders as [`descends_into`] plus cloud placeholder folders (OneDrive,
 /// Dropbox). The listing only reads file system metadata, so nothing is fetched from the cloud,
@@ -954,10 +979,9 @@ pub fn lists_into(entry: &Entry) -> bool {
 /// Whether a watched path is recorded: inside the indexed roots and not in a skipped system folder (e.g. a file moved to the recycle bin).
 pub fn is_indexable(roots: &[PathBuf], path: &Path) -> bool {
     roots.iter().any(|r| path.starts_with(r))
-        && !path.components().any(|c| {
-            let c = c.as_os_str().to_string_lossy().to_lowercase();
-            is_skipped_dir(&c)
-        })
+        && !path
+            .components()
+            .any(|c| is_skipped_dir_name(&c.as_os_str().to_string_lossy()))
 }
 
 #[cfg(test)]

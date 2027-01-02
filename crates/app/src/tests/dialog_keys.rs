@@ -15,19 +15,6 @@ pub(super) fn release(cx: &mut VisualTestContext, key: &'static str) {
     cx.run_until_parked();
 }
 
-/// A folder of `a.txt` and `b.txt`, the cursor on `a.txt`.
-fn folder(cx: &mut TestAppContext) -> (Entity<Explorer>, Arc<FakeShell>, &mut VisualTestContext) {
-    let fs = FakeFs::new();
-    let dir_path = Path::new(r"C:\d");
-    fs.insert_dir(dir_path, vec![file("a.txt", 1), file("b.txt", 1)]);
-    let shell = Arc::new(FakeShell::default());
-    apply_to_fake_fs(&fs, &shell);
-    let (view, cx) = setup(cx, Arc::clone(&fs), Arc::clone(&shell), r"C:\d");
-    wait_until(cx, &view, "load", loaded(r"C:\d"));
-    wait_watcher(&fs, dir_path);
-    (view, shell, cx)
-}
-
 fn asking(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> bool {
     view.update(cx, |v, _| v.confirm_title().is_some())
 }
@@ -47,7 +34,7 @@ fn purged_a() -> [FileOp; 1] {
 /// a Space that went down before the dialog was there and is released in it does nothing.
 #[gpui::test]
 fn space_confirms_the_permanent_delete_on_release(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     cx.simulate_keystrokes("down shift-delete");
     assert!(asking(&view, cx), "Shift+Delete asks first");
 
@@ -76,7 +63,7 @@ fn space_confirms_the_permanent_delete_on_release(cx: &mut TestAppContext) {
 /// Enter still acts on the press, like a default button.
 #[gpui::test]
 fn enter_still_confirms_on_the_press(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     cx.simulate_keystrokes("down shift-delete enter");
     wait_until(cx, &view, "purged", |v| names(v) == ["b.txt"]);
     assert_eq!(shell.ops(), purged_a());
@@ -86,7 +73,7 @@ fn enter_still_confirms_on_the_press(cx: &mut TestAppContext) {
 /// hears neither (#565). Ending the rename used to give the focus back to the list.
 #[gpui::test]
 fn the_dialog_over_a_rename_owns_space(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     cx.simulate_keystrokes("down f2");
     assert!(view.update(cx, |v, _| v.renaming.is_some()), "renaming");
     cx.simulate_keystrokes("shift-delete");
@@ -109,7 +96,7 @@ fn the_dialog_over_a_rename_owns_space(cx: &mut TestAppContext) {
 /// The same for Enter, and Esc cancels, with Quick Look closed throughout.
 #[gpui::test]
 fn the_dialog_over_a_rename_owns_enter_and_escape(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     cx.simulate_keystrokes("down f2 shift-delete");
     cx.run_until_parked();
     assert!(asking(&view, cx));
@@ -131,7 +118,7 @@ fn the_dialog_over_a_rename_owns_enter_and_escape(cx: &mut TestAppContext) {
 /// Y confirms the permanent delete and N cancels it, like the access keys of Explorer's dialog (#603).
 #[gpui::test]
 fn y_confirms_and_n_cancels_the_permanent_delete(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     cx.simulate_keystrokes("down shift-delete n");
     cx.run_until_parked();
     assert!(shell.ops().is_empty(), "N deletes nothing");

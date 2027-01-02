@@ -1722,7 +1722,7 @@ impl RecycleBin {
                 (Job::Restore, Some(dest)) => shell.recycle_restore_to(&items, dest, owner),
                 (Job::Restore, None) => shell.recycle_restore(&items, owner),
                 (Job::Purge, _) => {
-                    let outcome = std::sync::Mutex::new(None);
+                    let outcome = parking_lot::Mutex::new(None);
                     let backend = ShellBin {
                         shell: &*shell,
                         items: &items,
@@ -1731,8 +1731,7 @@ impl RecycleBin {
                     };
                     let keys: Vec<String> = items.iter().map(|item| item.now.clone()).collect();
                     let report = delete_through(&backend, &keys);
-                    let answer =
-                        std::mem::take(&mut *outcome.lock().unwrap_or_else(|e| e.into_inner()));
+                    let answer = std::mem::take(&mut *outcome.lock());
                     answer.unwrap_or_else(|| outcome_from_report(&report))
                 }
             };
@@ -1814,7 +1813,7 @@ struct ShellBin<'a> {
     shell: &'a dyn Shell,
     items: &'a [RecycledItem],
     progress: &'a OpProgress,
-    outcome: &'a std::sync::Mutex<Option<Result<OpOutcome, ShellError>>>,
+    outcome: &'a parking_lot::Mutex<Option<Result<OpOutcome, ShellError>>>,
 }
 
 impl BinBackend for ShellBin<'_> {
@@ -1840,9 +1839,8 @@ impl BinBackend for ShellBin<'_> {
         let failed = result
             .as_ref()
             .err()
-            .map(ToString::to_string)
-            .unwrap_or_default();
-        *self.outcome.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
+            .map_or_else(String::new, ToString::to_string);
+        *self.outcome.lock() = Some(result);
         if failed.is_empty() {
             Ok(())
         } else {

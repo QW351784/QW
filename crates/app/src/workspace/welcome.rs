@@ -46,7 +46,7 @@ use super::settings_panel::{self as panel, OnPick, TileLook};
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
 use crate::keynav::KeyStop as _;
-use crate::onboarding::{self, Connect, Item, Source, Takeover};
+use crate::onboarding::{self, Connect, Item, Source, Takeover, on_off};
 use crate::settings::{
     DarkShade, Density, Material, Settings, SettingsStore, TabLayout, ThemeMode,
 };
@@ -363,14 +363,6 @@ impl WelcomePage {
             lines.push(tn!("welcome.will_pins", pins).into_owned());
         }
         lines
-    }
-}
-
-fn on_off(on: bool) -> Cow<'static, str> {
-    if on {
-        t!("onboarding.on")
-    } else {
-        t!("onboarding.off")
     }
 }
 

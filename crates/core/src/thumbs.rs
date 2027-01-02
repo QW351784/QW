@@ -169,8 +169,8 @@ pub fn decode_thumbnail(bytes: &[u8], max_side: u32) -> Result<Thumbnail, Decode
                 return decode_photo(bytes, max_side).map(|p| p.image);
             };
             let mut rgba = Vec::with_capacity(px);
-            for p in rgb.chunks_exact(3) {
-                rgba.extend_from_slice(&[p[0], p[1], p[2], 255]);
+            for &[r, g, b] in rgb.as_chunks::<3>().0 {
+                rgba.extend_from_slice(&[r, g, b, 255]);
             }
             if rgba.len() == px
                 && let (Ok(width), Ok(height)) = (u32::try_from(w), u32::try_from(h))

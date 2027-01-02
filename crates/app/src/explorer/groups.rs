@@ -832,7 +832,7 @@ impl Explorer {
             .sections
             .collapsed
             .iter()
-            .map(|label| label.to_string())
+            .map(ToString::to_string)
             .collect();
         let grouping = self.group_choice();
         self.fold_memory.keep(&path, grouping, &folded);

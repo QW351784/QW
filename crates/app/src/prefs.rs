@@ -461,8 +461,6 @@ pub(crate) fn set_preview_bottom_height(height: Option<Pixels>, cx: &mut App) {
     }
 }
 
-/// Current bottom preview height for saving (`None` if the default).
-
 /// The share of the wide bottom preview's room kept by the picture, when the line was dragged.
 pub(crate) fn preview_wide_split() -> Option<f32> {
     let bits = PREVIEW_WIDE_SPLIT.load(Ordering::Relaxed);
@@ -476,7 +474,6 @@ pub(crate) fn preview_actions_w() -> Option<f32> {
 }
 
 /// Remembers the share dragged in the wide bottom preview.
-#[allow(dead_code)]
 pub(crate) fn set_preview_wide_split(share: Option<f32>, cx: &mut App) {
     let bits = share.map_or(0, f32::to_bits);
     if PREVIEW_WIDE_SPLIT.swap(bits, Ordering::Relaxed) != bits {
@@ -484,6 +481,7 @@ pub(crate) fn set_preview_wide_split(share: Option<f32>, cx: &mut App) {
     }
 }
 
+/// Current bottom preview height for saving (`None` if the default).
 pub(crate) fn stored_preview_bottom_height() -> Option<u16> {
     u16::try_from(PREVIEW_BOTTOM_H.load(Ordering::Relaxed))
         .ok()

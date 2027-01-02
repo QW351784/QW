@@ -47,8 +47,7 @@ pub enum Op {
 pub fn reconcile(have: &[Have], want: &[Want]) -> Vec<Op> {
     use crate::fast::{Map as HashMap, Set as HashSet};
     let wanted: HashSet<&str> = want.iter().map(|w| w.key.as_str()).collect();
-    let mut by_key: HashMap<&str, &Have> =
-        HashMap::with_capacity_and_hasher(have.len(), Default::default());
+    let mut by_key: HashMap<&str, &Have> = crate::fast::map_with_capacity(have.len());
     for h in have {
         by_key.insert(h.key.as_str(), h);
     }

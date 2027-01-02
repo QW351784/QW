@@ -129,10 +129,11 @@ impl Explorer {
 
     /// `col`'s width here: the folder's own (#732), or the app-wide one.
     pub(super) fn col_width(&self, col: Col) -> Pixels {
-        if self.folder_columns().is_none() && self.col_user_width(col).is_none() {
-            if let Some(width) = self.details.auto_widths[col as usize] {
-                return width;
-            }
+        if self.folder_columns().is_none()
+            && self.col_user_width(col).is_none()
+            && let Some(width) = self.details.auto_widths[col as usize]
+        {
+            return width;
         }
         self.folder_columns()
             .map_or_else(|| crate::prefs::width(col), |own| own.width(col))

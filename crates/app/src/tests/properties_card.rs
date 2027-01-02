@@ -5,7 +5,7 @@ use arke_core::dirsize::Category;
 use gpui::{px, size};
 
 use super::properties_window::{
-    PLACEHOLDER, at, click, file_fs, info, props, read, ready, services, texts, wait_for,
+    PLACEHOLDER, at, file_fs, info, props, read, ready, services, texts, wait_for,
 };
 use super::*;
 use crate::settings::{PropertiesPlace, SettingsStore};
@@ -190,12 +190,12 @@ fn the_checksum_is_calculated_on_click_and_copied(cx: &mut TestAppContext) {
         "nothing is read until asked"
     );
 
-    click(cx, "props-hash");
+    click_drawn(cx, "props-hash");
     let want = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
     // Cancel is offered while it is worked out.
     wait_screen(cx, "the checksum", |cx| !shown(cx, "SHA-256, Cancel"));
     assert_eq!(info(cx, "SHA-256").as_deref(), Some(want), "shown in full");
-    click(cx, "props-hash-copy");
+    click_drawn(cx, "props-hash-copy");
     wait_shell("the copy", || shell.clipboard_text.lock().is_some());
     assert_eq!(shell.clipboard_text.lock().as_deref(), Some(want));
 }
@@ -250,9 +250,9 @@ fn a_checksum_can_be_cancelled(cx: &mut TestAppContext) {
     ready(cx, &view);
     // The read waits until the cancel is in, so the checksum can't finish first.
     fs.hang(r"C:\h\big.bin");
-    click(cx, "props-hash");
+    click_drawn(cx, "props-hash");
     assert!(shown(cx, "SHA-256, Cancel"), "under way");
-    click(cx, "props-hash-cancel");
+    click_drawn(cx, "props-hash-cancel");
     assert_eq!(info(cx, "SHA-256").as_deref(), Some("Calculate"));
     fs.release(Path::new(r"C:\h\big.bin"));
     std::thread::sleep(Duration::from_millis(300));
@@ -294,7 +294,7 @@ fn a_downloaded_file_can_be_unblocked(cx: &mut TestAppContext) {
     ready(cx, &view);
     cx.run_until_parked();
     assert!(shown(cx, UNBLOCK), "offered");
-    click(cx, "props-unblock");
+    click_drawn(cx, "props-unblock");
     wait_screen(cx, "the mark to go", |cx| !shown(cx, UNBLOCK));
     assert_eq!(*shell.unblocked.lock(), vec![PathBuf::from(r"C:\p\a.txt")]);
     cx.run_until_parked();
@@ -352,16 +352,16 @@ fn quick_actions_for_a_file(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("props-act-fav").is_none());
     assert!(cx.debug_bounds("props-act-tab").is_none());
 
-    click(cx, "props-act-open");
+    click_drawn(cx, "props-act-open");
     wait_shell("open", || !shell.opened.lock().is_empty());
     assert_eq!(*shell.opened.lock(), vec![PathBuf::from(r"C:\p\a.txt")]);
-    click(cx, "props-act-copy");
+    click_drawn(cx, "props-act-copy");
     wait_shell("copy", || shell.clipboard_text.lock().is_some());
     assert_eq!(
         shell.clipboard_text.lock().as_deref(),
         Some("\"C:\\p\\a.txt\"")
     );
-    click(cx, "props-act-with");
+    click_drawn(cx, "props-act-with");
     wait_shell("choose app", || !shell.chose_app.lock().is_empty());
 }
 
@@ -392,9 +392,9 @@ fn quick_actions_for_a_folder_and_a_drive(cx: &mut TestAppContext) {
                 .unwrap_or_default()
         })
     };
-    click(cx, "props-act-fav");
+    click_drawn(cx, "props-act-fav");
     assert!(favorites(cx).contains(&PathBuf::from(r"C:\p\sub")));
-    click(cx, "props-act-fav");
+    click_drawn(cx, "props-act-fav");
     assert!(
         !favorites(cx).contains(&PathBuf::from(r"C:\p\sub")),
         "and back"
@@ -588,7 +588,7 @@ fn attributes_can_reach_the_items_inside(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
     let (view, cx) = props(cx, &fs, &shell, &[(r"C:\r", true)]);
     ready(cx, &view);
-    click(cx, "props-hidden");
+    click_drawn(cx, "props-hidden");
     wait_shell("the first change", || {
         !shell.attribute_calls.lock().is_empty()
     });
@@ -598,8 +598,8 @@ fn attributes_can_reach_the_items_inside(cx: &mut TestAppContext) {
         "only the folder"
     );
 
-    click(cx, "props-recursive");
-    click(cx, "props-hidden");
+    click_drawn(cx, "props-recursive");
+    click_drawn(cx, "props-hidden");
     wait_shell("the second change", || {
         shell.attribute_calls.lock().len() == 2
     });

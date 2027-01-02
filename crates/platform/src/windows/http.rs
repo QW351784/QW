@@ -24,72 +24,7 @@ fn https_url(url: &str) -> Result<Url<'_>, HttpError> {
     }
 }
 
-/// GETs `url` into `file`, continuing after what the file already holds (a download stopped
-/// earlier): asks for the rest and appends it when the server sends only that (206), starts the
-/// file over when it sends everything (200). `progress(done, total)` counts the whole file and returns `false` to stop ([`HttpError::Stopped`]).
-/// Through the HTTP proxy `proxy` (`host:port`) when given; `agent` is the User-Agent.
-pub fn get_resumed_via(
-    agent: &str,
-    url: &str,
-    file: &mut std::fs::File,
-    progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
-    proxy: Option<&str>,
-) -> Result<(), HttpError> {
-    crate::http::get_resumed_via_with(fetch, agent, url, file, progress, proxy)
-}
-
-/// GETs `url` into `body`, through the HTTP proxy `proxy` (`host:port`) when given, else the way
-/// Windows is set up to connect (its proxy settings included). `agent` is the User-Agent.
-fn fetch(
-    agent: &str,
-    url: &str,
-    headers: &[&str],
-    body: &mut dyn crate::http::Body,
-    proxy: Option<&str>,
-) -> Result<(), HttpError> {
-    let parts = https_url(url)?;
-    // A stripped Windows can lack winhttp.dll; a delayed load of it would end the process.
-    if !crate::windows::dll::system_dll("winhttp.dll") {
-        return Err(windows::core::Error::from(
-            windows::Win32::Foundation::ERROR_MOD_NOT_FOUND.to_hresult(),
-        )
-        .into());
-    }
-    // Resolve 10 s, connect 15 s, send and receive 30 s each.
-    let session = Session::open(agent, proxy, 15_000)?;
-    let exchange = session.exchange(&parts, "GET")?;
-    for header in headers {
-        exchange.add_header(header)?;
-    }
-    exchange.send_empty()?;
-    exchange.receive()?;
-    let status = exchange.status()?;
-    body.start(status, exchange.content_length())?;
-    let mut buf = vec![0u8; 64 * 1024];
-    loop {
-        let read = exchange.read(&mut buf)?;
-        if read == 0 {
-            break;
-        }
-        body.write(&buf[..read])?;
-    }
-    Ok(())
-}
-
-/// GETs `url` and returns the body as text; `agent` is the User-Agent.
-pub fn get_text(agent: &str, url: &str, headers: &[&str]) -> Result<String, HttpError> {
-    get_text_via(agent, url, headers, None)
-}
-
-/// [`get_text`] through the HTTP proxy `proxy` (`host:port`) when given.
-pub fn get_text_via(
-    agent: &str,
-    url: &str,
-    headers: &[&str],
-    proxy: Option<&str>,
-) -> Result<String, HttpError> {
-    crate::http::get_text_with(fetch, agent, url, headers, proxy)
-}
+pub use crate::http::{get_resumed_via, get_text, get_text_via};
 
 #[cfg(test)]
 mod tests {

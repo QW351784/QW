@@ -196,7 +196,7 @@ pub fn keep_group_order<S: BuildHasher>(
         }
     }
     let mut prev_rank: crate::fast::Map<&str, usize> =
-        crate::fast::Map::with_capacity_and_hasher(prev_keys.len(), Default::default());
+        crate::fast::map_with_capacity(prev_keys.len());
     for (ix, key) in prev_keys.iter().enumerate() {
         prev_rank.entry(key.as_str()).or_insert(ix);
     }

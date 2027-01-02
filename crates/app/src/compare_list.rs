@@ -58,7 +58,7 @@ impl CompareListDialog {
         dialog
     }
 
-    fn close(&mut self, cx: &mut Context<Self>) {
+    fn close(cx: &mut Context<Self>) {
         cx.emit(CompareListEvent::Closed);
     }
 
@@ -111,7 +111,7 @@ impl Render for CompareListDialog {
         Dialog::new("compare-list", t!("compare.list_title").into_owned())
             .key_context(CONTEXT)
             .focus_scope(&self.focus)
-            .on_action(cx.listener(|this, _: &CompareListClose, _, cx| this.close(cx)))
+            .on_action(cx.listener(|_, _: &CompareListClose, _, cx| Self::close(cx)))
             .child(
                 div()
                     .text_color(theme::text_muted())
@@ -132,7 +132,7 @@ impl Render for CompareListDialog {
             .child(
                 div().flex().justify_end().child(
                     Button::new("compare-list-close", t!("confirm.ok").into_owned())
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
+                        .on_click(cx.listener(|_, _: &ClickEvent, _, cx| Self::close(cx))),
                 ),
             )
     }

@@ -9,11 +9,10 @@ use std::time::{Duration, SystemTime};
 
 use super::storage::{Column, NAME_CHUNK, Names, entry_name};
 use super::{
-    ATTR_DIRECTORY, ATTR_HIDDEN, ATTR_NOT_HERE, ATTR_SYSTEM, BuildProgress, BuildRules, FLAG_CLOUD,
-    FLAG_DIR, FLAG_HIDDEN, FLAG_LINK, FLAG_PRUNED, IN_SKIPPED, Index, Lister, NO_PARENT, Node,
-    RULE_SKIPPED, RootDrive, RootFailure, SKIPPED_CLUSTER, SKIPPED_UNKNOWN, SKIPPED_WORDS,
-    attr_byte, cloud_file, descends_into, is_build_dir, is_skipped_dir, lists_into, path_key,
-    roots_label, unix_secs,
+    ATTR_DIRECTORY, ATTR_NOT_HERE, BuildProgress, BuildRules, FLAG_CLOUD, FLAG_DIR, FLAG_HIDDEN,
+    FLAG_LINK, FLAG_PRUNED, IN_SKIPPED, Index, Lister, NO_PARENT, Node, RULE_SKIPPED, RootDrive,
+    RootFailure, SKIPPED_CLUSTER, SKIPPED_UNKNOWN, SKIPPED_WORDS, attr_byte, cloud_file,
+    descends_into, is_build_dir, listed_descends, lists_into, path_key, roots_label, unix_secs,
 };
 use crate::entry::{Entry, EntryKind};
 use crate::fs::Fs;
@@ -1155,15 +1154,4 @@ impl Index {
         }
         self.name_count = count;
     }
-}
-
-/// [`descends_into`] for a listed folder, without making an [`Entry`] of it: an item inside a
-/// skipped folder is only counted. Cloud placeholder folders stay out as in a walk, though the listing has what is in them ([`lists_into`]).
-fn listed_descends(item: &Listed) -> bool {
-    let hidden_system = ATTR_HIDDEN | ATTR_SYSTEM;
-    !item.link
-        && item.attributes & ATTR_DIRECTORY != 0
-        && item.attributes & ATTR_NOT_HERE == 0
-        && item.attributes & hidden_system != hidden_system
-        && !is_skipped_dir(&item.name.to_ascii_lowercase())
 }

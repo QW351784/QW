@@ -833,7 +833,7 @@ impl Job {
                 continue;
             };
             let mut now: HashMap<Arc<str>, Fingerprint> =
-                HashMap::with_capacity_and_hasher(last.len(), Default::default());
+                crate::fast::map_with_capacity(last.len());
             let mut upserts = Vec::new();
             for entry in iter.filter_map(Result::ok) {
                 if self.is_stale() {

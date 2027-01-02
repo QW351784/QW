@@ -21,17 +21,9 @@ fn services(fs: &Arc<FakeFs>) -> Services {
 fn a_window_fills_the_size_it_is_shown_with(cx: &mut TestAppContext) {
     let shown = gpui::size(gpui::px(900.), gpui::px(700.));
     cx.resize_next_window_when_shown(shown);
-    let (_ws, cx) = setup_workspace(cx, fake_fs(), r"C:\a");
+    let (_ws, cx) = setup_workspace(cx, four_folders(), r"C:\a");
     cx.run_until_parked();
     assert_eq!(cx.update(|window, _| window.viewport_size()), shown);
-}
-
-fn fake_fs() -> Arc<FakeFs> {
-    let fs = FakeFs::new();
-    for dir in [r"C:\a", r"C:\b", r"C:\c", r"C:\d"] {
-        fs.insert_many(dir, 1);
-    }
-    fs
 }
 
 /// Settings read, with `f` applied.
@@ -183,7 +175,7 @@ fn saved_window(paths: &[&str], place: Option<WindowPlace>) -> SessionWindow {
 /// A folder from another program, a second `arke.exe <folder>` or Win+E while a window is open: a tab in that window, no second window.
 #[gpui::test]
 fn single_window_mode_opens_what_comes_from_outside_as_tabs(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -239,7 +231,7 @@ fn single_window_mode_opens_what_comes_from_outside_as_tabs(cx: &mut TestAppCont
 /// Single window mode off: as before, each folder from outside gets a window of its own.
 #[gpui::test]
 fn with_single_window_off_each_folder_gets_a_window(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -327,7 +319,7 @@ fn selection(cx: &mut TestAppContext, view: &Entity<Explorer>) -> Vec<String> {
 /// its selection instead of in a window of its own, once: the next one opens as any other. A tab that went elsewhere keeps no mark, even once it is back.
 #[gpui::test]
 fn a_late_explorer_window_uses_the_early_tab_once(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -381,7 +373,7 @@ fn a_late_explorer_window_uses_the_early_tab_once(cx: &mut TestAppContext) {
 /// newest mark), not the first's: no duplicate. Each mark is used once.
 #[gpui::test]
 fn two_quick_launches_each_get_their_own_merge(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -463,7 +455,7 @@ fn answer(cx: &mut TestAppContext, reply: &flume::Receiver<bool>) -> bool {
 /// `false` (File Explorer gets it back); one nobody waits for any more opens nothing.
 #[gpui::test]
 fn an_unchecked_folder_opens_only_once_it_is_found(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -503,7 +495,7 @@ fn an_unchecked_folder_opens_only_once_it_is_found(cx: &mut TestAppContext) {
 /// first's. Each window is saved; closing one of several drops it, closing the last keeps it.
 #[gpui::test]
 fn every_open_window_is_saved_and_closing_one_drops_only_it(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (_, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let cx = &mut vcx.cx;
     settings(cx, |s| s.single_window = false);
@@ -559,7 +551,7 @@ fn every_open_window_is_saved_and_closing_one_drops_only_it(cx: &mut TestAppCont
 /// "New windows open to: Last tabs" brings back every window of the last session, each with its tabs, the one used last in front.
 #[gpui::test]
 fn last_tabs_restores_every_window(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     arke_core::fs::mark_ui_thread();
     rust_i18n::set_locale("en");
     cx.executor().allow_parking();
@@ -613,7 +605,7 @@ fn last_tabs_restores_every_window(cx: &mut TestAppContext) {
 /// Settings read only after the first window opened (a slow disk): that window takes the window used last and the others open beside it then.
 #[gpui::test]
 fn last_tabs_restores_every_window_when_settings_arrive_late(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = {
         arke_core::fs::mark_ui_thread();
         rust_i18n::set_locale("en");
@@ -673,7 +665,7 @@ fn a_window_opened_before_the_settings_goes_where_the_last_one_was(cx: &mut Test
         maximized: true,
         other: serde_json::Map::new(),
     };
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     let open = |cx: &mut TestAppContext| {
         let services = services(&fs);
@@ -726,7 +718,7 @@ fn a_window_opened_before_the_settings_goes_where_the_last_one_was(cx: &mut Test
 /// remembered size, not in the middle of the main screen.
 #[gpui::test]
 fn each_later_window_opens_a_step_beside_the_one_in_use(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| {
         s.window = Some(WindowPlace {
@@ -780,7 +772,7 @@ fn each_later_window_opens_a_step_beside_the_one_in_use(cx: &mut TestAppContext)
 /// last. It used to open alone and save itself over the session.
 #[gpui::test]
 fn a_folder_from_outside_with_no_window_brings_back_the_last_session(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     two_saved_windows(cx, true);
     let services = services(&fs);
@@ -809,7 +801,7 @@ fn a_folder_from_outside_with_no_window_brings_back_the_last_session(cx: &mut Te
 /// Single window mode off: the folder gets a window of its own, in front of the last session's.
 #[gpui::test]
 fn with_single_window_off_the_folder_opens_in_front_of_the_last_session(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     two_saved_windows(cx, false);
     let services = services(&fs);
@@ -832,7 +824,7 @@ fn with_single_window_off_the_folder_opens_in_front_of_the_last_session(cx: &mut
 /// Win+E (File Explorer's Home) with no window open is Arke starting: the last session, without a Home tab beside it.
 #[gpui::test]
 fn win_e_with_no_window_open_brings_back_the_last_session(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     two_saved_windows(cx, true);
     let services = services(&fs);
@@ -855,7 +847,7 @@ fn win_e_with_no_window_open_brings_back_the_last_session(cx: &mut TestAppContex
 /// the search with the cursor in its box, and Home doesn't open over it once the window is up (#708).
 #[gpui::test]
 fn the_search_key_with_no_window_open_types_into_the_search(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| s.start_location = StartLocation::HomePage);
     let services = services(&fs);
@@ -871,7 +863,7 @@ fn the_search_key_with_no_window_open_types_into_the_search(cx: &mut TestAppCont
 /// are, the last session comes back around it instead of being saved over.
 #[gpui::test]
 fn a_folder_opened_before_the_settings_are_read_keeps_the_last_session(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     let services = services(&fs);
     let opened = cx.update(|cx| {
@@ -900,7 +892,7 @@ fn a_folder_opened_before_the_settings_are_read_keeps_the_last_session(cx: &mut 
 /// it opened. The window used last still ends up in front, and first in the session.
 #[gpui::test]
 fn the_front_window_stays_in_front_when_windows_behind_activate(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     // What `ShowWindowAsync(SW_MAXIMIZE)` does to every window: activates it a little later.
     cx.update(|cx| {
@@ -936,7 +928,7 @@ fn the_front_window_stays_in_front_when_windows_behind_activate(cx: &mut TestApp
 /// They used to open by last use, which turned the taskbar around at every restart.
 #[gpui::test]
 fn restored_windows_keep_their_order_in_the_taskbar(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     let at = |taskbar: u32, path: &str| SessionWindow {
         taskbar: Some(taskbar),
@@ -972,7 +964,7 @@ fn restored_windows_keep_their_order_in_the_taskbar(cx: &mut TestAppContext) {
 /// that restores the session is answered once the front window is up, the others open after, and at most 20 come back.
 #[gpui::test]
 fn restoring_answers_after_the_front_window_and_opens_at_most_twenty(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| {
         s.start_location = StartLocation::LastSession;
@@ -1060,7 +1052,7 @@ fn folders_visited_before_the_file_is_read_are_written_with_it(cx: &mut TestAppC
 /// "The last folder" as the start location, in single window mode, and so after every close.
 #[gpui::test]
 fn a_tab_pinned_then_closed_with_the_window_comes_back(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| {
         s.start_location = StartLocation::LastFolder;
@@ -1150,7 +1142,7 @@ fn saved_window_with_pins(paths: &[&str], pinned: &[&str]) -> SessionWindow {
 /// pinned, in their order, in front of the usual start tab, which is the active one.
 #[gpui::test]
 fn pinned_tabs_come_back_when_last_tabs_is_off(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| {
         s.start_location = StartLocation::Home;
@@ -1187,7 +1179,7 @@ fn pinned_tabs_come_back_when_last_tabs_is_off(cx: &mut TestAppContext) {
 /// in front of it too, and the folder asked for is the active tab (#298).
 #[gpui::test]
 fn pinned_tabs_come_back_around_a_folder_asked_for(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| {
         s.start_location = StartLocation::Home;
@@ -1221,7 +1213,7 @@ fn pinned_tabs_come_back_around_a_folder_asked_for(cx: &mut TestAppContext) {
 /// Without a pinned tab in the last session, the start location alone decides, as before.
 #[gpui::test]
 fn no_pinned_tabs_leaves_the_start_alone(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| {
         s.start_location = StartLocation::Home;
@@ -1244,7 +1236,7 @@ fn no_pinned_tabs_leaves_the_start_alone(cx: &mut TestAppContext) {
 /// A pinned tab is saved in the session whatever the start location is, so the next start can bring it back.
 #[gpui::test]
 fn a_pinned_tab_is_saved_when_last_tabs_is_off(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     no_window_yet(cx);
     settings(cx, |s| s.start_location = StartLocation::Home);
     let services = services(&fs);
@@ -1289,7 +1281,7 @@ fn a_pinned_tab_is_saved_when_last_tabs_is_off(cx: &mut TestAppContext) {
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_file_that_opens_with_arke_is_shown_not_handed_back(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     fs.insert_dir(r"C:\dl", vec![file("w.cab", 1), file("n.txt", 1)]);
     let shell = Arc::new(FakeShell::default());
     shell.arke_types.lock().push("cab".to_owned());
@@ -1333,7 +1325,7 @@ fn a_file_that_opens_with_arke_is_shown_not_handed_back(cx: &mut TestAppContext)
 #[gpui::test]
 fn a_request_that_keeps_coming_back_stops_opening_windows(cx: &mut TestAppContext) {
     use arke_core::takeover::REPEAT_LIMIT;
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -1372,7 +1364,7 @@ fn a_request_that_keeps_coming_back_stops_opening_windows(cx: &mut TestAppContex
 #[gpui::test]
 fn a_taken_over_folder_asked_for_again_and_again_always_opens(cx: &mut TestAppContext) {
     use arke_core::takeover::REPEAT_LIMIT;
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));
@@ -1413,7 +1405,7 @@ fn a_taken_over_folder_asked_for_again_and_again_always_opens(cx: &mut TestAppCo
 /// when nobody waits for the answer any more. A window still waited for opens as usual.
 #[gpui::test]
 fn a_takeover_file_explorer_kept_does_not_open_in_arke_as_well(cx: &mut TestAppContext) {
-    let fs = fake_fs();
+    let fs = four_folders();
     let (ws, vcx) = setup_workspace(cx, Arc::clone(&fs), r"C:\a");
     let first = ws.update(vcx, |ws, _| ws.active_view().clone());
     wait_until(vcx, &first, "a", loaded(r"C:\a"));

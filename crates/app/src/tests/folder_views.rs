@@ -24,11 +24,6 @@ fn remembered_count(cx: &mut VisualTestContext) -> usize {
     cx.update(|_, cx| FolderViewStore::global(cx).read(cx).len())
 }
 
-fn change_settings(cx: &mut VisualTestContext, f: impl FnOnce(&mut crate::settings::Settings)) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
 fn go(view: &Entity<Explorer>, cx: &mut VisualTestContext, path: &str) {
     view.update(cx, |v, cx| {
         v.navigate(PathBuf::from(path), NavKind::New, cx);
@@ -135,7 +130,7 @@ fn setting_off_keeps_views_per_tab(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("ctrl-shift-2");
     assert!(remembered(cx, r"C:\a").is_some());
 
-    change_settings(cx, |s| s.remember_folder_views = false);
+    change(cx, |s| s.remember_folder_views = false);
     go(&view, cx, r"C:\b");
     assert_eq!(
         view_mode(&view, cx),
@@ -155,7 +150,7 @@ fn setting_off_keeps_views_per_tab(cx: &mut TestAppContext) {
     assert_eq!(remembered_count(cx), 1);
 
     // Defaults: a tab changed by hand keeps its sort; the view it never changed from the default (Details) follows.
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.default_view = ViewMode::Columns;
         s.sort_by = crate::settings::SortBy::Modified;
     });
@@ -175,7 +170,7 @@ fn defaults_reach_folders_without_a_remembered_view(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("ctrl-shift-2");
     go(&view, cx, r"C:\deep\b");
 
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.default_view = ViewMode::Columns;
         s.sort_descending = true;
     });
@@ -190,7 +185,7 @@ fn defaults_reach_folders_without_a_remembered_view(cx: &mut TestAppContext) {
     go(&view, cx, r"C:\a");
     assert_eq!(view_mode(&view, cx), ViewMode::Icons);
     assert_eq!(sort_of(&view, cx), (SortColumn::Name, true));
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.default_view = ViewMode::Details;
         s.sort_by = crate::settings::SortBy::Size;
     });
@@ -212,7 +207,7 @@ fn the_default_icon_size_reaches_folders_without_a_remembered_view(cx: &mut Test
         |view: &Entity<Explorer>, cx: &mut VisualTestContext| view.update(cx, |v, _| v.icons.size);
     assert_eq!(size(&view, cx), IconSize::LARGE, "as before the setting");
 
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.default_view = ViewMode::Icons;
         s.default_icon_size = IconSize::SMALL;
     });
@@ -227,7 +222,7 @@ fn the_default_icon_size_reaches_folders_without_a_remembered_view(cx: &mut Test
 
     cx.simulate_keystrokes("ctrl-shift-1");
     assert_eq!(size(&view, cx), IconSize::EXTRA_LARGE);
-    change_settings(cx, |s| s.default_icon_size = IconSize::MEDIUM);
+    change(cx, |s| s.default_icon_size = IconSize::MEDIUM);
     assert_eq!(
         size(&view, cx),
         IconSize::EXTRA_LARGE,
@@ -255,7 +250,7 @@ fn the_default_size_reaches_picture_folders_and_leaves_sizes_picked(cx: &mut Tes
     let size =
         |view: &Entity<Explorer>, cx: &mut VisualTestContext| view.update(cx, |v, _| v.icons.size);
     assert_eq!(size(&view, cx), IconSize::LARGE);
-    change_settings(cx, |s| s.default_icon_size = IconSize::SMALL);
+    change(cx, |s| s.default_icon_size = IconSize::SMALL);
     assert_eq!(
         view_mode(&view, cx),
         ViewMode::Icons,
@@ -265,14 +260,14 @@ fn the_default_size_reaches_picture_folders_and_leaves_sizes_picked(cx: &mut Tes
 
     // With the memory off, a tab follows the defaults until changed by hand.
     go(&view, cx, r"C:\docs");
-    change_settings(cx, |s| {
+    change(cx, |s| {
         s.remember_folder_views = false;
         s.default_view = ViewMode::Details;
     });
-    change_settings(cx, |s| s.default_view = ViewMode::Photos);
+    change(cx, |s| s.default_view = ViewMode::Photos);
     assert_eq!(view_mode(&view, cx), ViewMode::Photos);
     view.update(cx, |v, cx| v.pick_photo_size(IconSize::EXTRA_LARGE, cx));
-    change_settings(cx, |s| s.default_icon_size = IconSize::MEDIUM);
+    change(cx, |s| s.default_icon_size = IconSize::MEDIUM);
     assert_eq!(
         size(&view, cx),
         IconSize::EXTRA_LARGE,
@@ -298,7 +293,7 @@ fn a_folder_remembered_without_a_size_shows_pictures_at_the_default_size(cx: &mu
         "remembered with the size the tab had"
     );
     go(&view, cx, r"C:\b");
-    change_settings(cx, |s| s.default_icon_size = IconSize::EXTRA_LARGE);
+    change(cx, |s| s.default_icon_size = IconSize::EXTRA_LARGE);
     let size =
         |view: &Entity<Explorer>, cx: &mut VisualTestContext| view.update(cx, |v, _| v.icons.size);
     for folder in [r"C:\a", r"C:\a\inner"] {
@@ -769,7 +764,7 @@ fn every_group_collapses_and_expands_at_once(cx: &mut TestAppContext) {
     );
     let (view, cx) = setup(cx, fs, Arc::default(), r"C:\c");
     wait_until(cx, &view, "load", loaded(r"C:\c"));
-    change_settings(cx, |s| s.group_rows = true);
+    change(cx, |s| s.group_rows = true);
     wait_until(cx, &view, "grouped", |v| v.groups().is_some());
     let collapsed = |view: &Entity<Explorer>, cx: &mut VisualTestContext| {
         view.update(cx, |v, _| {

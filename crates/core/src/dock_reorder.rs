@@ -14,9 +14,11 @@
 //!   back, nothing is changed. Dragging an app out never unpins it.
 //!
 //! Ported from RustyFiles `rf-app/src/dock/reorder.rs` (MIT), with QW-owned dock item/pin models
-//! and a local copy of the dock spring curve so `arke-core` stays free of Win32 and GPUI.
+//! and the dock spring curve ([`crate::dock_spring`]) so `arke-core` stays free of Win32 and GPUI.
 
 #![forbid(unsafe_code)]
+
+use crate::dock_spring::curve_with;
 
 /// How far sideways a press has to move before it is a drag (dock units, logical px at default).
 pub const DRAG_START: f32 = 5.0;
@@ -403,10 +405,11 @@ pub fn move_item<T>(v: &mut Vec<T>, from: usize, to: usize) {
 /// subset held before. A subset not made of exactly the elements it stands for leaves the list as it was.
 #[must_use]
 pub fn fill_slots(all: &[String], subset: &[String]) -> Vec<String> {
+    let wanted: crate::fast::Set<&str> = subset.iter().map(String::as_str).collect();
     let held: Vec<usize> = all
         .iter()
         .enumerate()
-        .filter(|(_, k)| subset.contains(k))
+        .filter(|(_, k)| wanted.contains(k.as_str()))
         .map(|(i, _)| i)
         .collect();
     let mut sorted_a: Vec<&String> = held.iter().map(|&i| &all[i]).collect();
@@ -421,68 +424,6 @@ pub fn fill_slots(all: &[String], subset: &[String]) -> Vec<String> {
         out[*slot].clone_from(key);
     }
     out
-}
-
-// ---------------------------------------------------------------------------------------------
-// The dock's fixed-time spring (a local copy of RustyFiles' `rf-win/dock/spring.rs` arithmetic).
-
-const MAX_SPRING_BOUNCE: f32 = 0.6;
-const CURVE_REACH: f32 = 7.854;
-
-#[derive(Clone, Copy, Debug)]
-struct Spring {
-    omega: f32,
-    zeta: f32,
-}
-
-impl Spring {
-    fn new(duration_ms: f32, bounce: f32) -> Self {
-        let d = if duration_ms.is_finite() {
-            duration_ms.max(1.0)
-        } else {
-            1.0
-        };
-        let b = if bounce.is_finite() {
-            bounce.clamp(0.0, MAX_SPRING_BOUNCE)
-        } else {
-            0.0
-        };
-        Self {
-            omega: std::f32::consts::TAU / d,
-            zeta: 1.0 - b,
-        }
-    }
-
-    fn at(&self, e0: f32, v0: f32, t_ms: f32) -> (f32, f32) {
-        let t = if t_ms.is_finite() { t_ms.max(0.0) } else { 0.0 };
-        let (w, z) = (self.omega, self.zeta);
-        if z >= 1.0 {
-            let c = v0 + w * e0;
-            let decay = (-w * t).exp();
-            return ((e0 + c * t) * decay, (v0 - w * c * t) * decay);
-        }
-        let wd = w * (1.0 - z * z).sqrt();
-        let decay = (-z * w * t).exp();
-        let (s, c) = (wd * t).sin_cos();
-        let b = (v0 + z * w * e0) / wd;
-        (
-            decay * (e0 * c + b * s),
-            decay * (v0 * c - (w * w * e0 + z * w * v0) / wd * s),
-        )
-    }
-}
-
-fn curve_with(x: f32, bounce: f32) -> f32 {
-    if !x.is_finite() || x <= 0.0 {
-        return 0.0;
-    }
-    if x >= 1.0 {
-        return 1.0;
-    }
-    let s = Spring::new(1.0, bounce);
-    let reach = CURVE_REACH / s.omega;
-    let at = |x: f32| 1.0 + s.at(-1.0, 0.0, reach * x).0;
-    at(x) / at(1.0)
 }
 
 /// A slide: the icon is `from` dock units away from its slot at `t0` (ms on the dock's clock) and goes into it as the dock's spring over the slide's time.

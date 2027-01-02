@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::prefs::Col;
-use gpui::{Bounds, Modifiers, MouseButton, Pixels, Point, point, px};
+use gpui::{Modifiers, MouseButton, Pixels, Point, point, px};
 
 const NAMES: [&str; 5] = ["a.txt", "b.txt", "c.txt", "d.txt", "e.txt"];
 
@@ -26,11 +26,6 @@ fn open_rows(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestConte
     cx.simulate_resize(gpui::size(px(1400.), px(800.)));
     cx.run_until_parked();
     (view, cx)
-}
-
-fn drawn(cx: &mut VisualTestContext, selector: &'static str) -> Bounds<Pixels> {
-    cx.debug_bounds(selector)
-        .unwrap_or_else(|| panic!("{selector} not drawn"))
 }
 
 /// The middle of list row `row` (counted from 0) at `x`.
@@ -151,7 +146,7 @@ fn a_marquee_box_stays_inside_the_list_once_it_scrolled(cx: &mut TestAppContext)
     wait_until(cx, &view, "load", loaded(r"C:\many"));
     cx.simulate_resize(gpui::size(px(1400.), px(800.)));
     cx.run_until_parked();
-    let x = drawn(cx, "name:f000.txt").right() + px(40.);
+    let x = bounds(cx, "name:f000.txt").right() + px(40.);
     let from = on_row(&view, cx, x, 2.);
     press_and_move(&view, cx, from);
     assert!(view.update(cx, |v, _| v.marquee_started_for_test()));
@@ -164,7 +159,7 @@ fn a_marquee_box_stays_inside_the_list_once_it_scrolled(cx: &mut TestAppContext)
         Modifiers::none(),
     );
     cx.run_until_parked();
-    let shown = drawn(cx, "marquee-box");
+    let shown = bounds(cx, "marquee-box");
     assert!(
         shown.top() >= list.top() - px(0.5) && shown.bottom() <= list.bottom() + px(0.5),
         "the box {shown:?} stays in the list {list:?}"
@@ -180,14 +175,14 @@ fn a_marquee_box_stays_inside_the_list_once_it_scrolled(cx: &mut TestAppContext)
 #[gpui::test]
 fn a_drag_from_the_name_text_drags_the_item(cx: &mut TestAppContext) {
     let (view, cx) = open_rows(cx);
-    let from = drawn(cx, "name:b.txt").center();
+    let from = bounds(cx, "name:b.txt").center();
     assert_drags(&view, cx, from, "the name");
 }
 
 #[gpui::test]
 fn a_drag_from_the_blank_after_a_short_name_draws_a_marquee(cx: &mut TestAppContext) {
     let (view, cx) = open_rows(cx);
-    let name = drawn(cx, "name:a.txt");
+    let name = bounds(cx, "name:a.txt");
     let (left, width) = column(&view, cx, Col::Name);
     let x = name.right() + px(40.);
     assert!(x < left + width, "still in the Name column");
@@ -200,7 +195,7 @@ fn a_drag_from_the_blank_after_a_short_name_draws_a_marquee(cx: &mut TestAppCont
 #[gpui::test]
 fn a_selected_row_drags_from_its_blank_space(cx: &mut TestAppContext) {
     let (view, cx) = open_rows(cx);
-    let x = drawn(cx, "name:a.txt").right() + px(40.);
+    let x = bounds(cx, "name:a.txt").right() + px(40.);
     let blank = |cx: &mut VisualTestContext, row: f32| on_row(&view, cx, x, row);
     let first = blank(cx, 0.);
     assert_marquee(&view, cx, first, "the blank of an unselected row");
@@ -230,9 +225,9 @@ fn a_ctrl_drag_takes_the_whole_selection(cx: &mut TestAppContext) {
     let (view, cx) = open_rows(cx);
     let names = |cx: &mut VisualTestContext| view.update(cx, |v, _| selected_names(v));
     let ctrl = Modifiers::control();
-    let first = drawn(cx, "name:a.txt").center();
-    let second = drawn(cx, "name:b.txt").center();
-    let third = drawn(cx, "name:c.txt").center();
+    let first = bounds(cx, "name:a.txt").center();
+    let second = bounds(cx, "name:b.txt").center();
+    let third = bounds(cx, "name:c.txt").center();
     cx.simulate_click(first, Modifiers::none());
     cx.simulate_click(second, ctrl);
     cx.simulate_click(third, ctrl);
@@ -296,13 +291,13 @@ fn the_column_view_draws_a_marquee_from_beside_a_name(cx: &mut TestAppContext) {
     cx.dispatch_action(crate::explorer::ViewColumns);
     wait_until(cx, &view, "the column view", Explorer::columns_active);
     cx.run_until_parked();
-    let name = drawn(cx, "name:a.txt");
+    let name = bounds(cx, "name:a.txt");
     assert_marquee(
         &view,
         cx,
         point(name.right() + px(30.), name.center().y),
         "beside the name",
     );
-    let name = drawn(cx, "name:b.txt");
+    let name = bounds(cx, "name:b.txt");
     assert_drags(&view, cx, name.center(), "the name");
 }

@@ -342,8 +342,7 @@ impl Explorer {
             } else if let Err(e) = shell.run_in(&typed, &dir) {
                 let program = arke_core::addrcmd::split_command(&typed)
                     .first()
-                    .map(|reading| reading.program.clone())
-                    .unwrap_or_default();
+                    .map_or_else(String::new, |reading| reading.program.clone());
                 let _ = tx.send(AppEvent::Notice(Err(t!(
                     "error.command_failed",
                     name = program,
@@ -365,8 +364,7 @@ impl Explorer {
             if let Err(e) = shell.run_in(&command, &dir) {
                 let program = arke_core::addrcmd::split_command(&command)
                     .first()
-                    .map(|reading| reading.program.clone())
-                    .unwrap_or_default();
+                    .map_or_else(String::new, |reading| reading.program.clone());
                 let _ = tx.send(AppEvent::Notice(Err(t!(
                     "error.command_failed",
                     name = program,

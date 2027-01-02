@@ -64,19 +64,6 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, &mut VisualTestContext
 }
 
 /// Draws frames until `done`: the tree follows the folder after a frame and lists folders in the background.
-fn settle(
-    cx: &mut VisualTestContext,
-    what: &str,
-    mut done: impl FnMut(&mut VisualTestContext) -> bool,
-) {
-    let deadline = Instant::now() + Duration::from_secs(20);
-    while !done(cx) {
-        assert!(Instant::now() < deadline, "timed out waiting for: {what}");
-        refresh(cx);
-        std::thread::sleep(Duration::from_millis(5));
-    }
-}
-
 /// Where the sidebar draws the row with this label.
 fn row(cx: &mut VisualTestContext, label: &str) -> gpui::Point<gpui::Pixels> {
     refresh(cx);
@@ -105,7 +92,7 @@ fn marked(cx: &mut VisualTestContext) -> Vec<String> {
 /// A click on the chevron drawn as `selector` (`chev-<depth>-<path>`, `fchev-` under the favorites list), once the row is drawn.
 fn click_chevron(cx: &mut VisualTestContext, selector: &str) {
     let selector: &'static str = selector.to_owned().leak();
-    settle(cx, selector, |cx| cx.debug_bounds(selector).is_some());
+    wait_for_draw(cx, selector, |cx| cx.debug_bounds(selector).is_some());
     click_drawn(cx, selector);
 }
 
@@ -168,7 +155,7 @@ fn double_clicking_a_tree_row_expands_it(cx: &mut TestAppContext) {
     let at = row(cx, "Local Disk (C:)");
     click(cx, at, 1);
     wait_until(cx, &view, "the drive opens", loaded(r"C:\"));
-    settle(cx, "the drive closes again", |cx| {
+    wait_for_draw(cx, "the drive closes again", |cx| {
         !expanded(&ws, cx, r"C:\")
     });
     refresh(cx);
@@ -218,7 +205,7 @@ fn the_tree_follows_the_current_folder(cx: &mut TestAppContext) {
     let fs = fs();
     fs.insert_dir(r"C:\music\jazz", Vec::new());
     let (ws, cx) = window_at(cx, fs, r"C:\work");
-    settle(cx, "the drive opens to work", |cx| {
+    wait_for_draw(cx, "the drive opens to work", |cx| {
         expanded(&ws, cx, r"C:\") && shows(cx, "work")
     });
     assert!(
@@ -228,7 +215,7 @@ fn the_tree_follows_the_current_folder(cx: &mut TestAppContext) {
     assert_eq!(marked(cx), ["work"], "and is the one marked");
 
     open(&ws, cx, r"C:\work\reports\2026");
-    settle(cx, "the tree opens down to 2026", |cx| {
+    wait_for_draw(cx, "the tree opens down to 2026", |cx| {
         expanded(&ws, cx, r"C:\work") && expanded(&ws, cx, r"C:\work\reports") && shows(cx, "2026")
     });
 
@@ -238,7 +225,7 @@ fn the_tree_follows_the_current_folder(cx: &mut TestAppContext) {
 
     // Back on a folder right under the drive: what the tree opened for 2026 closes.
     open(&ws, cx, r"C:\music");
-    settle(cx, "the folders opened for 2026 close", |cx| {
+    wait_for_draw(cx, "the folders opened for 2026 close", |cx| {
         !expanded(&ws, cx, r"C:\work")
     });
     assert!(!expanded(&ws, cx, r"C:\work\reports"));
@@ -256,7 +243,7 @@ fn the_tree_follows_the_current_folder(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn closing_a_followed_branch_is_left_alone(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
-    settle(cx, "the drive opens", |cx| expanded(&ws, cx, r"C:\"));
+    wait_for_draw(cx, "the drive opens", |cx| expanded(&ws, cx, r"C:\"));
     click_chevron(cx, r"chev-0-C:\");
     for _ in 0..5 {
         refresh(cx);
@@ -272,7 +259,7 @@ fn closing_a_followed_branch_is_left_alone(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn this_pc_collapses_and_stops_following(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
-    settle(cx, "the drive opens", |cx| expanded(&ws, cx, r"C:\"));
+    wait_for_draw(cx, "the drive opens", |cx| expanded(&ws, cx, r"C:\"));
     assert!(shows(cx, "Local Disk (C:)"));
 
     let header = cx
@@ -297,7 +284,7 @@ fn this_pc_collapses_and_stops_following(cx: &mut TestAppContext) {
     let header = cx.debug_bounds("this-pc-header").unwrap().center();
     click(cx, header, 1);
     assert!(!this_pc_collapsed(cx));
-    settle(cx, "the tree catches up with reports", |cx| {
+    wait_for_draw(cx, "the tree catches up with reports", |cx| {
         expanded(&ws, cx, r"C:\work") && shows(cx, "reports")
     });
     assert!(shows(cx, "Local Disk (C:)"));
@@ -319,7 +306,7 @@ fn the_current_folder_is_scrolled_into_view(cx: &mut TestAppContext) {
     refresh(cx);
 
     open(&ws, cx, r"C:\work\zeta\deep");
-    settle(cx, "the row of deep is in view", |cx| {
+    wait_for_draw(cx, "the row of deep is in view", |cx| {
         let (Some(frame), Some(row)) = (
             cx.debug_bounds("sidebar-places-frame"),
             cx.debug_bounds("sidebar deep"),
@@ -359,7 +346,7 @@ fn inside_a_favorite_the_sidebar_scrolls_to_the_folder(cx: &mut TestAppContext) 
         st.favorites = Some(vec![PathBuf::from(r"C:\work")]);
     });
     open(&ws, cx, r"C:\work\zeta\deep");
-    settle(cx, "the tree opens to deep", |cx| {
+    wait_for_draw(cx, "the tree opens to deep", |cx| {
         expanded(&ws, cx, r"C:\work\zeta")
     });
     for _ in 0..5 {
@@ -373,7 +360,7 @@ fn inside_a_favorite_the_sidebar_scrolls_to_the_folder(cx: &mut TestAppContext) 
         ws.update(cx, |ws, cx| ws.sidebar().read(cx).places_offset()) < gpui::px(0.),
         "the sidebar scrolled"
     );
-    settle(cx, "deep is in view", |cx| {
+    wait_for_draw(cx, "deep is in view", |cx| {
         let frame = cx.debug_bounds("sidebar-places-frame");
         let deep = cx.debug_bounds("sidebar deep");
         matches!(
@@ -388,7 +375,7 @@ fn inside_a_favorite_the_sidebar_scrolls_to_the_folder(cx: &mut TestAppContext) 
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn following_the_folder_can_be_turned_off(cx: &mut TestAppContext) {
     let (ws, cx) = window(cx);
-    settle(cx, "the drive opens to work", |cx| {
+    wait_for_draw(cx, "the drive opens to work", |cx| {
         expanded(&ws, cx, r"C:\")
     });
     change(cx, |st| st.sidebar_follow = false);
@@ -418,7 +405,7 @@ fn the_tiles_stay_in_view_while_the_tree_follows(cx: &mut TestAppContext) {
             );
         });
     });
-    settle(cx, "the tree opened to 2026", |cx| shows(cx, "2026"));
+    wait_for_draw(cx, "the tree opened to 2026", |cx| shows(cx, "2026"));
     refresh(cx);
     let frame = cx
         .debug_bounds("sidebar-places-frame")
@@ -488,7 +475,7 @@ fn the_tree_does_not_follow_until_the_menu_turns_it_on(cx: &mut TestAppContext) 
     let (ix, checked) = follow_row(&ws, cx);
     assert!(!checked, "off, so no check");
     side_menus::pick_row(cx, ix);
-    settle(cx, "the tree opens to 2026", |cx| {
+    wait_for_draw(cx, "the tree opens to 2026", |cx| {
         expanded(&ws, cx, r"C:\work\reports")
     });
     assert!(follow_setting(cx));
@@ -508,7 +495,7 @@ fn the_tree_does_not_follow_until_the_menu_turns_it_on(cx: &mut TestAppContext) 
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn turning_following_off_from_the_menu_leaves_the_tree(cx: &mut TestAppContext) {
     let (ws, cx) = window_at(cx, fs(), r"C:\work\reports\2026");
-    settle(cx, "the tree opens to 2026", |cx| {
+    wait_for_draw(cx, "the tree opens to 2026", |cx| {
         expanded(&ws, cx, r"C:\work\reports")
     });
     open_space_menu(cx);
@@ -538,7 +525,7 @@ fn following_a_folder_in_a_favorite_leaves_the_favorite_closed(cx: &mut TestAppC
     let (ws, cx) = window_at(cx, fs(), r"C:\work");
     change(cx, |st| st.pinned = vec![PathBuf::from(r"C:\work")]);
     open(&ws, cx, r"C:\work\reports\2026");
-    settle(cx, "the tree opens to 2026", |cx| {
+    wait_for_draw(cx, "the tree opens to 2026", |cx| {
         expanded(&ws, cx, r"C:\work\reports")
     });
     assert!(expanded(&ws, cx, r"C:\work"), "This PC's row opened");
@@ -563,7 +550,7 @@ fn a_favorite_that_is_the_current_folder_is_marked_and_the_tree_opens_to_it(
     open(&ws, cx, r"C:\work\reports");
     refresh(cx);
     change(cx, |st| st.sidebar_follow = true);
-    settle(cx, "the tree opens to reports", |cx| {
+    wait_for_draw(cx, "the tree opens to reports", |cx| {
         expanded(&ws, cx, r"C:\") && expanded(&ws, cx, r"C:\work")
     });
     assert!(
@@ -592,13 +579,13 @@ fn unpinning_the_current_folder_marks_its_row_in_the_tree(cx: &mut TestAppContex
     open(&ws, cx, r"C:\work\reports");
     refresh(cx);
     change(cx, |st| st.sidebar_follow = true);
-    settle(cx, "the tree opens to reports", |cx| {
+    wait_for_draw(cx, "the tree opens to reports", |cx| {
         expanded(&ws, cx, r"C:\work")
     });
     assert!(expanded(&ws, cx, r"C:\"));
 
     change(cx, |st| st.pinned = Vec::new());
-    settle(cx, "the row under This PC is marked", |cx| {
+    wait_for_draw(cx, "the row under This PC is marked", |cx| {
         !ws.update(cx, |ws, cx| ws.sidebar().read(cx).favorite_selected())
             && marked(cx) == ["reports"]
     });
@@ -617,7 +604,7 @@ fn a_favorite_tile_that_is_the_current_folder_stays_in_view_while_the_tree_opens
         st.favorites = Some(vec![PathBuf::from(r"C:\work\zeta\deep")]);
     });
     open(&ws, cx, r"C:\work\zeta\deep");
-    settle(cx, "the tree opens to deep", |cx| {
+    wait_for_draw(cx, "the tree opens to deep", |cx| {
         expanded(&ws, cx, r"C:\work\zeta")
     });
     for _ in 0..5 {
@@ -705,13 +692,13 @@ fn a_drives_usage_bar_stays_inside_its_row(cx: &mut TestAppContext) {
 
 /// Opens `work` and, under it, `reports` in the tree (`reports` has `2026` in it).
 fn open_work_and_reports(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
-    settle(cx, "the drive opens to work", |cx| {
+    wait_for_draw(cx, "the drive opens to work", |cx| {
         expanded(ws, cx, r"C:\") && shows(cx, "work")
     });
     click_chevron(cx, r"chev-1-C:\work");
-    settle(cx, "work lists reports", |cx| shows(cx, "reports"));
+    wait_for_draw(cx, "work lists reports", |cx| shows(cx, "reports"));
     click_chevron(cx, r"chev-2-C:\work\reports");
-    settle(cx, "reports lists 2026", |cx| shows(cx, "2026"));
+    wait_for_draw(cx, "reports lists 2026", |cx| shows(cx, "2026"));
 }
 
 /// The subfolders the tree has listed for `dir`.
@@ -742,7 +729,7 @@ fn a_folder_deleted_in_arke_leaves_the_tree(cx: &mut TestAppContext) {
             v.delete_dropped(vec![PathBuf::from(r"C:\work\reports")], true, window, cx);
         });
     });
-    settle(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
+    wait_for_draw(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
     assert!(!shows(cx, "2026"), "nor does what was under it");
     assert!(!expanded(&ws, cx, r"C:\work\reports"));
     assert_eq!(listed(&ws, cx, r"C:\work\reports"), None);
@@ -761,7 +748,7 @@ fn folders_made_and_deleted_outside_arke_follow_in_the_tree(cx: &mut TestAppCont
 
     fs.add_entry(Path::new(r"C:\work"), dir("alpha"));
     fs.emit_changed(Path::new(r"C:\work"), &["alpha"]);
-    settle(cx, "alpha joins the tree", |cx| shows(cx, "alpha"));
+    wait_for_draw(cx, "alpha joins the tree", |cx| shows(cx, "alpha"));
     assert_eq!(
         listed(&ws, cx, r"C:\work"),
         Some(vec![
@@ -772,7 +759,7 @@ fn folders_made_and_deleted_outside_arke_follow_in_the_tree(cx: &mut TestAppCont
 
     fs.remove_dir(Path::new(r"C:\work\reports"));
     fs.emit_changed(Path::new(r"C:\work"), &["reports"]);
-    settle(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
+    wait_for_draw(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
     assert!(!shows(cx, "2026"));
     assert!(!expanded(&ws, cx, r"C:\work\reports"));
     assert_eq!(
@@ -791,6 +778,6 @@ fn a_rescan_reads_the_folder_in_the_tree_again(cx: &mut TestAppContext) {
 
     fs.remove_dir(Path::new(r"C:\work\reports"));
     fs.emit(Path::new(r"C:\work"), &arke_core::fs::WatchEvent::Rescan);
-    settle(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
+    wait_for_draw(cx, "reports leaves the tree", |cx| !shows(cx, "reports"));
     assert_eq!(listed(&ws, cx, r"C:\work"), Some(Vec::new()));
 }

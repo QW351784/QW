@@ -308,16 +308,16 @@ fn the_pane_row_works_from_the_keyboard(cx: &mut TestAppContext) {
         cx.simulate_keystrokes("right");
         path.push(focused(&tree(cx)));
     }
-    let before = settings_now(cx).preview_pane;
+    let before = current(cx).preview_pane;
     press(cx, "space");
-    assert_eq!(settings_now(cx).preview_pane, !before, "Space presses it");
+    assert_eq!(current(cx).preview_pane, !before, "Space presses it");
     let after = focused(&tree(cx));
     assert!(
         after.1.starts_with("Preview pane"),
         "the focus stays: {after:?}"
     );
     press(cx, "enter");
-    assert_eq!(settings_now(cx).preview_pane, before, "and so does Enter");
+    assert_eq!(current(cx).preview_pane, before, "and so does Enter");
 
     cx.simulate_keystrokes("end");
     let last = focused(&tree(cx));
@@ -891,15 +891,6 @@ fn tab_reaches_every_settings_control(cx: &mut TestAppContext) {
 }
 
 /// The settings as they are now.
-fn settings_now(cx: &mut VisualTestContext) -> crate::settings::Settings {
-    cx.update(|_, cx| {
-        crate::settings::SettingsStore::global(cx)
-            .read(cx)
-            .settings
-            .clone()
-    })
-}
-
 /// Opens Settings on the category `down` steps below the first, with the focus on the categories.
 fn settings_at(cx: &mut VisualTestContext, down: usize) {
     cx.dispatch_action(crate::workspace::OpenSettings);
@@ -923,15 +914,11 @@ fn settings_work_from_the_keyboard(cx: &mut TestAppContext) {
         focus_desc(&tree(cx)).as_deref(),
         Some("Switch Show hidden items")
     );
-    let before = settings_now(cx).show_hidden;
+    let before = current(cx).show_hidden;
     press(cx, "space");
-    assert_eq!(
-        settings_now(cx).show_hidden,
-        !before,
-        "Space toggles the switch"
-    );
+    assert_eq!(current(cx).show_hidden, !before, "Space toggles the switch");
     press(cx, "enter");
-    assert_eq!(settings_now(cx).show_hidden, before, "and so does Enter");
+    assert_eq!(current(cx).show_hidden, before, "and so does Enter");
 
     cx.simulate_keystrokes("shift-tab");
     assert!(
@@ -941,7 +928,7 @@ fn settings_work_from_the_keyboard(cx: &mut TestAppContext) {
     // File operations, whose first control is a dropdown.
     cx.simulate_keystrokes("down down down tab");
     assert_eq!(focus_desc(&tree(cx)).as_deref(), Some(DRAG_COMBO));
-    let before = settings_now(cx).drag_default;
+    let before = current(cx).drag_default;
     press(cx, "enter");
     assert_eq!(
         named(&tree(cx), DRAG)["aria"]["expanded"],
@@ -951,7 +938,7 @@ fn settings_work_from_the_keyboard(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("down");
     press(cx, "enter");
     assert_ne!(
-        settings_now(cx).drag_default,
+        current(cx).drag_default,
         before,
         "Down and Enter pick the next choice"
     );
@@ -974,9 +961,9 @@ fn arrows_change_a_closed_dropdown(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("tab");
     assert_eq!(focus_desc(&tree(cx)).as_deref(), Some(DRAG_COMBO));
     let combo = |t: &Value| named_as(t, "ComboBox", DRAG)["aria"]["value"].clone();
-    let first = settings_now(cx).drag_default;
+    let first = current(cx).drag_default;
     cx.simulate_keystrokes("end");
-    let last = settings_now(cx).drag_default;
+    let last = current(cx).drag_default;
     assert_ne!(last, first, "End picks the last choice");
     let t = tree(cx);
     assert_eq!(
@@ -991,20 +978,12 @@ fn arrows_change_a_closed_dropdown(cx: &mut TestAppContext) {
     );
     let at_end = combo(&t);
     cx.simulate_keystrokes("down");
-    assert_eq!(
-        settings_now(cx).drag_default,
-        last,
-        "Down stops at the last"
-    );
+    assert_eq!(current(cx).drag_default, last, "Down stops at the last");
     cx.simulate_keystrokes("up");
-    assert_ne!(
-        settings_now(cx).drag_default,
-        last,
-        "Up picks the one before"
-    );
+    assert_ne!(current(cx).drag_default, last, "Up picks the one before");
     assert_ne!(combo(&tree(cx)), at_end, "and the value is read as it");
     cx.simulate_keystrokes("home");
-    assert_eq!(settings_now(cx).drag_default, first, "Home picks the first");
+    assert_eq!(current(cx).drag_default, first, "Home picks the first");
     cx.simulate_keystrokes("alt-down");
     assert_eq!(
         named_as(&tree(cx), "ComboBox", DRAG)["aria"]["expanded"],
@@ -1022,14 +1001,14 @@ fn arrows_pick_a_theme(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("tab");
     let first = focus_desc(&tree(cx)).expect("a tile has the focus");
     assert!(first.starts_with("RadioButton "), "{first}");
-    let before = settings_now(cx).theme;
+    let before = current(cx).theme;
     cx.simulate_keystrokes("right");
     let next = focus_desc(&tree(cx)).expect("a tile has the focus");
     assert!(
         next.starts_with("RadioButton ") && next != first,
         "{first} then {next}"
     );
-    assert_ne!(settings_now(cx).theme, before, "Right picks the next theme");
+    assert_ne!(current(cx).theme, before, "Right picks the next theme");
     cx.simulate_keystrokes("left");
     assert_eq!(focus_desc(&tree(cx)), Some(first), "Left picks it back");
     cx.simulate_keystrokes("tab");
@@ -1088,9 +1067,9 @@ fn the_theme_is_a_mode_and_a_dark_style(cx: &mut TestAppContext) {
     );
 
     press_as(cx, "RadioButton", &t!("settings.theme_system"));
-    assert_eq!(settings_now(cx).theme, ThemeMode::System);
+    assert_eq!(current(cx).theme, ThemeMode::System);
     press_as(cx, "RadioButton", &dark);
-    let s = settings_now(cx);
+    let s = current(cx);
     assert_eq!(
         (s.theme, s.dark_shade),
         (ThemeMode::Dark, DarkShade::Gray),
@@ -1105,7 +1084,7 @@ fn the_theme_is_a_mode_and_a_dark_style(cx: &mut TestAppContext) {
         "Button",
         &t!("settings.reset_row", name = t!("settings.dark_style")),
     );
-    let s = settings_now(cx);
+    let s = current(cx);
     assert_eq!(
         (s.theme, s.dark_shade),
         (ThemeMode::Dark, DarkShade::Black),
@@ -1142,7 +1121,7 @@ fn accent_swatches_and_custom(cx: &mut TestAppContext) {
     assert_eq!(focus_desc(&tree(cx)), Some(format!("RadioButton {arke}")));
     cx.simulate_keystrokes("right");
     assert_eq!(
-        settings_now(cx).accent,
+        current(cx).accent,
         Accent::Color(crate::theme::ACCENT_PRESETS[0].1),
         "Right picks the next swatch"
     );
@@ -1970,7 +1949,7 @@ fn the_view_options_flyout_works_from_the_keyboard(cx: &mut TestAppContext) {
         ("Switch".to_owned(), t!("settings.group_rows").into_owned())
     );
     // Grouping is the folder's own (#478): the setting stays the default.
-    let setting = settings_now(cx).group_rows;
+    let setting = current(cx).group_rows;
     let grouped = view.update(cx, |v, _| v.group_choice().on);
     press(cx, "space");
     assert_eq!(
@@ -1978,7 +1957,7 @@ fn the_view_options_flyout_works_from_the_keyboard(cx: &mut TestAppContext) {
         !grouped,
         "Space flips it"
     );
-    assert_eq!(settings_now(cx).group_rows, setting);
+    assert_eq!(current(cx).group_rows, setting);
     cx.simulate_keystrokes("escape");
     assert!(
         !view.update(cx, |v, _| v.view_options.is_open()),

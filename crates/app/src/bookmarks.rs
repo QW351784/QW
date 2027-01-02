@@ -113,7 +113,7 @@ impl BookmarkStore {
     /// store is already loaded (the bar can rename it in place). Before loading finishes the push
     /// is queued and `None` is returned, since existing items will come before it.
     pub(crate) fn add_folder(&mut self, name: String, cx: &mut Context<Self>) -> Option<usize> {
-        let index = self.loaded.then(|| self.bookmarks.items.len());
+        let index = self.loaded.then_some(self.bookmarks.items.len());
         let folder = Bookmark::Folder {
             name,
             children: Vec::new(),
@@ -128,7 +128,7 @@ impl BookmarkStore {
         self.edit(
             move |items| {
                 let mut list = items;
-                let Some((&last, parents)) = at.split_last() else {
+                let Some((&leaf, parents)) = at.split_last() else {
                     return;
                 };
                 for &ix in parents {
@@ -137,7 +137,7 @@ impl BookmarkStore {
                     };
                     list = children;
                 }
-                if let Some(item) = list.get_mut(last) {
+                if let Some(item) = list.get_mut(leaf) {
                     match item {
                         Bookmark::Link { name: n, .. } | Bookmark::Folder { name: n, .. } => {
                             *n = name;
@@ -228,7 +228,7 @@ impl BookmarkStore {
         self.edit(
             move |items| {
                 let mut list = items;
-                let Some((&last, parents)) = at.split_last() else {
+                let Some((&leaf, parents)) = at.split_last() else {
                     return;
                 };
                 for &ix in parents {
@@ -237,8 +237,8 @@ impl BookmarkStore {
                     };
                     list = children;
                 }
-                if last < list.len() {
-                    list.remove(last);
+                if leaf < list.len() {
+                    list.remove(leaf);
                 }
             },
             cx,

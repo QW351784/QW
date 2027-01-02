@@ -178,13 +178,6 @@ fn nested_shell() -> Arc<FakeShell> {
     shell
 }
 
-fn rows_above_more_options(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<String> {
-    let more_options = format!("{} ›", t!("menu.more_options"));
-    let labels = menu_labels(view, cx).unwrap_or_default();
-    let more = labels.iter().position(|l| *l == more_options).unwrap_or(0);
-    labels[..more].to_vec()
-}
-
 fn wait_pinned(view: &Entity<Explorer>, cx: &mut VisualTestContext, label: &str) {
     let deadline = Instant::now() + Duration::from_secs(20);
     while !rows_above_more_options(view, cx).contains(&label.to_owned()) {

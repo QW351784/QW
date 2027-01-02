@@ -1863,14 +1863,6 @@ fn two_tabs_with_history(
     (a, b)
 }
 
-fn four_folders() -> Arc<FakeFs> {
-    let fs = FakeFs::new();
-    for dir in [r"C:\a", r"C:\b", r"C:\c", r"C:\d"] {
-        fs.insert_many(dir, 1);
-    }
-    fs
-}
-
 #[gpui::test]
 fn back_crosses_tabs_in_the_order_you_went_and_forward_retraces_it(cx: &mut TestAppContext) {
     let (ws, cx) = setup_workspace(cx, four_folders(), r"C:\a");

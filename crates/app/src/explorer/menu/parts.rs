@@ -227,10 +227,11 @@ impl Explorer {
             return;
         };
         // Rows drawn with the menu stay as they are where they still have a source; the others are greyed.
+        let keys_set: crate::fast::Set<&str> = keys.iter().map(String::as_str).collect();
         let gone: Vec<String> = menu
             .coming
             .iter()
-            .filter(|k| !keys.contains(k))
+            .filter(|k| !keys_set.contains(k.as_str()))
             .cloned()
             .collect();
         let gone = menu.drop_coming(&gone);

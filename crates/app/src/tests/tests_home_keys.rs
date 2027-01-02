@@ -8,24 +8,6 @@ use super::*;
 use crate::home::RecentFile;
 use crate::settings::SettingsStore;
 
-fn settle(
-    cx: &mut VisualTestContext,
-    what: &str,
-    mut done: impl FnMut(&mut VisualTestContext) -> bool,
-) {
-    let deadline = Instant::now() + Duration::from_secs(20);
-    while !done(cx) {
-        assert!(Instant::now() < deadline, "timed out waiting for: {what}");
-        refresh(cx);
-        std::thread::sleep(Duration::from_millis(5));
-    }
-}
-
-fn key(cx: &mut VisualTestContext, keys: &str) {
-    cx.simulate_keystrokes(keys);
-    refresh(cx);
-}
-
 fn stop(_ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> String {
     super::sidebar_keys::keyboard_stop(cx)
 }
@@ -99,7 +81,7 @@ fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, Arc<FakeShell>, &mut V
     });
     screen::connect(cx);
     open_home(cx, false);
-    settle(cx, "the recent files", |cx| recent_rows(cx).len() == 2);
+    wait_for_draw(cx, "the recent files", |cx| recent_rows(cx).len() == 2);
     (ws, shell, cx)
 }
 
@@ -118,19 +100,19 @@ const RECENT_B: &str = "b.txt";
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_recent_file_is_removed_from_the_recent_files(cx: &mut TestAppContext) {
     let (ws, shell, cx) = window(cx);
-    key(cx, "end");
+    send_keys(cx, "end");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(RECENT_B));
-    key(cx, "shift-f10");
+    send_keys(cx, "shift-f10");
     let labels = side_menus::labels(cx).expect("the file's menu is open");
     assert_eq!(
         labels.last().cloned(),
         Some(t!("menu.remove_recent").into_owned())
     );
-    key(cx, "end");
-    key(cx, "enter");
-    settle(cx, "the row goes", |cx| recent_rows(cx) == [RECENT_A]);
+    send_keys(cx, "end");
+    send_keys(cx, "enter");
+    wait_for_draw(cx, "the row goes", |cx| recent_rows(cx) == [RECENT_A]);
     // The shell is told on a thread of its own, after the row went.
-    settle(cx, "the shell is told", |_| {
+    wait_for_draw(cx, "the shell is told", |_| {
         !shell.recent_removed.lock().is_empty() && shell.recent.lock().len() == 1
     });
     assert_eq!(
@@ -158,15 +140,15 @@ fn arrows_move_between_the_home_cards(cx: &mut TestAppContext) {
     );
 
     // The keyboard is on the first section: Shift+Tab leaves the page.
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "sidebar");
     assert!(cx.debug_bounds("home-focus-ring").is_none());
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "list0", "back on the page");
     // Shift+Tab comes in at the last section.
     assert_eq!(cursor(&ws, cx).as_deref(), Some(RECENT_A));
     assert!(cx.debug_bounds("home-focus-ring").is_some(), "a ring");
-    key(cx, "home");
+    send_keys(cx, "home");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(MUSIC));
     assert!(
         ring_on(cx, "home-favorite music"),
@@ -197,7 +179,7 @@ fn arrows_move_between_the_home_cards(cx: &mut TestAppContext) {
         ("end", RECENT_B),
     ];
     for (keys, to) in walk {
-        key(cx, keys);
+        send_keys(cx, keys);
         assert_eq!(cursor(&ws, cx).as_deref(), Some(to), "{keys}");
         assert!(
             cx.debug_bounds("home-focus-ring").is_some(),
@@ -206,16 +188,16 @@ fn arrows_move_between_the_home_cards(cx: &mut TestAppContext) {
     }
 
     // Tab and Shift+Tab still walk the window's stops; the page keeps its card.
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(stop(&ws, cx), "sidebar");
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "list0");
     assert_eq!(
         cursor(&ws, cx).as_deref(),
         Some(RECENT_A),
         "the last section"
     );
-    key(cx, "up");
+    send_keys(cx, "up");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(DRIVE_D));
     assert!(ring_on(cx, "home-card Local Disk (D:)"));
 }
@@ -228,10 +210,10 @@ fn enter_opens_the_home_card(cx: &mut TestAppContext) {
     let (ws, shell, cx) = window(cx);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
     cx.update(|_, cx| crate::prefs::apply(&crate::settings::Settings::default(), cx));
-    key(cx, "end");
+    send_keys(cx, "end");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(RECENT_B));
-    key(cx, "enter");
-    settle(cx, "the file opens", |_| {
+    send_keys(cx, "enter");
+    wait_for_draw(cx, "the file opens", |_| {
         shell
             .opened
             .lock()
@@ -239,10 +221,10 @@ fn enter_opens_the_home_card(cx: &mut TestAppContext) {
     });
     assert!(cursor(&ws, cx).is_some(), "Home stays");
 
-    key(cx, "home right");
+    send_keys(cx, "home right");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(WORK));
-    key(cx, "home");
-    key(cx, "enter");
+    send_keys(cx, "home");
+    send_keys(cx, "enter");
     wait_until(cx, &view, "the folder", loaded(r"C:\music"));
     assert!(shown_page(cx).is_none(), "Home gave way to the folder");
 }
@@ -253,14 +235,14 @@ fn enter_opens_the_home_card(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn the_first_key_shows_the_ring(cx: &mut TestAppContext) {
     let (ws, _shell, cx) = window(cx);
-    key(cx, "enter");
+    send_keys(cx, "enter");
     assert!(
         shown_page(cx) == Some(t!("home.title").into_owned()),
         "Home is still open"
     );
     assert_eq!(cursor(&ws, cx).as_deref(), Some(MUSIC));
     assert!(ring_on(cx, "home-favorite music"));
-    key(cx, "down");
+    send_keys(cx, "down");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(DRIVE_C), "now it moves");
 }
 
@@ -269,14 +251,14 @@ fn the_first_key_shows_the_ring(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn shift_f10_opens_the_home_cards_menu(cx: &mut TestAppContext) {
     let (ws, _shell, cx) = window(cx);
-    key(cx, "home");
-    key(cx, "right");
+    send_keys(cx, "home");
+    send_keys(cx, "right");
     assert_eq!(side_menus::labels(cx), None);
-    key(cx, "shift-f10");
+    send_keys(cx, "shift-f10");
     let labels = side_menus::labels(cx).expect("the favorite's menu");
     assert!(!labels.is_empty());
     // The menu has the keys while it is open (#795); Esc gives them back to the card.
-    key(cx, "escape");
+    send_keys(cx, "escape");
     assert_eq!(side_menus::labels(cx), None);
     assert_eq!(cursor(&ws, cx).as_deref(), Some(WORK), "on the same card");
 }
@@ -297,13 +279,13 @@ fn at(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> String {
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn tab_enters_the_home_page_on_favorites(cx: &mut TestAppContext) {
     let (ws, _shell, cx) = window(cx);
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "sidebar");
 
     let page = |card: &str| format!("page {card}");
     let mut went = Vec::new();
     for _ in 0..4 {
-        key(cx, "tab");
+        send_keys(cx, "tab");
         went.push(at(&ws, cx));
     }
     assert_eq!(
@@ -317,13 +299,13 @@ fn tab_enters_the_home_page_on_favorites(cx: &mut TestAppContext) {
     );
 
     // Shift+Tab from the first section leaves the page.
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(at(&ws, cx), page(MUSIC));
-    key(cx, "shift-tab");
+    send_keys(cx, "shift-tab");
     assert_eq!(stop(&ws, cx), "sidebar");
 
     // The mouse moves after Tab came in: the ring is gone, and Tab brings it back on favorites.
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(at(&ws, cx), page(MUSIC));
     cx.simulate_mouse_move(
         gpui::point(gpui::px(900.), gpui::px(800.)),
@@ -332,10 +314,10 @@ fn tab_enters_the_home_page_on_favorites(cx: &mut TestAppContext) {
     );
     refresh(cx);
     assert!(cx.debug_bounds("home-focus-ring").is_none(), "no ring");
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(at(&ws, cx), page(MUSIC), "the first card, not the drives");
     assert!(ring_on(cx, "home-favorite music"));
-    key(cx, "tab");
+    send_keys(cx, "tab");
     assert_eq!(at(&ws, cx), page(DRIVE_C));
 }
 
@@ -346,11 +328,11 @@ fn tab_enters_the_home_page_on_favorites(cx: &mut TestAppContext) {
 fn tab_walks_the_home_sections_then_leaves_the_page(cx: &mut TestAppContext) {
     let (ws, _shell, cx) = window(cx);
     // The ring is up on the first card.
-    key(cx, "home");
+    send_keys(cx, "home");
     assert_eq!(at(&ws, cx), format!("page {MUSIC}"));
     let mut forward = Vec::new();
     for _ in 0..4 {
-        key(cx, "tab");
+        send_keys(cx, "tab");
         forward.push(at(&ws, cx));
     }
     let page = |card: &str| format!("page {card}");
@@ -364,12 +346,12 @@ fn tab_walks_the_home_sections_then_leaves_the_page(cx: &mut TestAppContext) {
         ]
     );
     // The arrow keys stay inside the section.
-    key(cx, "right");
+    send_keys(cx, "right");
     assert_eq!(at(&ws, cx), page(WORK));
 
     let mut back = Vec::new();
     for _ in 0..5 {
-        key(cx, "shift-tab");
+        send_keys(cx, "shift-tab");
         back.push(at(&ws, cx));
     }
     assert_eq!(
@@ -403,10 +385,10 @@ fn shift_alt_arrows_move_a_favorite_card(cx: &mut TestAppContext) {
             .with_role("Status")
             .any(|n| n.label() == text)
     };
-    key(cx, "home");
+    send_keys(cx, "home");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(MUSIC));
 
-    key(cx, "alt-shift-right");
+    send_keys(cx, "alt-shift-right");
     assert_eq!(order(cx), [p(r"C:\work"), p(r"C:\music"), p(r"D:\games")]);
     assert_eq!(
         cursor(&ws, cx).as_deref(),
@@ -415,20 +397,20 @@ fn shift_alt_arrows_move_a_favorite_card(cx: &mut TestAppContext) {
     );
     assert!(ring_on(cx, "home-favorite music"));
     assert!(told(cx, "2"));
-    key(cx, "alt-shift-end");
+    send_keys(cx, "alt-shift-end");
     assert_eq!(order(cx), [p(r"C:\work"), p(r"D:\games"), p(r"C:\music")]);
     assert!(told(cx, "3"));
-    key(cx, "alt-shift-down");
+    send_keys(cx, "alt-shift-down");
     assert_eq!(
         order(cx),
         [p(r"C:\work"), p(r"D:\games"), p(r"C:\music")],
         "already last"
     );
-    key(cx, "alt-shift-home");
+    send_keys(cx, "alt-shift-home");
     assert_eq!(order(cx), [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")]);
     assert_eq!(cursor(&ws, cx).as_deref(), Some(MUSIC));
     assert!(told(cx, "1"));
-    key(cx, "alt-shift-up");
+    send_keys(cx, "alt-shift-up");
     assert_eq!(
         order(cx),
         [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")],
@@ -436,9 +418,9 @@ fn shift_alt_arrows_move_a_favorite_card(cx: &mut TestAppContext) {
     );
 
     // A recent file isn't a favorite: nothing moves.
-    key(cx, "end");
+    send_keys(cx, "end");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(RECENT_B));
-    key(cx, "alt-shift-home");
+    send_keys(cx, "alt-shift-home");
     assert_eq!(order(cx), [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")]);
     assert_eq!(cursor(&ws, cx).as_deref(), Some(RECENT_B));
 }
@@ -460,23 +442,23 @@ fn shift_alt_up_and_down_move_a_card_a_row(cx: &mut TestAppContext) {
         top(cx, "home-favorite work") == music && top(cx, "home-favorite games") > music
     });
     assert!(two_rows, "a width with two cards in the first row");
-    key(cx, "home");
+    send_keys(cx, "home");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(MUSIC));
-    key(cx, "down");
+    send_keys(cx, "down");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(GAMES), "Down goes a row");
-    key(cx, "up");
+    send_keys(cx, "up");
     assert_eq!(cursor(&ws, cx).as_deref(), Some(MUSIC));
 
-    key(cx, "alt-shift-down");
+    send_keys(cx, "alt-shift-down");
     assert_eq!(order(cx), [p(r"C:\work"), p(r"D:\games"), p(r"C:\music")]);
     assert_eq!(
         cursor(&ws, cx).as_deref(),
         Some(MUSIC),
         "the ring stays on it"
     );
-    key(cx, "alt-shift-up");
+    send_keys(cx, "alt-shift-up");
     assert_eq!(order(cx), [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")]);
-    key(cx, "alt-shift-up");
+    send_keys(cx, "alt-shift-up");
     assert_eq!(
         order(cx),
         [p(r"C:\music"), p(r"C:\work"), p(r"D:\games")],
@@ -511,22 +493,22 @@ fn up_in_a_drive_root_opens_home_on_that_drive(cx: &mut TestAppContext) {
     let (ws, _shell, cx) = drive_root_window(cx);
     assert!(cx.debug_bounds("home-path-row").is_none(), "a folder shows");
 
-    key(cx, "alt-up");
-    settle(cx, "Home opens", |cx| {
+    send_keys(cx, "alt-up");
+    wait_for_draw(cx, "Home opens", |cx| {
         cx.debug_bounds("home-path-row").is_some()
     });
-    settle(cx, "the drive is focused", |cx| {
+    wait_for_draw(cx, "the drive is focused", |cx| {
         cursor(&ws, cx).as_deref() == Some(DRIVE_D)
     });
     assert_eq!(stop(&ws, cx), "list0", "the page has the keyboard");
 
     // Back is the folder, and the Up button there works too.
-    key(cx, "alt-left");
-    settle(cx, "the folder is back", |cx| {
+    send_keys(cx, "alt-left");
+    wait_for_draw(cx, "the folder is back", |cx| {
         cx.debug_bounds("home-path-row").is_none()
     });
     click_drawn_with(cx, "up", gpui::Modifiers::none());
-    settle(cx, "Home opens from the button", |cx| {
+    wait_for_draw(cx, "Home opens from the button", |cx| {
         cx.debug_bounds("home-path-row").is_some() && cursor(&ws, cx).as_deref() == Some(DRIVE_D)
     });
 }
@@ -537,11 +519,11 @@ fn up_in_a_drive_root_opens_home_on_that_drive(cx: &mut TestAppContext) {
 #[cfg_attr(not(windows), ignore = "Windows drive letters")]
 fn up_on_home_stays_on_home(cx: &mut TestAppContext) {
     let (_ws, _shell, cx) = drive_root_window(cx);
-    key(cx, "alt-up");
-    settle(cx, "Home opens", |cx| {
+    send_keys(cx, "alt-up");
+    wait_for_draw(cx, "Home opens", |cx| {
         cx.debug_bounds("home-path-row").is_some()
     });
-    key(cx, "alt-up");
+    send_keys(cx, "alt-up");
     cx.run_until_parked();
     assert!(
         cx.debug_bounds("home-path-row").is_some(),

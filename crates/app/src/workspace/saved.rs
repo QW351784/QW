@@ -267,7 +267,7 @@ impl Workspace {
         let events = cx.subscribe_in(
             &dialog,
             window,
-            |this: &mut Workspace, _, event: &crate::compare_list::CompareListEvent, window, cx| {
+            |this: &mut Self, _, event: &crate::compare_list::CompareListEvent, window, cx| {
                 if matches!(event, crate::compare_list::CompareListEvent::Closed) {
                     this.compare_list = None;
                     this.focus_active(window, cx);
@@ -349,12 +349,11 @@ impl Workspace {
                         left_mark: found.left_mark,
                         right_mark: found.right_mark,
                     });
-                    if found.left_mark == Some(Mark::DiffersInside)
-                        || found.right_mark == Some(Mark::DiffersInside)
+                    if (found.left_mark == Some(Mark::DiffersInside)
+                        || found.right_mark == Some(Mark::DiffersInside))
+                        && let Some(root) = found.key.split('\\').next()
                     {
-                        if let Some(root) = found.key.split('\\').next() {
-                            inside.insert(root.to_string());
-                        }
+                        inside.insert(root.to_string());
                     }
                 });
             }

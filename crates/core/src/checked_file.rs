@@ -13,6 +13,26 @@ pub(crate) enum Checked<T> {
     Found(T),
 }
 
+/// Outcome of reading a checked JSON store through its public loader.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Loaded<T> {
+    /// There is no file.
+    Absent,
+    /// The file exists but could not be read or parsed after retries.
+    Unreadable,
+    /// A readable file was found.
+    Found(T),
+}
+
+/// Reads and parses `path`, wrapping the result in [`Loaded`].
+pub(crate) fn load_checked<T>(path: &Path, parse: impl Fn(&str) -> Option<T>) -> Loaded<T> {
+    match load(path, parse) {
+        Checked::Absent => Loaded::Absent,
+        Checked::Unreadable => Loaded::Unreadable,
+        Checked::Found(value) => Loaded::Found(value),
+    }
+}
+
 /// Reads and parses `path`, retrying transient sharing/parse failures a few times.
 pub(crate) fn load<T>(path: &Path, parse: impl Fn(&str) -> Option<T>) -> Checked<T> {
     let mut last = Checked::Unreadable;

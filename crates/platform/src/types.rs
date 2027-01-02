@@ -1400,3 +1400,17 @@ mod tests {
         );
     }
 }
+
+/// Pixel size that fits a `page_w` × `page_h` page (any unit) inside `max`, keeping its aspect ratio. Never 0, never past 4096.
+#[cfg(any(target_os = "linux", windows))]
+pub(crate) fn fit_page(page_w: f32, page_h: f32, max: (u32, u32)) -> (u32, u32) {
+    const MAX_SIDE: u32 = 4096;
+    let (mw, mh) = (
+        max.0.clamp(1, MAX_SIDE) as f32,
+        max.1.clamp(1, MAX_SIDE) as f32,
+    );
+    let (pw, ph) = (page_w.max(1.), page_h.max(1.));
+    let scale = (mw / pw).min(mh / ph);
+    let side = |v: f32| ((v * scale).round() as u32).clamp(1, MAX_SIDE);
+    (side(pw), side(ph))
+}

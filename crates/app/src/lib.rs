@@ -750,4 +750,7 @@ fn app_main(mut args: Args) {
 pub(crate) mod fast {
     pub(crate) type Map<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
     pub(crate) type Set<K> = std::collections::HashSet<K, foldhash::fast::RandomState>;
+    pub(crate) fn set_with_capacity<K>(capacity: usize) -> Set<K> {
+        Set::with_capacity_and_hasher(capacity, foldhash::fast::RandomState::default())
+    }
 }

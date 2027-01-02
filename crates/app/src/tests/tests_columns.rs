@@ -253,16 +253,6 @@ fn columns(view: &Entity<Explorer>, cx: &mut VisualTestContext) -> Vec<(Col, Pix
     view.update(cx, |v, _| v.header_columns_for_test())
 }
 
-fn saved_width(cx: &mut VisualTestContext, col: Col) -> Option<u16> {
-    cx.update(|_, cx| {
-        SettingsStore::global(cx)
-            .read(cx)
-            .settings
-            .column_widths
-            .get(col)
-    })
-}
-
 /// Each column's divider is on its right edge, like Explorer's: dragging Size's makes Size wider
 /// and leaves the columns before it alone; dragging Name's sizes Name and moves every other column along. Both are saved, Name's too.
 #[gpui::test]
@@ -286,7 +276,7 @@ fn a_right_edge_divider_sizes_its_own_column(cx: &mut TestAppContext) {
         after[..3],
         "Name, Modified and Type keep their place and width"
     );
-    assert_eq!(saved_width(cx, Col::Size), Some(84 + 40));
+    assert_eq!(saved_column_width(cx, Col::Size), Some(84 + 40));
     let row = view.update(cx, |v, _| v.row_width_for_test()).unwrap();
 
     let name_w = after[0].2;
@@ -305,7 +295,7 @@ fn a_right_edge_divider_sizes_its_own_column(cx: &mut TestAppContext) {
     let shorter = view.update(cx, |v, _| v.row_width_for_test()).unwrap();
     assert!(close(shorter, row - px(30.)), "rows end with the columns");
     let name_saved = f32::from(name_w - px(30.)).round() as u16;
-    assert_eq!(saved_width(cx, Col::Name), Some(name_saved));
+    assert_eq!(saved_column_width(cx, Col::Name), Some(name_saved));
     assert_eq!(
         view.update(cx, |v, _| v.sort.column),
         SortColumn::Name,
@@ -350,13 +340,13 @@ fn double_clicking_a_divider_fits_the_column(cx: &mut TestAppContext) {
     let name = columns(&view, cx)[0].2;
     assert_eq!(name, want);
     let saved = f32::from(want) as u16;
-    assert_eq!(saved_width(cx, Col::Name), Some(saved));
+    assert_eq!(saved_column_width(cx, Col::Name), Some(saved));
     // Type fits its widest label ("TXT File" or the like), narrower than its default.
     double_click(&view, cx, Col::Type);
     let fitted = crate::prefs::width(Col::Type);
     assert!(fitted < crate::theme::col_type(), "{fitted:?}");
     assert_eq!(
-        saved_width(cx, Col::Type).map(|w| px(f32::from(w))),
+        saved_column_width(cx, Col::Type).map(|w| px(f32::from(w))),
         Some(fitted)
     );
 }
@@ -380,11 +370,14 @@ fn fitting_all_columns_at_once(cx: &mut TestAppContext) {
         (crate::theme::icon() + crate::theme::s_12() + px(chars * 14. * 0.6) + px(4.)).ceil();
     let all = columns(&view, cx);
     assert_eq!(all[0].2, want, "Name fits its longest name");
-    assert_eq!(saved_width(cx, Col::Name), Some(f32::from(want) as u16));
+    assert_eq!(
+        saved_column_width(cx, Col::Name),
+        Some(f32::from(want) as u16)
+    );
     for col in [Col::Modified, Col::Type, Col::Size] {
         let fitted = crate::prefs::width(col);
         assert_eq!(
-            saved_width(cx, col).map(|w| px(f32::from(w))),
+            saved_column_width(cx, col).map(|w| px(f32::from(w))),
             Some(fitted),
             "{col:?} is saved as fitted"
         );
@@ -574,7 +567,7 @@ fn columns_fit_beside_the_preview_pane(cx: &mut TestAppContext) {
     drag_divider(&view, cx, Col::Size, px(40.));
     let widths = [140., 149., 149., 115.].map(|w| Some(px(w)));
     assert_eq!(hand_sized(cx), widths);
-    assert_eq!(saved_width(cx, Col::Size), Some(115));
+    assert_eq!(saved_column_width(cx, Col::Size), Some(115));
     assert_eq!(columns(&view, cx)[0].2, crate::theme::col_name());
 
     // Wider still: the preview pane stops where the columns would no longer fit (#1006), so Name stays at its minimum and the list doesn't scroll.

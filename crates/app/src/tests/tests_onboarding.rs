@@ -6,8 +6,6 @@
 
 use std::time::{Duration, Instant};
 
-use gpui::Modifiers;
-
 use super::*;
 use crate::build_info::Channel;
 use crate::onboarding::Source;
@@ -38,19 +36,6 @@ fn first_run(cx: &mut VisualTestContext) {
             cx.notify();
         });
     });
-    cx.run_until_parked();
-}
-
-fn change(cx: &mut VisualTestContext, f: impl FnOnce(&mut Settings)) {
-    cx.update(|_, cx| SettingsStore::global(cx).update(cx, |s, cx| s.update(f, cx)));
-    cx.run_until_parked();
-}
-
-fn click(cx: &mut VisualTestContext, id: &'static str) {
-    let bounds = cx
-        .debug_bounds(id)
-        .unwrap_or_else(|| panic!("{id} should be drawn"));
-    cx.simulate_click(bounds.center(), Modifiers::none());
     cx.run_until_parked();
 }
 
@@ -146,7 +131,7 @@ fn a_first_run_starts_on_the_welcome_page_and_enter_gets_started(cx: &mut TestAp
         cx.debug_bounds("welcome-tip").is_some(),
         "where to find it again"
     );
-    click(cx, "welcome-tip-close");
+    click_drawn(cx, "welcome-tip-close");
     assert!(cx.debug_bounds("welcome-tip").is_none());
 }
 
@@ -190,7 +175,7 @@ fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
         s.quick_access_seen = Some(vec![a.clone(), b.clone()]);
     });
     first_run(cx);
-    click(cx, "welcome-customize");
+    click_drawn(cx, "welcome-customize");
     wait_for(cx, "the pins", |cx| {
         cx.debug_bounds("welcome-pin-1").is_some()
     });
@@ -218,7 +203,7 @@ fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
         Some("True"),
         "File Explorer keeps folders"
     );
-    click(cx, "welcome-start");
+    click_drawn(cx, "welcome-start");
     let s = settings(cx);
     assert!(!s.open_folders_in_arke && !s.win_e_opens_arke);
     assert!(!s.start_menu && !s.autostart);
@@ -278,7 +263,7 @@ fn a_summary_cell_unfolds_its_section(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
     first_run(cx);
     assert!(cx.debug_bounds("welcome-density-0").is_none());
-    click(cx, "welcome-summary-1");
+    click_drawn(cx, "welcome-summary-1");
     assert!(cx.debug_bounds("welcome-density-0").is_some());
 }
 
@@ -301,8 +286,8 @@ fn each_preset_applies_exactly_its_settings_on_get_started(cx: &mut TestAppConte
         cx.run_until_parked();
         assert!(shown(cx), "{source:?}");
         let before = chosen(cx);
-        click(cx, "welcome-customize");
-        click(cx, tile);
+        click_drawn(cx, "welcome-customize");
+        click_drawn(cx, tile);
         assert_eq!(chosen(cx), before, "{source:?}: nothing until Get started");
         if let Some(source) = source {
             assert!(
@@ -310,7 +295,7 @@ fn each_preset_applies_exactly_its_settings_on_get_started(cx: &mut TestAppConte
                 "{source:?}: what it changes is listed"
             );
         }
-        click(cx, "welcome-start");
+        click_drawn(cx, "welcome-start");
         assert!(!welcome_tab(cx), "{source:?}: its tab closed");
         let mut expected = done(before);
         if let Some(source) = source {
@@ -325,15 +310,15 @@ fn each_preset_applies_exactly_its_settings_on_get_started(cx: &mut TestAppConte
 fn the_look_applies_as_it_is_picked(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
     first_run(cx);
-    click(cx, "welcome-customize");
-    click(cx, "welcome-source-0");
-    click(cx, "welcome-density-0");
+    click_drawn(cx, "welcome-customize");
+    click_drawn(cx, "welcome-source-0");
+    click_drawn(cx, "welcome-density-0");
     assert_eq!(settings(cx).density, Density::Compact);
-    click(cx, "theme-1");
+    click_drawn(cx, "theme-1");
     assert_eq!(settings(cx).theme, ThemeMode::Dark);
     assert_eq!(settings(cx).tab_layout, TabLayout::Vertical);
-    click(cx, "welcome-tabs-0");
-    click(cx, "welcome-start");
+    click_drawn(cx, "welcome-tabs-0");
+    click_drawn(cx, "welcome-start");
     let s = settings(cx);
     assert_eq!(s.tab_layout, TabLayout::Vertical, "picked here");
     assert!(s.full_dates, "the rest of File Explorer's preset");
@@ -345,17 +330,17 @@ fn the_look_applies_as_it_is_picked(cx: &mut TestAppContext) {
 fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
     first_run(cx);
-    click(cx, "welcome-customize");
+    click_drawn(cx, "welcome-customize");
     let before = chosen(cx);
     // The most it offers: with Win+E on Windows, folders alone elsewhere.
     if cfg!(windows) {
-        click(cx, "welcome-takeover-2");
+        click_drawn(cx, "welcome-takeover-2");
     } else {
         assert!(cx.debug_bounds("welcome-takeover-2").is_none(), "no Win+E");
-        click(cx, "welcome-takeover-1");
+        click_drawn(cx, "welcome-takeover-1");
     }
-    click(cx, "welcome-autostart");
-    click(cx, "welcome-start-menu");
+    click_drawn(cx, "welcome-autostart");
+    click_drawn(cx, "welcome-start-menu");
     assert_eq!(chosen(cx), before, "nothing until Get started");
     assert!(!before.open_folders_in_arke && !before.win_e_opens_arke);
     assert!(
@@ -363,7 +348,7 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
         "what it will change is listed"
     );
 
-    click(cx, "welcome-start-bottom");
+    click_drawn(cx, "welcome-start-bottom");
     let s = settings(cx);
     assert!(s.open_folders_in_arke && s.keep_running);
     assert_eq!(s.win_e_opens_arke, cfg!(windows));
@@ -375,12 +360,12 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
 fn keep_running_can_only_go_off_without_taking_over(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);
     first_run(cx);
-    click(cx, "welcome-customize");
-    click(cx, "welcome-takeover-1");
-    click(cx, "welcome-keep-running");
-    click(cx, "welcome-takeover-0");
-    click(cx, "welcome-keep-running");
-    click(cx, "welcome-start");
+    click_drawn(cx, "welcome-customize");
+    click_drawn(cx, "welcome-takeover-1");
+    click_drawn(cx, "welcome-keep-running");
+    click_drawn(cx, "welcome-takeover-0");
+    click_drawn(cx, "welcome-keep-running");
+    click_drawn(cx, "welcome-start");
     let s = settings(cx);
     assert!(!s.open_folders_in_arke && !s.win_e_opens_arke && !s.keep_running);
     assert!(!s.start_menu && s.start_menu_offered);
@@ -399,13 +384,13 @@ fn an_unticked_pin_is_left_out(cx: &mut TestAppContext) {
         s.quick_access_seen = Some(vec![a.clone(), b.clone()]);
     });
     first_run(cx);
-    click(cx, "welcome-customize");
+    click_drawn(cx, "welcome-customize");
     wait_for(cx, "the pins", |cx| {
         cx.debug_bounds("welcome-pin-1").is_some()
     });
     assert!(settings(cx).favorites == Some(Vec::new()), "nothing yet");
-    click(cx, "welcome-pin-1");
-    click(cx, "welcome-start");
+    click_drawn(cx, "welcome-pin-1");
+    click_drawn(cx, "welcome-start");
     let s = settings(cx);
     assert_eq!(s.favorites, Some(vec![a]));
     assert!(!s.pinned.contains(&b));
@@ -424,12 +409,12 @@ fn favorites_already_pinned_are_not_offered(cx: &mut TestAppContext) {
         s.quick_access_seen = Some(vec![a.clone()]);
     });
     first_run(cx);
-    click(cx, "welcome-customize");
+    click_drawn(cx, "welcome-customize");
     wait_for(cx, "the read", |cx| {
         cx.debug_bounds("welcome-pins-none").is_some()
     });
     assert!(cx.debug_bounds("welcome-pin-0").is_none());
-    click(cx, "welcome-start");
+    click_drawn(cx, "welcome-start");
     assert_eq!(settings(cx).favorites, Some(vec![a]), "unchanged");
 }
 
@@ -475,11 +460,11 @@ fn opens_again_from_settings_about(cx: &mut TestAppContext) {
     settings_category(cx, &t!("settings.about"));
     cx.run_until_parked();
     assert!(!shown(cx));
-    click(cx, "setup-guide-open");
+    click_drawn(cx, "setup-guide-open");
     assert!(shown(cx));
     assert!(welcome_tab(cx));
     let before = chosen(cx);
-    click(cx, "welcome-start");
+    click_drawn(cx, "welcome-start");
     assert!(!welcome_tab(cx));
     assert_eq!(chosen(cx), before, "nothing was picked");
     assert_eq!(shown_page(cx), Some(t!("settings.title").into_owned()));
@@ -500,7 +485,7 @@ fn an_update_offers_the_page_in_whats_new(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(whats_new_tab(cx));
     assert!(!welcome_tab(cx), "not the page itself");
-    click(cx, "whats-new-guide-open");
+    click_drawn(cx, "whats-new-guide-open");
     assert!(shown(cx));
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();

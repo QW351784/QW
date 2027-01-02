@@ -39,7 +39,7 @@ fn by_use(windows: &[isize], recent: &[isize]) -> Vec<isize> {
 
 /// Each handle's first position in `recent`; lookup is O(1) instead of a scan per comparison.
 fn ranks(recent: &[isize]) -> HashMap<isize, usize> {
-    let mut map = HashMap::with_capacity_and_hasher(recent.len(), Default::default());
+    let mut map = crate::fast::map_with_capacity(recent.len());
     for (ix, &hwnd) in recent.iter().enumerate() {
         map.entry(hwnd).or_insert(ix);
     }

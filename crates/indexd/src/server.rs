@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::proto::{self, Reply, Request, VERSION};
-use crate::sec::{OwnedHandle, SecurityDescriptor, is_plain_sid, token_user_sid};
+use crate::sec::{OwnedHandle, PipeIo, SecurityDescriptor, is_plain_sid, token_user_sid};
 use arke_core::journal::Cursor;
 use arke_core::wide;
 use windows::Win32::Foundation::{ERROR_PIPE_CONNECTED, HANDLE, INVALID_HANDLE_VALUE};
@@ -24,11 +24,10 @@ use windows::Win32::Security::{RevertToSelf, SECURITY_ATTRIBUTES, TOKEN_QUERY};
 use windows::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAGS_AND_ATTRIBUTES, FILE_GENERIC_READ,
     FILE_SHARE_MODE, FILE_WRITE_DATA, FlushFileBuffers, OPEN_EXISTING, PIPE_ACCESS_DUPLEX,
-    ReadFile, WriteFile,
 };
 use windows::Win32::System::Pipes::{
     ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, ImpersonateNamedPipeClient,
-    PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT, PeekNamedPipe,
+    PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
 };
 use windows::Win32::System::Threading::{
     CreateEventW, GetCurrentThread, OpenThreadToken, SetEvent,
@@ -546,40 +545,6 @@ pub(crate) fn profiles_dir() -> Option<PathBuf> {
         // SAFETY: buf is null or holds at least *len u16s; len is a valid pointer.
         unsafe { GetProfilesDirectoryW(Some(buf), len) }.is_ok()
     })
-}
-
-struct PipeIo<'a>(&'a OwnedHandle);
-
-impl PipeIo<'_> {
-    /// Whether the client has closed its end of the pipe.
-    fn client_gone(&self) -> bool {
-        // SAFETY: valid pipe handle; nothing is read, it only asks what is waiting.
-        unsafe { PeekNamedPipe(self.0.0, None, 0, None, None, None) }.is_err()
-    }
-}
-
-impl Read for PipeIo<'_> {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        let mut read = 0u32;
-        // SAFETY: buf is valid and writable for the call; read is a valid out pointer; sync handle.
-        unsafe { ReadFile(self.0.0, Some(buf), Some(&raw mut read), None) }
-            .map_err(io::Error::other)?;
-        Ok(read as usize)
-    }
-}
-
-impl Write for PipeIo<'_> {
-    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        let mut written = 0u32;
-        // SAFETY: buf is valid for the call; written is a valid out pointer; sync handle.
-        unsafe { WriteFile(self.0.0, Some(buf), Some(&raw mut written), None) }
-            .map_err(io::Error::other)?;
-        Ok(written as usize)
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
 }
 
 fn read_request(io: &mut PipeIo) -> io::Result<Request> {

@@ -175,8 +175,7 @@ pub fn latest(visits: &[Visit], n: usize, pins: &[PathBuf]) -> Vec<PathBuf> {
 /// do not move under the pointer. One visited since goes first; an older one that gets the place of a removed one goes last.
 #[must_use]
 pub fn in_place(shown: &[PathBuf], mut latest: Vec<PathBuf>) -> Vec<PathBuf> {
-    let mut rank: crate::fast::Map<&Path, usize> =
-        crate::fast::Map::with_capacity_and_hasher(shown.len(), Default::default());
+    let mut rank: crate::fast::Map<&Path, usize> = crate::fast::map_with_capacity(shown.len());
     for (ix, path) in shown.iter().enumerate() {
         rank.entry(path.as_path()).or_insert(ix);
     }

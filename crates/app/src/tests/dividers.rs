@@ -382,16 +382,6 @@ fn details(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext
     (view, cx)
 }
 
-fn saved_column_width(cx: &mut VisualTestContext, col: Col) -> Option<u16> {
-    cx.update(|_, cx| {
-        SettingsStore::global(cx)
-            .read(cx)
-            .settings
-            .column_widths
-            .get(col)
-    })
-}
-
 /// Modified's divider (in the gap right of its title) lights up anywhere in its hit area, and its
 /// drag ends wherever it is released, the width saved: outside the window, or found released on a move.
 #[gpui::test]

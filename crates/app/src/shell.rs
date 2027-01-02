@@ -1728,7 +1728,6 @@ pub(crate) trait Shell: Send + Sync + 'static {
         None
     }
     /// Writes the shortcut key of a `.lnk` file back to disk.
-    #[allow(dead_code)]
     fn set_shortcut_hotkey(&self, path: &Path, word: u16) -> Result<(), ShellError> {
         let _ = (path, word);
         Err(ShellError::Unsupported)

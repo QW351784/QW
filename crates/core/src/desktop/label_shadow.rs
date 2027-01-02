@@ -1,6 +1,8 @@
 //! The wallpaper worker measures the light behind each name. The glow gives the white letters contrast.
 //! Copies on every side made an outline, so only one faint copy remains, directly below the ink.
 
+pub use crate::bgra::Bgra;
+
 use std::sync::LazyLock;
 
 use super::geom::{Rect, Size};
@@ -20,17 +22,6 @@ const GLOW_BLUR_EM: f32 = 0.6;
 const GLOW_SPREAD_EM: f32 = 0.08;
 const GLOW_PAD_EM: f32 = 0.2;
 const GLOW_DROP_EM: f32 = 0.08;
-
-/// A BGRA bitmap, as decoded wallpaper pixels are stored.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Bgra {
-    /// Bitmap width in pixels.
-    pub width: u32,
-    /// Bitmap height in pixels.
-    pub height: u32,
-    /// Row-major BGRA bytes (`width * height * 4`).
-    pub data: Vec<u8>,
-}
 
 /// Vertical drop of the faint text copy for a font size in logical pixels.
 pub fn glow_drop(font: f32) -> f32 {

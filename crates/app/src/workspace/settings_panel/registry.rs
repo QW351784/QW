@@ -18,6 +18,7 @@ use super::{
     search, search_page, shortcuts, sorting, startup, tabs_sidebar,
 };
 use crate::assets::Icon;
+use crate::onboarding::on_off;
 use crate::settings::{HomePart, Settings};
 use crate::theme;
 
@@ -467,15 +468,6 @@ macro_rules! home_part {
             words: |s| on_off(!s.home_own_hidden($part)),
         })
     };
-}
-
-/// "On" or "Off".
-pub(super) fn on_off(on: bool) -> Cow<'static, str> {
-    if on {
-        t!("onboarding.on")
-    } else {
-        t!("onboarding.off")
-    }
 }
 
 /// The words of `value` among a dropdown's `options`.

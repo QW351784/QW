@@ -104,8 +104,7 @@ pub fn rank_paths<'a>(folders: impl IntoIterator<Item = &'a str>) -> Vec<u32> {
     };
     distinct.sort_by(|x, y| path_cmp(x, y));
     // (two keys that still compare equal, such as "01" and "1", share a rank)
-    let mut rank_of: HashMap<&str, u32> =
-        HashMap::with_capacity_and_hasher(distinct.len(), Default::default());
+    let mut rank_of: HashMap<&str, u32> = crate::fast::map_with_capacity(distinct.len());
     let mut next = 0u32;
     for (i, f) in distinct.iter().enumerate() {
         if i > 0 && path_cmp(distinct[i - 1], f) != Ordering::Equal {

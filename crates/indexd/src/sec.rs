@@ -1,5 +1,7 @@
 //! Small Windows security helpers: handles, SIDs, security descriptors.
 
+use std::io::{self, Read, Write};
+
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HLOCAL, LocalFree};
 use windows::Win32::Security::Authorization::{
     ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
@@ -7,6 +9,8 @@ use windows::Win32::Security::Authorization::{
 use windows::Win32::Security::{
     GetTokenInformation, PSECURITY_DESCRIPTOR, TOKEN_QUERY, TOKEN_USER, TokenUser,
 };
+use windows::Win32::Storage::FileSystem::{ReadFile, WriteFile};
+use windows::Win32::System::Pipes::PeekNamedPipe;
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use windows::core::{Owned, PCWSTR, PWSTR};
 
@@ -143,5 +147,40 @@ mod tests {
     fn builds_descriptors_from_sddl() {
         assert!(SecurityDescriptor::from_sddl("D:P(A;;GA;;;SY)").is_ok());
         assert!(SecurityDescriptor::from_sddl("not sddl").is_err());
+    }
+}
+
+/// Pipe reader and writer over an owned handle.
+pub(crate) struct PipeIo<'a>(pub(crate) &'a OwnedHandle);
+
+impl PipeIo<'_> {
+    /// Whether the client has closed its end of the pipe.
+    pub(crate) fn client_gone(&self) -> bool {
+        // SAFETY: valid pipe handle; nothing is read, it only asks what is waiting.
+        unsafe { PeekNamedPipe(self.0.0, None, 0, None, None, None) }.is_err()
+    }
+}
+
+impl Read for PipeIo<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let mut read = 0u32;
+        // SAFETY: buf is valid and writable for the call; read is a valid out pointer; sync handle.
+        unsafe { ReadFile(self.0.0, Some(buf), Some(&raw mut read), None) }
+            .map_err(io::Error::other)?;
+        Ok(read as usize)
+    }
+}
+
+impl Write for PipeIo<'_> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        let mut written = 0u32;
+        // SAFETY: buf is valid for the call; written is a valid out pointer; sync handle.
+        unsafe { WriteFile(self.0.0, Some(buf), Some(&raw mut written), None) }
+            .map_err(io::Error::other)?;
+        Ok(written as usize)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }

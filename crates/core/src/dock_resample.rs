@@ -13,16 +13,7 @@
     clippy::needless_for_each,
     reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
 )]
-/// A BGRA bitmap handed to the dock resampler.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Bgra {
-    /// Width in pixels.
-    pub width: u32,
-    /// Height in pixels.
-    pub height: u32,
-    /// Pixel bytes in BGRA order.
-    pub data: Vec<u8>,
-}
+pub use crate::bgra::Bgra;
 
 /// The Lanczos window: 3 lobes each side.
 const LOBES: f32 = 3.0;

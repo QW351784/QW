@@ -42,6 +42,8 @@ impl From<windows::core::Error> for HttpError {
 
 use std::io::Write;
 
+type Fetch = fn(&str, &str, &[&str], &mut dyn Body, Option<&str>) -> Result<(), HttpError>;
+
 /// Where a response goes: told the status and length first, then given the body chunk by chunk.
 pub(crate) trait Body {
     /// The status and `Content-Length` are in; an error stops before the body is read.
@@ -52,7 +54,7 @@ pub(crate) trait Body {
 
 /// GETs `url` into `out`, shared by the platform HTTP stacks. `fetch` performs the platform request and feeds the body sink.
 pub(crate) fn get_via_with(
-    fetch: fn(&str, &str, &[&str], &mut dyn Body, Option<&str>) -> Result<(), HttpError>,
+    fetch: Fetch,
     agent: &str,
     url: &str,
     headers: &[&str],
@@ -97,7 +99,7 @@ pub(crate) fn get_via_with(
 
 /// Continues a download after what `file` already holds (206 appends, 200 starts over, 416 means complete). Shared by both platform stacks.
 pub(crate) fn get_resumed_via_with(
-    fetch: fn(&str, &str, &[&str], &mut dyn Body, Option<&str>) -> Result<(), HttpError>,
+    fetch: Fetch,
     agent: &str,
     url: &str,
     file: &mut std::fs::File,
@@ -169,7 +171,7 @@ pub(crate) fn get_resumed_via_with(
 
 /// GETs `url` and returns its body as UTF-8 text using the platform `fetch`.
 pub(crate) fn get_text_with(
-    fetch: fn(&str, &str, &[&str], &mut dyn Body, Option<&str>) -> Result<(), HttpError>,
+    fetch: Fetch,
     agent: &str,
     url: &str,
     headers: &[&str],
@@ -178,4 +180,68 @@ pub(crate) fn get_text_with(
     let mut body = Vec::new();
     get_via_with(fetch, agent, url, headers, &mut body, &mut |_, _| {}, proxy)?;
     Ok(String::from_utf8(body)?)
+}
+
+/// GETs `url` and returns the body as UTF-8 text; `agent` is the User-Agent.
+///
+/// # Errors
+///
+/// The request failed, the server answered with a status other than 200, or the body isn't text.
+#[cfg(any(target_os = "linux", windows))]
+pub fn get_text(agent: &str, url: &str, headers: &[&str]) -> Result<String, HttpError> {
+    get_text_via(agent, url, headers, None)
+}
+
+/// [`get_text`] through the HTTP proxy `proxy` (`host:port`) when given.
+///
+/// # Errors
+///
+/// As [`get_text`].
+#[cfg(any(target_os = "linux", windows))]
+pub fn get_text_via(
+    agent: &str,
+    url: &str,
+    headers: &[&str],
+    proxy: Option<&str>,
+) -> Result<String, HttpError> {
+    get_text_with(fetch, agent, url, headers, proxy)
+}
+
+/// GETs `url` into `file`, continuing after what the file already holds (a download stopped
+/// earlier): asks for the rest and appends it when the server sends only that (206), starts the
+/// file over when it sends everything (200). `progress(done, total)` counts the whole file and returns `false` to stop ([`HttpError::Stopped`]).
+/// Through the HTTP proxy `proxy` (`host:port`) when given; `agent` is the User-Agent.
+#[cfg(any(target_os = "linux", windows))]
+pub fn get_resumed_via(
+    agent: &str,
+    url: &str,
+    file: &mut std::fs::File,
+    progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
+    proxy: Option<&str>,
+) -> Result<(), HttpError> {
+    get_resumed_via_with(fetch, agent, url, file, progress, proxy)
+}
+
+/// The platform HTTP stack's GET implementation.
+#[cfg(target_os = "linux")]
+fn fetch(
+    agent: &str,
+    url: &str,
+    headers: &[&str],
+    body: &mut dyn Body,
+    proxy: Option<&str>,
+) -> Result<(), HttpError> {
+    crate::linux::http::fetch(agent, url, headers, body, proxy)
+}
+
+/// The platform HTTP stack's GET implementation.
+#[cfg(windows)]
+fn fetch(
+    agent: &str,
+    url: &str,
+    headers: &[&str],
+    body: &mut dyn Body,
+    proxy: Option<&str>,
+) -> Result<(), HttpError> {
+    crate::windows::http::fetch(agent, url, headers, body, proxy)
 }

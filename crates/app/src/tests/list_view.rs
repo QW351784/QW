@@ -14,11 +14,6 @@ fn row(cx: &mut VisualTestContext, ix: usize) -> Option<Bounds<Pixels>> {
     cx.debug_bounds(selector)
 }
 
-fn drawn(cx: &mut VisualTestContext, selector: &'static str) -> Bounds<Pixels> {
-    cx.debug_bounds(selector)
-        .unwrap_or_else(|| panic!("{selector} not drawn"))
-}
-
 /// A folder of `names` in a window 1000 by 600 px, switched to the List view.
 fn open_list(
     cx: &mut TestAppContext,
@@ -106,7 +101,7 @@ fn only_the_columns_in_view_are_drawn(cx: &mut TestAppContext) {
     assert!(row(cx, 0).is_some());
     assert!(row(cx, rows * 40).is_none(), "far columns aren't drawn");
     assert!(row(cx, 19_999).is_none());
-    let first = drawn(cx, "name:f00000.txt").center();
+    let first = bounds(cx, "name:f00000.txt").center();
     cx.simulate_click(first, Modifiers::none());
     cx.simulate_keystrokes("end");
     cx.run_until_parked();
@@ -165,7 +160,7 @@ fn the_arrows_move_down_the_columns_and_across_them(cx: &mut TestAppContext) {
     let (view, cx) = open_list(cx, numbered(300));
     let rows = rows_per_column(cx);
     screen::connect(cx);
-    let first = drawn(cx, "name:f00000.txt").center();
+    let first = bounds(cx, "name:f00000.txt").center();
     cx.simulate_click(first, Modifiers::none());
     assert_eq!(cursor(&view, cx), Some(0));
     cx.simulate_keystrokes("down");
@@ -219,7 +214,7 @@ fn the_marquee_and_dragging_work_in_the_columns(cx: &mut TestAppContext) {
     // Five items: one column, blank to its right.
     let first = row(cx, 0).expect("drawn");
     let from = point(first.right() + px(40.), first.center().y);
-    let to = drawn(cx, "name:c.txt").center();
+    let to = bounds(cx, "name:c.txt").center();
     cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
     cx.simulate_mouse_move(
         from - point(px(8.), px(0.)),
@@ -238,7 +233,7 @@ fn the_marquee_and_dragging_work_in_the_columns(cx: &mut TestAppContext) {
     assert_eq!(view.update(cx, |v, _| selected_names(v)).len(), 3);
 
     // From the blank after the short name "e.txt", inside its row, up two rows.
-    let e = drawn(cx, "name:e.txt");
+    let e = bounds(cx, "name:e.txt");
     assert!(e.right() + px(20.) < row(cx, 4).expect("drawn").right());
     let from = point(e.right() + px(20.), e.center().y);
     let up = from - point(px(0.), row_h * 2.);
@@ -259,7 +254,7 @@ fn the_marquee_and_dragging_work_in_the_columns(cx: &mut TestAppContext) {
     cx.run_until_parked();
 
     // A press on a name and a move drags the item.
-    let b = drawn(cx, "name:b.txt").center();
+    let b = bounds(cx, "name:b.txt").center();
     cx.simulate_click(b, Modifiers::none());
     cx.simulate_mouse_down(b, MouseButton::Left, Modifiers::none());
     cx.simulate_mouse_move(
@@ -353,9 +348,9 @@ fn each_column_is_as_wide_as_its_own_longest_name(cx: &mut TestAppContext) {
     let whole = text_width(cx, &long);
     let shown: &'static str = Box::leak(format!("name:{long}").into_boxed_str());
     assert!(
-        drawn(cx, shown).size.width >= whole - px(0.5),
+        bounds(cx, shown).size.width >= whole - px(0.5),
         "the long name shows whole: {:?} of {whole:?}",
-        drawn(cx, shown).size.width
+        bounds(cx, shown).size.width
     );
 }
 
@@ -363,7 +358,7 @@ fn each_column_is_as_wide_as_its_own_longest_name(cx: &mut TestAppContext) {
 #[gpui::test]
 fn f2_renames_in_the_column(cx: &mut TestAppContext) {
     let (view, cx) = open_list(cx, numbered(40));
-    let first = drawn(cx, "name:f00000.txt").center();
+    let first = bounds(cx, "name:f00000.txt").center();
     cx.simulate_click(first, Modifiers::none());
     cx.simulate_keystrokes("f2");
     cx.run_until_parked();
@@ -371,7 +366,7 @@ fn f2_renames_in_the_column(cx: &mut TestAppContext) {
         view.update(cx, |v, _| v.renaming.as_ref().map(|r| r.name.to_string())),
         Some("f00000.txt".to_owned())
     );
-    let shown = drawn(cx, "rename-box");
+    let shown = bounds(cx, "rename-box");
     let first = row(cx, 0).expect("drawn");
     assert!(
         shown.left() >= first.left() && shown.right() <= first.right() + px(0.5),

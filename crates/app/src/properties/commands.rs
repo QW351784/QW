@@ -84,24 +84,31 @@ impl Properties {
 
     /// Windows' "Choose another app" dialog (opens the file with the pick); afterwards the name is read again.
     pub(super) fn change_app(&mut self, window: &Window) {
-        let Some(row) = self.single() else {
-            return;
-        };
-        let path = row.path.clone();
-        let shell = Arc::clone(&self.services.shell);
-        let tx = self.tx.clone();
-        let owner = Explorer::owner_from(window);
-        spawn_thread("properties-open-with", move || {
-            let result = shell
-                .choose_app(&path, owner)
-                .map(|()| shell.default_app(&path))
-                .map_err(|e| e.to_string());
-            let _ = tx.send(Msg::App(result));
+        self.change_app_through(window, "properties-open-with", |shell, path, owner| {
+            shell.choose_app(path, owner)
         });
     }
 
     /// "Change...": Windows' chooser for the default app of this file type, which opens nothing; afterwards the name is read again.
     pub(super) fn change_default_app(&mut self, window: &Window) {
+        self.change_app_through(window, "properties-default-app", |shell, path, owner| {
+            shell.set_default_app(path, owner)
+        });
+    }
+
+    /// Runs an app-association action for the single selected file on a background thread, then reads its app name again.
+    fn change_app_through(
+        &mut self,
+        window: &Window,
+        thread: &'static str,
+        action: impl FnOnce(
+            &dyn crate::shell::Shell,
+            &Path,
+            Option<crate::shell::WindowRef>,
+        ) -> Result<(), crate::shell::ShellError>
+        + Send
+        + 'static,
+    ) {
         let Some(row) = self.single() else {
             return;
         };
@@ -109,9 +116,8 @@ impl Properties {
         let shell = Arc::clone(&self.services.shell);
         let tx = self.tx.clone();
         let owner = Explorer::owner_from(window);
-        spawn_thread("properties-default-app", move || {
-            let result = shell
-                .set_default_app(&path, owner)
+        spawn_thread(thread, move || {
+            let result = action(shell.as_ref(), &path, owner)
                 .map(|()| shell.default_app(&path))
                 .map_err(|e| e.to_string());
             let _ = tx.send(Msg::App(result));

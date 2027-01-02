@@ -607,14 +607,31 @@ pub struct Profiles {
     pub mine: Option<PathBuf>,
 }
 
+/// Compares a name with a lowercase name without allocating when the name is ASCII.
+fn name_eq(name: &str, lowered: &str) -> bool {
+    if name.is_ascii() {
+        name.eq_ignore_ascii_case(lowered)
+    } else {
+        name.to_lowercase() == lowered
+    }
+}
+
+/// Compares two names ignoring ASCII letter case without allocating; non-ASCII is folded.
+fn eq_name_ci(a: &str, b: &str) -> bool {
+    if a.is_ascii() && b.is_ascii() {
+        a.eq_ignore_ascii_case(b)
+    } else {
+        a.to_lowercase() == b.to_lowercase()
+    }
+}
+
 impl Profiles {
     /// Whether the service lists the profile folder `name` (directly in [`Self::dir`]) without its contents: every one but the user's own and Public.
     pub fn hides(&self, name: &str) -> bool {
-        let name = name.to_lowercase();
-        name != "public"
+        !name.eq_ignore_ascii_case("public")
             && !self.mine.as_deref().is_some_and(|mine| {
                 mine.file_name()
-                    .is_some_and(|m| m.to_string_lossy().to_lowercase() == name)
+                    .is_some_and(|m| eq_name_ci(&m.to_string_lossy(), name))
                     && mine
                         .parent()
                         .and_then(|p| below(p, &self.dir))
@@ -751,10 +768,10 @@ pub fn usage_from_listing(
                 if parent_level != OFF
                     && let Some(name) = wanted.get(usize::from(parent_level))
                     && is_dir
-                    && item.name.to_lowercase() == *name
+                    && name_eq(&item.name, name)
                 {
                     here_level = parent_level + 1;
-                    if !crate::index::descends_into(&item.to_entry()) {
+                    if !crate::index::listed_descends(&item) {
                         // The listing has nothing below: neither `dir` nor anything on the way.
                         target_unlisted = true;
                     }
@@ -776,7 +793,7 @@ pub fn usage_from_listing(
                     } else {
                         parent_slot
                     };
-                    let descends = crate::index::descends_into(&item.to_entry());
+                    let descends = crate::index::listed_descends(&item);
                     if !descends {
                         unlisted.push((ix, here_slot));
                     }
@@ -785,7 +802,7 @@ pub fn usage_from_listing(
                         && parent_level != OFF
                     {
                         if let Some(next) = way.get(usize::from(parent_level)) {
-                            if item.name.to_lowercase() == *next {
+                            if name_eq(&item.name, next) {
                                 here_level = parent_level + 1;
                             }
                         } else if descends && profiles.hides(&item.name) {

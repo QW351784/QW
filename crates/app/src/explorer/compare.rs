@@ -176,10 +176,9 @@ pub(super) fn compare_badge(mark: Option<Mark>) -> Option<impl IntoElement> {
         Mark::Unique => (t!("compare.only_here"), theme::diff_unique()),
         Mark::Newer => (t!("compare.newer"), theme::diff_changed()),
         Mark::Older => (t!("compare.older"), theme::diff_changed()),
-        Mark::Differs => (t!("compare.differs"), theme::diff_changed()),
-        Mark::KindDiffers => (t!("compare.differs"), theme::diff_changed()),
-        Mark::ContentDiffers => (t!("compare.differs"), theme::diff_changed()),
-        Mark::DiffersInside => (t!("compare.differs"), theme::diff_changed()),
+        Mark::Differs | Mark::KindDiffers | Mark::ContentDiffers | Mark::DiffersInside => {
+            (t!("compare.differs"), theme::diff_changed())
+        }
     };
     Some(
         div()

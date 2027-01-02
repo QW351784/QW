@@ -13,13 +13,7 @@
     clippy::cast_possible_wrap,
     reason = "ported upstream dock logic preserves its original algorithms; API awaits Windows app wiring"
 )]
-/// Straight-alpha BGRA bitmap.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Bgra {
-    pub width: u32,
-    pub height: u32,
-    pub data: Vec<u8>,
-}
+pub use crate::bgra::Bgra;
 
 /// What to ask the shell for when `px` is wanted: the next size up of the sizes icons are usually drawn in, so the shell hands back
 /// a frame that is sharper than needed and our own resampling brings it down (a frame scaled UP by the shell is always soft).

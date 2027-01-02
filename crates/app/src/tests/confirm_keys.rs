@@ -5,19 +5,6 @@
 use super::dialog_keys::release;
 use super::*;
 
-/// A folder of `a.txt` and `b.txt`, the cursor on `a.txt`.
-fn folder(cx: &mut TestAppContext) -> (Entity<Explorer>, Arc<FakeShell>, &mut VisualTestContext) {
-    let fs = FakeFs::new();
-    let dir_path = Path::new(r"C:\d");
-    fs.insert_dir(dir_path, vec![file("a.txt", 1), file("b.txt", 1)]);
-    let shell = Arc::new(FakeShell::default());
-    apply_to_fake_fs(&fs, &shell);
-    let (view, cx) = setup(cx, Arc::clone(&fs), Arc::clone(&shell), r"C:\d");
-    wait_until(cx, &view, "load", loaded(r"C:\d"));
-    wait_watcher(&fs, dir_path);
-    (view, shell, cx)
-}
-
 /// Shift+Delete on `a.txt`: the dialog asks.
 fn ask_purge(view: &Entity<Explorer>, cx: &mut VisualTestContext) {
     cx.simulate_keystrokes("down shift-delete");
@@ -67,7 +54,7 @@ fn cancelled(view: &Entity<Explorer>, shell: &FakeShell, cx: &mut VisualTestCont
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn it_opens_on_the_confirm_button_and_space_confirms(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     assert_eq!(on(&view, cx), Some("confirm-ok"));
     space(cx);
@@ -78,7 +65,7 @@ fn it_opens_on_the_confirm_button_and_space_confirms(cx: &mut TestAppContext) {
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn enter_confirms_while_shift_is_held(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("shift-enter");
     purged_a(&view, &shell, cx);
@@ -87,7 +74,7 @@ fn enter_confirms_while_shift_is_held(cx: &mut TestAppContext) {
 /// ... but not with Ctrl or Alt, which make another command of it.
 #[gpui::test]
 fn enter_with_ctrl_or_alt_presses_nothing(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("ctrl-enter alt-enter ctrl-shift-enter");
     cx.run_until_parked();
@@ -98,7 +85,7 @@ fn enter_with_ctrl_or_alt_presses_nothing(cx: &mut TestAppContext) {
 /// The key combination that deleted for real: Explorer cancels here.
 #[gpui::test]
 fn right_then_space_cancels(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("right");
     cx.run_until_parked();
@@ -109,7 +96,7 @@ fn right_then_space_cancels(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn tab_then_enter_cancels(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("tab");
     cx.run_until_parked();
@@ -120,7 +107,7 @@ fn tab_then_enter_cancels(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn shift_tab_then_enter_cancels(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("shift-tab");
     cx.run_until_parked();
@@ -132,7 +119,7 @@ fn shift_tab_then_enter_cancels(cx: &mut TestAppContext) {
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn left_after_right_goes_back_to_confirm(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("right");
     cx.run_until_parked();
@@ -147,7 +134,7 @@ fn left_after_right_goes_back_to_confirm(cx: &mut TestAppContext) {
 /// Y and N answer wherever the keyboard is: N on the confirm button cancels.
 #[gpui::test]
 fn n_cancels_on_the_confirm_button(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("n");
     cancelled(&view, &shell, cx);
@@ -157,7 +144,7 @@ fn n_cancels_on_the_confirm_button(cx: &mut TestAppContext) {
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn y_confirms_on_the_cancel_button(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("right");
     cx.run_until_parked();
@@ -169,7 +156,7 @@ fn y_confirms_on_the_cancel_button(cx: &mut TestAppContext) {
 /// A Space let go after the keyboard moved to the other button presses neither.
 #[gpui::test]
 fn space_released_after_moving_presses_nothing(cx: &mut TestAppContext) {
-    let (view, shell, cx) = folder(cx);
+    let (view, shell, cx) = folder_window(cx);
     ask_purge(&view, cx);
     cx.simulate_keystrokes("space");
     cx.run_until_parked();

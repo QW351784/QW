@@ -836,7 +836,7 @@ fn skips_snapshots(spec: &WalkSpec) -> bool {
     !spec
         .root
         .components()
-        .any(|c| crate::index::is_skipped_dir(&c.as_os_str().to_string_lossy().to_lowercase()))
+        .any(|c| crate::index::is_skipped_dir_name(&c.as_os_str().to_string_lossy()))
 }
 
 /// Hands the root's own `items` (as its pane lists them) to `found`, filtered like a walk

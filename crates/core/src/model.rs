@@ -181,8 +181,7 @@ pub fn free_aside(list: Arc<Vec<Entry>>) {
 /// where [`DirModel::apply_delta`] costs O(n·k). Same result as applying it there. Runs on a background thread for large folders.
 pub fn merged(entries: &[Entry], delta: &Delta, spec: SortSpec) -> Vec<Entry> {
     // The last upsert of a name wins, as when applying them one after another.
-    let mut upserts: HashMap<&str, &Entry> =
-        HashMap::with_capacity_and_hasher(delta.upserts.len(), Default::default());
+    let mut upserts: HashMap<&str, &Entry> = crate::fast::map_with_capacity(delta.upserts.len());
     for entry in &delta.upserts {
         upserts.insert(&entry.name, entry);
     }

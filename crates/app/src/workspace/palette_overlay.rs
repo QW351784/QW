@@ -11,6 +11,29 @@ use super::{NewTab, OpenCommandPalette, OpenPalette, OpenQuickJump, Workspace, h
 use crate::palette::{Candidate, Command, LocationPalette, PaletteEvent, Source, Target};
 use crate::settings::{NewTabAction, SettingsStore};
 
+fn push_web_bookmark(
+    push: &mut impl FnMut(String, Option<crate::assets::Icon>, Target, Source),
+    bookmark: &arke_core::bookmarks::Bookmark,
+) {
+    match bookmark {
+        arke_core::bookmarks::Bookmark::Link { name, target } => {
+            if arke_core::bookmarks::local_path(target).is_none() {
+                push(
+                    name.clone(),
+                    None,
+                    Target::WebPage(target.clone()),
+                    Source::Place,
+                );
+            }
+        }
+        arke_core::bookmarks::Bookmark::Folder { children, .. } => {
+            for child in children {
+                push_web_bookmark(push, child);
+            }
+        }
+    }
+}
+
 impl Workspace {
     /// Ctrl+G: quick jump over open tabs, bookmarks, recent folders and the disk index; Enter switches the active pane in place.
     pub(super) fn open_quick_jump(
@@ -165,30 +188,8 @@ impl Workspace {
         for entry in arke_core::quick_jump::local_bookmarks(&bookmarks) {
             push(entry.name, None, Target::Path(entry.path), Source::Place);
         }
-        fn push_web(
-            push: &mut impl FnMut(String, Option<crate::assets::Icon>, Target, Source),
-            bookmark: &arke_core::bookmarks::Bookmark,
-        ) {
-            match bookmark {
-                arke_core::bookmarks::Bookmark::Link { name, target } => {
-                    if arke_core::bookmarks::local_path(target).is_none() {
-                        push(
-                            name.clone(),
-                            None,
-                            Target::WebPage(target.clone()),
-                            Source::Place,
-                        );
-                    }
-                }
-                arke_core::bookmarks::Bookmark::Folder { children, .. } => {
-                    for child in children {
-                        push_web(push, child);
-                    }
-                }
-            }
-        }
         for bookmark in &bookmarks {
-            push_web(&mut push, bookmark);
+            push_web_bookmark(&mut push, bookmark);
         }
         // Persistent folder history: up to 500 visited folders, merged across runs and ranked by
         // the palette's own fuzzy path matcher. The current folder is already the first entry ("New tab here"); do not list it again.
@@ -329,7 +330,7 @@ impl Workspace {
                     .map_or_else(home, Path::to_path_buf),
                 None => return,
             },
-            Target::Path(path) => path.clone(),
+            Target::Path(path) | Target::QuickJump(path) => path.clone(),
             Target::WebPage(url) => {
                 super::update_page::open_url(url, cx);
                 return;
@@ -342,7 +343,6 @@ impl Workspace {
                 Self::run_command(id, window, cx);
                 return;
             }
-            Target::QuickJump(path) => path.clone(),
         };
 
         if *split {

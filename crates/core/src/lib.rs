@@ -105,6 +105,7 @@ pub mod archive_service;
 pub mod atomic_file;
 pub mod auto_cols;
 pub mod batch_attr;
+pub mod bgra;
 pub mod bookmarks;
 pub mod bulk_rename;
 pub mod calc;
@@ -374,5 +375,11 @@ pub mod viewers_hex;
 
 pub(crate) mod fast {
     pub(crate) type Map<K, V> = std::collections::HashMap<K, V, foldhash::fast::RandomState>;
+    pub(crate) fn map_with_capacity<K, V>(capacity: usize) -> Map<K, V> {
+        Map::with_capacity_and_hasher(capacity, foldhash::fast::RandomState::default())
+    }
     pub(crate) type Set<K> = std::collections::HashSet<K, foldhash::fast::RandomState>;
+    pub(crate) fn set_with_capacity<K>(capacity: usize) -> Set<K> {
+        Set::with_capacity_and_hasher(capacity, foldhash::fast::RandomState::default())
+    }
 }

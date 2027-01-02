@@ -2720,7 +2720,7 @@ impl Explorer {
             && let Some(shown) = self.view().and_then(|v| {
                 v.iter()
                     .find(|e| e.name == renaming.name)
-                    .and_then(|e| e.shown_override_arc())
+                    .and_then(arke_core::Entry::shown_override_arc)
             })
         {
             focus_list(window, cx);

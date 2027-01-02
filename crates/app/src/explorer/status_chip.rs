@@ -18,6 +18,8 @@
 //! - Settings › Browsing hides it and the list takes the room. Screen readers still find
 //!   the counts then, in a status line of no size.
 
+use std::fmt::Write as _;
+
 use arke_core::EntryKind;
 use arke_core::format::{format_count, format_size};
 use arke_core::sel_duration::{SelectionDuration, hms_text, is_media_ext, ticks_of};
@@ -89,7 +91,7 @@ impl Explorer {
         };
         let mut text = hms_text(duration.total_100ns).to_string();
         if duration.loading {
-            text.push_str(&format!(" ({}/{})", duration.counted, duration.total_media));
+            let _ = write!(text, " ({}/{})", duration.counted, duration.total_media);
         }
         Some(text)
     }
